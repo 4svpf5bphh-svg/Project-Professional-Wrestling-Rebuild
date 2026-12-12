@@ -1,0 +1,4 @@
+world,wk,pg_stat_calls,execution_ms,shared_reads,temp_writes,wal_delta_bytes,database_before_bytes,database_after_bytes
+gen,1,1567,399.7,0,0,2507109,19930135,22084631
+gen,3,1462,446.5,0,0,2690511,23510039,24083479
+gen,5,1808,546.6,0,0,2113586,24353815,25041943

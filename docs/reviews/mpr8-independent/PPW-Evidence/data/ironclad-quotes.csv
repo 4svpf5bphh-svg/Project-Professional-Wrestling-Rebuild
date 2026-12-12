@@ -1,0 +1,8 @@
+week,screen,production,forecast_attendance,base_cost,forecast_gate,event_net,fees
+1,bare room preview,Lean,1081,48224,55207,,
+1,one match,Standard,1544,54540,78852,4400,20255
+1,two matches,Standard,1527,54540,,-20868,44651
+1,two matches and promo,Standard,1527,54540,77984,-19954,44651
+3,pre-save planner,Lean,1100,48224,56177,,
+3,reopened planner,Standard,1158,54540,59139,,
+3,three-match card,Standard,1506,54540,76911,-35300,58891

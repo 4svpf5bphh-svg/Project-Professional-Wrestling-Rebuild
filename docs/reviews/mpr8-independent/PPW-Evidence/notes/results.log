@@ -1,0 +1,85 @@
+✔ Eight AI promotions generate roster-backed original-market shows and frozen commercial forecasts in one World stage (813.827602ms)
+✔ Scaled venue reserve allowance blocks oversized downside gambles without breaking rational upgrades (427.016137ms)
+✔ a losing contender must build form and cannot get a premature PPV title shot (7.872384ms)
+✔ a medical absence suspends the chapter, and a new champion can close the old chase (0.327932ms)
+✔ an established tag rivalry settles through the original two-sided match (2.890827ms)
+✔ premium cast resting retries full TV eligibility on the contracted broadcast night (2.074425ms)
+✔ a vacancy frees the title and the former contender can address it alone (1.780623ms)
+✔ aired tensions keep partners apart on ordinary, makeshift title and Programme tag cards (3.741274ms)
+✔ protecting a rivalry replaces a stranded undercard pairing with eligible alternatives (3.667322ms)
+✔ an uneasy alliance works a real tag match and records its certified chapter before closing (0.859306ms)
+✔ Week 52 standing uses verified year-end attendance, titles and roster without altering a scripted finish (220.717523ms)
+✔ original main: annual company scores use four independent blended signals (1.739461ms)
+✔ original main: fan fallback, reputational penalties, inactive promotion and asymmetric prestige (0.437086ms)
+✔ incomplete annual facts fail closed instead of inventing scores (0.860653ms)
+✔ ordinary booking stays byte-compatible, and psychology signs the same match script (4.876785ms)
+✔ matched timing can reward different strengths and repeated stipulations wear thin (0.68429ms)
+✔ concurrent commands, retry receipts and failed-write rollback (125.300089ms)
+✔ original market formula and exclusive minimum guarantee (1.842521ms)
+✔ future non-exclusive service capacity accounts for unused dates not historical purchases (0.87971ms)
+✔ original deterministic wrestler utility and creative bargaining floor (0.822484ms)
+✔ date addenda price only the newly purchased dates, not a fresh term (0.706409ms)
+✔ limited deals allow TV and premium shows while enforcing service capacity (1.058574ms)
+✔ exclusive hard minimum is visible and exactly matches the original accepted weekly guarantee (0.316479ms)
+✔ one-off alongside Takeshita's non-exclusive agreement uses its actual remaining window (0.493285ms)
+✔ explicit wrestler weekly ceiling still prevents two bookings in one week (0.396137ms)
+✔ exclusive availability stops at the next signed agreement, not any contract in the next year (0.574738ms)
+✔ compact service windows retain eligibility without private employer terms (0.783253ms)
+✔ two human managers: only the owner can approve reviewed company rescue with real talent consequences (287.980424ms)
+✔ A one-off cash shock leaves owners in control and sustained insolvency admits a recovery strategy (578.933374ms)
+✔ A prospective broadcaster gives a warning and cure period, and legacy signed guarantees stay intact (1516.808337ms)
+✔ A broadcaster credits schedule off-weeks and restores full terms for a successful cure (0.690176ms)
+✔ Original PPW ticket and production/travel rules across strategies and tiers (1.476657ms)
+✔ Original market demand, competition, caps and seeded ticket settlement (3.566124ms)
+✔ consultation is advisory; protected clean losses and full approval require agreement (3.225091ms)
+✔ strongest overlapping right wins, and an old waiver never follows rewritten matches (1.02192ms)
+✔ approval score follows original morale, fatigue, role and loyalty tradeoffs (0.745261ms)
+✔ full approval distinguishes a scripted clean defeat from other match terms (0.266216ms)
+✔ late join is atomic, retry-safe and does not assign a promotion (117.575586ms)
+✔ earned billing and negotiated requirements remain distinct (1.139887ms)
+✔ private skeletons carry order and time only, and agreed rest resolves through the promise ledger (360.95248ms)
+✔ a completed rivalry match, not a scripted plan, names the last winning side (1.465441ms)
+✔ a later certified match, not the triggering match, fulfils a rematch direction (0.32085ms)
+✔ an actual subsequent angle fulfils retaliation; another match alone does not (0.176614ms)
+✔ letting a finish stand remains a valid player direction until a new actual beat (0.19625ms)
+✔ a booked programme finale cannot close a feud until its exact angle happens in certified PostgreSQL (842.621387ms)
+✔ programme summaries recognise real completed chapters and potential payoffs (0.983379ms)
+✔ overexposure and lost momentum are visible without changing booking (0.276557ms)
+✔ one-sided rivalry advice is editorial and doesn't mutate its input (0.252638ms)
+✔ Ratings War uses the exact owner invitation and publishes certified results once (525.688568ms)
+✔ Ratings War settles all certified programmes atomically, keeps PPVs and retries exact (2421.689377ms)
+✔ same-day same-hour television redistributes viewers without adding or losing them (2.217388ms)
+✔ different days or network time windows are league rivals, not head-to-head (12.721365ms)
+✔ strong performers can win an even-airtime contest without promotion-order advantage (1.106881ms)
+✔ same-slot ties and solo broadcasts stay level while a local audience can move by hundredths (0.603747ms)
+✔ a crowded ratings night remains zero sum, capped and deterministic (0.744319ms)
+✔ one slot loss is shared by two tied leaders without charging the trailing show twice (0.653386ms)
+✔ slot-wide ties are neutral and a station at the rating ceiling can receive only its remaining headroom (0.258545ms)
+✔ malformed broadcasts, duplicate companies and unbounded worlds fail closed (0.706717ms)
+✔ A signed broadcaster loses head-to-head eligibility when a certified show airs on the wrong day (0.504354ms)
+✔ a delivered campaign raises only its own pre-contest audience and a miss has a smaller downside (0.567011ms)
+PPW original show economy PostgreSQL budget: {"operation":"original-show-economy","queryCount":9,"resultRows":9,"encodedResultBytes":1809,"elapsedMs":99.02}
+✔ PostgreSQL: REGULAR gate and distribution settle atomically without charging appearance fees twice (617.030213ms)
+PPW original show economy PostgreSQL budget: {"operation":"original-show-economy","queryCount":9,"resultRows":9,"encodedResultBytes":1804,"elapsedMs":97.92}
+✔ PostgreSQL: MAJOR gate and distribution settle atomically without charging appearance fees twice (566.341832ms)
+✔ matched booking and payroll choices put all five promotion tiers on different cash paths (10134.331223ms)
+ℹ {"tier":"LOCAL","initialCash":140000,"weeklyWages":[5000,11000],"results":[{"scenario":"competent","cash":196821,"distress":"HEALTHY","crisisWeeks":0,"lowestCash":140000,"eventCount":6,"ppvReceipts":165,"premiumExample":{"buys":180,"net":30624,"cost":32000,"gate":62459,"distribution":165}},{"scenario":"wages","cash":118821,"distress":"HEALTHY","crisisWeeks":0,"lowestCash":97541,"eventCount":6,"ppvReceipts":165,"premiumExample":{"buys":180,"net":30624,"cost":32000,"gate":62459,"distribution":165}},{"scenario":"venue","cash":-307179,"distress":"CRISIS","crisisWeeks":12,"lowestCash":-307179,"eventCount":6,"ppvReceipts":165,"premiumExample":{"buys":180,"net":-53376,"cost":116000,"gate":62459,"distribution":165}},{"scenario":"weakPPV","cash":196789,"distress":"HEALTHY","crisisWeeks":0,"lowestCash":140000,"eventCount":6,"ppvReceipts":133,"premiumExample":{"buys":140,"net":30592,"cost":32000,"gate":62459,"distribution":133}},{"scenario":"poor","cash":-385211,"distress":"CRISIS","crisisWeeks":13,"lowestCash":-385211,"eventCount":6,"ppvReceipts":133,"premiumExample":{"buys":140,"net":-53408,"cost":116000,"gate":62459,"distribution":133}}]}
+ℹ {"tier":"INDEPENDENT","initialCash":450000,"weeklyWages":[23000,55000],"results":[{"scenario":"competent","cash":684342,"distress":"HEALTHY","crisisWeeks":0,"lowestCash":450000,"eventCount":8,"ppvReceipts":2428,"premiumExample":{"buys":2610,"net":63788,"cost":68250,"gate":129610,"distribution":2428}},{"scenario":"wages","cash":268342,"distress":"HEALTHY","crisisWeeks":0,"lowestCash":249661,"eventCount":8,"ppvReceipts":2428,"premiumExample":{"buys":2610,"net":63788,"cost":68250,"gate":129610,"distribution":2428}},{"scenario":"venue","cash":-119658,"distress":"CRISIS","crisisWeeks":5,"lowestCash":-119658,"eventCount":8,"ppvReceipts":2428,"premiumExample":{"buys":2610,"net":-36712,"cost":168750,"gate":129610,"distribution":2428}},{"scenario":"weakPPV","cash":683878,"distress":"HEALTHY","crisisWeeks":0,"lowestCash":450000,"eventCount":8,"ppvReceipts":1964,"premiumExample":{"buys":2000,"net":63324,"cost":68250,"gate":129610,"distribution":1964}},{"scenario":"poor","cash":-536122,"distress":"CRISIS","crisisWeeks":9,"lowestCash":-536122,"eventCount":8,"ppvReceipts":1964,"premiumExample":{"buys":2000,"net":-37176,"cost":168750,"gate":129610,"distribution":1964}}]}
+ℹ {"tier":"RISING","initialCash":820000,"weeklyWages":[90000,165000],"results":[{"scenario":"competent","cash":959998,"distress":"HEALTHY","crisisWeeks":0,"lowestCash":814908,"eventCount":9,"ppvReceipts":36706,"premiumExample":{"buys":20000,"net":97149,"cost":140000,"gate":218796,"distribution":18353}},{"scenario":"wages","cash":-15002,"distress":"CRISIS","crisisWeeks":4,"lowestCash":-79096,"eventCount":9,"ppvReceipts":36706,"premiumExample":{"buys":20000,"net":97149,"cost":140000,"gate":218796,"distribution":18353}},{"scenario":"venue","cash":14998,"distress":"CRISIS","crisisWeeks":3,"lowestCash":14998,"eventCount":9,"ppvReceipts":36706,"premiumExample":{"buys":20000,"net":-7851,"cost":245000,"gate":218796,"distribution":18353}},{"scenario":"weakPPV","cash":953486,"distress":"HEALTHY","crisisWeeks":0,"lowestCash":814908,"eventCount":9,"ppvReceipts":30194,"premiumExample":{"buys":15320,"net":93893,"cost":140000,"gate":218796,"distribution":15097}},{"scenario":"poor","cash":-966514,"distress":"CRISIS","crisisWeeks":9,"lowestCash":-966514,"eventCount":9,"ppvReceipts":30194,"premiumExample":{"buys":15320,"net":-11107,"cost":245000,"gate":218796,"distribution":15097}}]}
+ℹ {"tier":"NATIONAL","initialCash":1550000,"weeklyWages":[313000,440000],"results":[{"scenario":"competent","cash":2485327,"distress":"HEALTHY","crisisWeeks":0,"lowestCash":1550000,"eventCount":16,"ppvReceipts":307743,"premiumExample":{"buys":119070,"net":145279,"cost":263250,"gate":305948,"distribution":102581}},{"scenario":"wages","cash":834327,"distress":"WATCH","crisisWeeks":0,"lowestCash":755701,"eventCount":16,"ppvReceipts":307743,"premiumExample":{"buys":119070,"net":145279,"cost":263250,"gate":305948,"distribution":102581}},{"scenario":"venue","cash":701327,"distress":"WATCH","crisisWeeks":0,"lowestCash":701327,"eventCount":16,"ppvReceipts":307743,"premiumExample":{"buys":119070,"net":33779,"cost":374750,"gate":305948,"distribution":102581}},{"scenario":"weakPPV","cash":2435164,"distress":"HEALTHY","crisisWeeks":0,"lowestCash":1550000,"eventCount":16,"ppvReceipts":257580,"premiumExample":{"buys":91230,"net":128558,"cost":263250,"gate":305948,"distribution":85860}},{"scenario":"poor","cash":-999836,"distress":"CRISIS","crisisWeeks":8,"lowestCash":-999836,"eventCount":16,"ppvReceipts":257580,"premiumExample":{"buys":91230,"net":17058,"cost":374750,"gate":305948,"distribution":85860}}]}
+ℹ {"tier":"GLOBAL","initialCash":3600000,"weeklyWages":[1450000,1700000],"results":[{"scenario":"competent","cash":3958594,"distress":"HEALTHY","crisisWeeks":0,"lowestCash":3530984,"eventCount":16,"ppvReceipts":1313010,"premiumExample":{"buys":541300,"net":355910,"cost":518000,"gate":436240,"distribution":437670}},{"scenario":"wages","cash":708594,"distress":"DISTRESSED","crisisWeeks":0,"lowestCash":708594,"eventCount":16,"ppvReceipts":1313010,"premiumExample":{"buys":541300,"net":355910,"cost":518000,"gate":436240,"distribution":437670}},{"scenario":"venue","cash":2653575,"distress":"HEALTHY","crisisWeeks":0,"lowestCash":2597549,"eventCount":16,"ppvReceipts":1313010,"premiumExample":{"buys":541300,"net":299209,"cost":612000,"gate":473539,"distribution":437670}},{"scenario":"weakPPV","cash":3761812,"distress":"HEALTHY","crisisWeeks":0,"lowestCash":3530984,"eventCount":16,"ppvReceipts":1116228,"premiumExample":{"buys":414710,"net":290316,"cost":518000,"gate":436240,"distribution":372076}},{"scenario":"poor","cash":-793207,"distress":"CRISIS","crisisWeeks":5,"lowestCash":-793207,"eventCount":16,"ppvReceipts":1116228,"premiumExample":{"buys":414710,"net":233615,"cost":612000,"gate":473539,"distribution":372076}}]}
+PPW 100-year weekly finance SQL budget: {"operation":"indexed-financial-rollover-100-years","queryCount":3,"resultRows":1,"encodedResultBytes":42,"elapsedMs":21.02}
+✔ PostgreSQL: 100 years of financial history, current week settles in 3 statements and one result row (1087.115155ms)
+✔ two independently completed excellent tag shows establish professional trust (2.762231ms)
+✔ original eight-week improvement cooldown is independent of winning (0.311263ms)
+✔ three poor verified tag shows strain established confidence but not personal affinity (0.408316ms)
+✔ high seeded trust never drops to the growth ceiling (0.218626ms)
+✔ singles opponents build respect more slowly, and repeated good work can repair strain (0.335043ms)
+ℹ tests 69
+ℹ suites 0
+ℹ pass 69
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 18836.58122

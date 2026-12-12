@@ -1,0 +1,360 @@
+world_id,week,promotion,booking_origin,show_name,show_id,slot,kind,format,stipulation,intent,cast_list,actual_finish,actual_winner_side,crowd,rating_stars,actual_minutes
+ring-duo,1,Atlas Wrestling,PLAYER,Atlas Live,atlas-1,1,MATCH,SINGLES,,TECHNICAL,Wrestler 1-1 / Wrestler 1-0,CLEAN_PIN,B,87.8,4.75,13
+ring-duo,1,Crown Wrestling,PLAYER,Ascension,tv-1,1,MATCH,SINGLES,,TECHNICAL,Alex Shelley / Chris Sabin,CLEAN_PIN,A,79.4,4.25,19
+ring-duo,1,Crown Wrestling,PLAYER,Ascension,tv-1,2,SEGMENT,CHALLENGE,,,Will Ospreay / Samoa Joe,,,78.2,,
+ring-duo,1,Crown Wrestling,PLAYER,Ascension,tv-1,3,MATCH,SINGLES,,HIGH_RISK,Iyo Sky / Mercedes Moné,CLEAN_PIN,A,83.3,4.25,18
+ring-duo,1,Crown Wrestling,PLAYER,Ascension,tv-1,4,MATCH,SINGLES,,EPIC,AJ Styles / Kurt Angle,CLEAN_PIN,B,73.5,3.75,22
+ring-duo,1,Territory Wrestling 2,AI,Territory Wrestling 2 Live,ai-week-1-1-rival-2,1,MATCH,SINGLES,,TECHNICAL,Wrestler 2-5 / Wrestler 2-6,SUBMISSION,A,91.8,4.75,20
+ring-duo,1,Territory Wrestling 2,AI,Territory Wrestling 2 Live,ai-week-1-1-rival-2,2,MATCH,SINGLES,,TECHNICAL,Wrestler 2-2 / Wrestler 2-4,SUBMISSION,B,78.9,4.50,18
+ring-duo,1,Territory Wrestling 2,AI,Territory Wrestling 2 Live,ai-week-1-1-rival-2,3,MATCH,SINGLES,,TECHNICAL,Wrestler 2-0 / Wrestler 2-1,SUBMISSION,B,87.3,4.25,20
+ring-duo,1,Territory Wrestling 2,AI,Territory Wrestling 2 Live,ai-week-1-1-rival-2,4,SEGMENT,PROMO,,,Wrestler 2-11,,,73.2,,
+ring-duo,1,Territory Wrestling 2,AI,Territory Wrestling 2 Live,ai-week-1-1-rival-2,5,MATCH,SINGLES,,TECHNICAL,Wrestler 2-8 / Wrestler 2-9,CLEAN_PIN,A,83.4,4.50,23
+ring-duo,1,Territory Wrestling 3,AI,Territory Wrestling 3 Live,ai-week-1-1-rival-3,1,MATCH,SINGLES,,TECHNICAL,Wrestler 3-8 / Wrestler 3-11,SUBMISSION,A,87.3,4.75,20
+ring-duo,1,Territory Wrestling 3,AI,Territory Wrestling 3 Live,ai-week-1-1-rival-3,2,MATCH,SINGLES,,TECHNICAL,Wrestler 3-6 / Wrestler 3-7,SUBMISSION,A,83.7,4.00,21
+ring-duo,1,Territory Wrestling 3,AI,Territory Wrestling 3 Live,ai-week-1-1-rival-3,3,MATCH,SINGLES,,TECHNICAL,Wrestler 3-0 / Wrestler 3-2,CLEAN_PIN,A,84.4,4.25,20
+ring-duo,1,Territory Wrestling 3,AI,Territory Wrestling 3 Live,ai-week-1-1-rival-3,4,SEGMENT,PROMO,,,Wrestler 3-11,,,73.2,,
+ring-duo,1,Territory Wrestling 3,AI,Territory Wrestling 3 Live,ai-week-1-1-rival-3,5,MATCH,SINGLES,,STORY,Wrestler 3-4 / Wrestler 3-5,PROTECTED_FINISH,B,76.7,4.50,19
+ring-duo,2,Atlas Wrestling,PLAYER,Atlas Live,atlas-2,1,MATCH,SINGLES,,COMPETITIVE,Wrestler 1-2 / Wrestler 1-3,CLEAN_PIN,B,79.0,4.25,13
+ring-duo,2,Crown Wrestling,PLAYER,Ascension,tv-2,1,MATCH,SINGLES,,COMPETITIVE,Ricochet / Cody Rhodes,CLEAN_PIN,B,81.9,4.50,20
+ring-duo,2,Crown Wrestling,PLAYER,Ascension,tv-2,2,MATCH,SINGLES,,COMPETITIVE,Mickie James / Asuka,CLEAN_PIN,B,74.0,4.25,21
+ring-duo,2,Crown Wrestling,PLAYER,Ascension,tv-2,3,MATCH,SINGLES,,TECHNICAL,Chris Sabin / AJ Styles,CLEAN_PIN,B,79.2,3.75,27
+ring-duo,2,Crown Wrestling,PLAYER,The Lottery,the-lottery,1,MATCH,SINGLES,,EPIC,Samoa Joe / Will Ospreay,CLEAN_PIN,B,99.7,4.75,27
+ring-duo,2,Territory Wrestling 2,AI,Territory Wrestling 2 Live,ai-week-1-2-rival-2,1,MATCH,SINGLES,,TECHNICAL,Wrestler 2-9 / Wrestler 2-11,SUBMISSION,B,79.1,4.50,19
+ring-duo,2,Territory Wrestling 2,AI,Territory Wrestling 2 Live,ai-week-1-2-rival-2,2,MATCH,SINGLES,,TECHNICAL,Wrestler 2-2 / Wrestler 2-7,SUBMISSION,A,90.8,4.75,21
+ring-duo,2,Territory Wrestling 2,AI,Territory Wrestling 2 Live,ai-week-1-2-rival-2,3,MATCH,SINGLES,,TECHNICAL,Wrestler 2-5 / Wrestler 2-3,CLEAN_PIN,B,77.6,4.25,20
+ring-duo,2,Territory Wrestling 2,AI,Territory Wrestling 2 Live,ai-week-1-2-rival-2,4,SEGMENT,CONFRONTATION,,,Wrestler 2-11 / Wrestler 2-10,,,79.6,,
+ring-duo,2,Territory Wrestling 2,AI,Territory Wrestling 2 Live,ai-week-1-2-rival-2,5,MATCH,SINGLES,,SHOWCASE,Wrestler 2-8 / Wrestler 2-10,CLEAN_PIN,B,76.3,4.50,15
+ring-duo,2,Territory Wrestling 3,AI,Territory Wrestling 3 Live,ai-week-1-2-rival-3,1,MATCH,SINGLES,,TECHNICAL,Wrestler 3-4 / Wrestler 3-5,CLEAN_PIN,B,85.8,4.50,20
+ring-duo,2,Territory Wrestling 3,AI,Territory Wrestling 3 Live,ai-week-1-2-rival-3,2,MATCH,SINGLES,,TECHNICAL,Wrestler 3-2 / Wrestler 3-3,SUBMISSION,A,80.1,4.50,19
+ring-duo,2,Territory Wrestling 3,AI,Territory Wrestling 3 Live,ai-week-1-2-rival-3,3,MATCH,SINGLES,,TECHNICAL,Wrestler 3-0 / Wrestler 3-1,SUBMISSION,A,90.6,4.75,18
+ring-duo,2,Territory Wrestling 3,AI,Territory Wrestling 3 Live,ai-week-1-2-rival-3,4,SEGMENT,CONFRONTATION,,,Wrestler 3-11 / Wrestler 3-10,,,79.7,,
+ring-duo,2,Territory Wrestling 3,AI,Territory Wrestling 3 Live,ai-week-1-2-rival-3,5,MATCH,SINGLES,,SHOWCASE,Wrestler 3-9 / Wrestler 3-11,FLASH_PIN,B,75.7,4.25,16
+ring-duo,3,Atlas Wrestling,PLAYER,Atlas Live,atlas-3,1,MATCH,SINGLES,,COMPETITIVE,Wrestler 1-4 / Wrestler 1-5,CLEAN_PIN,B,77.6,4.25,14
+ring-duo,3,Crown Wrestling,PLAYER,Ascension,tv-3,1,MATCH,SINGLES,,EPIC,Kurt Angle / Will Ospreay,CLEAN_PIN,B,83.5,4.25,24
+ring-duo,3,Crown Wrestling,PLAYER,Ascension,tv-3,2,MATCH,SINGLES,,COMPETITIVE,Asuka / Iyo Sky,CLEAN_PIN,B,74.2,4.25,21
+ring-duo,3,Crown Wrestling,PLAYER,Ascension,tv-3,3,MATCH,SINGLES,,COMPETITIVE,AJ Styles / Alex Shelley,CLEAN_PIN,B,71.5,3.75,21
+ring-duo,3,Territory Wrestling 2,AI,Territory Wrestling 2 Live,ai-week-1-3-rival-2,1,MATCH,SINGLES,,TECHNICAL,Wrestler 2-8 / Wrestler 2-9,CLEAN_PIN,B,84.7,4.50,18
+ring-duo,3,Territory Wrestling 2,AI,Territory Wrestling 2 Live,ai-week-1-3-rival-2,2,MATCH,SINGLES,,TECHNICAL,Wrestler 2-5 / Wrestler 2-7,SUBMISSION,A,85.4,4.75,19
+ring-duo,3,Territory Wrestling 2,AI,Territory Wrestling 2 Live,ai-week-1-3-rival-2,3,MATCH,SINGLES,,TECHNICAL,Wrestler 2-0 / Wrestler 2-3,SUBMISSION,B,79.6,4.25,21
+ring-duo,3,Territory Wrestling 2,AI,Territory Wrestling 2 Live,ai-week-1-3-rival-2,4,MATCH,SINGLES,,SHOWCASE,Wrestler 2-11 / Wrestler 2-10,SUBMISSION,A,87.9,4.25,15
+ring-duo,3,Territory Wrestling 3,AI,Territory Wrestling 3 Live,ai-week-1-3-rival-3,1,MATCH,SINGLES,,TECHNICAL,Wrestler 3-8 / Wrestler 3-9,SUBMISSION,B,85.8,4.00,19
+ring-duo,3,Territory Wrestling 3,AI,Territory Wrestling 3 Live,ai-week-1-3-rival-3,2,MATCH,SINGLES,,TECHNICAL,Wrestler 3-1 / Wrestler 3-7,SUBMISSION,B,81.6,4.50,20
+ring-duo,3,Territory Wrestling 3,AI,Territory Wrestling 3 Live,ai-week-1-3-rival-3,3,MATCH,SINGLES,,TECHNICAL,Wrestler 3-0 / Wrestler 3-6,CLEAN_PIN,B,79.7,4.50,18
+ring-duo,3,Territory Wrestling 3,AI,Territory Wrestling 3 Live,ai-week-1-3-rival-3,4,MATCH,SINGLES,,SHOWCASE,Wrestler 3-11 / Wrestler 3-10,SUBMISSION,A,80.1,4.00,15
+ring-duo,4,Atlas Wrestling,PLAYER,Atlas Live,atlas-4,1,MATCH,SINGLES,,COMPETITIVE,Wrestler 1-6 / Wrestler 1-7,CLEAN_PIN,B,81.0,4.00,13
+ring-duo,4,Crown Wrestling,PLAYER,Ascension,tv-4,1,MATCH,SINGLES,,COMPETITIVE,Alex Shelley / Samoa Joe,CLEAN_PIN,B,76.6,4.00,21
+ring-duo,4,Crown Wrestling,PLAYER,Ascension,tv-4,2,MATCH,SINGLES,,COMPETITIVE,Ricochet / Cody Rhodes,CLEAN_PIN,B,80.7,4.00,18
+ring-duo,4,Crown Wrestling,PLAYER,Ascension,tv-4,3,MATCH,SINGLES,,COMPETITIVE,Mickie James / Mercedes Moné,CLEAN_PIN,B,75.6,3.75,22
+ring-duo,4,Territory Wrestling 2,AI,Territory Wrestling 2 Live,ai-week-1-4-rival-2,1,MATCH,SINGLES,,TECHNICAL,Wrestler 2-10 / Wrestler 2-9,CLEAN_PIN,B,85.8,4.25,19
+ring-duo,4,Territory Wrestling 2,AI,Territory Wrestling 2 Live,ai-week-1-4-rival-2,2,MATCH,SINGLES,,TECHNICAL,Wrestler 2-1 / Wrestler 2-4,SUBMISSION,B,88.6,4.75,18
+ring-duo,4,Territory Wrestling 2,AI,Territory Wrestling 2 Live,ai-week-1-4-rival-2,3,MATCH,SINGLES,,STORY,Wrestler 2-2 / Wrestler 2-0,FLASH_PIN,A,77.3,4.50,15
+ring-duo,4,Territory Wrestling 2,AI,Territory Wrestling 2 Live,ai-week-1-4-rival-2,4,MATCH,SINGLES,,SHOWCASE,Wrestler 2-6 / Wrestler 2-7,CLEAN_PIN,A,80.7,4.25,15
+ring-duo,4,Territory Wrestling 3,AI,Territory Wrestling 3 Live,ai-week-1-4-rival-3,1,MATCH,SINGLES,,TECHNICAL,Wrestler 3-11 / Wrestler 3-10,SUBMISSION,B,81.6,4.50,18
+ring-duo,4,Territory Wrestling 3,AI,Territory Wrestling 3 Live,ai-week-1-4-rival-3,2,MATCH,SINGLES,,TECHNICAL,Wrestler 3-9 / Wrestler 3-8,CLEAN_PIN,B,76.7,4.50,18
+ring-duo,4,Territory Wrestling 3,AI,Territory Wrestling 3 Live,ai-week-1-4-rival-3,3,MATCH,SINGLES,,STORY,Wrestler 3-3 / Wrestler 3-4,CLEAN_PIN,A,79.9,3.75,15
+ring-duo,4,Territory Wrestling 3,AI,Territory Wrestling 3 Live,ai-week-1-4-rival-3,4,MATCH,SINGLES,,SHOWCASE,Wrestler 3-0 / Wrestler 3-5,CLEAN_PIN,A,78.9,4.25,16
+ring-duo,5,Atlas Wrestling,PLAYER,Atlas Wrestling Live,planner-1538ad0e-36d1-44b3-be4b-5e0921fcf113,1,MATCH,SINGLES,,COMPETITIVE,Wrestler 1-0 / Wrestler 1-1,CLEAN_PIN,B,83.5,4.00,14
+ring-duo,5,Crown Wrestling,PLAYER,Ascension,planner-b61e94c0-b2b3-4338-9e89-c1dde42f5b94,1,MATCH,SINGLES,,COMPETITIVE,Chris Sabin / Will Ospreay,CLEAN_PIN,B,79.9,4.25,22
+ring-duo,5,Crown Wrestling,PLAYER,Ascension,planner-b61e94c0-b2b3-4338-9e89-c1dde42f5b94,2,MATCH,SINGLES,,COMPETITIVE,Ricochet / AJ Styles,CLEAN_PIN,B,79.4,4.00,25
+ring-duo,5,Crown Wrestling,PLAYER,Ascension,planner-b61e94c0-b2b3-4338-9e89-c1dde42f5b94,3,MATCH,SINGLES,,COMPETITIVE,Mickie James / Iyo Sky,CLEAN_PIN,B,75.9,4.00,22
+ring-duo,5,Territory Wrestling 2,AI,Territory Wrestling 2 Live,ai-week-1-5-rival-2,1,MATCH,SINGLES,,TECHNICAL,Wrestler 2-6 / Wrestler 2-7,SUBMISSION,B,78.5,4.50,18
+ring-duo,5,Territory Wrestling 2,AI,Territory Wrestling 2 Live,ai-week-1-5-rival-2,2,MATCH,SINGLES,,TECHNICAL,Wrestler 2-11 / Wrestler 2-8,SUBMISSION,A,83.6,4.50,19
+ring-duo,5,Territory Wrestling 2,AI,Territory Wrestling 2 Live,ai-week-1-5-rival-2,3,MATCH,SINGLES,,PROTECTIVE,Wrestler 2-4 / Wrestler 2-3,PROTECTED_FINISH,B,83.9,4.50,11
+ring-duo,5,Territory Wrestling 2,AI,Territory Wrestling 2 Live,ai-week-1-5-rival-2,4,SEGMENT,INTERVIEW,,,Wrestler 2-9,,,77.4,,
+ring-duo,5,Territory Wrestling 2,AI,Territory Wrestling 2 Live,ai-week-1-5-rival-2,5,MATCH,SINGLES,,SHOWCASE,Wrestler 2-2 / Wrestler 2-1,SUBMISSION,B,84.9,4.50,14
+ring-duo,5,Territory Wrestling 3,AI,Territory Wrestling 3 Live,ai-week-1-5-rival-3,1,MATCH,SINGLES,,TECHNICAL,Wrestler 3-8 / Wrestler 3-10,SUBMISSION,A,82.2,4.25,18
+ring-duo,5,Territory Wrestling 3,AI,Territory Wrestling 3 Live,ai-week-1-5-rival-3,2,MATCH,SINGLES,,COMPETITIVE,Wrestler 3-4 / Wrestler 3-7,SUBMISSION,B,79.7,4.50,14
+ring-duo,5,Territory Wrestling 3,AI,Territory Wrestling 3 Live,ai-week-1-5-rival-3,3,MATCH,SINGLES,,STORY,Wrestler 3-3 / Wrestler 3-6,CLEAN_PIN,A,78.1,4.50,13
+ring-duo,5,Territory Wrestling 3,AI,Territory Wrestling 3 Live,ai-week-1-5-rival-3,4,SEGMENT,PROMO,,,Wrestler 3-9,,,74.9,,
+ring-duo,5,Territory Wrestling 3,AI,Territory Wrestling 3 Live,ai-week-1-5-rival-3,5,MATCH,SINGLES,,SHOWCASE,Wrestler 3-1 / Wrestler 3-2,CLEAN_PIN,B,81.8,4.00,16
+ring-duo,6,Atlas Wrestling,PLAYER,Atlas Wrestling Live,planner-25a64ae0-4c0a-43e9-b8e0-8695de696dfd,1,MATCH,SINGLES,,COMPETITIVE,Wrestler 1-2 / Wrestler 1-3,CLEAN_PIN,B,83.0,4.50,15
+ring-duo,6,Crown Wrestling,PLAYER,Ascension,planner-ff6e377c-0e9c-491f-aa46-8af7d7db8968,1,MATCH,SINGLES,,COMPETITIVE,AJ Styles / Samoa Joe,CLEAN_PIN,B,79.4,4.50,25
+ring-duo,6,Crown Wrestling,PLAYER,Ascension,planner-ff6e377c-0e9c-491f-aa46-8af7d7db8968,2,MATCH,SINGLES,,COMPETITIVE,Mercedes Moné / Asuka,CLEAN_PIN,B,70.3,3.50,23
+ring-duo,6,Crown Wrestling,PLAYER,Ascension,planner-ff6e377c-0e9c-491f-aa46-8af7d7db8968,3,MATCH,SINGLES,,COMPETITIVE,Alex Shelley / Kurt Angle,CLEAN_PIN,B,75.8,3.75,24
+ring-duo,6,Territory Wrestling 2,AI,Territory Wrestling 2 Live,ai-week-1-6-rival-2,1,MATCH,SINGLES,,TECHNICAL,Wrestler 2-10 / Wrestler 2-8,CLEAN_PIN,A,87.0,4.50,19
+ring-duo,6,Territory Wrestling 2,AI,Territory Wrestling 2 Live,ai-week-1-6-rival-2,2,MATCH,SINGLES,,COMPETITIVE,Wrestler 2-5 / Wrestler 2-6,SUBMISSION,A,83.4,4.50,15
+ring-duo,6,Territory Wrestling 2,AI,Territory Wrestling 2 Live,ai-week-1-6-rival-2,3,MATCH,SINGLES,,TECHNICAL,Wrestler 2-2 / Wrestler 2-3,CLEAN_PIN,B,77.4,4.25,21
+ring-duo,6,Territory Wrestling 2,AI,Territory Wrestling 2 Live,ai-week-1-6-rival-2,4,MATCH,SINGLES,,SHOWCASE,Wrestler 2-9 / Wrestler 2-11,CLEAN_PIN,A,78.9,4.50,16
+ring-duo,6,Territory Wrestling 3,AI,Territory Wrestling 3 Live,ai-week-1-6-rival-3,1,MATCH,SINGLES,,TECHNICAL,Wrestler 3-8 / Wrestler 3-11,CLEAN_PIN,B,81.8,4.00,20
+ring-duo,6,Territory Wrestling 3,AI,Territory Wrestling 3 Live,ai-week-1-6-rival-3,2,MATCH,SINGLES,,TECHNICAL,Wrestler 3-5 / Wrestler 3-7,CLEAN_PIN,A,85.0,4.50,22
+ring-duo,6,Territory Wrestling 3,AI,Territory Wrestling 3 Live,ai-week-1-6-rival-3,3,MATCH,SINGLES,,TECHNICAL,Wrestler 3-1 / Wrestler 3-6,CLEAN_PIN,A,83.6,4.50,20
+ring-duo,6,Territory Wrestling 3,AI,Territory Wrestling 3 Live,ai-week-1-6-rival-3,4,SEGMENT,CONFRONTATION,,,Wrestler 3-9 / Wrestler 3-8,,,81.9,,
+ring-duo,6,Territory Wrestling 3,AI,Territory Wrestling 3 Live,ai-week-1-6-rival-3,5,MATCH,SINGLES,,SHOWCASE,Wrestler 3-0 / Wrestler 3-3,FLASH_PIN,A,81.9,4.50,13
+world-131225,1,AEW,AI,AEW Dynamite,ai-week-1-1-promotion-002,1,SEGMENT,PROMO,,,Kevin Knight / Mike Bailey,,,68.0,,
+world-131225,1,AEW,AI,AEW Dynamite,ai-week-1-1-promotion-002,2,MATCH,TAG,,STORY,Kevin Knight / Mike Bailey / Matthew Jackson / Nicholas Jackson,CLEAN_PIN,A,78.6,3.50,15
+world-131225,1,AEW,AI,AEW Dynamite,ai-week-1-1-promotion-002,3,MATCH,SINGLES,,STORY,Kyle Fletcher / Darby Allin,PROTECTED_FINISH,B,81.3,3.75,14
+world-131225,1,AEW,AI,AEW Dynamite,ai-week-1-1-promotion-002,4,MATCH,SINGLES,,STORY,Místico / Adam Copeland,CLEAN_PIN,A,82.7,4.00,14
+world-131225,1,AEW,AI,AEW Dynamite,ai-week-1-1-promotion-002,5,MATCH,SINGLES,,COMPETITIVE,Toni Storm / Hikaru Shida,CLEAN_PIN,B,85.9,3.50,15
+world-131225,1,AEW,AI,AEW Dynamite,ai-week-1-1-promotion-002,6,SEGMENT,INTERVIEW,,,Matthew Jackson / Nicholas Jackson,,,61.9,,
+world-131225,1,AEW,AI,AEW Dynamite,ai-week-1-1-promotion-002,7,SEGMENT,INTERVIEW,,,"""Hangman"" Adam Page / Swerve Strickland",,,88.5,,
+world-131225,1,AEW,AI,AEW Dynamite,ai-week-1-1-promotion-002,8,MATCH,SINGLES,,STORY,"Swerve Strickland / ""Hangman"" Adam Page",CLEAN_PIN,B,89.1,4.00,19
+world-131225,1,CMLL,AI,,ai-week-1-1-promotion-006,1,MATCH,SINGLES,,HIGH_RISK,Tessa Blanchard / Thunder Rosa,CLEAN_PIN,A,84.3,3.50,16
+world-131225,1,CMLL,AI,,ai-week-1-1-promotion-006,2,MATCH,TAG,,PROTECTIVE,Neón / Esfinge / Gran Guerrero / Máscara Dorada,CLEAN_PIN,A,71.9,3.50,13
+world-131225,1,CMLL,AI,,ai-week-1-1-promotion-006,3,SEGMENT,PROMO,,,Claudio Castagnoli,,,70.9,,
+world-131225,1,CMLL,AI,,ai-week-1-1-promotion-006,4,MATCH,SINGLES,,SHOWCASE,Místico / Claudio Castagnoli,CLEAN_PIN,A,85.0,4.50,14
+world-131225,1,Crown Federation,AI,,ai-week-1-1-promotion-013,1,MATCH,SINGLES,,TECHNICAL,Miyu Yamashita / Mizuki,SUBMISSION,A,82.8,4.50,11
+world-131225,1,Crown Federation,AI,,ai-week-1-1-promotion-013,2,MATCH,TAG,,TECHNICAL,Anthony Bowens / KZY / Michael Oku / Madoka Kikuta,CLEAN_PIN,A,81.3,4.00,21
+world-131225,1,Crown Federation,AI,,ai-week-1-1-promotion-013,3,SEGMENT,INTERVIEW,,,Madoka Kikuta,,,62.2,,
+world-131225,1,Crown Federation,AI,,ai-week-1-1-promotion-013,4,MATCH,SINGLES,,TECHNICAL,Kento Miyahara / Shelton Benjamin,CLEAN_PIN,A,79.7,4.50,25
+world-131225,1,Ironclad Combat,AI,,ai-week-1-1-promotion-011,1,MATCH,TAG,,SHOWCASE,Psycho Clown / Luke Jacobs / Alex Shelley / Zak Knight,CLEAN_PIN,A,79.1,3.50,10
+world-131225,1,Ironclad Combat,AI,,ai-week-1-1-promotion-011,2,MATCH,SINGLES,,SHOWCASE,Britt Baker D.M.D. / Miu Watanabe,CLEAN_PIN,B,82.6,3.75,12
+world-131225,1,Ironclad Combat,AI,,ai-week-1-1-promotion-011,3,SEGMENT,INTERVIEW,,,La Parka,,,66.8,,
+world-131225,1,Ironclad Combat,AI,,ai-week-1-1-promotion-011,4,SEGMENT,INTERVIEW,,,Matt Riddle / Lance Archer,,,73.2,,
+world-131225,1,Ironclad Combat,AI,,ai-week-1-1-promotion-011,5,MATCH,SINGLES,,SHOWCASE,Lance Archer / Matt Riddle,CLEAN_PIN,A,72.4,3.50,13
+world-131225,1,Ironclad Pro,PLAYER,Ironclad Pro Flagship,planner-723dc170-ad7b-4d82-aac7-5c460105aa37,1,MATCH,SINGLES,,SHOWCASE,Mayu Iwatani / Megan Bayne,CLEAN_PIN,B,74.7,3.50,19
+world-131225,1,Ironclad Pro,PLAYER,Ironclad Pro Flagship,planner-723dc170-ad7b-4d82-aac7-5c460105aa37,2,SEGMENT,PROMO,,,Josh Alexander,,,65.9,,
+world-131225,1,Ironclad Pro,PLAYER,Ironclad Pro Flagship,planner-723dc170-ad7b-4d82-aac7-5c460105aa37,3,MATCH,SINGLES,,TECHNICAL,Josh Alexander / Rush,CLEAN_PIN,A,80.3,3.50,17
+world-131225,1,NJPW,AI,,ai-week-1-1-promotion-003,1,MATCH,SINGLES,,TECHNICAL,Robbie Eagles / Tatsuya Matsumoto,CLEAN_PIN,A,57.7,3.25,22
+world-131225,1,NJPW,AI,,ai-week-1-1-promotion-003,2,MATCH,TAG,,TECHNICAL,Mikey Nicholls / Shane Haste / Shingo Takagi / El Desperado,CLEAN_PIN,B,80.0,4.00,20
+world-131225,1,NJPW,AI,,ai-week-1-1-promotion-003,3,MATCH,SINGLES,,TECHNICAL,HENARE / YOH,CLEAN_PIN,A,75.5,3.75,18
+world-131225,1,NJPW,AI,,ai-week-1-1-promotion-003,4,MATCH,SINGLES,,TECHNICAL,David Finlay / Taiji Ishimori,CLEAN_PIN,A,74.2,4.00,18
+world-131225,1,NJPW,AI,,ai-week-1-1-promotion-003,5,MATCH,SINGLES,,COMPETITIVE,Gabe Kidd / Great-O-Khan,CLEAN_PIN,A,74.4,3.50,14
+world-131225,1,NJPW,AI,,ai-week-1-1-promotion-003,6,SEGMENT,INTERVIEW,,,Masatora Yasuda,,,49.7,,
+world-131225,1,NJPW,AI,,ai-week-1-1-promotion-003,7,MATCH,SINGLES,,STORY,Zack Sabre Jr. / Yota Tsuji,CLEAN_PIN,B,89.4,4.25,16
+world-131225,1,NXT,AI,,ai-week-1-1-promotion-004,1,MATCH,SINGLES,,HIGH_RISK,Wren Sinclair / Jaida Parker,CLEAN_PIN,A,42.2,2.50,18
+world-131225,1,NXT,AI,,ai-week-1-1-promotion-004,2,MATCH,SINGLES,,PROTECTIVE,Tate Wilder / Myles Borne,FLASH_PIN,A,52.3,3.50,11
+world-131225,1,NXT,AI,,ai-week-1-1-promotion-004,3,MATCH,TAG,,HIGH_RISK,Lola Vice / Kelani Jordan / Arianna Grace / Nikkita Lyons,CLEAN_PIN,A,66.9,3.50,15
+world-131225,1,NXT,AI,,ai-week-1-1-promotion-004,4,MATCH,SINGLES,,HIGH_RISK,Aaron Rourke / Noam Dar,CLEAN_PIN,A,65.1,3.25,16
+world-131225,1,NXT,AI,,ai-week-1-1-promotion-004,5,SEGMENT,INTERVIEW,,,Wren Sinclair,,,49.9,,
+world-131225,1,NXT,AI,,ai-week-1-1-promotion-004,6,MATCH,SINGLES,,COMPETITIVE,Tony D'Angelo / Cruz Montana,CLEAN_PIN,B,70.5,3.00,18
+world-131225,1,ROH,AI,,ai-week-1-1-promotion-007,1,MATCH,TAG,,STORY,Bandido / Nigel McGuinness / Mike Bennett / Máscara Dorada,CLEAN_PIN,A,77.2,4.25,13
+world-131225,1,ROH,AI,,ai-week-1-1-promotion-007,2,MATCH,SINGLES,,STORY,Athena / Billie Starkz,PROTECTED_FINISH,B,77.0,3.75,14
+world-131225,1,ROH,AI,,ai-week-1-1-promotion-007,3,SEGMENT,PROMO,,,Mina Shirakawa,,,67.5,,
+world-131225,1,ROH,AI,,ai-week-1-1-promotion-007,4,MATCH,SINGLES,,STORY,Místico / Mark Briscoe,CLEAN_PIN,B,84.4,3.75,19
+world-131225,1,STARDOM,AI,,ai-week-1-1-promotion-008,1,MATCH,TAG,,TECHNICAL,Hazuki / Koguma / Syuri / Starlight Kid,CLEAN_PIN,B,80.6,3.75,18
+world-131225,1,STARDOM,AI,,ai-week-1-1-promotion-008,2,MATCH,SINGLES,,TECHNICAL,Suzu Suzuki / AZM,SUBMISSION,B,77.3,4.50,13
+world-131225,1,STARDOM,AI,,ai-week-1-1-promotion-008,3,MATCH,SINGLES,,TECHNICAL,Maki Itoh / Natsuko Tora,SUBMISSION,A,69.4,3.50,12
+world-131225,1,STARDOM,AI,,ai-week-1-1-promotion-008,4,MATCH,SINGLES,,TECHNICAL,Momo Watanabe / Maika,SUBMISSION,A,85.3,4.25,19
+world-131225,1,STARDOM,AI,,ai-week-1-1-promotion-008,5,SEGMENT,INTERVIEW,,,Rian,,,54.2,,
+world-131225,1,STARDOM,AI,,ai-week-1-1-promotion-008,6,MATCH,SINGLES,,STORY,Saya Kamitani / Utami Hayashishita,CLEAN_PIN,A,82.9,4.50,16
+world-131225,1,Titan Wrestling,AI,,ai-week-1-1-promotion-012,1,MATCH,SINGLES,,TECHNICAL,Takumi Iroha / Nina Samuels,CLEAN_PIN,B,73.5,3.75,17
+world-131225,1,Titan Wrestling,AI,,ai-week-1-1-promotion-012,2,MATCH,TAG,,PROTECTIVE,MVP / Pagano / Max Caster / Hijo del Vikingo,CLEAN_PIN,A,70.0,3.25,12
+world-131225,1,Titan Wrestling,AI,,ai-week-1-1-promotion-012,3,SEGMENT,INTERVIEW,,,Max Caster,,,61.5,,
+world-131225,1,Titan Wrestling,AI,,ai-week-1-1-promotion-012,4,MATCH,SINGLES,,TECHNICAL,Tetsuya Naito / Bobby Lashley,CLEAN_PIN,B,89.8,4.25,26
+world-131225,1,TNA Wrestling,AI,,ai-week-1-1-promotion-005,1,MATCH,SINGLES,,SHOWCASE,BDE / Dutch,FLASH_PIN,B,56.9,3.00,10
+world-131225,1,TNA Wrestling,AI,,ai-week-1-1-promotion-005,2,MATCH,SINGLES,,COMPETITIVE,Xia Brookside / Mara Sadé,CLEAN_PIN,A,66.1,3.00,15
+world-131225,1,TNA Wrestling,AI,,ai-week-1-1-promotion-005,3,MATCH,SINGLES,,SHOWCASE,Mustafa Ali / Joseph Sawyer,CLEAN_PIN,A,72.0,3.00,12
+world-131225,1,TNA Wrestling,AI,,ai-week-1-1-promotion-005,4,MATCH,TAG,,SHOWCASE,Jeff Hardy / Matt Hardy / Frankie Kazarian / Cedric Alexander,CLEAN_PIN,B,86.2,4.00,10
+world-131225,1,TNA Wrestling,AI,,ai-week-1-1-promotion-005,5,SEGMENT,PROMO,,,Nic Nemeth,,,70.3,,
+world-131225,1,TNA Wrestling,AI,,ai-week-1-1-promotion-005,6,MATCH,SINGLES,,STORY,Elijah / Nic Nemeth,CLEAN_PIN,B,73.4,3.50,18
+world-131225,1,Vanguard Alliance,AI,,ai-week-1-1-promotion-010,1,MATCH,SINGLES,,HIGH_RISK,Sareee / MIRAI,PROTECTED_FINISH,A,67.5,3.25,18
+world-131225,1,Vanguard Alliance,AI,,ai-week-1-1-promotion-010,2,MATCH,TAG,,HIGH_RISK,Keith Lee / Yuki Ueno / Steve Maclin / Chris Sabin,CLEAN_PIN,A,76.6,4.25,19
+world-131225,1,Vanguard Alliance,AI,,ai-week-1-1-promotion-010,3,SEGMENT,INTERVIEW,,,Yuki Ueno,,,73.1,,
+world-131225,1,Vanguard Alliance,AI,,ai-week-1-1-promotion-010,4,MATCH,SINGLES,,COMPETITIVE,Adam Cole / KENTA,CLEAN_PIN,B,80.0,4.00,21
+world-131225,1,WWE,AI,Monday Night Raw,ai-week-1-1-promotion-001,1,SEGMENT,PROMO,,,Angelo Dawkins / Montez Ford,,,74.5,,
+world-131225,1,WWE,AI,Monday Night Raw,ai-week-1-1-promotion-001,2,MATCH,TAG,,SHOWCASE,Angelo Dawkins / Montez Ford / Brutus Creed / Julius Creed,CLEAN_PIN,A,74.4,4.25,10
+world-131225,1,WWE,AI,Monday Night Raw,ai-week-1-1-promotion-001,3,SEGMENT,CHALLENGE,,,CM Punk / Joe Hendry,,,81.1,,
+world-131225,1,WWE,AI,Monday Night Raw,ai-week-1-1-promotion-001,4,MATCH,SINGLES,,HIGH_RISK,Joe Hendry / CM Punk,CLEAN_PIN,A,86.8,4.00,18
+world-131225,1,WWE,AI,Monday Night Raw,ai-week-1-1-promotion-001,5,MATCH,SINGLES,,SHOWCASE,LA Knight / Logan Paul,CLEAN_PIN,A,87.6,4.00,12
+world-131225,1,WWE,AI,Monday Night Raw,ai-week-1-1-promotion-001,6,MATCH,SINGLES,,SHOWCASE,Charlotte Flair / Liv Morgan,CLEAN_PIN,A,95.4,4.25,10
+world-131225,1,WWE,AI,Monday Night Raw,ai-week-1-1-promotion-001,7,MATCH,SINGLES,,TECHNICAL,Cody Rhodes / Jey Uso,CLEAN_PIN,A,100.0,4.50,18
+world-131225,1,WWE,AI,Monday Night Raw,ai-week-1-1-promotion-001,8,SEGMENT,INTERVIEW,,,Je'Von Evans,,,47.4,,
+world-131225,1,WWE,AI,Monday Night Raw,ai-week-1-1-promotion-001,9,SEGMENT,INTERVIEW,,,Becky Lynch / Bayley,,,88.0,,
+world-131225,1,WWE,AI,Monday Night Raw,ai-week-1-1-promotion-001,10,MATCH,SINGLES,,SHOWCASE,Becky Lynch / Bayley,CLEAN_PIN,A,98.4,4.25,14
+world-131225,2,AEW,AI,AEW Collision,ai-week-1-2-promotion-002,1,MATCH,SINGLES,,STORY,Athena / Jamie Hayter,CLEAN_PIN,A,80.2,3.75,14
+world-131225,2,AEW,AI,AEW Collision,ai-week-1-2-promotion-002,2,MATCH,SINGLES,,STORY,Kenny Omega / MJF,PROTECTED_FINISH,A,81.2,3.75,14
+world-131225,2,AEW,AI,AEW Collision,ai-week-1-2-promotion-002,3,MATCH,TAG,,STORY,Matthew Jackson / Nicholas Jackson / Místico / Swerve Strickland,PROTECTED_FINISH,B,84.2,4.00,14
+world-131225,2,AEW,AI,AEW Collision,ai-week-1-2-promotion-002,4,MATCH,SINGLES,,STORY,Mark Briscoe / Kyle Fletcher,PROTECTED_FINISH,A,84.3,4.25,12
+world-131225,2,AEW,AI,AEW Collision,ai-week-1-2-promotion-002,5,MATCH,SINGLES,,COMPETITIVE,Kazuchika Okada / Jon Moxley,CLEAN_PIN,A,85.9,4.50,14
+world-131225,2,AEW,AI,AEW Collision,ai-week-1-2-promotion-002,6,SEGMENT,INTERVIEW,,,Mercedes Moné / Toni Storm,,,89.2,,
+world-131225,2,AEW,AI,AEW Collision,ai-week-1-2-promotion-002,7,MATCH,SINGLES,,STORY,Toni Storm / Mercedes Moné,FLASH_PIN,B,92.9,4.75,18
+world-131225,2,NJPW,AI,,ai-week-1-2-promotion-003,1,MATCH,SINGLES,,TECHNICAL,Hirooki Goto / Clark Connors,CLEAN_PIN,A,70.4,4.25,18
+world-131225,2,NJPW,AI,,ai-week-1-2-promotion-003,2,MATCH,SINGLES,,STORY,Toru Yano / Kosei Fujita,FLASH_PIN,A,66.9,3.25,14
+world-131225,2,NJPW,AI,,ai-week-1-2-promotion-003,3,MATCH,SINGLES,,COMPETITIVE,David Finlay / SANADA,CLEAN_PIN,B,72.4,4.00,14
+world-131225,2,NJPW,AI,,ai-week-1-2-promotion-003,4,MATCH,SINGLES,,PROTECTIVE,SHO / Great-O-Khan,PROTECTED_FINISH,B,67.3,3.00,12
+world-131225,2,NJPW,AI,,ai-week-1-2-promotion-003,5,MATCH,TAG,,PROTECTIVE,El Desperado / Shingo Takagi / Zack Sabre Jr. / Yota Tsuji,CLEAN_PIN,B,81.3,4.50,12
+world-131225,2,NJPW,AI,,ai-week-1-2-promotion-003,6,SEGMENT,CONFRONTATION,,,Masatora Yasuda / Yota Tsuji,,,68.5,,
+world-131225,2,NJPW,AI,,ai-week-1-2-promotion-003,7,MATCH,SINGLES,,STORY,Gabe Kidd / YOSHI-HASHI,PROTECTED_FINISH,A,79.8,3.75,17
+world-131225,2,WWE,AI,Friday Night SmackDown,ai-week-1-2-promotion-001,1,SEGMENT,PROMO,,,Kelani Jordan / Lola Vice,,,66.6,,
+world-131225,2,WWE,AI,Friday Night SmackDown,ai-week-1-2-promotion-001,2,MATCH,TAG,,SHOWCASE,Kelani Jordan / Lola Vice / Sol Ruca / Zaria,CLEAN_PIN,A,68.2,3.25,11
+world-131225,2,WWE,AI,Friday Night SmackDown,ai-week-1-2-promotion-001,3,SEGMENT,CHALLENGE,,,Bianca Belair / Roxanne Perez,,,78.2,,
+world-131225,2,WWE,AI,Friday Night SmackDown,ai-week-1-2-promotion-001,4,MATCH,SINGLES,,SHOWCASE,Roxanne Perez / Bianca Belair,CLEAN_PIN,A,91.1,4.75,11
+world-131225,2,WWE,AI,Friday Night SmackDown,ai-week-1-2-promotion-001,5,MATCH,SINGLES,,SHOWCASE,Penta / Rey Fenix,SUBMISSION,A,84.9,4.50,12
+world-131225,2,WWE,AI,Friday Night SmackDown,ai-week-1-2-promotion-001,6,MATCH,SINGLES,,SHOWCASE,Rhea Ripley / AJ Lee,CLEAN_PIN,A,90.9,4.50,10
+world-131225,2,WWE,AI,Friday Night SmackDown,ai-week-1-2-promotion-001,7,MATCH,SINGLES,,SHOWCASE,Bayley / IYO SKY,SUBMISSION,A,91.4,4.25,10
+world-131225,2,WWE,AI,Friday Night SmackDown,ai-week-1-2-promotion-001,8,SEGMENT,CHALLENGE,,,Je'Von Evans / CM Punk,,,48.4,,
+world-131225,2,WWE,AI,Friday Night SmackDown,ai-week-1-2-promotion-001,9,SEGMENT,INTERVIEW,,,Roman Reigns / Cody Rhodes,,,86.3,,
+world-131225,2,WWE,AI,Friday Night SmackDown,ai-week-1-2-promotion-001,10,MATCH,SINGLES,,STORY,Cody Rhodes / Roman Reigns,FLASH_PIN,A,97.9,4.25,17
+world-131225,3,AEW,AI,AEW Dynamite,ai-week-1-3-promotion-002,1,SEGMENT,CHALLENGE,,,Mina Shirakawa / Kris Statlander,,,72.3,,
+world-131225,3,AEW,AI,AEW Dynamite,ai-week-1-3-promotion-002,2,MATCH,SINGLES,,STORY,Mina Shirakawa / Kris Statlander,CLEAN_PIN,A,76.0,3.25,14
+world-131225,3,AEW,AI,AEW Dynamite,ai-week-1-3-promotion-002,3,SEGMENT,PROMO,,,Bandido / Nigel McGuinness,,,77.1,,
+world-131225,3,AEW,AI,AEW Dynamite,ai-week-1-3-promotion-002,4,MATCH,TAG,,STORY,Bandido / Nigel McGuinness / Kevin Knight / Mike Bailey,PROTECTED_FINISH,A,79.7,4.25,14
+world-131225,3,AEW,AI,AEW Dynamite,ai-week-1-3-promotion-002,5,MATCH,SINGLES,,STORY,Mercedes Moné / Athena,PROTECTED_FINISH,A,86.9,4.50,12
+world-131225,3,AEW,AI,AEW Dynamite,ai-week-1-3-promotion-002,6,MATCH,SINGLES,,PROTECTIVE,Kazuchika Okada / Adam Copeland,PROTECTED_FINISH,A,87.6,3.75,12
+world-131225,3,AEW,AI,AEW Dynamite,ai-week-1-3-promotion-002,7,SEGMENT,INTERVIEW,,,Kevin Knight / Mike Bailey,,,69.0,,
+world-131225,3,AEW,AI,AEW Dynamite,ai-week-1-3-promotion-002,8,SEGMENT,INTERVIEW,,,Orange Cassidy / Mark Briscoe,,,88.4,,
+world-131225,3,AEW,AI,AEW Dynamite,ai-week-1-3-promotion-002,9,MATCH,SINGLES,,STORY,Orange Cassidy / Mark Briscoe,FLASH_PIN,A,84.9,3.75,18
+world-131225,3,CMLL,AI,,ai-week-1-3-promotion-006,1,MATCH,SINGLES,,HIGH_RISK,Esfinge / Averno,CLEAN_PIN,A,76.2,3.50,16
+world-131225,3,CMLL,AI,,ai-week-1-3-promotion-006,2,MATCH,SINGLES,,HIGH_RISK,Tessa Blanchard / Thunder Rosa,CLEAN_PIN,A,77.6,3.50,16
+world-131225,3,CMLL,AI,,ai-week-1-3-promotion-006,3,SEGMENT,CONFRONTATION,,,Claudio Castagnoli / Místico,,,83.6,,
+world-131225,3,CMLL,AI,,ai-week-1-3-promotion-006,4,MATCH,SINGLES,,SHOWCASE,Místico / Neón,SUBMISSION,A,78.3,4.00,16
+world-131225,3,Crown Federation,AI,,ai-week-1-3-promotion-013,1,MATCH,SINGLES,,TECHNICAL,Mizuki / Dani Luna,SUBMISSION,B,76.3,4.25,11
+world-131225,3,Crown Federation,AI,,ai-week-1-3-promotion-013,2,MATCH,SINGLES,,TECHNICAL,Shelton Benjamin / Jack Cartwheel,SUBMISSION,A,83.1,3.75,16
+world-131225,3,Crown Federation,AI,,ai-week-1-3-promotion-013,3,SEGMENT,CONFRONTATION,,,Madoka Kikuta / Kento Miyahara,,,72.1,,
+world-131225,3,Crown Federation,AI,,ai-week-1-3-promotion-013,4,MATCH,SINGLES,,TECHNICAL,Kento Miyahara / Man Like DeReiss,SUBMISSION,A,87.7,4.25,22
+world-131225,3,Ironclad Combat,AI,,ai-week-1-3-promotion-011,1,MATCH,SINGLES,,SHOWCASE,Miu Watanabe / Alex Windsor,FLASH_PIN,A,64.6,3.25,12
+world-131225,3,Ironclad Combat,AI,,ai-week-1-3-promotion-011,2,MATCH,SINGLES,,COMPETITIVE,Luke Jacobs / Zak Knight,SUBMISSION,A,70.7,3.75,16
+world-131225,3,Ironclad Combat,AI,,ai-week-1-3-promotion-011,3,SEGMENT,INTERVIEW,,,Mark Davis / La Parka,,,71.4,,
+world-131225,3,Ironclad Combat,AI,,ai-week-1-3-promotion-011,4,MATCH,SINGLES,,PROTECTIVE,La Parka / Mark Davis,FLASH_PIN,A,71.3,3.50,15
+world-131225,3,Ironclad Pro,PLAYER,Ironclad Pro Flagship,planner-afe7ed51-190b-44d2-8163-d760715e5662,1,MATCH,SINGLES,,COMPETITIVE,Rhio / Tabata,CLEAN_PIN,A,61.9,3.25,11
+world-131225,3,Ironclad Pro,PLAYER,Ironclad Pro Flagship,planner-afe7ed51-190b-44d2-8163-d760715e5662,2,MATCH,SINGLES,,DOMINANT,Rush / Colten Gunn,CLEAN_PIN,A,65.3,3.25,17
+world-131225,3,Ironclad Pro,PLAYER,Ironclad Pro Flagship,planner-afe7ed51-190b-44d2-8163-d760715e5662,3,MATCH,SINGLES,,STORY,Samoa Joe / Eddie Kingston,CLEAN_PIN,A,76.8,3.25,24
+world-131225,3,NJPW,AI,NJPW Major Event,ai-ppv-1-3-promotion-003,1,MATCH,SINGLES,,TECHNICAL,Tomohiro Ishii / Taichi,SUBMISSION,B,71.0,4.00,19
+world-131225,3,NJPW,AI,NJPW Major Event,ai-ppv-1-3-promotion-003,2,MATCH,TAG,,TECHNICAL,El Desperado / Shingo Takagi / Mikey Nicholls / Shane Haste,SUBMISSION,A,78.1,4.00,22
+world-131225,3,NJPW,AI,NJPW Major Event,ai-ppv-1-3-promotion-003,3,MATCH,SINGLES,,TECHNICAL,SANADA / Ryohei Oiwa,CLEAN_PIN,B,77.8,3.50,20
+world-131225,3,NJPW,AI,NJPW Major Event,ai-ppv-1-3-promotion-003,4,MATCH,SINGLES,,STORY,David Finlay / SHO,FLASH_PIN,B,82.1,3.75,15
+world-131225,3,NJPW,AI,NJPW Major Event,ai-ppv-1-3-promotion-003,5,MATCH,SINGLES,,STORY,Zack Sabre Jr. / Great-O-Khan,PROTECTED_FINISH,A,84.1,3.75,15
+world-131225,3,NJPW,AI,NJPW Major Event,ai-ppv-1-3-promotion-003,6,MATCH,SINGLES,,EPIC,Masatora Yasuda / Yota Tsuji,SUBMISSION,A,83.9,3.75,30
+world-131225,3,NJPW,AI,,ai-week-1-3-promotion-003,1,MATCH,SINGLES,,TECHNICAL,Tomohiro Ishii / Yoshinobu Kanemaru,SUBMISSION,A,67.2,3.75,19
+world-131225,3,NJPW,AI,,ai-week-1-3-promotion-003,2,MATCH,TAG,,TECHNICAL,El Desperado / Shingo Takagi / Mikey Nicholls / Shane Haste,SUBMISSION,A,74.6,4.00,18
+world-131225,3,NJPW,AI,,ai-week-1-3-promotion-003,3,MATCH,SINGLES,,TECHNICAL,Francesco Akira / Taichi,CLEAN_PIN,B,61.2,3.50,18
+world-131225,3,NJPW,AI,,ai-week-1-3-promotion-003,4,MATCH,SINGLES,,PROTECTIVE,SANADA / Ryohei Oiwa,CLEAN_PIN,A,66.7,3.00,13
+world-131225,3,NJPW,AI,,ai-week-1-3-promotion-003,5,MATCH,SINGLES,,COMPETITIVE,David Finlay / SHO,CLEAN_PIN,A,76.4,3.75,16
+world-131225,3,NJPW,AI,,ai-week-1-3-promotion-003,6,SEGMENT,INTERVIEW,,,Zane Jay,,,52.9,,
+world-131225,3,NJPW,AI,,ai-week-1-3-promotion-003,7,MATCH,SINGLES,,STORY,Zack Sabre Jr. / Great-O-Khan,FLASH_PIN,B,82.1,3.75,18
+world-131225,3,NXT,AI,,ai-week-1-3-promotion-004,1,MATCH,SINGLES,,HIGH_RISK,Cutler James / Braxton Cole,CLEAN_PIN,B,47.8,3.25,15
+world-131225,3,NXT,AI,,ai-week-1-3-promotion-004,2,MATCH,SINGLES,,HIGH_RISK,Lucien Price / Cappuccino Jones,CLEAN_PIN,A,47.0,3.00,17
+world-131225,3,NXT,AI,,ai-week-1-3-promotion-004,3,MATCH,SINGLES,,HIGH_RISK,Lola Vice / Arianna Grace,CLEAN_PIN,A,56.5,3.25,18
+world-131225,3,NXT,AI,,ai-week-1-3-promotion-004,4,MATCH,SINGLES,,HIGH_RISK,"Grayson Waller / Channing ""Stacks"" Lorenzo",CLEAN_PIN,B,67.4,3.25,17
+world-131225,3,NXT,AI,,ai-week-1-3-promotion-004,5,SEGMENT,INTERVIEW,,,Kelani Jordan / Lola Vice,,,67.7,,
+world-131225,3,NXT,AI,,ai-week-1-3-promotion-004,6,MATCH,SINGLES,,STORY,Tony D'Angelo / Noam Dar,CLEAN_PIN,A,67.7,3.00,19
+world-131225,3,ROH,AI,,ai-week-1-3-promotion-007,1,MATCH,SINGLES,,STORY,Marina Shafir / Deonna Purrazzo,FLASH_PIN,A,66.6,3.50,14
+world-131225,3,ROH,AI,,ai-week-1-3-promotion-007,2,MATCH,SINGLES,,STORY,Místico / Tony Nese,PROTECTED_FINISH,A,72.0,3.75,14
+world-131225,3,ROH,AI,,ai-week-1-3-promotion-007,3,MATCH,SINGLES,,STORY,Billie Starkz / Red Velvet,PROTECTED_FINISH,A,63.7,3.50,17
+world-131225,3,STARDOM,AI,,ai-week-1-3-promotion-008,1,MATCH,SINGLES,,TECHNICAL,Kikyo Furusawa / Miyu Amasaki,CLEAN_PIN,A,62.4,3.50,12
+world-131225,3,STARDOM,AI,,ai-week-1-3-promotion-008,2,MATCH,SINGLES,,TECHNICAL,Hina / Bozilla,CLEAN_PIN,A,58.0,3.00,13
+world-131225,3,STARDOM,AI,,ai-week-1-3-promotion-008,3,MATCH,SINGLES,,TECHNICAL,Mei Seira / Waka Tsukiyama,SUBMISSION,A,71.6,4.25,18
+world-131225,3,STARDOM,AI,,ai-week-1-3-promotion-008,4,MATCH,SINGLES,,TECHNICAL,Momo Watanabe / Natsupoi,CLEAN_PIN,B,76.2,3.75,21
+world-131225,3,STARDOM,AI,,ai-week-1-3-promotion-008,5,SEGMENT,PROMO,,,Hazuki,,,55.4,,
+world-131225,3,STARDOM,AI,,ai-week-1-3-promotion-008,6,MATCH,TAG,,STORY,Syuri / Starlight Kid / Saya Kamitani / Utami Hayashishita,CLEAN_PIN,B,86.8,4.75,20
+world-131225,3,Titan Wrestling,AI,,ai-week-1-3-promotion-012,1,MATCH,SINGLES,,TECHNICAL,Takumi Iroha / Thekla,CLEAN_PIN,B,75.0,3.50,12
+world-131225,3,Titan Wrestling,AI,,ai-week-1-3-promotion-012,2,MATCH,SINGLES,,TECHNICAL,Hijo del Vikingo / Matt Sydal,CLEAN_PIN,B,76.9,4.00,16
+world-131225,3,Titan Wrestling,AI,,ai-week-1-3-promotion-012,3,SEGMENT,CONFRONTATION,,,Max Caster / Bobby Lashley,,,70.2,,
+world-131225,3,Titan Wrestling,AI,,ai-week-1-3-promotion-012,4,MATCH,SINGLES,,TECHNICAL,Tetsuya Naito / Max Caster,SUBMISSION,A,80.5,3.50,22
+world-131225,3,TNA Wrestling,AI,,ai-week-1-3-promotion-005,1,MATCH,SINGLES,,SHOWCASE,Indi Hartwell / Alisha Edwards,CLEAN_PIN,A,63.5,3.00,10
+world-131225,3,TNA Wrestling,AI,,ai-week-1-3-promotion-005,2,MATCH,TAG,,SHOWCASE,Cedric Alexander / Frankie Kazarian / Nic Nemeth / Ryan Nemeth,CLEAN_PIN,A,66.8,3.50,10
+world-131225,3,TNA Wrestling,AI,,ai-week-1-3-promotion-005,3,MATCH,SINGLES,,SHOWCASE,Xia Brookside / Elayna Black,CLEAN_PIN,A,64.9,3.75,12
+world-131225,3,TNA Wrestling,AI,,ai-week-1-3-promotion-005,4,MATCH,SINGLES,,COMPETITIVE,Tasha Steelz / Jody Threat,CLEAN_PIN,A,74.6,3.75,15
+world-131225,3,TNA Wrestling,AI,,ai-week-1-3-promotion-005,5,SEGMENT,INTERVIEW,,,Cedric Alexander / Frankie Kazarian,,,64.9,,
+world-131225,3,TNA Wrestling,AI,,ai-week-1-3-promotion-005,6,MATCH,SINGLES,,STORY,Elijah / AJ Francis,CLEAN_PIN,A,67.7,3.50,20
+world-131225,3,Vanguard Alliance,AI,,ai-week-1-3-promotion-010,1,MATCH,SINGLES,,HIGH_RISK,Adam Cole / Buddy Matthews,PROTECTED_FINISH,A,76.6,3.50,16
+world-131225,3,Vanguard Alliance,AI,,ai-week-1-3-promotion-010,2,MATCH,SINGLES,,COMPETITIVE,KENTA / Jack Perry,SUBMISSION,A,75.5,3.50,15
+world-131225,3,Vanguard Alliance,AI,,ai-week-1-3-promotion-010,3,MATCH,SINGLES,,COMPETITIVE,Yuki Ueno / Hook,FLASH_PIN,A,80.9,4.25,21
+world-131225,3,WWE,AI,Monday Night Raw,ai-week-1-3-promotion-001,1,SEGMENT,PROMO,,,Kelani Jordan / Lola Vice,,,67.1,,
+world-131225,3,WWE,AI,Monday Night Raw,ai-week-1-3-promotion-001,2,MATCH,TAG,,SHOWCASE,Kelani Jordan / Lola Vice / Brie Bella / Nikki Bella,SUBMISSION,A,74.6,3.50,10
+world-131225,3,WWE,AI,Monday Night Raw,ai-week-1-3-promotion-001,3,SEGMENT,CHALLENGE,,,Damian Priest / Jacob Fatu,,,79.1,,
+world-131225,3,WWE,AI,Monday Night Raw,ai-week-1-3-promotion-001,4,MATCH,SINGLES,,SHOWCASE,Damian Priest / Jacob Fatu,CLEAN_PIN,A,78.8,3.75,10
+world-131225,3,WWE,AI,Monday Night Raw,ai-week-1-3-promotion-001,5,MATCH,SINGLES,,COMPETITIVE,Rey Mysterio / Seth Rollins,CLEAN_PIN,A,83.2,4.00,14
+world-131225,3,WWE,AI,Monday Night Raw,ai-week-1-3-promotion-001,6,MATCH,SINGLES,,SHOWCASE,Giulia / Asuka,CLEAN_PIN,A,95.5,4.75,10
+world-131225,3,WWE,AI,Monday Night Raw,ai-week-1-3-promotion-001,7,MATCH,SINGLES,,SHOWCASE,Gunther / LA Knight,SUBMISSION,A,88.5,3.75,10
+world-131225,3,WWE,AI,Monday Night Raw,ai-week-1-3-promotion-001,8,MATCH,SINGLES,,HIGH_RISK,Drew McIntyre / Joe Hendry,PROTECTED_FINISH,A,90.3,4.25,17
+world-131225,3,WWE,AI,Monday Night Raw,ai-week-1-3-promotion-001,9,SEGMENT,INTERVIEW,,,Bayley,,,90.7,,
+world-131225,3,WWE,AI,Monday Night Raw,ai-week-1-3-promotion-001,10,SEGMENT,INTERVIEW,,,Becky Lynch / Charlotte Flair,,,88.6,,
+world-131225,3,WWE,AI,Monday Night Raw,ai-week-1-3-promotion-001,11,MATCH,SINGLES,,STORY,Becky Lynch / Charlotte Flair,CLEAN_PIN,B,91.9,3.50,20
+world-131225,4,AEW,AI,AEW Collision,ai-week-1-4-promotion-002,1,MATCH,TAG,,STORY,Bandido / Nigel McGuinness / Cash Wheeler / Dax Harwood,PROTECTED_FINISH,A,72.9,3.75,15
+world-131225,4,AEW,AI,AEW Collision,ai-week-1-4-promotion-002,2,MATCH,SINGLES,,STORY,Jon Moxley / MJF,CLEAN_PIN,B,83.4,4.25,15
+world-131225,4,AEW,AI,AEW Collision,ai-week-1-4-promotion-002,3,MATCH,SINGLES,,STORY,Will Ospreay / Claudio Castagnoli,PROTECTED_FINISH,A,91.1,4.50,14
+world-131225,4,AEW,AI,AEW Collision,ai-week-1-4-promotion-002,4,MATCH,SINGLES,,STORY,Toni Storm / Billie Starkz,CLEAN_PIN,A,82.2,4.25,13
+world-131225,4,AEW,AI,AEW Collision,ai-week-1-4-promotion-002,5,MATCH,SINGLES,,STORY,Kazuchika Okada / Mark Briscoe,FLASH_PIN,B,90.3,3.75,15
+world-131225,4,AEW,AI,AEW Collision,ai-week-1-4-promotion-002,6,SEGMENT,CONFRONTATION,,,Matthew Jackson / Nicholas Jackson,,,71.1,,
+world-131225,4,AEW,AI,AEW Collision,ai-week-1-4-promotion-002,7,MATCH,SINGLES,,STORY,Místico / Swerve Strickland,CLEAN_PIN,A,86.8,4.25,17
+world-131225,4,NJPW,AI,,ai-week-1-4-promotion-003,1,MATCH,SINGLES,,TECHNICAL,Kushida / Zane Jay,CLEAN_PIN,A,55.4,3.25,20
+world-131225,4,NJPW,AI,,ai-week-1-4-promotion-003,2,MATCH,SINGLES,,STORY,Yuji Nagata / Callum Newman,CLEAN_PIN,B,59.0,3.50,15
+world-131225,4,NJPW,AI,,ai-week-1-4-promotion-003,3,MATCH,SINGLES,,TECHNICAL,Rocky Romero / Hartley Jackson,SUBMISSION,A,57.8,3.50,22
+world-131225,4,NJPW,AI,,ai-week-1-4-promotion-003,4,MATCH,SINGLES,,COMPETITIVE,HENARE / Taiji Ishimori,SUBMISSION,A,66.6,3.50,16
+world-131225,4,NJPW,AI,,ai-week-1-4-promotion-003,5,MATCH,SINGLES,,TECHNICAL,Yota Tsuji / YOSHI-HASHI,SUBMISSION,A,76.7,3.75,18
+world-131225,4,NJPW,AI,,ai-week-1-4-promotion-003,6,SEGMENT,CONFRONTATION,,,Zane Jay / Shingo Takagi,,,68.2,,
+world-131225,4,NJPW,AI,,ai-week-1-4-promotion-003,7,MATCH,SINGLES,,SHOWCASE,Zack Sabre Jr. / Gabe Kidd,CLEAN_PIN,A,88.1,4.25,14
+world-131225,4,WWE,AI,Friday Night SmackDown,ai-week-1-4-promotion-001,1,MATCH,TAG,,SHOWCASE,Angelo Dawkins / Montez Ford / Brutus Creed / Julius Creed,CLEAN_PIN,A,78.2,4.50,11
+world-131225,4,WWE,AI,Friday Night SmackDown,ai-week-1-4-promotion-001,2,MATCH,SINGLES,,STORY,Rhea Ripley / Stephanie Vaquer,PROTECTED_FINISH,B,88.7,4.50,12
+world-131225,4,WWE,AI,Friday Night SmackDown,ai-week-1-4-promotion-001,3,MATCH,SINGLES,,SHOWCASE,Jey Uso / Gunther,SUBMISSION,A,85.8,4.50,11
+world-131225,4,WWE,AI,Friday Night SmackDown,ai-week-1-4-promotion-001,4,MATCH,SINGLES,,SHOWCASE,Cody Rhodes / Drew McIntyre,CLEAN_PIN,A,95.9,4.00,10
+world-131225,4,WWE,AI,Friday Night SmackDown,ai-week-1-4-promotion-001,5,SEGMENT,INTERVIEW,,,Drew McIntyre,,,87.0,,
+world-131225,4,WWE,AI,Friday Night SmackDown,ai-week-1-4-promotion-001,6,MATCH,SINGLES,,STORY,Bayley / Charlotte Flair,FLASH_PIN,A,96.4,3.75,17
+world-131225,5,AEW,AI,AEW Dynamite,ai-week-1-5-promotion-002,1,MATCH,TAG,,STORY,Bandido / Nigel McGuinness / Matthew Jackson / Nicholas Jackson,PROTECTED_FINISH,A,78.3,3.75,13
+world-131225,5,AEW,AI,AEW Dynamite,ai-week-1-5-promotion-002,2,MATCH,SINGLES,,STORY,Kenny Omega / Ricochet,CLEAN_PIN,A,86.2,4.00,15
+world-131225,5,AEW,AI,AEW Dynamite,ai-week-1-5-promotion-002,3,MATCH,SINGLES,,PROTECTIVE,Chris Jericho / Mike Bennett,PROTECTED_FINISH,A,71.5,3.50,13
+world-131225,5,AEW,AI,AEW Dynamite,ai-week-1-5-promotion-002,4,MATCH,SINGLES,,STORY,Will Ospreay / Adam Copeland,PROTECTED_FINISH,A,91.8,4.00,13
+world-131225,5,AEW,AI,AEW Dynamite,ai-week-1-5-promotion-002,5,MATCH,SINGLES,,PROTECTIVE,Mercedes Moné / Hikaru Shida,PROTECTED_FINISH,A,88.8,4.00,12
+world-131225,5,AEW,AI,AEW Dynamite,ai-week-1-5-promotion-002,6,SEGMENT,ATTACK,,,Matthew Jackson / Nicholas Jackson,,,73.0,,
+world-131225,5,AEW,AI,AEW Dynamite,ai-week-1-5-promotion-002,7,SEGMENT,INTERVIEW,,,"""Hangman"" Adam Page / Orange Cassidy",,,90.8,,
+world-131225,5,AEW,AI,AEW Dynamite,ai-week-1-5-promotion-002,8,MATCH,SINGLES,,STORY,"""Hangman"" Adam Page / Orange Cassidy",PROTECTED_FINISH,A,83.5,3.50,19
+world-131225,5,CMLL,AI,,ai-week-1-5-promotion-006,1,MATCH,SINGLES,,HIGH_RISK,Persephone / La Catalina,FLASH_PIN,A,68.5,3.75,16
+world-131225,5,CMLL,AI,,ai-week-1-5-promotion-006,2,MATCH,SINGLES,,HIGH_RISK,Neón / Gran Guerrero,CLEAN_PIN,A,67.6,4.00,15
+world-131225,5,CMLL,AI,,ai-week-1-5-promotion-006,3,SEGMENT,PROMO,,,Místico / Neón,,,81.5,,
+world-131225,5,CMLL,AI,,ai-week-1-5-promotion-006,4,MATCH,SINGLES,,STORY,Claudio Castagnoli / Místico,CLEAN_PIN,A,89.3,4.75,17
+world-131225,5,Crown Federation,AI,,ai-week-1-5-promotion-013,1,MATCH,SINGLES,,TECHNICAL,Miyu Yamashita / Kamille,CLEAN_PIN,A,78.3,4.50,20
+world-131225,5,Crown Federation,AI,,ai-week-1-5-promotion-013,2,MATCH,SINGLES,,PROTECTIVE,Kento Miyahara / Dante Martin,PROTECTED_FINISH,A,71.3,3.25,11
+world-131225,5,Crown Federation,AI,,ai-week-1-5-promotion-013,3,MATCH,SINGLES,,STORY,Madoka Kikuta / Michael Oku,FLASH_PIN,A,69.7,4.50,19
+world-131225,5,Ironclad Combat,AI,,ai-week-1-5-promotion-011,1,MATCH,SINGLES,,SHOWCASE,Lio Rush / Killer Kross,CLEAN_PIN,B,63.2,3.00,12
+world-131225,5,Ironclad Combat,AI,,ai-week-1-5-promotion-011,2,MATCH,SINGLES,,PROTECTIVE,Lance Archer / Juice Robinson,FLASH_PIN,A,72.3,3.50,11
+world-131225,5,Ironclad Combat,AI,,ai-week-1-5-promotion-011,3,SEGMENT,PROMO,,,La Parka,,,70.4,,
+world-131225,5,Ironclad Combat,AI,,ai-week-1-5-promotion-011,4,MATCH,SINGLES,,STORY,Matt Riddle / Psycho Clown,PROTECTED_FINISH,A,74.2,3.75,20
+world-131225,5,Ironclad Pro,PLAYER,Ironclad Pro Flagship,planner-3dd46f1f-63e9-4ec2-b1c5-cadf4e155fd1,1,MATCH,SINGLES,,TECHNICAL,Ace Austin / Josh Alexander,CLEAN_PIN,B,78.8,3.75,21
+world-131225,5,Ironclad Pro,PLAYER,Ironclad Pro Flagship,planner-3dd46f1f-63e9-4ec2-b1c5-cadf4e155fd1,2,MATCH,SINGLES,,COMPETITIVE,Megan Bayne / Mayu Iwatani,CLEAN_PIN,B,79.8,3.75,25
+world-131225,5,NJPW,AI,,ai-week-1-5-promotion-003,1,MATCH,SINGLES,,TECHNICAL,Clark Connors / Gedo,SUBMISSION,A,60.7,3.50,14
+world-131225,5,NJPW,AI,,ai-week-1-5-promotion-003,2,MATCH,SINGLES,,TECHNICAL,Yuya Uemura / Shota Umino,SUBMISSION,A,69.1,3.50,19
+world-131225,5,NJPW,AI,,ai-week-1-5-promotion-003,3,MATCH,SINGLES,,TECHNICAL,HENARE / Tomoaki Honma,CLEAN_PIN,A,69.1,3.25,22
+world-131225,5,NJPW,AI,,ai-week-1-5-promotion-003,4,MATCH,SINGLES,,PROTECTIVE,Taiji Ishimori / YOH,PROTECTED_FINISH,A,81.1,3.75,12
+world-131225,5,NJPW,AI,,ai-week-1-5-promotion-003,5,SEGMENT,INTERVIEW,,,HENARE,,,68.1,,
+world-131225,5,NJPW,AI,,ai-week-1-5-promotion-003,6,MATCH,SINGLES,,STORY,Shingo Takagi / SHO,CLEAN_PIN,A,76.6,3.50,18
+world-131225,5,NXT,AI,NXT Special Event,ai-ppv-1-5-promotion-004,1,MATCH,SINGLES,,HIGH_RISK,Shiloh Hill / Shido Ash,PROTECTED_FINISH,B,42.7,2.50,18
+world-131225,5,NXT,AI,NXT Special Event,ai-ppv-1-5-promotion-004,2,MATCH,SINGLES,,STORY,Josh Briggs / Tristan Angels,CLEAN_PIN,A,56.5,3.00,14
+world-131225,5,NXT,AI,NXT Special Event,ai-ppv-1-5-promotion-004,3,MATCH,SINGLES,,COMPETITIVE,Kelani Jordan / Nattie,FLASH_PIN,A,57.2,3.00,14
+world-131225,5,NXT,AI,NXT Special Event,ai-ppv-1-5-promotion-004,4,MATCH,SINGLES,,HIGH_RISK,Tony D'Angelo / Aaron Rourke,CLEAN_PIN,A,71.5,3.00,17
+world-131225,5,NXT,AI,NXT Special Event,ai-ppv-1-5-promotion-004,5,SEGMENT,CONFRONTATION,,,Kelani Jordan / Lola Vice,,,71.0,,
+world-131225,5,NXT,AI,NXT Special Event,ai-ppv-1-5-promotion-004,6,MATCH,SINGLES,,EPIC,Cruz Montana / Uriah Connors,SUBMISSION,A,67.6,3.50,28
+world-131225,5,NXT,AI,,ai-week-1-5-promotion-004,1,MATCH,SINGLES,,HIGH_RISK,Shido Ash / Romeo Moreno,CLEAN_PIN,B,44.2,2.50,14
+world-131225,5,NXT,AI,,ai-week-1-5-promotion-004,2,MATCH,SINGLES,,HIGH_RISK,Josh Briggs / Shiloh Hill,FLASH_PIN,B,53.3,2.75,17
+world-131225,5,NXT,AI,,ai-week-1-5-promotion-004,3,MATCH,SINGLES,,HIGH_RISK,Uriah Connors / Tristan Angels,FLASH_PIN,A,53.9,3.25,17
+world-131225,5,NXT,AI,,ai-week-1-5-promotion-004,4,MATCH,TAG,,COMPETITIVE,Kelani Jordan / Lola Vice / Arianna Grace / Nikkita Lyons,CLEAN_PIN,A,69.6,3.50,14
+world-131225,5,NXT,AI,,ai-week-1-5-promotion-004,5,SEGMENT,CONFRONTATION,,,Wren Sinclair / Nattie,,,46.8,,
+world-131225,5,NXT,AI,,ai-week-1-5-promotion-004,6,MATCH,SINGLES,,STORY,Tony D'Angelo / Cruz Montana,CLEAN_PIN,A,64.0,3.25,18
+world-131225,5,ROH,AI,,ai-week-1-5-promotion-007,1,MATCH,SINGLES,,STORY,Athena / Trish Adora,FLASH_PIN,A,75.5,3.75,13
+world-131225,5,ROH,AI,,ai-week-1-5-promotion-007,2,MATCH,SINGLES,,STORY,Mina Shirakawa / Billie Starkz,PROTECTED_FINISH,B,75.2,3.75,15
+world-131225,5,ROH,AI,,ai-week-1-5-promotion-007,3,SEGMENT,CONFRONTATION,,,Mina Shirakawa / Athena,,,76.0,,
+world-131225,5,ROH,AI,,ai-week-1-5-promotion-007,4,MATCH,TAG,,STORY,Mark Briscoe / Máscara Dorada / The Beast Mortos / AR Fox,CLEAN_PIN,A,70.6,3.75,19
+world-131225,5,STARDOM,AI,STARDOM Major Event,ai-ppv-1-5-promotion-008,1,MATCH,SINGLES,,TECHNICAL,Suzu Suzuki / Tomoka Inaba,CLEAN_PIN,A,75.3,4.00,21
+world-131225,5,STARDOM,AI,STARDOM Major Event,ai-ppv-1-5-promotion-008,2,MATCH,SINGLES,,COMPETITIVE,AZM / Bea Priestley,FLASH_PIN,A,70.5,3.25,14
+world-131225,5,STARDOM,AI,STARDOM Major Event,ai-ppv-1-5-promotion-008,3,MATCH,SINGLES,,PROTECTIVE,Utami Hayashishita / Maika,FLASH_PIN,A,77.2,3.25,11
+world-131225,5,STARDOM,AI,STARDOM Major Event,ai-ppv-1-5-promotion-008,4,MATCH,SINGLES,,TECHNICAL,Saya Kamitani / Momo Watanabe,CLEAN_PIN,A,96.1,4.50,20
+world-131225,5,STARDOM,AI,STARDOM Major Event,ai-ppv-1-5-promotion-008,5,MATCH,TAG,,EPIC,Hazuki / Koguma / Syuri / Starlight Kid,CLEAN_PIN,A,82.2,3.75,25
+world-131225,5,STARDOM,AI,,ai-week-1-5-promotion-008,1,MATCH,SINGLES,,TECHNICAL,Suzu Suzuki / Tomoka Inaba,SUBMISSION,A,78.0,3.75,11
+world-131225,5,STARDOM,AI,,ai-week-1-5-promotion-008,2,MATCH,SINGLES,,TECHNICAL,AZM / Bea Priestley,SUBMISSION,A,70.5,3.75,12
+world-131225,5,STARDOM,AI,,ai-week-1-5-promotion-008,3,MATCH,SINGLES,,TECHNICAL,Mei Seira / Saori Anou,CLEAN_PIN,B,74.8,4.25,18
+world-131225,5,STARDOM,AI,,ai-week-1-5-promotion-008,4,MATCH,SINGLES,,TECHNICAL,Utami Hayashishita / Maika,SUBMISSION,A,81.7,4.25,19
+world-131225,5,STARDOM,AI,,ai-week-1-5-promotion-008,5,SEGMENT,CONFRONTATION,,,Rian / Saya Kamitani,,,62.9,,
+world-131225,5,STARDOM,AI,,ai-week-1-5-promotion-008,6,MATCH,SINGLES,,STORY,Saya Kamitani / Maki Itoh,PROTECTED_FINISH,A,69.5,3.50,20
+world-131225,5,Titan Wrestling,AI,,ai-week-1-5-promotion-012,1,MATCH,SINGLES,,TECHNICAL,Thekla / Chihiro Hashimoto,SUBMISSION,A,66.8,3.50,18
+world-131225,5,Titan Wrestling,AI,,ai-week-1-5-promotion-012,2,MATCH,SINGLES,,TECHNICAL,Mark Andrews / Cara Noir,CLEAN_PIN,B,69.7,3.25,20
+world-131225,5,Titan Wrestling,AI,,ai-week-1-5-promotion-012,3,MATCH,SINGLES,,STORY,Max Caster / Bobby Lashley,SUBMISSION,A,67.7,3.50,20
+world-131225,5,TNA Wrestling,AI,TNA Special Event,ai-ppv-1-5-promotion-005,1,MATCH,SINGLES,,SHOWCASE,Moose / Leon Slater,CLEAN_PIN,B,79.0,4.00,10
+world-131225,5,TNA Wrestling,AI,TNA Special Event,ai-ppv-1-5-promotion-005,2,MATCH,SINGLES,,SHOWCASE,Tasha Steelz / Elayna Black,CLEAN_PIN,A,72.8,3.25,10
+world-131225,5,TNA Wrestling,AI,TNA Special Event,ai-ppv-1-5-promotion-005,3,MATCH,TAG,,SHOWCASE,Cedric Alexander / Frankie Kazarian / Jeff Hardy / Matt Hardy,CLEAN_PIN,B,88.3,3.75,11
+world-131225,5,TNA Wrestling,AI,TNA Special Event,ai-ppv-1-5-promotion-005,4,SEGMENT,INTERVIEW,,,Cedric Alexander / Frankie Kazarian,,,72.1,,
+world-131225,5,TNA Wrestling,AI,TNA Special Event,ai-ppv-1-5-promotion-005,5,SEGMENT,INTERVIEW,,,Elijah / Nic Nemeth,,,71.7,,
+world-131225,5,TNA Wrestling,AI,TNA Special Event,ai-ppv-1-5-promotion-005,6,MATCH,SINGLES,,EPIC,Nic Nemeth / Elijah,SUBMISSION,B,87.1,4.00,26
+world-131225,5,TNA Wrestling,AI,,ai-week-1-5-promotion-005,1,MATCH,SINGLES,,SHOWCASE,Heather By Elegance / Ash By Elegance,CLEAN_PIN,B,54.5,3.00,10
+world-131225,5,TNA Wrestling,AI,,ai-week-1-5-promotion-005,2,MATCH,SINGLES,,SHOWCASE,Jason Hotch / Leon Slater,CLEAN_PIN,B,61.0,3.50,11
+world-131225,5,TNA Wrestling,AI,,ai-week-1-5-promotion-005,3,MATCH,SINGLES,,PROTECTIVE,Tasha Steelz / Elayna Black,PROTECTED_FINISH,A,67.6,3.25,12
+world-131225,5,TNA Wrestling,AI,,ai-week-1-5-promotion-005,4,MATCH,TAG,,SHOWCASE,Cedric Alexander / Frankie Kazarian / Jeff Hardy / Matt Hardy,CLEAN_PIN,B,77.6,4.00,11
+world-131225,5,TNA Wrestling,AI,,ai-week-1-5-promotion-005,5,SEGMENT,CONFRONTATION,,,Nic Nemeth / Jeff Hardy,,,73.6,,
+world-131225,5,TNA Wrestling,AI,,ai-week-1-5-promotion-005,6,SEGMENT,INTERVIEW,,,Moose / Elijah,,,76.6,,
+world-131225,5,TNA Wrestling,AI,,ai-week-1-5-promotion-005,7,MATCH,SINGLES,,STORY,Elijah / Moose,CLEAN_PIN,B,81.2,3.50,18
+world-131225,5,Vanguard Alliance,PLAYER,Vanguard Alliance Flagship,planner-968fe55f-5a82-400a-b96a-805c3c94e966,1,MATCH,SINGLES,,COMPETITIVE,EFFY / Ryoya Tanaka,CLEAN_PIN,B,56.1,3.25,16
+world-131225,5,Vanguard Alliance,PLAYER,Vanguard Alliance Flagship,planner-968fe55f-5a82-400a-b96a-805c3c94e966,2,MATCH,SINGLES,,TECHNICAL,Hook / KENTA,CLEAN_PIN,B,73.8,3.50,27
+world-131225,5,WWE,AI,Monday Night Raw,ai-week-1-5-promotion-001,1,MATCH,TAG,,SHOWCASE,Sol Ruca / Zaria / Brie Bella / Nikki Bella,CLEAN_PIN,B,64.8,2.75,11
+world-131225,5,WWE,AI,Monday Night Raw,ai-week-1-5-promotion-001,2,MATCH,SINGLES,,SHOWCASE,Ilja Dragunov / Sami Zayn,FLASH_PIN,B,82.7,3.75,11
+world-131225,5,WWE,AI,Monday Night Raw,ai-week-1-5-promotion-001,3,MATCH,SINGLES,,HIGH_RISK,Roman Reigns / Kevin Owens,CLEAN_PIN,A,88.8,4.00,15
+world-131225,5,WWE,AI,Monday Night Raw,ai-week-1-5-promotion-001,4,MATCH,SINGLES,,COMPETITIVE,Cody Rhodes / Penta,CLEAN_PIN,A,93.8,3.75,16
+world-131225,5,WWE,AI,Monday Night Raw,ai-week-1-5-promotion-001,5,SEGMENT,INTERVIEW,,,Jaida Parker,,,52.5,,
+world-131225,5,WWE,AI,Monday Night Raw,ai-week-1-5-promotion-001,6,MATCH,SINGLES,,STORY,Becky Lynch / Giulia,PROTECTED_FINISH,A,99.4,4.75,18
+world-131225,5,WWE,AI,Royal Rumble,ai-ppv-1-5-promotion-001,1,SEGMENT,PROMO,,,Angelo Dawkins / Montez Ford,,,75.5,,
+world-131225,5,WWE,AI,Royal Rumble,ai-ppv-1-5-promotion-001,2,MATCH,TAG,,SHOWCASE,Angelo Dawkins / Montez Ford / Brutus Creed / Julius Creed,CLEAN_PIN,A,79.2,4.00,11
+world-131225,5,WWE,AI,Royal Rumble,ai-ppv-1-5-promotion-001,3,MATCH,SINGLES,,SHOWCASE,Ilja Dragunov / Sami Zayn,CLEAN_PIN,B,83.4,4.00,12
+world-131225,5,WWE,AI,Royal Rumble,ai-ppv-1-5-promotion-001,4,MATCH,SINGLES,,SHOWCASE,Roman Reigns / Kevin Owens,CLEAN_PIN,A,84.9,3.75,11
+world-131225,5,WWE,AI,Royal Rumble,ai-ppv-1-5-promotion-001,5,MATCH,SINGLES,,COMPETITIVE,Rhea Ripley / Giulia,CLEAN_PIN,B,91.5,4.75,15
+world-131225,5,WWE,AI,Royal Rumble,ai-ppv-1-5-promotion-001,6,MATCH,SINGLES,,SHOWCASE,Cody Rhodes / Penta,CLEAN_PIN,A,97.1,4.00,10
+world-131225,5,WWE,AI,Royal Rumble,ai-ppv-1-5-promotion-001,7,MATCH,SINGLES,,SHOWCASE,Becky Lynch / Stephanie Vaquer,CLEAN_PIN,A,89.4,4.00,10
+world-131225,5,WWE,AI,Royal Rumble,ai-ppv-1-5-promotion-001,8,SEGMENT,INTERVIEW,,,Je'Von Evans / Charlie Dempsey,,,47.3,,
+world-131225,5,WWE,AI,Royal Rumble,ai-ppv-1-5-promotion-001,9,MATCH,SINGLES,,EPIC,Je'Von Evans / Charlie Dempsey,CLEAN_PIN,A,57.1,3.25,29

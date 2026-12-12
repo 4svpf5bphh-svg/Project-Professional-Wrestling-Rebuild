@@ -1,0 +1,2713 @@
+{
+  "provider": 0,
+  "overlap": 0,
+  "samples": [
+    {
+      "path": "/api/session",
+      "status": 401,
+      "bytes": 28,
+      "sqlStatements": 0,
+      "sqlResultRows": 0,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 0,
+      "milliseconds": 10.44
+    },
+    {
+      "path": "/api/session",
+      "status": 401,
+      "bytes": 28,
+      "sqlStatements": 0,
+      "sqlResultRows": 0,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 0,
+      "milliseconds": 1.12
+    },
+    {
+      "path": "/api/auth",
+      "status": 200,
+      "bytes": 11,
+      "sqlStatements": 0,
+      "sqlResultRows": 0,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 0,
+      "milliseconds": 7.17
+    },
+    {
+      "path": "/api/auth",
+      "status": 200,
+      "bytes": 11,
+      "sqlStatements": 0,
+      "sqlResultRows": 0,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 0,
+      "milliseconds": 1.26
+    },
+    {
+      "path": "/api/session",
+      "status": 200,
+      "bytes": 2351,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 2552,
+      "milliseconds": 275.98
+    },
+    {
+      "path": "/api/session",
+      "status": 200,
+      "bytes": 1851,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 2080,
+      "milliseconds": 321.34
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 2599,
+      "sqlStatements": 4,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 2657,
+      "milliseconds": 85.99
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 178,
+      "sqlStatements": 2,
+      "sqlResultRows": 1,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 172,
+      "milliseconds": 16.94
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 107,
+      "sqlStatements": 8,
+      "sqlResultRows": 4,
+      "sqlChangedRows": 3,
+      "sqlResultBytes": 343,
+      "milliseconds": 30.53
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 735,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 729,
+      "milliseconds": 7.09
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 2596,
+      "sqlStatements": 4,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 2654,
+      "milliseconds": 106.34
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 735,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 729,
+      "milliseconds": 8.8
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 106,
+      "sqlStatements": 8,
+      "sqlResultRows": 4,
+      "sqlChangedRows": 3,
+      "sqlResultBytes": 361,
+      "milliseconds": 12.33
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 734,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 728,
+      "milliseconds": 7.7
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 2121,
+      "sqlStatements": 1,
+      "sqlResultRows": 1,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 2519,
+      "milliseconds": 175.31
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 2251,
+      "sqlStatements": 6,
+      "sqlResultRows": 3,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 2246,
+      "milliseconds": 89.78
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 7331,
+      "sqlStatements": 2,
+      "sqlResultRows": 13,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 10601,
+      "milliseconds": 42.5
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 21716,
+      "sqlStatements": 9,
+      "sqlResultRows": 5,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 588,
+      "milliseconds": 62.66
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 660,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 1364,
+      "milliseconds": 176.41
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 630,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 1343,
+      "milliseconds": 55.6
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 145,
+      "sqlStatements": 16,
+      "sqlResultRows": 13,
+      "sqlChangedRows": 4,
+      "sqlResultBytes": 2601,
+      "milliseconds": 180.39
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 5824,
+      "sqlStatements": 8,
+      "sqlResultRows": 10,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 5984,
+      "milliseconds": 74.1
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 7331,
+      "sqlStatements": 2,
+      "sqlResultRows": 13,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 10601,
+      "milliseconds": 63.25
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 145,
+      "sqlStatements": 16,
+      "sqlResultRows": 21,
+      "sqlChangedRows": 6,
+      "sqlResultBytes": 5736,
+      "milliseconds": 73.44
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 9029,
+      "sqlStatements": 8,
+      "sqlResultRows": 16,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 9331,
+      "milliseconds": 60.22
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 236,
+      "sqlStatements": 12,
+      "sqlResultRows": 9,
+      "sqlChangedRows": 3,
+      "sqlResultBytes": 4177,
+      "milliseconds": 93.71
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 9030,
+      "sqlStatements": 8,
+      "sqlResultRows": 16,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 9395,
+      "milliseconds": 93.91
+    },
+    {
+      "path": "/api/session",
+      "status": 200,
+      "bytes": 1850,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 2079,
+      "milliseconds": 352.58
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 1338,
+      "sqlStatements": 6,
+      "sqlResultRows": 1,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 1291,
+      "milliseconds": 35.1
+    },
+    {
+      "path": "/api/session",
+      "status": 200,
+      "bytes": 1850,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 2079,
+      "milliseconds": 144.49
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 148,
+      "sqlStatements": 13,
+      "sqlResultRows": 6,
+      "sqlChangedRows": 3,
+      "sqlResultBytes": 1413,
+      "milliseconds": 30.62
+    },
+    {
+      "path": "/api/session",
+      "status": 200,
+      "bytes": 1849,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 2079,
+      "milliseconds": 112.96
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 239,
+      "sqlStatements": 12,
+      "sqlResultRows": 6,
+      "sqlChangedRows": 3,
+      "sqlResultBytes": 1426,
+      "milliseconds": 19.19
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 1618,
+      "sqlStatements": 1,
+      "sqlResultRows": 1,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 2045,
+      "milliseconds": 116.1
+    },
+    {
+      "path": "/api/session",
+      "status": 200,
+      "bytes": 1848,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 2078,
+      "milliseconds": 115.48
+    },
+    {
+      "path": "/api/admin",
+      "status": 200,
+      "bytes": 686,
+      "sqlStatements": 9,
+      "sqlResultRows": 3,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 260,
+      "milliseconds": 48.83
+    },
+    {
+      "path": "/api/session",
+      "status": 200,
+      "bytes": 2418,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 2620,
+      "milliseconds": 248.67
+    },
+    {
+      "path": "/api/playtest-week",
+      "status": 200,
+      "bytes": 399,
+      "sqlStatements": 228,
+      "sqlResultRows": 369,
+      "sqlChangedRows": 44,
+      "sqlResultBytes": 105376,
+      "milliseconds": 453.23
+    },
+    {
+      "path": "/api/playtest-week",
+      "status": 200,
+      "bytes": 270,
+      "sqlStatements": 455,
+      "sqlResultRows": 868,
+      "sqlChangedRows": 356,
+      "sqlResultBytes": 188809,
+      "milliseconds": 1021.09
+    },
+    {
+      "path": "/api/playtest-week",
+      "status": 200,
+      "bytes": 137,
+      "sqlStatements": 11,
+      "sqlResultRows": 5,
+      "sqlChangedRows": 2,
+      "sqlResultBytes": 418,
+      "milliseconds": 13.72
+    },
+    {
+      "path": "/api/playtest-week",
+      "status": 200,
+      "bytes": 137,
+      "sqlStatements": 11,
+      "sqlResultRows": 5,
+      "sqlChangedRows": 2,
+      "sqlResultBytes": 423,
+      "milliseconds": 23.05
+    },
+    {
+      "path": "/api/playtest-week",
+      "status": 200,
+      "bytes": 134,
+      "sqlStatements": 16,
+      "sqlResultRows": 6,
+      "sqlChangedRows": 3,
+      "sqlResultBytes": 289,
+      "milliseconds": 17.81
+    },
+    {
+      "path": "/api/admin",
+      "status": 200,
+      "bytes": 906,
+      "sqlStatements": 9,
+      "sqlResultRows": 4,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 482,
+      "milliseconds": 10.91
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 3664,
+      "sqlStatements": 1,
+      "sqlResultRows": 1,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 3821,
+      "milliseconds": 417.23
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 43739,
+      "sqlStatements": 4,
+      "sqlResultRows": 1,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 27,
+      "milliseconds": 8.72
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 8643,
+      "sqlStatements": 5,
+      "sqlResultRows": 18,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 10708,
+      "milliseconds": 49.69
+    },
+    {
+      "path": "/api/results-commentary",
+      "status": 200,
+      "bytes": 24,
+      "sqlStatements": 1,
+      "sqlResultRows": 1,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 174,
+      "milliseconds": 11.2
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 3664,
+      "sqlStatements": 1,
+      "sqlResultRows": 1,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 3821,
+      "milliseconds": 503.51
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 2393,
+      "sqlStatements": 6,
+      "sqlResultRows": 3,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 2364,
+      "milliseconds": 66.84
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 8005,
+      "sqlStatements": 3,
+      "sqlResultRows": 19,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 11254,
+      "milliseconds": 24.85
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 153,
+      "sqlStatements": 16,
+      "sqlResultRows": 10,
+      "sqlChangedRows": 4,
+      "sqlResultBytes": 1977,
+      "milliseconds": 53.74
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 4184,
+      "sqlStatements": 8,
+      "sqlResultRows": 7,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 4247,
+      "milliseconds": 64.78
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 244,
+      "sqlStatements": 12,
+      "sqlResultRows": 6,
+      "sqlChangedRows": 3,
+      "sqlResultBytes": 1620,
+      "milliseconds": 32.79
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 4185,
+      "sqlStatements": 8,
+      "sqlResultRows": 7,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 4311,
+      "milliseconds": 43.79
+    },
+    {
+      "path": "/api/session",
+      "status": 200,
+      "bytes": 3893,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 3853,
+      "milliseconds": 351.95
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 2562,
+      "sqlStatements": 6,
+      "sqlResultRows": 4,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 3129,
+      "milliseconds": 36.82
+    },
+    {
+      "path": "/api/session",
+      "status": 200,
+      "bytes": 3893,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 3853,
+      "milliseconds": 135.89
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 146,
+      "sqlStatements": 13,
+      "sqlResultRows": 14,
+      "sqlChangedRows": 3,
+      "sqlResultBytes": 3130,
+      "milliseconds": 20.64
+    },
+    {
+      "path": "/api/session",
+      "status": 200,
+      "bytes": 3893,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 3853,
+      "milliseconds": 137.15
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 237,
+      "sqlStatements": 12,
+      "sqlResultRows": 8,
+      "sqlChangedRows": 3,
+      "sqlResultBytes": 2783,
+      "milliseconds": 17.79
+    },
+    {
+      "path": "/api/session",
+      "status": 200,
+      "bytes": 3154,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 3307,
+      "milliseconds": 100.7
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 1347,
+      "sqlStatements": 6,
+      "sqlResultRows": 1,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 1300,
+      "milliseconds": 21.4
+    },
+    {
+      "path": "/api/session",
+      "status": 200,
+      "bytes": 3154,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 3307,
+      "milliseconds": 100.05
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 149,
+      "sqlStatements": 13,
+      "sqlResultRows": 6,
+      "sqlChangedRows": 3,
+      "sqlResultBytes": 1415,
+      "milliseconds": 16.28
+    },
+    {
+      "path": "/api/session",
+      "status": 200,
+      "bytes": 3154,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 3307,
+      "milliseconds": 96.93
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 240,
+      "sqlStatements": 12,
+      "sqlResultRows": 6,
+      "sqlChangedRows": 3,
+      "sqlResultBytes": 1437,
+      "milliseconds": 18.86
+    },
+    {
+      "path": "/api/admin",
+      "status": 200,
+      "bytes": 906,
+      "sqlStatements": 9,
+      "sqlResultRows": 4,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 482,
+      "milliseconds": 35.49
+    },
+    {
+      "path": "/api/session",
+      "status": 200,
+      "bytes": 3889,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 3851,
+      "milliseconds": 269.87
+    },
+    {
+      "path": "/api/playtest-week",
+      "status": 200,
+      "bytes": 399,
+      "sqlStatements": 227,
+      "sqlResultRows": 402,
+      "sqlChangedRows": 45,
+      "sqlResultBytes": 111815,
+      "milliseconds": 590.27
+    },
+    {
+      "path": "/api/playtest-week",
+      "status": 200,
+      "bytes": 326,
+      "sqlStatements": 547,
+      "sqlResultRows": 947,
+      "sqlChangedRows": 345,
+      "sqlResultBytes": 202992,
+      "milliseconds": 1183.96
+    },
+    {
+      "path": "/api/playtest-week",
+      "status": 200,
+      "bytes": 137,
+      "sqlStatements": 11,
+      "sqlResultRows": 5,
+      "sqlChangedRows": 2,
+      "sqlResultBytes": 423,
+      "milliseconds": 12.11
+    },
+    {
+      "path": "/api/playtest-week",
+      "status": 200,
+      "bytes": 137,
+      "sqlStatements": 11,
+      "sqlResultRows": 5,
+      "sqlChangedRows": 2,
+      "sqlResultBytes": 418,
+      "milliseconds": 20.49
+    },
+    {
+      "path": "/api/playtest-week",
+      "status": 200,
+      "bytes": 137,
+      "sqlStatements": 11,
+      "sqlResultRows": 5,
+      "sqlChangedRows": 2,
+      "sqlResultBytes": 432,
+      "milliseconds": 17.32
+    },
+    {
+      "path": "/api/playtest-week",
+      "status": 200,
+      "bytes": 134,
+      "sqlStatements": 16,
+      "sqlResultRows": 6,
+      "sqlChangedRows": 3,
+      "sqlResultBytes": 289,
+      "milliseconds": 16.03
+    },
+    {
+      "path": "/api/admin",
+      "status": 200,
+      "bytes": 1357,
+      "sqlStatements": 9,
+      "sqlResultRows": 6,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 937,
+      "milliseconds": 8.89
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 4453,
+      "sqlStatements": 1,
+      "sqlResultRows": 1,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 4774,
+      "milliseconds": 384.73
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 43739,
+      "sqlStatements": 4,
+      "sqlResultRows": 1,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 27,
+      "milliseconds": 6.19
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 4429,
+      "sqlStatements": 5,
+      "sqlResultRows": 6,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 5272,
+      "milliseconds": 42.94
+    },
+    {
+      "path": "/api/results-commentary",
+      "status": 200,
+      "bytes": 24,
+      "sqlStatements": 1,
+      "sqlResultRows": 1,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 174,
+      "milliseconds": 7.49
+    },
+    {
+      "path": "/api/session",
+      "status": 200,
+      "bytes": 4683,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 4807,
+      "milliseconds": 298.1
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 2369,
+      "sqlStatements": 6,
+      "sqlResultRows": 3,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 2415,
+      "milliseconds": 29.56
+    },
+    {
+      "path": "/api/session",
+      "status": 200,
+      "bytes": 4683,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 4807,
+      "milliseconds": 146.09
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 146,
+      "sqlStatements": 13,
+      "sqlResultRows": 14,
+      "sqlChangedRows": 3,
+      "sqlResultBytes": 3128,
+      "milliseconds": 21.07
+    },
+    {
+      "path": "/api/session",
+      "status": 200,
+      "bytes": 4683,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 4807,
+      "milliseconds": 117.92
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 237,
+      "sqlStatements": 12,
+      "sqlResultRows": 8,
+      "sqlChangedRows": 3,
+      "sqlResultBytes": 2803,
+      "milliseconds": 57.76
+    },
+    {
+      "path": "/api/session",
+      "status": 200,
+      "bytes": 3144,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 3443,
+      "milliseconds": 119.85
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 1347,
+      "sqlStatements": 6,
+      "sqlResultRows": 1,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 1300,
+      "milliseconds": 28.52
+    },
+    {
+      "path": "/api/session",
+      "status": 200,
+      "bytes": 3143,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 3443,
+      "milliseconds": 121.57
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 149,
+      "sqlStatements": 13,
+      "sqlResultRows": 6,
+      "sqlChangedRows": 3,
+      "sqlResultBytes": 1415,
+      "milliseconds": 28.24
+    },
+    {
+      "path": "/api/session",
+      "status": 200,
+      "bytes": 3144,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 3443,
+      "milliseconds": 108.89
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 240,
+      "sqlStatements": 12,
+      "sqlResultRows": 6,
+      "sqlChangedRows": 3,
+      "sqlResultBytes": 1437,
+      "milliseconds": 18.72
+    },
+    {
+      "path": "/api/session",
+      "status": 200,
+      "bytes": 4680,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 4805,
+      "milliseconds": 109.08
+    },
+    {
+      "path": "/api/admin",
+      "status": 200,
+      "bytes": 1357,
+      "sqlStatements": 9,
+      "sqlResultRows": 6,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 937,
+      "milliseconds": 34.17
+    },
+    {
+      "path": "/api/session",
+      "status": 200,
+      "bytes": 4680,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 4805,
+      "milliseconds": 301.02
+    },
+    {
+      "path": "/api/playtest-week",
+      "status": 200,
+      "bytes": 399,
+      "sqlStatements": 228,
+      "sqlResultRows": 390,
+      "sqlChangedRows": 44,
+      "sqlResultBytes": 101520,
+      "milliseconds": 442.84
+    },
+    {
+      "path": "/api/playtest-week",
+      "status": 200,
+      "bytes": 270,
+      "sqlStatements": 454,
+      "sqlResultRows": 820,
+      "sqlChangedRows": 321,
+      "sqlResultBytes": 176447,
+      "milliseconds": 1102.72
+    },
+    {
+      "path": "/api/playtest-week",
+      "status": 200,
+      "bytes": 137,
+      "sqlStatements": 11,
+      "sqlResultRows": 5,
+      "sqlChangedRows": 2,
+      "sqlResultBytes": 418,
+      "milliseconds": 16.42
+    },
+    {
+      "path": "/api/playtest-week",
+      "status": 200,
+      "bytes": 137,
+      "sqlStatements": 11,
+      "sqlResultRows": 5,
+      "sqlChangedRows": 2,
+      "sqlResultBytes": 423,
+      "milliseconds": 12.79
+    },
+    {
+      "path": "/api/playtest-week",
+      "status": 200,
+      "bytes": 134,
+      "sqlStatements": 16,
+      "sqlResultRows": 6,
+      "sqlChangedRows": 3,
+      "sqlResultBytes": 289,
+      "milliseconds": 14.24
+    },
+    {
+      "path": "/api/admin",
+      "status": 200,
+      "bytes": 1578,
+      "sqlStatements": 9,
+      "sqlResultRows": 7,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 1160,
+      "milliseconds": 8.9
+    },
+    {
+      "path": "/api/session",
+      "status": 200,
+      "bytes": 4085,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 4196,
+      "milliseconds": 281.08
+    },
+    {
+      "path": "/api/session",
+      "status": 200,
+      "bytes": 4084,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 4196,
+      "milliseconds": 279.77
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 2369,
+      "sqlStatements": 6,
+      "sqlResultRows": 3,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 2415,
+      "milliseconds": 33.55
+    },
+    {
+      "path": "/api/session",
+      "status": 200,
+      "bytes": 4085,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 4196,
+      "milliseconds": 186.95
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 146,
+      "sqlStatements": 13,
+      "sqlResultRows": 14,
+      "sqlChangedRows": 3,
+      "sqlResultBytes": 3158,
+      "milliseconds": 23.37
+    },
+    {
+      "path": "/api/session",
+      "status": 200,
+      "bytes": 4085,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 4196,
+      "milliseconds": 146.48
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 237,
+      "sqlStatements": 12,
+      "sqlResultRows": 8,
+      "sqlChangedRows": 3,
+      "sqlResultBytes": 2862,
+      "milliseconds": 26.84
+    },
+    {
+      "path": "/api/session",
+      "status": 200,
+      "bytes": 3223,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 3323,
+      "milliseconds": 134.79
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 1345,
+      "sqlStatements": 6,
+      "sqlResultRows": 1,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 1298,
+      "milliseconds": 23.28
+    },
+    {
+      "path": "/api/session",
+      "status": 200,
+      "bytes": 3223,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 3323,
+      "milliseconds": 151.06
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 149,
+      "sqlStatements": 13,
+      "sqlResultRows": 6,
+      "sqlChangedRows": 3,
+      "sqlResultBytes": 1415,
+      "milliseconds": 40.39
+    },
+    {
+      "path": "/api/session",
+      "status": 200,
+      "bytes": 3223,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 3323,
+      "milliseconds": 126.81
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 240,
+      "sqlStatements": 12,
+      "sqlResultRows": 6,
+      "sqlChangedRows": 3,
+      "sqlResultBytes": 1435,
+      "milliseconds": 24.69
+    },
+    {
+      "path": "/api/session",
+      "status": 200,
+      "bytes": 4082,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 4194,
+      "milliseconds": 165.99
+    },
+    {
+      "path": "/api/session",
+      "status": 200,
+      "bytes": 4082,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 4194,
+      "milliseconds": 295.11
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 139,
+      "sqlStatements": 11,
+      "sqlResultRows": 7,
+      "sqlChangedRows": 3,
+      "sqlResultBytes": 1157,
+      "milliseconds": 28.49
+    },
+    {
+      "path": "/api/session",
+      "status": 200,
+      "bytes": 3221,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 3322,
+      "milliseconds": 700.86
+    },
+    {
+      "path": "/api/session",
+      "status": 200,
+      "bytes": 3221,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 3322,
+      "milliseconds": 157.16
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 139,
+      "sqlStatements": 11,
+      "sqlResultRows": 6,
+      "sqlChangedRows": 3,
+      "sqlResultBytes": 914,
+      "milliseconds": 13.77
+    },
+    {
+      "path": "/api/session",
+      "status": 200,
+      "bytes": 4082,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 4400,
+      "milliseconds": 127.11
+    },
+    {
+      "path": "/api/session",
+      "status": 200,
+      "bytes": 4082,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 4400,
+      "milliseconds": 104.02
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 139,
+      "sqlStatements": 11,
+      "sqlResultRows": 7,
+      "sqlChangedRows": 3,
+      "sqlResultBytes": 1157,
+      "milliseconds": 12.82
+    },
+    {
+      "path": "/api/session",
+      "status": 200,
+      "bytes": 3221,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 3539,
+      "milliseconds": 127.81
+    },
+    {
+      "path": "/api/session",
+      "status": 200,
+      "bytes": 3221,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 3539,
+      "milliseconds": 97.39
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 139,
+      "sqlStatements": 11,
+      "sqlResultRows": 6,
+      "sqlChangedRows": 3,
+      "sqlResultBytes": 914,
+      "milliseconds": 14.86
+    },
+    {
+      "path": "/api/session",
+      "status": 200,
+      "bytes": 3221,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 3539,
+      "milliseconds": 98.27
+    },
+    {
+      "path": "/api/card",
+      "status": 400,
+      "bytes": 55,
+      "sqlStatements": 1,
+      "sqlResultRows": 0,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 2,
+      "milliseconds": 17.7
+    },
+    {
+      "path": "/api/session",
+      "status": 200,
+      "bytes": 4082,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 4400,
+      "milliseconds": 299.37
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 2409,
+      "sqlStatements": 6,
+      "sqlResultRows": 3,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 2416,
+      "milliseconds": 32.71
+    },
+    {
+      "path": "/api/session",
+      "status": 200,
+      "bytes": 4082,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 4400,
+      "milliseconds": 154.73
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 186,
+      "sqlStatements": 13,
+      "sqlResultRows": 14,
+      "sqlChangedRows": 3,
+      "sqlResultBytes": 3261,
+      "milliseconds": 28.66
+    },
+    {
+      "path": "/api/session",
+      "status": 200,
+      "bytes": 4081,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 4400,
+      "milliseconds": 136.46
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 277,
+      "sqlStatements": 12,
+      "sqlResultRows": 8,
+      "sqlChangedRows": 3,
+      "sqlResultBytes": 3027,
+      "milliseconds": 18.95
+    },
+    {
+      "path": "/api/session",
+      "status": 200,
+      "bytes": 3221,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 3539,
+      "milliseconds": 120.63
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 1392,
+      "sqlStatements": 6,
+      "sqlResultRows": 1,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 1309,
+      "milliseconds": 26.62
+    },
+    {
+      "path": "/api/session",
+      "status": 200,
+      "bytes": 3221,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 3539,
+      "milliseconds": 113.64
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 186,
+      "sqlStatements": 13,
+      "sqlResultRows": 6,
+      "sqlChangedRows": 3,
+      "sqlResultBytes": 1463,
+      "milliseconds": 24.66
+    },
+    {
+      "path": "/api/session",
+      "status": 200,
+      "bytes": 3221,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 3539,
+      "milliseconds": 105.79
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 277,
+      "sqlStatements": 12,
+      "sqlResultRows": 6,
+      "sqlChangedRows": 3,
+      "sqlResultBytes": 1558,
+      "milliseconds": 18.03
+    },
+    {
+      "path": "/api/session",
+      "status": 200,
+      "bytes": 4081,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 4399,
+      "milliseconds": 105.53
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 2409,
+      "sqlStatements": 6,
+      "sqlResultRows": 3,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 2416,
+      "milliseconds": 28.56
+    },
+    {
+      "path": "/api/session",
+      "status": 200,
+      "bytes": 4082,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 4399,
+      "milliseconds": 110.44
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 186,
+      "sqlStatements": 13,
+      "sqlResultRows": 14,
+      "sqlChangedRows": 3,
+      "sqlResultBytes": 3259,
+      "milliseconds": 16.45
+    },
+    {
+      "path": "/api/session",
+      "status": 200,
+      "bytes": 4082,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 4399,
+      "milliseconds": 131.33
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 277,
+      "sqlStatements": 12,
+      "sqlResultRows": 8,
+      "sqlChangedRows": 3,
+      "sqlResultBytes": 3018,
+      "milliseconds": 20.48
+    },
+    {
+      "path": "/api/session",
+      "status": 200,
+      "bytes": 3221,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 3538,
+      "milliseconds": 106.59
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 1392,
+      "sqlStatements": 6,
+      "sqlResultRows": 1,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 1309,
+      "milliseconds": 22
+    },
+    {
+      "path": "/api/session",
+      "status": 200,
+      "bytes": 3221,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 3538,
+      "milliseconds": 105.11
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 186,
+      "sqlStatements": 13,
+      "sqlResultRows": 6,
+      "sqlChangedRows": 3,
+      "sqlResultBytes": 1463,
+      "milliseconds": 17.36
+    },
+    {
+      "path": "/api/session",
+      "status": 200,
+      "bytes": 3221,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 3538,
+      "milliseconds": 108.78
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 277,
+      "sqlStatements": 12,
+      "sqlResultRows": 6,
+      "sqlChangedRows": 3,
+      "sqlResultBytes": 1558,
+      "milliseconds": 16.71
+    },
+    {
+      "path": "/api/session",
+      "status": 200,
+      "bytes": 4082,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 4399,
+      "milliseconds": 103.64
+    },
+    {
+      "path": "/api/session",
+      "status": 200,
+      "bytes": 4082,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 4399,
+      "milliseconds": 115.5
+    },
+    {
+      "path": "/api/playtest-week",
+      "status": 200,
+      "bytes": 399,
+      "sqlStatements": 226,
+      "sqlResultRows": 410,
+      "sqlChangedRows": 40,
+      "sqlResultBytes": 105999,
+      "milliseconds": 419.81
+    },
+    {
+      "path": "/api/playtest-week",
+      "status": 200,
+      "bytes": 270,
+      "sqlStatements": 433,
+      "sqlResultRows": 801,
+      "sqlChangedRows": 307,
+      "sqlResultBytes": 173137,
+      "milliseconds": 1153.84
+    },
+    {
+      "path": "/api/playtest-week",
+      "status": 200,
+      "bytes": 137,
+      "sqlStatements": 11,
+      "sqlResultRows": 5,
+      "sqlChangedRows": 2,
+      "sqlResultBytes": 423,
+      "milliseconds": 14.77
+    },
+    {
+      "path": "/api/playtest-week",
+      "status": 200,
+      "bytes": 137,
+      "sqlStatements": 11,
+      "sqlResultRows": 5,
+      "sqlChangedRows": 2,
+      "sqlResultBytes": 418,
+      "milliseconds": 17.86
+    },
+    {
+      "path": "/api/playtest-week",
+      "status": 200,
+      "bytes": 134,
+      "sqlStatements": 16,
+      "sqlResultRows": 6,
+      "sqlChangedRows": 3,
+      "sqlResultBytes": 289,
+      "milliseconds": 13.05
+    },
+    {
+      "path": "/api/admin",
+      "status": 200,
+      "bytes": 1799,
+      "sqlStatements": 9,
+      "sqlResultRows": 8,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 1383,
+      "milliseconds": 23.13
+    },
+    {
+      "path": "/api/session",
+      "status": 200,
+      "bytes": 3881,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 4188,
+      "milliseconds": 307.83
+    },
+    {
+      "path": "/api/session",
+      "status": 200,
+      "bytes": 3881,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 4188,
+      "milliseconds": 148.17
+    },
+    {
+      "path": "/api/playtest-week",
+      "status": 200,
+      "bytes": 399,
+      "sqlStatements": 228,
+      "sqlResultRows": 455,
+      "sqlChangedRows": 44,
+      "sqlResultBytes": 119819,
+      "milliseconds": 327.96
+    },
+    {
+      "path": "/api/playtest-week",
+      "status": 200,
+      "bytes": 270,
+      "sqlStatements": 452,
+      "sqlResultRows": 863,
+      "sqlChangedRows": 322,
+      "sqlResultBytes": 192795,
+      "milliseconds": 836.61
+    },
+    {
+      "path": "/api/playtest-week",
+      "status": 200,
+      "bytes": 137,
+      "sqlStatements": 11,
+      "sqlResultRows": 5,
+      "sqlChangedRows": 2,
+      "sqlResultBytes": 498,
+      "milliseconds": 17.35
+    },
+    {
+      "path": "/api/playtest-week",
+      "status": 200,
+      "bytes": 137,
+      "sqlStatements": 11,
+      "sqlResultRows": 5,
+      "sqlChangedRows": 2,
+      "sqlResultBytes": 497,
+      "milliseconds": 13.7
+    },
+    {
+      "path": "/api/playtest-week",
+      "status": 200,
+      "bytes": 134,
+      "sqlStatements": 16,
+      "sqlResultRows": 6,
+      "sqlChangedRows": 3,
+      "sqlResultBytes": 288,
+      "milliseconds": 13.46
+    },
+    {
+      "path": "/api/admin",
+      "status": 200,
+      "bytes": 2060,
+      "sqlStatements": 9,
+      "sqlResultRows": 9,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 1646,
+      "milliseconds": 10.75
+    },
+    {
+      "path": "/api/session",
+      "status": 200,
+      "bytes": 3979,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 4082,
+      "milliseconds": 113.13
+    },
+    {
+      "path": "/api/session",
+      "status": 200,
+      "bytes": 3979,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 4082,
+      "milliseconds": 114.62
+    },
+    {
+      "path": "/api/playtest-week",
+      "status": 200,
+      "bytes": 399,
+      "sqlStatements": 227,
+      "sqlResultRows": 455,
+      "sqlChangedRows": 43,
+      "sqlResultBytes": 118930,
+      "milliseconds": 328.27
+    },
+    {
+      "path": "/api/playtest-week",
+      "status": 200,
+      "bytes": 270,
+      "sqlStatements": 448,
+      "sqlResultRows": 849,
+      "sqlChangedRows": 324,
+      "sqlResultBytes": 190761,
+      "milliseconds": 837.72
+    },
+    {
+      "path": "/api/playtest-week",
+      "status": 200,
+      "bytes": 137,
+      "sqlStatements": 11,
+      "sqlResultRows": 5,
+      "sqlChangedRows": 2,
+      "sqlResultBytes": 497,
+      "milliseconds": 13.8
+    },
+    {
+      "path": "/api/playtest-week",
+      "status": 200,
+      "bytes": 137,
+      "sqlStatements": 11,
+      "sqlResultRows": 5,
+      "sqlChangedRows": 2,
+      "sqlResultBytes": 498,
+      "milliseconds": 19.77
+    },
+    {
+      "path": "/api/playtest-week",
+      "status": 200,
+      "bytes": 134,
+      "sqlStatements": 16,
+      "sqlResultRows": 6,
+      "sqlChangedRows": 3,
+      "sqlResultBytes": 288,
+      "milliseconds": 10.63
+    },
+    {
+      "path": "/api/admin",
+      "status": 200,
+      "bytes": 2100,
+      "sqlStatements": 9,
+      "sqlResultRows": 9,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 1686,
+      "milliseconds": 10.15
+    },
+    {
+      "path": "/api/session",
+      "status": 200,
+      "bytes": 3741,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 3952,
+      "milliseconds": 99.58
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 12986,
+      "sqlStatements": 4,
+      "sqlResultRows": 13,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 14471,
+      "milliseconds": 87.91
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 734,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 728,
+      "milliseconds": 7.31
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 3511,
+      "sqlStatements": 1,
+      "sqlResultRows": 1,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 3919,
+      "milliseconds": 714.27
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 43739,
+      "sqlStatements": 4,
+      "sqlResultRows": 1,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 27,
+      "milliseconds": 6.66
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 13616,
+      "sqlStatements": 5,
+      "sqlResultRows": 13,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 7422,
+      "milliseconds": 80.42
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 27657,
+      "sqlStatements": 2,
+      "sqlResultRows": 27,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 16969,
+      "milliseconds": 96.93
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 1756,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 1017,
+      "milliseconds": 40.03
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 27542,
+      "sqlStatements": 2,
+      "sqlResultRows": 27,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 16945,
+      "milliseconds": 41.81
+    },
+    {
+      "path": "/api/session",
+      "status": 200,
+      "bytes": 3238,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 3450,
+      "milliseconds": 587.67
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 27542,
+      "sqlStatements": 2,
+      "sqlResultRows": 27,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 16945,
+      "milliseconds": 32.1
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 1570,
+      "sqlStatements": 2,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 1007,
+      "milliseconds": 19.5
+    },
+    {
+      "path": "/api/card",
+      "status": 400,
+      "bytes": 55,
+      "sqlStatements": 7,
+      "sqlResultRows": 5,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 499,
+      "milliseconds": 30.1
+    },
+    {
+      "path": "/api/card",
+      "status": 400,
+      "bytes": 55,
+      "sqlStatements": 7,
+      "sqlResultRows": 5,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 499,
+      "milliseconds": 31.3
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 3008,
+      "sqlStatements": 1,
+      "sqlResultRows": 1,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 3417,
+      "milliseconds": 310.5
+    }
+  ],
+  "errors": [
+    [
+      401,
+      "https://127.0.0.1:38591/api/session",
+      null
+    ],
+    [
+      401,
+      "https://127.0.0.1:38591/api/session",
+      null
+    ],
+    [
+      400,
+      "https://127.0.0.1:38591/api/card",
+      "submitContractOffer"
+    ],
+    [
+      400,
+      "https://127.0.0.1:38591/api/card",
+      "submitContractOffer"
+    ]
+  ],
+  "extra": [
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org",
+    "commons.wikimedia.org"
+  ],
+  "measures": [
+    [
+      "crown375",
+      375,
+      667,
+      375,
+      2056,
+      0,
+      27,
+      3
+    ],
+    [
+      "crown390",
+      390,
+      844,
+      390,
+      2046,
+      0,
+      27,
+      3
+    ],
+    [
+      "crown430",
+      430,
+      932,
+      430,
+      2035,
+      0,
+      27,
+      3
+    ],
+    [
+      "challenge",
+      390,
+      844,
+      390,
+      1348,
+      452,
+      19,
+      0
+    ],
+    [
+      "accept",
+      375,
+      667,
+      375,
+      1633,
+      860,
+      21,
+      0
+    ],
+    [
+      "empty375",
+      375,
+      667,
+      375,
+      1564,
+      0,
+      18,
+      3
+    ],
+    [
+      "empty390",
+      390,
+      844,
+      390,
+      1524,
+      0,
+      18,
+      3
+    ],
+    [
+      "empty430",
+      430,
+      932,
+      430,
+      1527,
+      0,
+      18,
+      3
+    ],
+    [
+      "pick",
+      390,
+      844,
+      390,
+      1414,
+      0,
+      68,
+      31
+    ],
+    [
+      "shelley",
+      390,
+      844,
+      390,
+      1414,
+      0,
+      33,
+      5
+    ],
+    [
+      "angle",
+      390,
+      844,
+      390,
+      1869,
+      545,
+      46,
+      6
+    ],
+    [
+      "lines",
+      390,
+      844,
+      390,
+      1869,
+      545,
+      67,
+      8
+    ],
+    [
+      "brief",
+      390,
+      844,
+      390,
+      1869,
+      545,
+      27,
+      9
+    ],
+    [
+      "full",
+      390,
+      844,
+      390,
+      2588,
+      1736,
+      30,
+      7
+    ],
+    [
+      "bothready",
+      375,
+      667,
+      375,
+      1564,
+      0,
+      21,
+      3
+    ],
+    [
+      "crown1",
+      390,
+      844,
+      390,
+      1969,
+      847,
+      13,
+      1
+    ],
+    [
+      "crown2",
+      390,
+      844,
+      390,
+      2561,
+      1430,
+      14,
+      1
+    ],
+    [
+      "crownend",
+      390,
+      844,
+      390,
+      4109,
+      3118,
+      19,
+      1
+    ],
+    [
+      "heat",
+      390,
+      844,
+      390,
+      2165,
+      0,
+      30,
+      3
+    ],
+    [
+      "respect",
+      390,
+      844,
+      390,
+      1389,
+      0,
+      29,
+      4
+    ],
+    [
+      "lotteryend",
+      390,
+      844,
+      390,
+      2640,
+      1009,
+      16,
+      1
+    ],
+    [
+      "title",
+      390,
+      844,
+      390,
+      2640,
+      1224,
+      16,
+      1
+    ],
+    [
+      "settled",
+      390,
+      844,
+      390,
+      3500,
+      2562,
+      21,
+      0
+    ],
+    [
+      "week7",
+      390,
+      844,
+      390,
+      1992,
+      0,
+      28,
+      3
+    ],
+    [
+      "contracts",
+      390,
+      844,
+      390,
+      1298,
+      0,
+      18,
+      0
+    ],
+    [
+      "cody",
+      390,
+      844,
+      390,
+      1346,
+      0,
+      25,
+      6
+    ],
+    [
+      "offer",
+      390,
+      844,
+      390,
+      2974,
+      502,
+      34,
+      7
+    ],
+    [
+      "counter",
+      375,
+      667,
+      375,
+      3310,
+      1451,
+      39,
+      7
+    ],
+    [
+      "offerfail",
+      390,
+      844,
+      390,
+      3070,
+      2130,
+      34,
+      7
+    ]
+  ],
+  "reqs": [
+    [
+      "/api/session",
+      null
+    ],
+    [
+      "/api/session",
+      null
+    ],
+    [
+      "/api/auth",
+      null
+    ],
+    [
+      "/api/auth",
+      null
+    ],
+    [
+      "/api/session",
+      null
+    ],
+    [
+      "/api/session",
+      null
+    ],
+    [
+      "/api/card",
+      "business"
+    ],
+    [
+      "/api/card",
+      "ratingsChallenges"
+    ],
+    [
+      "/api/card",
+      "changeRatingsChallenge"
+    ],
+    [
+      "/api/card",
+      "ratingsChallenges"
+    ],
+    [
+      "/api/card",
+      "business"
+    ],
+    [
+      "/api/card",
+      "ratingsChallenges"
+    ],
+    [
+      "/api/card",
+      "changeRatingsChallenge"
+    ],
+    [
+      "/api/card",
+      "ratingsChallenges"
+    ],
+    [
+      "/api/card",
+      "overview"
+    ],
+    [
+      "/api/card",
+      "load"
+    ],
+    [
+      "/api/card",
+      "talent"
+    ],
+    [
+      "/api/card",
+      "kpWorkspace"
+    ],
+    [
+      "/api/card",
+      "talent"
+    ],
+    [
+      "/api/card",
+      "talent"
+    ],
+    [
+      "/api/card",
+      "save"
+    ],
+    [
+      "/api/card",
+      "load"
+    ],
+    [
+      "/api/card",
+      "talent"
+    ],
+    [
+      "/api/card",
+      "save"
+    ],
+    [
+      "/api/card",
+      "load"
+    ],
+    [
+      "/api/card",
+      "ready"
+    ],
+    [
+      "/api/card",
+      "load"
+    ],
+    [
+      "/api/card",
+      "overview"
+    ],
+    [
+      "/api/session",
+      null
+    ],
+    [
+      "/api/admin",
+      null
+    ],
+    [
+      "/api/playtest-week",
+      null
+    ],
+    [
+      "/api/playtest-week",
+      null
+    ],
+    [
+      "/api/playtest-week",
+      null
+    ],
+    [
+      "/api/playtest-week",
+      null
+    ],
+    [
+      "/api/playtest-week",
+      null
+    ],
+    [
+      "/api/admin",
+      null
+    ],
+    [
+      "/api/card",
+      "overview"
+    ],
+    [
+      "/api/card",
+      "legendsVault"
+    ],
+    [
+      "/api/card",
+      "results"
+    ],
+    [
+      "/api/results-commentary",
+      null
+    ],
+    [
+      "/api/card",
+      "overview"
+    ],
+    [
+      "/api/card",
+      "load"
+    ],
+    [
+      "/api/card",
+      "talent"
+    ],
+    [
+      "/api/card",
+      "save"
+    ],
+    [
+      "/api/card",
+      "load"
+    ],
+    [
+      "/api/card",
+      "ready"
+    ],
+    [
+      "/api/card",
+      "load"
+    ],
+    [
+      "/api/admin",
+      null
+    ],
+    [
+      "/api/playtest-week",
+      null
+    ],
+    [
+      "/api/playtest-week",
+      null
+    ],
+    [
+      "/api/playtest-week",
+      null
+    ],
+    [
+      "/api/playtest-week",
+      null
+    ],
+    [
+      "/api/playtest-week",
+      null
+    ],
+    [
+      "/api/playtest-week",
+      null
+    ],
+    [
+      "/api/admin",
+      null
+    ],
+    [
+      "/api/card",
+      "overview"
+    ],
+    [
+      "/api/card",
+      "legendsVault"
+    ],
+    [
+      "/api/card",
+      "results"
+    ],
+    [
+      "/api/results-commentary",
+      null
+    ],
+    [
+      "/api/admin",
+      null
+    ],
+    [
+      "/api/playtest-week",
+      null
+    ],
+    [
+      "/api/playtest-week",
+      null
+    ],
+    [
+      "/api/playtest-week",
+      null
+    ],
+    [
+      "/api/playtest-week",
+      null
+    ],
+    [
+      "/api/playtest-week",
+      null
+    ],
+    [
+      "/api/admin",
+      null
+    ],
+    [
+      "/api/playtest-week",
+      null
+    ],
+    [
+      "/api/playtest-week",
+      null
+    ],
+    [
+      "/api/playtest-week",
+      null
+    ],
+    [
+      "/api/playtest-week",
+      null
+    ],
+    [
+      "/api/playtest-week",
+      null
+    ],
+    [
+      "/api/admin",
+      null
+    ],
+    [
+      "/api/playtest-week",
+      null
+    ],
+    [
+      "/api/playtest-week",
+      null
+    ],
+    [
+      "/api/playtest-week",
+      null
+    ],
+    [
+      "/api/playtest-week",
+      null
+    ],
+    [
+      "/api/playtest-week",
+      null
+    ],
+    [
+      "/api/admin",
+      null
+    ],
+    [
+      "/api/playtest-week",
+      null
+    ],
+    [
+      "/api/playtest-week",
+      null
+    ],
+    [
+      "/api/playtest-week",
+      null
+    ],
+    [
+      "/api/playtest-week",
+      null
+    ],
+    [
+      "/api/playtest-week",
+      null
+    ],
+    [
+      "/api/admin",
+      null
+    ],
+    [
+      "/api/card",
+      "business"
+    ],
+    [
+      "/api/card",
+      "ratingsChallenges"
+    ],
+    [
+      "/api/card",
+      "overview"
+    ],
+    [
+      "/api/card",
+      "legendsVault"
+    ],
+    [
+      "/api/card",
+      "contracts"
+    ],
+    [
+      "/api/card",
+      "wrestlerDirectory"
+    ],
+    [
+      "/api/card",
+      "wrestlerDirectory"
+    ],
+    [
+      "/api/card",
+      "wrestlerDirectory"
+    ],
+    [
+      "/api/session",
+      null
+    ],
+    [
+      "/api/card",
+      "wrestlerDirectory"
+    ],
+    [
+      "/api/card",
+      "wrestlerDirectory"
+    ],
+    [
+      "/api/card",
+      "submitContractOffer"
+    ],
+    [
+      "/api/card",
+      "submitContractOffer"
+    ],
+    [
+      "/api/card",
+      "overview"
+    ]
+  ]
+}

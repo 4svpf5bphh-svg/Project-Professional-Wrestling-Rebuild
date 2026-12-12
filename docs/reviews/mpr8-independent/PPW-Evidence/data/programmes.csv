@@ -1,0 +1,26 @@
+world_id,company,ai_authored,programme_key,status,heat,match_count,segment_count
+ring-duo,Crown Wrestling,f,PERSON:samoa-joe<>PERSON:will-ospreay,ACTIVE,59.88,1,1
+ring-duo,Territory Wrestling 2,t,PERSON:talent-2-10<>PERSON:talent-2-11,COMPLETED,75.29,1,2
+ring-duo,Territory Wrestling 2,t,SOLO:PERSON:talent-2-9,ACTIVE,73.65,1,1
+ring-duo,Territory Wrestling 3,t,PERSON:talent-3-10<>PERSON:talent-3-11,COMPLETED,74.33,1,2
+ring-duo,Territory Wrestling 3,t,PERSON:talent-3-8<>PERSON:talent-3-9,ACTIVE,70.93,0,2
+world-131225,AEW,t,RELATIONSHIP:PERSON:person-0184|PERSON:person-0427,ACTIVE,58.65,0,1
+world-131225,AEW,t,RELATIONSHIP:PERSON:person-0200|PERSON:person-0355,COMPLETED,72.7,1,3
+world-131225,CMLL,t,PERSON:person-0141<>PERSON:person-0210,COMPLETED,75.65,1,2
+world-131225,Crown Federation,t,PERSON:person-0418<>PERSON:person-0424,ACTIVE,57.86,0,2
+world-131225,Ironclad Combat,t,SOLO:PERSON:person-0315,ACTIVE,68.51,1,2
+world-131225,NJPW,t,PERSON:person-0231<>PERSON:person-0408,ACTIVE,62.46,0,1
+world-131225,NJPW,t,PERSON:person-0241<>PERSON:person-0408,COMPLETED,68.92,1,2
+world-131225,NJPW,t,PERSON:person-0256<>PERSON:person-0414,ACTIVE,59.43,0,2
+world-131225,NXT,t,PERSON:person-0471<>PERSON:person-0483,ACTIVE,51.76,0,2
+world-131225,NXT,t,RELATIONSHIP:PERSON:person-0463|PERSON:person-0468,ACTIVE,66.42,0,2
+world-131225,ROH,t,PERSON:person-0504<>PERSON:person-0508,ACTIVE,66.32,0,2
+world-131225,STARDOM,t,PERSON:person-0566|PERSON:person-0573<>PERSON:person-0591|PERSON:person-0592,COMPLETED,66.72,1,1
+world-131225,STARDOM,t,PERSON:person-0581<>PERSON:person-0593,ACTIVE,58.27,0,2
+world-131225,Titan Wrestling,t,PERSON:person-0130<>PERSON:person-0204,COMPLETED,67.69,1,2
+world-131225,TNA Wrestling,t,PERSON:person-0279|PERSON:person-0283<>PERSON:person-0287|PERSON:person-0290,ACTIVE,66.07,0,2
+world-131225,TNA Wrestling,t,RELATIONSHIP:PERSON:person-0270|PERSON:person-0276,COMPLETED,62.29,0,2
+world-131225,Vanguard Alliance,t,SOLO:PERSON:person-0426,ACTIVE,64.96,1,1
+world-131225,WWE,t,PERSON:person-0446<>PERSON:person-0447,ACTIVE,70.38,0,1
+world-131225,WWE,t,RELATIONSHIP:PERSON:person-0021|PERSON:person-0049,COMPLETED,62.04,1,2
+world-131225,WWE,t,RELATIONSHIP:PERSON:person-0460|PERSON:person-0472,ACTIVE,53.01,0,1

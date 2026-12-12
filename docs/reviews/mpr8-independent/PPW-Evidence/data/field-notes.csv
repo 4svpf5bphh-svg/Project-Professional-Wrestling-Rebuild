@@ -1,0 +1,18 @@
+save,point,measurement,value,unit
+gen,close W5,relationship change rows,21,rows
+gen,close W5,people with contract priorities,645,of 645
+duo,close W6,people with contract priorities,0,of 48
+duo,close W1,Joe vs Ospreay heat,66.67,pts
+duo,close W2,Joe vs Ospreay heat,77.81,pts
+duo,close W6,Joe vs Ospreay heat,59.88,pts
+duo,open W1,Atlas live strength,70,pts
+duo,open W1,Crown live strength,70,pts
+duo,close W6,Atlas live strength,63.8,pts
+duo,close W6,Crown live strength,69.2,pts
+duo,close W6,Crown cash,2937410,game dollars
+duo,close W6,Atlas cash,2923930,game dollars
+gen,W3,planner sent,LEAN,productionLevel
+gen,W3,planner persisted,NULL,production_level
+gen,W3,reloaded,STANDARD,productionLevel
+both,after play,provider requests,0,requests
+both,after play,provider usage rows,0,rows

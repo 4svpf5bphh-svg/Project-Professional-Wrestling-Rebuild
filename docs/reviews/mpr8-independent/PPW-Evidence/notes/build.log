@@ -1,0 +1,179 @@
+
+> web:release
+> node scripts/verify-arena-pulse-media.mjs && node scripts/verify-broadcast-intros.mjs && npm run web:build && node scripts/verify-arena-pulse-media.mjs --dist && node scripts/verify-broadcast-intros.mjs --dist && node scripts/verify-legend-release-bundle.mjs
+
+OK apps/web/public/branding/arena-pulse/backstage.webp
+OK apps/web/public/branding/arena-pulse/championship.webp
+OK apps/web/public/branding/arena-pulse/crowd.webp
+OK apps/web/public/branding/arena-pulse/dirt.webp
+OK apps/web/public/branding/arena-pulse/hot.webp
+OK apps/web/public/branding/arena-pulse/install-art.webp
+OK apps/web/public/branding/arena-pulse/weekly-angle.webp
+OK apps/web/public/branding/arena-pulse/weekly-match.webp
+OK apps/web/public/branding/arena-pulse/wire.webp
+OK apps/web/public/branding/arena-pulse/world.webp
+OK apps/web/public/cinematics/breakthrough.mp4
+OK apps/web/public/cinematics/five-star.mp4
+OK apps/web/public/cinematics/hall.mp4
+OK apps/web/public/cinematics/legend.mp4
+OK apps/web/public/cinematics/opening.mp4
+OK apps/web/public/cinematics/retirement.mp4
+OK apps/web/public/branding/arena-pulse/legacy/boardroom.webp
+OK apps/web/public/branding/arena-pulse/legacy/championship-unification.webp
+OK apps/web/public/branding/arena-pulse/legacy/contract-desk.webp
+OK apps/web/public/branding/arena-pulse/legacy/developmental-dojo.webp
+OK apps/web/public/branding/arena-pulse/legacy/era-spectacle.webp
+OK apps/web/public/branding/arena-pulse/legacy/era-stars.webp
+OK apps/web/public/branding/arena-pulse/legacy/era-stories.webp
+OK apps/web/public/branding/arena-pulse/legacy/era-technique.webp
+OK apps/web/public/branding/arena-pulse/legacy/news-departure.webp
+OK apps/web/public/branding/arena-pulse/legacy/news-dirt-sheets.webp
+OK apps/web/public/branding/arena-pulse/legacy/news-hot-tag.webp
+OK apps/web/public/branding/arena-pulse/legacy/news-industry-news.webp
+OK apps/web/public/branding/arena-pulse/legacy/news-injury-update.webp
+OK apps/web/public/branding/arena-pulse/legacy/news-press-room.webp
+OK apps/web/public/branding/arena-pulse/legacy/news-programme-update.webp
+OK apps/web/public/branding/arena-pulse/legacy/news-ratings-war.webp
+OK apps/web/public/branding/arena-pulse/legacy/news-return.webp
+OK apps/web/public/branding/arena-pulse/legacy/news-signing.webp
+OK apps/web/public/branding/arena-pulse/legacy/news-title-news.webp
+OK apps/web/public/branding/arena-pulse/legacy/news-wire.webp
+OK apps/web/public/branding/arena-pulse/legacy/tournaments.webp
+OK apps/web/public/branding/arena-pulse/right-hand-brick.webp
+OK apps/web/public/branding/arena-pulse/right-hand-syble.webp
+39 approved source media files verified.
+OK intro-arena-pulse.mp4 · 1988412 bytes
+OK intro-prime-time-combat.mp4 · 2788719 bytes
+OK intro-saturday-night-territory.mp4 · 1812336 bytes
+OK intro-midnight-frequency.mp4 · 2526502 bytes
+OK intro-prizefight.mp4 · 1863353 bytes
+OK intro-renegade-tv.mp4 · 2607968 bytes
+OK intro-the-grand-stage.mp4 · 1795526 bytes
+OK intro-bookervision-2002.mp4 · 2621819 bytes
+OK intro-strong-style-network.mp4 · 2344803 bytes
+OK intro-lucha-fiesta.mp4 · 2863782 bytes
+OK intro-premium-live.mp4 · 2370564 bytes
+OK intro-vegas-lights.mp4 · 2659063 bytes
+Verified 12 source broadcast introductions · 28242847 bytes
+
+> web:build
+> node scripts/verify-v22.2-belts.mjs && node scripts/install-original-legends.mjs && node scripts/build-brand-assets.mjs && vite build && node scripts/verify-v22.2-belts.mjs --dist
+
+OK apps/web/public/branding/arena-pulse/belts/world.webp
+OK apps/web/public/branding/arena-pulse/belts/secondary.webp
+OK apps/web/public/branding/arena-pulse/belts/tag.webp
+OK apps/web/public/branding/arena-pulse/belts/women.webp
+Four V22.2 championship assets verified.
+Installed and SHA256-verified 95 user-supplied original Legend assets; Undertaker retained.
+Original source-photo usage rights remain unverified for wider publication.
+Prepared approved PPW intro, install icons and crisp news mastheads
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 296 modules transformed.
+rendering chunks...
+PPW initial gzip transfer bytes: {"initialJs":57487,"initialCss":172822,"total":230309,"bookingEditor":62155}
+computing gzip size...
+../../dist/web/index.html                                  0.87 kB │ gzip:   0.48 kB
+../../dist/web/assets/premium-press-screen-Z27mOWD3.css    1.15 kB │ gzip:   0.58 kB
+../../dist/web/assets/operator-desks-DG8FG3We.css          5.50 kB │ gzip:   1.66 kB
+../../dist/web/assets/promoter-relations-N3uQVgxN.css      6.17 kB │ gzip:   1.78 kB
+../../dist/web/assets/kayfabe-desk-V48azpUa.css            8.15 kB │ gzip:   2.27 kB
+../../dist/web/assets/achievements-desk-D5v_z_mj.css       8.61 kB │ gzip:   2.43 kB
+../../dist/web/assets/results-presentation-DAuI5W_p.css   16.75 kB │ gzip:   3.52 kB
+../../dist/web/assets/world-calendar-D4emncej.css         20.71 kB │ gzip:   4.89 kB
+../../dist/web/assets/card-browser-DxJ-Efde.css           43.29 kB │ gzip:   8.93 kB
+../../dist/web/assets/show-results-BcZNgRkO.css           54.59 kB │ gzip:  11.84 kB
+../../dist/web/assets/index-DCCmKFPX.css                 922.78 kB │ gzip: 172.81 kB
+../../dist/web/assets/premium-press-screen-ULDEvZWz.js     2.22 kB │ gzip:   1.09 kB
+../../dist/web/assets/booking-psychology-BWX2ReQ5.js       2.22 kB │ gzip:   1.15 kB
+../../dist/web/assets/results-presentation-DBSW0eIz.js     3.46 kB │ gzip:   1.58 kB
+../../dist/web/assets/achievements-desk-CMK3oLpk.js        6.84 kB │ gzip:   2.74 kB
+../../dist/web/assets/career-desk-DF-tUm77.js              8.31 kB │ gzip:   3.40 kB
+../../dist/web/assets/gorilla-desk-CB7wUdTy.js             9.51 kB │ gzip:   4.17 kB
+../../dist/web/assets/bookable-match-DE_dbiSz.js          17.57 kB │ gzip:   5.62 kB
+../../dist/web/assets/kayfabe-desk-BYfNBLqn.js            23.80 kB │ gzip:   8.06 kB
+../../dist/web/assets/promoter-relations-BMSJcmTE.js      27.68 kB │ gzip:  10.47 kB
+../../dist/web/assets/world-calendar-CWDJfOcI.js          35.74 kB │ gzip:  11.91 kB
+../../dist/web/assets/operator-desks-B_7e_AN5.js          53.14 kB │ gzip:  18.57 kB
+../../dist/web/assets/show-results--Jwx4cx0.js            94.49 kB │ gzip:  32.45 kB
+../../dist/web/assets/persona-desk-CHSUFdcX.js           100.54 kB │ gzip:  31.35 kB
+../../dist/web/assets/index-DIzMyFAY.js                  168.11 kB │ gzip:  57.63 kB
+../../dist/web/assets/card-editor-CVh_fYF8.js            189.44 kB │ gzip:  62.16 kB
+../../dist/web/assets/card-browser-Rbg4URCl.js           810.30 kB │ gzip: 263.29 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 3.22s
+OK dist/web/branding/arena-pulse/belts/world.webp
+OK dist/web/branding/arena-pulse/belts/secondary.webp
+OK dist/web/branding/arena-pulse/belts/tag.webp
+OK dist/web/branding/arena-pulse/belts/women.webp
+Four V22.2 championship assets verified.
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+OK dist/web/branding/arena-pulse/backstage.webp
+OK dist/web/branding/arena-pulse/championship.webp
+OK dist/web/branding/arena-pulse/crowd.webp
+OK dist/web/branding/arena-pulse/dirt.webp
+OK dist/web/branding/arena-pulse/hot.webp
+OK dist/web/branding/arena-pulse/install-art.webp
+OK dist/web/branding/arena-pulse/weekly-angle.webp
+OK dist/web/branding/arena-pulse/weekly-match.webp
+OK dist/web/branding/arena-pulse/wire.webp
+OK dist/web/branding/arena-pulse/world.webp
+OK dist/web/cinematics/breakthrough.mp4
+OK dist/web/cinematics/five-star.mp4
+OK dist/web/cinematics/hall.mp4
+OK dist/web/cinematics/legend.mp4
+OK dist/web/cinematics/opening.mp4
+OK dist/web/cinematics/retirement.mp4
+OK dist/web/branding/arena-pulse/legacy/boardroom.webp
+OK dist/web/branding/arena-pulse/legacy/championship-unification.webp
+OK dist/web/branding/arena-pulse/legacy/contract-desk.webp
+OK dist/web/branding/arena-pulse/legacy/developmental-dojo.webp
+OK dist/web/branding/arena-pulse/legacy/era-spectacle.webp
+OK dist/web/branding/arena-pulse/legacy/era-stars.webp
+OK dist/web/branding/arena-pulse/legacy/era-stories.webp
+OK dist/web/branding/arena-pulse/legacy/era-technique.webp
+OK dist/web/branding/arena-pulse/legacy/news-departure.webp
+OK dist/web/branding/arena-pulse/legacy/news-dirt-sheets.webp
+OK dist/web/branding/arena-pulse/legacy/news-hot-tag.webp
+OK dist/web/branding/arena-pulse/legacy/news-industry-news.webp
+OK dist/web/branding/arena-pulse/legacy/news-injury-update.webp
+OK dist/web/branding/arena-pulse/legacy/news-press-room.webp
+OK dist/web/branding/arena-pulse/legacy/news-programme-update.webp
+OK dist/web/branding/arena-pulse/legacy/news-ratings-war.webp
+OK dist/web/branding/arena-pulse/legacy/news-return.webp
+OK dist/web/branding/arena-pulse/legacy/news-signing.webp
+OK dist/web/branding/arena-pulse/legacy/news-title-news.webp
+OK dist/web/branding/arena-pulse/legacy/news-wire.webp
+OK dist/web/branding/arena-pulse/legacy/tournaments.webp
+OK dist/web/branding/arena-pulse/right-hand-brick.webp
+OK dist/web/branding/arena-pulse/right-hand-syble.webp
+OK dist/web/branding/news-official-crisp.webp
+OK dist/web/branding/news-dirt-crisp.webp
+41 approved built media files verified.
+OK intro-arena-pulse.mp4 · 1988412 bytes
+OK intro-prime-time-combat.mp4 · 2788719 bytes
+OK intro-saturday-night-territory.mp4 · 1812336 bytes
+OK intro-midnight-frequency.mp4 · 2526502 bytes
+OK intro-prizefight.mp4 · 1863353 bytes
+OK intro-renegade-tv.mp4 · 2607968 bytes
+OK intro-the-grand-stage.mp4 · 1795526 bytes
+OK intro-bookervision-2002.mp4 · 2621819 bytes
+OK intro-strong-style-network.mp4 · 2344803 bytes
+OK intro-lucha-fiesta.mp4 · 2863782 bytes
+OK intro-premium-live.mp4 · 2370564 bytes
+OK intro-vegas-lights.mp4 · 2659063 bytes
+Verified 12 built broadcast introductions · 28242847 bytes
+READY: deployable build contains all 95 approved original Legends assets, including the correct Taz image, and both exact approved Bobby Heenan WebPs. Undertaker pilot retained and iPhone cache rotated.
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
