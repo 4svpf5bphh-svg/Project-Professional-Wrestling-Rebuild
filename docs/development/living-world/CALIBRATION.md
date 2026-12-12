@@ -1006,3 +1006,7 @@ The settlement expense cap, cash reserve, wage threshold, production cost and de
 ## MPR8.2 · Commissioning recovery
 
 Seed 131225, 125 shows. Week 1/13 locks used 1514/1485 queries, 487/429 write statements. No provider requests. [Measurements](../mpr8-2/EVIDENCE.md)
+
+## MPR8.2 · A · Signature booking
+
+Synthetic year certified the Rumble, four-way replacement and ladder retrieval. Two existing roster columns added to the batch. No new queries or provider calls. [Measurements](../mpr8-2/EVIDENCE.md)

@@ -1,3 +1,4 @@
+import {stipulationLabel,readMatchStipulation} from "../domain/match-stipulations.js";
 import {publishedShowSql} from "./published-show-sql.js";
 import { publicStoryBlueprintName } from "../domain/story-blueprints.js";
 /** Spectator read of verified results from another promotion.
@@ -7,7 +8,7 @@ import { publicStoryBlueprintName } from "../domain/story-blueprints.js";
 import type {TransactionPool} from "./transaction.js";
 import {withSqlClient} from "./postgres.js";
 import {readCardParticipants} from "../domain/card-participants.js";
-import {readCanonicalMatchLayout} from "../domain/match-sides.js";
+import {readCanonicalMatchLayout,requireSupportedScoringLayout} from "../domain/match-sides.js";
 import {validateCompletedShowReceipt,type CompletedShowReceipt}
  from "../domain/completed-show-receipt.js";
 export interface PublicShowEntry{
@@ -104,6 +105,10 @@ export async function readPublicCompletedShow(pool:TransactionPool,input:{
    if(!slot||slot.kind!=="MATCH"||slot.position!==match.position)
     throw new Error("Completed match was altered");
    const layout=readCanonicalMatchLayout(slot.payload);
+   const format=requireSupportedScoringLayout(layout);
+   const stipulation=readMatchStipulation((slot.payload as {stipulation?:unknown}).stipulation,format);
+   const billing=format==="BATTLE_ROYAL"?layout.participants.length+"-person battle royal · ":
+    stipulation!=="STANDARD"?stipulationLabel(stipulation)+" · ":layout.ruleset==="ELIMINATION"?"Elimination · ":"";
    const sides=layout.sides.map(side=>side.participants.map(p=>name(p.personId)));
    const winningSide=layout.sides.find(side=>side.sideId===match.actualWinnerSide);
    const winner=winningSide?.participants.map(p=>name(p.personId)).join(" & ")||null;
@@ -111,7 +116,7 @@ export async function readPublicCompletedShow(pool:TransactionPool,input:{
    if(rating!==null&&(!Number.isFinite(rating)||rating<0||rating>5))
     throw new Error("Invalid public match rating");
    entries.push({slotId:match.matchId,position:match.position,type:"MATCH",
-    headline:sides.map(side=>side.join(" & ")).join(" vs "),outcome:match.actualFinish,
+    headline:billing+sides.map(side=>side.join(" & ")).join(" vs "),outcome:match.actualFinish,
     winner,ratingStars:rating,crowdResponse:match.crowdResponse,...chapter(slot)});
   }
   for(const angle of result.segments){

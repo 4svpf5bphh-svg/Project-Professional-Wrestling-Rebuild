@@ -636,3 +636,55 @@ test("same cast in different teams or in singles has a distinct history key",asy
  }]});
  assert.ok(fallback.status==="READY"&&fallback.matches.length===1);
 });
+
+import {advertisedAttraction,premiumBilling} from "../src/domain/ai-attractions.js";
+import {readCanonicalMatchLayout,requireSupportedScoringLayout} from "../src/domain/match-sides.js";
+const special={...base,attraction:"RUMBLE" as const,eventType:"MAJOR" as const,
+ programme:showProgramme({tier:"GLOBAL",bookingClass:"PREMIUM"}),week:5,contractedDay:6,
+ roster:Array.from({length:35},(_,i)=>({...roster[0]!,personId:"p"+i,contractId:"c"+i,
+  weeklyCapacity:1,appearanceFee:100,safety:80,remainingDates:1,fatigue:10}))};
+test("Only the original advertised edition promises an attraction",()=>{
+ const id="calendar-default-ppv-royal-rumble";
+ assert.equal(advertisedAttraction("WWE",id,"Royal Rumble"),"RUMBLE");
+ assert.equal(advertisedAttraction("WWE",id,"New Year"),undefined);
+ assert.equal(advertisedAttraction("Other",id,"Royal Rumble"),undefined);
+ assert.equal(advertisedAttraction("WWE","custom","Royal Rumble"),undefined);
+});
+test("Rumble books the largest supported rested field on the actual date and authors eliminations",()=>{
+ const full=chooseAiWorldCard(special);
+ assert.equal(full.status,"READY");
+ if(full.status!=="READY")return;
+ assert.equal(full.matches.at(-1)!.participants.length,30);
+ const limited={...special,appearanceRoom:800,roster:special.roster.slice(0,13).map((p,i)=>({...p,
+  fatigue:i===1?89:5,remainingDates:i===2?0:1,bookingDivision:i===3?"MEN" as const:"WOMEN" as const})),
+  bookedShows:[{showId:"rival",day:6,venueId:"b",personIds:["p0"]},{showId:"other",day:2,venueId:"b",personIds:["p4"]}]};
+ const result=chooseAiWorldCard(limited);
+ assert.equal(result.status,"READY");
+ if(result.status!=="READY")return;
+ assert.deepEqual(chooseAiWorldCard({...limited,roster:[...limited.roster].reverse()}),result);
+ const field=readCanonicalMatchLayout(result.matches.at(-1));
+ assert.equal(requireSupportedScoringLayout(field),"BATTLE_ROYAL");
+ assert.equal(field.participants.length,8);
+ assert.equal(field.eliminationOrder.length,7);
+ assert.ok(!field.eliminationOrder.includes(field.scriptedWinnerSide!));
+ assert.ok(field.participants.every(p=>Number(p.personId.slice(1))>=5));
+ assert.equal(new Set(result.matches.flatMap(m=>m.participants.map(p=>p.personId))).size,8);
+ const fallback=chooseAiWorldCard({...limited,appearanceRoom:500});
+ assert.equal(fallback.status,"READY");
+ if(fallback.status==="READY"){
+  assert.match(premiumBilling("Royal Rumble","RUMBLE",fallback.matches),/insufficient/);
+  fallback.matches.forEach(readCanonicalMatchLayout);
+ }
+});
+test("Replacement elimination and ladder fields obey different finish and risk rules",()=>{
+ for(const attraction of ["CHAMBER","LADDER"] as const){
+  const result=chooseAiWorldCard({...special,attraction});
+  assert.equal(result.status,"READY");
+  if(result.status!=="READY")continue;
+  const main=result.matches.at(-1)!;
+  const layout=readCanonicalMatchLayout(main);
+  assert.equal(requireSupportedScoringLayout(layout),"FOUR_WAY");
+  assert.equal(layout.eliminationOrder.length,attraction==="CHAMBER"?3:0);
+  assert.equal(main.plannedFinish,attraction==="CHAMBER"?"CLEAN_PIN":"RETRIEVAL");
+ }
+});
