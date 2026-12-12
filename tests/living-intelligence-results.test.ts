@@ -11,13 +11,14 @@ const entry={slotId:"main",position:0,type:"MATCH",headline:"A victorious",summa
 test("exceptional match uses exact replay, duration, critical quality and certified finish",()=>{
  const before=JSON.stringify(entry),copy=certifiedMatchFeature(entry,"show");
  assert.match(copy.recap,/25 minutes/);assert.match(copy.recap,/B narrowly escaped the cover/);
- assert.match(copy.recap,/exceptional/i);assert.match(copy.recap,/A took the deciding three-count/);
+ assert.match(copy.recap,/exceptional/i);assert.match(copy.recap,/A pinned B for the three-count/);
+ assert.doesNotMatch(copy.recap,/took the deciding three-count|B pinned A/);
  assert.equal(JSON.stringify(entry),before);
  const cold=structuredClone(entry);cold.crowdResponse=28;
  assert.match(certifiedMatchFeature(cold,"show").recap,/exceptional.*restrained/);
  const draw=structuredClone(entry);draw.outcome="TIME_LIMIT_DRAW";draw.matchContext!.winnerNames=[];
  assert.match(certifiedMatchFeature(draw,"show").recap,/time limit expired/);
- assert.doesNotMatch(certifiedMatchFeature(draw,"show").recap,/A won|took the deciding three-count/);
+ assert.doesNotMatch(certifiedMatchFeature(draw,"show").recap,/A won|pinned|took the deciding three-count/);
 });
 test("final bell highlights exceptional wrestling without replacing title stakes",()=>{
  const show={showId:"show",showName:"Ascension",year:1,week:1,crowdResponse:96,entries:[entry],matchCount:1,angleCount:0} as CompletedShowView;

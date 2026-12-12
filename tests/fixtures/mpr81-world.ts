@@ -1,3 +1,4 @@
+import {createHash} from "node:crypto";
 import {withWorldTransaction,type TransactionPool} from "../../src/db/transaction.js";
 import {worldStaff} from "../../src/domain/world-staff.js";
 import {saveRightHandPreference,rightHandRolloverSql} from "../../src/db/right-hand.js";
@@ -33,5 +34,34 @@ export async function seedFidelityWorld(pool:TransactionPool,worldId:string){
   await tx.query(`INSERT INTO ppw_venues(world_id,venue_id,name,market_id,capacity,weekly_hire_cost,prestige,production_suitability)
    VALUES($1,'forum','Cascadia Forum','road',1450,5100,50,70)`,[worldId]);
   await tx.query(rightHandRolloverSql,[worldId,1,0,"{}",true]);
+ });
+}
+
+/** Independent final-week scenario based on the signed MPR7 accounts fixture. */
+export async function seedCommercialReview(pool:TransactionPool,world:string){
+ disposableDatabaseUrl(process.env.PPW_M8_DATABASE_URL);
+ await withWorldTransaction(pool,async tx=>{
+  const args=[world,promotionId];
+  await tx.query("UPDATE ppw_worlds SET week=4 WHERE world_id=$1",[world]);
+  await tx.query("UPDATE ppw_promotions SET weekly_media_income=30000,weekly_sponsor_income=2500 WHERE world_id=$1 AND promotion_id=$2",args);
+  await tx.query(`UPDATE ppw_commercial_deals SET end_week_index=3,mandate_target=.25,
+   mandate_progress='{"stage":"ON_TRACK","scheduled":3,"delivered":3,"assessedWeek":2,"missedReviews":0}'
+   WHERE world_id=$1 AND promotion_id=$2 AND kind='BROADCAST'`,args);
+  await tx.query(`INSERT INTO ppw_commercial_deals
+   (world_id,deal_id,promotion_id,kind,offer_code,status,baseline_income,agreed_income,start_week_index,end_week_index,source)
+   VALUES($1,'sponsor',$2,'SPONSOR','SPONSOR_LOCAL','ACTIVE',2000,2500,0,3,'HUMAN')`,args);
+  for(const week of [1,2,3]){
+   const id="comparison-"+week;
+   const json=JSON.stringify({worldId:world,promotionId,showId:id,year:1,week,resolutionId:"certified-"+id,
+    crowdResponse:82,matches:[],segments:[]});
+   await tx.query(`INSERT INTO ppw_booking_drafts(world_id,draft_id,promotion_id,year,week,status,show_day,booking_class,event_type,show_name)
+    VALUES($1,$3,$2,1,$4,'SUBMITTED',6,'REGULAR','REGULAR','Weekly review')`,[...args,id,week]);
+   await tx.query(`INSERT INTO ppw_completed_shows(world_id,promotion_id,show_id,year,week,resolution_id,crowd_response,receipt_json,receipt_digest)
+    VALUES($1,$2,$3,1,$4,$5,82,$6::jsonb,$7)`,[...args,id,week,"certified-"+id,json,createHash("sha256").update(json).digest("hex")]);
+   await tx.query(`INSERT INTO ppw_show_economics(world_id,show_id,promotion_id,year,week,attendance,expected_demand,
+    gate_revenue,venue_cost,production_cost,travel_cost,appearance_fees,total_cost,net_result,incremental_cash,
+    audience_format,tv_household_rating,estimated_viewers)
+    VALUES($1,$3,$2,1,$4,2300,2450,30000,8500,25000,1000,3500,38000,-8000,-4500,'TV',.34,340000)`,[...args,id,week]);
+  }
  });
 }

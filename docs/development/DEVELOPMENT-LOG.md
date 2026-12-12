@@ -1,4 +1,11 @@
 
+## 2026-12-12 — MPR8.1 · Scoped portfolio, weekly advice and renewal review
+
+Parent `33bd543929b27ceebc00730ed9e4a0bf65a848dd`. Only the career portfolio requests signed mentorship and the eight-week progress strip. Restored the original roster response. Added partner, cash, timing and sealed status to commercial confirmations. Corrected the stale change summary to the effective start after settlement. Signed Chromium verified changed eligibility, no resend, cancelling a network bid, one sealed sponsorship and an expired receipt. Accounted for the earlier WebKit transport-abort failure by dropping a completed receipt at the browser fetch boundary and asserting server APPLIED before retry. Signed thirteen-week development, Right Hand, linked booking and visual journeys passed. Typecheck passed, local unit rerun 1537 passed and 305 database cases skipped after updating the obsolete three-count assertion. Full PostgreSQL 318 passed before the directory scope refinement. Repeat integrated gates.
+
+Finish visual sheets and all final exact-commit checks. WebKit rerun pending. Resolve the checkpoint with `git log -1 origin/multiplayer-readiness/mpr8-1-visual-fidelity` after fetching. Release remains separate.
+
+
 ## 2026-12-12 — MPR8.1 · Booking Room and linked running order
 
 Parent `0f196f13edf23e282cd68848e5a05a61c4ccafc6`. Plan and Delegate open Planner and Staff Office Delegation. Continue a programme uses the current editable angle starter. Explicit draft and review actions retain the consent and confirm path. Restored original Backstage navigation order after the hosted presentation-recovery failure. Typecheck and 35 local wizard, recovery, Home and full booking checks passed. The signed visual test passed across 320, 390, 430 and 1280 in Chromium. It checks Dossier transitions, owner-only working ties, Dojo placement and reload, stable ticket renders, and a signed programme promo, match and attached assault through mouse, keyboard, native touch, save and reopen. The same job is wired to hosted WebKit with a tap alternative. No submission on review.

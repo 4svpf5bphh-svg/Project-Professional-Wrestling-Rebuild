@@ -31,7 +31,7 @@ export async function mountCareerDesk(root:HTMLElement,port:Port){
  top.append(button("‹ Back",()=>{if(port.back)port.back();else location.hash="#/roster";}));
  const makingStars=el("section","ppw-v22-development-projects");
  makingStars.append(el("h2","","Making Stars"),
-  el("p","ppw-v22-career-message","Plan a career push for a signed wrestler. Choose a focus, then review their certified matches and audience response."),portfolio,message,panel);
+  el("p","ppw-v22-career-message","Track certified performances and crowd response across eight weeks."),portfolio,message,panel);
  const openProjects=()=>{
   selectWorkspace(false);
   portfolio.querySelector<HTMLButtonElement>("[aria-haspopup=dialog]")?.focus();
@@ -111,7 +111,7 @@ export async function mountCareerDesk(root:HTMLElement,port:Port){
    root.querySelector<HTMLButtonElement>(".ppw-v22-development-tabs [aria-pressed=true]")?.focus();
   }));
  };
- const roster=(search="",offset=0)=>port.directory({view:"ROSTER",search,offset,limit:25,sort:"NAME"});
+ const roster=(search="",offset=0,projectEvidence=false)=>port.directory({view:"ROSTER",search,offset,limit:25,sort:"NAME",projectEvidence});
  function openPicker(trigger:HTMLButtonElement){
   const content=el("div","ppw-choice-content");
   const form=document.createElement("form");
@@ -154,7 +154,7 @@ export async function mountCareerDesk(root:HTMLElement,port:Port){
   if(directory)show(directory);
  }
  const load=async()=>{
-  try{const result=await roster();if(!root.isConnected)return;directory=result;paint();}
+  try{const result=await roster("",0,true);if(!root.isConnected)return;directory=result;paint();}
   catch(e){message.textContent=e instanceof Error?e.message:"Unable to load career portfolio";}
  };
  await load();if(directory&&!selected){const first=(directory as WrestlerDirectoryData).careerPortfolio?.[0];if(first)await select(first.id);}

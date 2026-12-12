@@ -83,7 +83,7 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
    // Keep the old list and paging context separate from the refreshed offer.
    const facts=(data:WrestlerDirectoryData)=>{
     const p=data.people.find(x=>x.personId===personId);
-    const week=(draft.family==="EXCLUSIVE"?p?.exclusiveApproachWeek:null)??data.currentWeekIndex;
+    const week=(draft.family==="EXCLUSIVE"?p?.exclusiveApproachWeek:null)??(data.currentWeekIndex+1);
     return {Availability:p?.availability.replaceAll("_"," ")??"Unavailable",
      Interest:p?.interest.replaceAll("_"," "),Start:"Y"+(Math.floor(week/52)+1)+" W"+(week%52+1),
      "Exclusive weeks":p?.exclusiveTermLimit,"Available dates":p?.offerDateLimits?.[(draft.family==="ONE_OFF"?1:draft.weeks)-1],

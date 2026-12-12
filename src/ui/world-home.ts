@@ -330,7 +330,7 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   strip.append(calendar);hero.append(strip);root.append(hero);
   if(promotion&&port.chooseAssistant){
    const assistant=rightHandPanel(promotion.rightHand,{
-    preferences:port.chooseAssistant,history:promotion.rightHand?port.openAssistantHistory:undefined,
+    compact:true,preferences:port.chooseAssistant,history:promotion.rightHand?port.openAssistantHistory:undefined,
     open:item=>{
      switch(item.category){
       case "MEDICAL":if(item.personId&&port.openWrestler)port.openWrestler(item.personId);else port.roster();break;

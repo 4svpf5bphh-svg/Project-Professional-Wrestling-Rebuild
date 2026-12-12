@@ -24,7 +24,7 @@ export type DirectoryRole="ALL"|SignedRole;
 export type DirectoryContract="ALL"|"EXCLUSIVE"|"LIMITED_NON_EXCLUSIVE";
 export type DirectoryInterest="ALL"|"OPEN_PLUS"|"INTERESTED_PLUS";
 export interface DirectoryFilter{
- view:DirectoryView;personId?:string;search?:string;division?:DirectoryDivision;
+ view:DirectoryView;projectEvidence?:boolean;personId?:string;search?:string;division?:DirectoryDivision;
  availability?:MarketAvailability;role?:DirectoryRole;contract?:DirectoryContract;
  interest?:DirectoryInterest;sort?:DirectorySort;minPopularity?:number;minOverness?:number;
  minRecognition?:number;minMomentum?:number;minInRing?:number;minCraft?:number;minPresentation?:number;
@@ -53,6 +53,7 @@ type PersonRow={
 };
 export function validateDirectoryFilter(f:DirectoryFilter){
  if(!f||!["ROSTER","MARKET"].includes(f.view)||
+  (f.projectEvidence!==undefined&&(f.view!=="ROSTER"||typeof f.projectEvidence!=="boolean"))||
   (f.personId!==undefined&&(f.view!=="MARKET"||typeof f.personId!=="string"||!f.personId||f.personId.length>200))||
   !["ALL","MEN","WOMEN","MANAGERS"].includes(f.division??"ALL")||
   !["ALL","APPROACHABLE","FREE_AGENT","NON_EXCLUSIVE"].includes(f.availability??"ALL")||
@@ -104,7 +105,7 @@ export async function readWrestlerDirectory(
     plan_wage_limit:string|null;plan_cash_reserve:string|null;plan_show_limit:string|null;
     active_roster_depth:{men:number;women:number};
     next_tv:{name:string;weekIndex:number}|null;next_ppv:{name:string;weekIndex:number}|null;
-    manager_id:string|null;projects?:Record<string,boolean|{paused:boolean;name:string;approach:string;mentor:string|null;form:[number,string][]}>|null}>(`
+    manager_id:string|null;projects?:Record<string,boolean|{paused:boolean;name:string;approach:string;mentor?:string|null;form?:[number,string][]}>|null}>(`
    SELECT w.year,w.week,w.revision,w.seed,
     owner.cash::text,
     CASE WHEN owner.weekly_media_income IS NULL OR owner.weekly_sponsor_income IS NULL
@@ -127,11 +128,12 @@ export async function readWrestlerDirectory(
       AND adviser.start_week_index<=(w.year-1)*52+w.week-1
       AND adviser.expires_week_index>=(w.year-1)*52+w.week-1
      ORDER BY adviser.staff_id LIMIT 1) AS manager_id,
-    ${f.view==="ROSTER"?`(SELECT jsonb_object_agg(p.person_id,jsonb_build_object('paused',p.paused,'name',person.name,'approach',p.approach,
-       'mentor',mentor.name,'form',coalesce((SELECT jsonb_agg(jsonb_build_array(o->'weekIndex',o->'response'))
-        FROM jsonb_array_elements(p.observations) o),'[]'::jsonb)))
+    ${f.view==="ROSTER"?`(SELECT jsonb_object_agg(p.person_id,jsonb_build_object('paused',p.paused,'name',person.name,'approach',p.approach
+       ${f.projectEvidence?`,'mentor',mentor.name,'form',coalesce((SELECT jsonb_agg(jsonb_build_array(o->'weekIndex',o->'response'))
+        FROM jsonb_array_elements(p.observations) o
+        WHERE (o->>'weekIndex')::integer BETWEEN (w.year-1)*52+w.week-9 AND (w.year-1)*52+w.week-2),'[]'::jsonb)`:""}))
      FROM ppw_career_projects p JOIN ppw_people person ON person.world_id=p.world_id AND person.person_id=p.person_id
-     LEFT JOIN ppw_people mentor ON mentor.world_id=p.world_id AND mentor.person_id=p.mentor_id
+     ${f.projectEvidence?"LEFT JOIN ppw_people mentor ON mentor.world_id=p.world_id AND mentor.person_id=p.mentor_id":""}
      WHERE p.world_id=w.world_id AND p.promotion_id=owner.promotion_id) AS projects,`:""}
     (w.phase IN ('OPEN','UPDATING') AND w.next_lock_at>clock_timestamp()) AS can_edit
    FROM ppw_worlds w JOIN ppw_promotion_controls c

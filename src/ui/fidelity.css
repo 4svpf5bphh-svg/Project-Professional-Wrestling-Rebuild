@@ -157,3 +157,24 @@ html #game .ppw-card-booking .ppw-card-bar:has(.ppw-actions) .ppw-card-open-zone
 #game .ppw-card-booking .ppw-card-bar .ppw-card-lineup{margin-top:2px}
 #game .ppw-card-booking .ppw-card-bar .ppw-card-lineup-context{font-size:11px!important}
 #game .ppw-card-booking .ppw-card-grip::after{content:attr(data-position);display:block;font:700 11px/1.2 system-ui}
+#game .ppw-right-hand-panel .ppw-advice-lead{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:start}
+#game .ppw-right-hand-panel .ppw-advice-lead>.ppw-right-hand-voice{grid-column:1/-1;border-left:3px solid var(--right-hand-accent);padding-left:9px;margin:4px 0;font:14px/1.4 system-ui}
+#game .ppw-right-hand-panel .ppw-advice-lead details{margin:0;padding:0 6px}
+#game .ppw-right-hand-panel .ppw-advice-lead details[open],#game .ppw-right-hand-panel .ppw-advice-lead details:only-child{grid-column:1/-1}
+#game .ppw-right-hand-panel .ppw-advice-lead summary{font:700 12px/1.35 system-ui;min-height:44px;padding:12px 0}
+#game .ppw-right-hand-panel .ppw-advice-lead button{min-height:44px;font-size:12px;padding:6px}
+#game .ppw-backstage-locker .ppw-right-hand-panel{margin:0;padding:10px}
+#game .ppw-backstage-locker .ppw-right-hand-header{margin-bottom:5px}
+#game .ppw-backstage-locker .ppw-right-hand-avatar{height:48px;width:39px}
+#game .ppw-backstage-locker .ppw-right-hand-header h2{font-size:17px}
+html body #game .ppw-v22-career-hero{min-height:94px;padding:12px}
+#game .ppw-v22-career-desk .ppw-v22-development-projects>h2{margin-bottom:4px;font-size:18px}
+#game .ppw-v22-career-desk .ppw-v22-career-message{margin-block:6px;font:13px/1.4 system-ui}
+#game .ppw-dojo-panel>p{font:13px/1.4 system-ui;margin-block:4px}
+body .ppw-wrestler-profile .ppw-v22-dossier-hero .ppw-profile-identity h1{font-size:clamp(25px,7vw,36px);margin:6px 0}
+body .ppw-wrestler-profile .ppw-v22-dossier-hero .ppw-profile-identity-meta{font:13px/1.3 system-ui}
+body .ppw-wrestler-profile .ppw-v22-dossier-hero .ppw-profile-role,body .ppw-wrestler-profile .ppw-v22-dossier-hero .ppw-profile-following{display:inline-block;margin:3px 7px 0 0;font-size:12px}
+body .ppw-wrestler-profile .ppw-v22-dossier-hero .ppw-profile-title-strip{margin-top:6px;padding:4px 0}
+html #game .ppw-business-head:is([data-desk=FINANCES],[data-desk=COMMERCIAL],[data-desk=TERRITORIES]){gap:4px;margin-block:5px;min-height:0}
+html #game .ppw-business-head:is([data-desk=FINANCES],[data-desk=COMMERCIAL],[data-desk=TERRITORIES]) h1{margin:0;font-size:25px!important;text-transform:none}
+#game .ppw-business-head .ppw-business-kicker{overflow-wrap:anywhere}

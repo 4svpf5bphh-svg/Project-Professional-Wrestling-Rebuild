@@ -681,7 +681,7 @@ export function mountPersonaDesk(root:HTMLElement,
    if(!pending.length)concerns.append(el("p","","No recent requests awaiting a response."));
    for(const p of pending.slice(0,4))talk(concerns,p,wrestlerLabel(p.latestIncoming!.kind));
    if(pending.length>4)concerns.append(button("All conversations",returnToMessages));
-   const note=rightHandPanel(room?.rightHand);
+   const note=rightHandPanel(room?.rightHand,{compact:true});
    if(note)locker.append(note);
    const voices=panel("Influential voices");
    if(roomLoading)voices.append(el("p","","Checking working ties…"));

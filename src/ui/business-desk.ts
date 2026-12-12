@@ -266,11 +266,17 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
   const schedule=offerCode.startsWith("BROADCAST_")&&weekday?
    " Your regular TV shows will be fixed to "+weekday+" at "+slotHour+
    ". Move conflicting existing bookings before the agreement starts.":"";
-  const mandate=view.commercialOffers.find(o=>o.code===offerCode)?.mandateTarget;
-  if(!await confirmAction((schedule||
-   "The offer will use the terms shown for this partner.")+
+  const proposed=view.commercialOffers.find(o=>o.code===offerCode);
+  if(!proposed)return;
+  const mandate=proposed.mandateTarget;
+  const current=view.commercialAgreements.find(d=>d.kind===proposed.kind&&d.endWeekIndex===currentWeek);
+  const comparison=current?" Current weekly income is "+money(current.currentWeeklyIncome??current.weeklyIncome)+".":"";
+  if(!await confirmAction((term?.name??offerCode)+" · "+money(proposed.weeklyIncome)+" per week for "+
+   proposed.termWeeks+" weeks."+comparison+schedule+
+   (view.commercialMarketShared?" Your bid stays sealed until World Lock.":"")+
+   (proposed.kind==="SPONSOR"?" "+proposed.obligation:"")+
    (mandate?" The 13-week mandate can reduce the guaranteed uplift or end the deal after notice.":"")+
-   (renewal?" The next term starts after the current one ends.":""),{
+   (current?" The next term starts after the current one ends.":""),{
     title:"Submit commercial offer?",confirm:"Submit offer",
    }))return;
   if(commercialBusy)return;
@@ -438,7 +444,10 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
   root.classList.toggle("ppw-business-ratings-focused",ratingsFocused);
   root.classList.toggle("ppw-business-approved",!ratingsFocused);
   const head=el("header","ppw-business-head");
-  head.append(el("span","ppw-business-kicker",(view?.name??"PPW").toUpperCase()+" / COMMERCIAL DEPARTMENT"),
+  head.dataset.desk=pane;
+  head.append(el("span","ppw-business-kicker",pane==="FINANCES"?"BUSINESS / FINANCES & ACCOUNTS":
+   pane==="TERRITORIES"||pane==="COMMERCIAL"?"BUSINESS / DEALS & MARKETS":
+    (view?.name??"PPW").toUpperCase()+" / COMMERCIAL DEPARTMENT"),
    el("h1","",pane==="OVERVIEW"?"Business Office":
     ({FINANCES:"Finances",COMMERCIAL:"Commercials",RATINGS:"Ratings War",
       STANDING:"Company Standing",ACTIVITY:"Financial Activity",
@@ -1887,7 +1896,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
      }
      const dealFacts=el("div","ppw-business-event-stats");
      dealFacts.append(metric("Weekly guarantee",money(deal.currentWeeklyIncome??deal.weeklyIncome)),
-      metric("Time remaining",Math.max(0,deal.endWeekIndex-now+1)+" weeks",
+      metric("Time remaining",deal.endWeekIndex===now?"Final week":Math.max(0,deal.endWeekIndex-now+1)+" weeks",
        "Ends Y"+dateAt(deal.endWeekIndex).year+" W"+dateAt(deal.endWeekIndex).week));
      item.append(dealFacts);
      if(deal.mandateTarget){
@@ -2178,7 +2187,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
        visits:plan.eventFinance.recentLocalShows??[],premiumWeeks:plan.eventFinance.recentPremiumWeeks??[]});
       output.replaceChildren();
       if(!routes.length){
-       output.append(el("p","ppw-business-muted","A scheduled show and an available home venue are needed for a comparison."));
+       output.append(el("p","ppw-business-muted","A scheduled show and eligible home and away venues are needed for a comparison."));
        return;
       }
       output.append(touringCards(routes,events),el("p","ppw-business-muted",
