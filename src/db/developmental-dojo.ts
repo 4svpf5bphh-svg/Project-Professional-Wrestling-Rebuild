@@ -1,6 +1,6 @@
 import {applyWorldCommand} from "./world-commands.js";
 import {withSqlClient} from "./postgres.js";
-import {staffAlumnusSql} from "../domain/alumni-staff-catalog.js";
+import {staffAlumnusSql,worldStaffWithAlumni} from "../domain/alumni-staff-catalog.js";
 import type {TransactionPool} from "./transaction.js";
 import type {SqlRows} from "./world-operations.js";
 
@@ -13,12 +13,18 @@ type DojoPlace={personId:string;name:string;status:"TRAINING"|"READY"|"GRADUATED
 
 async function dojoOwner(tx:SqlRows,scope:Scope){
  const [row]=await tx.query<{revision:string|number;week_index:number;book_open:boolean;
-  trainer:boolean;cash:string;places:DojoPlace[]}>(`
+  trainer:{id:string;alias:string|null;alumnus:unknown;legacy:boolean}|null;seed:string;cash:string;places:DojoPlace[]}>(`
   SELECT w.revision,(w.year-1)*52+w.week-1 AS week_index,p.cash::text,
    w.phase='OPEN' AND w.next_lock_at>clock_timestamp() AS book_open,
-   EXISTS(SELECT FROM ppw_staff_employments e WHERE
+   w.seed::text AS seed,
+   (SELECT jsonb_build_object('id',e.staff_id,'alias',alias.alias,'alumnus',${staffAlumnusSql("e")},'legacy',legacy.staff_id IS NOT NULL)
+    FROM ppw_staff_employments e
+    LEFT JOIN ppw_staff_legacy_identities legacy ON legacy.world_id=e.world_id AND legacy.staff_id=e.staff_id
+    LEFT JOIN ppw_kp_staff_aliases alias ON alias.world_id=e.world_id AND alias.promotion_id=e.promotion_id
+     AND alias.staff_id=e.staff_id AND alias.player_id=$3
+    WHERE
     (e.world_id,e.promotion_id)=(p.world_id,p.promotion_id) AND e.role='TRAINER' AND e.status='ACTIVE'
-    AND (w.year-1)*52+w.week-1 BETWEEN e.start_week_index AND e.expires_week_index) AS trainer,
+    AND (w.year-1)*52+w.week-1 BETWEEN e.start_week_index AND e.expires_week_index ORDER BY e.staff_id LIMIT 1) AS trainer,
    coalesce((SELECT jsonb_agg(to_jsonb(placed)) FROM (
     SELECT d.person_id AS "personId",person.name,d.status,d.lessons,d.match_weeks AS "matchWeeks",
      d.opened_week_index AS "openedWeek"
@@ -50,7 +56,10 @@ export function readDevelopmentalDojo(pool:TransactionPool,scope:Scope){
   const prospects=owner.trainer&&owner.book_open?await tx.query<{personId:string;name:string}>(`
    SELECT DISTINCT p.person_id AS "personId",p.name ${prospectRightsSql}
    ORDER BY p.name,p.person_id LIMIT 40`,[scope.worldId,scope.promotionId,owner.week_index]):[];
-  return {revision:Number(owner.revision),canEdit:owner.book_open,trainer:owner.trainer,
+  const trainer=owner.trainer;
+  const name=trainer&&(trainer.alias??worldStaffWithAlumni(owner.seed,trainer.legacy?[trainer.id]:[],
+   trainer.alumnus?[trainer.alumnus]:[]).find(x=>x.staffId===trainer.id)?.name);
+  return {revision:Number(owner.revision),canEdit:owner.book_open,trainer:!!trainer,...(name?{trainerName:name}:{}),
    stipend:DOJO_STIPEND,capacity:DOJO_CAPACITY,lessonsNeeded:DOJO_LESSONS,matchWeeksNeeded:DOJO_MATCH_WEEKS,
    places:owner.places,prospects};
  });

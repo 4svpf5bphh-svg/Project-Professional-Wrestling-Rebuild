@@ -185,7 +185,7 @@ for(const isLegend of [false,true])test(isLegend?
    await expect(page.locator("summary").filter({hasText:"Prince Nana"})).toBeVisible();
    if(!isLegend)await expect(page.locator("summary").filter({hasText:"Bobby Heenan"})).toHaveCount(0);
    await profile.click();
-   await page.getByRole("button",{name:"Manager dossier →",exact:true}).click();
+   await profile.getByRole("button",{name:"Manager dossier →",exact:true}).click();
    await expect(page.getByRole("heading",{name:managerName,exact:true})).toBeVisible();
    await expect(page.getByRole("dialog").getByText("Wrestling manager · Managing "+skill+"/100",{exact:true})).toBeVisible();
    if(!isLegend)await capture("d1-manager",page.getByRole("dialog"));

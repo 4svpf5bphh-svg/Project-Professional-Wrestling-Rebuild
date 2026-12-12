@@ -47,7 +47,7 @@ export async function readIndustryWorldHub(pool:TransactionPool,input:{
   // on c.year/c.week inside WHERE, which would scan the whole archive.
   const window=[worldId,lowerYear,lowerWeek,clock.year,clock.week];
   const companies=await tx.query<{promotion_id:string;name:string;
-   tier:string;media_reach:number|null;
+   tier:string;media_reach:number|null;home_market:string|null;
    latest_show_week:number|null;recent_avg_crowd:string|null;
    completed_events:number;management_mode:string;human_managed:boolean;
    human_owner_name:string|null;
@@ -63,7 +63,7 @@ export async function readIndustryWorldHub(pool:TransactionPool,input:{
        AND (c.year,c.week)<=($4::integer,$5::integer)
      GROUP BY c.promotion_id
    )
-   SELECT p.promotion_id,p.name,p.tier,p.media_reach,
+   SELECT p.promotion_id,p.name,p.tier,p.media_reach,m.name AS home_market,
     p.ai_risk_tolerance,p.ai_match_quality_preference,p.ai_star_preference,
     p.management_mode,
     (SELECT profile.display_name FROM ppw_promotion_controls human
@@ -75,7 +75,8 @@ export async function readIndustryWorldHub(pool:TransactionPool,input:{
       AND owners.active) AS human_managed,
     r.latest_show_week,
     r.recent_avg_crowd,coalesce(r.completed_events,0) AS completed_events
-   FROM ppw_promotions p LEFT JOIN recent r ON r.promotion_id=p.promotion_id
+   FROM ppw_promotions p LEFT JOIN ppw_markets m ON m.world_id=p.world_id AND m.market_id=p.home_market_id
+   LEFT JOIN recent r ON r.promotion_id=p.promotion_id
    WHERE p.world_id=$1 AND p.lifecycle='ACTIVE'
    ORDER BY p.media_reach DESC NULLS LAST,p.name ASC,p.promotion_id ASC
    LIMIT 129`,window);
@@ -151,7 +152,7 @@ export async function readIndustryWorldHub(pool:TransactionPool,input:{
     promotionId:p.promotion_id,name:p.name,tier:p.tier,
     ownerName:p.human_managed?p.human_owner_name??"Promotion owner":
       fictionalPromotionOwner(p.promotion_id),
-    rank:i+1,mediaReach:p.media_reach,
+    rank:i+1,mediaReach:p.media_reach,homeMarket:p.home_market,
     managementMode:p.management_mode,
     publicIdentity:!p.human_managed&&p.management_mode==="AI"&&
      p.ai_risk_tolerance!==null&&p.ai_match_quality_preference!==null&&

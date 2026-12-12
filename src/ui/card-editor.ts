@@ -121,6 +121,7 @@ export interface CardEditorPort{
  openMarket?():void;
  openBusiness?():void;
  openStaff?():void;
+ openDelegation?():void;
  openGorilla?(showId:string,refresh:()=>void):void;
  openIndustry?():void;
  openStables?():void;
@@ -1216,7 +1217,6 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   const heading=el("div","ppw-v22-booking-heading");
   const title=el("h1","","Booking Room");title.setAttribute("aria-label","The Card");
   heading.append(el("span","ppw-pulse-booking-kicker","CREATIVE / SHOW PRODUCTION"),title);
-  if(port.openPlanner){const links=el("div","ppw-v22-booking-links");links.append(button("Production board →",()=>port.openPlanner?.(),saving));heading.append(links);}
   bookingNav.append(heading);
   if(port.back||port.openPlanner)bookingNav.append(button(port.back?"← Back":"← Planner",
    ()=> (port.back??port.openPlanner)?.(),saving,"ppw-card-back"));
@@ -1239,7 +1239,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   const headline=el("p","ppw-muted",loading?"Loading your show…":
    view?"Year "+view.year+" · Week "+view.week+" · "+
     (view.canEdit?"Booking open":"Read only"):"Your next show");
-  top.append(headline);
+  if(!view)top.append(headline);
   if(view){
    const spotlight=el("div","ppw-card-show-identity");
    const marquee=el("div","ppw-card-show-copy");
@@ -1267,7 +1267,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    if(!loading)root.append(button("Retry",()=>{void load();}));
    return;
   }
-  if(!dirty&&!loading&&!saving&&expanded===null)appendRightHand(root,view.rightHand,"Booker’s notes");
+
   // A wizard is not on the card until Complete. Its provisional selections
   // must not silently change visible slot counts, show-time or payroll.
   const committedOrder=order.filter(id=>!inProgressWizards.has(id));
@@ -1662,6 +1662,29 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     financialRail.append(costs);
    }
   const toolbar=el("div","ppw-toolbar");
+  const tools=el("div","ppw-booking-tools");
+  if(port.openPlanner)tools.append(button("Plan",port.openPlanner,saving));
+  if(port.openDelegation)tools.append(button("Delegate",port.openDelegation,saving||dirty));
+  if(tools.childElementCount)root.append(tools);
+  if(!dirty&&!loading&&!saving&&expanded===null)appendRightHand(root,view.rightHand,"Booker’s notes");
+  if(mutable()&&!expanded&&view.programmes.length){
+   const stories=el("section","ppw-booking-continue");
+   stories.append(el("h3","","Continue a programme"));
+   for(const story of view.programmes.slice(0,2)){
+    const idea=recommendProgrammeAngles(story)[0];
+    if(!idea)continue;
+    const next=button("",()=>{
+     const slotId="angle-"+crypto.randomUUID();
+     segments.set(slotId,programmeAngleIdeaStarter(story,slotId,idea));
+     slotBookingSteps.set(slotId,"CAST");
+     order.push(slotId);expanded=slotId;startWizard(slotId);
+    });
+    next.append(el("strong","",story.label),el("small","",idea.title+" · "+idea.minutes+" min ›"));
+    stories.append(next);
+   }
+   if(view.programmes.length>2&&port.openProgrammes)stories.append(button("All programmes",port.openProgrammes));
+   if(stories.childElementCount>1)root.append(stories);
+  }
   // Match size and rules belong to the first guided screen, not a dropdown
   // taking up room above the actual running order.
   // One authoritative booking editor. There are no competing Quick/Advanced forms.
@@ -1704,7 +1727,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    },!mutable(),"ppw-add-angle ppw-action-angle"));
   if(port.skeletons&&port.changeSkeleton&&mutable()&&expanded===null){
    const panel=el("section","ppw-booking-skeleton");
-   panel.append(button(skeletonOpen?"Close skeletons":"Skeletons",()=>{
+   tools.prepend(button(skeletonOpen?"Close skeletons":"Skeletons",()=>{
     skeletonOpen=!skeletonOpen;
     if(skeletonOpen)void loadSkeletons();else render();
    },dirty||skeletonBusy));
@@ -1735,7 +1758,10 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
      panel.append(row);
     }
    }
-   toolbar.append(panel);
+   if(!tools.isConnected)root.append(tools);
+   if(skeletonOpen&&!skeletonBusy&&!skeletonError&&!view.slots.length&&!skeletons?.skeletons.length)
+    panel.append(el("small","","Save a draft with a match to create your first private skeleton."));
+   if(panel.childElementCount)tools.after(panel);
   }
   toolbar.append(actions);root.append(toolbar);
   const tournamentFixtures=(view.tournamentBouts??[]).filter(b=>
@@ -1914,6 +1940,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    // Touch/Pen/Mouse drag handle, while labelled arrows remain the accessible
    // keyboard alternative. No item moves or saves until pointer release.
    const grip=el("span","ppw-card-grip","");
+   grip.dataset.position=card.dataset.slot;
    grip.title="Drag to change running order. Keyboard: focus handle then use Up or Down.";
    grip.setAttribute("role","button");
    grip.setAttribute("tabindex","0");
@@ -3757,6 +3784,15 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    if(!inProgressWizards.has(slotId))list.append(card);
   }
   root.append(runSheet,list);
+  if(mutable()&&!expanded){
+   const quick=el("div","ppw-draft-actions");
+   const review=button("Review card",()=>{
+    const target=financialRail.childElementCount?financialRail:foot;
+    target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView({block:"start"});
+   },saving);
+   quick.append(button("Save draft",()=>void save(),saving||needsRevisionRefresh||!committedMatches.length||inProgressWizards.size>0||(!dirty&&view.ready)),review);
+   root.append(quick);
+  }
   if(financialRail.childElementCount)root.append(financialRail);
   const foot=el("div","ppw-save");
   foot.setAttribute("role","group");

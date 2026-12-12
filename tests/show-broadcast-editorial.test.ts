@@ -52,3 +52,11 @@ test("legacy unrated matches and empty cards do not gain fictitious stars",()=>{
  assert.equal(none.championshipChanges,0);
  assert.equal(none.paragraphs.length,1);
 });
+
+test("a verbal angle headline remains a headline in the final bell recap",()=>{
+ const angle:ShowResultEntry={...base,slotId:"promo",type:"SEGMENT",outcome:"HAPPENS",
+  headline:"Josh Alexander takes the microphone",summary:"Keep my words.",crowdResponse:50};
+ assert.match(writeFinalBellEditorial(show([angle])).paragraphs.join(" "),
+  /“Josh Alexander takes the microphone” drew a mixed response/);
+ assert.equal(angle.summary,"Keep my words.");
+});

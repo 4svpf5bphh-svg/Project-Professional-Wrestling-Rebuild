@@ -1,3 +1,4 @@
+import {talentFace} from "./talent-facts.js";
 import {createChoiceDialog} from "./choice-dialog.js";
 import {confirmAction} from "./confirm-action.js";
 import type {changeDojoPlace,readDevelopmentalDojo} from "../db/developmental-dojo.js";
@@ -19,7 +20,7 @@ const button=(label:string,action:()=>void)=>{
  return node;
 };
 
-export function developmentalDojo(port:DojoPort,openProjects:()=>void){
+export function developmentalDojo(port:DojoPort,openProjects:()=>void,dossier?:(id:string)=>void){
  const dojo=el("section");
  dojo.className="ppw-v22-career-panel ppw-dojo-panel";
  const body=el("section");
@@ -29,13 +30,24 @@ export function developmentalDojo(port:DojoPort,openProjects:()=>void){
  function paint(){
   if(!view)return;
   const active=view.places.filter(p=>p.status==="TRAINING"||p.status==="READY");
-  body.replaceChildren(el("p",active.length+" of "+view.capacity+" places · $"+
-   view.stipend+" per completed training week"));
+  const overview=el("div");overview.className="ppw-dojo-overview";
+  const trainer=el("div");trainer.className="ppw-dojo-trainer";
+  const trainerCopy=el("div");
+  trainerCopy.append(el("small","Trainer"),el("h3",view.trainer?(view.trainerName??"Trainer active"):"No Trainer employed"));
+  trainer.append(trainerCopy,button("Staff Office",()=>{location.hash="#/staff";}));
+  overview.append(trainer);
+  const stats=el("div");stats.className="ppw-dojo-metrics";
+  for(const [label,value] of [["Occupied places",active.length+" / "+view.capacity],
+   ["Weekly stipends","$"+active.filter(p=>p.status==="TRAINING"&&view!.trainer).length*view.stipend]]){
+   const stat=el("div");stat.append(el("small",label!),el("strong",value!));stats.append(stat);
+  }
+  overview.append(stats,el("small","$"+view.stipend+" per completed training week · Graduation: "+
+   view.lessonsNeeded+" lessons and "+view.matchWeeksNeeded+" match weeks"));
+  body.replaceChildren(overview);
   if(!view.trainer)body.append(el("p",active.some(p=>p.status==="TRAINING")?
    "No Trainer employed. Lessons are paused until a Trainer is hired in the Staff Office. Existing placements are retained.":
    "Hire a Trainer in the Staff Office to run sessions."));
   else{
-   body.append(el("p","Trainer active"));
    if(!active.length&&!view.prospects.length)body.append(el("p","Sign an eligible prospect to offer a place."));
   }
   if(view.canEdit&&view.trainer&&active.length<view.capacity&&view.prospects.length){
@@ -51,7 +63,7 @@ export function developmentalDojo(port:DojoPort,openProjects:()=>void){
    const card=el("article");card.className="ppw-dojo-place";
    const state={TRAINING:"Training",READY:"Ready to graduate",GRADUATED:"Graduated",ENDED:"Placement ended"}[place.status];
    const heading=el("div");heading.className="ppw-dojo-place-title";
-   heading.append(el("h3",place.name),el("small",place.status==="TRAINING"&&!view.trainer?"Awaiting Trainer":state));
+   heading.append(talentFace(place.name,place.personId),el("h3",place.name),el("small",place.status==="TRAINING"&&!view.trainer?"Awaiting Trainer":state));
    const progress=el("div");progress.className="ppw-dojo-progress";
    for(const {name,value,target} of [
     {name:"Lessons",value:place.lessons,target:view.lessonsNeeded},
@@ -65,12 +77,18 @@ export function developmentalDojo(port:DojoPort,openProjects:()=>void){
     group.append(label,bar);progress.append(group);
    }
    card.append(heading,progress);
-   if(view.canEdit&&place.status==="READY")card.append(button("Graduate "+place.name,
-    ()=>void act("GRADUATE",place.personId,place.name)));
+   const actions=el("div");actions.className="ppw-dojo-actions";
+   if(view.canEdit&&place.status==="READY"){
+    const graduate=button("Graduate "+place.name,()=>void act("GRADUATE",place.personId,place.name));
+    graduate.dataset.ppwAction="primary";actions.append(graduate);
+   }
    if(view.canEdit&&(place.status==="READY"||place.status==="TRAINING"))
-    card.append(button("Close placement",()=>void act("RELEASE",place.personId,place.name)));
+    actions.append(button("Close placement",()=>void act("RELEASE",place.personId,place.name)));
+   if(dossier)actions.append(button("Dossier",()=>dossier(place.personId)));
+   if(actions.childElementCount)card.append(actions);
    body.append(card);
   }
+  body.append(button("My roster",()=>{location.hash="#/roster";}));
   if(view.places.some(place=>place.status==="GRADUATED"))
    body.append(button("Plan a graduate’s career push",openProjects));
   if(feedback){

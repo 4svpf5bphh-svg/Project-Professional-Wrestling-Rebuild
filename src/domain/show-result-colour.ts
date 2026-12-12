@@ -17,6 +17,18 @@ function titleConsequence(title:BroadcastTitle|undefined){
   return title.priorHolderName+" retained the "+title.name+".";
  return title.priorHolderName+" kept the "+title.name+" despite the result.";
 }
+// A winning side alone cannot identify a fall victim in a tag or multi-way.
+function pinLine(context:ShowResultEntry["matchContext"],flash:boolean){
+ if(!context?.winnerNames.length)return null;
+ const {sides,winnerNames,format}=context;
+ const winner=winnerNames.join(" & ");
+ if(sides.length===2&&sides.every(side=>side.length===1)&&winnerNames.length===1&&
+    !/iron man|elimination|falls/i.test(format)&&sides.some(side=>side[0]===winner)){
+  const opponent=sides.find(side=>side[0]!==winner)?.[0];
+  if(opponent)return winner+(flash?" caught "+opponent+" in a flash pin.":" pinned "+opponent+" for the three-count.");
+ }
+ return winner+(flash?" won by flash pin.":" earned the three-count.");
+}
 export function shortResultColour(entry:ShowResultEntry,showId:string):string{
  const key=showId+":"+entry.slotId;
  if(entry.type==="SEGMENT"){
@@ -31,8 +43,8 @@ export function shortResultColour(entry:ShowResultEntry,showId:string):string{
   choice(["The reaction said plenty.","That gave the crowd something to talk about."],key,3);
  let story:string;
  switch(entry.outcome){
-  case "CLEAN_PIN":story=winner+" seized an opening and scored the decisive three-count.";break;
-  case "FLASH_PIN":story=winner+" snatched the decision with a sudden pinfall.";break;
+  case "CLEAN_PIN":case "FLASH_PIN":
+   story=pinLine(entry.matchContext,entry.outcome==="FLASH_PIN")??entry.summary;break;
   case "SUBMISSION":story=winner+" took the decision by submission.";break;
   case "FOREIGN_OBJECT":{
    const weapon=entry.matchContext?.finishProp?"a "+finishPropLabel(entry.matchContext.finishProp):"a concealed weapon";
@@ -88,11 +100,10 @@ export function certifiedMatchFeature(entry:ShowResultEntry,showId:string){
   finish==="FOREIGN_OBJECT"?say("gets away with it","get away with it"):
   clean&&has("HOT_TAG")?say("makes the tag count","make the tag count"):
   finish==="INJURY_STOPPAGE"?say("wins after the stoppage","win after the stoppage"):
-  clean&&has("NEAR_FALL")?say("takes the deciding fall","take the deciding fall"):
+  clean&&has("NEAR_FALL")?say("scores the deciding fall","score the deciding fall"):
   clean?say("scores the three-count","score the three-count"):entry.headline);
  const finishLine=!winner?describeNoWinnerFinish(finish,matchContext?.format.startsWith("Iron Man"))??entry.summary:
-  clean?winner+(has("NEAR_FALL")?" took the deciding three-count.":" earned the three-count."):
-  flash?winner+" stole it with a flash pin.":
+  clean||flash?pinLine(matchContext,flash)??entry.summary:
   finish==="SUBMISSION"?winner+" won by submission.":
   finish==="FOREIGN_OBJECT"?
    (matchContext?.finishProp?"A "+finishPropLabel(matchContext.finishProp):"A concealed weapon")+

@@ -1,0 +1,251 @@
+/* Shared fact lists and portrait rows across the private talent desks. */
+.ppw-talent-face{position:relative;display:grid;place-items:center;flex:none;width:44px;height:52px;border-radius:9px;border:1px solid #446178;background:linear-gradient(145deg,#263e54,#101e2c);font:bold 13px system-ui;color:#d3edf5;overflow:hidden}
+.ppw-talent-face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.ppw-talent-facts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);font:13px/1.35 system-ui;margin:6px 0;overflow-wrap:anywhere}
+.ppw-talent-facts>*{padding:8px 0;border-bottom:1px solid #aaddff23;margin:0}
+.ppw-talent-facts dt{color:#b7cddd}
+.ppw-talent-facts dd{text-align:right;font-weight:750;color:#f1f7ff}
+.ppw-talent-fold{border-top:1px solid #aaddff2e;min-width:0}
+.ppw-talent-fold>summary{display:flex;align-items:center;justify-content:space-between;gap:6px;font:bold 13px/1.35 system-ui;min-height:46px;cursor:pointer}
+.ppw-talent-fold>summary::after{content:"+";color:#7de9ff;font-size:19px}
+.ppw-talent-fold[open]>summary::after{content:"−"}
+.ppw-talent-fold>summary::-webkit-details-marker{display:none}
+body .ppw-wrestler-profile .ppw-v22-dossier-hero.ppw-profile-hero{min-height:148px;padding:13px}
+body .ppw-wrestler-profile .ppw-v22-dossier-hero .ppw-profile-identity p{margin:3px 0}
+body .ppw-wrestler-profile .ppw-profile-section{padding:13px}
+body .ppw-wrestler-profile .ppw-profile-section h2{font-size:16px}
+.ppw-wrestler-profile>.ppw-talent-fold{margin:10px 0;padding:5px 12px;border:1px solid #36536c;border-radius:14px;background:#142536}
+#game .ppw-room-thread{background:linear-gradient(90deg,#0d2336f0,#071322bb),url("/branding/arena-pulse/backstage.webp") center/cover!important}
+#game .ppw-backstage-locker{padding:0 0 calc(105px + env(safe-area-inset-bottom));gap:10px}
+#game .ppw-backstage-locker-panel{background:linear-gradient(130deg,#1c3041,#101d2b);border-radius:15px;gap:9px;min-width:0}
+#game .ppw-backstage-locker-panel:first-child{background:linear-gradient(110deg,#1b3548fa,#142733ce),url("/branding/arena-pulse/backstage.webp") center/cover}
+#game .ppw-backstage-locker-panel h2{font:750 16px/1.15 system-ui;margin:0}
+#game .ppw-backstage-locker-panel:first-child h2{font-size:22px;letter-spacing:-.6px}
+#game .ppw-backstage-locker-panel p{color:#c5d6e0;font:13px/1.4 system-ui;margin:0}
+#game .ppw-backstage-locker-panel button{width:100%;min-height:44px;min-width:0;padding:9px;background:#1b3447;border:1px solid #405969;border-radius:10px;color:#dff6ff}
+#game .ppw-backstage-locker-panel .ppw-backstage-locker-person{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:9px;background:#0d1e30;overflow-wrap:anywhere}
+#game .ppw-backstage-locker-person b{color:#ffda87}
+#game .ppw-backstage-locker-panel:nth-child(2) .ppw-backstage-locker-person{background:#42372673;border-color:#896942}
+#game .ppw-backstage-locker-panel small{display:block;font:12px/1.3 system-ui;color:#bed4df}
+#game .ppw-backstage-locker-panel .ppw-eyebrow{letter-spacing:.1em;color:#ffda87;font-size:11px}
+.ppw-room-counts,.ppw-room-voices{display:grid;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}
+#game .ppw-room-counts button{background:#0c192990;padding:7px 4px}
+.ppw-room-counts strong{font-size:21px;color:#7fe5fc}
+.ppw-room-voices{grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr))}
+#game .ppw-room-voices button.ppw-backstage-locker-person{grid-template-columns:1fr;align-content:start}
+#game .ppw-backstage-workspaces>.ppw-persona-button{min-height:44px;padding-inline:2px}
+#game .ppw-promise-book>.ppw-backstage-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:360px){
+ #game .ppw-messenger .ppw-backstage-workspaces{grid-template-columns:1fr 1fr 1.24fr 1fr;gap:3px}
+ #game .ppw-messenger .ppw-backstage-workspaces>.ppw-persona-button{font-size:11px}
+}
+#game .ppw-backstage-locker{grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));align-items:start}
+.ppw-project-card,.ppw-project-watch,.ppw-dojo-panel>section{padding:12px;border-radius:15px;border:1px solid #37546c;background:linear-gradient(125deg,#182e41,#111e2c);min-width:0}
+.ppw-project-card{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ppw-project-card>:nth-child(-n+3){grid-column:1/-1}
+.ppw-project-card p,.ppw-project-watch p{font:13px/1.45 system-ui;color:#bfcedc;margin:4px 0}
+.ppw-project-card .ppw-v22-career-button:first-child,.ppw-project-watch .ppw-v22-career-button{display:flex;align-items:center;text-align:left;gap:9px;overflow-wrap:anywhere}
+.ppw-project-card b{flex:none;white-space:nowrap;margin-left:auto;font-size:11px;color:#ffe09b;text-transform:uppercase}
+.ppw-project-card small{display:block}
+.ppw-project-card .ppw-development-rail{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+.ppw-project-card .ppw-development-rail span{height:10px;border-radius:3px;background:#41566a}
+.ppw-project-card .ppw-development-rail [data-response=CONNECTED]{background:#5ce4f6}
+.ppw-project-card .ppw-development-rail [data-response=MIXED]{background:#f1c271}
+.ppw-project-card .ppw-development-rail [data-response=COOL]{background:#d88181}
+.ppw-v22-career-panel{scroll-margin-top:95px}
+.ppw-dojo-place progress{accent-color:#71def6}
+.ppw-dojo-place .ppw-dojo-progress>div:first-child progress{accent-color:#ecc16d}
+body .ppw-wrestler-profile .ppw-profile-tabs{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+body .ppw-wrestler-profile .ppw-profile-tabs .ppw-profile-tab{min-width:0!important;padding-inline:1px!important;font-size:clamp(11px,3.2vw,14px);width:100%;min-height:44px}
+html[data-ppw-screen=backstage] #game .ppw-messenger .ppw-room-thread.ppw-backstage-phone-header{background:linear-gradient(90deg,#0d2336e0,#071322a6),url("/branding/arena-pulse/backstage.webp") center/cover!important}
+#game .ppw-recruitment{background:linear-gradient(120deg,#1b3145,#101e2f);padding:12px;border:1px solid #38566c;border-radius:14px}
+#game .ppw-recruitment h2{font-size:16px;margin:0}
+#game .ppw-recruitment .ppw-talent-facts>*{padding:4px 0}
+#game .ppw-recruitment button{min-height:44px;width:100%;padding:6px}
+#game .ppw-market-actions{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
+#game .ppw-market-actions button{width:100%;min-width:0;margin:0;padding:6px;min-height:44px}
+#game .ppw-market-actions [data-ppw-action=primary]{background:linear-gradient(#ffe4a0,#efbe5a)!important;color:#152538!important}
+#game .ppw-market-summary{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:4px}
+#game .ppw-market-summary .ppw-directory-interest{font:650 12px/1.4 system-ui;text-transform:none;letter-spacing:0;padding:3px 5px;margin:0}
+#game .ppw-market-value{font-size:12px;color:#83dfed}
+#game .ppw-v22-market .ppw-directory-card>summary{gap:5px}
+#game .ppw-v22-market .ppw-directory-card>summary .ppw-wrestler-card{margin:0;padding:7px}
+#game .ppw-v22-market .ppw-market-actions{margin-top:0}
+#game .ppw-v22-market .ppw-directory-filters{padding:8px;margin-bottom:6px}
+#game .ppw-v22-market .ppw-talent-controls{gap:6px;margin:0}
+#game .ppw-v22-market .ppw-directory-listheading{margin-block:6px}
+html #game .ppw-v22-market .ppw-directory-header h1{font-size:24px!important;margin:3px 0!important;text-transform:none}
+html #game .ppw-v22-market .ppw-directory-quick-chip{min-height:44px!important;padding-inline:5px!important;min-width:44px}
+#game .ppw-v22-market .ppw-recruitment{padding:9px}
+#game .ppw-v22-market .ppw-talent-facts{margin-bottom:0}
+body .ppw-wrestler-profile .ppw-v22-dossier-hero .ppw-profile-identity{display:block}
+body .ppw-wrestler-profile .ppw-v22-dossier-hero .ppw-profile-identity .ppw-profile-following{display:inline-flex}
+#game .ppw-market-edit :is(.ppw-directory-header,.ppw-directory-filters,.ppw-directory-listheading,.ppw-directory-pager){display:none!important}
+#game .ppw-market-edit .ppw-directory-offer{padding:8px;margin:0}
+#game .ppw-market-edit .ppw-directory-detail{padding:0}
+#game .ppw-market-edit .ppw-directory-offer h3{font-size:17px;margin-block:5px}
+#game .ppw-offer-notice{background:#412e21;color:#ffe4b2;padding:12px;border-left:3px solid #ffc775;line-height:1.45;scroll-margin:100px;overflow-wrap:anywhere}
+#game .ppw-v22-market .ppw-choice-field{min-width:0}
+#game .ppw-v22-market .ppw-choice-field>span{display:none}
+#game .ppw-v22-market .ppw-choice-trigger{font:700 13px system-ui;min-height:44px}
+#game .ppw-event-options:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-block:12px}
+#game .ppw-event-options button.ppw-business-action{display:grid;width:100%;padding:9px 2px!important;min-width:0;gap:4px;font-size:13px}
+.ppw-event-options small,.ppw-route-options small{font:11px/1.3 system-ui}
+#game .ppw-route-options article{border:1px solid #3d6176;border-radius:12px;margin-block:8px;padding:10px;background:#102236}
+#game .ppw-route-options h3{margin:0 0 5px;font-size:15px}
+#game .ppw-route-options button.ppw-business-action{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px}
+#game :is(.ppw-route-options,.ppw-event-options) .ppw-business-action[aria-pressed=true]{background:#1f4c61!important;box-shadow:inset 0 0 0 1px #74e1fa;color:#fff!important}
+#game .ppw-ratings-challenge-controls .ppw-business-filters{display:grid;grid-auto-flow:row;grid-template-columns:minmax(0,1fr);gap:10px}
+#game .ppw-ratings-challenge-controls .ppw-choice-trigger{white-space:normal;overflow-wrap:anywhere;min-height:46px}
+#game .ppw-ratings-challenge-archive h3{font-size:15px;color:#76ddec}
+#game .ppw-ratings-challenge-archive article{padding:12px;border-radius:12px;background:#102437;border:1px solid #3d5f76}
+#game .ppw-recruitment .ppw-talent-facts{grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 6px;font-size:clamp(11px,3.1vw,14px)}
+#game .ppw-recruitment .ppw-talent-facts dt{grid-row:1;align-self:end}
+#game .ppw-recruitment .ppw-talent-facts dd{grid-row:2;text-align:left;border:0}
+html body #game .ppw-v22-market .ppw-v22-management-hero{min-height:0!important;padding:10px 14px!important}
+html body #game .ppw-v22-market .ppw-v22-management-hero p{margin-block:2px}
+#game .ppw-public-comparison{border:1px solid #426180;border-radius:15px;padding:14px;background:linear-gradient(110deg,#13314a,#141f31);font:13px/1.4 system-ui;color:#c0d4e5}
+#game .ppw-public-comparison h2{font-size:18px;margin:4px 0;color:white}
+.ppw-public-pair,.ppw-public-line{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center;padding-block:7px}
+.ppw-public-pair>div{display:grid;justify-items:center;gap:4px;overflow-wrap:anywhere;min-width:0}
+.ppw-public-pair img,.ppw-public-pair b{width:54px;height:54px;object-fit:contain;display:grid;place-items:center;background:#0c1e31;border:1px solid #b79d66;border-radius:12px}
+.ppw-public-pair em,.ppw-public-pair b{font-weight:850;color:#ffda89;font-size:18px}
+.ppw-public-line{border-top:1px solid #aaccee30}
+.ppw-public-line strong,.ppw-public-pair strong{color:white}
+.ppw-public-line strong{font-size:16px}
+.ppw-public-comparison a{display:grid;place-items:center;background:#22435c;color:#a6edff;font-weight:bold;border-radius:10px;margin-top:8px;min-height:44px}
+html body #game .ppw-v22-world-intro{min-height:0!important;padding:10px 14px!important}
+html body #game .ppw-v22-world-intro p{margin:2px}
+#game .ppw-home-priorities{margin-block:10px;min-width:0}
+#game .ppw-home-priorities>section{scroll-margin-top:100px}
+#game .ppw-priority-jumps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#game .ppw-priority-jumps button{display:grid;justify-items:center;background:#162c40;color:#deecf7;min-height:48px;min-width:0;padding:5px 0;border:1px solid #37607c;border-radius:10px;font:600 clamp(10px,2.95vw,13px)/1.3 system-ui}
+#game .ppw-priority-jumps strong{font-size:16px}
+#game .ppw-priority-jumps button:first-child{background:#382f20;color:#ffdc89;border-color:#bb9150}
+#game .ppw-priority-list button{min-height:44px;padding:9px;gap:8px;text-align:left}
+#game .ppw-priority-list .copy{display:grid;gap:3px}
+#game .ppw-priority-list .copy small{font:12px/1.35 system-ui;color:#c1d3e1}
+#game .ppw-priority-list .copy strong{font-size:14px}
+#game .ppw-home-priorities .ppw-home-brief{padding:10px!important;margin-block:8px!important}
+#game .ppw-home-priorities .ppw-home-brief h3{font-size:15px!important}
+#game .v22-home .ppw-right-hand-panel{position:relative;padding:12px;gap:6px}
+#game .v22-home .ppw-right-hand-header{padding-right:100px}
+#game .v22-home .ppw-right-hand-tools{position:absolute;right:10px;top:12px;max-width:100px}
+#game .v22-home .ppw-right-hand-tools button{min-height:44px;padding:4px 6px;font-size:12px}
+#game .v22-home .ppw-right-hand-advice{margin-top:5px;padding:6px 9px}
+#game .v22-home .ppw-right-hand-advice p{margin:4px 0;line-height:1.35}
+#game .v22-home .ppw-right-hand-advice summary{min-height:36px}
+#game .v22-home .ppw-right-hand-advice .ppw-right-hand-voice{font-size:14px}
+#game .v22-home .ppw-right-hand-advice .ppw-right-hand-fact{font-size:12px}
+#game .ppw-priority-list{margin-bottom:8px}
+#game .ppw-priority-list button:has(+button){border-bottom:1px solid #aaccff26}
+#game .ppw-booking-tools,#game .ppw-draft-actions{display:flex;gap:6px;margin:8px 0}
+#game .ppw-booking-tools button,#game .ppw-draft-actions button,#game .ppw-booking-continue button{flex:1;min-width:0;min-height:46px;border-radius:10px;background:#163043!important;border:1px solid #416176!important;color:#eaf7ff;font-size:13px!important;padding:7px 3px!important}
+#game .ppw-draft-actions{border:1px solid #414f5e;border-radius:14px;padding:7px;background:#0c1b2a}
+#game .ppw-draft-actions button:last-child{background:linear-gradient(#357e95,#25536a)!important}
+#game .ppw-v22-booking-financial-rail{scroll-margin-top:100px}
+#game .ppw-booking-continue{display:grid;gap:5px;margin:8px 0}
+#game .ppw-booking-continue h3{font-size:14px;margin:0}
+#game .ppw-booking-continue button{display:grid;width:100%;text-align:left;gap:4px;padding:8px 12px!important;white-space:normal}
+#game .ppw-booking-continue small{color:#b1c9dc;font-size:12px}
+html body #game .ppw-card-booking .ppw-card-show-identity{min-height:0;padding:10px 12px!important;gap:3px}
+html body #game .ppw-card-booking .ppw-card-show-identity .ppw-card-show-copy strong{font-size:23px!important}
+html body #game .ppw-card-booking .ppw-card-airtime{margin:5px 0;padding:8px 12px!important;gap:5px}
+html body #game .ppw-card-booking .ppw-card-airtime-heading strong{font-size:17px!important}
+html body #game .ppw-card-booking .ppw-card-status-line{margin-block:4px;padding-block:3px!important}
+#game .ppw-card-booking .ppw-right-hand-panel{display:grid;grid-template-columns:auto minmax(0,1fr);padding:8px;gap:8px;margin:6px 0;align-items:center}
+#game .ppw-card-booking .ppw-right-hand-panel .ppw-right-hand-avatar{width:32px;height:42px}
+#game .ppw-card-booking .ppw-right-hand-panel .ppw-right-hand-header{margin:0}
+#game .ppw-card-booking .ppw-right-hand-panel .ppw-right-hand-header h2{font-size:15px}
+#game .ppw-card-booking .ppw-right-hand-panel .ppw-right-hand-kicker{max-width:68px;font-size:9px}
+#game .ppw-card-booking .ppw-right-hand-panel .ppw-right-hand-advice{font-size:12px;padding:4px 6px;margin:0}
+#game .ppw-card-booking .ppw-right-hand-panel .ppw-right-hand-advice p{font:12px/1.35 system-ui;margin:3px 0}
+#game .ppw-card-booking .ppw-right-hand-panel .ppw-right-hand-advice summary{font-size:12px}
+/* One shared grip column. The two explicit move controls stay touch sized. */
+html #game .ppw-card-booking .ppw-card-bar:has(.ppw-actions){display:grid!important;grid-template-columns:44px minmax(0,1fr) 44px!important;grid-template-rows:auto auto!important;gap:4px 8px!important;padding:7px!important;align-items:center}
+html #game .ppw-card-booking .ppw-card-bar .ppw-actions{display:contents!important}
+html #game .ppw-card-booking .ppw-card-bar .ppw-actions .ppw-card-grip{grid-area:1/1!important}
+html #game .ppw-card-booking .ppw-card-bar .ppw-actions [data-move=earlier]{grid-area:1/3!important}
+html #game .ppw-card-booking .ppw-card-bar .ppw-actions [data-move=later]{grid-area:2/3!important}
+html #game .ppw-card-booking .ppw-card-bar:has(.ppw-actions) .ppw-expand{grid-area:2/1!important;min-height:44px;width:44px}
+html #game .ppw-card-booking .ppw-card-bar:has(.ppw-actions) .ppw-card-open-zone{grid-area:1/2/3/3!important;min-width:0;overflow-wrap:anywhere}
+html #game .ppw-card-booking .ppw-card-bar:has(.ppw-actions) .ppw-booking-slot-clock{grid-area:1/2!important;justify-self:end;align-self:start;pointer-events:none;display:flex;gap:4px;font-size:11px!important}
+html #game .ppw-card-booking .ppw-card-bar:has(.ppw-actions) .ppw-card-open-zone{align-self:start}
+html #game .ppw-card-booking .ppw-card-bar:has(.ppw-actions) .ppw-card-open-zone>.ppw-eyebrow{display:block;min-height:17px}
+#game .ppw-card-booking .ppw-card-bar .ppw-card-lineup{margin-top:2px}
+#game .ppw-card-booking .ppw-card-bar .ppw-card-lineup-context{font-size:11px!important}
+#game .ppw-card-booking .ppw-card-grip::after{content:attr(data-position);display:block;font:700 11px/1.2 system-ui}
+#game .ppw-right-hand-panel .ppw-advice-lead{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:start}
+#game .ppw-right-hand-panel .ppw-advice-lead>.ppw-right-hand-voice{grid-column:1/-1;border-left:3px solid var(--right-hand-accent);padding-left:9px;margin:4px 0;font:14px/1.4 system-ui}
+#game .ppw-right-hand-panel .ppw-advice-lead details{margin:0;padding:0 6px}
+#game .ppw-right-hand-panel .ppw-advice-lead details[open],#game .ppw-right-hand-panel .ppw-advice-lead details:only-child{grid-column:1/-1}
+#game .ppw-right-hand-panel .ppw-advice-lead summary{font:700 12px/1.35 system-ui;min-height:44px;padding:12px 0}
+#game .ppw-right-hand-panel .ppw-advice-lead button{min-height:44px;font-size:12px;padding:6px}
+#game .ppw-backstage-locker .ppw-right-hand-panel{margin:0;padding:10px}
+#game .ppw-backstage-locker .ppw-right-hand-header{margin-bottom:5px}
+#game .ppw-backstage-locker .ppw-right-hand-avatar{height:48px;width:39px}
+#game .ppw-backstage-locker .ppw-right-hand-header h2{font-size:17px}
+html body #game .ppw-v22-career-hero{min-height:94px;padding:12px}
+#game .ppw-v22-career-desk .ppw-v22-development-projects>h2{margin-bottom:4px;font-size:18px}
+#game .ppw-v22-career-desk .ppw-v22-career-message{margin-block:6px;font:13px/1.4 system-ui}
+#game .ppw-dojo-panel>p{font:13px/1.4 system-ui;margin-block:4px}
+body .ppw-wrestler-profile .ppw-v22-dossier-hero .ppw-profile-identity h1{font-size:clamp(25px,7vw,36px);margin:6px 0}
+body .ppw-wrestler-profile .ppw-v22-dossier-hero .ppw-profile-identity-meta{font:13px/1.3 system-ui}
+body .ppw-wrestler-profile .ppw-v22-dossier-hero .ppw-profile-role,body .ppw-wrestler-profile .ppw-v22-dossier-hero .ppw-profile-following{display:inline-block;margin:3px 7px 0 0;font-size:12px}
+body .ppw-wrestler-profile .ppw-v22-dossier-hero .ppw-profile-title-strip{margin-top:6px;padding:4px 0}
+html #game .ppw-business-head:is([data-desk=FINANCES],[data-desk=COMMERCIAL],[data-desk=TERRITORIES]){gap:4px;margin-block:5px;min-height:0}
+html #game .ppw-business-head:is([data-desk=FINANCES],[data-desk=COMMERCIAL],[data-desk=TERRITORIES]) h1{margin:0;font-size:25px!important;text-transform:none}
+#game .ppw-business-head .ppw-business-kicker{overflow-wrap:anywhere}
+
+/* MPR8.1 final density pass — only private negotiation, Dojo and commercial desks. */
+html body #game .ppw-market-edit .ppw-directory-card[open]{border-color:#496a80!important;box-shadow:none!important}
+html body #game .ppw-market-edit .ppw-directory-offer{background:linear-gradient(145deg,#192f42,#101f30)!important;border-color:#45677e!important;gap:8px}
+html body #game .ppw-market-edit .ppw-directory-advanced-terms{background:#122739!important;border-color:#45677e!important;gap:7px;padding:10px}
+html body #game .ppw-market-edit .ppw-directory-advanced-terms .ppw-choice-field>span{display:block;color:#c9dce8;font:650 12px/1.35 system-ui}
+html body #game .ppw-market-edit .ppw-directory-advanced-terms .ppw-choice-trigger{background:#102333!important;border:1px solid #54758b!important;color:#eaf6fc!important;border-radius:9px;min-height:44px;text-align:left;white-space:normal}
+html body #game .ppw-market-edit .ppw-directory-presets>.ppw-directory-preset{background:#142b3d!important;border-color:#49697f!important;min-height:58px;padding:8px!important;gap:3px;color:#e8f4fb!important}
+html body #game .ppw-market-edit .ppw-directory-presets>.ppw-directory-preset-active{background:#1e4659!important;border-color:#89d9ec!important;box-shadow:none!important}
+html body #game .ppw-market-edit .ppw-directory-presets>.ppw-directory-preset-active::before{color:#a3edfa}
+html body #game .ppw-market-edit .ppw-directory-custom-toggle{background:#17364b!important;border-color:#52778c!important}
+html body #game .ppw-market-edit .ppw-directory-offer>.ppw-directory-button[data-ppw-action=primary]{background:linear-gradient(#ffe5a4,#efbf60)!important;color:#192737!important;border-color:#e8c371!important}
+html body #game .ppw-market-edit .ppw-directory-offer :is(input[type=number],input[type=text]){background:#0e2131!important;border-color:#527287!important;color:#f3f8fb!important;min-height:44px}
+#game .ppw-market-edit :is(.ppw-directory-term-menu,.ppw-directory-advanced-fields){gap:6px;margin-block:4px;padding-block:3px}
+#game .ppw-market-edit .ppw-directory-offer-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#game .ppw-market-edit .ppw-directory-offer-fields>label:last-child:nth-child(odd){grid-column:1/-1}
+#game .ppw-market-edit :is(.ppw-directory-contract-estimate,.ppw-directory-affordability){margin-block:5px;padding:10px}
+#game .ppw-dojo-panel{gap:7px}
+#game .ppw-dojo-panel>section{display:grid;gap:9px;padding:10px}
+#game .ppw-dojo-overview{display:grid;gap:8px}
+#game .ppw-dojo-trainer{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}
+#game .ppw-dojo-trainer h3{font-size:15px;margin:2px 0;overflow-wrap:anywhere}
+#game .ppw-dojo-trainer small,#game .ppw-dojo-overview>small,#game .ppw-dojo-metrics small{color:#c0d4e2;font:12px/1.35 system-ui}
+#game .ppw-dojo-trainer button{width:auto;min-width:90px;min-height:44px;padding:7px 10px}
+#game .ppw-dojo-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#game .ppw-dojo-metrics>div{display:grid;gap:3px;padding:8px;background:#102334;border:1px solid #385568;border-radius:9px;min-width:0}
+#game .ppw-dojo-metrics strong{font-size:19px;color:#f3d58e;overflow-wrap:anywhere}
+#game .ppw-dojo-place{display:grid;gap:7px;margin:0;padding:9px;min-width:0}
+#game .ppw-dojo-place-title{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:7px}
+#game .ppw-dojo-place-title h3{margin:0;font-size:14px;overflow-wrap:anywhere}
+#game .ppw-dojo-place-title small{max-width:85px;font-size:11px;text-align:right;white-space:normal}
+#game .ppw-dojo-place-title .ppw-talent-face{height:46px}
+#game .ppw-dojo-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#game .ppw-dojo-actions button{min-height:44px;min-width:0;width:100%;padding:6px;white-space:normal;overflow-wrap:anywhere}
+#game .ppw-dojo-actions button:only-child,#game .ppw-dojo-actions button[data-ppw-action=primary]{grid-column:1/-1}
+#game .ppw-dojo-actions button[data-ppw-action=primary]{background:#77d9e9!important;color:#102637!important;border-color:#a2ebf4!important}
+#game .ppw-business-approved .ppw-commercial-desk .ppw-business-panel{padding:10px;margin-block:7px;gap:7px}
+#game .ppw-business-approved .ppw-commercial-desk .ppw-business-panel>h2{margin-block:0 6px}
+#game .ppw-business-approved .ppw-commercial-desk .ppw-commercial-offer{padding:10px;gap:6px;margin:4px 0 0;border-radius:11px}
+#game .ppw-business-approved .ppw-commercial-desk .ppw-commercial-brand{padding:7px;gap:7px;min-height:0}
+#game .ppw-business-approved .ppw-commercial-desk .ppw-commercial-brand-mark{flex-basis:34px;height:34px}
+#game .ppw-business-approved .ppw-commercial-desk .ppw-commercial-brand-name strong{font-size:15px}
+#game .ppw-business-approved .ppw-commercial-desk .ppw-commercial-partner-review{margin:3px 0;padding:8px;gap:3px}
+#game .ppw-business-approved .ppw-commercial-desk .ppw-business-event-stats{margin:3px 0;gap:6px}
+#game .ppw-business-approved .ppw-commercial-desk .ppw-business-metric{padding:7px;gap:3px}
+#game .ppw-business-approved .ppw-commercial-desk .ppw-commercial-market-trend{padding:9px;gap:4px}
+#game .ppw-business-approved .ppw-commercial-desk .ppw-commercial-offer>button{min-height:44px;padding-block:6px}
+#game .ppw-business-approved .ppw-commercial-desk .ppw-commercial-current-terms{margin-top:2px}
+@media(max-width:360px){
+ #game .ppw-dojo-place-title{grid-template-columns:38px minmax(0,1fr) auto;gap:5px}
+ #game .ppw-dojo-place-title .ppw-talent-face{width:38px;height:44px}
+ #game .ppw-market-edit .ppw-directory-presets{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

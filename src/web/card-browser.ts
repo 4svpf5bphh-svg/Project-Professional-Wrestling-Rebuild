@@ -85,7 +85,7 @@ function openFocusedProgrammes(root:HTMLElement,scope:Scope,personId:string){
 /** Browser fetch bridge. Auth is via host's secure same-origin session cookie. */
 export function mountBookingPage(root:HTMLElement,scope:Scope,
  onReturnToPlanner?:()=>void,onDraftChange?:(dirty:boolean)=>void,
- onNavigate?:(section:HostSection)=>void,
+ onNavigate?:(section:HostSection,delegation?:boolean)=>void,
  focusProgrammeId?:string,focusProgrammeIdeaKind?:string,
  focusWrestler?:FocusedBookingWrestler,
  focusTitleChallenge?:Omit<TitleChallengeFocus,"worldId"|"promotionId">,
@@ -149,6 +149,7 @@ export function mountBookingPage(root:HTMLElement,scope:Scope,
   openRoster:navigate("roster",()=>mountRosterMarket(root,rosterMarketPort(root,scope,call),"ROSTER")),
   openMarket:navigate("market",()=>mountRosterMarket(root,rosterMarketPort(root,scope,call),"MARKET")),
   openBusiness:navigate("commercials",()=>mountBusinessDesk(root,businessPort(root,scope,call), "COMMERCIAL")),
+  openDelegation:()=>onNavigate?onNavigate("staff",true):mountStaffDesk(root,staffPort(root,scope,call),"DELEGATION"),
   openStaff:navigate("staff",()=>mountStaffDesk(root,staffPort(root,scope,call))),
   openGorilla:async(showId,refresh)=>{
    const {mountGorillaDesk}=await import("../ui/gorilla-desk.js");
@@ -406,11 +407,11 @@ export async function mountGorillaPage(root:HTMLElement,scope:Scope,onBack?:()=>
  if(!root.isConnected)return;
  const call=createCardClient(scope);return mountGorillaDesk(root,{load:()=>call("gorillaWorkspace"),save:input=>call("saveGorillaShow",{...input,targetShowId:input.showId}),back:onBack??(()=>{location.hash=hostSectionHash("staff");})});
 }
-export function mountStaffPage(root:HTMLElement,scope:Scope,onBack?:()=>void){
+export function mountStaffPage(root:HTMLElement,scope:Scope,onBack?:()=>void,delegation=false){
  const call=createCardClient(scope);
  const port=staffPort(root,scope,call);
  if(onBack)port.back=onBack;
- return mountStaffDesk(root,port);
+ return mountStaffDesk(root,port,delegation?"DELEGATION":"MEETINGS");
 }
 /** Header KP route: fetch the wallet only when the player opens it. */
 export function mountKayfabePage(root:HTMLElement,scope:Scope,onBack:()=>void,
@@ -869,6 +870,7 @@ function personaPort(call:ReturnType<typeof createCardClient>,
  };
  return {
   load:personId=>call("backstage",personId?{personId}:{inboxOnly:true}),
+  lockerRoom:()=>call("lockerRoom"),
   promises:(view,cursor)=>call("backstagePromises",{view,cursor}),
   consultStaff:()=>call("staffConsultation"),
   markRead:personId=>read("markBackstageRead",{personId}),

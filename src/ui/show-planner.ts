@@ -688,6 +688,7 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
       ["Estimated gate",formatMoney(current.gate)],
       ...(premium?[["Estimated PPV distribution",formatMoney(current.ppv)]]:[]),
       ["Hire, production and base travel",formatMoney(current.costs)],
+      ["Of which production",formatMoney(current.production)],
       ["Tickets to break even",tickets(current.breakEven)],
       ["Estimated attendance",tickets(current.attendance)+" / "+tickets(currentVenue.capacity)],
       ["Sellout result before talent",formatMoney(current.selloutNet)]
@@ -788,7 +789,8 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
     const dayName=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"][(show.day??0)-1];
     event.append(node("p",
      (dayName??"Day unassigned")+" · "+(show.venueName??"Venue not chosen")+" · "+
-     (show.marketName??"Market not chosen")+" · "+show.slots+" card slots"+
+     (show.marketName??"Market not chosen")+" · "+show.slots+" card slots · "+
+     (show.productionLevel??"STANDARD").toLowerCase()+" production"+
      (show.status==="SUBMITTED"?" · Submitted · read-only.":show.ready?" · Prepared for World Lock":" · Draft")));
     const competing=show.venueId&&show.day!==null?
      venuePressureCount(data,week.year,week.week,show.day,show.venueId):0;

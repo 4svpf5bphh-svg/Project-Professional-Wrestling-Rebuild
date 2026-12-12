@@ -189,7 +189,9 @@ for(const width of [320,390]){
   await talent.getByRole("button",{name:"Make contract offer"}).click();
   const editor=page.locator(".ppw-directory-offer");
   await editor.getByRole("button",{name:"Customise this offer"}).click();
-  await editor.getByLabel("Contract type").selectOption("EXCLUSIVE");
+  await editor.locator('[data-choice-label="Contract type"] button.ppw-choice-trigger').click();
+  await page.getByRole("dialog",{name:"Contract type",exact:true}).getByRole("button",{name:"Exclusive",exact:true}).click();
+  await expect(editor.locator('[data-choice-label="Contract type"] button.ppw-choice-trigger')).toHaveText("Exclusive");
   const minimum=editor.locator(".ppw-directory-exclusive-minimum");
   await expect(minimum).toContainText("Exclusive wage minimum · $5,000/week");
   await expect(minimum).toHaveAttribute("data-shortfall","true");

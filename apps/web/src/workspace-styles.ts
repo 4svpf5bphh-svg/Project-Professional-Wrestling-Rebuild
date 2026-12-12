@@ -23,3 +23,4 @@ import "../../../src/ui/card-editor.css";
 import "../../../src/ui/talent-filter-controls.css";
 import "../../../src/ui/back-to-top.css";
 
+import "../../../src/ui/fidelity.css";

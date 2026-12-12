@@ -125,6 +125,7 @@ function returnToPreviousScreen(fallback:HostSection="home"){
  if(hostVisit&&hostVisit.depth>0){history.back();return;}
  openSection(fallback);
 }
+let pendingDelegation=false;
 let lastRenderedSection:HostSection|null=null;
 type DeskModule=typeof import("../../../src/web/card-browser.js");
 type BookingController=NonNullable<Awaited<ReturnType<DeskModule["mountBookingPage"]>>>;
@@ -936,7 +937,7 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
     const readCsrfToken=()=>session?.worldId===scope.worldId&&session.playerId===scope.playerId&&
      session.overview.promotion?.id===scope.promotionId?session.csrfToken:undefined;
     void mountBookingPageForHost(view,{...scope,showId,readCsrfToken},()=>returnToPreviousScreen("planner"),
-     dirty=>{workspace.dirty=dirty;},section=>openSection(section),storyFocus?.programmeId,
+     dirty=>{workspace.dirty=dirty;},(section,delegation)=>{pendingDelegation=!!delegation;openSection(section);},storyFocus?.programmeId,
      storyFocus?.ideaKind,
      consumeBookingFocus(scope.worldId,scope.promotionId)??undefined,
      consumeTitleChallengeFocus(scope.worldId,scope.promotionId)??undefined,
@@ -973,7 +974,7 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
      businessWorkspace={root:view,session:currentSession,mounted,enteredAt:Date.now()};
     break;
    }
-   case "staff":mountStaffPage(view,scope,back);break;
+   case "staff":mountStaffPage(view,scope,back,pendingDelegation);pendingDelegation=false;break;
    case "gorilla":mountGorillaPage(view,scope,back);break;
    case "industry":
    case "promotions":

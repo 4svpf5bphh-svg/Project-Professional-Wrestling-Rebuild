@@ -1,3 +1,53 @@
+## 2026-12-12 — MPR8.1 · Owner-requested final cosmetic correction
+
+After inspecting all ten comparison sheets on `0225c1f86ce1265496ed9d13ea524a7b16a82ec9`, the owner requested correcting remaining minor differences before release. Replaced market advanced contract-type, role and creative-rights native selectors with existing accessible choice dialogs; scoped legacy purple offer/preset styling to Arena Pulse navy/cyan/gold; condensed Dojo trainer, occupancy/stipend metrics and placement action rows; tightened current/next commercial card density. No changes to contract terms, production, simulation, permissions, data reads or writes. Updated the existing signed role/rights and exclusive-offer browser interactions for actual pop-outs, retaining original role set and persisted-offer assertions. **Source changes committed; exact-head CI and fresh visual checks pending.** Earlier ten comparison sheets describe pre-correction candidate. Physical iPhone acceptance remains separate. No production access or release authorised by this checkpoint.
+
+
+
+## 2026-12-12 — MPR8.1 · Final visual pass and hosted manager regression
+
+Resumed the single-writer branch from `edc7d6fd9e4003edfa523fc96cbb9df8d57f7348`. Compared native HTML against both authenticated MPR8 and the candidate. [35 comparisons and measured traffic](mpr8-1/README.md) at `6253a7856c0ee332b1cb48dc613df8d06f246600`. Corrected split challenge names, clipped family descriptions, excess market and dossier height, squeezed promise controls and a split project status. Added layout checks. Hosted 49005226267 passed WebKit but exposed two visible Manager dossier actions. Scoped the test to the named summary and passed both regular and Heenan journeys without changing identity assertions.
+
+Local integrated passes include typecheck, web build, legend verification, 1,537 unit tests (305 database skips), 309 + 5 + 4 PostgreSQL tests without skips, four browser recruitment checks and signed competitive, private, visual, two manager and three production journeys. The final push carries these records. Use its Actions results for hosted acceptance. Owner review and a physical iPhone check remain separate.
+
+## 2026-12-12 — MPR8.1 · Scoped portfolio, weekly advice and renewal review
+
+Parent `33bd543929b27ceebc00730ed9e4a0bf65a848dd`. Only the career portfolio requests signed mentorship and the eight-week progress strip. Restored the original roster response. Added partner, cash, timing and sealed status to commercial confirmations. Corrected the stale change summary to the effective start after settlement. Signed Chromium verified changed eligibility, no resend, cancelling a network bid, one sealed sponsorship and an expired receipt. Accounted for the earlier WebKit transport-abort failure by dropping a completed receipt at the browser fetch boundary and asserting server APPLIED before retry. Signed thirteen-week development, Right Hand, linked booking and visual journeys passed. Typecheck passed, local unit rerun 1537 passed and 305 database cases skipped after updating the obsolete three-count assertion. Full PostgreSQL 318 passed before the directory scope refinement. Repeat integrated gates.
+
+Finish visual sheets and all final exact-commit checks. WebKit rerun pending. Resolve the checkpoint with `git log -1 origin/multiplayer-readiness/mpr8-1-visual-fidelity` after fetching. Release remains separate.
+
+
+## 2026-12-12 — MPR8.1 · Booking Room and linked running order
+
+Parent `0f196f13edf23e282cd68848e5a05a61c4ccafc6`. Plan and Delegate open Planner and Staff Office Delegation. Continue a programme uses the current editable angle starter. Explicit draft and review actions retain the consent and confirm path. Restored original Backstage navigation order after the hosted presentation-recovery failure. Typecheck and 35 local wizard, recovery, Home and full booking checks passed. The signed visual test passed across 320, 390, 430 and 1280 in Chromium. It checks Dossier transitions, owner-only working ties, Dojo placement and reload, stable ticket renders, and a signed programme promo, match and attached assault through mouse, keyboard, native touch, save and reopen. The same job is wired to hosted WebKit with a tap alternative. No submission on review.
+
+Next inspect the paired evidence, refine density and verify the integrated candidate. Resolve the checkpoint with `git log -1 origin/multiplayer-readiness/mpr8-1-visual-fidelity` after fetching. Release remains separate.
+
+
+## 2026-12-12 — MPR8.1 · Weekly priorities, sealed offers and current quotes
+
+Parent `315ac05260d5c590055fe47d497b0aab2a9faad9`. Private market recovery retains edits and targets a single eligible person. Home groups real decisions, alternatives and updates. Public reach and territorial context share the existing Industry query. Ratings War uses pop-outs. Investment compares a real draft on demand and Touring renders the existing forecast by venue and scenario. Typecheck and signed Chromium mpr7-business, mpr8-competitive and mpr81-private passed including all nine route and scenario combinations, three levels, rival privacy, saved move edit, two stale submissions and a dropped successful receipt with one persisted offer. Thirteen Home, notice and commercial checks and the recruitment journeys passed. Inspected 390px captures. Added the private journey to the existing hosted browser jobs.
+
+Next finish Booking, investigate the previous hosted smoke failure and compare the integrated captures. Resolve the checkpoint with `git log -1 origin/multiplayer-readiness/mpr8-1-visual-fidelity` after fetching. Release remains separate.
+
+
+## 2026-12-12 — MPR8.1 · Private talent desks
+
+Parent `d69170263e6f780c19513b80c3d693aff25f9cae`. Grouped all Dossier tabs, expanded the actual Locker Room and added project progress, trainer identity and Dojo links. One owner-checked query on opening Locker Room returns up to six signed working ties, three projects and scoped published advice. No new inbox query or polling. Seven targeted PG tests passed including the five-read inbox and two-read directory. Typecheck, signed living-crowd manager change and iPhone dossier history passed after retaining the 65px safe area. Inspected 390px empty and populated views. Remote Commons photos fall back to initials on network denial. The existing adviser has no career-specific category.
+
+Next verify the stale market and implement the remaining comparisons. Final evidence and integrated gates pending. Resolve the checkpoint with `git log -1 origin/multiplayer-readiness/mpr8-1-visual-fidelity` after fetching. Release remains separate.
+
+
+## 2026-12-12 — MPR8.1 · Planner and certified wording
+
+Parent `23dadbbfd6123e9a05c3f1ddb6431f58625e1933`. The signed planShow handler now validates and carries optional production. Planner shows the cost component and saved level. The weekly rail fits complete names. Result copy uses the certified sides and quotes angle headlines. Typecheck and 24 focused result, economics, territory and AI preparation tests passed. Three isolated Chromium runs of milestone17-mpr81-production (-g LEAN, STANDARD, PREMIUM) each created and edited drafts, checked legacy omission, rejected invalid input and confirmed a card through manual disposable settlement. Identical Crown Pavilion TV inputs quoted and settled production at $25,118, $29,550 and $35,460 respectively. No multiplier or migration change.
+
+Next complete the ten visual comparisons and stale recovery. WebKit CDN denied locally, use existing hosted job. Resolve the checkpoint with `git log -1 origin/multiplayer-readiness/mpr8-1-visual-fidelity` after fetching. Release remains separate.
+
+## 2026-12-12 — MPR8.1 Visual Fidelity & Reliability commissioned
+
+MPR8 released PR #191 at `2b41bcb83faa3a1a7d9d8c6b9f3f6c642d8f6a43`. Owner identified incomplete Locker Room and Dossier layouts; ten-design audit confirms partial integration. Independent Astra review 7.0/10 (two disposable saves, 11 weeks, 75 shows, 69 targeted tests) archived at `reviews/mpr8-independent-assessment` commit `89b0d103b8ca1a5c4f851a057726e859bb0512d5`. Owner authorised [MPR8.1](MPR8-1-VISUAL-FIDELITY.md) on `multiplayer-readiness/mpr8-1-visual-fidelity`. Complete all ten exact approved interfaces plus production persistence, stale offer recovery, mobile usability and deterministic result wording. No economic overhaul, additional provider expenditure or production release. Actual paired signed visual evidence required. Commission documentation only; implementation pending.
+
 ## 2026-12-12 — Targeted MPR8 industry correction ready for owner review
 
 Application checkpoint `89e65b87656a43e6145040a20f37ce184825793e` on `multiplayer-readiness/mpr8-competitive-living-world`. The one matched 156-week replay on seed 7241 signed 44 of 50 offers against 56 of 135 on the economic baseline. Regular road dates moved from 47 to 136, net event proceeds from $1,340,895 to $3,119,507 and losing road dates from one to 18. Supporting signings rose from 22 to 28, but Enhancement Talent appearances fell from 404 to 293. Only nine offers were submitted across years two and three. Overall hiring volume and late competition remain open for owner review. [Seed 7241 evidence and commands](mpr8/EVIDENCE.md#targeted-industry-correction-for-owner-review)

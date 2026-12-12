@@ -31,6 +31,7 @@ const weekLabel=(weekIndex:number)=>"Y"+(Math.floor(weekIndex/52)+1)+" W"+(weekI
 
 type PanelOptions={
  heading?:string;
+ compact?:boolean;
  open?:(item:RightHandAdvice)=>void;
  actionLabel?:string;
  preferences?:()=>void;
@@ -59,6 +60,16 @@ export function rightHandPanel(brief:RightHandBrief|undefined,options:PanelOptio
  if(brief.continuity)panel.append(node("p","ppw-right-hand-continuity",brief.continuity));
  const limit=options.preferences?2:brief.archived?3:brief.items.length;
  for(const [index,item] of brief.items.slice(0,limit).entries()){
+  if(options.compact&&index===0&&!brief.archived){
+   const lead=node("div","ppw-advice-lead");
+   lead.append(node("p","ppw-right-hand-voice",item.copy));
+   const details=node("details","ppw-right-hand-advice");
+   details.append(node("summary","",item.title),node("p","ppw-right-hand-fact",item.detail));
+   lead.append(details);
+   if(options.open)lead.append(button(options.actionLabel??"Open "+destinations[item.category],()=>options.open?.(item)));
+   panel.append(lead);
+   continue;
+  }
   const entry=node("details","ppw-right-hand-advice");
   entry.open=index===0&&!brief.archived;
   const summary=node("summary","",item.title);

@@ -110,7 +110,9 @@ for(const width of [320,390,1280]){
   await expect(page.getByRole("heading",{name:"Needs attention"})).toBeVisible();
   const notificationHead=page.locator(".ppw-home-brief-title");
   const count=notificationHead.locator(".ppw-home-notification-count");
-  await expect(count).toHaveText("ALL CLEAR");
+  await expect(count).toHaveText("2 TO REVIEW");
+  await expect(page.locator(".ppw-priority-jumps strong")).toHaveText(["2","0","0"]);
+  await expect(page.locator(".ppw-priority-list button").filter({hasText:"Jay Lethal"})).toHaveCount(1);
   const decisions=page.getByRole("region",{name:"At your desk"});
   await expect(decisions.getByRole("button",{name:"Review Jay Lethal's contract"})).toBeVisible();
   const notifications=page.getByRole("region",{name:"Needs attention",exact:true});

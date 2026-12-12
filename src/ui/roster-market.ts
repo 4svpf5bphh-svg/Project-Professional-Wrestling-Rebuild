@@ -1,3 +1,5 @@
+import {createChoiceDialog} from "./choice-dialog.js";
+import {factRows,disclosure} from "./talent-facts.js";
 import {CONTRACT_ROLE_OPTIONS,contractRole,contractRoleLabel,contractRoleOptions} from "../domain/contract-roles.js";
 import {developmentRead} from "../domain/career-project.js";
 import {activateWorkspaceRoot} from "./workspace-root.js";
@@ -59,9 +61,49 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
  let view:WrestlerDirectoryData|null=null,error="",success="",loading=false,
   // A failed network response keeps this wrestler's idempotent retry token,
   // but cannot reuse it for another wrestler's entirely different offer.
-  sending=false,pendingKey="",pendingPersonId:string|null=null,
+  sending=false,pendingKey="",
   activeOffer:string|null=focus?.personId??null;
- let choices=new Map<string,TermsDraft>();
+ const choices=new Map<string,TermsDraft>();
+ let pendingPayload="",returnY=0;
+ let recovery:{message:string;refresh:boolean;blocked:boolean}|undefined;
+ async function closeOffer(){
+  if(sending)return;
+  const id=activeOffer,refresh=!!recovery;
+  activeOffer=null;recovery=undefined;error="";
+  if(refresh)await load();else render();
+  window.scrollTo(0,returnY);
+  [...root.querySelectorAll<HTMLButtonElement>("[data-offer]")].find(x=>x.dataset.offer===id)?.focus({preventScroll:true});
+ }
+ async function refreshOffer(personId:string){
+  if(!view)return;
+  const previous=view;
+  const draft=choices.get(personId)!;
+  try{
+   const current=await port.load({view:"MARKET",personId,limit:1});
+   // Keep the old list and paging context separate from the refreshed offer.
+   const facts=(data:WrestlerDirectoryData)=>{
+    const p=data.people.find(x=>x.personId===personId);
+    const week=(draft.family==="EXCLUSIVE"?p?.exclusiveApproachWeek:null)??(data.currentWeekIndex+1);
+    return {Availability:p?.availability.replaceAll("_"," ")??"Unavailable",
+     Interest:p?.interest.replaceAll("_"," "),Start:"Y"+(Math.floor(week/52)+1)+" W"+(week%52+1),
+     "Exclusive weeks":p?.exclusiveTermLimit,"Available dates":p?.offerDateLimits?.[(draft.family==="ONE_OFF"?1:draft.weeks)-1],
+     "Market value":p?.estimatedWeeklyValue,Cash:data.offerBudget?.cash,
+     "Wage limit":data.offerBudget?.weeklyWageLimit,Guarantees:data.offerBudget?.weeklyGuarantees,
+     "Cash reserve":data.offerBudget?.cashReserve,"Offers open":data.canEdit,"Offer pending":p?.pendingOffer};
+   };
+   const before=facts(previous),after=facts(current);
+   const changes=(Object.keys(after) as (keyof typeof after)[]).filter(k=>before[k]!==after[k])
+    .map(k=>k+" · "+(before[k]??"—")+" → "+(after[k]??"—"));
+   const p=current.people.find(x=>x.personId===personId);
+   const blocked=!current.canEdit||!p||p.pendingOffer||p.interest==="UNAVAILABLE";
+   recovery={blocked,refresh:false,message:"The World changed. "+(changes.join(". ")||"No change to the displayed terms or eligibility.")+
+    (blocked?" This offer can no longer be submitted.":" Review your retained terms and confirm again.")};
+   if(p)view={...current,people:previous.people.map(x=>x.personId===personId?p:x),offset:previous.offset,hasMore:previous.hasMore};
+   openAdvancedTerms.add(personId);
+  }catch{
+   recovery={message:"The World changed. Unable to check current rights. Your terms are retained.",refresh:true,blocked:true};
+  }
+ }
  const openAdvancedTerms=new Set<string>();
  // The player chooses when detailed scouting filters are visible. Persist
  // disclosure across server refreshes without storing private World data.
@@ -85,7 +127,7 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
   }catch(e){
    if(current!==querySerial)return;
    error=e instanceof Error?e.message:"Could not load wrestler directory";
-  }finally{if(current===querySerial){loading=false;render();if(restoreSortFocus){restoreSortFocus=false;root.querySelector<HTMLElement>('[aria-label="Sort wrestlers"]')?.focus({preventScroll:true});}}}
+  }finally{if(current===querySerial){loading=false;render();if(restoreSortFocus){restoreSortFocus=false;root.querySelector<HTMLElement>('[aria-label="Sort wrestlers"],[data-choice-label="Sort by"] button')?.focus({preventScroll:true});}}}
  }
  const numbers=(box:HTMLElement,caption:string,initial:number,min:number,max:number,
   onchange:(n:number)=>void)=>{
@@ -120,8 +162,11 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
   select.value=current;select.onchange=()=>onchange(select.value as T);
   label.append(select);return label;
  };
+ const offerChoice=<T extends string>(caption:string,options:readonly (readonly [T,string])[],
+  current:T,onchange:(v:T)=>void)=>createChoiceDialog(caption,current,
+   options.map(([value,label])=>({value,label})),value=>onchange(value as T),false,true);
  async function send(personId:string){
-  if(!view||!view.canEdit||sending)return;
+  if(!view||!view.canEdit||sending||recovery?.blocked)return;
   const draft=choices.get(personId)??offerDefaults();
   const exclusive=draft.family==="EXCLUSIVE";
   const oneOff=draft.family==="ONE_OFF";
@@ -148,25 +193,36 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
   const fit=prospect?.offerDateLimits?.[terms.termWeeks-1];
   if(terms.family==="EXCLUSIVE"&&prospect?.exclusiveTermLimit!=null&&terms.termWeeks>prospect.exclusiveTermLimit){error=prospect.exclusiveTermLimit===0?"Another signed agreement prevents an exclusive offer. Try available non-exclusive terms.":"Exclusive terms can last up to "+prospect.exclusiveTermLimit+" weeks before another signed agreement starts.";render();return;}
   if(terms.family!=="EXCLUSIVE"&&fit!=null&&terms.dateEntitlement>fit){error="Available dates for this term: "+fit+". Reduce the dates or choose another duration.";render();return;}
-  if(pendingPersonId!==personId){pendingKey="";pendingPersonId=personId;}
-  const requestId=pendingKey||crypto.randomUUID();pendingKey=requestId;
+
   if(terms.family==="EXCLUSIVE"&&floor!==null&&terms.weeklyGuarantee<floor){
    error="Exclusive contracts require at least "+money(floor)+
     " per week for this wrestler. Increase the guarantee before submitting.";
    render();return;
   }
+  const payload=JSON.stringify([personId,view.worldRevision,terms]);
+  if(payload!==pendingPayload||!pendingKey)pendingKey=crypto.randomUUID();
+  pendingPayload=payload;
+  const requestId=pendingKey;
   sending=true;error="";success="";render();
   try{
    const result=await port.offer({personId,requestId,
     expectedRevision:view.worldRevision,terms});
-   if(result&&typeof result==="object"&&"status" in result&&
-    (result as {status:unknown}).status==="STALE")
-    throw new Error("The terms or deadline have changed. Review the latest details before offering.");
-   pendingKey="";pendingPersonId=null;activeOffer=null;
-   success="Offer sent. The wrestler will respond at the end of the week.";
+   const status=(result as {status?:string}|null)?.status;
+   if(status==="STALE"){
+    pendingKey="";
+    await refreshOffer(personId);
+    return;
+   }
+   if(status!=="APPLIED"&&status!=="REPLAYED")throw Error("Submission not confirmed. Retry the same terms to check.");
+   pendingKey="";activeOffer=null;recovery=undefined;
+   success="Offer sent. Sealed until the weekly negotiation is resolved.";
    await load();
   }catch(e){error=e instanceof Error?e.message:"Offer could not be sent";}
-  finally{sending=false;render();}
+  finally{
+   sending=false;render();
+   if(!activeOffer)window.scrollTo(0,returnY);
+   else root.querySelector<HTMLElement>(".ppw-offer-notice")?.focus();
+  }
  }
  function offerEditor(personId:string){
   const prospect=view?.people.find(p=>p.personId===personId);
@@ -200,6 +256,15 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
   choices.set(personId,draft);
   const editor=el("div","ppw-directory-offer");
   editor.append(el("h3","","Make an offer"));
+  if(recovery||error){
+   const notice=el("div","ppw-offer-notice",[error,recovery?.message].filter(Boolean).join(" "));
+   notice.setAttribute("role","alert");notice.tabIndex=-1;
+   if(recovery?.refresh)notice.append(btn("Refresh eligibility",async()=>{
+    sending=true;render();await refreshOffer(personId);sending=false;render();
+    root.querySelector<HTMLElement>(".ppw-offer-notice")?.focus();
+   },sending));
+   editor.append(notice);
+  }
   if(proposed){
    const pitch=el("section","ppw-directory-manager-proposal");
    pitch.append(el("span","ppw-directory-manager-eyebrow",
@@ -215,12 +280,12 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
     if(proposed.bookingContext)pitch.append(el("small","",proposed.bookingContext));
     const apply=btn("Use my recommendation",()=>{
      Object.assign(draft,fromProposal);
-     pendingKey="";render();
+     render();
     });
     apply.className+=" ppw-directory-manager-apply";
     pitch.append(apply);
    }
-   editor.append(pitch);
+   editor.append(openAdvancedTerms.has(personId)?disclosure("Talent Manager recommendation",pitch):pitch);
   }
   const signingWindowNote=el("p","ppw-directory-offer-timing");
   const capacityNote=el("p","ppw-directory-offer-timing");
@@ -242,7 +307,7 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
   for(const choice of CONTRACT_TERM_PRESETS){
    const plan=applyContractTermPreset(draft.family,choice.id);
    const button=btn(choice.label,()=>{
-    Object.assign(draft,plan);pendingKey="";render();
+    Object.assign(draft,plan);render();
    });
    button.className+=" ppw-directory-preset"+(active===choice.id?" ppw-directory-preset-active":"");
    button.setAttribute("aria-pressed",String(active===choice.id));
@@ -252,7 +317,7 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
   }
   const oneNight=btn("One night only",()=>{
    Object.assign(draft,applyContractTermPreset(draft.family,"ONE_NIGHT"));
-   pendingKey="";render();
+   render();
   });
   oneNight.className+=" ppw-directory-preset"+(active==="ONE_NIGHT"?" ppw-directory-preset-active":"");
   oneNight.setAttribute("aria-pressed",String(active==="ONE_NIGHT"));
@@ -269,9 +334,9 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
   editor.append(toggle);
   const advanced=el("section","ppw-directory-advanced-terms");
   advanced.append(el("h4","","Detailed terms"));
-  advanced.append(selection("Contract type",[
-   ["LIMITED_NON_EXCLUSIVE","Non-exclusive · purchased dates"],
-   ["EXCLUSIVE","Exclusive · unlimited appearances"],
+  advanced.append(offerChoice("Contract type",[
+   ["LIMITED_NON_EXCLUSIVE","Non-exclusive"],
+   ["EXCLUSIVE","Exclusive"],
    ["ONE_OFF","One appearance"]
   ] as const,draft.family,next=>{
    const prior=draft.family;draft.family=next;
@@ -281,14 +346,16 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
     draft.weeks=plan.weeks;draft.dates=plan.dates;
    }else if(next==="EXCLUSIVE")draft.dates=draft.weeks;
    else draft.dates=Math.min(draft.dates,2*draft.weeks);
-   pendingKey="";openAdvancedTerms.add(personId);render();
+   openAdvancedTerms.add(personId);render();
   }));
-  advanced.append(selection("Contract role expectation",contractRoleOptions(draft.role),draft.role,next=>{draft.role=next;pendingKey="";}));
-  if(draft.family!=="ONE_OFF")advanced.append(selection("Creative rights",[
+  if(draft.family!=="ONE_OFF")advanced.append(el("small","ppw-directory-muted",
+   draft.family==="EXCLUSIVE"?"Unlimited appearances during the term.":"Appearances use purchased dates."));
+  advanced.append(offerChoice("Contract role expectation",contractRoleOptions(draft.role),draft.role,next=>{draft.role=next;}));
+  if(draft.family!=="ONE_OFF")advanced.append(offerChoice("Creative rights",[
    ["NONE","No control"],["CONSULTATION","Consultation"],
    ["PROTECTED_FINISHES","Protected finishes"],
    ["FULL_APPROVAL","Full approval"]
-  ] as const,draft.creative,next=>{draft.creative=next;pendingKey="";}));
+  ] as const,draft.creative,next=>{draft.creative=next;}));
   const minimumNotice=el("div","ppw-directory-exclusive-minimum");
   const updateMinimum=()=>{
    minimumNotice.replaceChildren();
@@ -306,7 +373,7 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
      "Your guarantee is "+money(shortfall)+" below the minimum. The offer would be refused.":
      "Minimum met. Acceptance still depends on interest, competition and other terms."));
    if(shortfall>0)minimumNotice.append(btn("Use minimum "+money(floor),()=>{
-    draft.weekly=floor;pendingKey="";render();
+    draft.weekly=floor;render();
    }));
   };
   const fields=el("div","ppw-directory-offer-fields");
@@ -436,28 +503,29 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
     draft.weeks=n;draft.dates=Math.min(draft.dates,2*n);
     const dates=timing.querySelector<HTMLInputElement>('[aria-label="Purchased dates"]');
     if(dates)dates.value=String(draft.dates);
-    pendingKey="";updateQuote();
+    updateQuote();
    });
   if(draft.family==="LIMITED_NON_EXCLUSIVE")
    numbers(timing,"Purchased dates",draft.dates,1,104,
-    n=>{draft.dates=Math.min(n,2*draft.weeks);pendingKey="";updateQuote();});
+    n=>{draft.dates=Math.min(n,2*draft.weeks);updateQuote();});
   advanced.append(timing);
   if(custom)editor.append(advanced);
   if(draft.family!=="ONE_OFF")numbers(fields,"Weekly guarantee ($)",
-   draft.weekly,0,1e9,n=>{draft.weekly=n;pendingKey="";updateMinimum();updateQuote();});
+   draft.weekly,0,1e9,n=>{draft.weekly=n;updateMinimum();updateQuote();});
   if(draft.family!=="EXCLUSIVE")numbers(fields,"Appearance fee ($)",
-   draft.appearance,0,1e9,n=>{draft.appearance=n;pendingKey="";updateQuote();});
+   draft.appearance,0,1e9,n=>{draft.appearance=n;updateQuote();});
   numbers(fields,"Signing bonus ($)",draft.bonus,0,1e9,
-   n=>{draft.bonus=n;pendingKey="";updateQuote();});
+   n=>{draft.bonus=n;updateQuote();});
   // First the suggested deal, then affordability. Detailed term editing is
   // an explicit choice and never another nested disclosure.
   if(custom)editor.append(fields);
   updateMinimum();
   editor.append(minimumNotice,adviser,quote,affordability);
   if(port.openBusiness)editor.append(btn("Check company finances →",()=>port.openBusiness?.()));
-  const submit=btn(sending?"Sending…":"Submit offer",()=>void send(personId),sending);
+  const submit=btn(sending?"Sending…":recovery?"Reconfirm offer":"Submit offer",()=>void send(personId),sending||recovery?.blocked);
+  editor.append(el("small","","Sealed offer · other managers cannot see these terms before settlement."));
   submit.dataset.ppwAction="primary";
-  editor.append(submit);
+  editor.append(submit);editor.inert=sending;
   return editor;
  }
  function render(){
@@ -474,7 +542,7 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
    const compare=btn("Compare",()=>{comparing=!comparing;compared.clear();render();});compare.classList.add("ppw-v22-roster-compare");compare.setAttribute("aria-pressed",String(comparing));head.append(compare);
   }
   if(filter.view==="ROSTER")head.querySelector("p")?.remove();
-  else {const hero=el("div","ppw-v22-management-hero");hero.append(el("span","ppw-eyebrow","PPW / SCOUTING NETWORK"),head.querySelector("h1")!,el("p","ppw-muted","Find your next attraction. Build your roster."));head.replaceChildren(hero);const nav=el("nav","ppw-v22-management-links");nav.append(btn("Contract Desk",()=>port.openContracts()));const rosterLink=el("a","","My roster") as HTMLAnchorElement;rosterLink.href="#/roster";nav.append(rosterLink);head.append(nav);}
+  else {const hero=el("div","ppw-v22-management-hero");hero.append(el("span","ppw-eyebrow","PPW / SCOUTING NETWORK"),head.querySelector("h1")!,el("p","ppw-muted","Find your next attraction. Build your roster."));head.replaceChildren(hero);const nav=el("nav","ppw-v22-management-links");const desk=btn("Renewals & sealed offers",()=>port.openContracts());desk.setAttribute("aria-label","Contract Desk");nav.append(desk);const rosterLink=el("a","","My roster") as HTMLAnchorElement;rosterLink.href="#/roster";nav.append(rosterLink);head.append(nav);}
   root.append(head);
   if(filter.view==="ROSTER"&&view&&!loading){
    const summary=el("section","ppw-v22-roster-summary");summary.setAttribute("aria-label","Roster availability on this page");
@@ -484,7 +552,18 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
    if(view.hasMore||filter.offset||filter.search||filter.division!=="ALL"||filter.role!=="ALL"||filter.contract!=="ALL")summary.firstElementChild?.querySelector("small")?.replaceChildren("Talent on this page");
    root.append(summary);
   }
-  if(error)root.append(el("p","ppw-alert ppw-error",error));
+  const editing=activeOffer&&view?.people.some(x=>x.personId===activeOffer)&&!loading;
+  if(editing)head.remove();
+  root.classList.toggle("ppw-market-edit",!!editing);
+  if(filter.view==="MARKET"&&view?.offerBudget&&!editing&&!loading){
+   const budget=view.offerBudget,position=el("section","ppw-recruitment");
+   position.append(el("h2","","Recruitment position"),factRows(["Cash in bank",money(budget.cash)],
+    [budget.weeklyWageLimit==null?"Weekly guarantees":"Weekly wage room",
+     money(budget.weeklyWageLimit==null?budget.weeklyGuarantees:budget.weeklyWageLimit-budget.weeklyGuarantees)],
+    ["Signed exposure",money(budget.signedRosterExposure)]));
+   root.append(position);
+  }
+  if(error&&!editing)root.append(el("p","ppw-alert ppw-error",error));
   if(success)root.append(el("p","ppw-alert ppw-success",success));
   const controls=el("section","ppw-directory-filters");
   const searchRow=el("div","ppw-directory-search-row");
@@ -567,8 +646,9 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
   }else{
    // Division already has direct chips. Retain a single compact sort control
    // and reveal additional filters only when the manager asks for them.
-   sortRow.append(selection("Sort by",sortOptions,
-    sortOptions.some(x=>x[0]===filter.sort)?filter.sort??"NAME":"INTEREST",sort=>pick({sort})));
+   const sortField=createChoiceDialog("Sort by",filter.sort??"INTEREST",sortOptions.map(([value,label])=>({value,label})),
+    sort=>{restoreSortFocus=true;pick({sort:sort as DirectoryFilter["sort"]});});
+   sortRow.append(sortField);
    const more=btn(quickFiltersOpen?"Less filters":"More filters",()=>{quickFiltersOpen=!quickFiltersOpen;render();root.querySelector<HTMLButtonElement>(".ppw-v22-filter-toggle")?.focus({preventScroll:true});});
    more.classList.add("ppw-v22-filter-toggle");more.setAttribute("aria-label","Refine filters");more.setAttribute("aria-expanded",String(quickFiltersOpen));
    sortRow.append(more);
@@ -586,7 +666,8 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
   // A quick Free Agents tap must not expand the advanced filter form.
   // The summary still displays the active count until the player opens it.
   refinements.open=filtersExpanded;
-  if(filter.view==="ROSTER")refinements.hidden=!quickFiltersOpen&&!filtersExpanded;
+  refinements.hidden=!quickFiltersOpen&&!filtersExpanded&&
+   (filter.view==="ROSTER"||(!attributeCount&&!enabled));
   const refineSummary=el("summary","",
    "Refine talent"+(enabled+attributeCount?
     " · "+(enabled+attributeCount)+" active":""));
@@ -691,7 +772,9 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
    heading.append(el("small","ppw-directory-muted",
     people.length+" of "+view.people.length+" · this page"));
   }
+  if(filter.view==="MARKET"&&!quickChips.size)heading.append(el("small","",people.length+" shown"));
   for(const p of people){
+   if(editing&&p.personId!==activeOffer)continue;
    const label=p.medicalWeeksRemaining!=null?
      "INJURED · "+p.medicalWeeksRemaining+" WEEK"+
      (p.medicalWeeksRemaining===1?"":"S")+" TO CLEARANCE":
@@ -762,8 +845,9 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
    const title=document.createElement("summary");
    title.append(createWrestlerCard({...p,status:label},{
     context:filter.view,label}));
-   title.append(el("span","ppw-directory-interest",
-    "Recruitment interest · "+p.interest.replaceAll("_"," ").toLowerCase()));
+   const terms=el("div","ppw-market-summary");
+   terms.append(el("span","ppw-directory-interest","Interest · "+p.interest.replaceAll("_"," ").toLowerCase()));
+   title.append(terms);
    card.append(title);
    const detail=el("div","ppw-directory-detail");
     detail.append(el("p","ppw-directory-interest",
@@ -797,19 +881,32 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
     }
     if(p.managerSkill!=null)detail.append(el("p","ppw-directory-muted",
      (p.managerOnly?"Wrestling manager":"Wrestler and manager")+" · Managing "+p.managerSkill+"/100"));
-    detail.append(btn(p.managerOnly?"Manager dossier →":"Full wrestler profile →",
-     ()=>port.openWrestler(p.personId,filter.view)));
-    if(p.pendingOffer)detail.append(el("p","ppw-directory-muted",
-     "Your offer is awaiting a response."));
-    else if(p.interest!=="UNAVAILABLE"&&view.canEdit)
-     detail.append(btn(activeOffer===p.personId?"Close proposal":"Make contract offer",
-      ()=>{if(pendingPersonId&&pendingPersonId!==p.personId){
-       pendingKey="";pendingPersonId=null;}
-       activeOffer=activeOffer===p.personId?null:p.personId;render();}));
-    if(activeOffer===p.personId&&view.canEdit&&
-      p.interest!=="UNAVAILABLE"&&!p.pendingOffer)
-     detail.append(offerEditor(p.personId));
-    if(!view.canEdit)detail.append(el("p","ppw-directory-muted",
+    const actions=el("div","ppw-market-actions");
+    const dossier=btn("Dossier",()=>port.openWrestler(p.personId,filter.view));
+    dossier.setAttribute("aria-label",p.managerOnly?"Manager dossier →":"Full wrestler profile →");
+    actions.append(dossier);
+    if(p.pendingOffer)detail.append(el("p","ppw-directory-muted","Your offer is awaiting a response."));
+    if(editing||(!p.pendingOffer&&p.interest!=="UNAVAILABLE"&&view.canEdit)){
+     const offer=btn(editing?"Close proposal":"Make offer",()=>{
+      if(editing){closeOffer();return;}
+      returnY=window.scrollY;activeOffer=p.personId;error="";success="";render();
+      window.scrollTo(0,0);
+      root.querySelector<HTMLElement>(".ppw-directory-offer h3")?.focus({preventScroll:true});
+     },sending);
+     offer.setAttribute("aria-label",editing?"Close proposal":"Make contract offer");
+     offer.dataset.offer=p.personId;
+     if(!editing)offer.dataset.ppwAction="primary";
+     actions.append(offer);
+    }
+    actions.onclick=e=>e.preventDefault();
+    if(p.estimatedWeeklyValue!=null)terms.append(el("small","ppw-market-value","Value "+money(p.estimatedWeeklyValue)+"/wk"));
+    title.append(actions);
+    if(editing){
+     title.onclick=e=>e.preventDefault();
+     detail.replaceChildren(offerEditor(p.personId));
+     detail.querySelector("h3")!.tabIndex=-1;
+    }
+    if(!editing&&!view.canEdit)detail.append(el("p","ppw-directory-muted",
      "The weekly deadline has passed. You can review talent, but offers are closed."));
    card.append(detail);
    if(activeOffer===p.personId)card.open=true;

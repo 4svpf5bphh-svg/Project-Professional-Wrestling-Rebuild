@@ -625,8 +625,38 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
    const intro=el("section","ppw-v22-world-intro");
     intro.append(el("span","ppw-industry-kicker","THE WRESTLING INDUSTRY"),el("p","ppw-industry-muted","Follow the companies, broadcasts and stories shaping your wrestling World."));
     intro.insertBefore(el("p","ppw-v22-world-clock",(view.phase==="OPEN"?"● World open":"World "+String(view.phase??"").toLowerCase())+" · Year "+view.year+", Week "+view.week),intro.children[1]??null);
-    if(view.era)intro.append(industryEraPanel(view.era));
     root.append(intro);
+    const own=view.promotions.find(p=>p.isYours);
+    if(own&&own.mediaReach!==null){
+     const distance=(reach:number|null)=>Math.abs(reach!-own.mediaReach!);
+     const rival=view.promotions.filter(p=>!p.isYours&&p.mediaReach!==null)
+      .sort((a,b)=>distance(a.mediaReach)-distance(b.mediaReach))[0];
+     if(rival){
+      const comparison=el("section","ppw-public-comparison");
+      comparison.setAttribute("aria-label","Competitive landscape");
+      comparison.append(el("small","ppw-industry-kicker","YOUR COMPETITIVE LANDSCAPE"),el("h2","","Closest in media reach"));
+      const identity=(p:typeof own)=>{
+       const side=el("div",""),brand=promotionBrand(p.name);
+       const image=fictionalPromotionLogoSources[brand.key]?createPromotionLogo(brand.key,90):null;
+       side.append(image??el("b","",brand.mark),el("strong","",p.name),el("small","",p.homeMarket??"Base unpublished"));
+       return side;
+      };
+      const matchup=el("div","ppw-public-pair");
+      matchup.append(identity(own),el("em","","VS"),identity(rival));comparison.append(matchup);
+      for(const [label,a,b] of [["Media reach",own.mediaReach,rival.mediaReach],
+       ["Crowd / 100",own.recentAverageCrowd,rival.recentAverageCrowd],
+       ["Recent shows",own.recentShowCount,rival.recentShowCount]] as const){
+       const line=el("div","ppw-public-line");
+       line.append(el("strong","",String(a??"—")),el("span","",label),el("strong","",String(b??"—")));
+       comparison.append(line);
+      }
+      const link=el("a","","Compare territories ›") as HTMLAnchorElement;
+      link.href="#/business-territories";
+      comparison.append(el("small","","12-week form · Only published results count."),link);
+      root.append(comparison);
+     }
+    }
+    if(view.era)root.append(industryEraPanel(view.era));
     const section=el("section","ppw-industry-list");
    const landscape=el("div","ppw-v22-world-section");landscape.append(el("h2","","Promotion landscape"),el("small","","Reach & 12-week form"));section.append(landscape);
    const filters=el("div","ppw-industry-filters");

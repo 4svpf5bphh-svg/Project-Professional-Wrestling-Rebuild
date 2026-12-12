@@ -330,7 +330,7 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   strip.append(calendar);hero.append(strip);root.append(hero);
   if(promotion&&port.chooseAssistant){
    const assistant=rightHandPanel(promotion.rightHand,{
-    preferences:port.chooseAssistant,history:promotion.rightHand?port.openAssistantHistory:undefined,
+    compact:true,preferences:port.chooseAssistant,history:promotion.rightHand?port.openAssistantHistory:undefined,
     open:item=>{
      switch(item.category){
       case "MEDICAL":if(item.personId&&port.openWrestler)port.openWrestler(item.personId);else port.roster();break;
@@ -357,6 +357,9 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
    return;
   }
 
+  const priorities=el("section","ppw-home-priorities");
+  priorities.setAttribute("aria-label","At your desk");
+  root.append(priorities);
   const recap=promotion.weeklyRecap;
   const recapScope=JSON.stringify([world.id,port.ringsideScope?.playerId??promotion.id,promotion.id]);
   if(recap&&!weeklyRecapDismissed(recapScope,recap)){
@@ -370,7 +373,7 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
     isRevealed:showId=>readRingsideProgress(port.ringsideScope,showId).full,
     dismiss:()=>{dismissWeeklyRecap(recapScope,recap);deck.remove();primary.focus();}
    });
-   masthead.after(deck);
+   root.append(deck);
   }
 
   if(overview.sharedWeekReadiness?.length&&port.setSharedDarkWeek){
@@ -536,8 +539,9 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
     (promotion.lastWeeklyNet>=0?"+":"−")+v22Money(Math.abs(promotion.lastWeeklyNet))+" last week"));
   minirow.append(promisePanel,cashPanel);root.append(minirow);
 
-  const lower=el("section","lower");lower.setAttribute("aria-label","At your desk");
-  lower.append(el("h2","sectionhead","At your desk"));
+  const lower=el("section","lower");lower.setAttribute("aria-label","Schedule and business");
+  lower.append(el("h2","sectionhead","Schedule and business"));
+  const urgentRows=el("div","panel list ppw-priority-list");
   const list=el("div","panel list");
   const row=(label:string,summary:string,icon:string,action:()=>void,ariaLabel?:string)=>{
    const button=actionButton("","",action);
@@ -549,6 +553,7 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   };
   for(const choice of officeActions.filter(choice=>choice.category==="Contract approach")){
    const urgent=row(choice.headline,choice.detail,"briefcase",choice.action.open,choice.action.label);
+   urgentRows.append(urgent);
    urgent.classList.add("ppw-home-contract-approach");
   }
   const unread=attention?.backstageUnreadCount??0;
@@ -562,6 +567,7 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
    decisionText||"Review promises and conversations",
    "chat",openBackstage,unread>0?"Open Backstage, "+unread+" unread message"+(unread===1?"":"s"):"Open Backstage messages");
   backstage.classList.add("ppw-home-backstage-action");
+  if(unread||backstageDecision)urgentRows.append(backstage);
   const completed=promotion.latestShows??[];
   for(const show of completed){
    const report=row((show.bookingClass==="PREMIUM"?"Last PPV":"Last show")+" · "+show.showName,
@@ -583,8 +589,8 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   const opportunities=officeActions.filter(choice=>["Career development","Programme","Championship programme"].includes(choice.category));
   if(officeActions.length){
    for(const choice of officeActions.filter(choice=>choice.category!=="Contract approach"&&!opportunities.includes(choice))){
-    row(choice.headline,choice.detail||choice.category,"clipboard",choice.action.open,choice.action.label);
-    if(choice.alternative)row(choice.alternative.label,choice.category,"clipboard",choice.alternative.open);
+    urgentRows.append(row(choice.headline,choice.detail||choice.category,"clipboard",choice.action.open,choice.action.label));
+    if(choice.alternative)urgentRows.append(row(choice.alternative.label,choice.category,"clipboard",choice.alternative.open));
    }
   }
   const moreActions=el("div","v22-secondary-actions ppw-home-show-controls");
@@ -624,11 +630,13 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   // News belongs to its dedicated department. Home shows the next card,
   // actual player decisions and recent consequences, not a duplicate feed.
   const brief=el("section","ppw-home-brief");
+  const notices=el("section","ppw-home-notices");
   brief.setAttribute("aria-label","Needs attention");
   const briefHead=el("header","ppw-home-brief-title");
   const attentionHeading=el("h3","","Needs attention");
   briefHead.append(attentionHeading);
   brief.append(briefHead);
+  brief.append(notices);
   const items:{title:string;detail:string;action:()=>void;icon:string;
    level:string;noticeId?:string;personId?:string;personName?:string}[]=[];
   // Tolerate previously cached session projections and historical test fixtures.
@@ -712,16 +720,18 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
      dossier.onclick=()=>port.openWrestler!(item.personId!);
      holder.append(dossier);
     }
-    holder.append(dismiss);brief.append(holder);
-   }else brief.append(entry);
+    holder.append(dismiss);notices.append(holder);
+   }else notices.append(entry);
   }
-  // Notifications are the final visual section, below the Ratings War.
+  // One inbox entry covers the thread and its unread replies. Alternative
+  // actions point to the same decision and never inflate the total.
+  const reviewCount=items.length+officeActions.length-opportunities.length+Number(unread>0||backstageDecision);
   // All counts reflect the existing, authenticated overview response.
   briefHead.append(el("span","ppw-home-notification-count",
-   items.length?items.length+" TO REVIEW":"ALL CLEAR"));
-  if(!items.length)brief.append(el("p","ppw-home-brief-clear",featuredContract?
-   "No other updates need your attention.":"No management issues require attention right now."));
-  root.append(brief);
+   reviewCount?reviewCount+" TO REVIEW":"ALL CLEAR"));
+  if(!reviewCount)notices.append(el("p","ppw-home-brief-clear","No management issues require attention right now."));
+  priorities.append(brief);
+  if(urgentRows.childElementCount)priorities.append(urgentRows);
   // Secondary news is one compact inbox; accepted offers already have their
   // own primary action and acknowledgement above the dashboard.
   const inboxBody=el("div","ppw-home-inbox-body");
@@ -957,7 +967,7 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
    inbox.setAttribute("aria-label","Recent decisions and changes");
    inbox.append(el("header","ppw-home-updates-head",
     "UPDATES · "+resolvedCount),inboxBody);
-   root.append(inbox);
+   priorities.append(inbox);
   }
   if(port.dismissAttentionBatch&&resolvedCount>1){
    const clear=el("button","ppw-home-clear-resolved",
@@ -975,8 +985,22 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
     opportunity.append(control(choice.action.label,[choice.headline,choice.detail].filter(Boolean).join(" · "),choice.action.open,"◇"));
     if(choice.alternative)opportunity.append(control(choice.alternative.label,"",choice.alternative.open,"◇"));
    }
-   brief.before(opportunity);
+   (urgentRows.parentNode?urgentRows:brief).after(opportunity);
   }
+  const groups=el("div","ppw-priority-jumps");
+  for(const [label,total,target] of [
+   ["Needs attention",reviewCount,brief],["Opportunities",opportunities.length,priorities.querySelector<HTMLElement>('[aria-label="Opportunities"]')],
+   ["Updates",resolvedCount,priorities.querySelector<HTMLElement>(".ppw-home-updates")]
+  ] as const){
+   const jump=actionButton("","",()=>{
+    if(!target)return;
+    target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView({block:"start"});
+   });
+   jump.disabled=!target;
+   jump.append(el("strong","",String(total)),el("span","",label));
+   groups.append(jump);
+  }
+  priorities.prepend(groups);
   const privateControls=root.querySelector(".ppw-manual-test");
   if(privateControls)root.append(privateControls);
  }
