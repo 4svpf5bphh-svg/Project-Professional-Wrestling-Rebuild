@@ -1,4 +1,4 @@
-import {talentFace,factRows} from "./talent-facts.js";
+import {talentFace} from "./talent-facts.js";
 import {createChoiceDialog} from "./choice-dialog.js";
 import {confirmAction} from "./confirm-action.js";
 import type {changeDojoPlace,readDevelopmentalDojo} from "../db/developmental-dojo.js";
@@ -30,18 +30,26 @@ export function developmentalDojo(port:DojoPort,openProjects:()=>void,dossier?:(
  function paint(){
   if(!view)return;
   const active=view.places.filter(p=>p.status==="TRAINING"||p.status==="READY");
-  body.replaceChildren(el("p",active.length+" of "+view.capacity+" places · $"+
-   view.stipend+" per completed training week"));
+  const overview=el("div");overview.className="ppw-dojo-overview";
+  const trainer=el("div");trainer.className="ppw-dojo-trainer";
+  const trainerCopy=el("div");
+  trainerCopy.append(el("small","Trainer"),el("h3",view.trainer?(view.trainerName??"Trainer active"):"No Trainer employed"));
+  trainer.append(trainerCopy,button("Staff Office",()=>{location.hash="#/staff";}));
+  overview.append(trainer);
+  const stats=el("div");stats.className="ppw-dojo-metrics";
+  for(const [label,value] of [["Occupied places",active.length+" / "+view.capacity],
+   ["Weekly stipends","$"+active.filter(p=>p.status==="TRAINING"&&view!.trainer).length*view.stipend]]){
+   const stat=el("div");stat.append(el("small",label!),el("strong",value!));stats.append(stat);
+  }
+  overview.append(stats,el("small","$"+view.stipend+" per completed training week · Graduation: "+
+   view.lessonsNeeded+" lessons and "+view.matchWeeksNeeded+" match weeks"));
+  body.replaceChildren(overview);
   if(!view.trainer)body.append(el("p",active.some(p=>p.status==="TRAINING")?
    "No Trainer employed. Lessons are paused until a Trainer is hired in the Staff Office. Existing placements are retained.":
    "Hire a Trainer in the Staff Office to run sessions."));
   else{
-   body.append(el("h3",view.trainerName?"Trainer · "+view.trainerName:"Trainer active"));
    if(!active.length&&!view.prospects.length)body.append(el("p","Sign an eligible prospect to offer a place."));
   }
-  body.append(factRows(["Weekly stipends", "$"+active.filter(p=>p.status==="TRAINING"&&view!.trainer).length*view.stipend],
-   ["Graduation",view.lessonsNeeded+" lessons · "+view.matchWeeksNeeded+" match weeks"]),
-   button("Staff Office",()=>{location.hash="#/staff";}));
   if(view.canEdit&&view.trainer&&active.length<view.capacity&&view.prospects.length){
    body.append(createChoiceDialog("Enrol a prospect","",[
     {value:"",label:"Choose a signed prospect"},
@@ -69,11 +77,15 @@ export function developmentalDojo(port:DojoPort,openProjects:()=>void,dossier?:(
     group.append(label,bar);progress.append(group);
    }
    card.append(heading,progress);
-   if(view.canEdit&&place.status==="READY")card.append(button("Graduate "+place.name,
-    ()=>void act("GRADUATE",place.personId,place.name)));
+   const actions=el("div");actions.className="ppw-dojo-actions";
+   if(view.canEdit&&place.status==="READY"){
+    const graduate=button("Graduate "+place.name,()=>void act("GRADUATE",place.personId,place.name));
+    graduate.dataset.ppwAction="primary";actions.append(graduate);
+   }
    if(view.canEdit&&(place.status==="READY"||place.status==="TRAINING"))
-    card.append(button("Close placement",()=>void act("RELEASE",place.personId,place.name)));
-   if(dossier)card.append(button("Dossier",()=>dossier(place.personId)));
+    actions.append(button("Close placement",()=>void act("RELEASE",place.personId,place.name)));
+   if(dossier)actions.append(button("Dossier",()=>dossier(place.personId)));
+   if(actions.childElementCount)card.append(actions);
    body.append(card);
   }
   body.append(button("My roster",()=>{location.hash="#/roster";}));

@@ -196,3 +196,56 @@ body .ppw-wrestler-profile .ppw-v22-dossier-hero .ppw-profile-title-strip{margin
 html #game .ppw-business-head:is([data-desk=FINANCES],[data-desk=COMMERCIAL],[data-desk=TERRITORIES]){gap:4px;margin-block:5px;min-height:0}
 html #game .ppw-business-head:is([data-desk=FINANCES],[data-desk=COMMERCIAL],[data-desk=TERRITORIES]) h1{margin:0;font-size:25px!important;text-transform:none}
 #game .ppw-business-head .ppw-business-kicker{overflow-wrap:anywhere}
+
+/* MPR8.1 final density pass — only private negotiation, Dojo and commercial desks. */
+html body #game .ppw-market-edit .ppw-directory-card[open]{border-color:#496a80!important;box-shadow:none!important}
+html body #game .ppw-market-edit .ppw-directory-offer{background:linear-gradient(145deg,#192f42,#101f30)!important;border-color:#45677e!important;gap:8px}
+html body #game .ppw-market-edit .ppw-directory-advanced-terms{background:#122739!important;border-color:#45677e!important;gap:7px;padding:10px}
+html body #game .ppw-market-edit .ppw-directory-advanced-terms .ppw-choice-field>span{display:block;color:#c9dce8;font:650 12px/1.35 system-ui}
+html body #game .ppw-market-edit .ppw-directory-advanced-terms .ppw-choice-trigger{background:#102333!important;border:1px solid #54758b!important;color:#eaf6fc!important;border-radius:9px;min-height:44px;text-align:left;white-space:normal}
+html body #game .ppw-market-edit .ppw-directory-presets>.ppw-directory-preset{background:#142b3d!important;border-color:#49697f!important;min-height:58px;padding:8px!important;gap:3px;color:#e8f4fb!important}
+html body #game .ppw-market-edit .ppw-directory-presets>.ppw-directory-preset-active{background:#1e4659!important;border-color:#89d9ec!important;box-shadow:none!important}
+html body #game .ppw-market-edit .ppw-directory-presets>.ppw-directory-preset-active::before{color:#a3edfa}
+html body #game .ppw-market-edit .ppw-directory-custom-toggle{background:#17364b!important;border-color:#52778c!important}
+html body #game .ppw-market-edit .ppw-directory-offer>.ppw-directory-button[data-ppw-action=primary]{background:linear-gradient(#ffe5a4,#efbf60)!important;color:#192737!important;border-color:#e8c371!important}
+html body #game .ppw-market-edit .ppw-directory-offer :is(input[type=number],input[type=text]){background:#0e2131!important;border-color:#527287!important;color:#f3f8fb!important;min-height:44px}
+#game .ppw-market-edit :is(.ppw-directory-term-menu,.ppw-directory-advanced-fields){gap:6px;margin-block:4px;padding-block:3px}
+#game .ppw-market-edit .ppw-directory-offer-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#game .ppw-market-edit .ppw-directory-offer-fields>label:last-child:nth-child(odd){grid-column:1/-1}
+#game .ppw-market-edit :is(.ppw-directory-contract-estimate,.ppw-directory-affordability){margin-block:5px;padding:10px}
+#game .ppw-dojo-panel{gap:7px}
+#game .ppw-dojo-panel>section{display:grid;gap:9px;padding:10px}
+#game .ppw-dojo-overview{display:grid;gap:8px}
+#game .ppw-dojo-trainer{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}
+#game .ppw-dojo-trainer h3{font-size:15px;margin:2px 0;overflow-wrap:anywhere}
+#game .ppw-dojo-trainer small,#game .ppw-dojo-overview>small,#game .ppw-dojo-metrics small{color:#c0d4e2;font:12px/1.35 system-ui}
+#game .ppw-dojo-trainer button{width:auto;min-width:90px;min-height:44px;padding:7px 10px}
+#game .ppw-dojo-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#game .ppw-dojo-metrics>div{display:grid;gap:3px;padding:8px;background:#102334;border:1px solid #385568;border-radius:9px;min-width:0}
+#game .ppw-dojo-metrics strong{font-size:19px;color:#f3d58e;overflow-wrap:anywhere}
+#game .ppw-dojo-place{display:grid;gap:7px;margin:0;padding:9px;min-width:0}
+#game .ppw-dojo-place-title{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:7px}
+#game .ppw-dojo-place-title h3{margin:0;font-size:14px;overflow-wrap:anywhere}
+#game .ppw-dojo-place-title small{max-width:85px;font-size:11px;text-align:right;white-space:normal}
+#game .ppw-dojo-place-title .ppw-talent-face{height:46px}
+#game .ppw-dojo-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#game .ppw-dojo-actions button{min-height:44px;min-width:0;width:100%;padding:6px;white-space:normal;overflow-wrap:anywhere}
+#game .ppw-dojo-actions button:only-child,#game .ppw-dojo-actions button[data-ppw-action=primary]{grid-column:1/-1}
+#game .ppw-dojo-actions button[data-ppw-action=primary]{background:#77d9e9!important;color:#102637!important;border-color:#a2ebf4!important}
+#game .ppw-business-approved .ppw-commercial-desk .ppw-business-panel{padding:10px;margin-block:7px;gap:7px}
+#game .ppw-business-approved .ppw-commercial-desk .ppw-business-panel>h2{margin-block:0 6px}
+#game .ppw-business-approved .ppw-commercial-desk .ppw-commercial-offer{padding:10px;gap:6px;margin:4px 0 0;border-radius:11px}
+#game .ppw-business-approved .ppw-commercial-desk .ppw-commercial-brand{padding:7px;gap:7px;min-height:0}
+#game .ppw-business-approved .ppw-commercial-desk .ppw-commercial-brand-mark{flex-basis:34px;height:34px}
+#game .ppw-business-approved .ppw-commercial-desk .ppw-commercial-brand-name strong{font-size:15px}
+#game .ppw-business-approved .ppw-commercial-desk .ppw-commercial-partner-review{margin:3px 0;padding:8px;gap:3px}
+#game .ppw-business-approved .ppw-commercial-desk .ppw-business-event-stats{margin:3px 0;gap:6px}
+#game .ppw-business-approved .ppw-commercial-desk .ppw-business-metric{padding:7px;gap:3px}
+#game .ppw-business-approved .ppw-commercial-desk .ppw-commercial-market-trend{padding:9px;gap:4px}
+#game .ppw-business-approved .ppw-commercial-desk .ppw-commercial-offer>button{min-height:44px;padding-block:6px}
+#game .ppw-business-approved .ppw-commercial-desk .ppw-commercial-current-terms{margin-top:2px}
+@media(max-width:360px){
+ #game .ppw-dojo-place-title{grid-template-columns:38px minmax(0,1fr) auto;gap:5px}
+ #game .ppw-dojo-place-title .ppw-talent-face{width:38px;height:44px}
+ #game .ppw-market-edit .ppw-directory-presets{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

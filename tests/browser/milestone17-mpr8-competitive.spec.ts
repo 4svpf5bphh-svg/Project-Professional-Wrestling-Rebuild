@@ -126,11 +126,17 @@ test("signed managers accept a Ratings War challenge and keep booking skeletons 
     await entry.locator("summary").click();
     await entry.getByRole("button",{name:"Make contract offer",exact:true}).click();
     await page.getByRole("button",{name:"Customise this offer",exact:true}).click();
-    const expectation=page.getByRole("combobox",{name:"Contract role expectation",exact:true});
-    await expect(expectation.locator("option")).toHaveText(["Main Event","Upper Card","Mid Card","Lower Card",
+    const expectation=page.locator('[data-choice-label="Contract role expectation"] button.ppw-choice-trigger');
+    await expectation.click();
+    const roleDialog=page.getByRole("dialog",{name:"Contract role expectation",exact:true});
+    await expect(roleDialog.locator(".ppw-choice-options button")).toHaveText(["Main Event","Upper Card","Mid Card","Lower Card",
      "Enhancement Talent","Developmental","Special Attraction"]);
-    await expectation.selectOption("ENHANCEMENT_TALENT");
-    await expect(expectation).toHaveValue("ENHANCEMENT_TALENT");
+    await roleDialog.getByRole("button",{name:"Enhancement Talent",exact:true}).click();
+    await expect(expectation).toHaveText("Enhancement Talent");
+    await page.locator('[data-choice-label="Creative rights"] button.ppw-choice-trigger').click();
+    const rights=page.getByRole("dialog",{name:"Creative rights",exact:true});
+    await rights.getByRole("button",{name:"Protected finishes",exact:true}).click();
+    await expect(page.locator('[data-choice-label="Creative rights"] button.ppw-choice-trigger')).toHaveText("Protected finishes");
     await expect(page.locator(".ppw-directory-advanced-terms")).toBeVisible();
     if(evidence){
      await page.locator(".ppw-directory-advanced-terms").screenshot({

@@ -1,4 +1,8 @@
-# Current PPW development state — MPR8.1 owner review candidate
+# Current PPW development state — MPR8.1 final cosmetic correction
+
+## 2026-12-12 — MPR8.1 · Owner-requested final cosmetic correction
+
+After inspecting all ten comparison sheets on `0225c1f86ce1265496ed9d13ea524a7b16a82ec9`, the owner requested correcting remaining minor differences before release. Replaced market advanced contract-type, role and creative-rights native selectors with existing accessible choice dialogs; scoped legacy purple offer/preset styling to Arena Pulse navy/cyan/gold; condensed Dojo trainer, occupancy/stipend metrics and placement action rows; tightened current/next commercial card density. No changes to contract terms, production, simulation, permissions, data reads or writes. Updated the existing signed role/rights and exclusive-offer browser interactions for actual pop-outs, retaining original role set and persisted-offer assertions. **Source changes committed; exact-head CI and fresh visual checks pending.** Earlier ten comparison sheets describe pre-correction candidate. Physical iPhone acceptance remains separate. No production access or release authorised by this checkpoint.
 
 ## 2026-12-12 — MPR8.1 · Visual comparison and reliability candidate
 

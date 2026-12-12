@@ -162,6 +162,9 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
   select.value=current;select.onchange=()=>onchange(select.value as T);
   label.append(select);return label;
  };
+ const offerChoice=<T extends string>(caption:string,options:readonly (readonly [T,string])[],
+  current:T,onchange:(v:T)=>void)=>createChoiceDialog(caption,current,
+   options.map(([value,label])=>({value,label})),value=>onchange(value as T),false,true);
  async function send(personId:string){
   if(!view||!view.canEdit||sending||recovery?.blocked)return;
   const draft=choices.get(personId)??offerDefaults();
@@ -331,7 +334,7 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
   editor.append(toggle);
   const advanced=el("section","ppw-directory-advanced-terms");
   advanced.append(el("h4","","Detailed terms"));
-  advanced.append(selection("Contract type",[
+  advanced.append(offerChoice("Contract type",[
    ["LIMITED_NON_EXCLUSIVE","Non-exclusive"],
    ["EXCLUSIVE","Exclusive"],
    ["ONE_OFF","One appearance"]
@@ -347,8 +350,8 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
   }));
   if(draft.family!=="ONE_OFF")advanced.append(el("small","ppw-directory-muted",
    draft.family==="EXCLUSIVE"?"Unlimited appearances during the term.":"Appearances use purchased dates."));
-  advanced.append(selection("Contract role expectation",contractRoleOptions(draft.role),draft.role,next=>{draft.role=next;}));
-  if(draft.family!=="ONE_OFF")advanced.append(selection("Creative rights",[
+  advanced.append(offerChoice("Contract role expectation",contractRoleOptions(draft.role),draft.role,next=>{draft.role=next;}));
+  if(draft.family!=="ONE_OFF")advanced.append(offerChoice("Creative rights",[
    ["NONE","No control"],["CONSULTATION","Consultation"],
    ["PROTECTED_FINISHES","Protected finishes"],
    ["FULL_APPROVAL","Full approval"]
