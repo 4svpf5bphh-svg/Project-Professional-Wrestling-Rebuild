@@ -1,5 +1,9 @@
 # Living World — reusable calibration evidence
 
+## 2026-12-12 — MPR8.1 · MPR8.1 presentation and settlement controls
+
+Runtime `6253a7856c0ee332b1cb48dc613df8d06f246600`. [Signed before and after measurements](../mpr8-1/README.md#matched-signed-traffic) against released MPR8. One additional statement on opening Locker Room and four on explicitly requesting a draft comparison. No observed idle requests or additional booking writes. Direct production settlement matched $25,118 Lean, $29,550 Standard and $35,460 Premium on identical Crown Pavilion TV inputs. The 318 PostgreSQL checks passed with unchanged budgets. No economic recalibration, migration, new provider, production World or long balance replay.
+
 ## 2026-12-12 — MPR8.1 · Scoped portfolio, weekly advice and renewal review
 
 Parent `33bd543929b27ceebc00730ed9e4a0bf65a848dd`. Only the career portfolio requests signed mentorship and the eight-week progress strip. Restored the original roster response. Added partner, cash, timing and sealed status to commercial confirmations. Corrected the stale change summary to the effective start after settlement. Signed Chromium verified changed eligibility, no resend, cancelling a network bid, one sealed sponsorship and an expired receipt. Accounted for the earlier WebKit transport-abort failure by dropping a completed receipt at the browser fetch boundary and asserting server APPLIED before retry. Signed thirteen-week development, Right Hand, linked booking and visual journeys passed. Typecheck passed, local unit rerun 1537 passed and 305 database cases skipped after updating the obsolete three-count assertion. Full PostgreSQL 318 passed before the directory scope refinement. Repeat integrated gates.

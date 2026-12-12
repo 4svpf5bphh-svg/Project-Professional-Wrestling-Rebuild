@@ -1,4 +1,10 @@
-# Current PPW development state — MPR8.1 commissioned
+# Current PPW development state — MPR8.1 owner review candidate
+
+## 2026-12-12 — MPR8.1 · Visual comparison and reliability candidate
+
+Resumed at `edc7d6fd9e4003edfa523fc96cbb9df8d57f7348`. Implementation and [ten comparison sheets](mpr8-1/README.md) at `6253a7856c0ee332b1cb48dc613df8d06f246600`. The handover commit changes development records only. All ten screens and four reliability items are ready for owner review subject to the checks on the pushed commit.
+
+Typecheck, build, legend bundle, 1,537 unit cases, 318 separate PostgreSQL cases, four recruitment browser cases and eight signed Chromium journeys passed locally. Verify rebuild (including signed WebKit) and Verify authentic original-main Genesis must both be green on the exact branch head. Check the [branch runs](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions?query=branch%3Amultiplayer-readiness%2Fmpr8-1-visual-fidelity) against `git ls-remote origin refs/heads/multiplayer-readiness/mpr8-1-visual-fidelity`. Physical iPhone acceptance and release decisions remain with the owner. No merge, deployment, production access, provider spend, economic changes, cron or new phase.
 
 ## 2026-12-12 — MPR8.1 · Scoped portfolio, weekly advice and renewal review
 

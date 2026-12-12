@@ -1,4 +1,11 @@
 
+
+## 2026-12-12 — MPR8.1 · Final visual pass and hosted manager regression
+
+Resumed the single-writer branch from `edc7d6fd9e4003edfa523fc96cbb9df8d57f7348`. Compared native HTML against both authenticated MPR8 and the candidate. [35 comparisons and measured traffic](mpr8-1/README.md) at `6253a7856c0ee332b1cb48dc613df8d06f246600`. Corrected split challenge names, clipped family descriptions, excess market and dossier height, squeezed promise controls and a split project status. Added layout checks. Hosted 49005226267 passed WebKit but exposed two visible Manager dossier actions. Scoped the test to the named summary and passed both regular and Heenan journeys without changing identity assertions.
+
+Local integrated passes include typecheck, web build, legend verification, 1,537 unit tests (305 database skips), 309 + 5 + 4 PostgreSQL tests without skips, four browser recruitment checks and signed competitive, private, visual, two manager and three production journeys. The final push carries these records. Use its Actions results for hosted acceptance. Owner review and a physical iPhone check remain separate.
+
 ## 2026-12-12 — MPR8.1 · Scoped portfolio, weekly advice and renewal review
 
 Parent `33bd543929b27ceebc00730ed9e4a0bf65a848dd`. Only the career portfolio requests signed mentorship and the eight-week progress strip. Restored the original roster response. Added partner, cash, timing and sealed status to commercial confirmations. Corrected the stale change summary to the effective start after settlement. Signed Chromium verified changed eligibility, no resend, cancelling a network bid, one sealed sponsorship and an expired receipt. Accounted for the earlier WebKit transport-abort failure by dropping a completed receipt at the browser fetch boundary and asserting server APPLIED before retry. Signed thirteen-week development, Right Hand, linked booking and visual journeys passed. Typecheck passed, local unit rerun 1537 passed and 305 database cases skipped after updating the obsolete three-count assertion. Full PostgreSQL 318 passed before the directory scope refinement. Repeat integrated gates.
