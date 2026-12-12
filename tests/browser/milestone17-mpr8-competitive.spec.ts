@@ -150,7 +150,10 @@ test("signed managers accept a Ratings War challenge and keep booking skeletons 
    await page.goto(host.origin+"/#/career");
    await page.getByRole("button",{name:"Developmental Dojo",exact:true}).click();
    await expect(page.getByRole("heading",{name:"Training places",exact:true})).toBeVisible();
-   await expect(page.getByText(/3 places · \$/)).toBeVisible();
+   const dojoMetrics=page.locator(".ppw-dojo-metrics");
+   await expect(dojoMetrics.locator("div").filter({hasText:"Occupied places"}).locator("strong")).toHaveText("0 / 3");
+   await expect(dojoMetrics.locator("div").filter({hasText:"Weekly stipends"}).locator("strong")).toHaveText("$0");
+   await expect(page.getByText(/\$300 per completed training week · Graduation: 8 lessons and 2 match weeks/)).toBeVisible();
    await screenshot(page,"developmental-dojo-"+width);
    await ratings(page);
    await expect(page.getByText("In progress",{exact:true})).toBeVisible();
