@@ -285,3 +285,150 @@ PPW_BALANCE_SEED=7241 PPW_BALANCE_WEEKS=52 PPW_BALANCE_FOUNDATIONS=tiers   PPW_B
 ```
 
 Use the `MPR7 quarter` receipts, `MPR8 weekly accounts`, `MPR8 annual`, `MPR7 booking` and `Balance SQL` records. Disciplinary fines credit the employer in the existing ledger. Typecheck, the release asset build, 1,533 unit checks plus four toolkit checks and all 317 PostgreSQL checks passed. Signed Chromium passed MPR8, Business and Forbidden Door, and hosted signed WebKit passed MPR8 and Business on the application head. The first two hosted Chromium attempts reached Finance with a schema that stopped at migration 0236. The same signed journey passed twice locally with both new migrations. The verification workflow now applies migrations 0237 and 0238 twice before cloning the Chromium test database. Both migrations preserve the populated rehearsal digest for 1,756 rows across 177 tables on initial application, repeat and restore. Owner acceptance remains open on the margin, touring and recruitment results. Release approval remains separate.
+
+## Targeted industry correction for owner review
+
+Implementation `89e65b87656a43e6145040a20f37ce184825793e` follows commission `fe42b0678668d3943239a0a009dead606860caa6`. This comparison uses the same eight synthetic promotions and seed 7241 throughout. The refined column uses [refinement annual](refinement-annual.json) and [refinement matrix](refinement-matrix.json.gz). The economic column uses weeks 1–156 of [adaptive 7241](economic-balance-results.json.gz). The retained adaptive log matched the archive’s SHA-256 and supplied the quarterly room breakdown. The [new evidence](industry-7241.json.gz) includes those prior room counts, the short diagnostic, the corrected receipts, all 24 annual accounts, 96 quarterly reconciliations, weekly cash, TV, booking, markets, SQL samples and comparisons.
+
+### Diagnosis and decisions
+
+The archived annual market counts identify the role, family and employer of offers. They omit individual rejection reasons. A disposable 13-week opening probe on the commissioned code traced the actual resolver and commercial choices. Of 17 sealed offers, 12 signed, four exceeded the settlement budget and one lost exclusive rights to a competing winner. No rejection cited utility, a changed wage floor, expiry, withdrawal or another service conflict. Two nonexclusive awards for the same person coexisted. The four budget rejections included weekly costs of $5,382 against $5,303 of room after the cap and $6,904 against $6,531. This diagnoses a mismatch in the opening sample. It cannot assign causes to all 79 previously unsuccessful offers.
+
+Scouting used six weeks of venue contribution at 65% of positive proceeds. Resolution used four at 55%, with payroll assessed at service start. The planner now retains the existing six-week limit and checks a second estimate using the three weeks that will remain at the next lock plus a regular week estimated from the last six. It checks next-week payroll as well as existing planning windows. Neither the 24% expense limit nor cash protections changed. The resolver retains its own final budget, wage floor, rights, service and consent checks.
+
+Companies now compare viable terms using the resolver’s single-offer score, their own history and trust, house style, circuit, renewal morale and the correct seeded identity. The bounded shortlist includes a lower-cost free agent per available role and division alongside the strongest fits. The old fractional price screen could exclude a feasible lighter rotation before the actual package was evaluated. The new comparison values service and exclusive availability, allows fewer dates at a stronger appearance fee, and caps the preference for extra utility at the existing three-point close-contest boundary. Each final revision reserves its incremental cost before the next is considered. No rival package, pending human decision or future result enters ranking.
+
+The old route check used a roster sample, approximate fees, Standard production and 96% demand. In 15 regular road evaluations in the opening probe, **every** quoted 3,400- or 11,000-seat road option had a negative forecast. The closest was −$222 against +$31,967 for the smaller alternative. The scheduler treated preferred rooms as an unordered set. Preparation changed 70 of 104 regular rooms, but all three road selections kept their 1,100-seat room. No evidence in this sample supports forcing arena returns or attributing the lost dates to the scheduler alone.
+
+The AI now establishes a feasible day, then prices unoccupied rooms with the actual matches, segments, live participants, appearance fees, staff coverage and earned local draw. It compares ticket strategies and eligible production levels with the same typical and downside gate comparison as preparation. An extended home run can prompt a fresh comparison. Avoiding one repeat counts only to the extent that a less saturated home card could sell seats. Recent visits receive no speculative growth credit. A losing regular circuit over the last 13 weeks has to project positive risk-weighted proceeds to return. Cash, travel and prior road loss limits still apply. The freeze stage retains its authority checks and final same-market review. Settlement still applies real delivery, competition, attendance variation and merchandise. Forecasts carry no entitlement to growth or receipts.
+
+### Sealed market and service
+
+**Conversion and supporting work improved. Overall signing volume and enhancement usage regressed.** All 50 offers reached a decision. Of six rejections, two lost to concurrently awarded exclusive rights, two exceeded service capacity without a concurrent winner, and two failed the budget check. None failed for low utility, a new wage floor, withdrawal or expiry. Five pairs of companies bid for the same wrestler in the same week. Two pairs could share the worker and both offers signed in each pair. The other outcomes do not indicate a change in individual willingness to sign. No close final round or one-off award occurred in the long replay. Focused PostgreSQL cases cover those paths, simultaneous revisions, bundles, owner responses, submission order and signed-term preservation.
+
+| Market result | Refined | Economic | Corrected |
+| --- | ---: | ---: | ---: |
+| Awards / offers | 94 / 143 | 56 / 135 | 44 / 50 |
+| Awards per offer | 65.73% | 41.48% | 88.00% |
+| Incumbent offers | 47 | 33 | 2 |
+
+| Awards / offers by opening tier and family | Refined | Economic | Corrected |
+| --- | ---: | ---: | ---: |
+| Global | 35 / 44 | 9 / 14 | 7 / 7 |
+| National | 19 / 24 | 18 / 31 | 14 / 14 |
+| Rising | 15 / 24 | 10 / 27 | 8 / 9 |
+| Independent | 25 / 51 | 19 / 63 | 15 / 20 |
+| Exclusive | 23 / 32 | 17 / 42 | 8 / 9 |
+| Limited non-exclusive | 70 / 110 | 38 / 92 | 36 / 41 |
+| One-off | 1 / 1 | 1 / 1 | 0 / 0 |
+
+Each role cell gives awards / offers, then certified match appearances. Earlier Regular and Featured roles count as Lower Card and Mid Card respectively. An appearance may come from the original roster or a retention. The counts do not measure how often a new hire wrestled.
+
+| Role | Refined | Economic | Corrected |
+| --- | ---: | ---: | ---: |
+| Main Event | 13 / 28 · 870 | 4 / 26 · 740 | 1 / 1 · 688 |
+| Upper Card | 46 / 73 · 1,698 | 29 / 68 · 1,505 | 8 / 12 · 737 |
+| Mid Card | 5 / 6 · 4,409 | 4 / 10 · 4,385 | 9 / 11 · 4,845 |
+| Lower Card | 1 / 2 · 4,937 | 0 / 0 · 5,416 | 1 / 1 · 5,783 |
+| Enhancement Talent | 17 / 18 · 446 | 12 / 13 · 404 | 10 / 10 · 293 |
+| Developmental | 11 / 13 · 386 | 6 / 14 · 159 | 8 / 8 · 335 |
+| Special Attraction | 1 / 3 · 1 | 1 / 4 · 5 | 7 / 7 · 78 |
+
+Supporting signings across Mid Card, Lower Card, Enhancement Talent and Developmental rose from 22 to 28 against 34 refined. Their combined appearances grew from 10,364 to 11,256 against 10,178 refined. That gain masked 111 fewer Enhancement Talent appearances and substantially less upper-card use. Only two sealed offers went to incumbents and both signed. The separate continuity process retained 1,160 terms against 1,128 economic and 1,144 refined. Repeated renewals count separately. There were 209 signed agreements at the close against 212 and 226 respectively. These retentions are excluded from award conversion.
+
+The most significant remaining limitation is late recruitment. The corrected market signed 39/41, 2/6 and 3/3 by year against 34/63, 8/42 and 14/30. The stricter rolling and next-week tests screen out tenders before submission. Underwriting still budgets every unused date over the remaining term. At week 104, 145 of 211 signed agreements had more dates remaining than weeks, including 61 with more than two dates per week remaining. The prior economic figures were 133 of 209 and 59. These are unspent entitlements, not bookings. Two read-only snapshots during year three (weeks 18 and 31) show that even the six-week contribution estimate plus recurring income after staff and overhead fell short of current talent reserves in all eight companies at both observations. They are samples, not a count of all rejected candidates. Dropping reserves against signed service to manufacture more bids would exceed this assignment. The owner should weigh the lower competition and reduced enhancement work before acceptance.
+
+The obligation table covers accepted offers across all three years. Guarantees span the full signed terms, including any service beyond week 156. Fees assume every purchased date is used. Exclusive contracts reserve weeks of service and do not have purchased date limits. The archive preserves the individual offers and concurrent awards.
+
+| Family | Signed | Contract weeks | Guaranteed pay | Purchased dates | Potential fees | Signing bonus |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Exclusive | 8 | 208 | $1,193,608 | 0 | $0 | $0 |
+| Limited non-exclusive | 36 | 936 | $1,157,416 | 398 | $1,943,494 | $0 |
+| One-off | 0 | 0 | $0 | 0 | $0 | $0 |
+| All | 44 | 1144 | $2,351,024 | 398 | $1,943,494 | $0 |
+
+### Regular road outcomes
+
+| Road metric | Refined | Economic | Corrected |
+| --- | ---: | ---: | ---: |
+| Dates | 65 | 47 | 136 |
+| Profitable / losing | 54 / 11 | 46 / 1 | 118 / 18 |
+| Mean capacity | 6,206 | 1,394 | 1,883 |
+| Paid attendance | 198,178 | 51,155 | 189,955 |
+| Seat utilisation | 49.13% | 78.10% | 74.17% |
+| Gate | $13,258,656 | $4,430,274 | $16,915,995 |
+| Net proceeds | $1,277,126 | $1,340,895 | $3,119,507 |
+| Net / gate | 9.63% | 30.27% | 18.44% |
+| 350 seats | 0 | 0 | 0 |
+| 1,100 seats | 0 | 41 | 93 |
+| 3,400 seats | 41 | 6 | 42 |
+| 11,000 seats | 24 | 0 | 1 |
+| Closing away awareness | 43.80 | 37.58 | 48.67 |
+
+Net includes merchandise contribution and direct event expenses. Net / gate excludes recurring accounts and is a comparison of event proceeds to ticket revenue. Awareness averages all 24 away markets at year three, including markets reached through premium shows.
+
+The 93 small-room dates netted $2,145,519. The 42 dates in 3,400-seat rooms earned $1,049,078. The one 11,000-seat date drew 4,003 against 6,113 projected and lost $75,090. Production was Lean on 103 road dates and Standard on 33. All five smaller companies toured, though company 3 made only one regular visit. Company 4 lost $14,328 over its first 11 road dates, then earned $390,346 on 13 in year two. Its two year-three dates lost a combined $67,447. Each travelling company finished with positive cumulative road proceeds. More touring came at the cost of some more profitable home dates and increased exposure to losing events. The replay measures the combined correction and does not isolate which decision caused each cash change.
+
+### Company results
+
+Cash and tier at week 156. The final columns cover all three years of the corrected run.
+
+| Company | Refined | Economic | Corrected | Loss weeks / quarters | Awards / offers | Road dates / losses | Road net |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 | $80,961,876 Global | $38,189,271 Global | $39,260,346 Global | 0 / 0 | 7 / 7 | 0 / 0 | $0 |
+| 1 | $44,786,401 Global | $34,685,685 National | $25,682,696 National | 2 / 0 | 7 / 7 | 17 / 4 | $445,033 |
+| 2 | $40,460,781 Global | $34,639,131 National | $22,989,871 National | 3 / 0 | 7 / 7 | 17 / 1 | $410,529 |
+| 3 | $26,754,410 Rising | $23,313,522 Rising | $13,559,418 National | 8 / 0 | 8 / 9 | 1 / 0 | $15,624 |
+| 4 | $12,969,544 National | $7,024,665 National | $1,785,839 National | 63 / 4 | 0 / 0 | 26 / 9 | $308,571 |
+| 5 | $9,950,674 Rising | $7,110,114 Rising | $6,912,025 Rising | 20 / 0 | 4 / 6 | 31 / 1 | $960,611 |
+| 6 | $10,956,487 Rising | $6,984,796 Rising | $6,850,194 Rising | 28 / 0 | 5 / 7 | 32 / 1 | $828,715 |
+| 7 | $8,290,737 Independent | $13,162,759 Independent | $5,819,332 Rising | 29 / 1 | 6 / 7 | 12 / 2 | $150,424 |
+
+| World comparison | Refined | Economic | Corrected |
+| --- | ---: | ---: | ---: |
+| Year-three profit | $85,789,967 | $55,771,332 | $31,821,340 |
+| Year-three profit / core receipts | 42.58% | 34.46% | 21.10% |
+| Closing cash | $235,130,910 | $165,109,943 | $122,859,721 |
+| Losing weeks | Unavailable | 56 | 153 |
+| Losing quarters | 0 | 2 | 5 |
+| TV shows | 1248 | 1199 | 1187 |
+| Short / marginal / fulfilled / overrun | 46 / 209 / 988 / 5 | 30 / 179 / 985 / 5 | 29 / 169 / 985 / 4 |
+| Bouts / mean stars | 6,045 / 3.889 | 5,944 / 3.891 | 6,005 / 3.885 |
+| Filler / featured repeats in eight weeks | 1838 / 163 | 1902 / 139 | 1864 / 167 |
+| Five-star bouts / injuries | 1 / 54 | 1 / 52 | 0 / 54 |
+
+Company 0 remained the sole Global operator. All eight ended healthy. Company 4 lost $2,011,187 in year three after reaching National and had no sealed bids. There was no new cost, ticket, creative rating, cancellation or tier calibration. The lower margin is a single-seed result, not evidence of a new pooled margin.
+
+Core receipts include gate, PPV, media and sponsor income. The refined archive supports quarter comparisons but lacks weekly cash. Mean stars are weighted by bouts from rounded annual means.
+
+### Local lock measurements
+
+| SQL statements / writes / encoded result bytes | Refined | Economic | Corrected |
+| --- | ---: | ---: | ---: |
+| Week 1 | 1,080 / 347 / 1,206,618 | 1,080 / 347 / 1,206,971 | 1,080 / 347 / 1,207,719 |
+| Week 52 | 1,008 / 300 / 1,379,983 | 998 / 294 / 1,399,868 | 1,014 / 306 / 1,309,215 |
+| Week 156 | 1,001 / 300 / 1,567,460 | 880 / 260 / 1,391,496 | 822 / 238 / 1,309,964 |
+
+
+All 156 World-weeks and 1,248 promotion-weeks certified. The 96 quarter balances matched both ledger movements and weekly cash changes. All 24 annual balances reconciled with zero residual. Provider requests were zero. Local PostgreSQL used 80,665,623 bytes, including 41,803,776 table bytes and 24,559,616 index bytes. Week 52 used 16 more statements and 12 more writes than the economic replay, while week 156 used 58 fewer statements and 22 fewer writes. Activity depends on the actual cards and contracts. These are local workload samples, not billed Neon usage. The Business read path is unchanged. Its previous four-read, zero-write and zero-idle-poll measurement is historical.
+
+### Reproduction and review boundary
+
+Use PostgreSQL 16 on loopback with all existing migrations through 0238. Use separate disposable databases for the full PostgreSQL suite, the replay, and signed tests. The signed local host uses the approved release assets. Run from the repository root with the relevant loopback URLs exported.
+
+```sh
+node_modules/.bin/tsx --test tests/{contract-final-round-postgres,phase30-ai-legend-recruitment-postgres,ai-touring,ai-commercial-preparation-postgres,commercial-owner-policy-postgres}.test.ts
+npm run typecheck
+npm run web:release
+node scripts/ppw.mjs verify unit
+node scripts/ppw.mjs verify postgres
+PPW_M8_CHROMIUM=/usr/bin/chromium node scripts/ppw.mjs playtest milestone17-mpr8-competitive.spec.ts
+PPW_BALANCE_SEED=7241 PPW_BALANCE_WEEKS=156 PPW_BALANCE_FOUNDATIONS=tiers \
+  PPW_BALANCE_MPR7=1 PPW_BALANCE_SQL_PROFILE=1 node scripts/ppw.mjs verify three-years
+```
+
+The toolkit prints the path to its local log. Use `MPR8 industry` for individual outcomes and venues, `MPR8 annual` for role usage and markets, `MPR7 quarter` with `MPR8 weekly accounts` for reconciliation, `MPR7 booking` for TV and creative results, and `Balance SQL` for lock samples. The extra test queries execute after publication outside the measured lock. No new persistent diagnostics, polling, migrations or provider calls were introduced.
+
+The 20 focused checks, typecheck, staged release build, 1,535 unit checks plus four toolkit checks, all 318 PostgreSQL checks (309 + 5 + 4), and signed Chromium MPR8 passed locally. The unit command skips database-dependent cases by design and the separate PostgreSQL suite had zero skips. The signed spending comparison returned +$72,391 versus −$181,666 weekly net, with $5,000 versus $52,000 in appearance fees. Repeated filler still reduced sixth-week demand to 3,692 versus 3,826 for varied booking. The historic five-year comparison remains evidence for the earlier runtime. This correction changes AI decisions, so the earlier balances are not predictions for a new five-year replay. No five-year or three-seed matrix was repeated.
+
+The [branch verification history](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/workflows/verify.yml?query=branch%3Amultiplayer-readiness%2Fmpr8-competitive-living-world) carries the exact pushed handover commit and the signed WebKit and Chromium jobs. Use the SHA of the commit containing this record to check the result. The application checkpoint above is its parent. Owner review comes next. Release, deployment and scheduled World Lock remain unauthorised.

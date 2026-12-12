@@ -42,6 +42,12 @@ Hosted acceptance uses `Verify rebuild` on the exact remote branch HEAD. The pat
 - [x] Complete approved signed screen acceptance, including touch and accessible reordering, the Dossier, the Backstage artwork and protected MPR7 Business screens.
 - [x] Record the final three-seed matched matrix and compare local SQL with the released and accepted archives. [Final evidence](mpr8/EVIDENCE.md#integrated-refinement-matrix)
 
+## Targeted industry correction
+
+- [x] Compare the archived offer and touring outcomes, align the recruiter with the resolver and evaluate routes using booked service and available venues.
+- [x] Verify sealed and signed regressions and complete one matched 156-week replay. Application checkpoint `89e65b87656a43e6145040a20f37ce184825793e` on `multiplayer-readiness/mpr8-competitive-living-world`. The one matched 156-week replay on seed 7241 signed 44 of 50 offers against 56 of 135 on the economic baseline. Regular road dates moved from 47 to 136, net event proceeds from $1,340,895 to $3,119,507 and losing road dates from one to 18. [Seed 7241 evidence and commands](mpr8/EVIDENCE.md#targeted-industry-correction-for-owner-review)
+- [ ] Owner review of the measured trade-offs. Release requires a separate decision.
+
 ## Cross-account checkpoint discipline
 
 At every coherent tested slice update CURRENT, this checklist and DEVELOPMENT-LOG, calibration evidence and exact next action. Push and verify remote SHA, record tests, migration status, files, decisions/limitations, remaining tasks; do not claim unchecked items completed. Fetch branch and latest docs on resume; one writer at a time. Continue through routine failures; use targeted reproduction and concise logs. Do not pause at every phase or CI check unless usage exhausted or true blocker. No parallel speculative rewrite. Draft PR remains review-only; production release/reset/cron require separate explicit owner decisions. 

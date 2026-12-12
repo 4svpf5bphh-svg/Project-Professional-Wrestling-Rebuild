@@ -953,3 +953,9 @@ Pre-existing shared-event budgets retain their production calculation. Counterof
 
 
 The final three-season sample reduces pooled year-three margin to 34.7% of core receipts. There are four loss quarters, 140 loss weeks and one Global promotion per seed. The seed-7241 management pair matches all first-year accounts. Reckless logistics produce eight loss quarters, followed by a recovery under ordinary management. Road dates and awards fell despite continued profitable venue opportunities and competitive bids. Week-156 median local SQL improved to 901 statements, 272 writes and 1,403,174 result bytes. [Per-company results, workload and limits](../mpr8/EVIDENCE.md#final-economic-replay-and-owner-handover)
+
+## MPR8 targeted industry correction
+
+Application checkpoint `89e65b87656a43e6145040a20f37ce184825793e` on `multiplayer-readiness/mpr8-competitive-living-world`. The one matched 156-week replay on seed 7241 signed 44 of 50 offers against 56 of 135 on the economic baseline. Regular road dates moved from 47 to 136, net event proceeds from $1,340,895 to $3,119,507 and losing road dates from one to 18. [Seed 7241 evidence and commands](../mpr8/EVIDENCE.md#targeted-industry-correction-for-owner-review)
+
+The settlement expense cap, cash reserve, wage threshold, production cost and demand curves, progression and commercial rules remain unchanged. The signed spending test still separates a $72,391 gain from a $181,666 loss. Only one seed was commissioned for the correction. Owner acceptance remains separate.
