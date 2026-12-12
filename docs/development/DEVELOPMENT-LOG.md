@@ -1,3 +1,7 @@
+## 2026-12-12 — MPR8.2 · Commissioning recovery
+
+Parent `cb0918f7ed67f00861ac45de63776d70cc54f9d7`. Chromium focused offer heading corrected and checked after loading, 24/24 passed. Authentic 13-week baseline complete. Implement A next, then B–E. [Evidence](mpr8-2/EVIDENCE.md). Resolve this checkpoint with `git ls-remote origin refs/heads/multiplayer-readiness/mpr8-2-wrestling-authenticity`. Owner review and release remain separate.
+
 ## 2026-12-12 — MPR8.2 Wrestling Authenticity — NOT STARTED
 Owner authorised preparation of the next Codex assignment. Branch `multiplayer-readiness/mpr8-2-wrestling-authenticity`, released parent `cd7a6e93adc29d9bdb6ab63c6480d54544c2b34a`. Read [MPR8.2](MPR8-2-WRESTLING-AUTHENTICITY.md) and CODEX-START.md. Complete A signature events/AI variety, B recurring TV nights, C contracted TV delivery consequences, D tier PPV economics, E integrated evidence. No broad economic overhaul; no production, release, reset, paid provider or cron. Documentation-only commissioning; no gameplay changed or new tests run. Resume from remote branch head, not earlier MPR8.1 instructions. MPR8.3 and MPR9 remain separate.
 

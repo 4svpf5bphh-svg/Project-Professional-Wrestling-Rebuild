@@ -553,7 +553,11 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
    root.append(summary);
   }
   const editing=activeOffer&&view?.people.some(x=>x.personId===activeOffer)&&!loading;
-  if(editing)head.remove();
+  // Keep the destination heading after a focused Backstage offer finishes loading.
+  if(editing){
+   if(focus?.personId===activeOffer)head.replaceWith(el("h1","ppw-eyebrow","Talent Market"));
+   else head.remove();
+  }
   root.classList.toggle("ppw-market-edit",!!editing);
   if(filter.view==="MARKET"&&view?.offerBudget&&!editing&&!loading){
    const budget=view.offerBudget,position=el("section","ppw-recruitment");

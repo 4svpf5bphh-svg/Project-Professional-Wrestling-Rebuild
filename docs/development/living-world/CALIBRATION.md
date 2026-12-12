@@ -1002,3 +1002,7 @@ The final three-season sample reduces pooled year-three margin to 34.7% of core 
 Application checkpoint `89e65b87656a43e6145040a20f37ce184825793e` on `multiplayer-readiness/mpr8-competitive-living-world`. The one matched 156-week replay on seed 7241 signed 44 of 50 offers against 56 of 135 on the economic baseline. Regular road dates moved from 47 to 136, net event proceeds from $1,340,895 to $3,119,507 and losing road dates from one to 18. [Seed 7241 evidence and commands](../mpr8/EVIDENCE.md#targeted-industry-correction-for-owner-review)
 
 The settlement expense cap, cash reserve, wage threshold, production cost and demand curves, progression and commercial rules remain unchanged. The signed spending test still separates a $72,391 gain from a $181,666 loss. Only one seed was commissioned for the correction. Owner acceptance remains separate.
+
+## MPR8.2 · Commissioning recovery
+
+Seed 131225, 125 shows. Week 1/13 locks used 1514/1485 queries, 487/429 write statements. No provider requests. [Measurements](../mpr8-2/EVIDENCE.md)

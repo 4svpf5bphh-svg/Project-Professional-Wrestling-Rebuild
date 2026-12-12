@@ -462,6 +462,8 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
    }
    console.log("Milestone 11 career distribution",JSON.stringify(await captureBalanceSnapshot(db.pool,world,weeks)));
   }
+  if(original&&seed===131225&&weeks===13)console.log("MPR82 evidence",JSON.stringify(
+   await (await import("./fixtures/mpr82-evidence.js")).captureAuthenticity(db.pool,original)));
   if(original||foundations==="tiers"||weeks<52)return;
   const ppvs=await withWorldTransaction(db.pool,tx=>tx.query<{
    promotion_id:string;name:string|null

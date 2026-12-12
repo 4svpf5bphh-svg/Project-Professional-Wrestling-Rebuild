@@ -34,3 +34,5 @@ Read AGENTS.md, CURRENT.md, latest DEVELOPMENT-LOG, MPR1-SIMULATION.md, MPR6-INT
 
 ## Explicitly deferred
 MPR8.3 visible wrestler memories, relationships, alternative creative proposals, structured storyline promises and starting-company differentiation; MPR9 issue #192 invitation-only additional managers; final fresh World/reset and cron; public commercialisation, subscription/payment systems, multiple Worlds, custom roster imports, rights decisions. Do not implement these here.
+
+**Commissioning recovery** — Chromium focused offer heading corrected and checked after loading, 24/24 passed. Authentic 13-week baseline complete. Implement A next, then B–E.
