@@ -75,3 +75,15 @@ test("full approval distinguishes a scripted clean defeat from other match terms
   creativeDecisionScore(p,"PROTECTED_LOSS"));
  assert.equal(buildCreativeConcerns("show","local",[{slotId:"one",payload:match()}],[terms("bob","NONE")]).length,0);
 });
+
+test("finish proposals preserve the named winning side and cannot strip beatdowns or bypass rules",async()=>{
+ const {finishAlternatives}=await import("../src/domain/match-creative-consent.js");
+ const {normalizeBookableMatch}=await import("../src/domain/bookable-match.js");
+ const bout=normalizeBookableMatch({...match(),championshipId:"world"});
+ assert.deepEqual(finishAlternatives(bout,"alice"),[]);
+ assert.deepEqual(finishAlternatives({...bout,afterBell:"BEATDOWN"},"bob"),[]);
+ assert.deepEqual(finishAlternatives({...bout,stipulation:"LADDER"},"bob"),[]);
+ for(const plannedFinish of finishAlternatives(bout,"bob")){
+  assert.deepEqual(normalizeBookableMatch({...bout,plannedFinish}),{...bout,plannedFinish});
+ }
+});

@@ -1034,3 +1034,7 @@ Keep established pin or submission after a protected first encounter. No eligibl
 ### MPR8.3 · Ringside recovery
 
 Synthetic production generator and related tests passed 173/173. Four allowance statements and one mock request unchanged. Continue A–D and complete E including integrated tests. [Measurements](../mpr8-3/EVIDENCE.md).
+
+### MPR8.3 · Certified career episodes and consent alternatives
+
+A and B core implementation, 78 and 20 targeted checks passed plus 11 including new cases. Consent read still nine statements. Continue C and D, signed career and disagreement journeys and integrated E. [Measurements](../mpr8-3/EVIDENCE.md).

@@ -10,7 +10,9 @@ export interface CreativeContract{
  morale:number|null;fatigue:number|null;priorities:{role:number;loyalty:number}|null;
 }
 export interface CreativeSlot{slotId:string;payload:unknown}
+export type FinishAlternative="PROTECTED_FINISH"|"FLASH_PIN";
 export interface CreativeConcern{
+ discussion?:string;alternatives?:FinishAlternative[];
  showId:string;slotId:string;personId:string;contractId:string;name:string;
  reason:CreativeReason;requiresConsent:boolean;decision:CreativeDecision;signature:string;
  approvalSource?:"EXACT_MATCH"|"STANDING_PROGRAMME";
@@ -65,6 +67,27 @@ export function buildCreativeConcerns(showId:string,promotionId:string,
   }
  }
  return found;
+}
+/** Change a single finish only. Never strip interference, title conditions,
+ * directives, post-match instructions or other authored work to force a fit. */
+export function finishAlternatives(match:BookableMatch,personId:string):FinishAlternative[]{
+ if(match.afterBell==="BEATDOWN"||match.scriptedWinnerSide===null||
+  !match.sides.some(s=>s.sideId!==match.scriptedWinnerSide&&s.participants.some(p=>p.personId===personId)))return [];
+ return (["PROTECTED_FINISH","FLASH_PIN"] as const).filter(plannedFinish=>{
+  if(match.plannedFinish===plannedFinish)return false;
+  try{normalizeBookableMatch({...match,plannedFinish});return true;}catch{return false;}
+ });
+}
+export function creativeDiscussion(match:BookableMatch,c:CreativeContract,history?:string|null){
+ const loss=match.scriptedWinnerSide!==null&&match.sides.some(s=>s.sideId!==match.scriptedWinnerSide&&
+  s.participants.some(p=>p.personId===c.personId));
+ const reason=loss&&match.afterBell==="BEATDOWN"?"The loss includes a beatdown after the bell.":
+  loss&&["CLEAN_PIN","SUBMISSION"].includes(match.plannedFinish)?"A decisive defeat puts my position at stake.":
+  "My agreement covers the entire match.";
+ const context=(c.fatigue??0)>=75?"The workload is wearing me down.":
+  (c.morale??50)<35?"I'm already unhappy with how things are going.":
+  (c.priorities?.role??0)>70?"My spot on the card matters to me.":"";
+ return [reason,context,history].filter(Boolean).join(" ");
 }
 export function creativeDecisionScore(c:CreativeContract,reason:CreativeReason,
  context?:{cleanDefeat:boolean}):number{

@@ -534,6 +534,7 @@ export async function readShowCardEditor(pool:TransactionPool,id:CardEditorIdent
   const creativeConcerns=await creativeReviewsInTransaction(tx,id.worldId,[{
    showId:id.showId,promotionId:id.promotionId,
    weekIndex:(show.year-1)*52+show.week-1,slots,
+   reviewCast:new Set(selectedPeople.flatMap(p=>p.contract_id?[p.contract_id]:[])),
    checkStanding:links.some(x=>x.kind==="MATCH")
   }]);
   const tournamentBouts=show.tournament_bouts??[];

@@ -1,3 +1,7 @@
+## 2026-12-12 — MPR8.3 · Certified career episodes and consent alternatives
+
+Parent `dbb3e972ecbce99db532597ca8a74ffc2e18a10b`. A and B core implementation, 78 and 20 targeted checks passed plus 11 including new cases. Consent read still nine statements. Continue C and D, signed career and disagreement journeys and integrated E. [Evidence](mpr8-3/EVIDENCE.md). Fetch `multiplayer-readiness/mpr8-3-living-careers` and compare HEAD to git ls-remote origin refs/heads/multiplayer-readiness/mpr8-3-living-careers before resuming. Single writer. MPR8.2 remains the unreleased baseline. No release, production, reset, paid calls, cron or MPR9.
+
 ## 2026-12-12 — MPR8.3 · Ringside recovery
 
 Parent `0d91d6c0a6e664d58cef8e24ba6d73e7bfd6cff5`. Synthetic production generator and related tests passed 173/173. Four allowance statements and one mock request unchanged. Continue A–D and complete E including integrated tests. [Evidence](mpr8-3/EVIDENCE.md). Fetch `multiplayer-readiness/mpr8-3-living-careers` and compare HEAD to git ls-remote origin refs/heads/multiplayer-readiness/mpr8-3-living-careers before resuming. Single writer. MPR8.2 remains the unreleased baseline. No release, production, reset, paid calls, cron or MPR9.

@@ -1,3 +1,4 @@
+import {matchCastSql} from "./career-episodes.js";
 import {withSqlClient} from "./postgres.js";
 import type {TransactionPool} from "./transaction.js";
 import {EditorialClaimLost,type EditorialDispatchFence} from "./editorial-dispatch-fence.js";
@@ -292,25 +293,23 @@ export async function processPromotionWeeklyCorrespondence(
      'show_name',ws.show_name,'crowd_response',m.crowd_response,
      'draw',m.actual_winner_side IS NULL,
      'won',CASE WHEN m.actual_winner_side IS NULL THEN NULL
-       ELSE (self_part.value->>'side')=m.actual_winner_side END,
+       ELSE (self_part.side)=m.actual_winner_side END,
      'opponents',(SELECT jsonb_agg(op.name ORDER BY op.name)
-      FROM jsonb_array_elements(slot.payload->'participants') other
-      JOIN ppw_people op ON op.world_id=$1 AND op.person_id=other.value->>'personId'
-      WHERE other.value->>'personId'<>c.person_id
-       AND coalesce(other.value->>'side','')<>coalesce(self_part.value->>'side','')),
+      FROM (${matchCastSql('slot')}) other
+      JOIN ppw_people op ON op.world_id=$1 AND op.person_id=other.person
+      WHERE other.person<>c.person_id
+       AND coalesce(other.side,'')<>coalesce(self_part.side,'')),
      'partners',(SELECT jsonb_agg(pt.name ORDER BY pt.name)
-      FROM jsonb_array_elements(slot.payload->'participants') other
-      JOIN ppw_people pt ON pt.world_id=$1 AND pt.person_id=other.value->>'personId'
-      WHERE other.value->>'personId'<>c.person_id
-       AND coalesce(other.value->>'side','')=coalesce(self_part.value->>'side',''))
+      FROM (${matchCastSql('slot')}) other
+      JOIN ppw_people pt ON pt.world_id=$1 AND pt.person_id=other.person
+      WHERE other.person<>c.person_id
+       AND coalesce(other.side,'')=coalesce(self_part.side,''))
     ) ORDER BY m.position DESC)
     FROM week_shows ws
     JOIN ppw_completed_show_matches m ON m.world_id=$1 AND m.show_id=ws.show_id
     JOIN ppw_card_slots slot ON slot.world_id=$1 AND slot.draft_id=ws.show_id AND slot.slot_id=m.match_id
-    CROSS JOIN LATERAL jsonb_array_elements(
-     CASE WHEN jsonb_typeof(slot.payload->'participants')='array' THEN slot.payload->'participants' ELSE '[]'::jsonb END
-    ) self_part
-    WHERE c.mode='REPLY' AND self_part.value->>'personId'=c.person_id),'[]'::jsonb) AS intervening_matches,
+    CROSS JOIN LATERAL (${matchCastSql('slot')}) self_part
+    WHERE c.mode='REPLY' AND self_part.person=c.person_id),'[]'::jsonb) AS intervening_matches,
    coalesce((SELECT jsonb_agg(jsonb_build_object(
      'show_name',ws.show_name,'crowd_response',seg.crowd_response,
      'partners',(SELECT jsonb_agg(pt.name ORDER BY pt.name)

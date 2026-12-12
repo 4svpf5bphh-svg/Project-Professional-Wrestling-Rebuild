@@ -5,12 +5,12 @@ import type {SqlRows} from "./world-operations.js";
 import {standingCoveredConcerns} from "./standing-programme-review.js";
 import {normalizeBookableMatch} from "../domain/bookable-match.js";
 import {contractAvailability} from "../domain/contract-availability.js";
-export type CreativeReviewShow={showId:string;promotionId:string;weekIndex:number;slots:readonly {slot_id:string;kind:string;payload:unknown}[];checkStanding?:boolean};
-import {buildCreativeConcerns,creativeApprovalRequired,
+export type CreativeReviewShow={showId:string;promotionId:string;weekIndex:number;slots:readonly {slot_id:string;kind:string;payload:unknown}[];reviewCast?:ReadonlySet<string>;checkStanding?:boolean};
+import {buildCreativeConcerns,creativeApprovalRequired,creativeDiscussion,finishAlternatives,creativeMatchSignature,
  type CreativeConcern,type CreativeContract,type CreativeRight}
  from "../domain/match-creative-consent.js";
 export {creativeApprovalRequired};
-type Row={person_id:string;contract_id:string;promotion_id:string;name:string;
+type Row={history?:string|null;person_id:string;contract_id:string;promotion_id:string;name:string;
  creative_control:CreativeRight;role_expectation:string;morale:number|null;
  fatigue:number|null;contract_priorities:CreativeContract["priorities"];
  start_week_index:number;expires_week_index:number;guest_borrowers:string[]|null;
@@ -33,6 +33,15 @@ export async function creativeReviewsInTransaction(tx:SqlRows,worldId:string,
   "COALESCE(renewal.terms->>'creativeControl',c.creative_control) AS creative_control,",
   "COALESCE(renewal.terms->>'roleExpectation',c.role_expectation) AS role_expectation,",
   "p.morale,p.fatigue,p.contract_priorities,",
+  active.some(s=>s.reviewCast)?`(SELECT CASE
+    WHEN r.status='PROMISED' THEN 'There is still an open promise.'
+    WHEN r.status='BROKEN' THEN 'Our last agreement fell through.'
+    WHEN r.status='FULFILLED' THEN 'You kept our last agreement.'
+    WHEN r.kind='LOSS_STREAK' AND r.decision='TALK' THEN 'We spoke about my losing run.'
+    END FROM ppw_backstage_requests r JOIN ppw_worlds w USING(world_id)
+    WHERE r.world_id=c.world_id AND r.person_id=c.person_id AND r.promotion_id=c.promotion_id
+    AND r.responded_week_index BETWEEN (w.year-1)*52+w.week-13 AND (w.year-1)*52+w.week-1
+    ORDER BY r.responded_week_index DESC,r.request_id LIMIT 1) AS history,`:"",
   "CASE WHEN renewal.terms IS NOT NULL THEN c.expires_week_index+1 ELSE c.start_week_index END AS start_week_index,",
   "CASE WHEN renewal.terms IS NOT NULL THEN c.expires_week_index+(renewal.terms->>'termWeeks')::integer ELSE c.expires_week_index END AS expires_week_index,",
   "guest.borrowers AS guest_borrowers,parent_aff.borrowers AS parent_borrowers FROM ppw_contracts c",
@@ -81,6 +90,22 @@ export async function creativeReviewsInTransaction(tx:SqlRows,worldId:string,
   show.showId,show.promotionId,show.slots.filter(x=>x.kind==="MATCH")
    .map(x=>({slotId:x.slot_id,payload:x.payload})),scoped(show)));
  if(!concerns.some(x=>x.requiresConsent))return concerns;
+ const proposals=new Map<CreativeConcern,{finish:"PROTECTED_FINISH"|"FLASH_PIN";signatures:string[]}[]>();
+ for(const concern of concerns){
+  const show=active.find(s=>s.showId===concern.showId)!;
+  if(!show.reviewCast||!concern.requiresConsent)continue;
+  const match=normalizeBookableMatch(show.slots.find(s=>s.slot_id===concern.slotId)!.payload);
+  const terms=scoped(show).find(c=>c.contractId===concern.contractId)!;
+  const own=contracts.find(c=>c.contract_id===terms.contractId&&c.promotion_id===show.promotionId);
+  if(own)concern.discussion=creativeDiscussion(match,terms,own.history);
+  if(match.participants.some(p=>!show.reviewCast!.has(p.contractId)))continue;
+  proposals.set(concern,finishAlternatives(match,concern.personId).map(finish=>{
+   const next=normalizeBookableMatch({...match,plannedFinish:finish});
+   const required=buildCreativeConcerns(show.showId,show.promotionId,[{slotId:concern.slotId,payload:next}],scoped(show));
+   return {finish,signatures:required.filter(c=>c.requiresConsent).map(c=>
+    creativeMatchSignature(show.showId,c.slotId,c.personId,c.contractId,next))};
+  }));
+ }
  const standing=await standingCoveredConcerns(tx,worldId,active,concerns);
  const decisions=await tx.query<{show_id:string;slot_id:string;
   person_id:string;contract_id:string;signature:string;
@@ -90,11 +115,13 @@ export async function creativeReviewsInTransaction(tx:SqlRows,worldId:string,
   "AND show_id=ANY($2::text[]) AND signature=ANY($3::text[])",
   "ORDER BY show_id,slot_id,person_id LIMIT 3001"
  ].join(" "),[worldId,[...new Set(active.map(x=>x.showId))],
-  concerns.filter(x=>x.requiresConsent).map(x=>x.signature)]);
+  [...new Set([...concerns.filter(x=>x.requiresConsent).map(x=>x.signature),
+    ...[...proposals.values()].flatMap(values=>values.flatMap(v=>v.signatures))])]]);
  if(decisions.length>3000)throw new Error("Creative decisions limit exceeded");
  const key=(x:{showId:string;slotId:string;personId:string;
   contractId:string;signature:string})=>[
    x.showId,x.slotId,x.personId,x.contractId,x.signature].join(":");
+ const declined=new Set(decisions.filter(d=>d.decision==="DECLINED").map(d=>d.signature));
  const found=new Map(decisions.map(x=>[key({
   showId:x.show_id,slotId:x.slot_id,personId:x.person_id,
   contractId:x.contract_id,signature:x.signature}),x.decision]));
@@ -105,6 +132,8 @@ export async function creativeReviewsInTransaction(tx:SqlRows,worldId:string,
     approvalSource:"STANDING_PROGRAMME" as const};
   const exact=found.get(key(x));
   return {...x,decision:exact??x.decision,
+   ...(exact==="DECLINED"&&proposals.has(x)?{alternatives:proposals.get(x)!
+    .filter(p=>!p.signatures.some(s=>declined.has(s))).map(p=>p.finish)}:{}),
    ...(exact?{approvalSource:"EXACT_MATCH" as const}:{})};
  });
 }

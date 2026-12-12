@@ -74,6 +74,7 @@ test("contractual veto, consent, refusal, rewritten finish and confirmed card ar
   assert.equal(first.creativeConcerns.find(x=>x.personId==="alice")?.reason,"MATCH_APPROVAL");
   assert.equal(first.creativeConcerns.find(x=>x.personId==="bob")?.reason,"PROTECTED_LOSS");
   const readBudget=meter.assertBudget({maxQueries:9,maxResultBytes:13000});
+  console.log("Creative budget",readBudget);
   assert.equal(readBudget.queryCount,9,
    "Creative consent and same-week workload must share the existing Card read budget");
   await assert.rejects(ready(0,"not-yet"),/creative agreement/);
@@ -84,6 +85,11 @@ test("contractual veto, consent, refusal, rewritten finish and confirmed card ar
   const refused=await agree("bob","bob-no",1);
   assert.equal(refused.status,"APPLIED");
   if(refused.status==="APPLIED")assert.equal(refused.result.decision,"DECLINED");
+  const declined=(await showCardEditorAsActor(context,world,promotion,show)).creativeConcerns.find(x=>x.personId==="bob")!;
+  assert.equal(declined.decision,"DECLINED");
+  assert.match(declined.discussion!,/decisive defeat.*workload/);
+  assert.deepEqual(declined.alternatives,["PROTECTED_FINISH","FLASH_PIN"]);
+  await assert.rejects(showCardEditorAsActor({pool:db.pool,actor:{playerId:"other"}},world,promotion,show));
   await assert.rejects(ready(2,"still-blocked"),/creative agreement/);
   const changed=await saveCardEditorAsActor(context,{
    ...info,requestId:"rebook",expectedRevision:2,

@@ -43,3 +43,13 @@ test("singles opponents build respect more slowly, and repeated good work can re
   lastImprovedWeekIndex:3,lastStrainedWeekIndex:8};
  assert.equal(evolveWorkingPartnership({...opponents,goodShows12:3},strained)?.trustDelta,1);
 });
+
+test("professional evidence, dates and a response to actual results remain separate",async()=>{
+ const {workingLine,careerLine,lossReply}=await import("../src/domain/career-episodes.js");
+ const results=[{week:51,kind:"LOSS",detail:"Alexander"},{week:52,kind:"WIN",detail:"Gunn"}];
+ assert.equal(lossReply(results,53,"TALK"),undefined);
+ assert.match(lossReply(results,52,"TALK")!,/heard me out.*win against Gunn/);
+ assert.match(careerLine({week:51,kind:"ANSWER",detail:"PROMISE_APPEARANCE",due:53}),/Y1 W52.*due Y2 W2/);
+ assert.match(workingLine({week:52,team:true,shows:3,strain:true,delta:-0.6}),/Y2 W1 · Teammates · 3 poor outings · professional trust -0.6/);
+ assert.match(workingLine({week:52,team:false,shows:2,strain:false,delta:0.5}),/Opponents · 2 strong outings · professional trust \+0.5/);
+});

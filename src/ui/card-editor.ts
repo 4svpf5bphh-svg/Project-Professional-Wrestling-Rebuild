@@ -479,6 +479,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   if(next.directive&&!acceptsDirective(next.directive,next.plannedFinish))next={...next,directive:undefined};
   if(next.afterBell==="TITLE_STAREDOWN"&&!next.championshipId||
    next.afterBell==="BEATDOWN"&&isNoWinnerMatchFinish(next.plannedFinish))next={...next,afterBell:undefined};
+  for(const key of draftConsentFeedback.keys())if(key.startsWith(slotId+":"))draftConsentFeedback.delete(key);
   matches.set(slotId,next);markDirty();render();
  }
  const openMatchPsychology=new Set<string>();
@@ -1402,7 +1403,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     const reason=c.reason==="MATCH_APPROVAL"?
      "Contractual say over this match":
      c.reason==="PROTECTED_LOSS"?
-      "A clean or submission loss needs agreement":
+      "A decisive loss or losing beatdown needs agreement":
       "The wrestler has asked to be consulted";
     const label=dirty?"RECHECK AFTER SAVE":
      c.decision==="APPROVED"?"AGREED":
@@ -1431,6 +1432,8 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
      port.requestCreativeConsent&&view.canEdit&&!view.ready)
      box.append(button("Ask "+c.name,()=>void requestAgreement(c.slotId,c.personId),
       saving,"ppw-card-creative-ask"));
+    if(!dirty&&c.discussion)box.append(el("p","ppw-card-creative-advice",c.discussion));
+    if(!dirty&&c.alternatives?.length)box.append(el("small","","Open Edit this match to review protected finishes with the same winner."));
     if(c.decision==="DECLINED")
      box.append(el("small","",
       "They won't agree to this version. Reconsider the finish, opponents or assignment."));
@@ -2425,11 +2428,13 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
       if(!dirty&&issue.decision==="DECLINED"){
        const advice=consentRebookingAdvice(issue,m.plannedFinish);
        if(advice)review.append(el("p","ppw-card-creative-advice",advice));
-       if(issue.reason==="PROTECTED_LOSS"&&
-        ["CLEAN_PIN","SUBMISSION"].includes(m.plannedFinish)&&view.canEdit&&!view.ready)
-        review.append(button("Try a protected finish",()=>{
-         edit(m,{plannedFinish:"PROTECTED_FINISH",cheatingWrestlerId:undefined});
-        },saving,"ppw-card-creative-edit"));
+       if(issue.discussion)review.append(el("p","",issue.discussion));
+       if(issue.alternatives?.length&&mutable()&&!view.ready&&!needsRevisionRefresh){
+        review.append(el("p","","Keep your winner and change only the finish. Save to recheck every agreement. Full approval still applies."));
+        for(const plannedFinish of issue.alternatives)
+         review.append(button(plannedFinish==="FLASH_PIN"?"Use a flash pin":"Try a protected finish",
+          ()=>edit(m,{plannedFinish}),saving,"ppw-card-creative-edit"));
+       }
       }
      }
      body.append(review);
