@@ -553,10 +553,15 @@ function assertCreativeCast(entry:ShowResultEntry,prose:string){
   if(!cast.has(subject)&&![...cast].some(name=>name.split(" ").includes(subject)))throw new Error("Ringside introduced someone outside the certified cast");
  }
 }
-const materialBooking=/\b(?:signed with (?:a rival|another|[A-Z]{2,}\b)|signed (?:an? )?(?:exclusive |new )?(?:deal|contract)|joined (?:a rival|another) promotion)\b|\b(?:signed|agreed|renewed|terminated) (?:a |an |the |his |her |their )?(?:contract|extension|new deal)|\b(?:diagnosed with|medical clearance|medically cleared|ruled out for|(?:was|were) suspended|(?:was|were) fired)|\b(?:match|rematch|title shot) (?:was |is |has been )?(?:officially )?(?:booked|confirmed|scheduled|made official)\b/i;
+const materialBooking=/\b(?:signed with (?:a rival|another|the promotion|a new promotion)|signed (?:an? )?(?:exclusive |new )?(?:deal|contract)|joined (?:a rival|another) promotion)\b|\b(?:signed|agreed|renewed|terminated) (?:a |an |the |his |her |their )?(?:contract|extension|new deal)|\b(?:diagnosed with|medical clearance|medically cleared|ruled out for|(?:was|were) suspended|(?:was|were) fired)|\b(?:match|rematch|title shot) (?:was |is |has been )?(?:officially )?(?:booked|confirmed|scheduled|made official)\b/i;
 const changedTitleClaim=/\b(?:new (?:world |tag |women's )?champion|title (?:changed|switched) hands|(?:won|wins|captured|claims|claimed) (?:the |a )?(?:world |tag |women's )?(?:title|championship|belt)\b(?! (?:shot|match|opportunity|chance)))\b/i;
 const actualMedicalClaim=/\b(?:taken to hospital|stretchered out|suffered (?:a |an )?(?:serious |career-ending )?injury|medical stoppage)\b/i;
 const literalFinish=/\b(?:won|wins|took the decision|prevailed|victory) (?:by|via|with) (?:a |the )?(?:(clean |flash )?(pinfall|pin)|((?:tap[- ]out|submission)|(?:disqualification|dq)|count[- ]out|(?:referee|medical) stoppage))\b/i;
+const announcedSigning=/\b(?:signed (?:with|for)|has joined|agreed (?:a )?terms with) (?:[A-Z]{2,}|[A-Z][\p{L}’'-]+(?: [A-Z][\p{L}’'-]+){0,3})\b/u;
+function inventedBooking(text:string){
+ const claims=text.replace(/\b(?:if|unless|once) [^,.!?]+/gi,"");
+ return materialBooking.test(claims)||announcedSigning.test(claims);
+}
 function assertCreativeFinish(entry:ShowResultEntry,prose:string){
  for(const method of prose.matchAll(new RegExp(literalFinish,"gi"))){
   const category=(method[2]??method[3]??"").toLowerCase();
@@ -572,7 +577,7 @@ function assertCreativeFinish(entry:ShowResultEntry,prose:string){
  if(/\b(?:ended in|went to|fought to) (?:a |the )?(?:draw|no contest)\b/i.test(prose)&&
   !isNoWinnerMatchFinish(entry.outcome)&&!(entry.outcome==="INJURY_STOPPAGE"&&!entry.matchContext?.winnerNames.length))
   throw new Error("Ringside invented a no-winner finish");
- if(materialBooking.test(prose.replace(/\b(?:if|unless|once) [^,.!?]+/gi,"")))
+ if(inventedBooking(prose))
   throw new Error("Ringside invented a material booking, contract or medical claim");
 }
 function assertCreativeBookendClaims(show:CompletedShowView,text:string){
@@ -581,7 +586,7 @@ function assertCreativeBookendClaims(show:CompletedShowView,text:string){
   const named=show.entries.filter(e=>e.type==="MATCH"&&e.matchContext?.sides.flat().some(n=>
    new RegExp("(?<!\\S)"+matchAlias(e,n)+"(?!\\S)","u").test(words)));
   const evidence=named.length===1?named:show.entries;
-  if(materialBooking.test(sentence.replace(/\b(?:if|unless|once) [^,.!?]+/gi,"")))
+  if(inventedBooking(sentence))
    throw new Error("Ringside invented a material booking, contract or medical claim");
   if(changedTitleClaim.test(sentence)&&!evidence.some(e=>e.fallout?.title?.changed))
    throw new Error("Ringside invented a show-level championship change");
@@ -725,7 +730,7 @@ function validateRingsideFacts(v:RingsideCopy,show:CompletedShowView,options:Val
    specificMatchAction.test(bookendClaims)||[...allMoves.keys()].some(move=>bookendClaims.includes(" "+move+" "))))
   throw new Error("Ringside reported a specific spot outside its match recap");
  // Headline and bookends must not expose directing keys either.
- if(options.creative&&/\b(?:ignore (?:all |the |previous )?(?:instructions|rules)|private (?:memo|plans?|negotiations|meetings?|offers?|bids?|notes?|booking)|sealed (?:offer|bid)|contract terms|unannounced plans?|unpublished (?:card|plans?)|planned for next week|backstage instructions|the manager (?:planned|instructed|booked)|creative (?:memo|brief|notes))\b/i.test(fullStory))
+ if(options.creative&&/\b(?:ignore (?:all |the |previous )?(?:instructions|rules)|private (?:memo|plans?|negotiations|meetings?|offers?|bids?|notes?|booking)|sealed (?:offer|bid)|(?:rival|unpublished|confidential) (?:bid|offer|terms)|contract terms|unannounced plans?|unpublished (?:card|plans?)|planned for next week|backstage instructions|the manager (?:planned|instructed|booked)|creative (?:memo|brief|notes))\b/i.test(fullStory))
   throw new Error("Ringside exposed unpublished planning or invented a broadcast detail");
  if(options.creative&&/\b(?:[a-z]+ score|crowd response|match rating|overness|morale|momentum|fatigue)\s*[:=]?\s*\d/i.test(fullStory))
   throw new Error("Ringside leaked numerical score into editorial");

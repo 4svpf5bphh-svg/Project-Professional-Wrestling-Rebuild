@@ -36,7 +36,7 @@ export function restoreTerraAuthoredDialogue(text:string,entry:ShowResultEntry,c
  {text:string;changed:boolean;unsupported:boolean}{
  if(entry.type!=="SEGMENT"&&!creative)return {text,changed:false,unsupported:false};
  const lines=verifiedRingsideDialogue(entry);
- const visible=[...new Set([...(entry.segmentContext?.actorNames??[]),
+ const visible=[...new Set([...(entry.matchContext?.sides.flat()??[]),...(entry.segmentContext?.actorNames??[]),
   ...(entry.segmentContext?.targetPresence==="ON_SCREEN"?entry.segmentContext.targetNames:[])])];
  const names=[...new Set([...visible,...(entry.segmentContext?.targetNames??[])])];
  let unsupported=false;
@@ -96,8 +96,8 @@ const reasonFor=(reason:string):TerraEditReason=>
 function creativeRule(error:unknown):RingsideFieldCode{
  const message=error instanceof Error?error.message:"";
  if(/quotation|dialogue/.test(message))return "D";
- if(/private|unpublished|unsafe/.test(message))return "P";
  if(/metadata|terminology|numerical score/.test(message))return "I";
+ if(/private|unpublished|unsafe/.test(message))return "P";
  if(/winner|finish|fall|submission|winning condition|three.count|title holder|championship/.test(message))return "F";
  if(/replay|move|weapon|mechanics/.test(message))return "R";
  if(/angle|cast|booking|partnership|off.screen/.test(message))return "B";
@@ -111,6 +111,7 @@ function presentation(text:string){
   .replace(/^(?:(?:week|slot|card(?: segment)?)\s*[_#-]?\s*\d{1,3}\s*[,·:—-]\s*)+/i,"")
   .replace(/\s*[(\[]\s*(?:(?:crowd (?:score|meter)|reaction score|rating)\s*[:=]?\s*)?(?:\d+(?:\.\d+)?\s*\/\s*100|[0-5](?:\.\d+)?\s*stars?)\s*[)\]]/gi,"")
   .replace(/[,;—]\s*(?:(?:crowd (?:score|meter)|reaction score|rating)\s*[:=]?\s*\d+(?:\.\d+)?(?:\/100)?|[0-5](?:\.\d+)?\s*stars?)(?=[.!?]?$)/i,"")
+  .replace(/\b[0-5](?:\.\d{1,2})?[-\u2010-\u2015 ]star\s+(?=(?:match|bout|contest|performance|classic)\b)/gi,"")
   .replace(/\b(?:certified|recorded|protected) finish\b/gi,"finish")
   .replace(/\bprotected victory\b/gi,"victory")
   .trim();
@@ -120,7 +121,12 @@ function finalizeCreativeRingside(input:RingsideCopy,show:CompletedShowView,fall
  const clean=(value:unknown)=>typeof value==="string"?value.trim().replace(/[\ud800-\udfff]/gu,"�").replace(/\r\n?/g,"\n").replace(/[\u00a0\u202f]/g," "):"";
  const working={showHeadline:clean(input.showHeadline),opening:clean(input.opening),closing:clean(input.closing),
   slots:input.slots.map(s=>({slotId:s.slotId,headline:clean(s.headline),recap:clean(s.recap)}))};
- const scrubbed=scrubRingsidePrivateMetadata(working,show)??working;
+ // Strip the prefix before the general scrubber can turn "Week 5, Card 3"
+ // into a pair of stray nouns. Preserve the existing metadata pass as well.
+ const presented={showHeadline:presentation(working.showHeadline),opening:presentation(working.opening),
+  closing:presentation(working.closing),slots:working.slots.map(slot=>({...slot,
+   headline:presentation(slot.headline),recap:presentation(slot.recap)}))};
+ const scrubbed=scrubRingsidePrivateMetadata(presented,show)??presented;
  const inspect=(field:Parameters<typeof validate>[0],raw:unknown,normalized:string,certified:string,max:number)=>{
   const entry=typeof field==="string"?undefined:show.entries[field.slotIndex];
   const safe=(value:string)=>textOk(value,max)&&!/[\x0b\x0c\x0e-\x1f\x7f\ud800-\udfff\u202a-\u202e\u2066-\u2069]/u.test(value);
@@ -133,12 +139,6 @@ function finalizeCreativeRingside(input:RingsideCopy,show:CompletedShowView,fall
    try{validate(field,quoted.text);return {text:quoted.text,code:"A" as const};}
    catch(error){return {text:"",code:creativeRule(error)};}
   };
-  const displayed=presentation(clean(raw));
-  if(displayed!==clean(raw)){
-   const reviewed=check(displayed);
-   if(reviewed.text)return {text:reviewed.text,code:"i"};
-   normalized=displayed;
-  }
   const whole=check(normalized);
   if(whole.text)return {text:whole.text,code:whole.text===raw?"A":normalized!==clean(raw)?"i":"C"};
   // Removing an independently failing paragraph must leave an independently
@@ -146,10 +146,21 @@ function finalizeCreativeRingside(input:RingsideCopy,show:CompletedShowView,fall
   const recoverable=["D","M","P","B","I","S"].includes(whole.code)&&max>=650;
   if(recoverable){
    const paragraphs=normalized.split(/\n\s*\n/);
-   const pieces=paragraphs.length>1?paragraphs:
-    ["I","P","D"].includes(whole.code)?dialogueSentences(normalized):[];
-   const kept=pieces.map(part=>check(part.trim()).text).filter(Boolean);
-   const joined=check(kept.join(paragraphs.length>1?"\n\n":" "));
+   const kept=paragraphs.flatMap(paragraph=>{
+    const reviewed=check(paragraph.trim());
+    if(reviewed.text)return [reviewed.text];
+    if(!["I","P","D"].includes(reviewed.code))return [];
+    // An unlabeled sentence after a disclosure may continue it. Only keep
+    // independently validated text before it in this paragraph.
+    const sentences:string[]=[];
+    for(const sentence of dialogueSentences(paragraph)){
+     const checked=check(sentence);
+     if(checked.code==="P")break;
+     if(checked.text)sentences.push(checked.text);
+    }
+    return sentences.length?[sentences.join(" ")]:[];
+   });
+   const joined=check(kept.join("\n\n"));
    if(joined.text&&wordCount(joined.text)>=5&&!/^(?:therefore|instead|that was why|because of that)\b/i.test(joined.text))return {text:joined.text,code:whole.code.toLowerCase()};
   }
   return {text:certified.replaceAll("<","‹").replaceAll(">","›")

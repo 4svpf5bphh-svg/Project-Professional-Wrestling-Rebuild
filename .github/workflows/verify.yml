@@ -1123,7 +1123,7 @@ jobs:
           PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-player-experience/mpr7-chromium" node scripts/ppw.mjs playtest milestone17-mpr7-business.spec.ts
           PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-player-experience/mpr8-chromium" node scripts/ppw.mjs playtest milestone17-mpr8-competitive.spec.ts
           node scripts/ppw.mjs playtest milestone17-mpr81-private.spec.ts
-          for scenario in careers return consent; do
+          for scenario in careers return consent wait; do
             PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-player-experience/mpr83-chromium" node scripts/ppw.mjs playtest "milestone17-mpr83-$scenario.spec.ts"
           done
           PPW_M8_EVIDENCE=test-results/mpr81-visual node scripts/ppw.mjs playtest milestone17-mpr81-visual.spec.ts
@@ -1329,7 +1329,7 @@ jobs:
           PPW_M8_EVIDENCE=test-results/mpr8-competitive node scripts/ppw.mjs playtest milestone17-mpr8-competitive.spec.ts
           node scripts/ppw.mjs playtest milestone17-mpr1-delivery.spec.ts
           node scripts/ppw.mjs playtest milestone17-mpr81-private.spec.ts
-          for scenario in careers return consent; do
+          for scenario in careers return consent wait; do
             PPW_M8_EVIDENCE=test-results/mpr83 node scripts/ppw.mjs playtest "milestone17-mpr83-$scenario.spec.ts"
           done
           PPW_M8_EVIDENCE=test-results/mpr81-visual node scripts/ppw.mjs playtest milestone17-mpr81-visual.spec.ts

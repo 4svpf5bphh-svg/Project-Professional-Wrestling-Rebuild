@@ -5,6 +5,8 @@ import {postgresPool} from "../src/db/postgres.js";
 import {withWorldTransaction} from "../src/db/transaction.js";
 import {createWorld,addPromotion} from "../src/db/world-operations.js";
 import {settleWorkingPartnerships} from "../src/db/working-relationship-settlement.js";
+import {readLockerRoom} from "../src/db/locker-room.js";
+import {workingLine} from "../src/domain/career-episodes.js";
 import {readWorkingConnections} from "../src/db/working-connections-workspace.js";
 const url=process.env.PPW_NEON_TEST_URL;
 test("PostgreSQL: original working chemistry develops across promotions, respects cooldown, and strains only established partners",
@@ -89,6 +91,13 @@ test("PostgreSQL: original working chemistry develops across promotions, respect
   await assert.rejects(readWorkingConnections(db.pool,{
    worldId,promotionId:promos[0]!,playerId,personId:c}),
    /current roster/);
+  const readPair=async(week:number)=>{
+   await read("UPDATE ppw_worlds SET week=$2 WHERE world_id=$1",[worldId,week]);
+   return (await readLockerRoom(db.pool,{worldId,promotionId:promos[0]!,playerId})).ties[0]!;
+  };
+  const improved=await readPair(3);
+  assert.equal(workingLine(improved.change!),"Y1 W2 · Teammates · 2 strong outings · professional trust +0.8");
+  assert.deepEqual(await readPair(3),improved);
   assert.deepEqual(await addShow(3,89),{appearances:2,developments:0});
   assert.equal((await read<{n:string}>(
    "SELECT count(*)::text AS n FROM ppw_wrestler_relationship_changes WHERE world_id=$1",[worldId]))[0]!.n,"2");
@@ -100,6 +109,8 @@ test("PostgreSQL: original working chemistry develops across promotions, respect
   for(const n of [14,15])assert.deepEqual(await addShow(n,30),
    {appearances:2,developments:0});
   assert.deepEqual(await addShow(16,28),{appearances:2,developments:2});
+  const recent=await readPair(17);
+  assert.equal(workingLine(recent.change!),"Y1 W16 · Teammates · 3 poor outings · professional trust -0.6");
   const strained=await read<{professional_trust:number;familiarity:number}>([
    "SELECT professional_trust,familiarity FROM ppw_wrestler_relationships",
    "WHERE world_id=$1 ORDER BY person_a_id"

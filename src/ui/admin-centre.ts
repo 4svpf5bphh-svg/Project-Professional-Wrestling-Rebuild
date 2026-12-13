@@ -751,10 +751,15 @@ export async function mountAdminCentre(root:HTMLElement,ctx:Context){
       runCost(run)),
      el("p","",review.opening));
     if(run.editorial_json)target.append(el("p","ppw-admin-small",editorialNote(run.editorial_json)));
-    for(const slot of review.slots){
+    for(const [index,slot] of review.slots.entries()){
+     const pair=run.editorial_json?.fields?.slice(3+2*index,5+2*index);
      const provenance=run.editorial_json?.slots.find(s=>s.slotId===slot.slotId);
      target.append(el("h4","",slot.headline));
-     if(provenance&&provenance.source!=="OPENAI")target.append(el("p","ppw-admin-small",
+     if(pair&&pair!=="AA"){
+      const origins=[...pair].map((code,i)=>(i?"Recap":"Headline")+" · "+
+       (code==="A"?"unchanged":code==="C"||code===code.toLowerCase()?"locally edited":"verified replacement"));
+      target.append(el("p","ppw-admin-small",origins.join(" / ")));
+     }else if(provenance&&provenance.source!=="OPENAI")target.append(el("p","ppw-admin-small",
       (provenance.source==="PPW_FALLBACK"?"Verified PPW replacement":"Locally edited Terra prose")+
       " · "+provenance.reasons.join(", ").toLowerCase().replaceAll("_"," ")));
      target.append(el("p","",slot.recap));

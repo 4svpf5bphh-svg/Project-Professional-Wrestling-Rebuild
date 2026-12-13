@@ -37,7 +37,7 @@ test("Synthetic single-paragraph presentation and private planning recovery on t
  assert.equal(clean.outcome,"ACCEPTED");
  assert.equal(clean.text,prose);
  for(const raw of ["Week 45, Card 6: "+prose+" Crowd score: 84/100.",prose+" 4.25 stars.",
-  prose+" Private plans include a secret bonus.",prose.slice(0,-1)+"; crowd meter 88.5."]){
+  prose+" Private plans include a secret bonus. It will be $50,000.",prose.slice(0,-1)+"; crowd meter 88.5."]){
   const result=await publish(raw);
   assert.equal(result.text,prose);
   assert.equal(result.outcome,"RECOVERED");
@@ -46,10 +46,19 @@ test("Synthetic single-paragraph presentation and private planning recovery on t
 });
 test("A surviving headline cannot hide a verified replacement",async()=>{
  for(const bad of ["MJF beat Omega.","Omega won by submission.","Omega won the world title.",
-  "Omega signed with a rival promotion.","Steve Austin appeared at ringside.","Sting interfered.",
-  "MJF said, “I own this town.”","Omega suffered an injury.","Private plans for the next card."]){
+  "Omega signed with a rival promotion.","Omega signed with PCW.","A rival bid of $20,000.","Steve Austin appeared at ringside.","Sting interfered.",
+  "MJF said, “I own this town.”","“I own this town,” MJF said.","Omega suffered an injury.","Private plans for the next card."]){
   const result=await publish(bad);
   assert.notEqual(result.text,bad);
   assert.deepEqual(result.counts,{accepted:14,cleaned:0,fallback:1},bad);
  }
+});
+
+test("A recoverable score does not hide the remaining card label or a false decision",async()=>{
+ const result=await publish("Slot 4: Omega made a 4.25-star match look easy. MJF played to the crowd throughout card_5.");
+ assert.equal(result.text,"Omega made a match look easy. MJF played to the crowd throughout the match.");
+ const mixed=await publish("Omega made patience look like a dare. Crowd score: 87.\n\nMJF won over the crowd by refusing to hurry.");
+ assert.equal(mixed.text,prose.replace(". ",".\n\n"));
+ const wrong=await publish("MJF beat Omega (84/100).");
+ assert.equal(wrong.counts.fallback,1);
 });

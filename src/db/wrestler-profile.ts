@@ -115,7 +115,7 @@ const personSql=(includeDossier=false)=>String.raw`
    'available',guide.status='ACTIVE' AND ${characterManagerRights("guide","$2","$4",true)}
     AND NOT ${incidentRestrictedSql("guide.world_id","guide.person_id","$4")}) END AS character_manager,
   programmes.active_programmes, promise.booking_promise,
-  ${careerEpisodesSql("p.person_id","$4")} AS episodes,achievement.recent_achievement,booker.notebook,${careerProjectProfileFields}`:``}
+  CASE WHEN (SELECT phase='OPEN' FROM ppw_worlds WHERE world_id=$1) THEN ${careerEpisodesSql("p.person_id","$4")} END AS episodes,achievement.recent_achievement,booker.notebook,${careerProjectProfileFields}`:``}
  FROM ppw_people p
  ${currentWrestlerTitlesJoin}
  LEFT JOIN ppw_medical_absences medical ON medical.world_id=p.world_id

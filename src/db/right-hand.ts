@@ -207,10 +207,11 @@ export const rightHandRolloverSql=`
      WHEN member.side=m.actual_winner_side THEN 'WIN' ELSE 'LOSS' END AS verdict
     FROM ppw_completed_shows sh JOIN ppw_completed_show_matches m USING(world_id,show_id)
     JOIN ppw_card_slots s ON s.world_id=m.world_id AND s.draft_id=m.show_id AND s.slot_id=m.match_id
+    LEFT JOIN ppw_booking_drafts d ON d.world_id=sh.world_id AND d.draft_id=sh.show_id
     CROSS JOIN LATERAL (${matchCastSql("s")}) member
     WHERE sh.world_id=o.world_id AND sh.promotion_id=o.promotion_id AND sh.year=$2 AND sh.week=$3
      AND member.person=r.person_id
-    ORDER BY sh.show_id DESC,m.position DESC LIMIT 1
+    ORDER BY d.show_day DESC NULLS LAST,sh.show_id DESC,m.position DESC LIMIT 1
    ) result ON TRUE
    WHERE r.world_id=o.world_id AND r.promotion_id=o.promotion_id AND r.kind='LOSS_STREAK'
     AND r.decision IN ('TALK','PROMISE_APPEARANCE') AND r.responded_week_index BETWEEN o.idx-3 AND o.idx-1

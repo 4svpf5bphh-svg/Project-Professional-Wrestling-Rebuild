@@ -8,7 +8,7 @@ import {saveRightHandPreference} from "../../src/db/right-hand.js";
 import {startMilestone8Host} from "./milestone8-local-host.js";
 import {accessCode,disposableDatabaseUrl,managerId,promotionId,seedMilestone8World} from "./milestone8-local-world.js";
 
-export function signedJourney(kind:"LAST_CHANCE"|"RETURN_MATCH"|"CONSENT"){
+export function signedJourney(kind:"LAST_CHANCE"|"RETURN_MATCH"|"CONSENT"|"WAIT"){
  test.skip(!process.env.PPW_M8_DATABASE_URL,"Use migrated disposable PostgreSQL.");
  test("signed career · "+kind,async({page},info)=>{
   const url=disposableDatabaseUrl(process.env.PPW_M8_DATABASE_URL).href,db=postgresPool(url);
@@ -21,6 +21,13 @@ export function signedJourney(kind:"LAST_CHANCE"|"RETURN_MATCH"|"CONSENT"){
    await sql(`UPDATE ppw_people SET morale=CASE WHEN person_id='samoa-joe' THEN 99 ELSE 2 END,
     fatigue=5,contract_priorities='{"money":5,"role":75,"prestige":5,"schedule":5,"loyalty":5,"exposure":5}'
     WHERE world_id=$1 AND person_id IN ('samoa-joe','will-ospreay')`);
+  }
+  if(kind==="WAIT"){
+   await sql("UPDATE ppw_people SET momentum=40,recognition=38 WHERE world_id=$1 AND person_id='will-ospreay'");
+   await sql("UPDATE ppw_contracts SET expires_week_index=51 WHERE world_id=$1 AND person_id='cody-rhodes'");
+   await sql(`INSERT INTO ppw_booking_drafts(world_id,draft_id,promotion_id,year,week,status,show_day,venue_id,market_id,booking_class,event_type,show_name,show_series_id,event_importance,ticket_strategy)
+    SELECT world_id,'tv-3',promotion_id,year,3,status,show_day,venue_id,market_id,booking_class,event_type,show_name,show_series_id,event_importance,ticket_strategy
+     FROM ppw_booking_drafts WHERE world_id=$1 AND draft_id='tv-4'`);
   }
   const host=await startMilestone8Host(resolve("."),url,worldId);
   const directory=process.env.PPW_M8_EVIDENCE??info.outputPath("screens");
@@ -58,6 +65,13 @@ export function signedJourney(kind:"LAST_CHANCE"|"RETURN_MATCH"|"CONSENT"){
     const next=page.getByRole("button",{name:"Next · Creative",exact:true});
     if(await next.isVisible())await next.click();
    };
+   const commitEdit=async()=>{
+    const next=page.getByRole("button",{name:"Next · Psychology",exact:true});
+    if(await next.isVisible())await next.click();
+    await page.getByRole("button",{name:/^(?:Complete match|Add match to card)$/}).click();
+    await page.getByRole("button",{name:"Save changes",exact:true}).click();
+    await expect(page.getByText("Saved draft · confirm to mark your show ready",{exact:true})).toBeVisible();
+   };
    const initial=await call("load");
    const programmeId=initial.programmes[0].programmeId;
    const participants=["samoa-joe","will-ospreay"].map(personId=>({personId,contractId:"deal-"+personId}));
@@ -75,8 +89,29 @@ export function signedJourney(kind:"LAST_CHANCE"|"RETURN_MATCH"|"CONSENT"){
     }
     throw Error("Publication not completed");
    };
+   if(kind==="WAIT"){
+    for(let i=0;i<3;i++){
+     expect(await save({championshipId:undefined})).toMatchObject({status:"APPLIED"});
+     await advance();
+    }
+    const complaints=await sql("SELECT request_id,observed_losses FROM ppw_backstage_requests WHERE world_id=$1 AND person_id='will-ospreay' AND kind='LOSS_STREAK'");
+    expect(complaints).toMatchObject([{observed_losses:3}]);
+    const conversationId=complaints[0]!.request_id;
+    expect(await call("backstageDecision",{requestId:randomUUID(),expectedRevision:(await call("load")).worldRevision,conversationId,decision:"TALK"})).toMatchObject({status:"APPLIED"});
+    const substitute={personId:"aj-styles",contractId:"deal-aj-styles"};
+    participants[1]=substitute;
+    expect(await save({championshipId:undefined})).toMatchObject({status:"APPLIED"});
+    await advance();
+    const read=()=>call("backstage",{personId:"will-ospreay"});
+    const after=await read();
+    expect(after.episodes.map((e:{kind:string})=>e.kind)).toEqual(["LOSS","LOSS","LOSS","REQUEST","ANSWER","NO_MATCH"]);
+    expect(after.conversations.find((r:{conversationId:string})=>r.conversationId===conversationId).editorialReply).toContain("didn’t get a match");
+    expect((await read()).episodes).toEqual(after.episodes);
+    expect(host.providerRequests).toBe(0);
+    return;
+   }
    const clause={kind,weeks:2,championId:"samoa-joe",challengerId:"will-ospreay",programmeId};
-   const saved=await save(kind==="CONSENT"?{}:{storyClause:clause});
+   const saved=await save(kind==="RETURN_MATCH"?{storyClause:clause}:{});
    expect(saved,JSON.stringify(saved)).toMatchObject({status:"APPLIED"});
    if(kind==="CONSENT"){
     await open();
@@ -92,7 +127,7 @@ export function signedJourney(kind:"LAST_CHANCE"|"RETURN_MATCH"|"CONSENT"){
     await expect(dialog.locator(".ppw-card-consent-replies")).toContainText("agreed to this draft");
     const before=await call("load");
     expect(before.slots[0].payload.plannedFinish).toBe("CLEAN_PIN");
-    expect((await save({plannedFinish:"PROTECTED_FINISH"})).status).toBe("APPLIED");
+    await commitEdit();
     const approved=await call("load");
     expect(approved.creativeConcerns).toMatchObject([{personId:"samoa-joe",decision:"APPROVED"}]);
     expect(approved.slots[0].payload.scriptedWinnerSide).toBe("A");
@@ -100,12 +135,15 @@ export function signedJourney(kind:"LAST_CHANCE"|"RETURN_MATCH"|"CONSENT"){
     expect((await call("load")).creativeConcerns[0].decision).toBe("NOT_REQUESTED");
     return;
    }
-   expect((await call("load")).slots[0].payload.storyClause).toEqual(clause);
-   expect(await sql("SELECT status FROM ppw_story_commitments WHERE world_id=$1")).toHaveLength(0);
    if(kind==="LAST_CHANCE"){
     await edit();
+    await page.getByRole("button",{name:/Title condition/}).click();
+    await page.getByRole("button",{name:"Last chance · 2 weeks",exact:true}).click();
     await shot("terms",page.getByRole("button",{name:/Title condition/}));
+    await commitEdit();
    }
+   expect((await call("load")).slots[0].payload.storyClause).toEqual(clause);
+   expect(await sql("SELECT status FROM ppw_story_commitments WHERE world_id=$1")).toHaveLength(0);
    await advance();
    const active=(await call("load")).championships[0].story;
    expect(active).toMatchObject({status:"PROMISED",kind,due:2});
@@ -126,7 +164,10 @@ export function signedJourney(kind:"LAST_CHANCE"|"RETURN_MATCH"|"CONSENT"){
    expect(rematch,JSON.stringify(rematch)).toMatchObject({status:"APPLIED"});
    if(kind==="LAST_CHANCE"){
     await edit();
+    await page.getByRole("button",{name:"Withdraw override"}).click();
+    await page.getByRole("button",{name:/Override last chance/}).click();
     await shot("override",page.getByRole("button",{name:"Withdraw override"}));
+    await commitEdit();
    }
    await advance();
    const expected=kind==="LAST_CHANCE"?"BROKEN":"FULFILLED";
@@ -142,8 +183,12 @@ export function signedJourney(kind:"LAST_CHANCE"|"RETURN_MATCH"|"CONSENT"){
    console.log("Selected",JSON.stringify(host.samples.at(-1)),thread.episodes);
    expect(thread.episodes.map((e:{kind:string})=>e.kind)).toEqual(expect.arrayContaining(["LOSS","REQUEST","ANSWER","WIN"]));
    const reply=thread.conversations.find((r:{conversationId:string})=>r.conversationId==="cold-run");
-   if(decision==="TALK")expect(reply.editorialReply).toContain("win against Samoa Joe");
+   expect(thread.episodes).toContainEqual(expect.objectContaining({kind:kind+"_"+expected,detail:"Crown World Championship"}));
+   if(decision==="TALK")expect(reply.editorialReply).toContain("win against Samoa Joe put the Crown World Championship in my hands");
    else expect(reply.status).toBe("FULFILLED");
+   const room=await call("lockerRoom");
+   expect(room.ties).toContainEqual(expect.objectContaining({trust:50.5,familiarity:1,
+    change:{week:1,team:false,delta:0.5,shows:2,strain:false}}));
    const history=await call("backstagePromises",{view:"HISTORY"});
    expect(history.entries).toContainEqual(expect.objectContaining({id:"story:"+active.id,status:expected}));
    expect(await sql("SELECT status,trust_delta FROM ppw_story_commitments WHERE world_id=$1")).toEqual(outcome);

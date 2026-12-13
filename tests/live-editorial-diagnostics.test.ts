@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {trackLiveEditorial,readLiveEditorialDiagnostics,liveEditorialLabel} from "../src/domain/live-editorial-diagnostics.js";
+import {trackLiveEditorial,readLiveEditorialDiagnostics,liveEditorialLabel,liveEditorialFieldLabels} from "../src/domain/live-editorial-diagnostics.js";
 test("synthetic budget denial is not a provider call or unknown spend",()=>{
  const t=trackLiveEditorial("gpt-6.1-terra",async()=>{throw Error("must not call");},()=>10);
  t.observeResponse(new Response(null,{status:429,headers:{"x-ppw-budget-exhausted":"true"}}));
@@ -50,4 +50,17 @@ test("recovered interrupted claim retains uncertainty, not a fictional zero-call
  assert.deepEqual(values,[raw]);
  assert.match(liveEditorialLabel(values[0]!),/dispatch and billing unknown/);
  assert.deepEqual(readLiveEditorialDiagnostics([{...raw,reason:"TIMEOUT"}]),[]);
+});
+
+test("A ready report distinguishes an edited opening and two replaced recaps on the W45 mask",()=>{
+ const tracker=trackLiveEditorial("gpt-6.1-sol",async()=>{throw Error("no dispatch");});
+ tracker.observeFields("AiAAIAAAAAI");
+ tracker.markRecovered();
+ const record=tracker.finish("ACCEPTED");
+ assert.match(liveEditorialLabel(record),/8 accepted .*1 cleaned .*2 engine fields/);
+ assert.deepEqual(liveEditorialFieldLabels(record),[
+  "Opening · edited · internal label",
+  "Card 1 recap · verified replacement · internal label",
+  "Card 4 recap · verified replacement · internal label"
+ ]);
 });

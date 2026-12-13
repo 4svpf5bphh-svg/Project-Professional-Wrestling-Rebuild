@@ -1042,3 +1042,7 @@ A and B core implementation, 78 and 20 targeted checks passed plus 11 including 
 ### MPR8.3 · Title commitments and starting companies
 
 C and D implemented, including additive 0240 after pending 0239. Three signed career journeys and authentic five-company Chromium comparison passed, five targeted PostgreSQL/domain tests passed. Existing consultation wording repaired. Next finish editorial and career edge cases and integrated measurements, then verify both workflows including WebKit on the final revision. [Measurements](../mpr8-3/EVIDENCE.md).
+
+### MPR8.3 · Signed promotion choice, career follow-up and editorial verification
+
+Recovered the existing work on 291d376e. Fixed the signed premium comparison label and partial commercial state. The original premium journey plus four career journeys pass in Chromium. Passed typecheck, release build, two-manager readiness, 322 PostgreSQL and 189 targeted tests, with the matched weekly SQL count unchanged at 515. Check both push workflows for this revision before acceptance, including WebKit and first-show coverage. Repeat only failed paths and preserve the MPR8.2 calibration. [Measurements](../mpr8-3/EVIDENCE.md).

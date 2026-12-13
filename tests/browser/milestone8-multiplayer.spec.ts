@@ -132,6 +132,7 @@ test("two signed managers retain private cards through World readiness and venue
    expect(denied.ok()).toBe(false);
    const phase=async()=>(await withWorldTransaction(db.pool,tx=>tx.query<{week:number;phase:string}>(
     "SELECT week,phase FROM ppw_worlds WHERE world_id=$1",[worldId])))[0];
+   expect(await phase(),"Both confirmations must leave the shared World open until the lock").toEqual({week:1,phase:"OPEN"});
    // Stop between settlement and publication. Arbitration can take more
    // than one bounded request before it reaches the editorial handoff.
    for(let batch=0;batch<8;batch++){

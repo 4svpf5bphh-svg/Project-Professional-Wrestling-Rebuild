@@ -162,7 +162,7 @@ test("Sol recovers each field through the real weekly claim, report cache and ow
    slots:{
     card_0:{headline:"Reed sets the tempo",recap:validMatch},
     card_1:{headline:"No need to shout",recap:validAngle},
-    card_2:{headline:"Card 3 takes its time",recap:"Both came out with something to prove."},
+    card_2:{headline:"Card 3 takes its time",recap:"Both came out with something to prove. Crowd score: 84/100."},
     card_3:{headline:"The long way around",recap:"Eva Vale won the match by submission."},
     card_4:{headline:"The room got quiet",recap:'Hana Reed announced, "I signed the new contract and the rematch is official."'}
    }},
@@ -236,6 +236,8 @@ test("Sol recovers each field through the real weekly claim, report cache and ow
   assert.equal(mixed.review.slots[0]?.recap,validMatch);
   assert.equal(mixed.review.slots[1]?.recap,validAngle);
   assert.doesNotMatch(mixed.review.slots[2]!.headline,/card 3/i);
+  assert.equal(mixed.review.slots[2]!.recap,"Both came out with something to prove.");
+  assert.deepEqual(await loadRingsideCommentary(db.pool,viewer,undefined,mock),mixed);
   assert.equal(mixed.review.slots[3]?.headline,"The long way around");
   assert.match(mixed.review.slots[3]!.recap,/Hana Reed/);
   assert.equal(mixed.review.slots[4]?.headline,"The room got quiet");
@@ -245,9 +247,13 @@ test("Sol recovers each field through the real weekly claim, report cache and ow
   const saved=await withSqlClient(db.pool,tx=>tx.query<{show_id:string;state:string;editorial_diagnostics:unknown}>(`
    SELECT show_id,state,editorial_diagnostics FROM ppw_ringside_reports WHERE world_id=$1 ORDER BY show_id`,[worldId]));
   const get=(id:string)=>readLiveEditorialDiagnostics(saved.find(s=>s.show_id===id)?.editorial_diagnostics)[0]!;
+  assert.equal(saved.find(s=>s.show_id==="five")?.state,"READY");
+  assert.equal(get("five").providerCalls,1);
+  assert.equal(get("five").fields!.slice(7,9),"ii");
+  assert.doesNotMatch(JSON.stringify(saved),/84\/100|I signed the new contract/);
   assert.equal(get("five").complete,true);
   assert.equal(get("five").outcome,"RECOVERED");
-  assert.deepEqual(ringsideFieldCounts(get("five").fields!),{accepted:9,cleaned:1,fallback:3});
+  assert.deepEqual(ringsideFieldCounts(get("five").fields!),{accepted:8,cleaned:2,fallback:3});
   assert.deepEqual(ringsideFieldCounts(get("single").fields!),{accepted:4,cleaned:0,fallback:1});
   assert.deepEqual(ringsideFieldCounts(get("all").fields!),{accepted:0,cleaned:0,fallback:5});
   assert.equal(get("malformed").reason,"INVALID_OUTPUT");

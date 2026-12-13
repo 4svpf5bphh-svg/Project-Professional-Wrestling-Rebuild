@@ -1374,7 +1374,7 @@ function showClaim(){
   if(typeof p.startingCash==="number")facts.append(el("span","","Starting cash · "+formatDollars(p.startingCash)));
   if(p.rosterHighlights?.length)facts.append(el("span","","Featured talent · "+p.rosterHighlights.join(", ")));
   if(p.championships?.length)facts.append(el("span","","Championships · "+p.championships.join(", ")));
-  if(p.broadcastNetwork)facts.append(el("span","","Signed broadcast · "+commercialCompanyName(p.broadcastNetwork)));
+  if(p.broadcastNetwork)facts.append(el("span","","Broadcast · Signed with "+commercialCompanyName(p.broadcastNetwork)));
   if(p.weekly){
    const q=p.weekly;
    const baseline=el("strong","ppw-access-margin","Weekly margin · "+(q.margin<0?"−":q.margin>0?"+":"")+formatDollars(Math.abs(q.margin)));
@@ -1393,7 +1393,7 @@ function showClaim(){
      "New board goal · "+q.target+" qualifying weeks if chosen now")));
    if(q.health)facts.append(el("span","","Financial health · "+q.health.toLowerCase().replaceAll("_"," ")));
    facts.append(budget);
-  }else if(p.startingCash===undefined)facts.append(el("span","","Financial handover available after takeover."));
+  }else facts.append(el("span","",p.startingCash===undefined?"Financial handover available after takeover.":"Weekly margin unavailable · incomplete recurring figures."));
   if(facts.childElementCount)identity.append(facts);
   item.append(identity);
   item.append(button("Run this promotion",async()=>{

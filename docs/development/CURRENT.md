@@ -1,4 +1,8 @@
-# Current PPW development state — MPR8.3 commissioned
+# Current PPW development state — MPR8.3 integrated verification
+
+## 2026-12-13 — MPR8.3 · Signed promotion choice, career follow-up and editorial verification
+
+Parent `291d376e095e8f574c6fa9989250217114344f03`. Recovered the existing work on 291d376e. Fixed the signed premium comparison label and partial commercial state. The original premium journey plus four career journeys pass in Chromium. Passed typecheck, release build, two-manager readiness, 322 PostgreSQL and 189 targeted tests, with the matched weekly SQL count unchanged at 515. Check both push workflows for this revision before acceptance, including WebKit and first-show coverage. Repeat only failed paths and preserve the MPR8.2 calibration. [Evidence](mpr8-3/EVIDENCE.md). Fetch `multiplayer-readiness/mpr8-3-living-careers` and compare HEAD to git ls-remote origin refs/heads/multiplayer-readiness/mpr8-3-living-careers before resuming. Single writer. MPR8.2 remains the unreleased baseline. No release, production, reset, paid calls, cron or MPR9.
 
 ## 2026-12-12 — MPR8.3 · Title commitments and starting companies
 
