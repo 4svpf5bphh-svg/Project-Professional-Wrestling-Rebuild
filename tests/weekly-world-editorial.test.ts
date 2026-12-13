@@ -432,3 +432,9 @@ test("expanded edition replaces a third routine match story with a certified alt
  const keys=weeklyEditorialAnchors([lead,...bouts,angle],[],[],[],true).map(a=>a.story.id);
  assert.ok(keys.includes(lead.id));assert.ok(keys.includes(angle.id));assert.equal(keys.filter(id=>id.startsWith("match:")).length,2);
 });
+test("Year one rejects unsupported year-old editorial history independently of the headline",()=>{
+ const saved=validateWeeklyEditorial(weeklyEditorialAnchors([official]),{s0:{...copy,
+  commentary:"A year after Crown Wrestling, I think the audience deserves better."}});
+ assert.equal(saved[official.id]?.headline,copy.headline);
+ assert.equal(saved[official.id]?.commentary,undefined);
+});

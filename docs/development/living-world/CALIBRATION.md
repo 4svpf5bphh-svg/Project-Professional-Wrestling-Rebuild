@@ -1,5 +1,10 @@
 # Living World — reusable calibration evidence
 
+## 2026-12-13 · MPR8.4 · Office, Booking Room and private Notebook
+
+Parent `53b3d88d6bbab9036540ddccf35bf1456c64c7cc`. A and B implemented. Signed Chromium, 54 focused checks and 104 browser cases passed including three updated notification journeys on retry. Baseline lock 515 statements. Continue C and D with the authentic offline export and final evidence. [Evidence](../mpr8-4/EVIDENCE.md). Resume from the verified tip of `multiplayer-readiness/mpr8-4-player-experience`. Single writer. No release or MPR9.
+
+
 ## 2026-12-12 — MPR8.2 commissioning
 
 Released MPR8.1 cd7a6e93adc29d9bdb6ab63c6480d54544c2b34a is the baseline. No new calibration measurements at commissioning. Use one matched authentic seed 131225 and targeted controlled broadcast/PPV scenarios per MPR8-2-WRESTLING-AUTHENTICITY.md; retain earlier MPR8 economic results as guardrails.

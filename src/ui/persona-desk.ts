@@ -692,10 +692,15 @@ export function mountPersonaDesk(root:HTMLElement,
    for(const p of active.filter(p=>p.latestIncoming?.kind==="MENTORSHIP_PITCH"))contacts.add(p.personId);
    if(!contacts.size&&!roomLoading&&!roomError)voices.append(el("p","","No established working ties or recent mentor pitches to show."));
    const pair=el("div","ppw-room-voices");
-   for(const id of [...contacts].slice(0,2)){
+   const seen=new Set<string>();
+   for(const id of contacts){
+    if(pair.childElementCount>=2)break;
     const p=person(id);if(!p)continue;
     const linked=ties.filter(t=>t.a===id||t.b===id);
     const peer=linked[0]&&person(linked[0].a===id?linked[0].b:linked[0].a);
+    const key=peer?[id,peer.personId].sort().join("\0"):id;
+    if(seen.has(key))continue;
+    seen.add(key);
     talk(pair,p,peer?"With "+peer.name+" · Trust "+linked[0]!.trust+" · Familiarity "+linked[0]!.familiarity+(linked[0]?.change?" · "+workingLine(linked[0].change):""):"Mentorship pitch");
    }
    voices.append(pair,button("All working connections",()=>{location.hash="#/connections";}));

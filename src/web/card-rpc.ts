@@ -1,3 +1,4 @@
+import {readNotebook} from "../db/bookers-notebook-sql.js";
 import {readLockerRoom} from "../db/locker-room.js";
 import {PRODUCTION_LEVELS} from "../domain/staff-production.js";
 import {changeBookingSkeleton,readBookingSkeletons} from "../db/booking-skeletons.js";
@@ -181,6 +182,7 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
  if(method==="programmes")return programmeWorkspaceAsActor(context,worldId,promotionId);
  if(method==="stables")return stableWorkspaceAsActor(context,worldId,promotionId);
  if(method==="tagTeams")return tagTeamWorkspaceAsActor(context,worldId,promotionId);
+ if(method==="notebook")return readNotebook(context.pool,partnerScope);
  if(method==="lockerRoom")return readLockerRoom(context.pool,partnerScope);
  if(method==="backstagePromises"){
   if(p.view!=="OUTSTANDING"&&p.view!=="HISTORY")throw new Error("Invalid Backstage Promises view");

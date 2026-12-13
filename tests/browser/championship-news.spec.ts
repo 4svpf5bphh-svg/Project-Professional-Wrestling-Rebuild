@@ -24,6 +24,7 @@ test("iPhone publishes only verified championship history and links to the title
  });
  await page.goto("/#/home");
  await expect(page.locator(".ppw-home-updates")).toBeVisible();
+ await page.locator(".ppw-home-updates:not([open]) > summary").click();
  await page.getByText("Reveal post-show updates",{exact:true}).click();
  await expect(page.getByRole("heading",{name:"New champions"})).toBeVisible();
  await expect(page.getByText("Alice won World Championship")).toBeVisible();
@@ -55,6 +56,7 @@ test("iPhone clears confirmed title and business news but never the unprepared s
  });
  await page.goto("/#/home");
  await expect(page.locator(".ppw-home-updates")).toBeVisible();
+ await page.locator(".ppw-home-updates:not([open]) > summary").click();
  await page.getByText("Reveal post-show updates",{exact:true}).click();
  await expect(page.getByText("Alice won World Championship")).toBeVisible();
  await expect(page.getByRole("button",{name:/Finish your booking card/})).toBeVisible();

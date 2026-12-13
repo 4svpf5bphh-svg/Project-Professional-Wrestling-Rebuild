@@ -173,7 +173,7 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
  let claimingKP=false;
  let revealedUpdatesAt:string|null=null;
  const dismissing=new Set<string>();
- let clearing=false;
+ let clearing=false,readingUpdates=false;
  let clockTimer:ReturnType<typeof setInterval>|null=null;
  function clearClock(){if(clockTimer!==null){clearInterval(clockTimer);clockTimer=null;}}
  function startClock(node:HTMLElement,world:PlayerWorldOverview["world"],
@@ -962,12 +962,15 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   const resolvedCount=(attention?.offerResults??[]).length+dateDecisions.length+
    businessUpdates.length+titleNews.length+injuryNews.length+clearanceNotices.length;
   if(inboxBody.childElementCount){
-   // Recent changes should be visible, not behind a nested dropdown.
-   const inbox=el("section","ppw-home-updates");
-   inbox.setAttribute("aria-label","Recent decisions and changes");
-   inbox.append(el("header","ppw-home-updates-head",
-    "UPDATES · "+resolvedCount),inboxBody);
-   priorities.append(inbox);
+   // Keep read-back and spoiler controls in the existing notification inbox.
+   // Routine notices stay closed, including after a fresh sign-in.
+   const inbox=document.createElement("details");
+   inbox.className="ppw-home-updates";
+   inbox.open=readingUpdates||results.some(item=>!!item.counteroffer);
+   inbox.ontoggle=()=>{if(inbox.isConnected)readingUpdates=inbox.open;};
+   inbox.append(el("summary","ppw-home-updates-head",results.some(item=>!!item.counteroffer)?
+    "Review counteroffer":"Read notifications"),inboxBody);
+   brief.append(inbox);
   }
   if(port.dismissAttentionBatch&&resolvedCount>1){
    const clear=el("button","ppw-home-clear-resolved",
@@ -977,30 +980,6 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
    clear.onclick=()=>void clearResolvedUpdates();
    inboxBody.append(clear);
   }
-  if(opportunities.length){
-   const opportunity=el("section","ppw-home-brief");
-   opportunity.setAttribute("aria-label","Opportunities");
-   opportunity.append(el("h3","","Opportunities"));
-   for(const choice of opportunities){
-    opportunity.append(control(choice.action.label,[choice.headline,choice.detail].filter(Boolean).join(" · "),choice.action.open,"◇"));
-    if(choice.alternative)opportunity.append(control(choice.alternative.label,"",choice.alternative.open,"◇"));
-   }
-   (urgentRows.parentNode?urgentRows:brief).after(opportunity);
-  }
-  const groups=el("div","ppw-priority-jumps");
-  for(const [label,total,target] of [
-   ["Needs attention",reviewCount,brief],["Opportunities",opportunities.length,priorities.querySelector<HTMLElement>('[aria-label="Opportunities"]')],
-   ["Updates",resolvedCount,priorities.querySelector<HTMLElement>(".ppw-home-updates")]
-  ] as const){
-   const jump=actionButton("","",()=>{
-    if(!target)return;
-    target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView({block:"start"});
-   });
-   jump.disabled=!target;
-   jump.append(el("strong","",String(total)),el("span","",label));
-   groups.append(jump);
-  }
-  priorities.prepend(groups);
   const privateControls=root.querySelector(".ppw-manual-test");
   if(privateControls)root.append(privateControls);
  }

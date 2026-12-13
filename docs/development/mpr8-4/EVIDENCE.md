@@ -1,0 +1,15 @@
+# MPR8.4 review record
+
+## Signed phone baseline and first pass
+
+Fetched the commissioned branch at 53b3d88d, parent PR #195. Issue #196 contains descriptions of the owner’s 13 captures. The comparison uses the real signed Chromium app at 320, 390 and 430 CSS pixels on loopback PostgreSQL 16. Run milestone17-mpr84-visual.spec.ts with PPW_M8_EVIDENCE set. The Wire example uses a seeded, validated editorial record for another company. An initial own-show example correctly withheld the article until results were seen.
+
+The Lottery in the Crown fixture used /events/crown-wrestling-premium.svg. The Booking Room selected the stock event identity without looking up an attached poster. Its older grid-area rule confined an absolutely positioned image to the right edge. The banner now uses the full frame under a dark overlay, honours an attached poster’s fit or crop and falls back to the same identity on error. The Planner and results keep their existing series style, edition and upload controls. No new art. The specific owner save was never queried.
+
+The existing Home notification inbox now stays closed for routine news. Counteroffers remain prominent. Post-show reveal, direct links, single and batch dismissal remain available. Staff agenda groups common subjects, drops routine speeches and retains actions, vacancies and scouting. Consultation remains on request. Year-one editorial validation rejects unsupported year-old references independently of the headline. No literal “a year after” template was found in source. The exact W45 generated text and cause are unverified. No history regenerated. The editor retains the actual advisory evidence inside match review. Match approvals alone reach the agreements desk. The six-dot grip stays 44px. Terms expand separately from the result, warnings span the footer and the two controls stack at 320.
+
+The Notebook reads up to 36 sealed own shows, 12 weeks and 120 records on demand. It reuses the dossier’s one vote per week and bookingObservation, the career match sides and actual winner, current contracts and private request and title records. Filters operate locally. It never infers match compatibility, rights or availability from a result. A booking starter checks the selected week. No new storage or provider.
+
+First checks passed 54 targeted unit and PG cases, 101 of 104 mock browser cases then all three updated contract read-back tests. Signed visual journey included mixed approval and consultation, local Notebook filtering, no extra fetch and no provider calls. The first inspection found a wrapped native select at 320, corrected by stacking filters. Integrated verification and delegation follow.
+
+The two-company benchmark on the released source counted 515 weekly statements, 539 result rows, 195 changed rows, 104634 SQL bytes, 877 response bytes. The signed phone run measured one Notebook read, one result row, no changes, 458 SQL bytes and 490 response bytes before wording refinement. Staff, inbox and news stayed at two, five and nine statements respectively. The poster metadata added 18 SQL bytes to the editor scope with no new statement. No broad balance study.

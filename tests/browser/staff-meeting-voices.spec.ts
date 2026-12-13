@@ -1,5 +1,5 @@
 import {test,expect} from "@playwright/test";
-test("Staff Office sounds like distinct named colleagues, and opening advice never refetches",async({page})=>{
+test("Staff Office keeps named consultation separate from the factual agenda, and opening advice never refetches",async({page})=>{
  await page.setViewportSize({width:320,height:720});
  const overview={world:{revision:4,name:"Genesis",year:1,week:5,phase:"OPEN",
   nextLockEpoch:Date.now()/1000+5000,serverEpoch:Date.now()/1000},
@@ -44,19 +44,12 @@ test("Staff Office sounds like distinct named colleagues, and opening advice nev
  await page.getByText("Other departments",{exact:true}).click();
  const notes=page.locator(".ppw-staff-meeting-brief");
  await notes.first().locator("summary").click();
- await expect(notes.first().locator(".ppw-staff-agenda-headline")).toContainText(
-  "Here's the part that caught my eye.");
- await expect(notes.first().locator(".ppw-staff-agenda-headline")).toContainText(
-  "One active story has repeated");
- await expect(notes.first().locator(".ppw-staff-voice")).toContainText("Emilia Fox");
+ await expect(notes.first()).toContainText("One active story has repeated");
+ await expect(notes.first()).not.toContainText("Here's the part that caught my eye.");
+ await expect(notes.filter({hasText:"Dr Hart"})).toHaveCount(0);
+ await expect(page.locator(".ppw-staff-meeting-boundary,.ppw-staff-dialogue")).toHaveCount(0);
  await notes.nth(1).locator("summary").click();
- await expect(notes.nth(1).locator(".ppw-staff-dialogue")).toContainText(
-  "For now, let's keep it steady.");
- await notes.nth(2).locator("summary").click();
- await expect(notes.nth(2).locator(".ppw-staff-dialogue")).toContainText(
-  "No specialist has been hired");
- await expect(notes.first().locator(".ppw-staff-meeting-boundary")).toBeVisible();
- await expect(notes.nth(2)).toContainText(/never changes/i);
+ await expect(notes.nth(1)).toContainText("Vacant");
  expect(consultations).toBe(0);
  await page.getByRole("button",{name:"Ask for staff views"}).click();
  await expect(page.getByText("The weekly consultation is in progress.")).toBeVisible();
@@ -75,7 +68,7 @@ test("Staff Office sounds like distinct named colleagues, and opening advice nev
  await expect(notes.first().locator(".ppw-staff-consultation-note")).toContainText("fresh question");
  await expect(page.getByRole("button",{name:"Ask for staff views"})).toHaveCount(0);
  expect(consultations).toBe(3);
- await notes.nth(2).getByRole("button",{name:"Browse staff for this role"}).click();
+ await notes.nth(1).getByRole("button",{name:"Browse staff for this role"}).click();
  await expect(page.getByRole("button",{name:"Staff Market"}))
   .toHaveAttribute("aria-current","page");
  expect(reads).toBe(1);

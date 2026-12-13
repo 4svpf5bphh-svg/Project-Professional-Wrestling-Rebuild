@@ -362,6 +362,7 @@ test("Home keeps contract updates actionable without duplicating Backstage corre
   return route.fulfill({json:route.request().postDataJSON().method==="overview"?home:{}});
  });
  await page.goto("/#/home");
+ await page.getByText("Read notifications",{exact:true}).click();
  await expect(page.getByText("Sam Smith has signed")).toBeVisible();
  await expect(page.getByText("Promises settled")).toHaveCount(0);
  await expect(page.getByText(/Ava Adams was left waiting/)).toHaveCount(0);
@@ -370,6 +371,7 @@ test("Home keeps contract updates actionable without duplicating Backstage corre
  await expect(page.getByRole("button",{name:/Finish your booking card/})).toBeVisible();
  expect(calls).toEqual(["overview"]);
  await page.reload();
+ await page.getByText("Read notifications",{exact:true}).click();
  await expect(page.getByText("Sam Smith has signed")).toBeVisible();
  await expect(page.getByText("Promises settled")).toHaveCount(0);
  expect(calls).toEqual(["overview","overview"]);
@@ -440,6 +442,7 @@ test("iPhone clears all settled notices in one request and preserves urgent work
  });
  await page.goto("/#/home");
  await expect(page.locator(".ppw-home-updates")).toBeVisible();
+ await page.locator(".ppw-home-updates:not([open]) > summary").click();
  await expect(page.getByRole("button",{name:"Clear all resolved updates"})).toBeVisible();
  await expect(page.getByText(/Ava Adams was left waiting/)).toHaveCount(0);
  await page.getByRole("button",{name:"Clear all resolved updates"}).click();
@@ -658,6 +661,7 @@ test("Home contract wire dismisses one resolved offer without suppressing show o
   await route.fulfill({json:data.method==="overview"?home:{}});
  });
  await page.goto("/#/home");
+ await page.getByText("Read notifications",{exact:true}).click();
  await expect(page.getByText("Alice has signed")).toBeVisible();
  await expect(page.locator(".ppw-home-updates")).toBeVisible();
  await expect(page.getByText("Bob declined the offer")).toBeVisible();
@@ -1813,6 +1817,7 @@ test("Home contract news opens the exact wrestler dossier without losing the des
    input.method==="wrestlerProfile"?dossier:{}});
  });
  await page.goto("/#/home");
+ await page.getByText("Read notifications",{exact:true}).click();
  await expect(page.getByText("Alice has signed")).toBeVisible();
  await page.getByRole("button",{name:"View Alice's wrestler dossier"}).click();
  const dialog=page.getByRole("dialog",{name:"Wrestler dossier"});

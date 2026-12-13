@@ -186,7 +186,7 @@ test("Talent Scout presents bounded named prospects and opens the existing Talen
  });
  await page.goto("/#/staff");
  await expect(page.getByRole("heading",{name:"Staff Meeting"})).toBeVisible();
- await page.locator(".ppw-staff-full-meeting summary").first().click();
+ await expect(page.locator(".ppw-staff-dialogue")).toHaveCount(0);
  const meeting=page.locator(".ppw-staff-meeting-brief").filter({hasText:"Talent Scout"});
  await expect(meeting).toBeVisible();
  await meeting.locator("summary").click();

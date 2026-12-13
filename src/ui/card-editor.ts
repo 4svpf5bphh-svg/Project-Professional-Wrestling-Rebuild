@@ -1,3 +1,4 @@
+import {openNotebook} from "./bookers-notebook.js";
 import {storyLabel,storySummary,type StoryClause} from "../domain/story-commitment.js";
 import {shortBroadcastLoss} from "../domain/show-delivery.js";
 import type {readBookingSkeletons,changeBookingSkeleton} from "../db/booking-skeletons.js";
@@ -68,6 +69,7 @@ import {isQuickBookField} from "./quick-book.js";
 import {programmeAngleIdeaStarter,programmeAngleCastStarter,
  programmeStoryLeadStarter}
  from "./programme-booking-starter.js";
+import {ppvPosterUrl} from "../domain/custom-ppv-poster.js";
 import {eventArtworkSource} from "./event-artwork.js";
 import {inferProgrammeMatchLinks} from "../domain/programme-match-links.js";
 import "./booking-room.css";
@@ -124,6 +126,8 @@ export interface CardEditorPort{
  openBusiness?():void;
  openStaff?():void;
  openDelegation?():void;
+ notebook?:()=>ReturnType<typeof import("../db/bookers-notebook-sql.js").readNotebook>;
+ notebookProfile?:(id:string)=>void;
  openGorilla?(showId:string,refresh:()=>void):void;
  openIndustry?():void;
  openStables?():void;
@@ -1253,7 +1257,11 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    const premium=view.bookingClass==="PREMIUM";
    const showName=view.showName??(premium?"Premium event":"Weekly show");
    const art=el("img","ppw-booking-event-art") as HTMLImageElement;
-   art.src=eventArtworkSource(showName,view.promotionName??"PPW",premium);
+   const stock=eventArtworkSource(showName,view.promotionName??"PPW",premium);
+   const custom=premium&&view.customArt;
+   art.onerror=()=>{if(art.getAttribute("src")!==stock)art.src=stock;else art.remove();};
+   art.src=custom?ppvPosterUrl(custom.promotionId,view.showId,custom.id):stock;
+   if(custom)art.style.objectFit=custom.fit==="fit"?"contain":"cover";
    art.alt="";art.decoding="async";
    marquee.append(el("span","ppw-eyebrow","SELECTED SHOW · "+(premium?"PPV":"TV")),
     el("strong","",showName));
@@ -1395,7 +1403,8 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    focus.append(actions);root.append(focus);
   }
   // Staff advice lives in the final booking briefing, not on the running order.
-  if(concerns.length){
+  const agreements=concerns.filter(c=>c.requiresConsent);
+  if(agreements.length){
    const desk=el("section","ppw-card-creative");
    desk.append(el("span","ppw-eyebrow","WRESTLER AGREEMENTS"),
     el("h3","",approvals.length?
@@ -1403,7 +1412,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
      "Your wrestlers' creative terms"));
    if(dirty)desk.append(el("p","ppw-card-creative-advice",
     "These creative decisions apply to the last saved version. Save the revised card to reassess them."));
-   for(const c of concerns){
+   for(const c of agreements){
     const box=el("div","ppw-card-creative-item");
     const reason=c.reason==="MATCH_APPROVAL"?
      "Contractual say over this match":
@@ -1675,6 +1684,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   const tools=el("div","ppw-booking-tools");
   if(port.openPlanner)tools.append(button("Plan",port.openPlanner,saving));
   if(port.openDelegation)tools.append(button("Delegate",port.openDelegation,saving||dirty));
+  if(port.notebook&&port.notebookProfile)tools.append(button("Notebook",()=>openNotebook(root,port.notebook!,port.notebookProfile!,mutable()&&!view?.ready?person=>{focusedPerson=person;void startFocusedBooking("MATCH");}:undefined),saving||dirty));
   if(tools.childElementCount)root.append(tools);
   if(!dirty&&!loading&&!saving&&expanded===null)appendRightHand(root,view.rightHand,"Booker’s notes");
   if(mutable()&&!expanded&&view.programmes.length){
@@ -1862,7 +1872,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    const headline=m?(m.stipulation&&m.stipulation!=="STANDARD"?
     MATCH_STIPULATIONS.find(s=>s.value===m.stipulation)?.label??"Match":
     FORMATS.find(f=>f.value===m.format)?.label??"Match"):angleName;
-   label.append(el("span","ppw-eyebrow",(m?"MATCH":"ANGLE")),
+   label.append(el("span","ppw-eyebrow",String(i+1)+" · "+(m?"MATCH":"ANGLE")),
     el("strong","",headline),
     ...(m&&card.classList.contains("ppw-main-event")?[el("span","ppw-main-event-flag","MAIN EVENT")]:[]));
    const lineup=el("small","ppw-card-lineup");
@@ -1894,7 +1904,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    }
    if(m){
     const review=creativeForSlot(slotId,concerns,dirty);
-    if(review.required||review.consultation){
+    if(review.required){
      const badge=el("span","ppw-card-match-creative",review.label);
      badge.dataset.state=review.needsSavedReview?"UNSAVED":
       review.declined?"DECLINED":review.unanswered?"REQUIRED":
@@ -2086,6 +2096,14 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     if(segment?.programmeId){
      const feud=view.programmes.find(x=>x.programmeId===segment.programmeId);
      if(feud)facts.append(el("span","","Storyline · "+feud.label));
+    }
+    const terms=[...facts.children].filter(x=>!x.textContent?.startsWith("Planned winner")&&!x.textContent?.startsWith("No winner"));
+    if(terms.length){
+     const details=document.createElement("details");
+     const labels=[m?.championshipId?"Title":null,m?.storyClause||view.championships.some(t=>t.championshipId===m?.championshipId&&t.story)?"Commitment":null,
+      segment?.programmeId||m?.programmeId||savedStories.get(slotId)?.length?"Story":null,m?.tournamentId?"Tournament":null];
+     details.append(el("summary","",labels.filter(Boolean).join(" · ")||"Stakes"),...terms);
+     facts.append(details);
     }
     if(facts.childElementCount)card.append(facts);
    }
@@ -3845,7 +3863,8 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   foot.tabIndex=-1;
   const needsMatch=committedMatches.length===0;
   const wizardOpen=inProgressWizards.size>0;
-  foot.append(button(saving?"Saving…":dirty?"Save changes":"Save card",()=>{void save();},
+  const actionsRow=el("div","ppw-save-buttons");
+  actionsRow.append(button(saving?"Saving…":dirty?"Save changes":"Save card",()=>{void save();},
     !mutable()||needsRevisionRefresh||needsMatch||wizardOpen||(!dirty&&view.ready),"ppw-primary"));
   for(const m of committedMatches){
    const title=view.championships.find(t=>t.championshipId===m.championshipId);
@@ -3854,7 +3873,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    if(title?.story)foot.append(el("small","ppw-booking-hint",storySummary(title.story)+
     (m.storyOverride?" · Early rematch costs one trust point once certified.":"")));
   }
-  if(port.confirmReady)foot.append(button(
+  if(port.confirmReady)actionsRow.append(button(
    dirty?"Save & confirm show":view.ready?"Confirmed":"Confirm show",
    ()=>{if(dirty)void save(true);else void confirm();},
    !mutable()||needsRevisionRefresh||(!dirty&&view.ready)||needsMatch||wizardOpen,"ppw-confirm"));
@@ -3879,6 +3898,14 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   }else foot.append(el("small","ppw-save-status",dirty?"Save changes to keep a draft. Confirm when you’re ready.":
    view.ready?"Show confirmed for Week "+view.week:
    needsMatch?"Complete a match to save this card.":"Saved draft · confirm to mark your show ready"));
+  const blockers=[needsRevisionRefresh?"Reload before saving changes.":null,
+   wizardOpen?"Complete or cancel the open booking.":null,
+   !dirty&&approvals.length?"Resolve creative approvals before confirmation.":null,
+   airtimeEstimate.overBy?"Overrun · "+airtimeEstimate.overBy+" min. Review the running order.":null,
+   inactiveCast.size?"Unavailable talent · review the highlighted slots.":null,
+   schedulePending?"Confirm the day and venue in Planner.":null];
+  if(!view.ready&&blockers.some(Boolean))foot.append(el("small","ppw-card-time-warning",blockers.filter(Boolean).join(" ")));
+  foot.append(actionsRow);
   root.append(foot);
   if(editShade){
    activeEditShade=editShade;

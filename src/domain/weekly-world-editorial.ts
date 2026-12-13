@@ -215,6 +215,11 @@ function bounded(v:unknown,story:WeeklyStory,min:number,max:number,chars:number,
  if(v===undefined||v===null||v===""){reject("MISSING");return undefined;}
  const raw=typeof v==="string"?v:object(v).text;
  if(typeof raw!=="string"){reject("SHAPE");return undefined;}
+ // A Year 1 World cannot establish a prior season from an undated result.
+ if(story.year===1&&/\b(?:(?:a|one) year (?:after|ago|later)|last year|last season)\b/i.test(raw)&&
+   !/\b(?:(?:a|one) year (?:after|ago|later)|last year|last season)\b/i.test(story.summary+" "+story.title)){
+  reject("TIME_REFERENCE");return undefined;
+ }
  let text=raw.trim().replace(/[\ud800-\udfff]/gu,"�").replace(/\s+/g," ").replace(/^(?:passionate promotion loyalist|dry wrestling nerd|sarcastic contrarian|sceptical smark|enthusiastic casual fan|irritated defender|wind[-‑– ]up merchant|thoughtful regular|dismissive rival fan|old[-‑– ]school wrestling fan|impatient critic|cheeky optimist)\s*:\s*/i,"");
  if(creative){
   for(const identity of hotTagNewsCast(story,5)){

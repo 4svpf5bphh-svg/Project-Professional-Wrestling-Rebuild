@@ -46,7 +46,7 @@ test("iPhone Backstage remembers real rivalry wins, losses and scenes without fi
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth))
   .toBeLessThanOrEqual(1);
 });
-test("Staff Meeting discusses a named verified feud with distinct department voices, no new writes",async({page})=>{
+test("Staff Meeting discusses a named verified feud with one factual agenda, no new writes",async({page})=>{
  await page.setViewportSize({width:390,height:844});
  let reads=0;
  const all=[{role:"CREATIVE",staffName:"Emilia Fox",personality:"ECCENTRIC",
@@ -68,14 +68,11 @@ test("Staff Meeting discusses a named verified feud with distinct department voi
  });
  await page.goto("/#/staff");
  await expect(page.locator(".ppw-staff-agenda-item")).toHaveCount(0);
- await page.getByText("Other departments",{exact:true}).click();
  const briefs=page.locator(".ppw-staff-meeting-brief");
- await briefs.nth(0).locator("summary").click();
- await expect(briefs.nth(0)).toContainText("previous recorded match went to Matt Riddle");
- await briefs.nth(1).locator("summary").click();
- await expect(briefs.nth(1)).toContainText("Straight answer?");
- await briefs.nth(2).locator("summary").click();
- await expect(briefs.nth(2)).toContainText("Here's how I'd approach it.");
+ await briefs.first().locator("summary").click();
+ await expect(briefs.first()).toContainText("previous recorded match went to Matt Riddle");
+ await expect(briefs.first().getByRole("button",{name:"Review programmes"})).toBeVisible();
+ await expect(page.locator(".ppw-staff-dialogue")).toHaveCount(0);
  expect(reads).toBe(1);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth))
   .toBeLessThanOrEqual(1);

@@ -1,3 +1,8 @@
+
+## 2026-12-13 · MPR8.4 · Office, Booking Room and private Notebook
+
+Parent `53b3d88d6bbab9036540ddccf35bf1456c64c7cc`. A and B implemented. Signed Chromium, 54 focused checks and 104 browser cases passed including three updated notification journeys on retry. Baseline lock 515 statements. Continue C and D with the authentic offline export and final evidence. [Evidence](mpr8-4/EVIDENCE.md). Resume from the verified tip of `multiplayer-readiness/mpr8-4-player-experience`. Single writer. No release or MPR9.
+
 ## 2026-12-13 — MPR8.4 Player Experience & Booking Efficiency — commissioned, not started
 
 Owner approved Home/news/staff/Locker Room/Booking Room polish, consolidated Booker's Notebook and full optional AI Head Booker including one-show draft and ongoing explicit opt-in missing-card booking. Branch `multiplayer-readiness/mpr8-4-player-experience` from released 4b3a605efa0eae1542c3f16fd80685261dbb34c7. Read [MPR8.4](MPR8-4-PLAYER-EXPERIENCE.md), issue #196, CODEX-START. Complete A–D, no production, release, cron, reset, paid calls or MPR9. Documentation-only checkpoint; no new implementation or tests.
