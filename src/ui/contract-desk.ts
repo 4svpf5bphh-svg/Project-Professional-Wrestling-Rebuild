@@ -587,7 +587,7 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
       (c.reason==="NO_DATES"?" No appearances remain under the current term.":"")));
     if(!c.renewalArranged&&c.family!=="ONE_OFF"&&c.startWeekIndex<=view!.currentWeekIndex&&c.weeksRemaining>0){
      const expiry="Year "+(Math.floor(c.expiresWeekIndex/52)+1)+", Week "+(c.expiresWeekIndex%52+1);
-     const instruction=el("section","ppw-contract-delegation");
+     const instruction=el("section","ppw-contract-expiry-instruction");
      instruction.append(el("h4","","Renewal instruction"),
       el("p","ppw-muted",c.letExpire?
        "This deal ends after "+expiry+". Clear the instruction before offering another term.":

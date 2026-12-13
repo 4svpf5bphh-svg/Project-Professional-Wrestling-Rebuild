@@ -236,6 +236,10 @@ test("An expiry instruction beats unanswered renewals and stale delegation throu
   const free=await sql<{active:boolean}>(`SELECT EXISTS(SELECT FROM ppw_signed_service_windows
    WHERE world_id=$1 AND person_id=$2 AND 4 BETWEEN start_week_index AND expires_week_index) AS active`,[leaving]);
   assert.equal(free[0]?.active,false);
+  const {readCompletedShowView}=await import("../src/db/show-results-view.js");
+  const debrief=await readCompletedShowView(pool,{worldId,promotionId,playerId:owner,showId:"tv-4"},true);
+  assert.deepEqual(debrief.instructedExpiries?.map(p=>p.personId),[leaving,contested]);
+  await assert.rejects(readCompletedShowView(pool,{worldId,promotionId,playerId:rival,showId:"tv-4"},true),/not accessible|unavailable|not found|denied/i);
  }finally{
   // The world contains a full certified week in a disposable test database.
   await db.close();

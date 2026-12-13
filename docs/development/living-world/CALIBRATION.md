@@ -2,6 +2,11 @@
 
 
 
+
+## 2026-12-13 · MPR8.5 · After the Bell
+
+The signed debrief reuses the results view and its existing bounded optional Right Hand read. On-screen pairings add no fee unless the manager is actually booked. Contract expiry records a private certified departure only when there was an instruction and the term ended. No extra provider calls. [Evidence](../mpr8-5/EVIDENCE.md).
+
 ## 2026-12-13 · MPR8.5 · Delegated programme career
 
 The signed preview had no writes. The twelve-week two-promotion lifecycle used 6,867 SQL statements and 1,343 write statements, with no provider requests. It certified four episodes of a rivalry at a planned PPV, then a solo journey before revocation. The existing eight-rival scenario passed. [Evidence](../mpr8-5/EVIDENCE.md).

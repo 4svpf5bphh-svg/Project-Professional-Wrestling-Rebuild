@@ -106,9 +106,6 @@ for(const skin of [null,"TERRITORY_TV","FIGHT_NIGHT","UNDERGROUND_ZINE","RETRO_B
      await expect(story).toBeVisible();
      await expect(story).not.toHaveText("");
      await expect(angle).toBeVisible();
-     const cheers=report.getByText("Kenny Omega · The crowd cheered the villain's performance.",{exact:true});
-     await expect(cheers).toBeVisible();
-     expect.soft(await textContrast(cheers),"individual crowd reaction").toBeGreaterThanOrEqual(4.5);
      expect.soft(await textContrast(story),"fallback match narrative").toBeGreaterThanOrEqual(4.5);
      expect.soft(await textContrast(angle),"fallback segment narrative").toBeGreaterThanOrEqual(4.5);
      expect.soft(await textContrast(editorialStatus),"article loading label").toBeGreaterThanOrEqual(4.5);
@@ -128,6 +125,10 @@ for(const skin of [null,"TERRITORY_TV","FIGHT_NIGHT","UNDERGROUND_ZINE","RETRO_B
      await expect(after).toHaveCSS("background-color",light);
      await expect(full).toHaveCSS("background-color",dark);
      await expect(report.locator('.ppw-results-page[data-page="after"]')).toBeVisible();
+     const cheers=report.getByRole("region",{name:"Post-show review"}).getByText("They cheered Kenny Omega",{exact:true});
+     await expect(cheers).toBeVisible();
+     expect.soft(await textContrast(cheers),"individual crowd reaction").toBeGreaterThanOrEqual(4.5);
+     await report.getByRole("heading",{name:"The night in numbers"}).click();
      const counts=report.locator('.ppw-results-page[data-page="after"] .ppw-result-pulse-stat').first();
      expect.soft(await textContrast(counts.locator("strong")),"post-show count").toBeGreaterThanOrEqual(4.5);
      expect.soft(await textContrast(counts.locator("span")),"post-show count label").toBeGreaterThanOrEqual(4.5);
@@ -236,9 +237,11 @@ for(const width of [320,390]){
   await expect(page.getByRole("heading",{name:"What needs your attention"})).toHaveCount(0);
   await expect(page.getByRole("heading",{name:"The night in numbers"})).toBeVisible();
   await expect(page.locator(".ppw-manager-snapshot")).not.toHaveAttribute("open");
+  await page.getByRole("heading",{name:"The night in numbers"}).click();
   await expect(page.locator(".ppw-manager-snapshot-fact").first()).toBeVisible();
   await expect(page.locator(".ppw-manager-snapshot-fact").first()).toContainText("4.50★");
   await expect(page.getByRole("button",{name:"Meet the press"})).toHaveCount(0);
+  await page.getByText("Crew and Gorilla notes",{exact:true}).click();
   await expect(page.getByRole("heading",{name:"Alex Stone · Road Agent"})).toBeVisible();
   await expect(page.locator(".ppw-post-show-road-agent")).toHaveCount(1);
   await expect(page.locator(".ppw-results-analysis")).toHaveCount(0);
@@ -338,15 +341,15 @@ for(const width of [320,390]){
   await expect(page.getByRole("button",{name:"View championships"})).toBeVisible();
   await expect(page.getByRole("button",{name:"Review programmes"})).toBeVisible();
   await expect(page.getByRole("button",{name:"Plan a show"})).toHaveCount(0);
-  await expect(page.locator(".ppw-next-show-actions").getByRole("button",{name:"See the recorded moment"})).toHaveCount(3);
-  await expect(page.getByRole("button",{name:"Open wrestler dossier"})).toHaveCount(2);
+  await expect(page.locator(".ppw-next-show-actions button")).toHaveCount(3);
+  await expect(page.getByRole("button",{name:"Open wrestler dossier"})).toHaveCount(0);
   await expect(page.getByText(/who holds it now before planning/)).toBeVisible();
   await expect(page.locator(".ppw-post-show-road-agent")).toHaveCount(1);
   expect(reads).toBe(1);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth))
    .toBeLessThanOrEqual(1);
-  await page.getByRole("button",{name:"Check roster"}).click();
-  await expect(page).toHaveURL(/#\/roster$/);
+  await page.getByRole("button",{name:"View championships"}).click();
+  await expect(page).toHaveURL(/#\/championships$/);
  });
  test(`Post-show handoff ${width}px keeps clean-card evidence without inventing a booking task`,async({page})=>{
   await page.setViewportSize({width,height:844});
@@ -365,10 +368,11 @@ for(const width of [320,390]){
   await page.getByRole("button",{name:"After the Bell"}).click();
   await expect(page.locator(".ppw-manager-snapshot-fact").first())
    .toContainText("4.50★");
-  await expect(page.getByText(/4.50 verified stars/)).toHaveCount(0);
+  await expect(page.getByText(/4.50 verified stars/)).toBeVisible();
   await expect(page.locator(".ppw-next-show-choice")).toHaveCount(0);
   await expect(page.getByRole("button",{name:"Open show planner"})).toHaveCount(0);
   await expect(page.getByRole("heading",{name:"The night in numbers"})).toBeVisible();
+  await page.getByText("Crew and Gorilla notes",{exact:true}).click();
   await expect(page.locator(".ppw-post-show-road-agent"))
    .toContainText("The main event delivered.");
   await expect(page).toHaveURL(/#\/results$/);

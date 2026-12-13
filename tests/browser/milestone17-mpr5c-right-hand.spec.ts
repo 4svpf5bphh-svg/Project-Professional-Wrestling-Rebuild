@@ -154,6 +154,7 @@ test("approved login and both managers' private weekly advice through the signed
   await expect(page.getByRole("region",{name:"Post-show review"})).toHaveCount(0);
   expect(resultReads).toBe(0);
   await reveal.click();
+  await page.getByRole("button",{name:"After the Bell"}).click();
   await expect(page.getByRole("region",{name:"Post-show review"})).toContainText("Brick");
   await expect(page.getByRole("region",{name:"Post-show review"})).toContainText("92");
   expect(resultReads).toBe(1);

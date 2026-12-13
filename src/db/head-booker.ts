@@ -1,3 +1,5 @@
+import {characterManagerScene} from "../domain/character-managers.js";
+import {characterManagerCastSql,type BookableCharacterManager} from "./character-managers.js";
 import {createHash} from "node:crypto";
 import {administrationVenueOverBudgetSql} from "./financial-administration.js";
 import type {SqlRows} from "./world-operations.js";
@@ -36,7 +38,7 @@ type Office=Controller&{cadence:number;major:number;start_year:number;
  risk:number;quality:number;stars:number;cash:number;support:number;fee_limit:number|null;
  offer:string|null;airing:number|null;legacy:boolean;home:string;roster:Talent[];venues:Venue[];
  series:ShowSeries[];annual:AnnualPremiumEvent[]|null;plans:Plan[];terms:PromiseTerm[];
- directions:{id:string;choice:string}[];protectedTitles:string[];last_nights:Record<string,number>|null;
+ managers:BookableCharacterManager[]|null;directions:{id:string;choice:string}[];protectedTitles:string[];last_nights:Record<string,number>|null;
 };
 const canBook=(message:string)=>new Error("Head Booker · "+message);
 
@@ -95,6 +97,7 @@ async function office(tx:SqlRows,owner:Controller,selected?:string,manageProgram
   ARRAY(SELECT jsonb_build_object('id',person_id,'kind',kind,'title',championship_id,'due',due)
    FROM ppw_story_commitments WHERE world_id=$1 AND promotion_id=$2 AND status='PROMISED'
     AND due>=o.idx ORDER BY due,commitment_id LIMIT 100) terms,
+  CASE WHEN $4::text IS NULL THEN (${characterManagerCastSql("o.world_id","$2","o.idx")}) END AS managers,
   ARRAY(SELECT DISTINCT championship_id FROM ppw_programmes WHERE $5::boolean
    AND world_id=$1 AND promotion_id=$2 AND status='ACTIVE' AND NOT ai_authored AND championship_id IS NOT NULL) AS "protectedTitles",
   ARRAY(SELECT jsonb_build_object('id',d.programme_id,'choice',d.choice) FROM (
@@ -177,10 +180,10 @@ function programmeForCard(o:Office,plan:Plan,r:Resources,cast:Talent[],titlePool
 }
 
 type Resources={
- tour?:(show:{day:number;cast:Talent[];seriesId:string|null;premium:boolean;matches:{championshipId?:string|null}[];
+ tour?:(show:{day:number;cast:Parameters<typeof import("../domain/ai-touring.js").aiTouringPlan>[3];seriesId:string|null;premium:boolean;matches:{championshipId?:string|null}[];
   allowed:ReadonlySet<string>;cash:number;prestige?:number})=>ReturnType<typeof import("../domain/ai-touring.js").aiTouringPlan>;
  creative?:CreativeContext;booked:ExistingShowBooking[];reserved:Map<string,number>;context:AiBookingContext;separated?:ReadonlySet<string>};
-function suggestion(o:Office,plan:Plan,r:Resources,automatic:boolean,creative?:CreativePlan){
+function suggestion(o:Office,plan:Plan,r:Resources,automatic:boolean,creative?:CreativePlan,includeManagers=true){
  const {worldId,promotionId,year,week,idx}=o;
  const {booked,context}=r;
  const other=o.plans.filter(x=>x.id!==plan.id);
@@ -282,7 +285,25 @@ function suggestion(o:Office,plan:Plan,r:Resources,automatic:boolean,creative?:C
  const feature=promises.find(t=>t.kind==="PROMISE_FEATURED"&&t.role==="MAIN_EVENT");
  const headline=feature?bouts.findIndex(m=>m.participants.some(p=>p.personId===feature.id)):-1;
  if(headline>=0&&headline<bouts.length-1)bouts.push(...bouts.splice(headline,1));
- const angles=[...primary?[primary]:[],...programmeAiCard({matches:bouts,primary,programme,roster:available})];
+ const rawAngles=[...primary?[primary]:[],...programmeAiCard({matches:bouts,primary,programme,roster:available})];
+ const mainCast=new Map([...bouts,...rawAngles].flatMap(s=>s.participants.map(p=>[p.personId,p.contractId] as const)));
+ const guides=new Map<string,BookableCharacterManager>();
+ const angles=rawAngles.map(angle=>{
+  if(!includeManagers||angle.outcome!=="HAPPENS"||!characterManagerScene(angle.kind)||
+   angle.actorIds.length>=20||angle.scene?.purpose==="ANNOUNCE_TITLE_OPPORTUNITY")return angle;
+  const onScreen=[...angle.actorIds,...angle.targetPresence==="ON_SCREEN"?angle.targetIds:[]];
+  const guide=o.managers?.find(p=>onScreen.includes(p.clientId)&&!onScreen.includes(p.personId)&&
+   !angle.targetIds.includes(p.personId)&&!blocked.has(p.personId)&&p.creativeControl!=="FULL_APPROVAL"&&
+   (p.remainingDates===null||p.remainingDates>(r.reserved.get(p.contractId)??0))&&
+   !booked.some(b=>b.day===card.schedule.day&&b.personIds.includes(p.personId))&&
+   booked.filter(b=>b.personIds.includes(p.personId)).length<p.weeklyCapacity&&
+   (!mainCast.has(p.personId)||mainCast.get(p.personId)===p.contractId)&&
+   !bouts.some(b=>b.participants.some(x=>x.personId===p.personId)&&b.participants.some(x=>x.personId===p.clientId)));
+  if(!guide)return angle;
+  guides.set(guide.personId,guide);
+  return {...angle,actorIds:[...angle.actorIds,guide.personId],
+   participants:[...angle.participants,{personId:guide.personId,contractId:guide.contractId}]};
+ });
  const matches=bouts.map((m,i)=>{
   const rule=m.championshipId?context.titleRules.get(promotionId)?.get(m.championshipId):null;
   const match=normalizeBookableMatch({...m,matchType:m.matchType??"SINGLES",
@@ -299,28 +320,32 @@ function suggestion(o:Office,plan:Plan,r:Resources,automatic:boolean,creative?:C
    payoff:protect?undefined:m.creativePayoff,supportingProgrammeId:m.supportingProgrammeId};
  });
  const segments=angles.map(payload=>({slotId:payload.slotId,payload,
-  programmeId:payload===card.angle?.payload?card.angle.programmeId:
-   payload===primary&&story&&speaker===story.aId?story.programmeId:null,
-  payoff:payload===card.angle?.payload?card.angle.payoff:undefined}));
+  programmeId:payload.slotId===card.angle?.payload.slotId&&primary===card.angle?.payload?card.angle.programmeId:
+   payload.slotId===primary?.slotId&&story&&speaker===story.aId?story.programmeId:null,
+  payoff:payload.slotId===card.angle?.payload.slotId&&primary===card.angle?.payload?card.angle.payoff:undefined}));
  const runningOrder=[...matches.flatMap((m,i)=>[...segments.filter(x=>x.payload.position===i).map(s=>s.slotId),m.slotId]),
   ...segments.filter(x=>x.payload.position>=matches.length).map(s=>s.slotId)];
  const used=new Set([...matches,...segments].flatMap(m=>m.payload.participants.map(p=>p.personId)));
  const selected=available.filter(p=>used.has(p.personId));
- const route=!o.plans.includes(plan)?r.tour?.({day:card.schedule.day,cast:selected,seriesId:plan.series,
+ const appearances=[...selected,...[...guides.values()].filter(p=>!selected.some(s=>s.personId===p.personId))];
+ const route=!o.plans.includes(plan)?r.tour?.({day:card.schedule.day,cast:appearances,seriesId:plan.series,
   premium:plan.premium,matches:matches.map(m=>m.payload),allowed:new Set(venues.map(v=>v.id)),
   cash:o.cash,prestige:series?.earnedPrestige}):undefined;
  const venue=venues.find(v=>v.id===(route?.venueId??card.schedule.venueId))!;
  const cost=venue.hire+eventProductionBudget(o.tier,plan.premium?"MAJOR":"REGULAR",venue.hire,venue.capacity*originalTicketYield(plan.pricing,venue.spending),o.support,plan.level,venue.capacity)+
   originalTravelCost(o.tier,used.size,venue.market!==o.home);
- const fees=selected.reduce((sum,p)=>sum+(p.appearanceFee??0),0);
+ const fees=appearances.reduce((sum,p)=>sum+(p.appearanceFee??0),0);
  const spend=route?.costs??cost+fees;
- if(fees>room||spend>o.cash)throw canBook("Insufficient spending room for this show.");
+ if(fees>room||spend>o.cash){
+  if(appearances.length>selected.length)return suggestion(o,plan,r,automatic,creative,false);
+  throw canBook("Insufficient spending room for this show.");
+ }
  const unmet=promises.filter(t=>!matches.some(({payload:m},i)=>m.participants.some(p=>p.personId===t.id&&
   (t.kind!=="PROMISE_FEATURED"||p.contractId===t.contract&&i>=matches.length-(t.role==="MAIN_EVENT"?1:2)))&&
   (!t.title||t.title===m.championshipId)&&t.kind!=="PROMISE_SEGMENT")&&
   !(t.kind==="PROMISE_SEGMENT"&&angles.some(a=>a.actorIds.includes(t.id)&&(!t.manager||a.actorIds.includes(t.manager)))));
  if(automatic&&unmet.some(t=>t.due<=idx&&o.roster.some(p=>p.personId===t.id)))throw canBook("A due commitment needs manual review.");
- return {matches,segments,runningOrder,selected,venue,day:card.schedule.day,cost:spend,route,
+ return {matches,segments,runningOrder,selected,appearances,venue,day:card.schedule.day,cost:spend,route,
   covered:promises.filter(p=>!unmet.includes(p)),unmet:unmet.length,
   minutes:bouts.reduce((n,m)=>n+m.plannedLengthMinutes,0)+angles.reduce((n,a)=>n+(a.durationMinutes??5),0),target:programme.targetMinutes};
 }
@@ -415,7 +440,7 @@ export async function prepareHeadBooker(tx:SqlRows,input:Controller&{requestId:s
     if(!creative||!(error instanceof Error)||!error.message.startsWith("Head Booker · "))throw error;
     card=suggestion(o,plan,r,true);
    }
-   const {venue,day,matches,segments,selected}=card;
+   const {venue,day,matches,segments,appearances}=card;
    const linked=[...matches.map(m=>({...m,programmeId:m.linkedProgrammeId})),...segments];
    const startsHere=starting&&linked.some(x=>x.programmeId===starting.programmeId);
    if(existing){
@@ -445,9 +470,9 @@ export async function prepareHeadBooker(tx:SqlRows,input:Controller&{requestId:s
     await retireAiProgrammes(tx,scope,stalled.map(p=>({promotionId,programmeId:p.programmeId,reason:"STALLED"})),o.playerId);
     archived=true;
    }
-   const people=selected.map(p=>p.personId);
+   const people=appearances.map(p=>p.personId);
    r.booked.push({showId,day,personIds:people,venueId:venue.id});
-   for(const p of selected)r.reserved.set(p.contractId,(r.reserved.get(p.contractId)??0)+1);
+   for(const p of appearances)r.reserved.set(p.contractId,(r.reserved.get(p.contractId)??0)+1);
    o.cash-=card.cost;
    o.terms=o.terms.filter(t=>!card.covered.includes(t));
    Object.assign(plan,{day,people,empty:false,venue:venue.id,

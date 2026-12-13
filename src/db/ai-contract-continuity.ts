@@ -159,7 +159,16 @@ export async function expireAndRetainAiContracts(tx:SqlRows,worldId:string,year:
   WHERE c.world_id=$1 AND c.contract_id=d.contract_id
    AND c.status='SIGNED' AND c.expires_week_index=$2
    AND NOT EXISTS(SELECT 1 FROM ppw_contract_renewal_proposals p WHERE p.world_id=c.world_id AND p.contract_id=c.contract_id AND p.status='ACCEPTED')
-  RETURNING c.promotion_id,c.person_id,c.status,c.expires_week_index
+  RETURNING c.promotion_id,c.person_id,c.status,c.expires_week_index,c.contract_id,c.start_week_index
+ ), instructed_expiry AS (
+  INSERT INTO ppw_ledger_events(world_id,year,week,event_type,payload)
+  SELECT $1,$3,$4,'CONTRACT_EXPIRY_INSTRUCTION_FULFILLED',
+   jsonb_build_object('promotionId',c.promotion_id,'contractId',c.contract_id,
+    'startWeekIndex',c.start_week_index,'personId',c.person_id,'ownerPlayerId',instruction.owner_player_id)
+  FROM updated c JOIN ppw_contract_expiry_instructions instruction ON instruction.world_id=$1
+   AND (instruction.promotion_id,instruction.contract_id,instruction.source_start_week_index)=
+    (c.promotion_id,c.contract_id,c.start_week_index)
+  WHERE c.status='EXPIRED'
  )
  INSERT INTO ppw_ledger_events(world_id,year,week,event_type,payload)
  SELECT $1,$3,$4,'AI_CONTRACTS_RETAINED',

@@ -773,3 +773,14 @@
  border-radius:15px;overflow:hidden;isolation:isolate;
 }
 #game .ppw-results .ppw-result-entry>summary:focus-visible{outline-offset:-3px}
+
+.ppw-post-show-brief .ppw-right-hand-header{margin-bottom:0}
+.ppw-post-show-brief .ppw-right-hand-header h2{font-size:18px;color:var(--right-hand-text)}
+.ppw-post-show-brief .ppw-right-hand-kicker{margin-top:4px}
+.ppw-post-show-brief .ppw-next-show-choice{display:grid;gap:8px}
+.ppw-post-show-brief .ppw-next-show-route{justify-self:start;text-align:left}
+.ppw-post-show-highlight{padding:10px 12px;border-inline-start:3px solid var(--right-hand-accent);
+ background:#142a37;border-radius:4px 9px 9px 4px}
+.ppw-post-show-highlight h3{font-size:15px;margin:0 0 4px;color:var(--right-hand-accent)}
+.ppw-post-show-highlight p{font-size:13px;line-height:1.45}
+.ppw-show-crew summary{min-height:44px;align-content:center;font-weight:800}

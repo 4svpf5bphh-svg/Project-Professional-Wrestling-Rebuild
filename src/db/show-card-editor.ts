@@ -22,6 +22,7 @@ import {validatePublicCareerAnnouncement} from "./public-career-commitment.js";
  */
 import type {SqlRows} from "./world-operations.js";
 import type {TransactionPool} from "./transaction.js";
+import {characterManagerCastSql,type BookableCharacterManager} from "./character-managers.js";
 import {applyWorldCommand} from "./world-commands.js";
 import {withSqlClient} from "./postgres.js";
 import {readCardParticipants,appearancesFromSlots} from "../domain/card-participants.js";
@@ -101,6 +102,7 @@ type ShowRow={year:number;week:number;status:string;revision:string|number;seed:
   overhead:number|null;wages:number;staff:number;
   showTalentLimit:number|null;cashReserve:number|null;
  };
+ character_managers?:BookableCharacterManager[]|null;
  advisers?:{role:string;staffId:string;alumnus?:unknown;legacy?:boolean}[];
  tournament_bouts?:BookableTournamentFixture[];right_hand?:RightHandRow|null};
 function programmeFor(show:ShowRow){
@@ -143,6 +145,7 @@ async function readShowScope(tx:SqlRows,id:CardEditorIdentity,
    "((d.year-1)*52+d.week-1 BETWEEN (w.year-1)*52+w.week-1",
    "AND (w.year-1)*52+w.week+5) AS within_window"+(includeTournament?",":""),
    ...(includeTournament?[
+    `(${characterManagerCastSql("d.world_id","d.promotion_id","((d.year-1)*52+d.week-1)")}) AS character_managers,`,
     `CASE WHEN d.year=w.year AND d.week=w.week THEN
      (${rightHandColumn("w","p.promotion_id","$2","'BOOK','MEDICAL'",false)}) END AS right_hand,`,
     `CASE WHEN w.show_economics_enabled AND d.status='DRAFT' AND p.home_market_id IS NOT NULL
@@ -546,7 +549,9 @@ export async function readShowCardEditor(pool:TransactionPool,id:CardEditorIdent
   if(!Array.isArray(tournamentBouts)||tournamentBouts.length>4)
    throw new Error("Card tournament selection exceeded safe bounds");
   const producer=show.event_finance?.productionStaffId?staffById.get(show.event_finance.productionStaffId):undefined;
-  return {...rightHandView(show.right_hand,id.showId),tournamentBouts,creativeConcerns,bookableTeams:bookableTeams.map(t=>({
+  return {...rightHandView(show.right_hand,id.showId),
+   ...(show.character_managers?.length?{characterManagers:show.character_managers}:{}),
+   tournamentBouts,creativeConcerns,bookableTeams:bookableTeams.map(t=>({
    teamId:t.unit_id,name:t.name,members:t.members})),
    bookableTrios:bookableTrios.map(t=>({
     trioId:t.unit_id,name:t.name,members:t.members})),

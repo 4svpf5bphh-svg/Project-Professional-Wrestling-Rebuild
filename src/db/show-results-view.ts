@@ -1,3 +1,4 @@
+import type {RightHandCharacter} from "../domain/right-hand.js";
 import {hasRightHandResultsSql} from "./right-hand.js";
 import type {ShowDelivery} from "../domain/show-delivery.js";
 import type {CustomPpvPoster} from "../domain/custom-ppv-poster.js";
@@ -88,6 +89,8 @@ export interface CompletedShowView {
  customPoster?:CustomPpvPoster&{promotionId:string};
  careerBreakthroughs?:ShowCareerBreakthrough[];
  hasRightHandReview?:boolean;
+ assistantCharacter?:RightHandCharacter;
+ instructedExpiries?:{personId:string;name:string}[];
  matchCount:number;angleCount:number;entries:ShowResultEntry[];staffReport?:RoadAgentReport|null;
  weekShows?:CompletedWeekShow[];
  /** One saved event-time 20B bundle; never triggers generation when read. */
@@ -135,6 +138,7 @@ export async function readCompletedShowView(
     shortform_json:unknown|null;shortform_state:string|null;
     career_breakthroughs:ShowCareerBreakthrough[]|null;
     week_shows:CompletedWeekShow[]|null;has_right_hand_review:boolean|null;
+    assistant_character:RightHandCharacter|null;instructed_expiries:CompletedShowView["instructedExpiries"]|null;
     weekly_threads:{story:WeeklyStory;copy:unknown}[]|null}>(`
    SELECT c.receipt_json,d.show_name,d.booking_class,skin.style AS results_skin,
     ${publishedOnly?`CASE WHEN d.booking_class='PREMIUM' THEN (
@@ -143,6 +147,24 @@ export async function readCompletedShowView(
      FROM ppw_premium_media_scrum_answers a WHERE a.world_id=c.world_id AND a.promotion_id=$3
       AND a.show_id=c.show_id AND a.player_id=$2) END AS press_progress,`:""}
     ${hasRightHandResultsSql("c","$2","$3")} AS has_right_hand_review,
+    CASE WHEN c.promotion_id=$3 THEN (
+     SELECT character FROM ppw_right_hand_preferences
+     WHERE world_id=c.world_id AND promotion_id=$3 AND player_id=$2
+    ) END AS assistant_character,
+    ${publishedOnly?`CASE WHEN c.promotion_id=$3 THEN (
+     SELECT jsonb_agg(to_jsonb(departure) ORDER BY departure.name,departure."personId") FROM (
+      SELECT person.person_id AS "personId",person.name
+      FROM ppw_ledger_events event JOIN ppw_people person ON person.world_id=event.world_id
+       AND person.person_id=event.payload->>'personId'
+      JOIN ppw_contract_expiry_instructions instruction ON instruction.world_id=event.world_id
+       AND instruction.promotion_id=$3 AND instruction.owner_player_id=$2
+       AND instruction.contract_id=event.payload->>'contractId'
+       AND instruction.source_start_week_index=(event.payload->>'startWeekIndex')::integer
+      WHERE (event.world_id,event.year,event.week)=(c.world_id,c.year,c.week)
+       AND event.event_type='CONTRACT_EXPIRY_INSTRUCTION_FULFILLED'
+       AND event.payload->>'promotionId'=$3 AND event.payload->>'ownerPlayerId'=$2
+      ORDER BY person.name,person.person_id LIMIT 4
+     ) departure) END`:"NULL"} AS instructed_expiries,
     series_art.style AS event_poster_style,
     CASE WHEN custom_art.asset_id IS NOT NULL
      THEN jsonb_build_object('id',custom_art.asset_id,'fit',custom_art.fit) END AS custom_poster,
@@ -605,6 +627,8 @@ export async function readCompletedShowView(
    ...(rows[0]!.career_breakthroughs?.length?{careerBreakthroughs:rows[0]!.career_breakthroughs}:{}),
    matchCount:receipt.matches.length,
    angleCount:receipt.segments.length,entries,staffReport:rows[0]!.staff_report,
+   ...(rows[0]!.assistant_character?{assistantCharacter:rows[0]!.assistant_character}:{}),
+   ...(rows[0]!.instructed_expiries?.length?{instructedExpiries:rows[0]!.instructed_expiries}:{}),
    ...((rows[0]!.week_shows?.length??0)>1?{weekShows:rows[0]!.week_shows!}:{}),
    gorillaLog:rows[0]!.gorilla_log,
    resultsSkin:rows[0]!.results_skin==="TERRITORY_TV"||rows[0]!.results_skin==="FIGHT_NIGHT"||rows[0]!.results_skin==="UNDERGROUND_ZINE"||rows[0]!.results_skin==="RETRO_BOOKER_02"?rows[0]!.results_skin:null};

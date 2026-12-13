@@ -1,3 +1,7 @@
+## 2026-12-13 · MPR8.5 · C · After the Bell and on-screen managers
+
+Parent `1e535f8e78b7bad91fc7124a0e048cc08d61b1a9`. Brick and Syble now debrief certified crowd, chemistry, contracts and staff contributions after the reveal. The signed manager shortcut and both advisers passed at phone widths. Metrics and crew notes stay available as optional details. Existing results cache and provider dispatch remain in use. Continue D on the verified branch tip. [Evidence](mpr8-5/EVIDENCE.md).
+
 ## 2026-12-13 · MPR8.5 · B · Delegated programme lifecycle
 
 Parent checkpoint `098d21e8d04199fb829766a5e23301bff0c5e17e`. Programme management now requires a separate Staff Office instruction. The twelve-week disposable career certified a four-chapter rivalry and PPV finale, then a solo story that stopped advancing after revocation. The owner's confirmed programme remained active. Signed 320/390/430 preview and consent, 13 targeted cases, typecheck and build passed. Continue C on the verified branch tip. [Evidence](mpr8-5/EVIDENCE.md).
