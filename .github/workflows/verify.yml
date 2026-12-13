@@ -1132,6 +1132,9 @@ jobs:
           for scenario in visual head lock; do
             PPW_M8_EVIDENCE=test-results/mpr84 node scripts/ppw.mjs playtest "milestone17-mpr84-$scenario.spec.ts"
           done
+          for scenario in classic lottery archive triple; do
+            PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-player-experience/mpr841" node scripts/ppw.mjs playtest "milestone17-mpr841-$scenario.spec.ts"
+          done
           PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-dynasty" node scripts/ppw.mjs playtest milestone17-dynasty.spec.ts
           PPW_M8_BROWSER_WORLD=verify-solo-playtest PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-decisions" node scripts/ppw.mjs playtest milestone8-authenticated.spec.ts
           PPW_M8_EXISTING_WORLD=verify-solo-playtest PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-cosmetics" node scripts/ppw.mjs playtest milestone8-visual.spec.ts
@@ -1341,10 +1344,16 @@ jobs:
           for scenario in visual head lock; do
             PPW_M8_EVIDENCE=test-results/mpr84 node scripts/ppw.mjs playtest "milestone17-mpr84-$scenario.spec.ts"
           done
+          for scenario in classic lottery archive triple; do
+            PPW_M8_EVIDENCE=test-results/mpr841 node scripts/ppw.mjs playtest "milestone17-mpr841-$scenario.spec.ts"
+          done
       - name: Retain WebKit broadcast frames
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: ppw-broadcast-webkit
-          path: test-results/**/*.png
+          path: |
+            test-results/**/*.png
+            test-results/mpr841/*.jpg
+            test-results/mpr841/*.comparison.json
           if-no-files-found: ignore

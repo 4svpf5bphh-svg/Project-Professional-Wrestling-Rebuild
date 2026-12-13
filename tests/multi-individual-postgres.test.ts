@@ -43,7 +43,7 @@ for(const count of [3,4]){
      sides:people.map((x,i)=>({sideId:"ABCD"[i],participants:[x]})),
      scriptedWinnerSide:"ABCD"[count-1],scriptedWinner:winner,
      plannedFinish:ladder?"RETRIEVAL":"CLEAN_PIN",
-     ...(ladder?{stipulation:"LADDER"}:{}),plannedLengthMinutes:22,
+     ...(ladder?{stipulation:"LADDER",tempo:"SLOW_BURN",directive:"TECHNICAL_SHOWCASE"}:{}),plannedLengthMinutes:22,
      intent:"TECHNICAL",championshipId:"belt"};
     await tx.query(`INSERT INTO ppw_card_slots(
       world_id,draft_id,slot_id,position,kind,payload)

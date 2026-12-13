@@ -49,3 +49,19 @@ test("matched timing can reward different strengths and repeated stipulations we
  assert.ok(resolveAfterBell("BEATDOWN",60,false).crowdDelta<0);
  assert.deepEqual(resolveAfterBell("BEATDOWN",90,true),{beat:"BEATDOWN",held:true,minutes:0,crowdDelta:0});
 });
+test("three canonical individual sides permit only scored directions and compatible finishes",()=>{
+ const participants=[...base.participants,{personId:"charlie",contractId:"third"}];
+ const three={matchType:"SINGLES",family:"INDIVIDUAL",participants,
+  sides:participants.map((p,i)=>({sideId:"ABC"[i],participants:[p]})),scriptedWinnerSide:"C",
+  plannedFinish:"CLEAN_PIN",plannedLengthMinutes:20,tempo:"SPRINT"};
+ for(const directive of ["UNDERNEATH","TECHNICAL_SHOWCASE","PROTECT_LOSER"]){
+  const booked=normalizeBookableMatch({...three,directive,plannedFinish:directive==="PROTECT_LOSER"?"FLASH_PIN":"CLEAN_PIN"});
+  const restored=restoreEditorMatch("third",booked);
+  assert.equal(restored.format,"TRIPLE_THREAT");
+  assert.equal(restored.directive,directive);
+  assert.deepEqual(buildBookedMatch(restored),booked);
+ }
+ assert.throws(()=>normalizeBookableMatch({...three,directive:"PROTECT_LOSER"}),/compatible/);
+ assert.throws(()=>normalizeBookableMatch({...three,directive:"PASSING_TORCH"}),/three-way/);
+ assert.throws(()=>normalizeBookableMatch({...three,afterBell:"HANDSHAKE"}),/three-way/);
+});

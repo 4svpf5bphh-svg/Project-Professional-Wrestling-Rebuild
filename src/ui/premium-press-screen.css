@@ -20,3 +20,20 @@
 .ppw-press-action:focus-visible{outline:3px solid #9ef9ff;outline-offset:3px}
 @media(max-width:350px){.ppw-press-question{padding:16px 11px}
  .ppw-press-screen{padding-inline:8px}}
+#game .ppw-results .ppw-press-screen .ppw-press-head{
+ border-radius:12px;padding:12px;border-left:3px solid #f3c775;color:#f6faff;background:#112537}
+.ppw-press-head p{margin-bottom:0}
+#game .ppw-results .ppw-press-screen .ppw-press-action{
+ text-decoration:none!important;background:#183b53;color:#f7fcff;border:1px solid #618ca5;
+ scroll-margin-bottom:calc(110px + env(safe-area-inset-bottom))}
+#game .ppw-results .ppw-press-screen .ppw-press-action[aria-pressed=true]{
+ background:#10465d;border:2px solid #69e6ff;box-shadow:inset 4px 0 #69e6ff;opacity:1}
+@media(max-width:430px){
+ #game .ppw-results .ppw-press-screen{padding:8px 0 calc(112px + env(safe-area-inset-bottom))}
+ #game .ppw-results .ppw-press-head h1{margin:3px 0}
+ #game .ppw-results .ppw-press-screen .ppw-press-question{padding:12px;gap:10px}
+ #game .ppw-results .ppw-press-screen .ppw-press-prompt{font-size:16px;line-height:1.4}
+ #game .ppw-results .ppw-press-screen .ppw-press-choices{gap:6px}
+ #game .ppw-results .ppw-press-screen .ppw-press-action{padding:9px 11px;min-height:46px}
+ #game .ppw-results .ppw-press-choices .ppw-press-action{margin-top:0}
+}

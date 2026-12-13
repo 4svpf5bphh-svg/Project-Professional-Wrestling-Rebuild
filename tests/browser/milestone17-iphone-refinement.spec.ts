@@ -548,6 +548,9 @@ test("signed show results reveal one timeline and gate the recap, archive and Me
  const db=postgresPool(database);
  const weekly={worldId:world,year:1,week:1};
  const editedMatch='Joe stayed patient. A four-way played at that speed is "chaos" with a purpose.';
+ // The model supplies colour but omits the decision. Retain the entire lead
+ // and require the exact certified ending without naming a fall victim.
+ const publishedMatch=editedMatch+" Samoa Joe won by clean pinfall.";
  const editedAngle='The room listened because Joe never tried to shout over it.';
  const wireHeadline="Ascension makes a crowded ring work";
  const dirtHeadline='Could an "X" sell a shirt?';
@@ -653,7 +656,8 @@ test("signed show results reveal one timeline and gate the recap, archive and Me
    await expect(report.locator(".ppw-result-entry")).toHaveCount(0);
    await expect(after).toHaveCount(0);
    expect(review()).toHaveLength(0);
-   await expect(report.getByText(editedMatch,{exact:true})).toHaveCount(0);
+   await expect(report).not.toContainText(editedMatch);
+   await expect(report).not.toContainText("Samoa Joe won by clean pinfall.");
    await expect(report.getByText(editedAngle,{exact:true})).toHaveCount(0);
    expect(mediaRequests).toEqual([]);
    const [resultRead,...extraReads]=host.samples.slice(requestsBeforeOpen).filter(sample=>sample.path==="/api/card");
@@ -710,10 +714,13 @@ test("signed show results reveal one timeline and gate the recap, archive and Me
    await expect(after).toHaveCount(0);
    await capture("four-way",winners);
    await expect.poll(()=>review().length).toBe(1);
-   await expect(report.getByText(editedMatch,{exact:true})).toBeVisible();
+   const firstRecap=report.locator('[data-slot-id="main"] .ppw-ringside-slot-paragraph');
+   await expect(firstRecap).toBeVisible();
+   await expect(firstRecap).toHaveText(publishedMatch);
    await expect(report.getByText(editedAngle,{exact:true})).toHaveCount(0);
    await page.reload();
    await expect(winners).toBeVisible();
+   await expect(firstRecap).toHaveText(publishedMatch);
    await expect(after).toHaveCount(0);
    await next.click();
    await expect(report.locator(".ppw-result-angle")).toBeVisible();

@@ -4,6 +4,7 @@ import {randomUUID} from "node:crypto";
 import {postgresPool} from "../src/db/postgres.js";
 import {withWorldTransaction} from "../src/db/transaction.js";
 import {createWorld,addPromotion} from "../src/db/world-operations.js";
+import {readCompletedShowView} from "../src/db/show-results-view.js";
 import {readPremiumScrum,answerPremiumScrum,dismissPremiumScrum} from "../src/db/premium-media-scrum.js";
 
 const url=process.env.PPW_NEON_TEST_URL;
@@ -49,8 +50,10 @@ test("certified PPV scrum records first owner response once, preserves outcomes 
    await tx.query("INSERT INTO ppw_completed_show_matches(world_id,show_id,match_id,position,crowd_response,actual_finish,actual_winner_side) VALUES($1,'ppv-one','main',0,92,'CLEAN_PIN','A')",
     [worldId]);
   });
+  const progress=async(s=scope)=>(await readCompletedShowView(db.pool,s,true)).pressProgress;
   const initial=await readPremiumScrum(db.pool,scope);
   assert.equal(initial.dismissed,false);
+  assert.deepEqual(await progress(),{answered:0,dismissed:false});
   assert.equal(initial.showName,"Starlight PPV");
   assert.deepEqual(initial.questions.map(q=>q.id),
    ["MAIN_EVENT","BIG_PICTURE","NEXT_CHAPTER"]);
@@ -69,6 +72,12 @@ test("certified PPV scrum records first owner response once, preserves outcomes 
   assert.ok(rewritten.questions[0]!.question.includes("How will you build on that main event finish?"));
   assert.deepEqual(rewritten.questions.map(q=>q.answers),initial.questions.map(q=>q.answers));
   assert.equal(rewritten.questions[1]!.question,initial.questions[1]!.question);
+  const syntheticVersion=async(version:string)=>withWorldTransaction(db.pool,tx=>tx.query(
+   "UPDATE ppw_ringside_reports SET model='gpt-6.1-sol',prompt_version=$2 WHERE world_id=$1 AND show_id='ppv-one'",[worldId,version]));
+  await syntheticVersion("ringside-v15");
+  assert.deepEqual(await readPremiumScrum(db.pool,scope),initial);
+  await syntheticVersion("ringside-v16");
+  assert.deepEqual(await readPremiumScrum(db.pool,scope),rewritten);
   assert.equal((await answerPremiumScrum(db.pool,scope,"MAIN_EVENT",1)).saved,true);
   assert.equal((await answerPremiumScrum(db.pool,scope,"MAIN_EVENT",1)).saved,false,
    "repeated submission cannot duplicate an answer");
@@ -76,6 +85,7 @@ test("certified PPV scrum records first owner response once, preserves outcomes 
    /already on the record/);
   await assert.rejects(answerPremiumScrum(db.pool,scope,"MAIN_EVENT",-1),
    /Choose a published/);
+  assert.deepEqual(await progress(),{answered:1,dismissed:false});
   const next=await readPremiumScrum(db.pool,scope);
   assert.equal(next.questions[0]?.answerIndex,1);
   assert.equal(next.questions[1]?.answerIndex,null);
@@ -105,6 +115,7 @@ test("certified PPV scrum records first owner response once, preserves outcomes 
    a.summary.includes("behind closed doors")));
   assert.ok(stories.some(a=>a.certainty==="SPECULATION"));
   assert.ok(stories.every(a=>!a.title.includes("declines")));
+  assert.deepEqual(await progress(),{answered:1,dismissed:true});
   const ended=await readPremiumScrum(db.pool,scope);
   assert.equal(ended.dismissed,true);
   assert.equal(ended.questions[0]?.answerIndex,1);
@@ -160,6 +171,7 @@ test("certified PPV scrum records first owner response once, preserves outcomes 
   assert.ok(silentNews.some(x=>x.certainty==="SPECULATION"));
   assert.doesNotMatch(JSON.stringify(silentNews),
    /said "No comment"|refused to answer/i);
+  assert.deepEqual(await progress(silentScope),{answered:0,dismissed:true});
   await assert.rejects(answerPremiumScrum(db.pool,silentScope,"MAIN_EVENT",2),
    /press conference has ended/);
 

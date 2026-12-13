@@ -1,4 +1,32 @@
 
+## 2026-12-13 · MPR8.4.1 · Four-way recovery in the signed iPhone journey
+
+Parent `be46e40015110b2788abf5cce0e8a0c9132dd5a6`. Genesis passed 23 steps and WebKit passed 16. The main run cleared 513 smoke tests and the signed business journeys, then an iPhone assertion expected the old decisionless model paragraph. The unchanged input now proves exact lead plus certified ending through reveal and reload. The signed journey passed with six accepted fields, one edited and no fallback. No application changes. Require both matching push checks before release consideration. [Evidence and owner pack](mpr8-4-1/EVIDENCE.md). Resume only from verified remote tip of `multiplayer-readiness/mpr8-4-1-live-hotfixes`. Single writer. Genuine provider and physical iPhone acceptance pending. No release, live operations, paid calls, cron or MPR9.
+
+
+## 2026-12-13 · MPR8.4.1 · Signed image verification follow-up
+
+Parent `a494250b7d6bb22cdde1a103d21d057224b8f719`. Application candidate passed 322 PostgreSQL cases, 67 Ringside browser cases, 23 Genesis steps and both synthetic owner import rehearsals. Hosted WebKit cleared the 320 px tab check but the intercepted image did not appear. The revised signed host uses the authenticated poster endpoint and an in-memory WebP store. Chromium and typecheck passed again. No application changes. Check Verify rebuild and Genesis for this exact push. [Evidence and owner pack](mpr8-4-1/EVIDENCE.md). Resume only from verified remote tip of `multiplayer-readiness/mpr8-4-1-live-hotfixes`. Single writer. Genuine provider and physical iPhone acceptance pending. No release, live operations, paid calls, cron or MPR9.
+
+
+## 2026-12-13 · MPR8.4.1 · Signed mobile and integrated candidate
+
+Parent `39793a1334e833e9d957e0d6b098f2af7eb5f0a4`. Implemented all six phone corrections and reviewed the signed capture set. The same-input lock reached 516 statements and 196 writes on both servers. Three-way scored settlement and immutable press actions passed. The 194 focused cases passed, alongside the 5 psychology and 14 media cases, typecheck and release build. First checkpoint Genesis passed. Hosted WebKit caught a narrow Backstage tab and this candidate fixes the layout. Check both push workflows against the remote SHA. Owner review uses the two exact Sol exports. [Evidence and owner pack](mpr8-4-1/EVIDENCE.md). Resume only from verified remote tip of `multiplayer-readiness/mpr8-4-1-live-hotfixes`. Single writer. Genuine provider and physical iPhone acceptance pending. No release, live operations, paid calls, cron or MPR9.
+
+
+## 2026-12-13 · MPR8.4.1 · Ringside replay and publishing
+
+Parent `f7a507cbf62a802ef5cce37a66adeb502a95cb0f`. Both signed synthetic cards and the exact later archive survived. 191 focused cases plus 3 new cases passed. Generation and cached reads remain 14 and 1 statements in matched fixtures. Continue B and C. [Evidence and owner pack](mpr8-4-1/EVIDENCE.md). Resume only from verified remote tip of `multiplayer-readiness/mpr8-4-1-live-hotfixes`. Single writer. Genuine provider and physical iPhone acceptance pending. No release, live operations, paid calls, cron or MPR9.
+
+## 2026-12-13 — MPR8.4.1 Live hotfixes and Ringside parity — commissioned, not started
+
+Branch `multiplayer-readiness/mpr8-4-1-live-hotfixes` from 970ca223326e5b273551b40736a90595753c86b4. Read [MPR8.4.1](MPR8-4-1-LIVE-HOTFIXES.md), CODEX-START, original lab SYSTEM.txt and FINDINGS. P0 W46 Lottery mask AAAAFARARAF, zero of four AI recaps survived; exact raw rejected text not retained. Fix prompt-to-publish parity and six other owner defects. Genuine provider output acceptance outstanding; no paid call without approval. Complete A–C, no production, release, reset, cron, or MPR9. Documentation-only commissioning.
+
+## 2026-12-13 — MPR8.4 released
+
+PR #197 squash 970ca223326e5b273551b40736a90595753c86b4; exact tested 7117a155 tree, Verify rebuild 49105189650 and Genesis 49105189741 passed. Four authorised old backups deleted, fresh br-hidden-king-zauyrq8u READY no compute; migration 0241 applied, 537 booking records, 536 completed shows, 1 control, 566 assessments preserved, all delegation flags off. Y1 W46 OPEN revision 1460 at release. Vercel READY and public checks passed. Owner W47 playtest reported seven defects, AI all-four-recap fallback verified. No historical regeneration or live mutation in investigation.
+
+
 ## 2026-12-13 · MPR8.4 · Final release corrections
 
 Parent `d5402935071d5d5378aad700d545fb71fcbc340c`. Notebook filters use the shared Arena Pulse selectors. Head Booker considers eligible established tag teams for vacant belts and permits standard three-ways when certified history or premium billing supports them and the cast fits. Signed phone review, shared lock, one-show preview and the focused booking replay are recorded in [Evidence](mpr8-4/EVIDENCE.md#final-release-corrections). Verify both hosted jobs against the pushed tip before release review. Physical iPhone acceptance remains open. Single writer.

@@ -96,6 +96,8 @@ export async function startMilestone8Host(root:string,rawUrl:string,worldId:stri
  const assets=process.env.PPW_M8_STATIC_ROOT?resolve(process.env.PPW_M8_STATIC_ROOT):resolve(root,"dist/web");
  await readFile(join(assets,"index.html"));
  const [key,cert]=await Promise.all([readFile(join(tls,"key.pem")),readFile(join(tls,"cert.pem"))]);
+ // Force a real static 404 before the service worker has cached this asset.
+ const unavailableAssets=new Set<string>();
  const server=httpsServer({key,cert},(req,res)=>{
   const path=new URL(req.url??"/","https://127.0.0.1").pathname;
   if(path.startsWith("/api/")){
@@ -115,7 +117,7 @@ export async function startMilestone8Host(root:string,rawUrl:string,worldId:stri
    return;
   }
   const file=resolve(assets,"."+decodeURIComponent(path==="/"?"/index.html":path));
-  if(!file.startsWith(assets+sep)){res.writeHead(404).end();return;}
+  if(unavailableAssets.has(path)||!file.startsWith(assets+sep)){res.writeHead(404).end();return;}
   void readFile(file).then(content=>{
    const extension=extname(file),compressed=[".js",".css"].includes(extension)&&
     /\bgzip\b/.test(req.headers["accept-encoding"]??"");
@@ -129,7 +131,7 @@ export async function startMilestone8Host(root:string,rawUrl:string,worldId:stri
  });
  await new Promise<void>((ready,reject)=>server.once("error",reject).listen(0,"127.0.0.1",ready));
  return {
-  origin:"https://127.0.0.1:"+(server.address() as AddressInfo).port,samples,
+  unavailableAssets,origin:"https://127.0.0.1:"+(server.address() as AddressInfo).port,samples,
   get providerRequests(){return providerRequests;},
   get overlappingSqlQueries(){return overlappingSqlQueries;},
   async close(){

@@ -10,7 +10,7 @@ export type TerraSlotOrigin={slotId:string;source:"OPENAI"|"CLEANED"|"PPW_FALLBA
 export type TerraEditorialDiagnostics={
  version:1;slots:TerraSlotOrigin[];bookendsRepaired:boolean;
  warnings:TerraQualityWarning[];
- fields?:string;
+ fields?:string;details?:string;
 };
 export function isAssistedTerra(d?:TerraEditorialDiagnostics|null):boolean{
  return !!d&&(d.bookendsRepaired||!!d.fields&&/[BDFIMPRSbdfimprs]/.test(d.fields)||d.slots.some(s=>s.source==="PPW_FALLBACK"||
@@ -21,7 +21,8 @@ export function validateTerraDiagnostics(value:unknown,slotIds:readonly string[]
  if(!value||typeof value!=="object"||Array.isArray(value))
   throw new Error("Invalid Terra editorial metadata");
  const v=value as Record<string,unknown>;
- if(Object.keys(v).some(k=>!["version","slots","bookendsRepaired","warnings","fields"].includes(k))||
+ if(Object.keys(v).some(k=>!["version","slots","bookendsRepaired","warnings","fields","details"].includes(k))||
+  v.details!==undefined&&!validRecapDetails(v.details,v.fields)||
   v.fields!==undefined&&!validRingsideFieldEvidence(v.fields,slotIds.length)||
   v.version!==1||typeof v.bookendsRepaired!=="boolean"||
   !Array.isArray(v.slots)||v.slots.length!==slotIds.length||v.slots.length>30||
@@ -45,7 +46,7 @@ export function validateTerraDiagnostics(value:unknown,slotIds:readonly string[]
    reasons:s.reasons as TerraEditReason[]};
  });
  return {version:1,slots,bookendsRepaired:v.bookendsRepaired,
-  warnings:v.warnings as TerraQualityWarning[],...(typeof v.fields==="string"?{fields:v.fields}:{})};
+  warnings:v.warnings as TerraQualityWarning[],...(typeof v.details==="string"?{details:v.details}:{}),...(typeof v.fields==="string"?{fields:v.fields}:{})};
 }
 
 // Three bookends, then headline/recap pairs in certified card order. Uppercase
@@ -64,4 +65,26 @@ export function ringsideFieldCounts(fields:string){
  return {accepted:[...fields].filter(code=>code==="A").length,
   cleaned:[...fields].filter(code=>code==="C"||code===code.toLowerCase()).length,
   fallback:[...fields].filter(code=>code!=="A"&&code!=="C"&&code===code.toUpperCase()).length};
+}
+
+// One character per recap, bounded by the existing 30-slot report limit.
+// The field mask records who wrote it. These identify the first failed check.
+export const recapRules={
+ A:"unchanged",C:"presentation",W:"winner",T:"title holder",V:"fall participant",
+ F:"method",K:"replay count or action",O:"move owner",E:"replay order",D:"decisive move",
+ I:"medical",X:"interference or weapon",P:"privacy",Q:"quotation",B:"cast or booking",
+ L:"missing ending",S:"insufficient text",M:"other material claim"
+} as const;
+export type RecapRule=keyof typeof recapRules;
+export function validRecapDetails(details:unknown,fields:unknown):details is string{
+ return typeof details==="string"&&validRingsideFieldEvidence(fields)&&details.length===(fields.length-3)/2&&
+  [...details].every(key=>Object.hasOwn(recapRules,key));
+}
+export function recapProvenance(fields:string,details?:string){
+ if(!validRingsideFieldEvidence(fields))return [];
+ return Array.from({length:(fields.length-3)/2},(_,index)=>{
+  const code=fields[4+index*2]!;
+  return {card:index+1,source:code==="A"?"model":code==="C"||code===code.toLowerCase()?"edited":"engine",
+   reason:validRecapDetails(details,fields)?recapRules[details[index] as RecapRule]:ringsideFieldRules[code.toUpperCase() as RingsideFieldCode]};
+ });
 }

@@ -25,7 +25,7 @@ export async function readPremiumScrum(pool:TransactionPool,s:PremiumScrumScope)
    AND a.player_id=$3 AND a.show_id=$4
   ORDER BY a.question_id LIMIT 4`,[s.worldId,s.promotionId,s.playerId,s.showId]);
   const editorial=await tx.query<{questions:unknown}>(`SELECT report_json->'pressQuestions' AS questions FROM ppw_ringside_reports
-   WHERE world_id=$1 AND promotion_id=$2 AND show_id=$3 AND state='READY' AND model='gpt-6.1-terra'
+   WHERE world_id=$1 AND promotion_id=$2 AND show_id=$3 AND state='READY' AND (model='gpt-6.1-terra' OR (model='gpt-6.1-sol' AND prompt_version='ringside-v16'))
     AND report_json ? 'pressQuestions' ORDER BY created_at DESC LIMIT 1`,[s.worldId,s.promotionId,s.showId]);
   return {rows,editorial};
  });

@@ -62,6 +62,7 @@ export interface ShowResultEntry{
  segmentKind?:string;
  /** Certified on-screen delivery, distinct from spectator response. */
  segmentRatingStars?:number;
+ segmentMinutes?:number;
  segmentContext?:CompletedAngleContext;
  segmentEditorial?:true;
  audienceReaction?:AudienceResponse;
@@ -76,6 +77,7 @@ export interface CompletedWeekShow{
 }
 type ShowCareerBreakthrough={personId:string;name:string;slotId:string};
 export interface CompletedShowView {
+ pressProgress?:{answered:number;dismissed:boolean};
  broadcastDate?:string;
  showId:string;year:number;week:number;crowdResponse:number;
  showName?:string;bookingClass?:"REGULAR"|"PREMIUM";
@@ -116,6 +118,7 @@ export async function readCompletedShowView(
   throw new Error("Invalid results scope");
  return withSqlClient(pool,async tx=>{
   const rows=await tx.query<{receipt_json:unknown;show_name:string|null;
+    press_progress?:CompletedShowView["pressProgress"]|null;
     booking_class:"REGULAR"|"PREMIUM";results_skin:string|null;broadcast_package:string|null;
     event_poster_style:string|null;custom_poster:CustomPpvPoster|null;
     audience_format:string|null;tv_household_rating:string|null;
@@ -134,6 +137,11 @@ export async function readCompletedShowView(
     week_shows:CompletedWeekShow[]|null;has_right_hand_review:boolean|null;
     weekly_threads:{story:WeeklyStory;copy:unknown}[]|null}>(`
    SELECT c.receipt_json,d.show_name,d.booking_class,skin.style AS results_skin,
+    ${publishedOnly?`CASE WHEN d.booking_class='PREMIUM' THEN (
+     SELECT jsonb_build_object('answered',count(*) FILTER(WHERE a.question_id<>'DISMISSED'),
+      'dismissed',coalesce(bool_or(a.question_id='DISMISSED'),false))
+     FROM ppw_premium_media_scrum_answers a WHERE a.world_id=c.world_id AND a.promotion_id=$3
+      AND a.show_id=c.show_id AND a.player_id=$2) END AS press_progress,`:""}
     ${hasRightHandResultsSql("c","$2","$3")} AS has_right_hand_review,
     series_art.style AS event_poster_style,
     CASE WHEN custom_art.asset_id IS NOT NULL
@@ -457,7 +465,11 @@ export async function readCompletedShowView(
      winnerNames:[...winnerNames],
      championshipContested:typeof payload.championshipId==="string"&&
       payload.championshipId.length>0,
-     ...(match.actualFinish==="FOREIGN_OBJECT"&&
+     // Older imported cards can specify a witnessed DQ prop. Never
+     // project a planned weapon across a changed finish or unknown foul.
+     ...((match.actualFinish==="FOREIGN_OBJECT"||
+       match.actualFinish==="DISQUALIFICATION"&&payload.plannedFinish===match.actualFinish&&
+       byFallout.get(match.matchId)?.report_finish_cheater_person_id&&payload.finishProp==="STEEL_CHAIR")&&
       typeof payload.finishProp==="string"?{
       finishProp:payload.finishProp as import("../domain/bookable-match.js").FinishProp}:{}),
      ...(match.actualFinish===payload.plannedFinish&&
@@ -493,6 +505,7 @@ export async function readCompletedShowView(
     story.position!==segment.position))
     throw new Error("Segment story differs from World resolution");
    const angle=slot.payload as Record<string,unknown>;
+   const segmentMinutes=angle.durationMinutes??angle.plannedLengthMinutes;
    const decision=story?.stableDecision??angle.stableDecision;
    const cast={
     kind:segment.kind as import("../simulation/legacy/show-segments.js").SegmentKind,
@@ -537,6 +550,7 @@ export async function readCompletedShowView(
     summary:editorial?.summary??story?.summary.split(" The action unfolded:")[0]??
      "The "+human(segment.kind).toLowerCase()+" was recorded.",
     ...(editorial?{segmentEditorial:true as const}:{}),
+    ...(typeof segmentMinutes==="number"&&segment.outcome==="HAPPENS"?{segmentMinutes}:{}),
     crowdResponse:segment.crowdResponse,outcome:segment.outcome,
     ...(segment.audienceReaction?{audienceReaction:segment.audienceReaction}:{}),
     ...(segment.managerSupport?{managerSupport:segment.managerSupport}:{}),
@@ -553,6 +567,7 @@ export async function readCompletedShowView(
   const show:CompletedShowView={showId:input.showId,year:receipt.year,week:receipt.week,
    ...(rows[0]!.has_right_hand_review?{hasRightHandReview:true}:{}),
    promotionName:rows[0]!.promotion_name,broadcastPackage:rows[0]!.broadcast_package,
+   ...(rows[0]!.press_progress?{pressProgress:rows[0]!.press_progress}:{}),
    eventPosterStyle:rows[0]!.booking_class==="PREMIUM"?rows[0]!.event_poster_style:null,
    ...(rows[0]!.custom_poster?{customPoster:{...rows[0]!.custom_poster,promotionId:input.promotionId}}:{}),
    showName:rows[0]!.show_name??(rows[0]!.booking_class==="PREMIUM"?

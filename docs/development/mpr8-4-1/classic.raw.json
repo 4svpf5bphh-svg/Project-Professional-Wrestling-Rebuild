@@ -1,0 +1,36 @@
+{
+  "showHeadline": "The Most Expensive Second of Kenny Omega’s Night",
+  "opening": "Bron Breakker barely gave us time to sit down. By the end of the evening I was on my feet, trying to see a shoulder through a forest of hands.",
+  "closing": "Give me a reason to care about the next inch of canvas and I’ll happily give you half an hour. Two men here could have done with learning that lesson from the main event.",
+  "slots": {
+    "card_0": {
+      "headline": "Four Minutes Too Many for Finch",
+      "recap": "Leo Finch had one sensible idea. Make Bron Breakker turn. A sidestep bought him room for a dropkick, and the dropkick bought him precisely nothing. Breakker was already back on him before Finch could get his feet under him. The Spear folded Finch in half. Breakker pinned him cleanly. Four minutes, and I doubt Finch enjoyed four seconds of it."
+    },
+    "card_1": {
+      "headline": "One Last Ride, on Merit",
+      "recap": "The Undertaker talked about time running out with the gravity of a man who can hear every tick. What caught me was the insistence on earning a crack at Gunther. One Last Ride sounds a good deal more interesting when even the man taking it doubts how much road he has left."
+    },
+    "card_2": {
+      "headline": "The Miz Gets Three. We Get Sixteen.",
+      "recap": "Baron Corbin kept backing The Miz towards the ropes, and Miz kept ducking out through the same gap. Fine the first time. By the third trip I was beginning to take a professional interest in the stitching on the turnbuckle. A short clothesline finally gave Corbin something to build on. He went straight back to waiting. They lost the room somewhere in those interminable pauses, and even a sharp little flurry of forearms came a beat too late. Miz pinned Corbin cleanly after 16 minutes. I’d have happily settled for eight."
+    },
+    "card_3": {
+      "headline": "FTR Find a Way Home",
+      "recap": "The Gunns made a meal out of six feet of canvas. Austin would give Dax Harwood a glimpse of the corner, then Colten would come in and haul him back by the ankle. Mean, simple, lovely stuff. Harwood finally kicked loose and made the hot tag to Cash Wheeler. Wheeler came in throwing elbows, but the smart bit was stepping across the ring to cut off the return tag. All that patient work by the Gunns came back to bite them. FTR won by pinfall, and the place was bouncing."
+    },
+    "card_4": {
+      "headline": "Styles Wins, Gunther Retains",
+      "recap": "AJ Styles kept chopping at the base of that great oak of a man. Gunther could still knock him flat with a forearm, but getting across the ring to do it became an increasingly miserable business. Styles knew it. He began inviting the chase, slipping outside the reach of the first swing and snapping a kick into the thigh. Then Gunther swung a steel chair right in front of the referee. Styles won by disqualification. Gunther kept the title. A rotten way to end a magnificent fight, and exactly the sort of escape that ought to stick in a champion’s throat."
+    },
+    "card_5": {
+      "headline": "A Shoulder, an Inch and a Very Long Silence",
+      "recap": "MJF spent the opening minutes wrenching at Kenny Omega’s arm. Even when Omega shook him off and rattled him with a pair of knees, he had to stop and flex the fingers. That little hesitation kept costing him. MJF ducked a clothesline and went straight back to the wrist. Omega finally got both hands working together. He hit the One-Winged Angel. MJF got a shoulder up at two. I had my pen down. So did half the row. Omega took a moment to believe it, then went back to work, guarding that arm all the way. A later clean cover gave Omega the three-count. Glorious, exhausting wrestling."
+    }
+  },
+  "pressQuestions": {
+    "MAIN_EVENT": "What surprised you most about that performance?",
+    "BIG_PICTURE": "Which moment told you most about your roster?",
+    "NEXT_CHAPTER": "What would you like the audience to remember?"
+  }
+}

@@ -1,5 +1,25 @@
 # Living World — reusable calibration evidence
 
+## 2026-12-13 · MPR8.4.1 · Four-way recovery in the signed iPhone journey
+
+Parent `be46e40015110b2788abf5cce0e8a0c9132dd5a6`. Genesis passed 23 steps and WebKit passed 16. The main run cleared 513 smoke tests and the signed business journeys, then an iPhone assertion expected the old decisionless model paragraph. The unchanged input now proves exact lead plus certified ending through reveal and reload. The signed journey passed with six accepted fields, one edited and no fallback. No application changes. Require both matching push checks before release consideration. [Evidence and owner pack](../mpr8-4-1/EVIDENCE.md). Resume only from verified remote tip of `multiplayer-readiness/mpr8-4-1-live-hotfixes`. Single writer. Genuine provider and physical iPhone acceptance pending. No release, live operations, paid calls, cron or MPR9.
+
+
+## 2026-12-13 · MPR8.4.1 · Signed image verification follow-up
+
+Parent `a494250b7d6bb22cdde1a103d21d057224b8f719`. Application candidate passed 322 PostgreSQL cases, 67 Ringside browser cases, 23 Genesis steps and both synthetic owner import rehearsals. Hosted WebKit cleared the 320 px tab check but the intercepted image did not appear. The revised signed host uses the authenticated poster endpoint and an in-memory WebP store. Chromium and typecheck passed again. No application changes. Check Verify rebuild and Genesis for this exact push. [Evidence and owner pack](../mpr8-4-1/EVIDENCE.md). Resume only from verified remote tip of `multiplayer-readiness/mpr8-4-1-live-hotfixes`. Single writer. Genuine provider and physical iPhone acceptance pending. No release, live operations, paid calls, cron or MPR9.
+
+
+## 2026-12-13 · MPR8.4.1 · Signed mobile and integrated candidate
+
+Parent `39793a1334e833e9d957e0d6b098f2af7eb5f0a4`. Implemented all six phone corrections and reviewed the signed capture set. The same-input lock reached 516 statements and 196 writes on both servers. Three-way scored settlement and immutable press actions passed. The 194 focused cases passed, alongside the 5 psychology and 14 media cases, typecheck and release build. First checkpoint Genesis passed. Hosted WebKit caught a narrow Backstage tab and this candidate fixes the layout. Check both push workflows against the remote SHA. Owner review uses the two exact Sol exports. [Evidence and owner pack](../mpr8-4-1/EVIDENCE.md). Resume only from verified remote tip of `multiplayer-readiness/mpr8-4-1-live-hotfixes`. Single writer. Genuine provider and physical iPhone acceptance pending. No release, live operations, paid calls, cron or MPR9.
+
+
+## 2026-12-13 · MPR8.4.1 · Ringside replay and publishing
+
+Parent `f7a507cbf62a802ef5cce37a66adeb502a95cb0f`. Both signed synthetic cards and the exact later archive survived. 191 focused cases plus 3 new cases passed. Generation and cached reads remain 14 and 1 statements in matched fixtures. Continue B and C. [Evidence and owner pack](../mpr8-4-1/EVIDENCE.md). Resume only from verified remote tip of `multiplayer-readiness/mpr8-4-1-live-hotfixes`. Single writer. Genuine provider and physical iPhone acceptance pending. No release, live operations, paid calls, cron or MPR9.
+
+
 ## 2026-12-13 · MPR8.4 · Final release corrections
 
 The five-week established-team replay held venue, production, pricing and $346,603 in appearance fees constant. Event net was −$134,817 at the checkpoint and −$134,818 with the correction. Both had six fulfilled delegated shows. The unmodified-roster candidate's three-way added an actual paid appearance and the five-week event deficit increased by $9,487. Existing financial and audience coefficients stayed in use. The established-team replay measured 11 additional statements across five signed World advances with two newly certified title contests. Notebook filters stayed local after one existing read. See [the matched replay and verification](../mpr8-4/EVIDENCE.md#final-release-corrections).

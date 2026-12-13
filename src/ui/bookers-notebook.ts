@@ -27,7 +27,8 @@ export function openNotebook(root:HTMLElement,load:()=>Promise<Notes>,dossier:(i
   })),value=>{age=Number(value);redraw();},false,true),
  );
  const list=el("section","Reading your records…");
- dialog.append(header,search,filters,list);root.append(dialog);
+ const field=el("div","");field.className="ppw-pulse-search";field.append(search);
+ dialog.append(header,field,filters,list);root.append(dialog);
  dialog.onclose=()=>dialog.remove();dialog.showModal();
  void load().then(history=>{
   const notes=[...selected,...history].slice(0,120);

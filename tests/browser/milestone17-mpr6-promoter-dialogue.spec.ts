@@ -99,6 +99,12 @@ test("signed owners choose exact public words and see the same certified promote
   const aText=await aOption.locator("span").innerText(),bText=await bOption.locator("span").innerText();
   await expect(aDialog.getByRole("button",{name:"Confirm statement"})).toBeDisabled();
   await aOption.click();
+  await bDialog.locator(".ppw-choice-options button").last().tap();
+  await bOption.press("Enter");
+  await expect(bDialog.locator("[aria-pressed=true]")).toHaveCount(1);
+  await expect(bDialog.locator(".ppw-promoter-preview")).toHaveText(bText);
+  await expect(bOption).toHaveCSS("background-color","rgb(16, 70, 93)");
+  await expect(bDialog.locator(".ppw-choice-options button").last()).toHaveAttribute("aria-pressed","false");
   await bOption.click();
   for(const width of [320,390,430,1280]){
    await page.setViewportSize({width,height:width===1280?900:844});
@@ -107,8 +113,11 @@ test("signed owners choose exact public words and see the same certified promote
    await expect(aDialog.locator(".ppw-promoter-preview")).toHaveText(aText);
    await expect(aDialog.getByRole("button",{name:"Close",exact:true})).toHaveCSS("white-space","nowrap");
    await page.screenshot({path:await file("promoter-choices-"+width),animations:"disabled"});
+   await guest.setViewportSize({width,height:844});
+   await guest.screenshot({path:await file("reply-"+width),animations:"disabled"});
   }
   await page.setViewportSize({width:390,height:844});
+  await guest.setViewportSize({width:390,height:844});
   const beforeWrites=host.samples.length;
   await Promise.all([aDialog.getByRole("button",{name:"Confirm statement"}).click(),
    bDialog.getByRole("button",{name:"Confirm statement"}).click()]);
