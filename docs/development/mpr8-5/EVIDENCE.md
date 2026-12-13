@@ -55,3 +55,26 @@ The fixed-seed shared World Lock enabled existing card delegation for both owner
 Replaying the four archived v17 editorial fixtures produces byte-identical request and publication files on the integration tree, including 10,595, 8,668, 3,814 and 6,356 request bytes. All 40 fields still pass unchanged. Dispatch uses one substituted request, 14 SQL statements per generation, and one SQL statement per cache read. The only additional instructions are attached when the verified show has matching on-air stakes. The new contextual tests use analogous authored fixtures and certified results.
 
 Integration also exercises the optional crew receipt links without another Results read, themed Road Agent headings, and the progressive reveal. Final matched read and Actions evidence is recorded with the release-review checkpoint.
+
+### Matched signed reads
+
+The commissioned build and candidate used separate PostgreSQL copies with the same signed promoter, World identity, seed, cards and World week. All rows below are reads and changed zero rows. The booking editor row measures its `load` request. Entering it through a full document reload also makes the same session request as Home.
+
+| Operation | Requests each | SQL statements each | Returned rows each | SQL result bytes, baseline → candidate | HTTP bytes, baseline → candidate |
+|---|---:|---:|---:|---:|---:|
+| Home session | 1 | 2 | 2 | 5,216 → 5,216 | 5,043 → 5,041 |
+| Contract Desk | 1 | 5 | 14 | 8,181 → 8,409 | 14,722 → 14,722 |
+| Show Planner | 1 | 4 | 7 | 3,319 → 3,319 | 4,449 → 4,449 |
+| Booking editor | 1 | 8 | 6 | 4,160 → 4,186 | 3,813 → 3,813 |
+| Results archive | 1 | 1 | 3 | 732 → 732 | 682 → 682 |
+| Results receipt | 1 | 5 | 5 | 4,155 → 4,212 | 3,680 → 3,709 |
+| Ringside cache after reveal | 1 | 1 | 1 | 174 → 174 | 24 → 24 |
+| After the Bell without saved adviser copy | 0 | 0 | 0 | 0 → 0 | 0 → 0 |
+
+The same Home idle window ran for ten seconds on each build with zero API requests. Both browser replays made zero provider requests. The separately seeded saved-adviser journey checks the one existing private cache read after reveal and stable reread behaviour. Theme, progressive reveal, broadcast delivery and event finance receipt checks open the optional details through the same controls a player uses. A loss retains its cash outlook link alongside the event numbers.
+
+In the matched opt-in test on candidate code, Weeks 1–2 had identical SQL and writes while the optional authority performed no new programme work. Week 3 with authority both chose and certified a rivalry start and its first chapter. That same fixed World used 561 → 572 statements, 107 → 112 write statements, 811 → 853 returned rows and 244 → 252 meter-counted changed rows, with zero provider requests. This is the bounded work for the new programme and authoritative linked card. The 12-week scenario separately verifies the completion and revocation outcomes.
+
+### Exact-head release review
+
+Compare the commit shown in **Verify rebuild** and **Verify authentic original-main Genesis** to `git rev-parse HEAD` on the published assignment branch. Both workflows and the WebKit job must pass for the review tip. The signed Chromium captures are in the Verify rebuild iPhone refinement artifact, and WebKit captures are in `ppw-broadcast-webkit`. The authentic Genesis workflow retains both signed browsers' partnership evidence. Genuine provider and physical iPhone acceptance remain separate owner-authorised gameplay checks. The Year 1 archive gap is visible and requires source evidence or an owner policy decision for any historic recognition.

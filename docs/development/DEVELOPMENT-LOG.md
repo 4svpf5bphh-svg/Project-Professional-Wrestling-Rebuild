@@ -1,3 +1,7 @@
+## 2026-12-13 · MPR8.5 · Integrated review candidate
+
+Parent `2af1f6c4579fe7e9822944b9097915f9e565a276`. A–F are integrated. Matched default lock used 592 SQL statements and 242 changed rows on both builds. The first opt-in rivalry chapter required 11 additional statements and eight metered row changes. Home, Contracts, Planner, booking and Results kept their request counts. Check Verify rebuild with WebKit and authentic original-main Genesis at the exact remote tip before release review. [Evidence](mpr8-5/EVIDENCE.md).
+
 ## 2026-12-13 · MPR8.5 · Integration checkpoint
 
 Parent `a51a14ffdeed15a8e2f973790f94b7b5b5772eda`. Integration restored themed Road Agent contrast and linked optional crew findings to the certified receipt. The four historical v17 fixture requests and published reports match their commissioned snapshots byte for byte. Remaining F work is the matched read measurements and exact-head Actions status. [Evidence](mpr8-5/EVIDENCE.md).

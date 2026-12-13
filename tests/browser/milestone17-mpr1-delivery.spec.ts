@@ -133,6 +133,7 @@ test("two signed owners and an AI share the same programme rules and retain priv
     await page.locator(".ppw-archive-show").filter({hasText:"Ascension"}).first().click();
     await page.getByRole("button",{name:"Reveal next segment",exact:true}).click();
     await page.getByRole("button",{name:"After the Bell",exact:true}).click();
+    await page.getByRole("heading",{name:"The night in numbers"}).click();
     await inspect("results",page.getByText(/Short runtime cut the TV audience by 65%/));
     await page.goto(host.origin+"/#/commercials");
     await inspect("commercials",page.getByText(/Short broadcast · no network bonus/));

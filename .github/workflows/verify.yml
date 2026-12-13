@@ -1358,7 +1358,9 @@ jobs:
           for scenario in classic lottery archive week51 triple; do
             PPW_M8_EVIDENCE=test-results/mpr841 signed_webkit "milestone17-mpr841-$scenario.spec.ts"
           done
-          PPW_M8_EVIDENCE=test-results/mpr85 signed_webkit milestone17-mpr85-creative-management.spec.ts
+          for journey in "Contract Desk" "After the Bell" Almanac; do
+            PPW_M8_EVIDENCE=test-results/mpr85 signed_webkit milestone17-mpr85-creative-management.spec.ts --grep "signed $journey"
+          done
       - name: Retain WebKit broadcast frames
         if: always()
         uses: actions/upload-artifact@v4

@@ -1,8 +1,12 @@
-# Current PPW development state — MPR8.5 in progress
+# Current PPW development state — MPR8.5 review candidate
 
 
 
 
+
+## 2026-12-13 · MPR8.5 · Integrated review candidate
+
+Parent `2af1f6c4579fe7e9822944b9097915f9e565a276`. A–F are integrated. Matched default lock used 592 SQL statements and 242 changed rows on both builds. The first opt-in rivalry chapter required 11 additional statements and eight metered row changes. Home, Contracts, Planner, booking and Results kept their request counts. Check Verify rebuild with WebKit and authentic original-main Genesis at the exact remote tip before release review. [Evidence](mpr8-5/EVIDENCE.md).
 
 ## 2026-12-13 · MPR8.5 · Integration checkpoint
 

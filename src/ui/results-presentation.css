@@ -408,7 +408,7 @@
 }
 
 #game .ppw-results[data-results-skin] :is(
- .ppw-audience-head,.ppw-post-show-brief>h2,.ppw-crowd-flow-heading
+ .ppw-audience-head,.ppw-post-show-brief>.ppw-right-hand-header,.ppw-crowd-flow-heading
 ) {
  padding:8px 10px;
  border-bottom:2px var(--report-rule,solid) var(--report-section-rule);
@@ -417,7 +417,7 @@
  color:var(--report-section-ink);
  font:800 13px/1.25 var(--report-heading);
 }
-#game .ppw-results[data-results-skin] :is(.ppw-post-show-brief>h2,.ppw-crowd-flow-heading) {
+#game .ppw-results[data-results-skin] .ppw-post-show-brief>.ppw-right-hand-header :is(h2,p) {
  color:var(--report-section-ink);
 }
 #game .ppw-results[data-results-skin] :is(.ppw-next-show-buttons,.ppw-ringside-onwards) {
@@ -539,7 +539,7 @@
 #game .ppw-results[data-results-skin="territory-tv"] .ppw-result-meta :is(.ppw-result-category,.ppw-result-meter,.ppw-result-rating,.ppw-result-minutes,.ppw-result-programme),
 #game .ppw-results[data-results-skin="territory-tv"] .ppw-audience-head :is(.ppw-result-audience-label,.ppw-audience-format),
 #game .ppw-results[data-results-skin="territory-tv"] .ppw-crowd-flow .ppw-crowd-flow-heading,
-#game .ppw-results[data-results-skin="territory-tv"] .ppw-post-show-brief > h2 {
+#game .ppw-results[data-results-skin="territory-tv"] .ppw-post-show-brief>.ppw-right-hand-header :is(h2,p) {
  color:var(--report-section-ink) !important;
  text-shadow:none;
 }

@@ -694,6 +694,7 @@ for(const skin of [
    await expect(root.locator(".ppw-rivalry-at-ringside")).toHaveCount(0);
    await expect(root.locator(".ppw-result-verdict, .ppw-result-competitor[data-winner]").first()).toBeVisible();
    await page.getByRole("button",{name:"After the Bell"}).click();
+   await page.getByText("Crew and Gorilla notes",{exact:true}).click();
    const agent=root.locator(".ppw-post-show-road-agent");
    await expect(agent).toContainText("The main event delivered");
    await expect(agent.locator(".ppw-road-agent-voice").first()).toHaveCSS(
@@ -1212,9 +1213,10 @@ for(const width of [320,390,430,1280]){
   await expect(story).toHaveCount(2);
   await expect(after).toBeVisible();
   expect(await story.first().textContent()).toBe(opening);
-  await expect(report.locator(".ppw-manager-snapshot")).toBeHidden();
+  const numbers=report.getByRole("group",{name:"The night in numbers"});
+  await expect(numbers).toBeHidden();
   await after.click();
-  await expect(report.locator(".ppw-manager-snapshot")).toBeVisible();
+  await expect(numbers).toBeVisible();
   await report.getByRole("button",{name:/PPV The Lottery/}).click();
   await expect(report.locator(".ppw-event-poster")).toHaveAttribute("data-poster","inferno");
   await expect(next).toBeVisible();

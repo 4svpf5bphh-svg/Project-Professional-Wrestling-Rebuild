@@ -4,6 +4,10 @@
 
 
 
+## 2026-12-13 · MPR8.5 · Matched management reads and opt-in cost
+
+Home, contract, Planner, card editor and Results retained their request and SQL statement budgets, with a quiet ten-second Home idle window. A fixed-identity weekly replay recorded 11 additional statements, five write statements and eight changed rows when the delegated Head Booker started and certified a rivalry chapter. [Evidence](../mpr8-5/EVIDENCE.md).
+
 ## 2026-12-13 · MPR8.5 · Matched default World Lock
 
 The combined shared week with existing card delegation used five requests, 592 SQL statements and 242 changed rows on both trees. Enabling autonomous programme creation remains a separate opt-in. The four legacy v17 request and publication snapshots reproduced exactly on the integration tree. [Evidence](../mpr8-5/EVIDENCE.md).

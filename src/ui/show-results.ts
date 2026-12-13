@@ -1040,6 +1040,8 @@ function mountCompletedContent(root:HTMLElement,show:CompletedShowView,port:Resu
  if(show.economics)overview.append(node("p","ppw-manager-snapshot-note",
   "Appearance fees are included in event costs but already settled by World accounting. "+
   "Event profit/loss is not a second cash payment; weekly salaries and other business costs are separate."));
+ if(openNext&&show.economics&&BigInt(show.economics.netResult)<0n)
+  overview.append(control("Review cash and commitments","ppw-ringside-text-button",()=>openNext("finances")));
  if(!facts.childElementCount)overview.append(node("p","ppw-muted",
   "This show has no detailed certified ratings or business figures to compare."));
  const crew=node("details","ppw-manager-snapshot ppw-show-crew");
