@@ -518,6 +518,8 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
   const fallback=p.allowUnfinishedFallback,logistics=p.allowLogisticsFallback;
   const renew=p.autoRenewSameTerms;
   if(p.aiHeadBooker!==undefined&&typeof p.aiHeadBooker!=="boolean")throw Error("Invalid Head Booker consent");
+  const manageProgrammes=p.aiHeadBookerProgrammes;
+  if(manageProgrammes!==undefined&&typeof manageProgrammes!=="boolean")throw Error("Invalid programme management consent");
   const days=p.permittedDays,venues=p.permittedVenueIds;
   if(typeof fallback!=="boolean"||typeof logistics!=="boolean"||
    (renew!==undefined&&typeof renew!=="boolean")||
@@ -525,7 +527,7 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
    !Array.isArray(venues)||venues.some(x=>typeof x!=="string"))
    throw new Error("Invalid staff delegation");
   return setStaffContinuityAsActor(context,{worldId,promotionId,
-   requestId,expectedRevision,allowUnfinishedFallback:fallback,aiHeadBooker:p.aiHeadBooker,
+   requestId,expectedRevision,allowUnfinishedFallback:fallback,aiHeadBooker:p.aiHeadBooker,aiHeadBookerProgrammes:manageProgrammes,
    allowLogisticsFallback:logistics,autoRenewSameTerms:renew as boolean|undefined,
    permittedDays:days as number[],permittedVenueIds:venues as string[]});
  }

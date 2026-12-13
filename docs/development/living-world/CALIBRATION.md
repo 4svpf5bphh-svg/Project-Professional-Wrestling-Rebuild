@@ -1,6 +1,11 @@
 # Living World — reusable calibration evidence
 
 
+
+## 2026-12-13 · MPR8.5 · Delegated programme career
+
+The signed preview had no writes. The twelve-week two-promotion lifecycle used 6,867 SQL statements and 1,343 write statements, with no provider requests. It certified four episodes of a rivalry at a planned PPV, then a solo journey before revocation. The existing eight-rival scenario passed. [Evidence](../mpr8-5/EVIDENCE.md).
+
 ## 2026-12-13 · MPR8.5 · Contract Desk and renewal batch
 
 With 120 owned and 480 rival contracts, baseline and candidate both used five statements and returned 122 rows. Encoded SQL results were 75,658 and 77,938 bytes. Six queued instructions settled through the existing three-statement preparation batch, and its empty pass remained one statement. [Evidence](../mpr8-5/EVIDENCE.md).

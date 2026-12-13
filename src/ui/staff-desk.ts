@@ -20,7 +20,7 @@ export interface StaffPort{
  saveGorilla?(input:{requestId:string;expectedRevision:number;policy:GorillaPolicy}):Promise<unknown>;
  save(input:{requestId:string;expectedRevision:number;
   allowUnfinishedFallback:boolean;allowLogisticsFallback:boolean;
-  autoRenewSameTerms:boolean;aiHeadBooker?:boolean;
+  autoRenewSameTerms:boolean;aiHeadBooker?:boolean;aiHeadBookerProgrammes?:boolean;
   permittedDays:number[];permittedVenueIds:string[]}):Promise<unknown>;
  hire(input:{requestId:string;expectedRevision:number;staffId:string;
   weeklySalary:number;termWeeks:52|104}):Promise<unknown>;
@@ -49,7 +49,7 @@ const urgencyRank={ACTION:0,WATCH:1,CLEAR:2};
 const agendaLabels={ACTION:"Needs attention",WATCH:"Worth a look",CLEAR:"Routine"};
 export function mountStaffDesk(root:HTMLElement,port:StaffPort,initialPane:StaffPane="MEETINGS"){
  let view:StaffView|null=null,loading=false,saving=false,error="",notice="";
- let headBooker=false,fallback=false,logistics=false,autoRenew=false;
+ let headBooker=false,headBookerProgrammes=false,fallback=false,logistics=false,autoRenew=false;
  let gorillaPolicy:GorillaPolicy="STICK_TO_CARD";
  let days=new Set<number>(),venues=new Set<string>(),requestId="";
  let department:StaffRole="ROAD_AGENT",termWeeks:52|104=52;
@@ -63,7 +63,7 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort,initialPane:Staff
   if(view&&(view.year!==v.year||view.week!==v.week||view.worldRevision!==v.worldRevision)){
    consultation=undefined;consultError="";
   }
-  view=v;headBooker=!!v.aiHeadBooker;fallback=v.allowUnfinishedFallback;logistics=v.allowLogisticsFallback;
+  view=v;headBooker=!!v.aiHeadBooker;headBookerProgrammes=!!v.aiHeadBookerProgrammes;fallback=v.allowUnfinishedFallback;logistics=v.allowLogisticsFallback;
   gorillaPolicy=v.gorillaPolicy??"STICK_TO_CARD";
   autoRenew=v.autoRenewSameTerms;days=new Set(v.permittedDays);
   venues=new Set(v.permittedVenueIds);
@@ -108,6 +108,7 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort,initialPane:Staff
   try{
    const result=await port.save({requestId:id,expectedRevision:view.worldRevision,
     ...(headBooker!==!!view.aiHeadBooker?{aiHeadBooker:headBooker}:{}),
+    ...(headBookerProgrammes!==!!view.aiHeadBookerProgrammes?{aiHeadBookerProgrammes:headBookerProgrammes}:{}),
     allowUnfinishedFallback:fallback,allowLogisticsFallback:logistics,
     autoRenewSameTerms:autoRenew,permittedDays:logistics?[...days].sort():[],
     permittedVenueIds:logistics?[...venues].sort():[]});
@@ -391,8 +392,11 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort,initialPane:Staff
   const continuity=el("section","ppw-staff-panel");
   continuity.append(el("h2","","Show cover and delegation"),
    toggle("AI Head Booker",
-    "From Y"+view.year+" W"+view.week+" at World Lock, book missing regular cards and planned PPVs. Your cards and creative terms take priority. You still manage contracts, finances, staff, programmes and Backstage. Save with this off to pause before lock.",
-    headBooker,v=>{headBooker=v;},!view.canEdit||saving),
+    "At World Lock, book missing regular cards and planned PPVs. Your cards, talent agreements and commitments take priority.",
+    headBooker,v=>{headBooker=v;if(!v)headBookerProgrammes=false;},!view.canEdit||saving),
+   toggle("Let the Head Booker manage programmes",
+    "On delegated cards, start new feuds and other stories, book their chapters and finish them when the story is ready. Your own programmes and planned finales stay under your control. A one-show preview creates no programme.",
+    headBookerProgrammes,v=>{headBookerProgrammes=v;},!headBooker||!view.canEdit||saving),
    toggle("Emergency cover for an unfinished show",
     "Emergency singles cover when the Head Booker is off. Existing scripts stay intact.",
     fallback,v=>{fallback=v;},!view.canEdit||saving),

@@ -95,13 +95,18 @@ test("signed Head Booker · preview, edit, discard, confirm and revoke",async({p
   await expect(btn("Let AI book this show")).toBeDisabled();
   await btn("Ongoing delegation").click();
   const toggle=page.getByRole("checkbox",{name:/AI Head Booker/});
+  const storyScope=page.getByRole("checkbox",{name:/Let the Head Booker manage programmes/});
   await expect(toggle).not.toBeChecked();
+  await expect(storyScope).toBeDisabled();
   for(const active of [true,false]){
    await toggle.setChecked(active);
+   if(active)await storyScope.check();
+   else await expect(storyScope).not.toBeChecked();
    await btn("Save staff instructions").click();
    await expect(page.getByText("Staff instructions saved.",{exact:true})).toBeVisible();
-   const [policy]=await withWorldTransaction(db.pool,tx=>tx.query("SELECT ai_head_booker FROM ppw_promotion_controls WHERE world_id=$1 AND promotion_id=$2",[worldId,promotionId]));
+   const [policy]=await withWorldTransaction(db.pool,tx=>tx.query("SELECT ai_head_booker,ai_head_booker_programmes FROM ppw_promotion_controls WHERE world_id=$1 AND promotion_id=$2",[worldId,promotionId]));
    expect(policy?.ai_head_booker).toBe(active);
+   expect(policy?.ai_head_booker_programmes).toBe(active);
    if(active)await capture("ongoing",".ppw-staff-panel:has(input[type=checkbox])");
   }
   expect(host.providerRequests).toBe(0);

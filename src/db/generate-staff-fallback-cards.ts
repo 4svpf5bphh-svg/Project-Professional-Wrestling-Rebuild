@@ -40,7 +40,7 @@ export interface GenerateStaffFallbackCardsInput{
 type Delegated={
   promotion_id:string;show_id:string|null;controller_player_id:string|null;
   owner_player_id:string|null;current_controller:string|null;
-  ai_head_booker:boolean;delegated:boolean|null;status:string;management_mode:string;
+  ai_head_booker:boolean;ai_head_booker_programmes:boolean;delegated:boolean|null;status:string;management_mode:string;
   promotion_name:string;cadence:number;tier:StandingTier;
   recent_nights:Record<string,number>|null;contracted_day:number|null;contracted_hour:number|null;offer_code:string|null;legacy_tv:boolean;premium_only_week:boolean;
   financial_distress:string|null;media_reach:number|null;
@@ -121,7 +121,7 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
            AND (news.year,news.week)=(($2::integer-1)+CASE WHEN $3::integer>1 THEN 1 ELSE 0 END,
             CASE WHEN $3::integer>1 THEN $3::integer-1 ELSE 52 END)
          )
-         SELECT a.promotion_id,a.show_id,a.controller_player_id,a.ai_head_booker,
+         SELECT a.promotion_id,a.show_id,a.controller_player_id,a.ai_head_booker,a.ai_head_booker_programmes,
           s.owner_player_id,s.allow_unfinished_fallback AS delegated,
           m.player_id AS current_controller,p.management_mode,a.status,
            p.name AS promotion_name,p.event_cadence_weeks AS cadence,p.tier,
@@ -366,8 +366,10 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
       const headCards:HeadCard[]=[],scheduledOffBooker:string[]=[];
       const bookers=new Map<string,Awaited<ReturnType<typeof prepareHeadBooker>>>();
       const profilesByPromotion=new Map(all.filter(x=>x.status==="AI_MANAGED").map(x=>[x.promotion_id,x]));
+      const headIds=all.filter(x=>x.ai_head_booker&&x.current_controller===x.controller_player_id)
+       .map(x=>x.promotion_id);
       const context=participants.length?await readWorldAiBookingContext(tx,input.worldId,
-        participants,weekIndex):null;
+        participants,weekIndex,headIds):null;
       const generated:Generated[]=[];
       const unfilled:Unfilled[]=[];
       const unavailableAi=new Set<string>();
@@ -493,10 +495,13 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
           duePremium.set(d.promotion_id,ppv);
       }
       const creativeEnabled=worlds[0]!.show_economics_enabled&&aiCompanyIds.length>0;
-      const creativeContext=creativeEnabled?
-       await readAiProgrammes(tx,input.worldId,aiCompanyIds,weekIndex):null;
-      const factions=creativeEnabled?
-       await readAiFactionCasts(tx,input.worldId,aiCompanyIds):new Map<string,string[][]>();
+      const delegatedCreative=all.filter(x=>x.ai_head_booker_programmes&&headIds.includes(x.promotion_id))
+       .map(x=>x.promotion_id);
+      const creativeIds=[...creativeEnabled?aiCompanyIds:[],...delegatedCreative];
+      const creativeContext=creativeIds.length?
+       await readAiProgrammes(tx,input.worldId,creativeIds,weekIndex):null;
+      const factions=creativeIds.length?
+       await readAiFactionCasts(tx,input.worldId,creativeIds):new Map<string,string[][]>();
       const separations=creativeEnabled||all.some(d=>d.ai_head_booker)?
        await readAiTagSeparations(tx,input.worldId,participants,weekIndex):new Map<string,Set<string>>();
       const stories=new Map(creativeContext?.active);
@@ -552,7 +557,7 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
          kind:"SINGLES_TITLE",championshipId,heat,championshipContest:"INTERIM"}]:[];
        });
       };
-      if(creativeContext)for(const promotionId of aiCompanyIds){
+      if(creativeEnabled&&creativeContext)for(const promotionId of aiCompanyIds){
        const company=delegations.get(promotionId)!;
        const roster=aiRoster.get(promotionId)??[];
        const healthy=new Set(roster.map(p=>p.personId));
@@ -653,6 +658,11 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
         if(d.ai_head_booker&&d.current_controller&&d.current_controller===d.controller_player_id){
          const book=await prepareHeadBooker(tx,{...input,promotionId,playerId:d.current_controller},{
           booked,reserved:reservedDates,context:context!,separated:separations.get(promotionId),
+          creative:d.ai_head_booker_programmes?{
+           active:creativeContext?.active.get(promotionId)??[],
+           history:creativeContext?.history.get(promotionId)??[],
+           factions:factions.get(promotionId)??[],
+          }:undefined,
           tour:({day,cast,seriesId,premium,matches,allowed,cash,prestige})=>forecastRoute({...d,cash},
            {day,promotionId,seriesId,matches,eventType:premium?"MAJOR":"REGULAR",bookingClass:premium?"PREMIUM":"REGULAR"},
            cast,cast.length,allowed,prestige)});

@@ -8,7 +8,7 @@ type ProgrammeRow = {
  promotion_id: string; programme_id: string; programme_format: ProgrammeFormat;
  championship_id: string | null; creative_intent: unknown; programme_key: string | null;
  status: string; started_week_index: number; segment_count: number; match_count: number;
- side_a: string[]; side_b: string[]; last_week: number | null; last_crowd: number | null;
+ reserved_finale: boolean; side_a: string[]; side_b: string[]; last_week: number | null; last_crowd: number | null;
  last_finish: string | null; last_match_week: number | null; last_winner_side: string | null; ended_week_index: number | null;
 };
 
@@ -30,6 +30,9 @@ export async function readAiProgrammes(tx: SqlRows, worldId: string, promotionId
   )
   SELECT p.promotion_id,p.programme_id,p.programme_format,p.championship_id,p.creative_intent,
    p.programme_key,p.status,p.started_week_index,p.segment_count,p.match_count,p.ended_week_index,
+   EXISTS(SELECT FROM ppw_programme_finales f
+    WHERE (f.world_id,f.promotion_id,f.programme_id)=(p.world_id,p.promotion_id,p.programme_id)
+     AND f.resolved_week_index IS NULL) AS reserved_finale,
    coalesce(lineup.side_a,ARRAY[]::text[]) side_a,coalesce(lineup.side_b,ARRAY[]::text[]) side_b,
    chapter.week_index last_week,chapter.crowd_response last_crowd,
    last_match.actual_finish last_finish,last_match.winner_side last_winner_side,last_match.week_index last_match_week
@@ -55,7 +58,7 @@ export async function readAiProgrammes(tx: SqlRows, worldId: string, promotionId
   ) last_match ON true
   `, [worldId, promotionIds, week]);
  const active = new Map<string, AiProgramme[]>();
- const history = new Map<string, { blueprintId: string; people: string[]; programmeKey: string | null; ended: number }[]>();
+ const history = new Map<string, { blueprintId: string; people: string[]; programmeKey: string | null; ended: number; format:ProgrammeFormat }[]>();
  for (const row of rows) {
   const intent = parseProgrammeCreativeIntent(row.creative_intent);
   if (!intent) continue;
@@ -66,16 +69,17 @@ export async function readAiProgrammes(tx: SqlRows, worldId: string, promotionId
     sideA: row.side_a, sideB: row.side_b, championshipId: row.championship_id,
     started: row.started_week_index, angleCount: row.segment_count, matchCount: row.match_count,
     lastWeek: row.last_week, lastCrowd: row.last_crowd, lastFinish: row.last_finish,
-    lastWinnerSide: row.last_winner_side, lastMatchWeek: row.last_match_week,
+    reservedFinale: row.reserved_finale, lastWinnerSide: row.last_winner_side, lastMatchWeek: row.last_match_week,
    });
    active.set(row.promotion_id,stories);
   } else if (row.ended_week_index !== null) {
    const companyHistory = history.get(row.promotion_id) ?? [];
    companyHistory.push({ blueprintId: intent.blueprintId, people: [...row.side_a, ...row.side_b],
-    programmeKey: row.programme_key, ended: row.ended_week_index });
+    programmeKey: row.programme_key, ended: row.ended_week_index, format:row.programme_format });
    history.set(row.promotion_id, companyHistory);
   }
  }
+ for(const recent of history.values())recent.sort((a,b)=>b.ended-a.ended);
  return { active, history };
 }
 
@@ -97,9 +101,19 @@ export async function readAiFactionCasts(tx: SqlRows, worldId: string, promotion
  return factions;
 }
 
+function delegatedProgrammeAuthority(promotion:string){
+ return `EXISTS (SELECT FROM ppw_week_continuity_assessments a
+  JOIN ppw_promotion_controls c ON (c.world_id,c.promotion_id,c.player_id)=
+   (a.world_id,a.promotion_id,a.controller_player_id) AND c.active
+   AND c.ai_head_booker AND c.ai_head_booker_programmes
+  JOIN ppw_memberships m ON m.world_id=c.world_id AND m.player_id=c.player_id AND m.status='ACTIVE'
+  WHERE a.world_id=$1 AND a.promotion_id=${promotion} AND (a.year,a.week)=($2,$3)
+   AND a.controller_player_id=$6 AND a.ai_head_booker AND a.ai_head_booker_programmes)`;
+}
+
 export async function insertAiProgrammes(tx: SqlRows, scope: {
  worldId: string; year: number; week: number; weekIndex: number;
-}, starts: { promotionId: string; programme: AiProgramme }[]) {
+}, starts: { promotionId: string; programme: AiProgramme }[], controller?:string) {
  if (!starts.length) return;
  const saved = await tx.query<{ count: number }>(`
   WITH planned AS MATERIALIZED (
@@ -112,9 +126,9 @@ export async function insertAiProgrammes(tx: SqlRows, scope: {
    SELECT $1,s.promotion_id,s.programme_id,'ACTIVE',NULL,0,$4,s.championship_id,s.programme_key,
     s.programme_format,s.creative_intent,true
    FROM planned s JOIN ppw_promotions p ON p.world_id=$1 AND p.promotion_id=s.promotion_id
-   WHERE p.lifecycle='ACTIVE' AND p.management_mode='AI'
-    AND NOT EXISTS (SELECT 1 FROM ppw_promotion_controls c
-     WHERE c.world_id=$1 AND c.promotion_id=s.promotion_id AND c.active)
+   WHERE p.lifecycle='ACTIVE' AND (${controller?delegatedProgrammeAuthority("s.promotion_id"):`
+    p.management_mode='AI' AND NOT EXISTS (SELECT 1 FROM ppw_promotion_controls c
+     WHERE c.world_id=$1 AND c.promotion_id=s.promotion_id AND c.active)`})
    RETURNING world_id,promotion_id,programme_id
   ), lineup AS MATERIALIZED (
    SELECT p.world_id,p.promotion_id,p.programme_id,r.side,r.position,r.person_id
@@ -146,13 +160,13 @@ export async function insertAiProgrammes(tx: SqlRows, scope: {
    ...p.sideA.map((person_id, position) => ({ person_id, position, side: "A" })),
    ...p.sideB.map((person_id, position) => ({ person_id, position, side: "B" })),
   ],
- })))]);
+ }))), ...(controller?[controller]:[])]);
  if (saved[0]?.count !== starts.length) throw new Error("AI programme authority changed during booking");
 }
 
 export async function retireAiProgrammes(tx: SqlRows, scope: {
  worldId: string; year: number; week: number; weekIndex: number;
-}, removed: { promotionId: string; programmeId: string; reason: string }[]) {
+}, removed: { promotionId: string; programmeId: string; reason: string }[], controller?:string) {
  if (!removed.length) return;
  await tx.query(`
   WITH ended AS (
@@ -160,10 +174,11 @@ export async function retireAiProgrammes(tx: SqlRows, scope: {
    FROM jsonb_to_recordset($5::jsonb) AS x(promotion_id text,programme_id text,reason text)
    WHERE p.world_id=$1 AND p.promotion_id=x.promotion_id AND p.programme_id=x.programme_id
     AND p.ai_authored AND p.status='ACTIVE'
-    AND EXISTS (SELECT 1 FROM ppw_promotions c WHERE c.world_id=p.world_id
-     AND c.promotion_id=p.promotion_id AND c.management_mode='AI')
-    AND NOT EXISTS (SELECT 1 FROM ppw_promotion_controls c WHERE c.world_id=p.world_id
-     AND c.promotion_id=p.promotion_id AND c.active)
+    AND (${controller?delegatedProgrammeAuthority("p.promotion_id"):`
+     EXISTS (SELECT 1 FROM ppw_promotions c WHERE c.world_id=p.world_id
+      AND c.promotion_id=p.promotion_id AND c.management_mode='AI')
+     AND NOT EXISTS (SELECT 1 FROM ppw_promotion_controls c WHERE c.world_id=p.world_id
+      AND c.promotion_id=p.promotion_id AND c.active)`})
    RETURNING p.world_id,p.promotion_id,p.programme_id,x.reason
   ), drop_plan AS (
    DELETE FROM ppw_programme_finales f USING ended e
@@ -181,22 +196,22 @@ export async function retireAiProgrammes(tx: SqlRows, scope: {
    FROM ended
   `, [scope.worldId, scope.year, scope.week, scope.weekIndex, JSON.stringify(removed.map(x => ({
   promotion_id: x.promotionId, programme_id: x.programmeId, reason: x.reason,
- })))]);
+ }))), ...(controller?[controller]:[])]);
 }
 
 export async function planAiFinales(tx: SqlRows, worldId: string, week: number, rows: {
  promotionId: string; programmeId: string; showId: string; slotId: string; kind: string; payoff: ProgrammePayoff;
-}[]) {
+}[], preservePlan=false) {
  if (!rows.length) return;
  const saved = await tx.query<{ programme_id: string }>(`
   INSERT INTO ppw_programme_finales(world_id,promotion_id,programme_id,show_id,slot_id,kind,payoff,planned_week_index)
   SELECT $1,x.promotion_id,x.programme_id,x.show_id,x.slot_id,x.kind,x.payoff,$2
   FROM jsonb_to_recordset($3::jsonb) AS x(
    promotion_id text,programme_id text,show_id text,slot_id text,kind text,payoff text)
-  ON CONFLICT (world_id,promotion_id,programme_id) DO UPDATE SET
+  ON CONFLICT (world_id,promotion_id,programme_id) ${preservePlan?"DO NOTHING":`DO UPDATE SET
    show_id=EXCLUDED.show_id,slot_id=EXCLUDED.slot_id,kind=EXCLUDED.kind,
    payoff=EXCLUDED.payoff,planned_week_index=EXCLUDED.planned_week_index
-  WHERE ppw_programme_finales.resolved_week_index IS NULL
+   WHERE ppw_programme_finales.resolved_week_index IS NULL`}
   RETURNING programme_id
   `, [worldId, week, JSON.stringify(rows.map(r => ({
   promotion_id: r.promotionId, programme_id: r.programmeId, show_id: r.showId,

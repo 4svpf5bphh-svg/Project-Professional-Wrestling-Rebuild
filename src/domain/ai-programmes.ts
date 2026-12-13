@@ -24,6 +24,7 @@ export interface AiProgramme {
  lastCrowd: number | null;
  lastFinish: string | null;
  lastMatchWeek?: number | null;
+ reservedFinale?: boolean;
  lastWinnerSide: string | null;
 }
 export interface AiProgrammeTitle {
@@ -42,7 +43,7 @@ export interface AiProgrammeAngle {
  programmeId: string;
  payoff?: ProgrammePayoff;
 }
-type History = { blueprintId: string; people: string[]; programmeKey: string | null };
+type History = { blueprintId: string; people: string[]; programmeKey: string | null; format?:ProgrammeFormat };
 const attackPersona = (p: AiRosterCandidate) => p.presentation * .55 + p.popularity * .45;
 const wrestling = (p: AiRosterCandidate) => p.matchCraft * .65 + p.momentum * .35;
 const seedOrder = (seed: string, key: string) =>
@@ -59,7 +60,7 @@ export function startAiProgramme(input: {
  strategy: AiPromotionStrategy; titles: readonly AiProgrammeTitle[];
  contenders: readonly CertifiedContenderResult[];
  teams: readonly { aId: string; bId: string }[]; factions: readonly string[][];
- history: readonly History[]; premiumSoon: boolean;
+ history: readonly History[]; premiumSoon: boolean; preferVariety?:boolean;
 }): AiProgramme | null {
  const eligible = [...new Map(input.roster.filter(p => (p.contractExpires ?? Infinity) >= input.week + 2 &&
   (p.remainingDates ?? Infinity) >= 2).map(p => [p.personId, p])).values()];
@@ -136,6 +137,7 @@ export function startAiProgramme(input: {
   input.strategy.identity === "STORYTELLING" ? 28 : 14);
  const ranked = options.map(option => ({
   option, score: option.weight - input.history.filter(h => h.blueprintId === option.blueprint).length * 17 -
+   (input.preferVariety&&option.format===input.history[0]?.format?12:0) -
    [...option.a, ...option.b].filter(id => usedRecently.has(id)).length * 5 +
    seedOrder(input.seed, input.promotionId + ":" + input.week + ":" + option.blueprint + ":" + option.format +
     (option.blueprint==="UNEASY_ALLIANCE"?":"+JSON.stringify(option.a):"")) * 21,

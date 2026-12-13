@@ -28,26 +28,26 @@ export interface AiBookingContext{
  lineups:Map<string,AiCertifiedLineup[]>;
 }
 export async function readWorldAiBookingContext(
- tx:SqlRows,worldId:string,promotionIds:readonly string[],weekIndex:number,
+ tx:SqlRows,worldId:string,promotionIds:readonly string[],weekIndex:number,headBookerIds:readonly string[]=[],
 ):Promise<AiBookingContext>{
  if(!Number.isSafeInteger(weekIndex)||weekIndex<0||
   promotionIds.length>128||new Set(promotionIds).size!==promotionIds.length)
   throw new Error("Invalid AI booking context batch");
  const programmeRows=await tx.query<{promotion_id:string;programme_id:string;heat:number;
     a_id:string;b_id:string}>(`
-   SELECT p.promotion_id,p.programme_id,p.heat,
+   SELECT p.promotion_id,p.programme_id,coalesce(p.heat,50) AS heat,
     max(CASE WHEN r.side='A' THEN r.person_id END) AS a_id,
     max(CASE WHEN r.side='B' THEN r.person_id END) AS b_id
    FROM ppw_programmes p
    JOIN ppw_programme_participants r ON r.world_id=p.world_id
     AND r.promotion_id=p.promotion_id AND r.programme_id=p.programme_id
    WHERE p.world_id=$1 AND p.promotion_id=ANY($2::text[])
-    AND p.status='ACTIVE' AND NOT p.ai_authored AND p.heat IS NOT NULL
+    AND p.status='ACTIVE' AND NOT p.ai_authored AND (p.heat IS NOT NULL OR p.promotion_id=ANY($3::text[]))
    GROUP BY p.promotion_id,p.programme_id,p.heat
    HAVING count(*)=2 AND count(*) FILTER(WHERE r.side='A')=1
      AND count(*) FILTER(WHERE r.side='B')=1
    ORDER BY p.promotion_id,p.heat DESC,p.programme_id LIMIT 257`,
-   [worldId,promotionIds]);
+   [worldId,promotionIds,headBookerIds]);
  const titleRows=await tx.query<{promotion_id:string;championship_id:string;person_id:string|null;
    prestige:number;booking_division:"MEN"|"WOMEN"|null;interim_person_id:string|null;cycle_open:boolean;
    unify_by_week_index:number|null;heritage_rule:HeritageRule|null}>(`

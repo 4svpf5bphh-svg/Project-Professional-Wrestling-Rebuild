@@ -1,3 +1,7 @@
+## 2026-12-13 · MPR8.5 · B · Delegated programme lifecycle
+
+Parent checkpoint `098d21e8d04199fb829766a5e23301bff0c5e17e`. Programme management now requires a separate Staff Office instruction. The twelve-week disposable career certified a four-chapter rivalry and PPV finale, then a solo story that stopped advancing after revocation. The owner's confirmed programme remained active. Signed 320/390/430 preview and consent, 13 targeted cases, typecheck and build passed. Continue C on the verified branch tip. [Evidence](mpr8-5/EVIDENCE.md).
+
 ## 2026-12-13 · MPR8.5 · A · Contract renewal authority
 
 Verified the commissioned parent `12503a08d4f33fe77db74f9d72d86caadced9fec`. Contract Desk and Talent Manager share the term-specific expiry instruction. Seven PostgreSQL checks covered the real mixed World Lock, takeover and expiry. The signed phone journey verified persistence and explicit reversal. Migration 0242 passed two populated disposable applications. Contract Desk still uses five reads. Continue B on the verified branch tip. Confirmed-departure debrief follows in C. [Evidence](mpr8-5/EVIDENCE.md).

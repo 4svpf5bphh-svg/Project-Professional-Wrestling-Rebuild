@@ -5,7 +5,7 @@ export interface SetStaffContinuityInput {
   worldId:string;playerId:string;promotionId:string;
   requestId:string;expectedRevision:number;allowUnfinishedFallback:boolean;
   allowLogisticsFallback?:boolean;permittedDays?:number[];permittedVenueIds?:string[];
-  autoRenewSameTerms?:boolean;aiHeadBooker?:boolean;
+  autoRenewSameTerms?:boolean;aiHeadBooker?:boolean;aiHeadBookerProgrammes?:boolean;
 }
 /** Player-authored BEFORE Lock; actor ID comes from verified middleware.
  * Staff cannot rewrite existing card scripts, negotiate or create authority
@@ -15,6 +15,8 @@ export async function setStaffContinuity(pool:TransactionPool,input:SetStaffCont
   if(!input.promotionId||input.promotionId.length>200 ||
       typeof input.allowUnfinishedFallback!=="boolean")throw new Error("Invalid staff continuity setting");
   if(input.aiHeadBooker!==undefined&&typeof input.aiHeadBooker!=="boolean")throw Error("Invalid Head Booker consent");
+  if(input.aiHeadBookerProgrammes!==undefined&&typeof input.aiHeadBookerProgrammes!=="boolean")
+   throw Error("Invalid programme management consent");
   if(input.autoRenewSameTerms!==undefined&&typeof input.autoRenewSameTerms!=="boolean")
    throw new Error("Invalid Talent Manager consent");
   const days=input.permittedDays??[],venues=input.permittedVenueIds??[];
@@ -30,8 +32,8 @@ export async function setStaffContinuity(pool:TransactionPool,input:SetStaffCont
     requestId:input.requestId,expectedRevision:input.expectedRevision,
     commandType:"SET_STAFF_CONTINUITY",requiresOpenWeek:true,
     execute:async tx=>{
-      const authorized=await tx.query<{promotion_id:string}>(
-        `SELECT c.promotion_id FROM ppw_promotion_controls c
+      const authorized=await tx.query<{promotion_id:string;ai_head_booker:boolean}>(
+        `SELECT c.promotion_id,c.ai_head_booker FROM ppw_promotion_controls c
           JOIN ppw_memberships m ON m.world_id=c.world_id AND m.player_id=c.player_id
           JOIN ppw_promotions p ON p.world_id=c.world_id AND p.promotion_id=c.promotion_id
          WHERE c.world_id=$1 AND c.promotion_id=$2 AND c.player_id=$3
@@ -39,6 +41,8 @@ export async function setStaffContinuity(pool:TransactionPool,input:SetStaffCont
         [input.worldId,input.promotionId,input.playerId],
       );
       if(authorized.length!==1)throw new Error("Only the active promotion controller may delegate staff continuity");
+      if(input.aiHeadBookerProgrammes&&!(input.aiHeadBooker??authorized[0]!.ai_head_booker))
+       throw new Error("Enable the AI Head Booker before delegating programme management");
       if(input.autoRenewSameTerms===true){
         const employed=await tx.query<{employment_id:string}>([
           "SELECT employment_id FROM ppw_staff_employments",
@@ -48,9 +52,11 @@ export async function setStaffContinuity(pool:TransactionPool,input:SetStaffCont
       }
       await tx.query(
         `WITH policy AS (
-           UPDATE ppw_promotion_controls SET ai_head_booker=$11
+           UPDATE ppw_promotion_controls SET ai_head_booker=coalesce($11,ai_head_booker),
+            ai_head_booker_programmes=coalesce($12,ai_head_booker_programmes)
            WHERE world_id=$1 AND promotion_id=$2 AND player_id=$3 AND active
-            AND $11::boolean IS NOT NULL AND ai_head_booker IS DISTINCT FROM $11
+            AND (($11::boolean IS NOT NULL AND ai_head_booker IS DISTINCT FROM $11)
+              OR ($12::boolean IS NOT NULL AND ai_head_booker_programmes IS DISTINCT FROM $12))
          )
          INSERT INTO ppw_staff_continuity_settings
            (world_id,promotion_id,owner_player_id,allow_unfinished_fallback,
@@ -70,7 +76,7 @@ export async function setStaffContinuity(pool:TransactionPool,input:SetStaffCont
                  ELSE ppw_staff_continuity_settings.auto_renew_same_terms END`,
         [input.worldId,input.promotionId,input.playerId,input.allowUnfinishedFallback,
          input.allowLogisticsFallback??false,days,venues,changeLogistics,
-         input.autoRenewSameTerms??false,input.autoRenewSameTerms!==undefined,input.aiHeadBooker??null],
+         input.autoRenewSameTerms??false,input.autoRenewSameTerms!==undefined,input.aiHeadBooker??null,input.aiHeadBookerProgrammes??null],
       );
       return {promotionId:input.promotionId,allowUnfinishedFallback:input.allowUnfinishedFallback};
     },
