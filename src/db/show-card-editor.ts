@@ -757,6 +757,17 @@ export async function readBookableCardTalent(pool:TransactionPool,id:CardEditorI
  });
 }
 export async function saveShowCardMatches(pool:TransactionPool,input:SaveCardEditorInput){
+ const execute=cardWriter(input,"PLAYER");
+ return applyWorldCommand(pool,{
+  worldId:input.worldId,playerId:input.playerId,requestId:input.requestId,
+  expectedRevision:input.expectedRevision,requiresOpenWeek:true,
+  commandType:"SAVE_SHOW_CARD_MATCHES",execute,
+ });
+}
+
+/** A suggestion runs all ordinary checks up to the write boundary.
+ * Only the frozen server batch may submit a missing card after the deadline. */
+export function cardWriter(input:SaveCardEditorInput,mode:"PLAYER"|"PREVIEW"|"LOCK"){
  if(!Array.isArray(input.matches)||input.matches.length<1||
   input.matches.length>100||!Array.isArray(input.runningOrder)||
   input.runningOrder.length<1||input.runningOrder.length>100)
@@ -823,18 +834,15 @@ export async function saveShowCardMatches(pool:TransactionPool,input:SaveCardEdi
   if(!spot.contractId)throw new Error("Choose the run-in wrestler's signed agreement before saving");
   return [{personId:spot.personId,contractId:spot.contractId}];
  });
- return applyWorldCommand(pool,{
-  worldId:input.worldId,playerId:input.playerId,requestId:input.requestId,
-  expectedRevision:input.expectedRevision,requiresOpenWeek:true,
-  commandType:"SAVE_SHOW_CARD_MATCHES",
-  execute:async tx=>{
+ return async (tx:SqlRows)=>{
    const show=await readShowScope(tx,input);
-   if(!show.booking_open||!show.within_window||show.status!=="DRAFT")
+   if((!show.booking_open&&mode!=="LOCK")||!show.within_window||show.status!=="DRAFT")
     throw new Error("Show is not an editable draft in the advance booking window");
    const current=boundedSlots(await tx.query<SlotRow>(
     "SELECT slot_id,position,kind,payload FROM ppw_card_slots"+
     " WHERE world_id=$1 AND draft_id=$2 ORDER BY position LIMIT 101",
     [input.worldId,input.showId]));
+   if(mode!=="PLAYER"&&(current.length||show.lock_ready_fingerprint))throw Error("Existing card preserved");
    const existingSegments=current.filter(s=>s.kind==="SEGMENT");
    const segments=authored??existingSegments.map(s=>({
     slotId:s.slot_id,payload:s.payload
@@ -1149,6 +1157,10 @@ export async function saveShowCardMatches(pool:TransactionPool,input:SaveCardEdi
      personId:p.person_id,side:p.side,programmeFormat:p.programme_format})));
     const programmeMatchLinks=mergeProgrammeMatchLinks(
      automaticMatchLinks,explicitMatchLinks);
+   const result={showId:input.showId,matchCount:matches.length,
+    segmentCount:segments.length,slotCount:input.runningOrder.length,performers:appearances.length,
+    preparedForLock:false};
+   if(mode==="PREVIEW")return result;
    // Clear stale programme references and shift slot positions in one SQL
    // round trip, keeping the established 15-query booking transfer budget.
    await tx.query([
@@ -1242,10 +1254,7 @@ export async function saveShowCardMatches(pool:TransactionPool,input:SaveCardEdi
     "booking_snapshot_fingerprint=NULL",
     "WHERE world_id=$1 AND draft_id=$2 AND promotion_id=$3",
    ].join(" "),[input.worldId,input.showId,input.promotionId]);
-   return {showId:input.showId,matchCount:matches.length,
-    segmentCount:segments.length,slotCount:input.runningOrder.length,performers:appearances.length,
-    preparedForLock:false};
-  },
- });
+   return result;
+ };
 }
 import {verifyFactionWarRosters} from "./faction-development.js";

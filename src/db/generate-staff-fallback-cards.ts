@@ -1,3 +1,5 @@
+import {bookMissingShows,type HeadCard} from "./head-booker.js";
+import {inauguralPair} from "../domain/ai-world-card.js";
 import {regularNight} from "../domain/show-calendar.js";
 import {advertisedAttraction,premiumBilling} from "../domain/ai-attractions.js";
 import {appearancesFromSlots,readCardParticipants} from "../domain/card-participants.js";
@@ -38,7 +40,7 @@ export interface GenerateStaffFallbackCardsInput{
 type Delegated={
   promotion_id:string;show_id:string|null;controller_player_id:string|null;
   owner_player_id:string|null;current_controller:string|null;
-  delegated:boolean|null;status:string;management_mode:string;
+  ai_head_booker:boolean;delegated:boolean|null;status:string;management_mode:string;
   promotion_name:string;cadence:number;tier:StandingTier;
   recent_nights:Record<string,number>|null;contracted_day:number|null;contracted_hour:number|null;offer_code:string|null;legacy_tv:boolean;premium_only_week:boolean;
   financial_distress:string|null;media_reach:number|null;
@@ -73,16 +75,6 @@ type Generated={promotionId:string;showId:string;day:number;venueId:string;
   seriesId:string|null;showName:string|null};
 type Unfilled={promotionId:string;reason:string};
 type AiFeaturedPair=NonNullable<AiCardInput["featuredPairs"]>[number];
-/** Real contenders only. Reigns are awarded by certified show settlement. */
-function inauguralPair(roster:readonly AiRosterCandidate[],division:"MEN"|"WOMEN"|null){
- const strength=(p:AiRosterCandidate)=>p.popularity+p.momentum+p.recognition;
- const eligible=[...roster].filter(p=>!division||p.bookingDivision===division)
-  .sort((a,b)=>strength(b)-strength(a)||a.personId.localeCompare(b.personId,"en"));
- const first=eligible.find(p=>eligible.some(q=>q.personId!==p.personId&&q.bookingDivision===p.bookingDivision));
- const second=first&&eligible.find(p=>p.personId!==first.personId&&p.bookingDivision===first.bookingDivision);
- return first&&second?{aId:first.personId,bId:second.personId}:null;
-}
-
 /** A single World-locked, server-only STAFF fallback BATCH.
  * Every eligible promotion is processed in a seed-derived order to prevent
  * first worker, first request ID or submission timing determining scarce
@@ -129,7 +121,7 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
            AND (news.year,news.week)=(($2::integer-1)+CASE WHEN $3::integer>1 THEN 1 ELSE 0 END,
             CASE WHEN $3::integer>1 THEN $3::integer-1 ELSE 52 END)
          )
-         SELECT a.promotion_id,a.show_id,a.controller_player_id,
+         SELECT a.promotion_id,a.show_id,a.controller_player_id,a.ai_head_booker,
           s.owner_player_id,s.allow_unfinished_fallback AS delegated,
           m.player_id AS current_controller,p.management_mode,a.status,
            p.name AS promotion_name,p.event_cadence_weeks AS cadence,p.tier,
@@ -240,12 +232,13 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
           AND NOT EXISTS(SELECT FROM ppw_playtest_dark_weeks off
            WHERE off.world_id=a.world_id AND off.year=a.year AND off.week=a.week
             AND off.promotion_id=a.promotion_id)
-           AND a.show_id IS NULL AND p.lifecycle='ACTIVE'
+           AND p.lifecycle='ACTIVE' AND ((a.ai_head_booker AND a.controller_player_id=m.player_id)
+           OR (a.show_id IS NULL
            AND (a.status='STAFF_FALLBACK_ELIGIBLE' OR
              (a.status='AI_MANAGED' AND p.management_mode='AI'
               AND NOT EXISTS(SELECT 1 FROM ppw_promotion_controls active_c
                WHERE active_c.world_id=p.world_id AND active_c.promotion_id=p.promotion_id
-                AND active_c.active)))
+                AND active_c.active)))))
          ORDER BY a.promotion_id LIMIT 129`,
         [input.worldId,year,week,worlds[0]!.show_economics_enabled],
       );
@@ -369,10 +362,11 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
         }
       }
       const booked=[...existing.values()];
-      const aiNeeded=all.some(x=>x.status==="AI_MANAGED");
+      const participants=all.filter(x=>x.status==="AI_MANAGED"||x.ai_head_booker).map(x=>x.promotion_id);
+      const headCards:HeadCard[]=[],scheduledOffBooker:string[]=[];
       const profilesByPromotion=new Map(all.filter(x=>x.status==="AI_MANAGED").map(x=>[x.promotion_id,x]));
-      const context=aiNeeded?await readWorldAiBookingContext(tx,input.worldId,
-        all.filter(x=>x.status==="AI_MANAGED").map(x=>x.promotion_id),weekIndex):null;
+      const context=participants.length?await readWorldAiBookingContext(tx,input.worldId,
+        participants,weekIndex):null;
       const generated:Generated[]=[];
       const unfilled:Unfilled[]=[];
       const unavailableAi=new Set<string>();
@@ -496,8 +490,8 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
        await readAiProgrammes(tx,input.worldId,aiCompanyIds,weekIndex):null;
       const factions=creativeEnabled?
        await readAiFactionCasts(tx,input.worldId,aiCompanyIds):new Map<string,string[][]>();
-      const separations=creativeEnabled?
-       await readAiTagSeparations(tx,input.worldId,aiCompanyIds,weekIndex):new Map<string,Set<string>>();
+      const separations=creativeEnabled||all.some(d=>d.ai_head_booker)?
+       await readAiTagSeparations(tx,input.worldId,participants,weekIndex):new Map<string,Set<string>>();
       const stories=new Map(creativeContext?.active);
       const starts=new Map<string,AiProgramme>();
       const retired:{promotionId:string;programmeId:string;reason:string}[]=[];
@@ -649,6 +643,14 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
       };
       for(const promotionId of priority){
         const d=delegations.get(promotionId)!;
+        if(d.ai_head_booker&&d.current_controller&&d.current_controller===d.controller_player_id){
+         const result=await bookMissingShows(tx,{...input,promotionId,playerId:d.current_controller},{
+          booked,reserved:reservedDates,context:context!,separated:separations.get(promotionId)});
+         headCards.push(...result.cards);
+         if(result.off)scheduledOffBooker.push(promotionId);
+         for(const reason of result.reasons)unfilled.push({promotionId,reason});
+         continue;
+        }
         const ai=d.status==="AI_MANAGED"&&d.management_mode==="AI"&&
           d.current_controller===null;
         const delegated=d.status==="STAFF_FALLBACK_ELIGIBLE"&&
@@ -1041,8 +1043,10 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
         }
         await planAiFinales(tx,input.worldId,weekIndex,linked.flatMap(row=>
          row.payoff?[{...row,payoff:row.payoff}]:[]));
+      }
+      if(generated.length||headCards.length){
         const after=await inspectWeekConflicts(tx,input.worldId);
-        const staffShowIds=new Set(generated.map(x=>x.showId));
+        const staffShowIds=new Set([...generated,...headCards].map(x=>x.showId));
         if(after.blockers.some(b=>b.showIds.some(id=>staffShowIds.has(id))))
           throw new Error("Staff cards failed World-wide resource and contract verification");
       }
@@ -1050,7 +1054,7 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
         `INSERT INTO ppw_week_staff_fallback_runs
          (world_id,year,week,generated_count,unfilled_count,command_request_id)
          VALUES($1,$2,$3,$4,$5,$6)`,
-        [input.worldId,year,week,generated.length,unfilled.length,input.requestId],
+        [input.worldId,year,week,generated.length+headCards.length,unfilled.length,input.requestId],
       );
       await tx.query(
         `INSERT INTO ppw_ledger_events(world_id,year,week,event_type,payload)
@@ -1061,13 +1065,13 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
             participants:x.matches?
               x.matches.flatMap(m=>m.participants.map(p=>p.personId)):
               x.participants.map(p=>p.personId)})),
-          unfilled,unavailableAi:[...unavailableAi],
+          unfilled,unavailableAi:[...unavailableAi],...(headCards.length||scheduledOffBooker.length?{headCards,scheduledOffBooker}:{}),
           scheduledOffAi:all.filter(d=>d.premium_only_week).map(d=>d.promotion_id),staffAuthored:true,simulationConsequencesPending:true,
-          matchCount:generated.reduce((sum,x)=>sum+(x.matches?.length??1),0),
+          matchCount:generated.reduce((sum,x)=>sum+(x.matches?.length??1),0)+headCards.reduce((n,x)=>n+x.matches,0),
         })],
       );
       return {year,week,generated:generated.map(x=>({promotionId:x.promotionId,
-        showId:x.showId,day:x.day,venueId:x.venueId,origin:x.origin})),unfilled,unavailableAi:[...unavailableAi]};
+        showId:x.showId,day:x.day,venueId:x.venueId,origin:x.origin})),unfilled,unavailableAi:[...unavailableAi],...(headCards.length||scheduledOffBooker.length?{headCards,scheduledOffBooker}:{})};
     },
   });
 }

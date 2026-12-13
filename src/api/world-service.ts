@@ -313,6 +313,7 @@ export interface WorldApiContext { pool:TransactionPool; actor:VerifiedActor }
 export interface WorldMutationInput { worldId:string; requestId:string; expectedRevision:number }
 export interface ClaimInput extends WorldMutationInput { promotionId:string }
 export interface StaffContinuityInput extends ClaimInput {
+  aiHeadBooker?:boolean;
   allowUnfinishedFallback:boolean;
   autoRenewSameTerms?:boolean;
   allowLogisticsFallback?:boolean;

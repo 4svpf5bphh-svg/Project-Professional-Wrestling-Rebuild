@@ -102,8 +102,11 @@ export async function recordWeekContinuity(pool:TransactionPool,input:RecordWeek
         throw new Error("Week continuity already recorded");
       await tx.query(
         `INSERT INTO ppw_week_continuity_assessments
-          (world_id,year,week,promotion_id,status,show_id,controller_player_id)
-         SELECT $1,$2,$3,promotion_id,status,show_id,controller_player_id
+          (world_id,year,week,promotion_id,status,show_id,controller_player_id,ai_head_booker)
+         SELECT $1,$2,$3,promotion_id,status,show_id,controller_player_id,EXISTS(
+           SELECT FROM ppw_promotion_controls control
+           WHERE control.world_id=$1 AND control.active AND control.ai_head_booker
+            AND control.promotion_id=proposed.promotion_id AND control.player_id=proposed.controller_player_id)
            FROM unnest($4::text[],$5::text[],$6::text[],$7::text[])
              AS proposed(promotion_id,status,show_id,controller_player_id)`,
         [input.worldId,state.year,state.week,

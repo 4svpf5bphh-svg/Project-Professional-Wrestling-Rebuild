@@ -20,7 +20,7 @@ export interface StaffPort{
  saveGorilla?(input:{requestId:string;expectedRevision:number;policy:GorillaPolicy}):Promise<unknown>;
  save(input:{requestId:string;expectedRevision:number;
   allowUnfinishedFallback:boolean;allowLogisticsFallback:boolean;
-  autoRenewSameTerms:boolean;
+  autoRenewSameTerms:boolean;aiHeadBooker?:boolean;
   permittedDays:number[];permittedVenueIds:string[]}):Promise<unknown>;
  hire(input:{requestId:string;expectedRevision:number;staffId:string;
   weeklySalary:number;termWeeks:52|104}):Promise<unknown>;
@@ -49,7 +49,7 @@ const urgencyRank={ACTION:0,WATCH:1,CLEAR:2};
 const agendaLabels={ACTION:"Needs attention",WATCH:"Worth a look",CLEAR:"Routine"};
 export function mountStaffDesk(root:HTMLElement,port:StaffPort,initialPane:StaffPane="MEETINGS"){
  let view:StaffView|null=null,loading=false,saving=false,error="",notice="";
- let fallback=false,logistics=false,autoRenew=false;
+ let headBooker=false,fallback=false,logistics=false,autoRenew=false;
  let gorillaPolicy:GorillaPolicy="STICK_TO_CARD";
  let days=new Set<number>(),venues=new Set<string>(),requestId="";
  let department:StaffRole="ROAD_AGENT",termWeeks:52|104=52;
@@ -63,7 +63,7 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort,initialPane:Staff
   if(view&&(view.year!==v.year||view.week!==v.week||view.worldRevision!==v.worldRevision)){
    consultation=undefined;consultError="";
   }
-  view=v;fallback=v.allowUnfinishedFallback;logistics=v.allowLogisticsFallback;
+  view=v;headBooker=!!v.aiHeadBooker;fallback=v.allowUnfinishedFallback;logistics=v.allowLogisticsFallback;
   gorillaPolicy=v.gorillaPolicy??"STICK_TO_CARD";
   autoRenew=v.autoRenewSameTerms;days=new Set(v.permittedDays);
   venues=new Set(v.permittedVenueIds);
@@ -107,6 +107,7 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort,initialPane:Staff
   saving=true;error="";notice="";render();
   try{
    const result=await port.save({requestId:id,expectedRevision:view.worldRevision,
+    ...(headBooker!==!!view.aiHeadBooker?{aiHeadBooker:headBooker}:{}),
     allowUnfinishedFallback:fallback,allowLogisticsFallback:logistics,
     autoRenewSameTerms:autoRenew,permittedDays:logistics?[...days].sort():[],
     permittedVenueIds:logistics?[...venues].sort():[]});
@@ -389,8 +390,11 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort,initialPane:Staff
   if(pane==="MARKET"){root.append(market);return;}
   const continuity=el("section","ppw-staff-panel");
   continuity.append(el("h2","","Show cover and delegation"),
+   toggle("AI Head Booker",
+    "From Y"+view.year+" W"+view.week+" at World Lock, book missing regular cards and planned PPVs. Your cards and creative terms take priority. You still manage contracts, finances, staff, programmes and Backstage. Save with this off to pause before lock.",
+    headBooker,v=>{headBooker=v;},!view.canEdit||saving),
    toggle("Emergency cover for an unfinished show",
-    "Staff can arrange a fallback if you miss World Lock; existing scripted finishes remain untouched.",
+    "Separate emergency singles cover if you miss World Lock. Existing scripts stay intact.",
     fallback,v=>{fallback=v;},!view.canEdit||saving),
    toggle("Delegate same-terms wrestler renewals",
     "Your employed Talent Manager submits unchanged terms close to expiry. Wrestlers can refuse.",
@@ -411,6 +415,7 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort,initialPane:Staff
     !view.canEdit||saving));
    continuity.append(el("h3","","Approved venues"),venuesBlock);
   }
+  if(view.bookerNotice)continuity.append(el("p","ppw-alert",view.bookerNotice));
   if(view.lockedLogisticsDelegated)continuity.append(el("p","ppw-staff-muted",
    "This week's scheduling instructions are already frozen."));
   continuity.append(button(saving?"Saving…":"Save staff instructions",()=>void save(),

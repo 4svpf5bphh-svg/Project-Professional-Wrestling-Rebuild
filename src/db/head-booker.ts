@@ -1,0 +1,323 @@
+import {createHash} from "node:crypto";
+import {administrationVenueOverBudgetSql} from "./financial-administration.js";
+import type {SqlRows} from "./world-operations.js";
+import {withWorldTransaction,type TransactionPool} from "./transaction.js";
+import {cardWriter,type SaveCardEditorInput,type CardEditorIdentity} from "./show-card-editor.js";
+import {checkAndPrepareShow} from "./ready-prepared-show.js";
+import {readWorldAiBookingContext,type AiBookingContext} from "./ai-booking-context.js";
+import {readAiTagSeparations} from "./ai-programmes.js";
+import {plannedPromiseBookingSql} from "./backstage-promise-sql.js";
+import {broadcastAgreementSql} from "./show-programme-sql.js";
+import {incidentRestrictedSql} from "./backstage-incident-availability.js";
+import {showProgramme} from "../domain/show-delivery.js";
+import {defaults,regularNight,type ShowSeries} from "../domain/show-calendar.js";
+import {scheduledSeriesOnWeek,type AnnualPremiumEvent} from "../domain/annual-premium-plan.js";
+import {advertisedAttraction} from "../domain/ai-attractions.js";
+import {aiPromotionStrategy} from "../domain/ai-promotion-strategy.js";
+import {inauguralPair,chooseAiWorldCard,chooseAiTelevisionCard,chooseAiTitleChallenger,fitAiTelevisionSlot,programmeAiCard,
+ type AiRosterCandidate,type AiCardInput} from "../domain/ai-world-card.js";
+import {normalizeBookableMatch} from "../domain/bookable-match.js";
+import {buildBookedSegmentPayload} from "../domain/segment-booking.js";
+import {originalTravelCost,originalTicketYield,type TicketStrategy,type ShowTier} from "../domain/legacy-show-economics.js";
+import {eventProductionBudget} from "../domain/event-financial-preview.js";
+import type {ProductionLevel} from "../domain/staff-production.js";
+import type {ExistingShowBooking} from "../domain/staff-show-schedule.js";
+import {creativeApprovalRequired,creativeReviewsInTransaction} from "./match-creative-consent.js";
+
+type Controller=Omit<CardEditorIdentity,"showId">;
+type Talent=AiRosterCandidate&{name:string;creativeControl:string};
+type Venue={id:string;market:string;capacity:number;hire:number;spending:number};
+type Plan={id:string;pricing:TicketStrategy;name:string;series:string|null;premium:boolean;day:number|null;venue:string|null;
+ level:ProductionLevel;empty:boolean;importance:number;people:string[];titles:string[]};
+type PromiseTerm={contract?:string;role?:string;manager?:string;id:string;kind:string;title:string|null;due:number};
+type Office=Controller&{cadence:number;major:number;start_year:number;
+ year:number;week:number;idx:number;revision:string;seed:string;name:string;tier:ShowTier;
+ risk:number;quality:number;stars:number;cash:number;support:number;fee_limit:number|null;
+ offer:string|null;airing:number|null;legacy:boolean;home:string;roster:Talent[];venues:Venue[];
+ series:ShowSeries[];annual:AnnualPremiumEvent[]|null;plans:Plan[];terms:PromiseTerm[];
+ directions:{id:string;choice:string}[];last_nights:Record<string,number>|null;
+};
+const canBook=(message:string)=>new Error("Head Booker · "+message);
+
+/** A single promotion in the advance window, never another manager's draft.
+ * World generation supplies the frozen controller and the shared claims. */
+async function office(tx:SqlRows,owner:Controller,selected?:string){
+ const [row]=await tx.query<Office>(`
+ WITH scope AS MATERIALIZED (
+  SELECT w.world_id,w.revision,w.major_event_interval_weeks AS major,w.premium_plan_start_year AS start_year,w.seed::text,coalesce(target.year,w.year) AS year,coalesce(target.week,w.week) AS week,
+   (coalesce(target.year,w.year)-1)*52+coalesce(target.week,w.week)-1 AS idx
+  FROM ppw_worlds w JOIN ppw_promotion_controls c ON c.world_id=w.world_id AND c.active
+   AND c.promotion_id=$2 AND c.player_id=$3
+  JOIN ppw_memberships m ON m.world_id=w.world_id AND m.player_id=c.player_id AND m.status='ACTIVE'
+  LEFT JOIN ppw_booking_drafts target ON target.world_id=w.world_id AND target.promotion_id=$2 AND target.draft_id=$4
+  WHERE w.world_id=$1 AND (
+   ($4::text IS NOT NULL AND w.phase='OPEN' AND w.next_lock_at>clock_timestamp() AND target.status='DRAFT'
+    AND (target.year-1)*52+target.week-1 BETWEEN (w.year-1)*52+w.week-1 AND (w.year-1)*52+w.week+5)
+   OR ($4 IS NULL AND w.phase='RESOLVING' AND EXISTS(SELECT FROM ppw_week_continuity_assessments a
+    WHERE (a.world_id,a.promotion_id,a.year,a.week)=(w.world_id,$2,w.year,w.week)
+     AND a.controller_player_id=$3 AND a.ai_head_booker)))
+ )
+ SELECT o.*,p.event_cadence_weeks cadence,p.name,p.tier,p.home_market_id home,p.ai_risk_tolerance risk,p.ai_match_quality_preference quality,
+  p.ai_star_preference stars,(p.cash-coalesce(plan.cash_reserve,0))::float8 cash,plan.show_talent_limit::float8 fee_limit,
+  (coalesce(p.weekly_media_income,0)+coalesce(p.weekly_sponsor_income,0))::float8 support,
+  coalesce(p.weekly_media_income,0)>0 legacy,network.offer_code offer,network.airing_day airing,
+  (SELECT events FROM ppw_annual_premium_plans WHERE world_id=$1 AND promotion_id=$2 AND year=o.year) annual,
+  (SELECT jsonb_object_agg(series,day) FROM (
+   SELECT DISTINCT ON (show_series_id) coalesce(show_series_id,'') series,show_day AS day FROM ppw_booking_drafts
+   WHERE world_id=$1 AND promotion_id=$2 AND status='SUBMITTED' AND booking_class='REGULAR'
+    AND (year-1)*52+week-1 BETWEEN o.idx-13 AND o.idx-1 ORDER BY show_series_id,year DESC,week DESC LIMIT 8
+  ) recent) last_nights,
+  ARRAY(SELECT jsonb_build_object('seriesId',series_id,'name',name,'active',active,'role',role,
+    'importance',importance,'eventType',event_type,'cadenceWeeks',cadence_weeks,'anchorWeek',anchor_week)
+    FROM ppw_show_series WHERE world_id=$1 AND promotion_id=$2 ORDER BY series_id LIMIT 64) series,
+  ARRAY(SELECT jsonb_build_object('id',d.draft_id,'pricing',coalesce(d.ticket_strategy,'STANDARD'),'name',d.show_name,'series',d.show_series_id,'day',d.show_day,
+    'premium',d.booking_class='PREMIUM','venue',d.venue_id,'importance',d.event_importance,'level',coalesce(d.production_level,'STANDARD'),
+    'empty',d.status='DRAFT' AND d.lock_ready_fingerprint IS NULL AND d.skeleton_plan IS NULL AND
+      NOT EXISTS(SELECT FROM ppw_card_slots WHERE world_id=$1 AND draft_id=d.draft_id),
+    'people',ARRAY(SELECT DISTINCT who->>'personId' FROM ppw_card_slots s CROSS JOIN LATERAL jsonb_array_elements(s.payload->'participants') who
+      WHERE s.world_id=$1 AND s.draft_id=d.draft_id),
+    'titles',ARRAY(SELECT payload->>'championshipId' FROM ppw_card_slots WHERE world_id=$1 AND draft_id=d.draft_id AND payload?'championshipId'))
+   FROM ppw_booking_drafts d WHERE d.world_id=$1 AND d.promotion_id=$2 AND d.year=o.year AND d.week=o.week
+    AND d.status IN ('DRAFT','SUBMITTED') ORDER BY d.draft_id LIMIT 3) plans,
+  ARRAY(SELECT jsonb_build_object('id',venue_id,'market',market_id,'hire',weekly_hire_cost,'capacity',capacity,'spending',m.spending_index)
+   FROM ppw_venues v JOIN ppw_markets m USING(world_id,market_id)
+   WHERE world_id=$1 AND v.status='ACTIVE' AND NOT ${administrationVenueOverBudgetSql("p","v")}
+    AND EXISTS(SELECT FROM ppw_promotion_market_states ps WHERE ps.world_id=v.world_id AND ps.market_id=v.market_id AND ps.promotion_id=$2) AND m.spending_index IS NOT NULL AND weekly_hire_cost IS NOT NULL
+    AND capacity IS NOT NULL ORDER BY (market_id=p.home_market_id) DESC,weekly_hire_cost,venue_id LIMIT 256) venues,
+  ARRAY(SELECT jsonb_build_object('id',person_id,'kind',decision,'title',promised_championship_id,'due',due_week_index,
+   'contract',source_contract_id,'role',promised_role,'manager',management_context->>'managerId')
+   FROM ppw_backstage_requests req WHERE world_id=$1 AND promotion_id=$2 AND status='PROMISED'
+    AND due_week_index>=o.idx AND NOT EXISTS(SELECT FROM (${plannedPromiseBookingSql("req","o.idx")}) kept
+     WHERE kept.year=o.year AND kept.week=o.week) ORDER BY due_week_index,request_id LIMIT 100) ||
+  ARRAY(SELECT jsonb_build_object('id',person_id,'kind',kind,'title',championship_id,'due',due)
+   FROM ppw_story_commitments WHERE world_id=$1 AND promotion_id=$2 AND status='PROMISED'
+    AND due>=o.idx ORDER BY due,commitment_id LIMIT 100) terms,
+  ARRAY(SELECT jsonb_build_object('id',d.programme_id,'choice',d.choice) FROM (
+   SELECT DISTINCT ON(programme_id) programme_id,choice,chosen_week_index FROM ppw_programme_postshow_directions
+    WHERE world_id=$1 AND promotion_id=$2 ORDER BY programme_id,chosen_week_index DESC,chosen_at DESC
+   ) d WHERE NOT EXISTS(SELECT FROM ppw_programme_resolved_activities a WHERE a.world_id=$1 AND a.promotion_id=$2
+    AND a.programme_id=d.programme_id AND a.week_index>d.chosen_week_index) LIMIT 100) directions
+ FROM scope o JOIN ppw_promotions p ON p.world_id=o.world_id AND p.promotion_id=$2 AND p.lifecycle='ACTIVE'
+ LEFT JOIN ppw_promotion_spending_plans plan ON plan.world_id=o.world_id AND plan.promotion_id=$2
+ LEFT JOIN LATERAL (${broadcastAgreementSql("o.world_id","$2","o.idx")}) network ON true
+ `,[owner.worldId,owner.promotionId,owner.playerId,selected??null]);
+ if(!row)throw canBook("No editable show or active permission for this week.");
+ const roster=await tx.query<Talent&Record<string,unknown>>(`
+ SELECT c.person_id "personId",c.contract_id "contractId",p.name,p.booking_division "bookingDivision",
+  coalesce(p.weekly_service_capacity,7) "weeklyCapacity",p.momentum,p.popularity,p.recognition,p.presentation,
+  p.match_craft "matchCraft",p.fatigue,p.safety,p.career_stage "careerStage",c.role_expectation "roleExpectation",
+  c.expires_week_index "contractExpires",c.remaining_dates "remainingDates",c.appearance_fee::float8 "appearanceFee",
+  c.creative_control "creativeControl",true "ownContract"
+ FROM ppw_contracts c JOIN ppw_people p USING(world_id,person_id)
+ WHERE c.world_id=$1 AND c.promotion_id=$2 AND c.status='SIGNED' AND $3 BETWEEN c.start_week_index AND c.expires_week_index
+  AND (c.remaining_dates>0 OR c.family='EXCLUSIVE' AND c.remaining_dates IS NULL)
+  AND p.status='ACTIVE' AND NOT p.manager_only AND p.booking_division IS NOT NULL
+  AND p.momentum IS NOT NULL AND p.popularity IS NOT NULL AND p.recognition IS NOT NULL
+  AND p.presentation IS NOT NULL AND p.match_craft IS NOT NULL
+  AND NOT ${incidentRestrictedSql("p.world_id","p.person_id","$3")}
+  AND NOT EXISTS(SELECT FROM ppw_medical_absences a WHERE a.world_id=$1 AND a.person_id=p.person_id
+   AND a.status='ACTIVE' AND a.cleared_week_index>$3)
+  AND NOT EXISTS(SELECT FROM ppw_contracts x WHERE x.world_id=$1 AND x.person_id=p.person_id
+   AND x.promotion_id<>$2 AND x.status='SIGNED' AND x.family='EXCLUSIVE' AND $3 BETWEEN x.start_week_index AND x.expires_week_index)
+ ORDER BY c.person_id,c.contract_id LIMIT 257`,[owner.worldId,owner.promotionId,row.idx]);
+ if(roster.length>256||row.plans.length>2)throw canBook("Review this schedule manually.");
+ return {...row,...owner,roster:[...roster]};
+}
+
+type Resources={booked:ExistingShowBooking[];reserved:Map<string,number>;context:AiBookingContext;separated?:ReadonlySet<string>};
+function suggestion(o:Office,plan:Plan,r:Resources,automatic:boolean){
+ const {worldId,promotionId,year,week,idx}=o;
+ const {booked,context}=r;
+ const other=o.plans.filter(x=>x.id!==plan.id);
+ const day=plan.day??(plan.premium?null:regularNight(o.name,plan.series,o.airing,o.last_nights));
+ if(!plan.empty)throw canBook("Only empty cards without a saved outline can be delegated.");
+ if(!plan.premium&&o.airing&&day!==o.airing)throw canBook("Review the signed broadcast day in Planner.");
+ const venues=o.venues.filter(v=>(!plan.venue||v.id===plan.venue)&&v.hire<o.cash);
+ if(!venues.length)throw canBook("No available venue within the budget.");
+ const blocked=new Set(o.terms.filter(t=>t.kind==="AGREE_REST").map(t=>t.id));
+ if(automatic)for(const p of o.roster)if(p.creativeControl==="FULL_APPROVAL")blocked.add(p.personId);
+ const roster=o.roster.filter(p=>!blocked.has(p.personId)&&
+  (p.remainingDates==null||p.remainingDates>(r.reserved.get(p.contractId)??0))&&
+  !booked.some(b=>b.day===day&&b.personIds.includes(p.personId)));
+ const programme=showProgramme({bookingClass:plan.premium?"PREMIUM":"REGULAR",tier:o.tier,
+  seriesName:plan.name,offerCode:o.offer,hasLegacyTv:o.legacy});
+ const recentResults=[...context.recentSingles.get(promotionId)??[],...context.recentTags.get(promotionId)??[]];
+ const certifiedLineups=context.lineups.get(promotionId);
+ const profile={worldSeed:o.seed,promotionId,year,week,riskTolerance:o.risk??50,matchQualityPreference:o.quality??50,starPreference:o.stars??50};
+ const terms=o.terms.filter(t=>t.kind!=="RETURN_MATCH"||!other.some(x=>x.people.includes(t.id)&&(!t.title||x.titles.includes(t.title))));
+ const promises=terms.filter(t=>t.kind.startsWith("PROMISE_")||t.kind==="RETURN_MATCH").sort((a,b)=>a.due-b.due);
+ const direction=(id:string)=>o.directions.find(d=>d.id===id)?.choice;
+ const stories=context.programmes.get(promotionId)??[];
+ const reservedTitles=new Set(other.flatMap(x=>x.titles));
+ const titlePool=(context.championships.get(promotionId)??[]).filter(t=>!reservedTitles.has(t.championshipId));
+ const room=Math.min(o.fee_limit??Infinity,o.cash-venues[0]!.hire);
+ const book=(cast:AiRosterCandidate[])=>{
+  const featured:NonNullable<AiCardInput["featuredPairs"]>[number][]=[];
+  const title=titlePool.find(t=>promises.some(p=>p.title===t.championshipId))??
+   (plan.premium||idx%4===3?titlePool[0]:idx%4===0?titlePool.find(t=>!t.holderId):undefined);
+  if(title&&!title.holderId){
+   const pair=inauguralPair(cast,title.bookingDivision);
+   if(pair)featured.push({...pair,kind:"VACANT_SINGLES_TITLE",championshipId:title.championshipId,heat:title.heat});
+  }
+  if(title?.holderId){
+   const holderId=title.holderId;
+   const eligible=cast.filter(p=>!o.terms.some(t=>t.kind==="LAST_CHANCE"&&t.title===title.championshipId&&t.id===p.personId));
+   const owed=promises.find(t=>t.title===title.championshipId);
+   const challenger=owed?eligible.find(p=>p.personId===owed.id):chooseAiTitleChallenger({...profile,
+    roster:eligible,holderId,championshipId:title.championshipId,certifiedLineups,recentResults});
+   if(challenger&&challenger.personId!==holderId)featured.push({kind:"SINGLES_TITLE",aId:holderId,bId:challenger.personId,
+    holderId,championshipId:title.championshipId,heat:title.heat});
+  }
+  for(const story of stories){
+   const choice=direction(story.programmeId);
+   if(!choice&&idx%2===1||choice==="PURSUE_REMATCH")
+    featured.push({...story,heat:choice?100:story.heat});
+  }
+  const ids=new Set(cast.map(p=>p.personId));
+  return chooseAiWorldCard({...profile,worldId,showId:plan.id,roster:cast,programme,
+   eventType:plan.premium?"MAJOR":"REGULAR",tier:o.tier,appearanceRoom:room,
+   strategy:aiPromotionStrategy(profile),activeVenues:venues.map(v=>v.id),
+   preferredVenueIds:venues.filter(v=>v.market===o.home).map(v=>v.id),bookedShows:booked,
+   contractedDay:day,excludedDays:other.flatMap(x=>x.day?[x.day]:[]),allowMultiWay:cast.length>=14,certifiedLineups,recentResults,
+   promisedPeople:promises.map(t=>t.id),featuredPairs:featured,
+   protectedProgrammePairs:stories.filter(s=>direction(s.programmeId)==="LET_STAND"||direction(s.programmeId)==="PLAN_RETALIATION").map(s=>[s.aId,s.bId]),
+   establishedTeams:context.teams.filter(t=>ids.has(t.aId)&&ids.has(t.bId)),separatedTagPairs:r.separated,
+   establishedPartners:[...ids].flatMap(aId=>(context.partners.get(aId)??[]).filter(bId=>ids.has(bId)&&aId<bId).map(bId=>({aId,bId}))),
+   tagTitles:context.tagChampionships.get(promotionId)?.filter(t=>!reservedTitles.has(t.championshipId)&&!!t.holderTeamId),
+   attraction:plan.premium?advertisedAttraction(o.name,plan.series??"",plan.name):undefined});
+ };
+ const card=plan.premium?book(roster):chooseAiTelevisionCard(roster,new Set(other.filter(p=>p.premium).flatMap(p=>p.people)),book,programme);
+ if(card.status!=="READY")throw canBook(card.reason==="NO_VENUE_OR_DAY"?"No free venue on the scheduled day.":"No eligible pair with available dates.");
+ const cast=new Map(roster.map(p=>[p.personId,p]));
+ const people=(id:string)=>({personId:id,contractId:cast.get(id)!.contractId});
+ const promisedSpeaker=promises.find(t=>t.kind==="PROMISE_SEGMENT"&&cast.has(t.id));
+ const story=stories.find(s=>direction(s.programmeId)==="PLAN_RETALIATION"&&cast.has(s.aId)&&cast.has(s.bId));
+ const speaker=promisedSpeaker?.id??story?.aId;
+ const primary=speaker?buildBookedSegmentPayload({slotId:"booker-promo",position:0,kind:"PROMO",
+  actorIds:[speaker],targetIds:[],outcome:"HAPPENS",durationMinutes:5},[people(speaker)]):undefined;
+ const bouts=[...fitAiTelevisionSlot(card.matches,programme,primary)];
+ // A promised headline spot follows the actual last match in running order.
+ const feature=promises.find(t=>t.kind==="PROMISE_FEATURED"&&t.role==="MAIN_EVENT");
+ const headline=feature?bouts.findIndex(m=>m.participants.some(p=>p.personId===feature.id)):-1;
+ if(headline>=0&&headline<bouts.length-1)bouts.push(...bouts.splice(headline,1));
+ const angles=[...primary?[primary]:[],...programmeAiCard({matches:bouts,primary,programme,roster})];
+ const matches=bouts.map((m,i)=>{
+  const rule=m.championshipId?context.titleRules.get(promotionId)?.get(m.championshipId):null;
+  const protect=automatic&&m.participants.some(p=>p.personId!==m.scriptedWinner&&cast.get(p.personId)?.creativeControl==="PROTECTED_FINISHES")
+    &&["CLEAN_PIN","SUBMISSION"].includes(m.plannedFinish);
+  const payload=normalizeBookableMatch({...m,matchType:m.matchType??"SINGLES",
+   ...(protect?{plannedFinish:"PROTECTED_FINISH",stipulation:undefined}:{}),
+   ...(rule==="HARDCORE"?{stipulation:"HARDCORE"}:{}),
+   ...(rule==="TIMED_PURE"?{plannedLengthMinutes:Math.min(20,m.plannedLengthMinutes),plannedFinish:"CLEAN_PIN"}:{})});
+  return {slotId:"booker-match-"+i,payload};
+ });
+ const segments=angles.map(payload=>({slotId:payload.slotId,payload,
+  programmeId:payload===primary&&story&&speaker===story.aId?story.programmeId:null}));
+ const runningOrder=matches.flatMap((m,i)=>[...segments.filter(x=>x.payload.position===i).map(s=>s.slotId),m.slotId]);
+ const used=new Set([...matches,...segments].flatMap(m=>m.payload.participants.map(p=>p.personId)));
+ const selected=roster.filter(p=>used.has(p.personId));
+ const venue=venues.find(v=>v.id===card.schedule.venueId)!;
+ const cost=venue.hire+eventProductionBudget(o.tier,plan.premium?"MAJOR":"REGULAR",venue.hire,venue.capacity*originalTicketYield(plan.pricing,venue.spending),o.support,plan.level,venue.capacity)+
+  originalTravelCost(o.tier,used.size,venue.market!==o.home);
+ const fees=selected.reduce((sum,p)=>sum+(p.appearanceFee??0),0);
+ if(fees>room||cost+fees>o.cash)throw canBook("Insufficient spending room for this show.");
+ const unmet=promises.filter(t=>!matches.some(({payload:m},i)=>m.participants.some(p=>p.personId===t.id&&
+  (t.kind!=="PROMISE_FEATURED"||p.contractId===t.contract&&i>=matches.length-(t.role==="MAIN_EVENT"?1:2)))&&
+  (!t.title||t.title===m.championshipId)&&t.kind!=="PROMISE_SEGMENT")&&
+  !(t.kind==="PROMISE_SEGMENT"&&angles.some(a=>a.actorIds.includes(t.id)&&(!t.manager||a.actorIds.includes(t.manager)))));
+ if(automatic&&unmet.some(t=>t.due<=idx&&o.roster.some(p=>p.personId===t.id)))throw canBook("A due commitment needs manual review.");
+ return {matches,segments,runningOrder,selected,venue,day:card.schedule.day,cost:cost+fees,unmet:unmet.length,
+  minutes:bouts.reduce((n,m)=>n+m.plannedLengthMinutes,0)+angles.reduce((n,a)=>n+(a.durationMinutes??5),0),target:programme.targetMinutes};
+}
+
+export async function previewHeadBooker(pool:TransactionPool,input:CardEditorIdentity&{requestId:string;expectedRevision:number}){
+ return withWorldTransaction(pool,async tx=>{
+  await tx.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY",[]);
+  const {worldId,promotionId,showId,requestId,expectedRevision}=input;
+  try{
+  const o=await office(tx,input,showId);
+  if(+o.revision!==expectedRevision)throw canBook("World changed. Reload this show.");
+  const plan=o.plans.find(x=>x.id===showId);
+  if(!plan?.empty)throw canBook("Choose an empty card without a saved outline.");
+  if(!plan.venue||!plan.day)throw canBook("Choose a venue and day in Planner first.");
+  const context=await readWorldAiBookingContext(tx,worldId,[promotionId],o.idx);
+  const separated=await readAiTagSeparations(tx,worldId,[promotionId],o.idx);
+  const other=o.plans.filter(p=>p.id!==showId);
+  const booked=other.flatMap(p=>p.day&&p.venue?[{showId:p.id,day:p.day,venueId:p.venue,personIds:p.people}]:[]);
+  const reserved=new Map(o.roster.filter(p=>other.some(q=>q.people.includes(p.personId))).map(p=>[p.contractId,1]));
+  const {matches,segments,runningOrder,selected,minutes,target,unmet}=suggestion(o,plan,
+   {context,separated:separated.get(promotionId),reserved,booked},false);
+  await cardWriter({...input,matches,segments,runningOrder},"PREVIEW")(tx);
+  const concerns=await creativeReviewsInTransaction(tx,worldId,[{showId,promotionId,weekIndex:o.idx,
+   slots:matches.map(m=>({slot_id:m.slotId,kind:"MATCH",payload:m.payload}))}]);
+  return {showId,requestId,revision:expectedRevision,matches,segments,runningOrder,minutes,target,unmet,
+   approvals:creativeApprovalRequired(concerns).length,
+   selected:selected.map(p=>({personId:p.personId,contractId:p.contractId,name:p.name,
+    appearanceFee:p.appearanceFee,creativeControl:p.creativeControl,division:p.bookingDivision,
+    popularity:p.popularity,recognition:p.recognition,fatigue:p.fatigue,safety:p.safety}))};
+  }catch(error){
+   if(error instanceof Error&&error.message.startsWith("Head Booker · "))
+    return {showId,requestId,revision:expectedRevision,reason:error.message};
+   throw error;
+  }
+ });
+}
+
+export type HeadCard={promotionId:string;showId:string;day:number;venueId:string;matches:number;minutes:number;target:number};
+/** Only called inside the seeded generation command. Prepare each missing show
+ * with the same authority and financial snapshot as a confirmed manual card. */
+export async function bookMissingShows(tx:SqlRows,input:Controller&{requestId:string;expectedRevision:number},r:Resources){
+ const o=await office(tx,input);
+ const {worldId,promotionId,year,week}=o;
+ const series=o.series.length?o.series:defaults(o.name,o.cadence,o.major??4);
+ const annual=o.annual??(year>=o.start_year?[]:undefined);
+ const due=scheduledSeriesOnWeek(series,year,week,annual?new Map([[year,annual]]):undefined);
+ const cards:HeadCard[]=[],reasons:string[]=[];
+ for(const premium of [false,true]){
+  const existing=o.plans.find(x=>x.premium===premium);
+  const target=due.find(x=>(x.eventType==="MAJOR")===premium);
+  if(existing?!existing.empty:!target)continue;
+  if(!target&&!premium){reasons.push("Head Booker · Off-cadence draft preserved.");continue;}
+  const plan:Plan=existing??{
+   id:"head-"+createHash("sha256").update(JSON.stringify([worldId,promotionId,year,week,premium])).digest("hex"),
+   name:target!.name,series:target!.seriesId,importance:target!.importance,premium,empty:true,day:null,
+   venue:null,level:"STANDARD",pricing:"STANDARD",people:[],titles:[]};
+  const showId=plan.id;
+  await tx.query("SAVEPOINT delegated_show",[]);
+  try{
+   const card=suggestion(o,plan,r,true);
+   const {venue,day,matches,selected}=card;
+   if(existing){
+    await tx.query(`UPDATE ppw_booking_drafts SET show_day=coalesce(show_day,$3),
+     venue_id=coalesce(venue_id,$4),market_id=coalesce(market_id,$5)
+     WHERE world_id=$1 AND draft_id=$2 AND status='DRAFT' AND (show_day IS NULL OR venue_id IS NULL)`,
+     [worldId,showId,day,venue.id,venue.market]);
+   }else{
+    await tx.query(`INSERT INTO ppw_booking_drafts(world_id,draft_id,promotion_id,year,week,status,show_day,
+     event_type,market_id,venue_id,ticket_strategy,booking_class,show_series_id,show_name,event_importance)
+     VALUES($1,$2,$3,$4,$5,'DRAFT',$6,$7,$8,$9,'STANDARD',$10,$11,$12,$13)`,
+     [worldId,showId,promotionId,year,week,day,target!.eventType,venue.market,venue.id,
+      premium?"PREMIUM":"REGULAR",plan.series,plan.name,plan.importance]);
+   }
+   const write:SaveCardEditorInput={...input,showId,matches,segments:card.segments,runningOrder:card.runningOrder};
+   await cardWriter(write,"LOCK")(tx);
+   await checkAndPrepareShow(tx,write);
+   const saved=await tx.query(`UPDATE ppw_booking_drafts SET status='SUBMITTED',revision=revision+1
+    WHERE world_id=$1 AND draft_id=$2 AND status='DRAFT' AND lock_ready_fingerprint IS NOT NULL RETURNING draft_id`,[worldId,showId]);
+   if(!saved.length)throw Error("Delegated card missing confirmation");
+   const people=selected.map(p=>p.personId);
+   r.booked.push({showId,day,personIds:people,venueId:venue.id});
+   for(const p of selected)r.reserved.set(p.contractId,(r.reserved.get(p.contractId)??0)+1);
+   o.cash-=card.cost;
+   Object.assign(plan,{day,people,empty:false,venue:venue.id,titles:matches.flatMap(m=>m.payload.championshipId?[m.payload.championshipId]:[])});
+   if(!existing)o.plans.push(plan);
+   cards.push({promotionId,showId,day,venueId:venue.id,matches:matches.length,minutes:card.minutes,target:card.target});
+  }catch(error){
+   if(!(error instanceof Error)||"code" in error||!/^Head Booker · |creative agreement|medical|contract|title|commitment|exceeds the|venue unavailable/i.test(error.message))throw error;
+   await tx.query("ROLLBACK TO SAVEPOINT delegated_show",[]);
+   reasons.push(error.message.startsWith("Head Booker")?error.message:"Head Booker · Card requires contract, title or creative review.");
+  }
+  await tx.query("RELEASE SAVEPOINT delegated_show",[]);
+ }
+ return {cards,reasons,off:!due.some(x=>x.eventType==="REGULAR")&&!o.plans.some(x=>!x.premium)};
+}

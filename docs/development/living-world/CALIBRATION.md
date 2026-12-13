@@ -1,5 +1,10 @@
 # Living World — reusable calibration evidence
 
+## 2026-12-13 · MPR8.4 · Head Booker preview and weekly authority
+
+Parent `83e5aec71708d3567dd7983aec18a3fee785a44c`. Both booking modes implemented with additive migration 0241. Typecheck, signed preview and revocation, 66 focused checks and the corrected disclosure test passed. Complete the running 12-week rehearsal and integrated checks before review. [Evidence](../mpr8-4/EVIDENCE.md). Resume from the verified tip of `multiplayer-readiness/mpr8-4-player-experience`. Single writer. No release or MPR9.
+
+
 ## 2026-12-13 · MPR8.4 · Office, Booking Room and private Notebook
 
 Parent `53b3d88d6bbab9036540ddccf35bf1456c64c7cc`. A and B implemented. Signed Chromium, 54 focused checks and 104 browser cases passed including three updated notification journeys on retry. Baseline lock 515 statements. Continue C and D with the authentic offline export and final evidence. [Evidence](../mpr8-4/EVIDENCE.md). Resume from the verified tip of `multiplayer-readiness/mpr8-4-player-experience`. Single writer. No release or MPR9.

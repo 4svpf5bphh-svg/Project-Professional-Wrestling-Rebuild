@@ -121,6 +121,7 @@ export function mountBookingPage(root:HTMLElement,scope:Scope,
   },
   openKayfabe:navigate("kayfabe",()=>
    mountKayfabePage(root,scope,()=>mountCardEditor(root,port))),
+  previewHeadBooker:input=>call("previewHeadBooker",input),
   save:({requestId,expectedRevision,matches,segments,runningOrder})=>
    call("save",{requestId,expectedRevision,matches,segments,runningOrder}),
   confirmReady:({requestId,expectedRevision})=>

@@ -126,6 +126,8 @@ export interface CardEditorPort{
  openBusiness?():void;
  openStaff?():void;
  openDelegation?():void;
+ previewHeadBooker?(input:{requestId:string;expectedRevision:number}):
+  ReturnType<typeof import("../db/head-booker.js").previewHeadBooker>;
  notebook?:()=>ReturnType<typeof import("../db/bookers-notebook-sql.js").readNotebook>;
  notebookProfile?:(id:string)=>void;
  openGorilla?(showId:string,refresh:()=>void):void;
@@ -600,6 +602,29 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   }catch(error){skeletonError=errorText(error);}
   finally{skeletonBusy=false;render();}
  }
+ let delegateOpen=false,suggestionVisible=false;
+ async function suggestCard(){
+  if(!view||!mutable()||view.ready||order.length||dirty||!port.previewHeadBooker)return;
+  const origin=view,requestId=crypto.randomUUID();
+  saving=true;error="";render();
+  try{
+   const draft=await port.previewHeadBooker({requestId,expectedRevision:origin.worldRevision});
+   if(view!==origin||draft.requestId!==requestId||draft.showId!==origin.showId||
+     draft.revision!==view.worldRevision||dirty||order.length||!root.isConnected)return;
+   if(draft.reason!==undefined){error=draft.reason;return;}
+   const bouts=draft.matches.map(m=>restoreEditorMatch(m.slotId,m.payload));
+   const angles=draft.segments.map(a=>({...restoreEditorSegment(a.slotId,a.payload),programmeId:a.programmeId}));
+   for(const p of draft.selected)roster.set(p.personId,{...p,available:true,reason:"AVAILABLE"});
+   for(const m of bouts){matches.set(m.slotId,m);explicitlyScripted.add(m.slotId);}
+   for(const a of angles)segments.set(a.slotId,a);
+   order=draft.runningOrder;
+   markDirty();delegateOpen=false;suggestionVisible=true;
+   success="AI Head Booker · Unsaved suggestion for your roster and "+draft.target+" min slot. "+
+    draft.minutes+" min planned. "+(draft.approvals?draft.approvals+" approval(s) to review after saving. ":"")+
+    (draft.unmet?draft.unmet+" commitment(s) still to cover. ":"")+"Edit or save to review.";
+  }catch(e){error=errorText(e);}
+  finally{saving=false;render();}
+ }
  async function load(){
   firstTalentPage=null;
   loading=true;render();
@@ -676,7 +701,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
      stamina:p.stamina,safety:p.safety,fatigue:p.fatigue,wear:p.wear,
      workingConnections:p.workingConnections??prior?.workingConnections});
    }
-   expanded=null;dirty=false;needsRevisionRefresh=false;
+   expanded=null;dirty=false;needsRevisionRefresh=false;suggestionVisible=false;delegateOpen=false;
    pendingRequestId=null;error="";success="";
    port.onDraftChange?.(false);
    if(!initialProgrammeFocusDone){
@@ -1683,9 +1708,27 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   const toolbar=el("div","ppw-toolbar");
   const tools=el("div","ppw-booking-tools");
   if(port.openPlanner)tools.append(button("Plan",port.openPlanner,saving));
-  if(port.openDelegation)tools.append(button("Delegate",port.openDelegation,saving||dirty));
+  if(port.openDelegation)tools.append(button("Delegate",port.previewHeadBooker?()=>{
+   delegateOpen=!delegateOpen;render();
+  }:port.openDelegation,saving||dirty));
   if(port.notebook&&port.notebookProfile)tools.append(button("Notebook",()=>openNotebook(root,port.notebook!,port.notebookProfile!,mutable()&&!view?.ready?person=>{focusedPerson=person;void startFocusedBooking("MATCH");}:undefined),saving||dirty));
   if(tools.childElementCount)root.append(tools);
+  if(delegateOpen&&port.openDelegation){
+   const panel=el("section","ppw-card-creative");
+   const blocked=!mutable()||view.ready||order.length>0||dirty||!!view.skeletonPlan;
+   panel.append(el("h3","","AI Head Booker"),
+    el("p","",blocked&&!saving?"Your card is protected. Choose an empty, unconfirmed show without an outline.":
+     "Preview one editable card. Nothing is saved or confirmed until you decide."),
+    button(saving?"Preparing…":"Let AI book this show",()=>void suggestCard(),blocked),
+    el("p","","For missing shows at World Lock, turn ongoing booking on or off in Staff Office."),
+    button("Ongoing delegation",port.openDelegation,saving||dirty));
+   root.append(panel);
+  }
+  if(suggestionVisible&&dirty)root.append(button("Discard AI draft",async()=>{
+   if(await confirmAction("Discard this suggestion and any unsaved edits?",{
+    title:"Discard AI draft?",confirm:"Discard edits",destructive:true
+   }))void load();
+  },saving));
   if(!dirty&&!loading&&!saving&&expanded===null)appendRightHand(root,view.rightHand,"Booker’s notes");
   if(mutable()&&!expanded&&view.programmes.length){
    const stories=el("section","ppw-booking-continue");
@@ -3876,7 +3919,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   if(port.confirmReady)actionsRow.append(button(
    dirty?"Save & confirm show":view.ready?"Confirmed":"Confirm show",
    ()=>{if(dirty)void save(true);else void confirm();},
-   !mutable()||needsRevisionRefresh||(!dirty&&view.ready)||needsMatch||wizardOpen,"ppw-confirm"));
+   !mutable()||needsRevisionRefresh||(!dirty&&(view.ready||approvals.length>0))||needsMatch||wizardOpen,"ppw-confirm"));
   if(view.programme&&!view.ready&&!needsMatch&&usedMinutes<view.programme.targetMinutes){
    const short=view.programme.targetMinutes-usedMinutes;
    const loss=view.programme.contracted?shortBroadcastLoss(usedMinutes,view.programme.targetMinutes):0;
@@ -3884,7 +3927,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     (short>view.programme.targetMinutes*.18?
      loss?"At this length, expect "+loss+"% less TV audience, no network bonus and weaker repeat demand.":
      "A short show can reduce repeat demand"+(view.programme.format==="TV"?" and affect your broadcaster review.":"."):
-     "A small shortfall may draw a delivery warning.")+" You can still confirm."));
+     "A small shortfall may draw a delivery warning.")+(approvals.length?" Review the creative agreements before confirmation.":" You can still confirm.")));
   }
   if(needsMatch&&committedSegments.length){
    const guidance=el("small","ppw-card-save-hint",

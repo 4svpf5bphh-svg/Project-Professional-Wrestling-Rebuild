@@ -32,7 +32,7 @@ export async function readStaffWorkspace(pool:TransactionPool,input:{
    year:number;week:number;revision:string|number;can_edit:boolean;
    allow_unfinished_fallback:boolean|null;allow_logistics_fallback:boolean|null;
    permitted_days:number[]|null;permitted_venue_ids:string[]|null;
-   frozen_logistics:boolean|null;auto_renew_same_terms:boolean|null;
+   booker_notice:string|null;ai_head_booker:boolean;frozen_logistics:boolean|null;auto_renew_same_terms:boolean|null;
    gorilla_policy:GorillaPolicy|null;
    world_seed:string;promotion_cash:string;employments:unknown;staff_offers:StaffMarketReceipt[];
    contracts_due:unknown;repeated_programmes:number;medical_risks:number;medical_example:string|null;employment_history:unknown;
@@ -170,7 +170,19 @@ export async function readStaffWorkspace(pool:TransactionPool,input:{
     (w.phase='OPEN' AND w.next_lock_at>clock_timestamp()) AS can_edit,
     (SELECT gp.policy FROM ppw_gorilla_policies gp WHERE gp.world_id=w.world_id
      AND gp.promotion_id=$3 AND gp.owner_player_id=$2) AS gorilla_policy,
-    s.allow_unfinished_fallback,s.allow_logistics_fallback,
+    c.ai_head_booker,CASE WHEN c.ai_head_booker THEN (
+     SELECT 'Y'||run.year||' W'||run.week||' · '||(gap->>'reason')
+     FROM ppw_week_staff_fallback_runs run
+     JOIN ppw_command_receipts rc ON rc.world_id=run.world_id AND rc.request_id=run.command_request_id
+      AND rc.command_type='GENERATE_WEEK_STAFF_FALLBACK_CARDS'
+     JOIN ppw_week_continuity_assessments frozen ON frozen.world_id=run.world_id AND frozen.year=run.year
+      AND frozen.week=run.week AND frozen.promotion_id=$3 AND frozen.controller_player_id=$2 AND frozen.ai_head_booker
+     CROSS JOIN LATERAL jsonb_array_elements(rc.result->'unfilled') gap
+     WHERE run.world_id=w.world_id AND (run.year,run.week) IN ((w.year,w.week),
+      (CASE WHEN w.week=1 THEN w.year-1 ELSE w.year END,CASE WHEN w.week=1 THEN 52 ELSE w.week-1 END))
+      AND gap->>'promotionId'=$3 AND gap->>'reason' LIKE 'Head Booker · %'
+     ORDER BY run.year DESC,run.week DESC LIMIT 1
+    ) END AS booker_notice,s.allow_unfinished_fallback,s.allow_logistics_fallback,
     s.permitted_days,s.permitted_venue_ids,s.auto_renew_same_terms,
     l.allow_logistics_fallback AS frozen_logistics
    FROM ppw_worlds w JOIN ppw_promotion_controls c
@@ -483,7 +495,7 @@ export async function readStaffWorkspace(pool:TransactionPool,input:{
    staffOfficeTheme:current.staff_office_theme,
    worldRevision:Number(current.revision),canEdit:current.can_edit,
    allowUnfinishedFallback:current.allow_unfinished_fallback===true,
-   autoRenewSameTerms:current.auto_renew_same_terms===true,
+   aiHeadBooker:current.ai_head_booker===true,...(current.booker_notice?{bookerNotice:current.booker_notice}:{}),autoRenewSameTerms:current.auto_renew_same_terms===true,
    talentManager:employed?{...employed,employmentId:current.employment_id!,
     weeklySalary:Number(current.manager_salary)}:null,
    availableManagers:employed?[]:managers.filter(m=>!busy.has(m.staffId)),

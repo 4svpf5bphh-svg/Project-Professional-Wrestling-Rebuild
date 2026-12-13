@@ -24,6 +24,8 @@ export interface AiRosterCandidate extends StaffWrestlerCandidate{
  roleExpectation?:string;ownContract?:boolean;screenManagerId?:string|null;managedClients?:number;
 }
 export interface AiCardInput{
+ /** Existing human commitments can claim a legal pair within the same fee and runtime limits. */
+ promisedPeople?:readonly string[];
  worldId:string;worldSeed:string;year:number;week:number;promotionId:string;showId:string;
  roster:readonly AiRosterCandidate[];bookedShows:readonly ExistingShowBooking[];
  preferredVenueIds?:readonly string[];
@@ -585,6 +587,7 @@ function buildAiCard(input:AiCardInput,schedule:StaffScheduleChoice,
   chosen.push(p,opponent);
   return true;
  };
+ for(const id of input.promisedPeople??[]){const person=byId.get(id);if(person)reservePair(person);}
  if(ia&&(incident?.kind==="CHANT"||incident?.kind==="MIC_BREAKOUT"||incident?.kind==="HEEL_BUZZ"||incident?.kind==="MEDIA_APPEARANCE"))
   reservePair(ia);
  if(room!==Infinity&&!chosen.length&&!rotationOrder.some(p=>reservePair(p))){
@@ -936,4 +939,14 @@ export function fitAiTelevisionSlot(matches:readonly AiCardMatch[],programme:Sho
   excess-=reduction;
   return {...match,plannedLengthMinutes:match.plannedLengthMinutes-reduction};
  });
+}
+
+/** Real contenders only. Reigns are awarded by certified show settlement. */
+export function inauguralPair(roster:readonly AiRosterCandidate[],division:"MEN"|"WOMEN"|null){
+ const strength=(p:AiRosterCandidate)=>p.popularity+p.momentum+p.recognition;
+ const eligible=[...roster].filter(p=>!division||p.bookingDivision===division)
+  .sort((a,b)=>strength(b)-strength(a)||a.personId.localeCompare(b.personId,"en"));
+ const first=eligible.find(p=>eligible.some(q=>q.personId!==p.personId&&q.bookingDivision===p.bookingDivision));
+ const second=first&&eligible.find(p=>p.personId!==first.personId&&p.bookingDivision===first.bookingDivision);
+ return first&&second?{aId:first.personId,bId:second.personId}:null;
 }
