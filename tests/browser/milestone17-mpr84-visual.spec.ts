@@ -1,3 +1,4 @@
+import sharp from "sharp";
 import {randomUUID,createHash} from "node:crypto";
 import {resolve} from "node:path";
 import {expect,test} from "@playwright/test";
@@ -16,7 +17,20 @@ test("signed phone review of the office and running order",async({page},info)=>{
  // Put this edition in Home’s current booking week.
  await withWorldTransaction(db.pool,tx=>tx.query("UPDATE ppw_booking_drafts SET week=1 WHERE world_id=$1 AND draft_id='the-lottery'",[worldId]));
  await withWorldTransaction(db.pool,tx=>tx.query("INSERT INTO ppw_kp_series_posters(world_id,promotion_id,series_id,player_id,style) VALUES($1,$2,'lottery-series',$3,'AFTERSHOCK')",[worldId,promotionId,managerId]));
- const host=await startMilestone8Host(resolve("."),database,worldId);
+ const asset=randomUUID();
+ // Exercise the real authenticated image request, including its private response headers.
+ const image=await sharp({create:{width:100,height:100,channels:3,background:"#163b56"}}).webp().toBuffer();
+ let available=true,readsOfPoster=0;
+ const host=await startMilestone8Host(resolve("."),database,worldId,managerId,{
+  async put(){throw new Error("Unexpected upload");},
+  async delete(){throw new Error("Unexpected removal");},
+  async get(id,bytes){
+   if(id!==asset||bytes!==image.length)return null;
+   readsOfPoster++;
+   return available?new Blob([new Uint8Array(image)]).stream():null;
+  }
+ });
+ host.unavailableAssets.add("/assets/mpr2-ppv/blood-moon.svg");
  const go=async(route:string)=>page.goto(host.origin+"/#/"+route);
  const capture=async(name:string,selector:string)=>{
   const node=page.locator(selector).first();
@@ -51,31 +65,30 @@ test("signed phone review of the office and running order",async({page},info)=>{
   await card("the-lottery");
   await expect(edition(".ppw-card-show-identity","aftershock")).toHaveAttribute("src",/aftershock.svg/);
   await capture("lottery",".ppw-card-show-identity");
-  const asset=randomUUID();
   await withWorldTransaction(db.pool,async tx=>{
    await tx.query(`INSERT INTO ppw_ppv_poster_assets(world_id,show_id,asset_id,promotion_id,player_id,
     request_id,state,fit,bytes,width,height,cleanup_after)
-    VALUES($1,'the-lottery',$2,$3,$4,'signed-banner','ATTACHED','fit',100,100,100,NULL)`,
-    [worldId,asset,promotionId,managerId]);
+    VALUES($1,'the-lottery',$2,$3,$4,'signed-banner','ATTACHED','fit',$5,100,100,NULL)`,
+    [worldId,asset,promotionId,managerId,image.length]);
    await tx.query("UPDATE ppw_booking_drafts SET custom_poster_id=$2 WHERE world_id=$1 AND draft_id='the-lottery'",[worldId,asset]);
   });
-  // Substitute only the private image bytes. The signed card must return this exact attachment.
-  const custom="**/api/card?poster=image**";
-  await page.route(custom,r=>r.fulfill({contentType:"image/svg+xml",body:'<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"/>'}));
   await card("the-lottery");
   const upload=page.locator(".ppw-card-show-identity .ppw-booking-event-art");
   await expect(upload).toHaveAttribute("src",new RegExp(asset));
   await expect(upload).toHaveCSS("object-fit","contain");
   await expect.poll(()=>upload.evaluate(n=>(n as HTMLImageElement).naturalWidth)).toBe(100);
-  await page.unroute(custom);
-  await page.route(custom,r=>r.abort());
+  expect(readsOfPoster).toBeGreaterThan(0);
+  const previous=readsOfPoster;
+  available=false;
   await card("the-lottery");
   await expect(edition(".ppw-card-show-identity","aftershock")).toBeVisible();
+  expect(readsOfPoster).toBeGreaterThan(previous);
   await withWorldTransaction(db.pool,tx=>tx.query("UPDATE ppw_booking_drafts SET custom_poster_id=NULL WHERE world_id=$1 AND draft_id='the-lottery'",[worldId]));
   await withWorldTransaction(db.pool,tx=>tx.query("UPDATE ppw_kp_series_posters SET style='INFERNO' WHERE world_id=$1",[worldId]));
   await card("the-lottery");
   await expect(edition(".ppw-card-show-identity","inferno")).toBeVisible();
-  await page.route("**/mpr2-ppv/inferno.svg",route=>route.abort());
+  // A different, never-cached design must fall back when the artwork is missing.
+  await withWorldTransaction(db.pool,tx=>tx.query("UPDATE ppw_kp_series_posters SET style='BLOOD_MOON' WHERE world_id=$1",[worldId]));
   await card("the-lottery");
   const stock=page.locator(".ppw-card-show-identity .ppw-booking-event-art");
   await expect(stock).toBeVisible();

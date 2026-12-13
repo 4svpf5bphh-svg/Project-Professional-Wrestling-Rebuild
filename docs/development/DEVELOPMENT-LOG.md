@@ -1,4 +1,9 @@
 
+## 2026-12-13 · MPR8.4.1 · Signed image verification follow-up
+
+Parent `a494250b7d6bb22cdde1a103d21d057224b8f719`. Application candidate passed 322 PostgreSQL cases, 67 Ringside browser cases, 23 Genesis steps and both synthetic owner import rehearsals. Hosted WebKit cleared the 320 px tab check but the intercepted image did not appear. The revised signed host uses the authenticated poster endpoint and an in-memory WebP store. Chromium and typecheck passed again. No application changes. Check Verify rebuild and Genesis for this exact push. [Evidence and owner pack](mpr8-4-1/EVIDENCE.md). Resume only from verified remote tip of `multiplayer-readiness/mpr8-4-1-live-hotfixes`. Single writer. Genuine provider and physical iPhone acceptance pending. No release, live operations, paid calls, cron or MPR9.
+
+
 ## 2026-12-13 · MPR8.4.1 · Signed mobile and integrated candidate
 
 Parent `39793a1334e833e9d957e0d6b098f2af7eb5f0a4`. Implemented all six phone corrections and reviewed the signed capture set. The same-input lock reached 516 statements and 196 writes on both servers. Three-way scored settlement and immutable press actions passed. The 194 focused cases passed, alongside the 5 psychology and 14 media cases, typecheck and release build. First checkpoint Genesis passed. Hosted WebKit caught a narrow Backstage tab and this candidate fixes the layout. Check both push workflows against the remote SHA. Owner review uses the two exact Sol exports. [Evidence and owner pack](mpr8-4-1/EVIDENCE.md). Resume only from verified remote tip of `multiplayer-readiness/mpr8-4-1-live-hotfixes`. Single writer. Genuine provider and physical iPhone acceptance pending. No release, live operations, paid calls, cron or MPR9.
