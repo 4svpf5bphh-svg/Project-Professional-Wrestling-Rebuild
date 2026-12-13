@@ -32,7 +32,7 @@ export function commercialReturn(capacity:number,demand:number,yieldPerSeat:numb
 
 /** Select a market using recoverable cash exposure and the earning potential
  * of an accessible venue. All market growth still comes from settled shows. */
-export function preferredAiTouringVenues(company:TourCompany,venues:readonly Venue[],
+export function aiTouringPlan(company:TourCompany,venues:readonly Venue[],
  visits:readonly LocalShowVisit[],cast:Cast,eventType:EventType,premium:boolean,weekIndex:number){
  const local=company.tier==="LOCAL"||company.tier==="INDEPENDENT"||company.tier==="RISING";
  const appetite=(.55+company.ambition/120)*(1.13-company.caution/160);
@@ -106,5 +106,12 @@ export function preferredAiTouringVenues(company:TourCompany,venues:readonly Ven
  });
  const road=candidates.sort((a,b)=>b.score-a.score||
   a.entry.venue.venue_id.localeCompare(b.entry.venue.venue_id,"en"))[0]?.entry;
- return [(road??home).venue.venue_id];
+ const selected=road??home;
+ return {venueId:selected.venue.venue_id,ticketStrategy:selected.context.ticketStrategy,
+  productionLevel:selected.context.productionLevel,costs:selected.quote.costs};
+}
+
+export function preferredAiTouringVenues(...args:Parameters<typeof aiTouringPlan>){
+ const plan=aiTouringPlan(...args);
+ return plan?[plan.venueId]:undefined;
 }

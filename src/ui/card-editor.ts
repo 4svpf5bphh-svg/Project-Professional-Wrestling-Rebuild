@@ -609,7 +609,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   saving=true;error="";render();
   try{
    const draft=await port.previewHeadBooker({requestId,expectedRevision:origin.worldRevision});
-   if(view!==origin||draft.requestId!==requestId||draft.showId!==origin.showId||
+   if(suspended||view!==origin||draft.requestId!==requestId||draft.showId!==origin.showId||
      draft.revision!==view.worldRevision||dirty||order.length||!root.isConnected)return;
    if(draft.reason!==undefined){error=draft.reason;return;}
    const bouts=draft.matches.map(m=>restoreEditorMatch(m.slotId,m.payload));
@@ -1711,7 +1711,15 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   if(port.openDelegation)tools.append(button("Delegate",port.previewHeadBooker?()=>{
    delegateOpen=!delegateOpen;render();
   }:port.openDelegation,saving||dirty));
-  if(port.notebook&&port.notebookProfile)tools.append(button("Notebook",()=>openNotebook(root,port.notebook!,port.notebookProfile!,mutable()&&!view?.ready?person=>{focusedPerson=person;void startFocusedBooking("MATCH");}:undefined),saving||dirty));
+  if(port.notebook&&port.notebookProfile){
+   const date="Y"+view.year+" W"+view.week;
+   tools.append(button("Notebook",()=>openNotebook(root,port.notebook!,port.notebookProfile!,
+    mutable()&&!view?.ready?person=>{focusedPerson=person;void startFocusedBooking("MATCH");}:undefined,
+    approvals.map(c=>({date,age:0,people:[{personId:c.personId,name:c.name}],book:false,
+     type:"REQUEST",confidence:c.decision==="DECLINED"?"Declined":"Approval needed",
+     observation:c.reason==="PROTECTED_LOSS"?"Protected finish on this card.":"Match agreement on this card.",
+     market:null,next:"Review the match in Wrestler agreements."}))),saving||dirty));
+  }
   if(tools.childElementCount)root.append(tools);
   if(delegateOpen&&port.openDelegation){
    const panel=el("section","ppw-card-creative");
@@ -3927,7 +3935,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     (short>view.programme.targetMinutes*.18?
      loss?"At this length, expect "+loss+"% less TV audience, no network bonus and weaker repeat demand.":
      "A short show can reduce repeat demand"+(view.programme.format==="TV"?" and affect your broadcaster review.":"."):
-     "A small shortfall may draw a delivery warning.")+(approvals.length?" Review the creative agreements before confirmation.":" You can still confirm.")));
+     "A small shortfall may draw a delivery warning.")+(!approvals.length&&!inactiveCast.size&&!schedulePending?" You can still confirm.":"")));
   }
   if(needsMatch&&committedSegments.length){
    const guidance=el("small","ppw-card-save-hint",
@@ -3938,7 +3946,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    const notice=el("small","ppw-save-status ppw-save-error",error);
    notice.setAttribute("role","alert");
    foot.append(notice);
-  }else foot.append(el("small","ppw-save-status",dirty?"Save changes to keep a draft. Confirm when you’re ready.":
+  }else if(dirty||!approvals.length)foot.append(el("small","ppw-save-status",dirty?"Save changes to keep a draft. Confirm when you’re ready.":
    view.ready?"Show confirmed for Week "+view.week:
    needsMatch?"Complete a match to save this card.":"Saved draft · confirm to mark your show ready"));
   const blockers=[needsRevisionRefresh?"Reload before saving changes.":null,

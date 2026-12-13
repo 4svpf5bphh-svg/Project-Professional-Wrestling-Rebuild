@@ -285,3 +285,8 @@ html body #game .ppw-save-buttons button{width:100%;min-width:0;white-space:norm
 #game .ppw-notebook p{margin:6px 0}
 #game .ppw-notebook select{white-space:nowrap;height:44px}
 @media(max-width:410px){#game .ppw-notebook>div{display:grid;grid-template-columns:1fr;gap:0}}
+
+@media(max-width:369px){
+ #game .ppw-booking-tools:has(>button:nth-child(4)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #game .ppw-booking-tools button{white-space:nowrap}
+}

@@ -1,5 +1,10 @@
 # Living World — reusable calibration evidence
 
+## 2026-12-13 · MPR8.4 · Integrated review candidate
+
+Parent `6945251a3b818f42fe9c59e576d7b8576115f60a`. A–D implemented. Twelve signed weeks on original-main plus the matched touring replay reached Y1 W13 OPEN. 13 delegated shows, 12 manual, no unfilled cards. New plans now use rival venue, ticket and production forecasts. Review the $180754 event deficit, all-singles sample and marginal W5 TV. Migration 0241 remains disposable-only. Build, 322 PostgreSQL cases, 107 browser cases and focused signed journeys passed. Require both Actions checks including WebKit on the exact reviewed tip. No physical iPhone acceptance yet. [Evidence](../mpr8-4/EVIDENCE.md). Resume from the verified tip of `multiplayer-readiness/mpr8-4-player-experience`. Single writer. No release or MPR9.
+
+
 ## 2026-12-13 · MPR8.4 · Head Booker preview and weekly authority
 
 Parent `83e5aec71708d3567dd7983aec18a3fee785a44c`. Both booking modes implemented with additive migration 0241. Typecheck, signed preview and revocation, 66 focused checks and the corrected disclosure test passed. Complete the running 12-week rehearsal and integrated checks before review. [Evidence](../mpr8-4/EVIDENCE.md). Resume from the verified tip of `multiplayer-readiness/mpr8-4-player-experience`. Single writer. No release or MPR9.

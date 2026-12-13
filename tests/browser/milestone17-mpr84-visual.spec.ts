@@ -54,6 +54,8 @@ test("signed phone review of the office and running order",async({page},info)=>{
   await page.getByRole("button",{name:"Notebook",exact:true}).click();
   const notebook=page.locator(".ppw-notebook");
   await expect(notebook).toContainText("Alex Shelley");
+  await expect(notebook).toContainText("Approval needed");
+  await expect(notebook.getByText("Approval needed",{exact:false})).toHaveCount(1);
   await capture("notebook",".ppw-notebook");
   await notebook.getByRole("searchbox").fill("Nobody");
   await expect(notebook).toContainText("No observations");
@@ -64,6 +66,10 @@ test("signed phone review of the office and running order",async({page},info)=>{
   await notebook.getByRole("button",{name:"Close"}).click();
   await capture("tickets","[data-booking-slot-id]");
   await capture("save",".ppw-save");
+  await withWorldTransaction(db.pool,tx=>tx.query("UPDATE ppw_contracts SET creative_control='CONSULTATION' WHERE world_id=$1 AND person_id='chris-sabin'",[worldId]));
+  await card("tv-1");
+  await expect(page.locator(".ppw-card-creative")).toHaveCount(0);
+  await expect(page.getByRole("button",{name:"Confirm show",exact:true})).toBeEnabled();
   await withWorldTransaction(db.pool,async tx=>{
    const args=[worldId,'promotion-010'];
    const json=JSON.stringify({worldId,promotionId,showId:"atlas-1",year:1,week:1,matches:[],segments:[]});

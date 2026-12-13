@@ -1,0 +1,264 @@
+{
+  "sourceRevision": "039a76481412df289704a5710d1622dc20f74fec",
+  "seed": 131225,
+  "worldId": "mpr84-e30cd587-62cc-4109-b223-a124af3c8f04",
+  "promotions": 13,
+  "manual": "Vanguard Alliance",
+  "delegated": "Ironclad Pro",
+  "providerRequests": 0,
+  "trafficFields": [
+    "statements",
+    "returnedRows",
+    "driverChangedRows",
+    "sqlJsonBytes",
+    "httpBytesIncludingRetries"
+  ],
+  "publishedWeeks": [
+    {
+      "week": 1,
+      "cashBeforeRoutingChange": "5983231",
+      "cash": "5985549",
+      "shows": [
+        {
+          "name": "Ironclad Pro Flagship",
+          "day": 1,
+          "matches": 2,
+          "angles": 2
+        }
+      ],
+      "advanceTraffic": [
+        1577,
+        6921,
+        1989,
+        1919221,
+        1313
+      ]
+    },
+    {
+      "week": 2,
+      "cashBeforeRoutingChange": "5969076",
+      "cash": "5973496",
+      "shows": [
+        {
+          "name": "Ironclad Pro Flagship",
+          "day": 1,
+          "matches": 2,
+          "angles": 2
+        }
+      ],
+      "advanceTraffic": [
+        849,
+        4672,
+        1165,
+        1310419,
+        1133
+      ]
+    },
+    {
+      "week": 3,
+      "cashBeforeRoutingChange": "5884516",
+      "cash": "5958091",
+      "shows": [
+        {
+          "name": "Ironclad Pro Flagship",
+          "day": 1,
+          "matches": 2,
+          "angles": 2
+        }
+      ],
+      "advanceTraffic": [
+        1482,
+        7360,
+        1858,
+        2029642,
+        1313
+      ]
+    },
+    {
+      "week": 4,
+      "cashBeforeRoutingChange": "5875558",
+      "cash": "5950925",
+      "shows": [
+        {
+          "name": "Ironclad Pro Flagship",
+          "day": 1,
+          "matches": 2,
+          "angles": 2
+        }
+      ],
+      "advanceTraffic": [
+        841,
+        4933,
+        1125,
+        1425603,
+        1133
+      ]
+    },
+    {
+      "week": 5,
+      "cashBeforeRoutingChange": "5714386",
+      "cash": "5916259",
+      "shows": [
+        {
+          "name": "Crossroads",
+          "day": 7,
+          "matches": 3,
+          "angles": 0
+        },
+        {
+          "name": "Ironclad Pro Flagship",
+          "day": 1,
+          "matches": 3,
+          "angles": 0
+        }
+      ],
+      "advanceTraffic": [
+        1897,
+        9040,
+        2340,
+        2509564,
+        1557
+      ]
+    },
+    {
+      "week": 6,
+      "cashBeforeRoutingChange": "5639406",
+      "cash": "5910272",
+      "shows": [
+        {
+          "name": "Ironclad Pro Flagship",
+          "day": 1,
+          "matches": 2,
+          "angles": 2
+        }
+      ],
+      "advanceTraffic": [
+        824,
+        4837,
+        1107,
+        1341294,
+        1133
+      ]
+    },
+    {
+      "week": 7,
+      "cashBeforeRoutingChange": "5511379",
+      "cash": "5911014",
+      "shows": [
+        {
+          "name": "Ironclad Pro Flagship",
+          "day": 1,
+          "matches": 2,
+          "angles": 2
+        }
+      ],
+      "advanceTraffic": [
+        1787,
+        8359,
+        2092,
+        2256080,
+        1369
+      ]
+    },
+    {
+      "week": 8,
+      "cashBeforeRoutingChange": "5449219",
+      "cash": "5917493",
+      "shows": [
+        {
+          "name": "Ironclad Pro Flagship",
+          "day": 1,
+          "matches": 2,
+          "angles": 2
+        }
+      ],
+      "advanceTraffic": [
+        910,
+        5365,
+        1171,
+        1534567,
+        1643
+      ]
+    },
+    {
+      "week": 9,
+      "cashBeforeRoutingChange": "5361346",
+      "cash": "5898469",
+      "shows": [
+        {
+          "name": "Ironclad Pro Flagship",
+          "day": 1,
+          "matches": 3,
+          "angles": 0
+        }
+      ],
+      "advanceTraffic": [
+        1560,
+        7674,
+        1876,
+        2097538,
+        1364
+      ]
+    },
+    {
+      "week": 10,
+      "cashBeforeRoutingChange": "5350687",
+      "cash": "5889242",
+      "shows": [
+        {
+          "name": "Ironclad Pro Flagship",
+          "day": 1,
+          "matches": 3,
+          "angles": 0
+        }
+      ],
+      "advanceTraffic": [
+        839,
+        4900,
+        1094,
+        1338090,
+        1135
+      ]
+    },
+    {
+      "week": 11,
+      "cashBeforeRoutingChange": "5265758",
+      "cash": "5872950",
+      "shows": [
+        {
+          "name": "Ironclad Pro Flagship",
+          "day": 1,
+          "matches": 3,
+          "angles": 0
+        }
+      ],
+      "advanceTraffic": [
+        1473,
+        7516,
+        1812,
+        2029214,
+        1316
+      ]
+    },
+    {
+      "week": 12,
+      "cashBeforeRoutingChange": "5126540",
+      "cash": "5862145",
+      "shows": [
+        {
+          "name": "Ironclad Pro Flagship",
+          "day": 1,
+          "matches": 3,
+          "angles": 0
+        }
+      ],
+      "advanceTraffic": [
+        847,
+        5080,
+        1105,
+        1453800,
+        1135
+      ]
+    }
+  ]
+}

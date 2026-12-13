@@ -14,7 +14,9 @@ const url=disposableDatabaseUrl(process.env.PPW_M8_DATABASE_URL).href;
 const db=postgresPool(url);
 const fixture=JSON.parse(await readFile(process.env.PPW_MPR84_GENESIS!,"utf8"));
 assert.equal(fixture.promotions.length,13);
-const worldId="mpr84-"+randomUUID();
+// Pin the tie-break identity only for a matched replay into another empty database.
+const worldId=process.env.PPW_MPR84_REPLAY_ID??"mpr84-"+randomUUID();
+assert.match(worldId,/^mpr84-[0-9a-f-]{36}$/);
 console.log(worldId);
 await importOriginalGenesis(db.pool,JSON.parse(JSON.stringify(fixture).replaceAll(fixture.world.id,worldId)));
 const host=await startMilestone8Host(".",url,worldId);
@@ -115,7 +117,8 @@ try{
   if(week===5)assert.ok(stats.some(s=>s.show_name==="Crossroads"));
  }
  const notebook=await a.card("notebook");
- console.log("notebook",Object.keys(notebook),host.samples.at(-1));
+ assert.ok(Array.isArray(notebook)&&notebook.length<=120);
+ console.log("notebook",notebook.length,host.samples.at(-1));
  assert.equal(host.providerRequests,0);
  const facts=await withWorldTransaction(db.pool,tx=>tx.query(`SELECT
   (SELECT count(*) FROM ppw_week_resolution_seals WHERE world_id=$1) AS seals,

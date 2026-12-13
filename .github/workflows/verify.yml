@@ -1129,7 +1129,7 @@ jobs:
             PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-player-experience/mpr83-chromium" node scripts/ppw.mjs playtest "milestone17-mpr83-$scenario.spec.ts"
           done
           PPW_M8_EVIDENCE=test-results/mpr81-visual node scripts/ppw.mjs playtest milestone17-mpr81-visual.spec.ts
-          for scenario in visual head; do
+          for scenario in visual head lock; do
             PPW_M8_EVIDENCE=test-results/mpr84 node scripts/ppw.mjs playtest "milestone17-mpr84-$scenario.spec.ts"
           done
           PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-dynasty" node scripts/ppw.mjs playtest milestone17-dynasty.spec.ts
@@ -1338,7 +1338,7 @@ jobs:
             PPW_M8_EVIDENCE=test-results/mpr83 node scripts/ppw.mjs playtest "milestone17-mpr83-$scenario.spec.ts"
           done
           PPW_M8_EVIDENCE=test-results/mpr81-visual node scripts/ppw.mjs playtest milestone17-mpr81-visual.spec.ts
-          for scenario in visual head; do
+          for scenario in visual head lock; do
             PPW_M8_EVIDENCE=test-results/mpr84 node scripts/ppw.mjs playtest "milestone17-mpr84-$scenario.spec.ts"
           done
       - name: Retain WebKit broadcast frames

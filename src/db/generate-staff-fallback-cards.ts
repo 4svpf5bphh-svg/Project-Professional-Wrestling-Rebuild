@@ -1,11 +1,11 @@
-import {bookMissingShows,type HeadCard} from "./head-booker.js";
+import {prepareHeadBooker,type HeadCard} from "./head-booker.js";
 import {inauguralPair} from "../domain/ai-world-card.js";
 import {regularNight} from "../domain/show-calendar.js";
 import {advertisedAttraction,premiumBilling} from "../domain/ai-attractions.js";
 import {appearancesFromSlots,readCardParticipants} from "../domain/card-participants.js";
 import {evaluateStaffCoverage} from "../domain/staff-coverage.js";
 import {worldStaff} from "../domain/world-staff.js";
-import {preferredAiTouringVenues} from "../domain/ai-touring.js";
+import {aiTouringPlan} from "../domain/ai-touring.js";
 import {type LocalAudience,type LocalShowVisit,type ShowMarket}
  from "../domain/legacy-show-economics.js";
 import {localShowHistorySql} from "./local-show-history-sql.js";
@@ -147,7 +147,7 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
              ORDER BY i.opened_week_index DESC,i.curveball_id LIMIT 1) AS incident,
            p.cash::float8 AS cash,
            (coalesce(p.weekly_media_income,0)+coalesce(p.weekly_sponsor_income,0))::float8 AS commercial_support,
-           CASE WHEN a.status='AI_MANAGED' AND $4::boolean THEN (
+           CASE WHEN (a.status='AI_MANAGED' OR a.ai_head_booker) AND $4::boolean THEN (
             SELECT jsonb_object_agg(local.market_id,jsonb_build_object(
              'awareness',local.awareness,'liveStrength',local.live_strength,'loyalty',local.loyalty,
              'audiencePotential',market.audience_potential,'wrestlingInterest',market.wrestling_interest,
@@ -155,7 +155,7 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
             FROM ppw_promotion_market_states local JOIN ppw_markets market USING(world_id,market_id)
             WHERE local.world_id=p.world_id AND local.promotion_id=p.promotion_id
            ) END AS markets,
-           CASE WHEN a.status='AI_MANAGED' AND $4::boolean THEN (
+           CASE WHEN (a.status='AI_MANAGED' OR a.ai_head_booker) AND $4::boolean THEN (
             SELECT jsonb_agg(jsonb_build_object('marketId',visited.market_id,
              'weekIndex',visited.week_index,'premium',visited.premium))
             FROM (${localShowHistorySql("p.world_id","p.promotion_id","(($2::integer-1)*52+$3::integer-1)")}) visited
@@ -207,7 +207,7 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
             e.gate_revenue-e.venue_cost-e.production_cost-e.travel_cost AS margin
            FROM ppw_show_economics e
            JOIN ppw_booking_drafts d ON d.world_id=e.world_id AND d.draft_id=e.show_id
-           WHERE a.status='AI_MANAGED' AND e.world_id=p.world_id AND e.promotion_id=p.promotion_id
+           WHERE (a.status='AI_MANAGED' OR a.ai_head_booker) AND e.world_id=p.world_id AND e.promotion_id=p.promotion_id
             AND (e.year,e.week)<($2,$3)
             AND (e.year,e.week)>= (greatest(0,(($2-1)*52+$3-14))/52+1,mod(greatest(0,(($2-1)*52+$3-14)),52)+1)
           )
@@ -299,7 +299,7 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
                    AND x.family='EXCLUSIVE' AND x.start_week_index <= $3
                    AND x.expires_week_index >= $3)
           ORDER BY booking.promotion_id,c.person_id,c.contract_id LIMIT 10001`,
-        [input.worldId,priority,weekIndex],
+        [input.worldId,priority.filter(id=>!delegations.get(id)!.ai_head_booker),weekIndex],
       );
       if(candidates.length>10000)throw new Error("Staff roster eligibility batch too large");
       const byPromotion=new Map<string,StaffWrestlerCandidate[]>();
@@ -364,6 +364,7 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
       const booked=[...existing.values()];
       const participants=all.filter(x=>x.status==="AI_MANAGED"||x.ai_head_booker).map(x=>x.promotion_id);
       const headCards:HeadCard[]=[],scheduledOffBooker:string[]=[];
+      const bookers=new Map<string,Awaited<ReturnType<typeof prepareHeadBooker>>>();
       const profilesByPromotion=new Map(all.filter(x=>x.status==="AI_MANAGED").map(x=>[x.promotion_id,x]));
       const context=participants.length?await readWorldAiBookingContext(tx,input.worldId,
         participants,weekIndex):null;
@@ -421,24 +422,30 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
         return {recognition:person.recognition!,popularity:person.popularity!,presentation:person.presentation!,
          appearanceFee:live.has(p.personId)?person.appearance_fee:0};
        });
+       const choice=forecastRoute(company,show,cast,live.size);
+       if(choice)show.venueId=choice.venueId;
+      };
+      const forecastRoute=(company:Delegated,show:Pick<Generated,"day"|"promotionId"|"seriesId"|"eventType"|"bookingClass">&{
+       matches?:readonly {championshipId?:string|null}[]},cast:Parameters<typeof aiTouringPlan>[3],
+       participants:number,allowed?:ReadonlySet<string>,prestige?:number)=>{
+       if(!company.markets||company.media_reach===null||company.financial_caution===null)return;
        const occupied=new Set(booked.filter(b=>b.day===show.day).map(b=>b.venueId));
        const titles=[...context?.championships.get(show.promotionId)??[],...context?.tagChampionships.get(show.promotionId)??[]];
        const producer=productionStaff.find(p=>p.staffId===company.producer)??null;
        const coverage=producer?null:evaluateStaffCoverage({tier:company.tier,weekIndex,activeRoles:[],
         staffGraceUntilWeekIndex:company.staff_grace_until_week_index,recentVacancies:company.production_ended===null?
          []:[{role:"PRODUCTION",endedWeekIndex:company.production_ended}]});
-       const choice=preferredAiTouringVenues({
+       return aiTouringPlan({
         id:company.promotion_id,tier:company.tier,home:company.home_market_id,reach:company.media_reach,
         markets:company.markets,caution:company.financial_caution,ambition:company.ai_risk_tolerance??50,
         cash:company.cash,overhead:company.fixed_overhead,support:company.commercial_support,
         healthy:company.financial_distress==="HEALTHY",recentTravel:company.recent_travel,
         recentRoadLoss:company.recent_road_loss,weeklyNet:company.weekly_net,homeUnderPressure:company.home_under_pressure,
-        losingMarkets:company.losing_markets,participants:live.size,producer,productionSurchargeRate:coverage?.productionSurchargeRate,
+        losingMarkets:company.losing_markets,participants,producer,productionSurchargeRate:coverage?.productionSurchargeRate,
         titlePrestige:Math.max(0,...titles.filter(t=>show.matches?.some(m=>m.championshipId===t.championshipId)).map(t=>t.heat)),
-        eventPrestige:configuredSeries.find(s=>s.promotion_id===show.promotionId&&s.series_id===show.seriesId)?.earned_prestige,
-       },venueRows.filter(v=>!occupied.has(v.venue_id)),company.recent_visits??[],cast,show.eventType,
+        eventPrestige:prestige??configuredSeries.find(s=>s.promotion_id===show.promotionId&&s.series_id===show.seriesId)?.earned_prestige,
+       },venueRows.filter(v=>!occupied.has(v.venue_id)&&(!allowed||allowed.has(v.venue_id))),company.recent_visits??[],cast,show.eventType,
        show.bookingClass==="PREMIUM",weekIndex);
-       if(choice?.length)show.venueId=choice[0]!;
       };
       const identitiesByPromotion=new Map<string,ReturnType<typeof defaults>>();
       for(const row of configuredSeries){
@@ -644,8 +651,13 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
       for(const promotionId of priority){
         const d=delegations.get(promotionId)!;
         if(d.ai_head_booker&&d.current_controller&&d.current_controller===d.controller_player_id){
-         const result=await bookMissingShows(tx,{...input,promotionId,playerId:d.current_controller},{
-          booked,reserved:reservedDates,context:context!,separated:separations.get(promotionId)});
+         const book=await prepareHeadBooker(tx,{...input,promotionId,playerId:d.current_controller},{
+          booked,reserved:reservedDates,context:context!,separated:separations.get(promotionId),
+          tour:({day,cast,seriesId,premium,matches,allowed,cash,prestige})=>forecastRoute({...d,cash},
+           {day,promotionId,seriesId,matches,eventType:premium?"MAJOR":"REGULAR",bookingClass:premium?"PREMIUM":"REGULAR"},
+           cast,cast.length,allowed,prestige)});
+         bookers.set(promotionId,book);
+         const result=await book(false);
          headCards.push(...result.cards);
          if(result.off)scheduledOffBooker.push(promotionId);
          for(const reason of result.reasons)unfilled.push({promotionId,reason});
@@ -829,6 +841,13 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
       // The AI books its PPV after normal shows, with no second World Lock.
       // Fallback to no PPV when there is no feasible roster or venue.
       for(const promotionId of priority){
+        const book=bookers.get(promotionId);
+        if(book){
+         const result=await book(true);
+         headCards.push(...result.cards);
+         for(const reason of result.reasons)unfilled.push({promotionId,reason});
+         continue;
+        }
         const ppv=duePremium.get(promotionId);
         if(!ppv)continue;
         const profile=profilesByPromotion.get(promotionId);

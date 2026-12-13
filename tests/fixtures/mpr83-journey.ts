@@ -148,6 +148,12 @@ export function signedJourney(kind:"LAST_CHANCE"|"RETURN_MATCH"|"CONSENT"|"WAIT"
    const active=(await call("load")).championships[0].story;
    expect(active).toMatchObject({status:"PROMISED",kind,due:2});
    expect((await call("programmes")).programmes[0].story).toEqual(active);
+   const proposed=await call("previewHeadBooker",{requestId:randomUUID(),expectedRevision:(await call("load")).worldRevision});
+   expect(proposed.reason).toBeUndefined();
+   const returnBout=proposed.matches.some((s:{payload:{championshipId?:string;participants:{personId:string}[]}})=>
+    s.payload.championshipId==="crown-world"&&s.payload.participants.some(p=>p.personId==="will-ospreay"));
+   expect(returnBout).toBe(kind==="RETURN_MATCH");
+   expect((await call("load")).slots).toHaveLength(0);
    const book=await call("backstagePromises",{view:"OUTSTANDING"});
    expect(book.entries.some((x:{id:string})=>x.id==="story:"+active.id)).toBeTruthy();
    console.log("Promises",JSON.stringify(host.samples.at(-1)));

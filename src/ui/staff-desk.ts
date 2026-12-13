@@ -394,7 +394,7 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort,initialPane:Staff
     "From Y"+view.year+" W"+view.week+" at World Lock, book missing regular cards and planned PPVs. Your cards and creative terms take priority. You still manage contracts, finances, staff, programmes and Backstage. Save with this off to pause before lock.",
     headBooker,v=>{headBooker=v;},!view.canEdit||saving),
    toggle("Emergency cover for an unfinished show",
-    "Separate emergency singles cover if you miss World Lock. Existing scripts stay intact.",
+    "Emergency singles cover when the Head Booker is off. Existing scripts stay intact.",
     fallback,v=>{fallback=v;},!view.canEdit||saving),
    toggle("Delegate same-terms wrestler renewals",
     "Your employed Talent Manager submits unchanged terms close to expiry. Wrestlers can refuse.",

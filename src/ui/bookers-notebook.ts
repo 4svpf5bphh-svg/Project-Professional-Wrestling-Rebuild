@@ -2,7 +2,7 @@ import type {readNotebook} from "../db/bookers-notebook-sql.js";
 type Notes=Awaited<ReturnType<typeof readNotebook>>;
 type Person=Notes[number]["people"][number];
 
-export function openNotebook(root:HTMLElement,load:()=>Promise<Notes>,dossier:(id:string)=>void,book?: (person:Person)=>void){
+export function openNotebook(root:HTMLElement,load:()=>Promise<Notes>,dossier:(id:string)=>void,book?: (person:Person)=>void,selected:Notes=[]){
  const dialog=document.createElement("dialog");
  dialog.className="ppw-notebook";dialog.setAttribute("aria-label","Booker's Notebook");
  const el=<K extends keyof HTMLElementTagNameMap>(tag:K,text:string)=>{
@@ -25,14 +25,15 @@ export function openNotebook(root:HTMLElement,load:()=>Promise<Notes>,dossier:(i
  const list=el("section","Reading your records…");
  dialog.append(header,search,filters,list);root.append(dialog);
  dialog.onclose=()=>dialog.remove();dialog.showModal();
- void load().then(notes=>{
+ void load().then(history=>{
+  const notes=[...selected,...history].slice(0,120);
   if(!dialog.isConnected)return;
   const draw=(limit=10)=>{
    const term=search.value.trim().toLowerCase();
    const matches=notes.filter(n=>n.age<=(age.value==="ONE"?1:age.value==="FOUR"?4:12)&&
     (type.value==="ALL"||type.value===n.type||type.value==="CROWD"&&n.market)&&
     n.people.some(p=>p.name.toLowerCase().includes(term)));
-   list.replaceChildren(el("small",matches.length?matches.length+" shown · up to 120 recent notes":"No observations in this selection."));
+   list.replaceChildren(el("small",matches.length?Math.min(matches.length,limit)+" of "+matches.length+" recent notes":"No observations in this selection."));
    for(const note of matches.slice(0,limit)){
     const entry=el("article","");
     for(const person of note.people)entry.append(button(person.name,()=>{close();dossier(person.personId);}));
