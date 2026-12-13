@@ -1,7 +1,6 @@
 /** On-demand owner-only media scrum. Published show facts are revalidated
  * before every answer; a journalist cannot change any settled result.
  */
-import {RINGSIDE_PROMPT_VERSION,RINGSIDE_PREVIOUS_VERSION} from "../domain/ringside-editorial.js";
 import type {TransactionPool} from "./transaction.js";
 import {withWorldTransaction} from "./transaction.js";
 import {withSqlClient} from "./postgres.js";
@@ -26,8 +25,8 @@ export async function readPremiumScrum(pool:TransactionPool,s:PremiumScrumScope)
    AND a.player_id=$3 AND a.show_id=$4
   ORDER BY a.question_id LIMIT 4`,[s.worldId,s.promotionId,s.playerId,s.showId]);
   const editorial=await tx.query<{questions:unknown}>(`SELECT report_json->'pressQuestions' AS questions FROM ppw_ringside_reports
-   WHERE world_id=$1 AND promotion_id=$2 AND show_id=$3 AND state='READY' AND (model='gpt-6.1-terra' OR (model='gpt-6.1-sol' AND prompt_version IN ($4,$5)))
-    AND report_json ? 'pressQuestions' ORDER BY created_at DESC LIMIT 1`,[s.worldId,s.promotionId,s.showId,RINGSIDE_PROMPT_VERSION,RINGSIDE_PREVIOUS_VERSION]);
+   WHERE world_id=$1 AND promotion_id=$2 AND show_id=$3 AND state='READY' AND (model='gpt-6.1-terra' OR (model='gpt-6.1-sol' AND prompt_version IN ('ringside-v16','ringside-v17')))
+    AND report_json ? 'pressQuestions' ORDER BY created_at DESC LIMIT 1`,[s.worldId,s.promotionId,s.showId]);
   return {rows,editorial};
  });
  const questions=applyTerraPressQuestions(show,editorial[0]?.questions);

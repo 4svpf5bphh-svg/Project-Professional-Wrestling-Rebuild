@@ -20,7 +20,7 @@ test("distinguish attempts from facts in three-way, submission and retrieval cop
  validate("Perfect covered Riddle. Takeshita broke the cover up. Riddle broke his grip in the scramble. Takeshita won by pinfall and kept the title.");
  validate("Takeshita got the pin while Riddle was stranded outside.");
  reject("Riddle broke his wrist.","The referee was knocked down.","Perfect was eliminated.",
-  "Takeshita pinned Perfect.","Riddle took the fall.","Perfect wins the title.","Riddle retained the title.",
+  "Takeshita pinned Perfect.","Takeshita covered Riddle for three.","Riddle took the fall.","The title became vacant.","Perfect wins the title.","Riddle retained the title.",
   "Riddle suffered a major injury.","Perfect suffered an injury.","Sting interfered.","Takeshita won with a powerbomb.",
   "Riddle won the match.","Perfect tapped out.","Last week they met in a street fight.");
  fallout.injuries=[];

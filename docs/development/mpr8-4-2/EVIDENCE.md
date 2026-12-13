@@ -14,10 +14,10 @@ Baseline is the commissioned `213c6683712c0435f4875c5e75ddbc899e9cc1ac`. Both ve
 
 | Card | v16 → v17 unchanged match recaps | v16 → v17 request bytes | Completion ceiling | Generate SQL / returned rows | v16 → v17 cache bytes |
 |---|---:|---:|---:|---:|---:|
-| [Classic](classic.published.json) | 5/5 → 5/5, plus unchanged interview | 10,992 → 10,552 | 3,310 | 14 / 31 | 3,885 → 3,885 |
-| [Lottery](lottery.published.json) | 4/4 → 4/4 | 8,974 → 8,625 | 2,820 | 14 / 24 | 3,121 → 3,121 |
-| [Archive](archive.published.json) | 1/1 → 1/1 | 4,161 → 3,771 | 1,905 | 14 / 11 | 1,759 → 1,759 |
-| [Ascension W51 analogue](week51.published.json) | 2/3 → 3/3 | 6,707 → 6,313 | 2,395 | 14 / 21 | 2,382 → 2,880 |
+| [Classic](classic.published.json) | 5/5 → 5/5, plus unchanged interview | 10,992 → 10,595 | 3,310 | 14 / 31 | 3,885 → 3,885 |
+| [Lottery](lottery.published.json) | 4/4 → 4/4 | 8,974 → 8,668 | 2,820 | 14 / 24 | 3,121 → 3,121 |
+| [Archive](archive.published.json) | 1/1 → 1/1 | 4,161 → 3,814 | 1,905 | 14 / 11 | 1,759 → 1,759 |
+| [Ascension W51 analogue](week51.published.json) | 2/3 → 3/3 | 6,707 → 6,356 | 2,395 | 14 / 21 | 2,382 → 2,880 |
 
 Each cache read used one statement, one row and zero writes. Ascension's preserved copy accounts for the larger cache. The signed browser observed 2,648 response bytes for that read. v17 accepted all 40 fields across the four examples. The one v16 failure was the synthetic Regal two-count phrasing. The v16 mask was `AAAAAAAAR` with recap details `AAK`. The v17 mask was `AAAAAAAAA`. The example is newly authored and built from the reported W51 matchups. The rejected live W51 drafts remain unavailable. [Synthetic input](week51.raw.json) · [v16 publication](week51.v16.published.json)
 
@@ -27,8 +27,12 @@ Signed recovery tests exercise the provider's stopped, length-truncated and malf
 
 Regenerate the exact v17 exports with `node_modules/.bin/tsx scripts/mpr841-pack.ts` using `PPW_M8_DATABASE_URL` on disposable loopback PostgreSQL. The signed Chromium and WebKit suites compare the captured requests to these snapshots, verify text and sealed/reveal/reopen behaviour, and exercise the same real cache. The packet includes no private live text.
 
+## Matched weekly lock
+
+Replayed the signed two-manager shared-lock fixture from the same World ID and seed on two isolated disposable database copies. Both advanced the first week in five requests and used **592 SQL statements, 772 result rows, 242 changed rows, 183,691 SQL result bytes and 1,014 HTTP response bytes**, with zero provider requests. Both complete signed journeys also passed the second week's settlement, manual priority and repeated-advance checks. One earlier concurrent candidate run hit the local 10-second request timeout. The fixed-identity replay completed on both versions at the existing timeout.
+
 ## Verification and release gate
 
-Focused editorial suite passed 146 cases. Targeted PostgreSQL and signed journeys use disposable fixtures. Local WebKit download was denied by the Cloud CDN policy, so exact-head WebKit verification runs in GitHub Actions. Verify rebuild and authentic original-main Genesis must pass on the pushed commit before release review.
+Typecheck, the release build and 146 focused editorial cases passed. The first hosted typecheck identified two projection type errors, corrected at the candidate checkpoint. Fourteen targeted PostgreSQL cases cover the weekly publishing claim, cache, historic v4 and v16 reports, rearm and v16/v17 press tails. The signed Chromium checks use disposable fixtures. Local WebKit download was denied by the Cloud CDN policy, so exact-head WebKit verification runs in GitHub Actions. Verify rebuild and authentic original-main Genesis must pass on the pushed commit before release review.
 
 Post-release live Sol acceptance remains pending separate owner authorisation. The next normal in-game report is the live test for meaningful model recap survival. Materially wrong or malformed output can still require a certified fallback.
