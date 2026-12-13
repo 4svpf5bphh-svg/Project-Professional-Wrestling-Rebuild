@@ -26,6 +26,7 @@ export interface ContractDeskPort{
  renewal(input:Mutation&{contractId:string;delegation?:RenewalDelegation}):Promise<unknown>;
  negotiatedRenewal(input:Mutation&{personId:string;sourceContractId:string;terms:OfferTerms}):Promise<unknown>;
  reviseFinalOffer?(input:Mutation&{personId:string;finalOfferId:string;terms:OfferTerms}):Promise<unknown>;
+ setExpiryInstruction(input:Mutation&{contractId:string;letExpire:boolean}):Promise<unknown>;
  withdrawRenewal(input:Mutation&{proposalId:string}):Promise<unknown>;
  withdrawOffer(input:Mutation&{offerId:string}):Promise<unknown>;
  openWrestler?(personId:string):void;
@@ -106,6 +107,12 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
     (result as {status:unknown}).status==="STALE")
     throw new Error("The deadline or contract terms have changed. Review the latest details before trying again.");
    view=await port.load();notice=ok;clear(key);
+   if(key.startsWith("expiry:")){
+    const selected=view.roster.find(c=>c.contractId===key.slice("expiry:".length));
+    if(selected&&!selected.needsAttention&&filter==="ATTENTION"){
+     deskTab="ROSTER";filter="ALL";search=selected.name;
+    }
+   }
    if(key.startsWith("negotiated:")){
     const contractId=key.slice("negotiated:".length);
     const selected=view.roster.find(c=>c.contractId===contractId);
@@ -136,7 +143,10 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
   if(error)root.append(el("p","ppw-alert ppw-error",error));
   if(notice)root.append(el("p","ppw-alert ppw-success",notice));
   if(!view){root.append(btn(working?"Loading…":"Retry",()=>void load(),working));return;}
-  if(!working)appendRightHand(root,view.rightHand,"Renewal advice",item=>{
+  const advice=view.rightHand;
+  if(!working&&advice)appendRightHand(root,{...advice,
+   items:advice.items.filter(item=>!view?.roster.some(c=>c.contractId===item.id&&c.letExpire)),
+  },"Renewal advice",item=>{
    const entry=view?.roster.find(c=>c.contractId===item.id);
    if(!entry)return;
    deskTab="ROSTER";filter="ALL";search=entry.name;openContracts.add(entry.contractId);render();
@@ -442,7 +452,8 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
    list.replaceChildren();
    const visible=view!.roster.filter(c=>
     (filter==="ALL"||filter==="ATTENTION"&&c.needsAttention||
-     filter==="EXPIRING"&&c.expiringSoon||
+     filter==="EXPIRING"&&(c.letExpire||c.expiringSoon||
+      (c.startWeekIndex<=view!.currentWeekIndex&&c.weeksRemaining<=4&&!c.renewalArranged))||
      filter==="NO_DATES"&&c.reason==="NO_DATES")&&
     (!search||c.name.toLowerCase().includes(search.toLowerCase())));
    for(const c of visible){
@@ -463,6 +474,8 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
       c.weeksRemaining+" week"+(c.weeksRemaining===1?"":"s")+" left"));
     if(c.renewalArranged)
      chips.append(el("small","ppw-contract-pending-label","NEXT TERM AGREED"));
+    else if(c.letExpire)
+     chips.append(el("small","ppw-contract-pending-label","DO NOT RENEW"));
     else if(c.delegatedRenewalQueued)
      chips.append(el("small","ppw-contract-pending-label","QUEUED FOR WORLD LOCK"));
     else if(c.pendingRenewalOffer)
@@ -477,11 +490,11 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
      chips.append(el("small","ppw-contract-danger","NO DATES THIS TERM"));
     else if(!c.renewalArranged&&!c.pendingRenewalOffer&&!c.pendingRenewal&&!c.pendingNegotiation&&c.reason==="NO_DATES")
      chips.append(el("small","ppw-contract-danger","NO DATES"));
-    else if(c.expiringSoon)
+    else if(c.expiringSoon&&!c.letExpire)
      chips.append(el("small","ppw-contract-danger","EXPIRING"));
     const terms=el("div","ppw-v22-agreement-terms");terms.append(el("strong","",money(c.weeklyGuarantee)+"/wk"),el("small","",money(c.appearanceFee)+"/appearance"));summary.append(chips,terms);card.append(summary);
     const body=el("div","ppw-contract-details");
-    if(!c.renewalArranged&&c.remainingDates!==null&&c.remainingDates>0&&c.weeksRemaining<=4){
+    if(!c.renewalArranged&&!c.letExpire&&c.remainingDates!==null&&c.remainingDates>0&&c.weeksRemaining<=4){
      const finalYear=Math.floor(c.expiresWeekIndex/52)+1;
      const finalWeek=c.expiresWeekIndex%52+1;
      const warning=el("p","ppw-contract-renew-hint",
@@ -530,7 +543,7 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
      104-(c.dateEntitlement??c.remainingDates??0)));
     if(c.additionalDatesEligible&&!c.pendingNegotiation&&view!.canEdit&&maxExtra===0)
      body.append(el("p","ppw-contract-renew-hint",
-      "No extra appearances fit before this agreement expires. Consider a renewal instead."));
+      "No extra appearances fit before this agreement expires."+(c.letExpire?"":" Consider a renewal instead.")));
     if(c.additionalDatesEligible&&!c.pendingNegotiation&&view!.canEdit&&maxExtra>0){
      const values=amounts.get(c.contractId)??{dates:Math.min(3,maxExtra),payment:0};
      values.dates=Math.min(values.dates,maxExtra);
@@ -572,7 +585,20 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
      "The next term has been agreed."+(c.nextTermStart===null?"":
       " It begins in Year "+(Math.floor(c.nextTermStart/52)+1)+" Week "+(c.nextTermStart%52+1)+".")+
       (c.reason==="NO_DATES"?" No appearances remain under the current term.":"")));
-    if(c.renewalEligible&&!c.pendingRenewal&&view!.canEdit&&!negotiatedPending){
+    if(!c.renewalArranged&&c.family!=="ONE_OFF"&&c.startWeekIndex<=view!.currentWeekIndex&&c.weeksRemaining>0){
+     const expiry="Year "+(Math.floor(c.expiresWeekIndex/52)+1)+", Week "+(c.expiresWeekIndex%52+1);
+     const instruction=el("section","ppw-contract-delegation");
+     instruction.append(el("h4","","Renewal instruction"),
+      el("p","ppw-muted",c.letExpire?
+       "This deal ends after "+expiry+". Clear the instruction before offering another term.":
+       "Let this deal end after "+expiry+". This keeps current dates and withdraws any unanswered renewal offers or queued instructions."));
+     if(view!.canEdit)instruction.append(btn(c.letExpire?"Clear expiry instruction":"Do not renew",
+      ()=>void action("expiry:"+c.contractId,m=>port.setExpiryInstruction({...m,contractId:c.contractId,
+       letExpire:!c.letExpire}),c.letExpire?"Expiry instruction cleared. You can renew this deal again.":
+       "Expiry instruction saved. Any pending renewals for this deal were withdrawn."),!editable()));
+     body.append(instruction);
+    }
+    if(!c.letExpire&&c.renewalEligible&&!c.pendingRenewal&&view!.canEdit&&!negotiatedPending){
      if(c.sameTermsUnavailableReason)body.append(el("p","ppw-contract-renew-hint",
       c.sameTermsUnavailableReason));
      else body.append(btn("Offer same-terms renewal",()=>void action(

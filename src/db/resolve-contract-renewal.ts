@@ -1,4 +1,5 @@
 import type {TransactionPool} from "./transaction.js";
+import {expiryInstructionSql} from "./contract-renewal-status-sql.js";
 import {applyWorldCommand} from "./world-commands.js";
 import {canAcceptTerms,offerUtility,requireEconomics,validateOfferTerms,
  type OfferTerms,type PersonEconomics,type ExistingCommitment} from "../domain/contract-economics.js";
@@ -33,8 +34,9 @@ export async function resolveRenewal(pool:TransactionPool,input:RenewalDecision,
    const proposal=rows[0]!;
    if(proposal.promotion_id!==input.promotionId)throw new Error("Promotion mismatch");
    const contracts=await tx.query<{status:string;family:OfferTerms["family"];
-    expires_week_index:number}>(`SELECT status,family,expires_week_index FROM ppw_contracts
-    WHERE world_id=$1 AND contract_id=$2 AND promotion_id=$3 FOR UPDATE`,
+    expires_week_index:number;let_expire:boolean}>(`SELECT c.status,c.family,c.expires_week_index,
+     EXISTS(${expiryInstructionSql("c")}) AS let_expire FROM ppw_contracts c
+    WHERE c.world_id=$1 AND c.contract_id=$2 AND c.promotion_id=$3 FOR UPDATE`,
     [input.worldId,proposal.contract_id,input.promotionId]);
    if(contracts.length!==1)throw new Error("Contract missing");
    const clocks=await tx.query<{year:number;week:number;seed:string|number;offer_acceptance_threshold:number;
@@ -47,7 +49,7 @@ export async function resolveRenewal(pool:TransactionPool,input:RenewalDecision,
    const {year,week}=clocks[0]!,current=(year-1)*52+week-1;
    const old=contracts[0]!;
    const responseWeek=clocks[0]!.response_week;
-   if(responseWeek!==null&&input.decision==="ACCEPTED"&&old.status==="SIGNED"&&old.expires_week_index>=responseWeek){
+   if(!old.let_expire&&responseWeek!==null&&input.decision==="ACCEPTED"&&old.status==="SIGNED"&&old.expires_week_index>=responseWeek){
     const terms={...proposal.proposed_terms,startWeekIndex:old.expires_week_index+1,signingBonus:0};
     validateOfferTerms(terms,current);
     await tx.query(`INSERT INTO ppw_contract_offers(world_id,offer_id,person_id,promotion_id,
@@ -60,7 +62,7 @@ export async function resolveRenewal(pool:TransactionPool,input:RenewalDecision,
     return {proposalId:input.proposalId,contractId:proposal.contract_id,decision:"DEFERRED" as const};
    }
    let decision:RenewalDecision["decision"]=input.decision;
-   if(old.status!=="SIGNED"||old.expires_week_index<current)decision="REJECTED";
+   if(old.let_expire||old.status!=="SIGNED"||old.expires_week_index<current)decision="REJECTED";
    if(decision==="ACCEPTED"){
     const exists=await tx.query<{proposal_id:string}>(`SELECT proposal_id
      FROM ppw_contract_renewal_proposals WHERE world_id=$1 AND contract_id=$2

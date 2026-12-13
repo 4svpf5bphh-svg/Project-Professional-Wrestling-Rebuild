@@ -1,7 +1,7 @@
 import {rightHandColumn,rightHandView,type RightHandRow} from "./right-hand.js";
 import type {RenewalStrategy} from "../domain/delegated-renewal.js";
 import type {OfferTerms} from "../domain/contract-economics.js";
-import {agreedNextTermSql} from "./contract-renewal-status-sql.js";
+import {agreedNextTermSql,expiryInstructionSql} from "./contract-renewal-status-sql.js";
 import {weekDateRangeSql} from "./week-date-sql.js";
 import type {TransactionPool} from "./transaction.js";
 import {withSqlClient} from "./postgres.js";
@@ -79,7 +79,7 @@ export async function readContractDesk(
    presentation:number|null;stamina:number|null;fatigue:number|null;weekly_service_capacity:number|null;
    other_commitments:CompactSignedCommitment[]|null;
    backstage_contract_request_id:string|null;next_term_start:number|null;
-   response_open:boolean;
+   response_open:boolean;let_expire:boolean;
   }>(`
    SELECT c.contract_id,c.person_id,p.name,c.family,c.status,
      c.remaining_dates,c.expires_week_index,c.start_week_index,c.date_entitlement,c.weekly_guarantee,
@@ -90,6 +90,7 @@ export async function readContractDesk(
       FROM ppw_signed_service_windows other WHERE other.world_id=c.world_id AND other.person_id=c.person_id
        AND other.contract_id<>c.contract_id AND other.status='SIGNED' AND other.expires_week_index>=$3) AS other_commitments,
      (${agreedNextTermSql("c")}) AS next_term_start,
+     EXISTS(${expiryInstructionSql("c")}) AS let_expire,
      EXISTS(SELECT FROM ppw_contract_offers bid
       WHERE bid.world_id=c.world_id AND bid.response_contract_id=c.contract_id
        AND bid.status='PENDING' AND bid.final_week_index=$3
@@ -198,6 +199,7 @@ export async function readContractDesk(
    // the duplicate "renew now" alarm but cannot pretend a contract is signed.
    const pendingTerms=awaitingRenewalOfferIds.has(c.contract_id)||
     awaitingSameTermsIds.has(c.contract_id)||queuedRenewals.has(c.contract_id);
+   if(c.let_expire)return {...entry,needsAttention:entry.reason==="NO_DATES",renewalEligible:false};
    return c.next_term_start!==null?{...entry,expiringSoon:false,
     needsAttention:entry.reason==="NO_DATES",renewalEligible:false}:
     pendingTerms?{...entry,expiringSoon:false,
@@ -289,6 +291,7 @@ export async function readContractDesk(
      Math.max(0,maxPurchasedDates({careerStage:cost.career_stage as Stage,stamina:cost.stamina,fatigue:cost.fatigue,weeklyServiceCapacity:cost.weekly_service_capacity},currentWeekIndex,c.weeksRemaining,commitments,currentWeekIndex)-(c.remainingDates??0)):null,
     renewalExclusiveTermLimit:exclusiveLimit,
     nextTermHasOverlap:exclusiveLimit<52,
+    ...(cost.let_expire&&{letExpire:true as const}),
     pendingNegotiation:pendingIds.has(c.contractId),
     pendingRenewal:renewalIds.has(c.contractId),
     pendingRenewalOffer:awaitingRenewalOfferIds.has(c.contractId),

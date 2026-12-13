@@ -1,7 +1,7 @@
 import type {TransactionPool} from "./transaction.js";
 import {applyWorldCommand} from "./world-commands.js";
 import {readRenewalDelegation,type RenewalDelegation} from "../domain/delegated-renewal.js";
-import {agreedNextTermSql} from "./contract-renewal-status-sql.js";
+import {agreedNextTermSql,expiryInstructionSql} from "./contract-renewal-status-sql.js";
 import {sameTermsRenewal} from "../domain/renewal-terms.js";
 
 export interface RenewalRequest {
@@ -44,7 +44,7 @@ export async function proposeSameTermsRenewal(pool:TransactionPool,input:Renewal
     appearanceFee:Number(c.appearance_fee),roleExpectation:c.role_expectation,
     creativeControl:c.creative_control});
    if(!terms)throw new Error("Manual negotiation required for these terms");
-   const [state]=await tx.query<{blocked:boolean;has_manager:boolean;response_open:boolean}>(`
+   const [state]=await tx.query<{blocked:boolean;has_manager:boolean;response_open:boolean;let_expire:boolean}>(`
     SELECT EXISTS(${agreedNextTermSql("c")}) OR EXISTS(
      SELECT 1 FROM ppw_contract_offers bid WHERE bid.world_id=c.world_id
       AND bid.person_id=c.person_id AND bid.promotion_id=c.promotion_id AND bid.status='PENDING')
@@ -57,9 +57,10 @@ export async function proposeSameTermsRenewal(pool:TransactionPool,input:Renewal
       AS has_manager,
      EXISTS(SELECT FROM ppw_contract_offers b WHERE b.world_id=c.world_id
       AND b.response_contract_id=c.contract_id AND b.status='PENDING' AND b.final_week_index=$5)
-      AS response_open
+      AS response_open, EXISTS(${expiryInstructionSql("c")}) AS let_expire
     FROM ppw_contracts c WHERE c.world_id=$1 AND c.promotion_id=$2 AND c.contract_id=$3`,
     [input.worldId,input.promotionId,input.contractId,input.playerId,week]);
+   if(state?.let_expire)throw new Error("Clear the let-expire instruction before renewing this contract");
    if(state?.blocked)throw new Error("Renewal already arranged or awaiting a decision");
    if(delegation){
     if(!state?.has_manager)throw new Error("A current Talent Manager is required");

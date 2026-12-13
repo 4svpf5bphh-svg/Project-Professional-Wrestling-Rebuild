@@ -35,7 +35,7 @@ import {calendarAsActor,upsertCalendarAsActor,archiveCalendarAsActor,
  spendingPlanAsActor,
  staffWorkspaceAsActor,promotionRecordBookAsActor,setStaffContinuityAsActor,setGorillaPolicyAsActor,gorillaWorkspaceAsActor,saveGorillaShowAsActor,hireTalentManagerAsActor,releaseTalentManagerAsActor,hireStaffAsActor,releaseStaffAsActor,renewStaffAsActor,industryWorldAsActor,industryFeaturedAsActor,industryNewsAsActor,worldHeritageAsActor,legendsVaultAsActor,legendRevealSeenAsActor,olderWorldMomentsAsActor,kayfabeWorkspaceAsActor,achievementsWorkspaceAsActor,claimKayfabeWeekAsActor,kayfabeActionAsActor,worldTalentRankingsAsActor,worldCareerSearchAsActor,
  submitContractOfferAsActor,requestAdditionalDatesAsActor,cancelDateRequestAsActor,
- proposeRenewalAsActor,withdrawRenewalAsActor,withdrawContractOfferAsActor,
+ proposeRenewalAsActor,setContractExpiryInstructionAsActor,withdrawRenewalAsActor,withdrawContractOfferAsActor,
  backstagePromisesAsActor,portablePersonaAsActor,requestPersonaAsActor,backstageDecisionAsActor,markBackstageReadAsActor,markBackstageWorldMailReadAsActor,chooseBackstageStoryFollowUpAsActor,replyToBroadcasterAsActor,respondBackstageStaffAsActor,respondStaffDisagreementAsActor,respondBackstageFreeAgentAsActor,respondPartnerMediationAsActor,backstageArchiveAsActor,
  tagTeamWorkspaceAsActor,createTagTeamAsActor,disbandTagTeamAsActor,nameTagTeamAsActor,createTrioAsActor,
  workingConnectionsAsActor,stableChoicesAsActor,stableWorkspaceAsActor,createStableAsActor,addStableMemberAsActor,
@@ -560,6 +560,11 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
   return proposeRenewalAsActor(context,{worldId,promotionId,requestId,
    expectedRevision,contractId:id("contractId"),
    ...(p.delegation===undefined?{}:{delegation:readRenewalDelegation(p.delegation)})});
+ if(method==="setContractExpiryInstruction"){
+  if(typeof p.letExpire!=="boolean")throw new Error("Invalid contract expiry instruction");
+  return setContractExpiryInstructionAsActor(context,{worldId,promotionId,requestId,
+   expectedRevision,contractId:id("contractId"),letExpire:p.letExpire});
+ }
  if(method==="withdrawContractRenewal")
   return withdrawRenewalAsActor(context,{worldId,promotionId,requestId,
    expectedRevision,proposalId:id("proposalId")});

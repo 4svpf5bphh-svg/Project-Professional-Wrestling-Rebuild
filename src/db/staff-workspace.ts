@@ -1,6 +1,6 @@
 import {rightHandColumn,rightHandView,type RightHandRow} from "./right-hand.js";
 import type {StaffMarketReceipt} from "./sealed-staff-market.js";
-import {agreedNextTermSql} from "./contract-renewal-status-sql.js";
+import {agreedNextTermSql,expiryInstructionSql} from "./contract-renewal-status-sql.js";
 import {managementProgrammeSql} from "./backstage-management-programme.js";
 import {weekDateRangeSql} from "./week-date-sql.js";
 import {contextualConsultationOptions} from "../domain/staff-consultation.js";
@@ -124,6 +124,7 @@ export async function readStaffWorkspace(pool:TransactionPool,input:{
        AND c.start_week_index<=clock.week_index
        AND c.family<>'ONE_OFF'
        AND NOT EXISTS (${agreedNextTermSql("c")})
+        AND NOT EXISTS (${expiryInstructionSql("c")})
        AND NOT EXISTS(SELECT 1 FROM ppw_contract_offers bid WHERE bid.world_id=c.world_id
         AND bid.source_contract_id=c.contract_id AND bid.status='PENDING')
        AND NOT EXISTS(SELECT 1 FROM ppw_contract_renewal_proposals bid WHERE bid.world_id=c.world_id

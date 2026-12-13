@@ -7,6 +7,7 @@ import {applyWorldCommand} from "./world-commands.js";
 import {withSqlClient} from "./postgres.js";
 import {canAcceptTerms,expiringExclusiveStart,requireEconomics,validateOfferTerms,
  type OfferTerms,type PersonEconomics,type ExistingCommitment} from "../domain/contract-economics.js";
+import {expiryInstructionSql} from "./contract-renewal-status-sql.js";
 import {weekDateRangeSql} from "./week-date-sql.js";
 
 type ProfileRow={
@@ -18,7 +19,7 @@ type ProfileRow={
 };
 type ContractRow={contract_id:string;person_id:string;promotion_id:string;family:ExistingCommitment["family"];
  status:string;remaining_dates:number|null;start_week_index:number;expires_week_index:number;is_renewal:boolean;
- human_controller:boolean;home_market_id:string|null};
+ let_expire:boolean;human_controller:boolean;home_market_id:string|null};
 type PendingRow={booking_philosophy?:Philosophy|null;delegated:boolean;offer_id:string;person_id:string;promotion_id:string;source_contract_id:string|null;
  submitted_week_index:number;terms:OfferTerms;tier:string;media_reach:number|null;
  has_history:boolean;backstage_trust:number;cash:string;active:boolean;ai_bid:boolean;ai_eligible:boolean;ai_expense_room:number;final_week_index:number|null;
@@ -45,6 +46,7 @@ const peopleSql=`SELECT person_id,status,recognition,popularity,in_ring_quality,
  FROM ppw_people WHERE world_id=$1 AND person_id=$2`;
 const contractsSql=`SELECT service.contract_id,service.person_id,service.promotion_id,service.family,service.status,service.remaining_dates,
  service.start_week_index,service.expires_week_index,service.is_renewal,p.home_market_id,
+ (NOT service.is_renewal AND EXISTS(${expiryInstructionSql("service")})) AS let_expire,
  EXISTS(SELECT FROM ppw_promotion_controls c JOIN ppw_memberships m
   ON m.world_id=c.world_id AND m.player_id=c.player_id AND m.status='ACTIVE'
   WHERE c.world_id=service.world_id AND c.promotion_id=service.promotion_id AND c.active) AS human_controller
@@ -94,6 +96,11 @@ export async function submitManualContractOffer(pool:TransactionPool,input:Manua
   const signed=await tx.query<ContractRow>(contractsSql,[input.worldId,input.personId]);
   const commitments=signed.map(commitment);
   const source=final?final.source_contract_id:input.sourceContractId??null;
+  if(signed.some(c=>c.promotion_id===input.promotionId&&c.let_expire&&
+   c.start_week_index<=current&&current<=c.expires_week_index&&
+   (source===c.contract_id||(!source&&terms.family!=="ONE_OFF"&&
+    Math.max(terms.startWeekIndex,current+1)===c.expires_week_index+1))))
+   throw new Error("Clear the let-expire instruction before renewing this contract");
   if(source){
    const sourceRow=signed.find(c=>c.contract_id===source&&!c.is_renewal);
    if(!sourceRow||sourceRow.promotion_id!==input.promotionId||sourceRow.family==="ONE_OFF"
@@ -257,6 +264,10 @@ async function resolvePersonOffers(tx:SqlRows,worldId:string,personId:string,bun
    if(people[0]!.status==="RETIRED")return "wrestler retired";
    if(b.final_week_index===null&&t.startWeekIndex<current)return "offer start has passed";
    const source=b.source_contract_id?existing.find(c=>c.contract_id===b.source_contract_id&&!c.is_renewal):null;
+   if(existing.some(c=>c.promotion_id===b.promotion_id&&c.let_expire&&
+    c.start_week_index<=decisionWeek&&decisionWeek<=c.expires_week_index&&
+    (c===source||(!b.source_contract_id&&t.family!=="ONE_OFF"&&start===c.expires_week_index+1))))
+    return "promotion instructed the contract to expire";
    if(b.source_contract_id&&(!source||source.status!=="SIGNED"||source.expires_week_index<decisionWeek
     ||t.startWeekIndex!==source.expires_week_index+1||t.family==="ONE_OFF"))
     return "renewal source is no longer available";

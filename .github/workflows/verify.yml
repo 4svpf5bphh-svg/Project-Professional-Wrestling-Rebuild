@@ -1110,6 +1110,8 @@ jobs:
           psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0240_story_commitments.sql
           psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0241_head_booker.sql
           psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0241_head_booker.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0242_contract_expiry_instructions.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0242_contract_expiry_instructions.sql
       - name: Play the signed business and multiplayer journeys against disposable PostgreSQL
         env:
           PGPASSWORD: ppw_test
@@ -1186,6 +1188,7 @@ jobs:
           signed_preview milestone17-iphone-refinement.spec.ts "signed company objectives"
           signed_preview milestone17-december-refinement.spec.ts "signed December workspaces" "$RUNNER_TEMP/ppw-iphone-refinement/december"
           signed_preview milestone17-wrestling-managers.spec.ts "signed wrestling managers"
+          signed_preview milestone17-mpr85-creative-management.spec.ts "signed Contract Desk" "$RUNNER_TEMP/ppw-iphone-refinement/mpr85"
           createdb -h localhost -U ppw_test -T ppw_test ppw_m8_heenan
           PPW_M8_DATABASE_URL=postgres://ppw_test:ppw_test@127.0.0.1:5432/ppw_m8_heenan \
             signed_preview milestone17-wrestling-managers.spec.ts "signed Bobby Heenan"

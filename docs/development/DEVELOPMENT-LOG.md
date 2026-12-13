@@ -1,3 +1,7 @@
+## 2026-12-13 · MPR8.5 · A · Contract renewal authority
+
+Verified the commissioned parent `12503a08d4f33fe77db74f9d72d86caadced9fec`. Contract Desk and Talent Manager share the term-specific expiry instruction. Seven PostgreSQL checks covered the real mixed World Lock, takeover and expiry. The signed phone journey verified persistence and explicit reversal. Migration 0242 passed two populated disposable applications. Contract Desk still uses five reads. Continue B on the verified branch tip. Confirmed-departure debrief follows in C. [Evidence](mpr8-5/EVIDENCE.md).
+
 ## 2026-12-13 — MPR8.5 Creative Management — commissioned, not started
 
 Branch `multiplayer-readiness/mpr8-5-creative-management` from released c3c4c1620fecf6a5ca77be39b2f4795dacda22ae. Read [MPR8.5](MPR8-5-CREATIVE-MANAGEMENT.md) and CODEX-START. Complete confirmed issue #200 scope A–F, including contract opt-out, Head Booker programmes, right-hand debrief, manager usefulness, results context, year-end and mobile polish. Independent review pending; do not act on unfinished review or start MPR9. No production, release, paid calls, cron or reset. Documentation-only commissioning.

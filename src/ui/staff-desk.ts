@@ -27,7 +27,7 @@ export interface StaffPort{
  release(input:{requestId:string;expectedRevision:number;employmentId:string}):Promise<unknown>;
  renew(input:{requestId:string;expectedRevision:number;employmentId:string;
   weeklySalary:number;termWeeks:52|104}):Promise<unknown>;
- openContracts?(personId?:string):void;openProgrammes?(programmeId?:string):void;openRoster?():void;
+ reviewRenewals?():void;openContracts?(personId?:string):void;openProgrammes?(programmeId?:string):void;openRoster?():void;
  openProspect?(personId:string):void;openMarket?():void;openGorilla?():void;back?():void;
  openBackstage?(personId:string,conversationId:string):void;openBusiness?():void;
 }
@@ -397,11 +397,12 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort,initialPane:Staff
     "Emergency singles cover when the Head Booker is off. Existing scripts stay intact.",
     fallback,v=>{fallback=v;},!view.canEdit||saving),
    toggle("Delegate same-terms wrestler renewals",
-    "Your employed Talent Manager submits unchanged terms close to expiry. Wrestlers can refuse.",
+    "Your Talent Manager offers existing terms close to expiry and skips deals marked Do not renew. Wrestlers decide whether to sign.",
     autoRenew,v=>{autoRenew=v;},!view.talentManager||!view.canEdit||saving),
    toggle("Permit scheduling assistance",
     "Staff may choose only dates and venues that you explicitly approve.",
     logistics,v=>{logistics=v;},!view.canEdit||saving));
+  if(port.reviewRenewals)continuity.append(button("Review expiring contracts",port.reviewRenewals));
   if(logistics){
    const weekdaysBlock=el("div","ppw-staff-picks");
    for(const [i,day] of weekdays.entries())weekdaysBlock.append(toggle(day,"",days.has(i+1),

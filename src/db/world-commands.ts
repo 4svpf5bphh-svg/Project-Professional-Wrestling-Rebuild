@@ -26,7 +26,7 @@ const updatingDraftCommands=new Set([
  "REQUEST_MATCH_CREATIVE_CONSENT",
  "MARK_PREPARED_SHOW_READY","CHOOSE_SHOW_MARKET_AND_TICKETS",
  "SUBMIT_CONTRACT_OFFER","WITHDRAW_CONTRACT_OFFER","REQUEST_ADDITIONAL_DATES",
- "CANCEL_DATE_REQUEST","PROPOSE_RENEWAL","WITHDRAW_RENEWAL"
+ "CANCEL_DATE_REQUEST","PROPOSE_RENEWAL","WITHDRAW_RENEWAL","SET_CONTRACT_EXPIRY_INSTRUCTION"
 ]);
 function assertCommand<T>(command: WorldCommand<T>): void {
   if (![command.worldId, command.playerId, command.requestId, command.commandType].every(s => s && s.length <= 200)) {

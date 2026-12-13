@@ -5,7 +5,7 @@ import {mountPlanner,type PlannerPort} from "../ui/show-planner.js";
 import type {CalendarPort} from "../ui/world-calendar.js";
 import type {CardEditorPort} from "../ui/card-editor.js";
 import {createCardClient,type CardSessionScope} from "./card-client.js";
-import {plannerCardHash,hostSectionHash,type HostSection,type ContractFocus} from "./host-navigation.js";
+import {plannerCardHash,hostSectionHash,contractAttentionHash,type HostSection,type ContractFocus} from "./host-navigation.js";
 import {consumeBackstageRecruitmentFocus,consumeContractFocus,consumeProgrammeBookingFocus,
  openFocusedContracts,queueBackstageRecruitmentFocus,queueBackstageRivalryFocus,
  queueBackstageStoryFocus,queueBookingFocus,queueProgrammeBookingFocus,
@@ -263,6 +263,8 @@ function contractPort(call:ReturnType<typeof createCardClient>,
    call("submitContractOffer",{requestId,expectedRevision,personId,finalOfferId,terms}),
   negotiatedRenewal:({requestId,expectedRevision,personId,sourceContractId,terms})=>
    call("submitContractOffer",{requestId,expectedRevision,personId,sourceContractId,terms}),
+  setExpiryInstruction:({requestId,expectedRevision,contractId,letExpire})=>
+   call("setContractExpiryInstruction",{requestId,expectedRevision,contractId,letExpire}),
   withdrawRenewal:({requestId,expectedRevision,proposalId})=>
    call("withdrawContractRenewal",{requestId,expectedRevision,proposalId}),
   withdrawOffer:({requestId,expectedRevision,offerId})=>
@@ -390,6 +392,7 @@ function staffPort(root:HTMLElement,scope:Scope,
   renew:input=>call("renewStaff",input),
   openGorilla:()=>void mountGorillaPage(root,scope,()=>mountStaffDesk(root,staffPort(root,scope,call),"GORILLA")),
   openContracts:personId=>openFocusedContracts(scope,personId),
+  reviewRenewals:()=>{window.location.hash=contractAttentionHash("EXPIRING");},
   openRoster:()=>{window.location.hash=hostSectionHash("roster");},
   openProspect:personId=>openWrestlerDossier(root,scope,call,personId),
   openMarket:()=>{window.location.hash=hostSectionHash("market");},

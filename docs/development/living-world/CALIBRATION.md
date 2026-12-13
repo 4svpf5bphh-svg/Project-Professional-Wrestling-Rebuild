@@ -1,5 +1,10 @@
 # Living World — reusable calibration evidence
 
+
+## 2026-12-13 · MPR8.5 · Contract Desk and renewal batch
+
+With 120 owned and 480 rival contracts, baseline and candidate both used five statements and returned 122 rows. Encoded SQL results were 75,658 and 77,938 bytes. Six queued instructions settled through the existing three-statement preparation batch, and its empty pass remained one statement. [Evidence](../mpr8-5/EVIDENCE.md).
+
 ## 2026-12-13 · MPR8.4.2 · Ringside creative freedom candidate
 
 v17 gives Sol ordinary match action and keeps certified outcomes and durable consequences with the World. Same-input publication retained all 13 legitimate recaps, up from 12, including all three synthetic Ascension recaps. Generation and cache stayed at 14 and 1 SQL statements with the same token ceilings. The fixed-identity signed weekly lock used 592 statements and 242 changed rows on both v16 and v17, with zero provider requests. Signed Results proves exact text through reveal and reload, plus certified recovery for malformed or contradictory model output. Resume from the verified remote branch tip. Exact-head Verify rebuild and authentic original-main Genesis are the release-review gates. The last finish-claim check changes no request or query budgets. Genuine live acceptance follows separate owner-authorised release. [Evidence](../mpr8-4-2/EVIDENCE.md).
