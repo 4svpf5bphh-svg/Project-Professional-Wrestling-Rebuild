@@ -1,0 +1,161 @@
+{
+  "buildSha": "970ca223326e5b273551b40736a90595753c86b4",
+  "reviewBranchBaseSha": "dde713732a5d8fbc5ee03e94859ea3dfe837a63d",
+  "originalMainGenesisCommit": "039a76481412df289704a5710d1622dc20f74fec",
+  "worldId": "world-20261213",
+  "seed": 20261213,
+  "promotions": 13,
+  "wrestlers": 643,
+  "weeksPlayed": 10,
+  "humanManagers": 2,
+  "environment": {
+    "node": "v22.23.5",
+    "postgresql": "16.16",
+    "browser": "Google Chrome 158.0.8127.36 (Playwright mobile touch emulation)",
+    "viewportsTested": [
+      "390x844",
+      "320x568",
+      "430x932"
+    ]
+  },
+  "providerRequests": 0,
+  "overlappingSqlQueries": 0,
+  "totalApiCalls": 346,
+  "totalSqlStatements": 12584,
+  "totalSqlResultBytes": 18115282,
+  "totalApiBytes": 2623237,
+  "endpoints": [
+    {
+      "path": "/api/card",
+      "calls": 252,
+      "status4xx5xx": 0,
+      "medianMs": 57.83,
+      "maxMs": 1364.2,
+      "medianSqlStatements": 4,
+      "maxSqlStatements": 18,
+      "medianSqlRows": 8,
+      "medianSqlBytes": 4463,
+      "medianApiBytes": 4411
+    },
+    {
+      "path": "/api/playtest-week",
+      "calls": 43,
+      "status4xx5xx": 0,
+      "medianMs": 803.57,
+      "maxMs": 2283.39,
+      "medianSqlStatements": 166,
+      "maxSqlStatements": 1383,
+      "medianSqlRows": 1501,
+      "medianSqlBytes": 512170,
+      "medianApiBytes": 160
+    },
+    {
+      "path": "/api/admin",
+      "calls": 17,
+      "status4xx5xx": 0,
+      "medianMs": 38.94,
+      "maxMs": 85.39,
+      "medianSqlStatements": 9,
+      "maxSqlStatements": 9,
+      "medianSqlRows": 5,
+      "medianSqlBytes": 828,
+      "medianApiBytes": 1250
+    },
+    {
+      "path": "/api/session",
+      "calls": 16,
+      "status4xx5xx": 5,
+      "medianMs": 161.63,
+      "maxMs": 993.46,
+      "medianSqlStatements": 2,
+      "maxSqlStatements": 3,
+      "medianSqlRows": 1,
+      "medianSqlBytes": 1039,
+      "medianApiBytes": 447
+    },
+    {
+      "path": "/api/results-commentary",
+      "calls": 5,
+      "status4xx5xx": 0,
+      "medianMs": 37.16,
+      "maxMs": 42.32,
+      "medianSqlStatements": 1,
+      "maxSqlStatements": 1,
+      "medianSqlRows": 1,
+      "medianSqlBytes": 174,
+      "medianApiBytes": 24
+    },
+    {
+      "path": "/api/media-scrum",
+      "calls": 3,
+      "status4xx5xx": 0,
+      "medianMs": 72.25,
+      "maxMs": 81.31,
+      "medianSqlStatements": 11,
+      "maxSqlStatements": 11,
+      "medianSqlRows": 25,
+      "medianSqlBytes": 16654,
+      "medianApiBytes": 151
+    },
+    {
+      "path": "/api/auth",
+      "calls": 2,
+      "status4xx5xx": 0,
+      "medianMs": 6.94,
+      "maxMs": 6.94,
+      "medianSqlStatements": 0,
+      "maxSqlStatements": 0,
+      "medianSqlRows": 0,
+      "medianSqlBytes": 0,
+      "medianApiBytes": 11
+    },
+    {
+      "path": "/api/profile",
+      "calls": 2,
+      "status4xx5xx": 0,
+      "medianMs": 28.69,
+      "maxMs": 28.69,
+      "medianSqlStatements": 4,
+      "maxSqlStatements": 4,
+      "medianSqlRows": 0,
+      "medianSqlBytes": 8,
+      "medianApiBytes": 28
+    },
+    {
+      "path": "/api/join",
+      "calls": 2,
+      "status4xx5xx": 0,
+      "medianMs": 41.16,
+      "maxMs": 41.16,
+      "medianSqlStatements": 9,
+      "maxSqlStatements": 9,
+      "medianSqlRows": 2,
+      "medianSqlBytes": 132,
+      "medianApiBytes": 58
+    },
+    {
+      "path": "/api/claim",
+      "calls": 2,
+      "status4xx5xx": 0,
+      "medianMs": 35.38,
+      "maxMs": 35.38,
+      "medianSqlStatements": 10,
+      "maxSqlStatements": 10,
+      "medianSqlRows": 5,
+      "medianSqlBytes": 220,
+      "medianApiBytes": 59
+    },
+    {
+      "path": "/api/promotion-identity",
+      "calls": 2,
+      "status4xx5xx": 0,
+      "medianMs": 38.17,
+      "maxMs": 38.17,
+      "medianSqlStatements": 8,
+      "maxSqlStatements": 8,
+      "medianSqlRows": 2,
+      "medianSqlBytes": 93,
+      "medianApiBytes": 81
+    }
+  ]
+}
