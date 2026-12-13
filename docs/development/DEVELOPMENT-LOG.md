@@ -1,3 +1,11 @@
+## 2026-12-13 — MPR8.5 Creative Management — commissioned, not started
+
+Branch `multiplayer-readiness/mpr8-5-creative-management` from released c3c4c1620fecf6a5ca77be39b2f4795dacda22ae. Read [MPR8.5](MPR8-5-CREATIVE-MANAGEMENT.md) and CODEX-START. Complete confirmed issue #200 scope A–F, including contract opt-out, Head Booker programmes, right-hand debrief, manager usefulness, results context, year-end and mobile polish. Independent review pending; do not act on unfinished review or start MPR9. No production, release, paid calls, cron or reset. Documentation-only commissioning.
+
+## 2026-12-13 — MPR8.4.2 released; initial live acceptance improved
+
+PR #199 at c3c4c1620fecf6a5ca77be39b2f4795dacda22ae, exact verified 2e9322c8 candidate; Verify rebuild 49129189810 and Genesis 49129189821 passed. No migrations, extra provider calls, credentials or cron changes. Backup br-holy-cherry-zak4xtiz READY without compute; Vercel READY, public app/auth checks passed. Y2 W1 live Ascension v17 (one Sol call) retained all three match recaps (two unchanged, one recovered), interview unchanged. Further context defects and creative-management feedback recorded issue #200. No claim of consistent long-run provider acceptance.
+
 ## 2026-12-13 — MPR8.4.2 Ringside creative freedom — commissioned, not started
 
 ## 2026-12-13 · MPR8.4.2 · Ringside creative freedom candidate

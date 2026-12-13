@@ -1,5 +1,5 @@
 # Road to Multiplayer — approved 2026-12-05
-Owner-approved programme following real iPhone play of PR #170, Y1 W39–40. Main 0b9e10cefd042510e86d8e49e61a69cf8e57c95f. [MPR1 issue #171](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/issues/171). This is the active programme; earlier roadmaps are preservation baselines, not queues. MPR1–4 released; MPR5 candidate verified, release separately authorised. MPR5B and MPR5C released; alumni correction PR #187 released. MPR6 released. MPR7 released in PR #189. [MPR8 The Competitive Living World](MPR8-COMPETITIVE-LIVING-WORLD.md) released in PR #191. MPR8.1 released PR #193 at cd7a6e93adc29d9bdb6ab63c6480d54544c2b34a. MPR8.2/8.3 released PR #195 at 4b3a605efa0eae1542c3f16fd80685261dbb34c7. MPR8.4 released PR #197 at 970ca223326e5b273551b40736a90595753c86b4. MPR8.4.1 released PR #198 at 28863c915236b33efebb14cda08647223524cb7c. MPR8.4.2 commissioned on multiplayer-readiness/mpr8-4-2-ringside-creative-freedom. No merge, deployment, live data access/mutation, reset, cron, paid upgrade or auto-advance.
+Owner-approved programme following real iPhone play of PR #170, Y1 W39–40. Main 0b9e10cefd042510e86d8e49e61a69cf8e57c95f. [MPR1 issue #171](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/issues/171). This is the active programme; earlier roadmaps are preservation baselines, not queues. MPR1–4 released; MPR5 candidate verified, release separately authorised. MPR5B and MPR5C released; alumni correction PR #187 released. MPR6 released. MPR7 released in PR #189. [MPR8 The Competitive Living World](MPR8-COMPETITIVE-LIVING-WORLD.md) released in PR #191. MPR8.1 released PR #193 at cd7a6e93adc29d9bdb6ab63c6480d54544c2b34a. MPR8.2/8.3 released PR #195 at 4b3a605efa0eae1542c3f16fd80685261dbb34c7. MPR8.4 released PR #197 at 970ca223326e5b273551b40736a90595753c86b4. MPR8.4.1 released PR #198 at 28863c915236b33efebb14cda08647223524cb7c. MPR8.4.2 released PR #199 at c3c4c1620fecf6a5ca77be39b2f4795dacda22ae. MPR8.5 commissioned on multiplayer-readiness/mpr8-5-creative-management. No merge, deployment, live data access/mutation, reset, cron, paid upgrade or auto-advance.
 ## MPR1 — World & Simulation Integrity (released)
 See MPR1-SIMULATION.md for precise implementation and verification. Investigate underfilled AI shows, match/angle mix, actual vs contracted runtime, human/AI obligations, fan value and certified commercial consequences, exceptional rating frequency in mature and fresh Worlds; correct and test together. Do not tune on anecdote alone.
 ## MPR2 — Presentation rebuild (released; Issue #173)
@@ -32,8 +32,11 @@ See [MPR8-4-PLAYER-EXPERIENCE.md](MPR8-4-PLAYER-EXPERIENCE.md) and issue #196. i
 ## MPR8.4.1 — Live hotfixes and Ringside parity (released PR #198)
 See [MPR8.4.1](MPR8-4-1-LIVE-HOTFIXES.md). Repair full AI results pipeline and owner iPhone defects; genuine-provider quality acceptance required, no paid tests without authority.
 
-## MPR8.4.2 — Ringside creative freedom (active, commissioned)
+## MPR8.4.2 — Ringside creative freedom (released PR #199)
 See [MPR8.4.2](MPR8-4-2-RINGSIDE-CREATIVE-FREEDOM.md). Simplify editorial validation to material facts; ordinary legal action is creative. Live v16 had one fallback and one edited recap of three.
+
+## MPR8.5 — Creative Management (active, commissioned)
+See [MPR8.5](MPR8-5-CREATIVE-MANAGEMENT.md), confirmed owner playtest issue #200. Independent review pending and separate.
 
 ## MPR9 — Invited multiplayer expansion (agreed requirement, not commissioned)
 [Issue #192](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/issues/192). Initially up to five managers joining same persistent World, subject to safe membership/consent/privacy and cost checks. No commercial platform or additional Worlds.
@@ -43,4 +46,4 @@ Complete all prior checklists. One coordinated integration gate on final exact h
 One writer. Use CODEX-START.md. At every complete checkpoint push code, tests, updated CURRENT.md, active checklist, DEVELOPMENT-LOG.md and relevant calibration evidence. Record branch, exact remote SHA, completed/remaining items, actual commands/results/skips, known defects, decisions, asset locations and next concrete action. Before usage switch verify local HEAD equals remote HEAD, leave worktree clean or explicitly document unsaved work; resume from remote not prior chat. Do not stop after routine failures or small commits; deliver end-to-end MPR assignment. Do not silently scope down approved items.
 
 
-MPR8 through MPR8.4.1 released. MPR8.4.2 is the sole active assignment. Release and final acceptance/fresh World preparation require separate owner direction.
+MPR8 through MPR8.4.2 released. MPR8.5 is the sole active assignment. Release and final acceptance/fresh World preparation require separate owner direction.
