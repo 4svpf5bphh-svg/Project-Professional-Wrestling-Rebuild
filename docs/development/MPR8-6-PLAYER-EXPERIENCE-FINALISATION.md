@@ -3,7 +3,7 @@ Commissioned following owner direction 13 December 2026. Branch `multiplayer-rea
 
 ## Checkpoint
 
-A–E are implemented and locally verified. The signed comparison, certified outcomes, annual economics, Neon workload and migration rehearsal are in [MPR8.6 evidence](mpr8-6/EVIDENCE.md). The exact remote tip needs both hosted checks for release review. [Branch workflow history](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions?query=branch%3Amultiplayer-readiness%2Fmpr8-6-player-experience)
+A–E are implemented and locally verified. The signed comparison, certified outcomes, annual economics, Neon workload and migration rehearsal are in [MPR8.6 evidence](mpr8-6/EVIDENCE.md). The exact remote tip needs both hosted checks for release review, including the signed return-match journey that guards commitment priority. [Branch workflow history](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions?query=branch%3Amultiplayer-readiness%2Fmpr8-6-player-experience)
 
 ## A — Commercial progression (economic defect)
 - [x] Reproduce RCW first network unlock (six certified shows, W10 in review): unsigned weekly media 79014, CircuitOne 29635 and PulseStream 27555, rating mandate 0.15. Trace how unsigned inherited income, new agreements, broadcast footprint/tier, weekly vs per-show income, expiry, eligibility, replacement versus additive semantics and forecast are determined. Confirm actual settlement, not merely display difference. Evaluate contrasting RCW/CSP and rivals, fortnightly and weekly cadence, no/first/renewed/lost network, sponsor interaction and existing signed deals. Explain root cause with same-input before evidence.

@@ -1,3 +1,7 @@
+## 2026-12-13 · MPR8.6 · Existing return-match commitments
+
+The hosted signed WebKit journey on `68859545` found that a PPV hold could remove a promised title rematch from the normal preview before its deadline. Existing return-match commitments now take priority. Review the signed journey with the dedicated PPV protection case and use GitHub Actions for verification of the exact tip. [Evidence](mpr8-6/EVIDENCE.md).
+
 ## 2026-12-13 · MPR8.6 · Signed commercial and tag billing comparison
 
 Compared both starter contracts and the same tag ticket on released MPR8.5 and the candidate at 320, 390 and 430 px. Offer cards distinguish the weekly review target from the 13-week delivery mandate. The running order and planned winner now use the verified team name. The commissioned artwork is retained after the build's local regeneration. Use the exact branch workflow history for hosted gate status. [Evidence](mpr8-6/EVIDENCE.md).
