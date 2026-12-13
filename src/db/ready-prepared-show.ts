@@ -1,3 +1,4 @@
+import {invalidStorySql} from "./story-commitments.js";
 import {championshipRuleError,type HeritageRule} from "../domain/championship-heritage-rule.js";
 import {TITLE_OPPORTUNITY_WEEKS} from "./tournament-title-opportunity.js";
 import {assertIncidentAvailability,worldIncidentExistsSql} from "./backstage-incident-availability.js";
@@ -42,8 +43,9 @@ export async function markPreparedShowReady(pool:TransactionPool,input:MarkPrepa
       );
       if(control.length!==1)throw new Error("Show is not an editable draft in the advance booking window");
       const draft=control[0]!;
-      const slots=await tx.query<{slot_id:string;position:number;kind:string;payload:unknown;invalid_interim_stakes:boolean;invalid_opportunity:boolean;heritage_rule:HeritageRule|null}>(
+      const slots=await tx.query<{slot_id:string;position:number;kind:string;payload:unknown;invalid_story:boolean;invalid_interim_stakes:boolean;invalid_opportunity:boolean;heritage_rule:HeritageRule|null}>(
         `SELECT s.slot_id,s.position,s.kind,s.payload,
+          ${invalidStorySql("$3","(($4::integer-1)*52+$5::integer-1)")} AS invalid_story,
           s.kind='MATCH' AND s.payload->>'championshipId' IS NOT NULL AND
            (((s.payload->>'championshipContest' IS NOT NULL) IS DISTINCT FROM EXISTS(
             SELECT FROM ppw_interim_title_cycles i WHERE
@@ -78,6 +80,7 @@ export async function markPreparedShowReady(pool:TransactionPool,input:MarkPrepa
           WHERE s.world_id=$1 AND s.draft_id=$2 ORDER BY s.position LIMIT 101`,
         [input.worldId,input.showId,input.promotionId,draft.year,draft.week],
       );
+      if(slots.some(s=>s.invalid_story))throw Error("Story terms changed. Review the title match and save it again.");
       if(slots.some(s=>s.invalid_interim_stakes))
        throw new Error("The title stakes have changed. Review and save this match before confirming the card.");
       if(slots.some(s=>s.invalid_opportunity))

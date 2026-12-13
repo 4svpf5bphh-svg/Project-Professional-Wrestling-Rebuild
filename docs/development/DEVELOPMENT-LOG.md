@@ -1,3 +1,57 @@
+## 2026-12-13 — MPR8.3 · Signed promotion choice, career follow-up and editorial verification
+
+Parent `291d376e095e8f574c6fa9989250217114344f03`. Recovered the existing work on 291d376e. Fixed the signed premium comparison label and partial commercial state. The original premium journey plus four career journeys pass in Chromium. Passed typecheck, release build, two-manager readiness, 322 PostgreSQL and 189 targeted tests, with the matched weekly SQL count unchanged at 515. Check both push workflows for this revision before acceptance, including WebKit and first-show coverage. Repeat only failed paths and preserve the MPR8.2 calibration. [Evidence](mpr8-3/EVIDENCE.md). Fetch `multiplayer-readiness/mpr8-3-living-careers` and compare HEAD to git ls-remote origin refs/heads/multiplayer-readiness/mpr8-3-living-careers before resuming. Single writer. MPR8.2 remains the unreleased baseline. No release, production, reset, paid calls, cron or MPR9.
+
+## 2026-12-12 — MPR8.3 · Title commitments and starting companies
+
+Parent `b7b1c1a169a16059c67209139f294ce07c17d67b`. C and D implemented, including additive 0240 after pending 0239. Three signed career journeys and authentic five-company Chromium comparison passed, five targeted PostgreSQL/domain tests passed. Existing consultation wording repaired. Next finish editorial and career edge cases and integrated measurements, then verify both workflows including WebKit on the final revision. [Evidence](mpr8-3/EVIDENCE.md). Fetch `multiplayer-readiness/mpr8-3-living-careers` and compare HEAD to git ls-remote origin refs/heads/multiplayer-readiness/mpr8-3-living-careers before resuming. Single writer. MPR8.2 remains the unreleased baseline. No release, production, reset, paid calls, cron or MPR9.
+
+## 2026-12-12 — MPR8.3 · Certified career episodes and consent alternatives
+
+Parent `dbb3e972ecbce99db532597ca8a74ffc2e18a10b`. A and B core implementation, 78 and 20 targeted checks passed plus 11 including new cases. Consent read still nine statements. Continue C and D, signed career and disagreement journeys and integrated E. [Evidence](mpr8-3/EVIDENCE.md). Fetch `multiplayer-readiness/mpr8-3-living-careers` and compare HEAD to git ls-remote origin refs/heads/multiplayer-readiness/mpr8-3-living-careers before resuming. Single writer. MPR8.2 remains the unreleased baseline. No release, production, reset, paid calls, cron or MPR9.
+
+## 2026-12-12 — MPR8.3 · Ringside recovery
+
+Parent `0d91d6c0a6e664d58cef8e24ba6d73e7bfd6cff5`. Synthetic production generator and related tests passed 173/173. Four allowance statements and one mock request unchanged. Continue A–D and complete E including integrated tests. [Evidence](mpr8-3/EVIDENCE.md). Fetch `multiplayer-readiness/mpr8-3-living-careers` and compare HEAD to git ls-remote origin refs/heads/multiplayer-readiness/mpr8-3-living-careers before resuming. Single writer. MPR8.2 remains the unreleased baseline. No release, production, reset, paid calls, cron or MPR9.
+
+## 2026-12-12 — MPR8.3 Living Careers & AI editorial reliability — commissioned, not started
+
+Branch `multiplayer-readiness/mpr8-3-living-careers`, parent verified MPR8.2 candidate `24d8ee518450dc51174dc26d36f88572f06e4339` (both exact-head checks passed). MPR8.2 is not released; live MPR8.1 unchanged. No production migration 0239 applied. Complete [MPR8.3](MPR8-3-LIVING-CAREERS.md) A–E including issue #194, using existing gameplay and scoped evidence. No release authority. Single writer. Documentation-only checkpoint; no new gameplay or tests. MPR9 remains deferred.
+
+## 2026-12-12 — MPR8.2 · E · Protected rematch correction
+
+Parent `59fa3b5ec24c4c26ff332e0fee1ff4bbd84c56d2`. Reproduced the mixed playtest failure at Revolution and fixed optional win conditions after protected finishes. Unchanged mixed acceptance and 49 focused tests plus typecheck passed. Fetch this tip and verify both exact-head workflows. Owner review only after both succeed. [Evidence](mpr8-2/EVIDENCE.md). Resolve this checkpoint with `git ls-remote origin refs/heads/multiplayer-readiness/mpr8-2-wrestling-authenticity`. Owner review and release remain separate.
+
+## 2026-12-12 — MPR8.2 · E · Integrated verification
+
+Parent `d157ca61b0f22f8d516c54102b820451ff2c5abb`. A–E implementation and paired evidence complete. Local unit and PG, signed Chromium, typecheck and release build passed. Exact revision acceptance requires both hosted checks green on the remote tip. Check Actions for this SHA before owner review. No other writer or release. [Evidence](mpr8-2/EVIDENCE.md). Resolve this checkpoint with `git ls-remote origin refs/heads/multiplayer-readiness/mpr8-2-wrestling-authenticity`. Owner review and release remain separate.
+
+## 2026-12-12 — MPR8.2 · D · Premium proceeds
+
+Parent `1297a24699a325d8715d25ede7bd54d08d798e4f`. Shared order valuation and forecasts complete. Typecheck, release build and 43 tests passed. Authentic candidate completed 13 weeks. Inspect paired evidence and finish signed screens and hosted verification in E. [Evidence](mpr8-2/EVIDENCE.md). Resolve this checkpoint with `git ls-remote origin refs/heads/multiplayer-readiness/mpr8-2-wrestling-authenticity`. Owner review and release remain separate.
+
+## 2026-12-12 — MPR8.2 · C · Contract delivery
+
+Parent `eaa1dcfd94caa1051433a6348bd3e897825fe0c2`. Certified runtime now affects both TV measures on new contracted cards. Paired 13-week checks and populated migration retry passed. D distribution and E integration remain. [Evidence](mpr8-2/EVIDENCE.md). Resolve this checkpoint with `git ls-remote origin refs/heads/multiplayer-readiness/mpr8-2-wrestling-authenticity`. Owner review and release remain separate.
+
+## 2026-12-12 — MPR8.2 · B · Recurring series
+
+Parent `e9d7bdba8b658891ce0b7fd1f593b67b8b1300c3`. Stock and inherited nights implemented, signed day overrides preserved. Typecheck and 70 tests passed. C delivery, D distribution and E integrated verification next. [Evidence](mpr8-2/EVIDENCE.md). Resolve this checkpoint with `git ls-remote origin refs/heads/multiplayer-readiness/mpr8-2-wrestling-authenticity`. Owner review and release remain separate.
+
+## 2026-12-12 — MPR8.2 · A · Signature booking
+
+Parent `0e3374752a3b53e92c62d62827b9ac8b92219ef0`. AI field selection, replacement billing, payoff rules and context angles implemented. 45 focused checks and the 52-week World passed. Continue B through E including the matched candidate. [Evidence](mpr8-2/EVIDENCE.md). Resolve this checkpoint with `git ls-remote origin refs/heads/multiplayer-readiness/mpr8-2-wrestling-authenticity`. Owner review and release remain separate.
+
+## 2026-12-12 — MPR8.2 · Commissioning recovery
+
+Parent `cb0918f7ed67f00861ac45de63776d70cc54f9d7`. Chromium focused offer heading corrected and checked after loading, 24/24 passed. Authentic 13-week baseline complete. Implement A next, then B–E. [Evidence](mpr8-2/EVIDENCE.md). Resolve this checkpoint with `git ls-remote origin refs/heads/multiplayer-readiness/mpr8-2-wrestling-authenticity`. Owner review and release remain separate.
+
+## 2026-12-12 — MPR8.2 Wrestling Authenticity — NOT STARTED
+Owner authorised preparation of the next Codex assignment. Branch `multiplayer-readiness/mpr8-2-wrestling-authenticity`, released parent `cd7a6e93adc29d9bdb6ab63c6480d54544c2b34a`. Read [MPR8.2](MPR8-2-WRESTLING-AUTHENTICITY.md) and CODEX-START.md. Complete A signature events/AI variety, B recurring TV nights, C contracted TV delivery consequences, D tier PPV economics, E integrated evidence. No broad economic overhaul; no production, release, reset, paid provider or cron. Documentation-only commissioning; no gameplay changed or new tests run. Resume from remote branch head, not earlier MPR8.1 instructions. MPR8.3 and MPR9 remain separate.
+
+## 2026-12-12 — MPR8.1 released
+PR #193 squash `cd7a6e93adc29d9bdb6ab63c6480d54544c2b34a`; exact candidate abd4371068f7f2be3f8397486c445f6394dfc6d3 passed Verify rebuild 49011940644 attempt 2 (242 main steps, 16 WebKit) and Genesis 49012129347 (23). First Chromium attempt had one intermittent Backstage-to-Market timeout; unchanged retry passed. Corrected obsolete Dojo assertion after final cosmetic pass, inspected signed WebKit screenshots. Neon backup br-holy-brook-zaqp47mu READY without compute; code-only release, no migration. Vercel production deployment dpl_BToHU9v7cD8dypGMd17DAXt8ifch READY. Physical iPhone acceptance and authenticated live smoke remain separate; no claim of those checks. Preserve all released behavior and approved layouts.
+
 ## 2026-12-12 — MPR8.1 · Owner-requested final cosmetic correction
 
 After inspecting all ten comparison sheets on `0225c1f86ce1265496ed9d13ea524a7b16a82ec9`, the owner requested correcting remaining minor differences before release. Replaced market advanced contract-type, role and creative-rights native selectors with existing accessible choice dialogs; scoped legacy purple offer/preset styling to Arena Pulse navy/cyan/gold; condensed Dojo trainer, occupancy/stipend metrics and placement action rows; tightened current/next commercial card density. No changes to contract terms, production, simulation, permissions, data reads or writes. Updated the existing signed role/rights and exclusive-offer browser interactions for actual pop-outs, retaining original role set and persisted-offer assertions. **Source changes committed; exact-head CI and fresh visual checks pending.** Earlier ten comparison sheets describe pre-correction candidate. Physical iPhone acceptance remains separate. No production access or release authorised by this checkpoint.

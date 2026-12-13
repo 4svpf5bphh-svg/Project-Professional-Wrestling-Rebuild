@@ -1,3 +1,4 @@
+import {settleStorySql} from "./story-commitments.js";
 import {publishCareerAnnouncementOutcomes} from "./public-career-commitment.js";
 import {promisedManagerSceneSql,titlePromiseTargetSql} from "./backstage-promise-sql.js";
 import {weekDateRangeSql} from "./week-date-sql.js";
@@ -265,7 +266,9 @@ export async function settleBackstagePromises(tx:SqlRows,worldId:string,weekInde
   "AND kept.person_id=p.person_id AND kept.promotion_id=p.promotion_id",
   "AND kept.status='FULFILLED' AND kept.trust_delta>0",
   "AND kept.settled_week_index BETWEEN greatest(0,$2-7) AND $2",
-  ") THEN 0 ELSE 2 END",
+  ") OR EXISTS(SELECT FROM ppw_story_commitments kept WHERE kept.world_id=$1",
+  "AND kept.person_id=p.person_id AND kept.promotion_id=p.promotion_id AND kept.trust_delta>0",
+  "AND kept.settled BETWEEN $2-7 AND $2) THEN 0 ELSE 2 END",
   "WHEN p.title_available AND p.first_opportunity IS NOT NULL THEN -3 ELSE 0 END,",
   "settled_week_index=$2,first_opportunity_week_index=p.first_opportunity,read_week_index=NULL,",
   "editorial_reply_text=NULL,editorial_reply_model=NULL,editorial_reply_state=NULL,editorial_reply_week_index=NULL",
@@ -274,7 +277,7 @@ export async function settleBackstagePromises(tx:SqlRows,worldId:string,weekInde
   "RETURNING r.request_id,r.promotion_id,r.person_id,r.status,",
   "r.assessment_reason,r.trust_delta,",
   "CASE WHEN r.title_announcement IS NOT NULL THEN true END AS public_title",
-  ") SELECT * FROM settled LIMIT 513"
+  `), ${settleStorySql} SELECT * FROM settled UNION ALL SELECT * FROM changed WHERE status<>'PROMISED' LIMIT 513`
  ].join(" "),[worldId,weekIndex]);
  if(rows.length>512)throw new Error("Backstage promise settlement overflow");
  if(!rows.length)return {settled:0,broken:0};
@@ -290,7 +293,10 @@ export async function settleBackstagePromises(tx:SqlRows,worldId:string,weekInde
    "AND person_id IN(SELECT person_id FROM outcomes WHERE trust_delta>0)",
    "AND NOT EXISTS(SELECT 1 FROM ppw_backstage_requests kept WHERE kept.world_id=$1",
    "AND kept.person_id=ppw_people.person_id AND kept.status='FULFILLED' AND kept.trust_delta>0",
-   "AND kept.settled_week_index BETWEEN greatest(0,$3::integer-7) AND $3::integer-1))",
+   "AND kept.settled_week_index BETWEEN greatest(0,$3::integer-7) AND $3::integer-1)",
+   "AND NOT EXISTS(SELECT FROM ppw_story_commitments kept WHERE kept.world_id=$1",
+   "AND kept.person_id=ppw_people.person_id AND kept.trust_delta>0",
+   "AND kept.settled BETWEEN $3::integer-7 AND $3::integer-1))",
    "INSERT INTO ppw_backstage_promotion_trust(world_id,promotion_id,person_id,trust)",
    "SELECT $1,x.promotion_id,x.person_id,",
    "50+greatest(-50,least(2,sum(x.trust_delta)))",

@@ -1,3 +1,4 @@
+import {careerEpisodesSql,workingChangeSql,type CareerEpisode,type WorkingChange} from "./career-episodes.js";
 import {bookingEvidenceCtes,bookingUsageSql,MEANINGFUL_BOOKING_WEEKS} from "./meaningful-booking-sql.js";
 import {earnedBookingStanding,type BookingUsage} from "../domain/meaningful-booking.js";
 import {bookersNotebookSql} from "./bookers-notebook-sql.js";
@@ -63,7 +64,7 @@ type ProfilePerson=Person&CareerProjectProfile&{
  notebook:NotebookEvidence[]|null;
  active_programmes:ProgrammeContext[];
  booking_promise:BookingPromiseContext|null;
- recent_achievement:RecentAchievement|null;
+ episodes:CareerEpisode[]|null;recent_achievement:RecentAchievement|null;
 };
 type Contract={promotion_id:string;promotion_name:string;family:string;
  remaining_dates:number|null;start_week_index:number;expires_week_index:number;
@@ -114,7 +115,7 @@ const personSql=(includeDossier=false)=>String.raw`
    'available',guide.status='ACTIVE' AND ${characterManagerRights("guide","$2","$4",true)}
     AND NOT ${incidentRestrictedSql("guide.world_id","guide.person_id","$4")}) END AS character_manager,
   programmes.active_programmes, promise.booking_promise,
-  achievement.recent_achievement,booker.notebook,${careerProjectProfileFields}`:``}
+  CASE WHEN (SELECT phase='OPEN' FROM ppw_worlds WHERE world_id=$1) THEN ${careerEpisodesSql("p.person_id","$4")} END AS episodes,achievement.recent_achievement,booker.notebook,${careerProjectProfileFields}`:``}
  FROM ppw_people p
  ${currentWrestlerTitlesJoin}
  LEFT JOIN ppw_medical_absences medical ON medical.world_id=p.world_id
@@ -356,15 +357,15 @@ export async function readWrestlerProfile(pool:TransactionPool,s:ProfileScope){
    WHERE m.world_id=$1 AND m.promotion_id=$2 AND m.person_id=$3
     AND m.active AND s.status='ACTIVE' ORDER BY s.name LIMIT 11`,
    [s.worldId,s.promotionId,s.personId]);
-  const connections=await tx.query<{name:string;professional_trust:number;
+  const connections=await tx.query<{change:WorkingChange|null;name:string;professional_trust:number;
    familiarity:number;rivalry_heat:number;affinity:number;tags:unknown}>(String.raw`
-   SELECT other.name,r.professional_trust,r.familiarity,r.rivalry_heat,r.affinity,r.tags
+   SELECT ${workingChangeSql("$3","$4")} AS change,other.name,r.professional_trust,r.familiarity,r.rivalry_heat,r.affinity,r.tags
    FROM ppw_wrestler_relationships r JOIN ppw_people other
     ON other.world_id=r.world_id
     AND other.person_id=CASE WHEN r.person_a_id=$2 THEN r.person_b_id ELSE r.person_a_id END
    WHERE r.world_id=$1 AND (r.person_a_id=$2 OR r.person_b_id=$2)
    ORDER BY r.familiarity DESC,r.professional_trust DESC LIMIT 9`,
-   [s.worldId,s.personId]);
+   [s.worldId,s.personId,s.promotionId,auth.currentWeekIndex]);
   const history=await tx.query<{revision:number;previous_persona:unknown;
    started_week_index:number;ended_week_index:number}>(String.raw`
    SELECT revision,previous_persona,started_week_index,ended_week_index
@@ -396,7 +397,7 @@ export async function readWrestlerProfile(pool:TransactionPool,s:ProfileScope){
    presentation:p.presentation,stamina:p.stamina,safety:p.safety,
    fatigue:p.fatigue,wear:p.wear,alignment:effectiveWrestlerAlignment(auth.seed,p.person_id,p.default_alignment,p.alignment),
    persona:parsedPersona(p),motivation,
-   activeProgrammes:p.active_programmes,commitment,recentAchievement:p.recent_achievement,
+   ...(p.episodes?{episodes:p.episodes}:{}),activeProgrammes:p.active_programmes,commitment,recentAchievement:p.recent_achievement,
    canBookThisWeek:!!own&&auth.can_edit&&p.status==="ACTIVE",
    contracts:contracts.map(c=>({promotionId:c.promotion_id,promotion:c.promotion_name,
     isYours:c.promotion_id===s.promotionId,family:c.family,
@@ -409,7 +410,7 @@ export async function readWrestlerProfile(pool:TransactionPool,s:ProfileScope){
    stables:stables.slice(0,10).map(t=>({id:t.stable_id,name:t.name})),
    notebook:(p.notebook??[]).map(bookingObservation),
    connections:connections.slice(0,8).map(c=>({
-    name:c.name,professionalTrust:c.professional_trust,familiarity:c.familiarity,
+    ...(c.change?{change:c.change}:{}),name:c.name,professionalTrust:c.professional_trust,familiarity:c.familiarity,
     rivalryHeat:c.rivalry_heat,affinity:c.affinity,
     tags:Array.isArray(c.tags)?c.tags.filter((t):t is string=>typeof t==="string"):[],
    })),

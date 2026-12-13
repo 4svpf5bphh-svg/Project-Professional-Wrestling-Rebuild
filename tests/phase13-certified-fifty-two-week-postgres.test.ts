@@ -217,12 +217,24 @@ test("eight AI promotions complete a real fifty-two-week World and annual recali
   assert.equal(snapshots.length,weeks);
   assert.notEqual(snapshots[weeks-1]!.cash,snapshots[0]!.cash);
   const ppvs=await withWorldTransaction(db.pool,tx=>tx.query<{
-   promotion_id:string;name:string|null
-  }>(["SELECT promotion_id,show_name AS name FROM ppw_booking_drafts",
+   promotion_id:string;name:string|null;week:number;series:string;finish:string;eliminations:number|null
+  }>(["SELECT d.promotion_id,d.show_name AS name,d.week,d.show_series_id AS series,",
+     "headline.actual_finish AS finish,headline.eliminations FROM ppw_booking_drafts d",
+     "LEFT JOIN LATERAL (SELECT m.actual_finish,jsonb_array_length(v.evidence_json->'resolution'->'completedEliminationOrder') AS eliminations",
+     "FROM ppw_completed_show_matches m JOIN ppw_completed_match_evidence v USING(world_id,show_id,match_id)",
+     "WHERE m.world_id=d.world_id AND m.show_id=d.draft_id ORDER BY m.position DESC LIMIT 1) headline ON true",
      "WHERE world_id=$1 AND year=1 AND week<=52",
      "AND booking_class='PREMIUM' AND status='SUBMITTED'",
      "ORDER BY promotion_id,week"].join(" "),[world]));
-  for(const expected of ["Royal Rumble","Elimination Chamber","Revolution","WrestleMania","Backlash","Double or Nothing","Night of Champions","Forbidden Door","SummerSlam","Money in the Bank","Survivor Series","All In","All Out","Full Gear","Worlds End"])
+  // Verify the original scheduled identity AND the replacement actually certified.
+  const chamber=ppvs.find(p=>p.series==="calendar-default-ppv-elimination-chamber"&&p.week===9);
+  assert.equal(chamber?.name,"Four-way elimination special · Chamber unavailable");
+  assert.equal(chamber?.eliminations,3);
+  const rumble=ppvs.find(p=>p.series==="calendar-default-ppv-royal-rumble"&&p.week===5);
+  assert.equal(rumble?.finish,"OVER_THE_TOP_ROPE");
+  assert.ok((rumble?.eliminations??0)>=5);
+  assert.equal(ppvs.find(p=>p.series==="calendar-default-ppv-money-in-the-bank"&&p.week===41)?.finish,"RETRIEVAL");
+  for(const expected of ["Royal Rumble","Revolution","WrestleMania","Backlash","Double or Nothing","Night of Champions","Forbidden Door","SummerSlam","Money in the Bank","Survivor Series","All In","All Out","Full Gear","Worlds End"])
    assert.ok(ppvs.some(p=>p.name===expected),
     "Actual WWE/AEW named premium event missing from its scheduled week: "+expected);
   const usage=await withWorldTransaction(db.pool,tx=>tx.query<{

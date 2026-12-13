@@ -1,3 +1,4 @@
+import {careerLine,workingLine} from "../domain/career-episodes.js";
 import {rightHandPanel} from "./right-hand.js";
 import {talentFace} from "./talent-facts.js";
 import type {readLockerRoom} from "../db/locker-room.js";
@@ -695,7 +696,7 @@ export function mountPersonaDesk(root:HTMLElement,
     const p=person(id);if(!p)continue;
     const linked=ties.filter(t=>t.a===id||t.b===id);
     const peer=linked[0]&&person(linked[0].a===id?linked[0].b:linked[0].a);
-    talk(pair,p,peer?"With "+peer.name+" · Trust "+linked[0]!.trust+" · Familiarity "+linked[0]!.familiarity:"Mentorship pitch");
+    talk(pair,p,peer?"With "+peer.name+" · Trust "+linked[0]!.trust+" · Familiarity "+linked[0]!.familiarity+(linked[0]?.change?" · "+workingLine(linked[0].change):""):"Mentorship pitch");
    }
    voices.append(pair,button("All working connections",()=>{location.hash="#/connections";}));
    const development=panel("Development & mentorship");
@@ -1529,6 +1530,12 @@ export function mountPersonaDesk(root:HTMLElement,
     el("strong","",motivation.title),
     el("span","",motivation.reason));
    chat.append(drive);
+  }
+  if(view.episodes?.length){
+   const history=el("details","ppw-backstage-phone-info ppw-backstage-memories");
+   history.append(el("summary","","Results & conversations"));
+   for(const episode of view.episodes)history.append(el("p","",careerLine(episode)));
+   chat.append(history);
   }
   const wrestlerMemories=view.memories??[];
   if(wrestlerMemories.length){

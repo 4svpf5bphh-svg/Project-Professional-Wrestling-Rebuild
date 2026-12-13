@@ -43,6 +43,11 @@ button:focus-visible,input:focus-visible,select:focus-visible{
  text-transform:capitalize;font-size:12px}
 .ppw-access-promotion-facts{display:flex;gap:5px 12px;
  flex-wrap:wrap;font-size:12px;color:#bfd5e7}
+.ppw-access-budget{width:100%;line-height:1.45;overflow-wrap:anywhere}
+.ppw-access-budget summary{min-height:44px;padding:12px 0;cursor:pointer;color:#88dcff;font-weight:700}
+.ppw-access-budget p{margin:0 0 6px}
+.ppw-access-margin{color:#8deac5}
+.ppw-access-margin[data-risk=short]{color:#ffd38b}
 .ppw-access-promotion-facts>span{max-width:100%;overflow-wrap:anywhere}
 @media(max-width:480px){
  .ppw-access-promotion{align-items:stretch}

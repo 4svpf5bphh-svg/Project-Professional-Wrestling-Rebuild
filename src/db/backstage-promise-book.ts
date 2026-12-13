@@ -64,6 +64,14 @@ export async function readBackstagePromiseBook(pool:TransactionPool,scope:{
    WHERE r.status=${open?"'ACCEPTED'":"'ACTIVATED'"}
     AND ($4::integer IS NULL OR (${renewalOrder},'renewal:'||r.proposal_id) ${operator} ($4,$5::text))
    ORDER BY 11 ${direction},1 ${direction} LIMIT 26)
+   UNION ALL
+   (SELECT 'story:'||a.commitment_id,NULL,a.person_id,a.kind,a.status,t.name,a.made,a.due,a.reason,a.trust_delta,
+     ${open?"a.due":"a.made"}
+    FROM owner JOIN ppw_story_commitments a ON a.world_id=owner.world_id AND a.promotion_id=$2
+    JOIN ppw_championships t ON (t.world_id,t.promotion_id,t.championship_id)=(a.world_id,a.promotion_id,a.championship_id)
+    WHERE a.status${open?"=":"<>"}'PROMISED'
+     AND ($4::integer IS NULL OR (${open?"a.due":"a.made"},'story:'||a.commitment_id) ${operator} ($4,$5::text))
+    ORDER BY 11 ${direction},1 ${direction} LIMIT 26)
   ), page AS MATERIALIZED (
    SELECT * FROM selected ORDER BY sort_order ${direction},id ${direction} LIMIT 26
   )
@@ -84,14 +92,20 @@ export async function readBackstagePromiseBook(pool:TransactionPool,scope:{
   const booking=describeBookingCommitment({decision:row.decision,status:row.status,
    dueWeekIndex:row.due,assessmentReason:row.assessment,trustDelta:row.trust_delta,
    plannedBooking:row.planned,relevantTitle:row.title},result.now);
-  const labels:Record<string,string>={PROMISE_APPEARANCE:"Book an in-ring appearance",
+  const story=row.decision==="LAST_CHANCE"||row.decision==="RETURN_MATCH";
+  const labels:Record<string,string>={LAST_CHANCE:"Last chance · "+row.title,RETURN_MATCH:"Return match · "+row.title,PROMISE_APPEARANCE:"Book an in-ring appearance",
    PROMISE_SEGMENT:"Give time for a promo or angle",PROMISE_FEATURED:"Book a featured match",
    PROMISE_TITLE_MATCH:"Give a "+(row.title??"championship")+" opportunity",
    AGREE_REST:"Agreed rest",EXPLORE_RENEWAL:"Open renewal discussions",AGREED_RENEWAL:"Start the agreed renewal"};
   const renewal=row.decision==="AGREED_RENEWAL";
   const status=booking?.stage==="PLANNED"||row.status==="ACCEPTED"?"IN_PROGRESS":
    row.status==="PROMISED"?"OUTSTANDING":row.status==="ACTIVATED"?"FULFILLED":row.status;
-  const detail=booking?.detail??(renewal?
+  const detail=story?(open?(row.decision==="LAST_CHANCE"?
+   "Keep the challenger out of this title match. Overriding costs one promotion trust point after certification.":
+   "Give the challenger another shot during this reign. Only a certified title match counts."):
+   (row.assessment==="REIGN_ENDED"?"Reign ended":row.assessment==="NO_ELIGIBLE_SHOW"?"No eligible show":
+    row.assessment==="CERTIFIED_REMATCH"?"Certified rematch":"Window ended")+" · promotion trust "+
+    (row.trust_delta>0?"+":"")+row.trust_delta):booking?.detail??(renewal?
    row.status==="ACCEPTED"?"The next agreement takes effect after the current term ends.":
     "The agreed contract term took effect.":
    row.status==="FULFILLED"?"A renewal offer was submitted. The wrestler retains the decision on the terms.":
@@ -102,6 +116,6 @@ export async function readBackstagePromiseBook(pool:TransactionPool,scope:{
   return {id:row.id,conversationId:row.conversation_id,personId:row.person_id,name:row.name,
    commitment:labels[row.decision]!,status,made:row.made,due:row.due,detail,
    bookingFocus,
-   nextAction:booking?.canReviewBooking?"PLANNER":open&&!booking?"CONTRACTS":null};
+   nextAction:open&&story||booking?.canReviewBooking?"PLANNER":open&&!booking?"CONTRACTS":null};
  }),next:result.entries.length>25&&last?{order:last.sort_order,id:last.id}:null};
 }

@@ -6,7 +6,7 @@ import type {RingsideSettings} from "../domain/ringside-settings.js";
 import {estimateTerraStandardUsd} from "../domain/paid-editorial-cost.js";
 import {liveEditorialFieldLabels,liveEditorialLabel,type LiveEditorialDiagnostic} from "../domain/live-editorial-diagnostics.js";
 import {GEMINI_EDITORIAL_MODEL,estimateGeminiStandardUsd} from "../domain/gemini-editorial-policy.js";
-import {isAssistedTerra,type TerraEditorialDiagnostics} from "../domain/terra-editorial-diagnostics.js";
+import {ringsideFieldCounts,isAssistedTerra,type TerraEditorialDiagnostics} from "../domain/terra-editorial-diagnostics.js";
 import {TERRA_PREVIEW_TIMEOUT_MS,TERRA_DAILY_PREVIEW_ATTEMPTS,TERRA_DAILY_TOKEN_BUDGET}
  from "../domain/paid-editorial-policy.js";
 import {sameShowComparisons,type SameShowProviderResult}
@@ -101,6 +101,10 @@ function renderPromptInspection(root:HTMLElement,inspection:PromptInspection){
 }
 function editorialNote(d:TerraEditorialDiagnostics|null|undefined):string{
  if(!d)return "";
+ if(d.fields){
+  const {accepted,cleaned,fallback}=ringsideFieldCounts(d.fields);
+  return accepted+" unchanged fields · "+cleaned+" edited · "+fallback+" verified replacements.";
+ }
  const fallback=d.slots.filter(s=>s.source==="PPW_FALLBACK").length;
  const cleaned=d.slots.filter(s=>s.source==="CLEANED").length;
  return (isAssistedTerra(d)?"Assisted preview — ":"Terra preview — ")+
@@ -116,7 +120,7 @@ function renderGenerationTrace(root:HTMLElement,trace:GenerationTrace,review:Rec
  const cleaned=origins.filter(s=>s.source==="CLEANED").length;
  root.append(el("h4","","Model draft vs PPW final"),
   el("p","ppw-admin-small",trace.attempts.length+" generation attempt(s) · "+
-   totalFallback+" factual fallback card(s) · "+cleaned+" cleaned recap(s). "+
+   (trace.terraEditorial?.fields?"":totalFallback+" factual fallback card(s) · "+cleaned+" cleaned recap(s). ")+
    "This raw trace is session-only; the validated article and safe editorial provenance are kept in AI Lab."));
  if(trace.terraEditorial)root.append(el("p","ppw-admin-small",editorialNote(trace.terraEditorial)),
   textDisclosure("Local editorial changes",JSON.stringify(trace.terraEditorial,null,2)));
@@ -747,10 +751,15 @@ export async function mountAdminCentre(root:HTMLElement,ctx:Context){
       runCost(run)),
      el("p","",review.opening));
     if(run.editorial_json)target.append(el("p","ppw-admin-small",editorialNote(run.editorial_json)));
-    for(const slot of review.slots){
+    for(const [index,slot] of review.slots.entries()){
+     const pair=run.editorial_json?.fields?.slice(3+2*index,5+2*index);
      const provenance=run.editorial_json?.slots.find(s=>s.slotId===slot.slotId);
      target.append(el("h4","",slot.headline));
-     if(provenance&&provenance.source!=="OPENAI")target.append(el("p","ppw-admin-small",
+     if(pair&&pair!=="AA"){
+      const origins=[...pair].map((code,i)=>(i?"Recap":"Headline")+" · "+
+       (code==="A"?"unchanged":code==="C"||code===code.toLowerCase()?"locally edited":"verified replacement"));
+      target.append(el("p","ppw-admin-small",origins.join(" / ")));
+     }else if(provenance&&provenance.source!=="OPENAI")target.append(el("p","ppw-admin-small",
       (provenance.source==="PPW_FALLBACK"?"Verified PPW replacement":"Locally edited Terra prose")+
       " · "+provenance.reasons.join(", ").toLowerCase().replaceAll("_"," ")));
      target.append(el("p","",slot.recap));

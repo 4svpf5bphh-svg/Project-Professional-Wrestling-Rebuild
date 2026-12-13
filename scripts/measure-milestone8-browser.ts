@@ -98,11 +98,16 @@ try{
      const roster=page.locator(".ppw-directory-list .ppw-wrestler-card").first();
      const routes={
       roster:await navigate(()=>page.goto(host.origin+"/#/roster"),roster),
+      dossier:await navigate(()=>roster.click(),page.getByRole("dialog",{name:"Wrestler dossier"}).locator(".ppw-profile-tab").first()),
+      closeDossier:await page.keyboard.press("Escape"),
       backstage:await navigate(()=>page.goto(host.origin+"/#/backstage"),page.locator(".ppw-pulse-inbox-status")),
       rosterBack:await navigate(()=>page.goBack(),roster),
       business:await navigate(()=>page.goto(host.origin+"/#/business"),page.getByRole("heading",{name:"Operating position",exact:true})),
       career:await navigate(()=>page.goto(host.origin+"/#/career"),page.getByRole("heading",{name:"Project portfolio",exact:true})),
       cosmetics:await navigate(()=>page.goto(host.origin+"/#/kayfabe"),page.locator(".ct-cosmetics-balance")),
+      planner:await navigate(()=>page.goto(host.origin+"/#/planner"),page.locator(".ppw-planner-week").first()),
+      industry:await navigate(()=>page.goto(host.origin+"/#/industry"),page.getByRole("button",{name:"Promoter Relations",exact:true}).first()),
+      results:await navigate(()=>page.goto(host.origin+"/#/results"),page.getByText(/completed shows have been published|completed shows? in this archive/)),
      };
      samples.push({repetition,cold,warm,requests,idleSeconds,idleRequests,idleNetwork,championshipRequests,titleRoute,routes});
     }finally{await context.close();}

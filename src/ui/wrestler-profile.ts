@@ -1,3 +1,4 @@
+import {careerLine,workingLine} from "../domain/career-episodes.js";
 import {factRows,disclosure} from "./talent-facts.js";
 import {contractRoleLabel} from "../domain/contract-roles.js";
 /** Shared expanded profile for roster, market and booking inspection.
@@ -578,9 +579,18 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
   };
   connections.append(list("Tag teams",view.teams.map(t=>t.name)),
    list("Stables in your promotion",view.stables.map(t=>t.name)));
+  const episodes=el("details","ppw-profile-section");
+  episodes.append(el("summary","","Recent weeks here"));
+  for(const e of view.episodes??[])episodes.append(el("p","ppw-profile-muted",careerLine(e)));
+  if(!view.episodes?.length)episodes.append(el("p","ppw-profile-muted","No recent results or requests here."));
+  sections("OVERVIEW",episodes);
   const ties=section("Working relationships");
   if(!view.connections.length)ties.append(el("p","ppw-profile-muted","No recorded working ties yet."));
-  for(const r of view.connections)ties.append(factRows([r.name,"Trust "+fmt(r.professionalTrust)+" · Familiarity "+fmt(r.familiarity)]));
+  for(const r of view.connections){
+   ties.append(factRows([r.name,"Professional trust "+r.professionalTrust+" · Familiarity "+fmt(r.familiarity)],
+    ["Personal affinity",fmt(r.affinity)],["On-screen rivalry",fmt(r.rivalryHeat)]));
+   if(r.change)ties.append(el("p","ppw-profile-muted",workingLine(r.change)));
+  }
   if(!view.managerOnly||view.connections.length||view.stables.length)sections("OVERVIEW",connections);
   if(!view.managerOnly||view.connections.length)sections("OVERVIEW",ties);
   const notebook=section("Booker’s Notebook");

@@ -1,3 +1,5 @@
+import {seriesNight} from "../domain/show-calendar.js";
+import {stipulationLabel,readMatchStipulation} from "../domain/match-stipulations.js";
 import {publishedShowSql} from "./published-show-sql.js";
 import { publicStoryBlueprintName } from "../domain/story-blueprints.js";
 /** Spectator read of verified results from another promotion.
@@ -7,7 +9,7 @@ import { publicStoryBlueprintName } from "../domain/story-blueprints.js";
 import type {TransactionPool} from "./transaction.js";
 import {withSqlClient} from "./postgres.js";
 import {readCardParticipants} from "../domain/card-participants.js";
-import {readCanonicalMatchLayout} from "../domain/match-sides.js";
+import {readCanonicalMatchLayout,requireSupportedScoringLayout} from "../domain/match-sides.js";
 import {validateCompletedShowReceipt,type CompletedShowReceipt}
  from "../domain/completed-show-receipt.js";
 export interface PublicShowEntry{
@@ -15,6 +17,7 @@ export interface PublicShowEntry{
  outcome:string;winner:string|null;ratingStars:number|null;crowdResponse:number;programme?:string;
 }
 export interface PublicCompletedShow{
+ broadcastDate?:string;
  showId:string;promotionName:string;showName:string;year:number;week:number;
  bookingClass:"REGULAR"|"PREMIUM";
  audienceFormat:"TV"|"PPV"|null;
@@ -30,10 +33,11 @@ export async function readPublicCompletedShow(pool:TransactionPool,input:{
   input.viewerPromotionId===input.targetPromotionId)
   throw new Error("A rival's completed show must be selected");
  return withSqlClient(pool,async tx=>{
-  const shows=await tx.query<{receipt_json:unknown;show_name:string|null;booking_class:string;
+  const shows=await tx.query<{receipt_json:unknown;show_name:string|null;booking_class:string;show_day:number|null;show_series_id:string|null;network_day:number|null;
    promotion_name:string;year:number;week:number;crowd_response:number|string;
    audience_format:string|null;tv_household_rating:string|null;ppv_buys:string|number|null}>([
    "SELECT c.receipt_json,d.show_name,d.booking_class,p.name AS promotion_name,",
+   "d.show_day,d.show_series_id,(e.programme_delivery->>'networkDay')::integer AS network_day,",
    "c.year,c.week,c.crowd_response,e.audience_format,e.tv_household_rating::text,e.ppv_buys",
    "FROM ppw_completed_shows c",
    "JOIN ppw_worlds w ON w.world_id=c.world_id",
@@ -104,6 +108,10 @@ export async function readPublicCompletedShow(pool:TransactionPool,input:{
    if(!slot||slot.kind!=="MATCH"||slot.position!==match.position)
     throw new Error("Completed match was altered");
    const layout=readCanonicalMatchLayout(slot.payload);
+   const format=requireSupportedScoringLayout(layout);
+   const stipulation=readMatchStipulation((slot.payload as {stipulation?:unknown}).stipulation,format);
+   const billing=format==="BATTLE_ROYAL"?layout.participants.length+"-person battle royal · ":
+    stipulation!=="STANDARD"?stipulationLabel(stipulation)+" · ":layout.ruleset==="ELIMINATION"?"Elimination · ":"";
    const sides=layout.sides.map(side=>side.participants.map(p=>name(p.personId)));
    const winningSide=layout.sides.find(side=>side.sideId===match.actualWinnerSide);
    const winner=winningSide?.participants.map(p=>name(p.personId)).join(" & ")||null;
@@ -111,7 +119,7 @@ export async function readPublicCompletedShow(pool:TransactionPool,input:{
    if(rating!==null&&(!Number.isFinite(rating)||rating<0||rating>5))
     throw new Error("Invalid public match rating");
    entries.push({slotId:match.matchId,position:match.position,type:"MATCH",
-    headline:sides.map(side=>side.join(" & ")).join(" vs "),outcome:match.actualFinish,
+    headline:billing+sides.map(side=>side.join(" & ")).join(" vs "),outcome:match.actualFinish,
     winner,ratingStars:rating,crowdResponse:match.crowdResponse,...chapter(slot)});
   }
   for(const angle of result.segments){
@@ -132,7 +140,13 @@ export async function readPublicCompletedShow(pool:TransactionPool,input:{
    ?Number(show.tv_household_rating):null;
   const ppvBuys=bookingClass==="PREMIUM"&&audienceFormat==="PPV"&&show.ppv_buys!==null
    ?Number(show.ppv_buys):null;
-  return {showId:input.showId,promotionName:show.promotion_name,
+  const normal=seriesNight(show.promotion_name,show.show_series_id);
+  const day=show.show_day;
+  const weekdays=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+  const broadcastDate=day&&bookingClass==="REGULAR"&&audienceFormat==="TV"?
+   weekdays[day-1]+(show.network_day&&day!==show.network_day?" · outside agreed slot":
+    show.network_day&&normal&&day!==normal?" · network slot replaces "+weekdays[normal-1]:""):undefined;
+  return {showId:input.showId,promotionName:show.promotion_name,...(broadcastDate?{broadcastDate}:{}),
    showName:show.show_name?.trim()||(bookingClass==="PREMIUM"?"Premium event":"Completed show"),
    year:show.year,week:show.week,bookingClass,audienceFormat,householdRating,ppvBuys,
    crowdResponse:Number(show.crowd_response),entries};

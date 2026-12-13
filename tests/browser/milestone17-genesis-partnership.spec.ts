@@ -44,13 +44,46 @@ test("claimed Genesis promotions can loan, book and certify together",async({pag
     }
     await onboarding("/api/join",await session(p));
     const joined=await session(p);
+    console.log("Picker sample",JSON.stringify(host.samples.at(-1)));
+    await p.reload();
+    await p.getByRole("textbox",{name:"Your manager name"}).fill(playerId===managerId?"Genesis Promoter A":"Genesis Promoter B");
+    await p.getByRole("button",{name:"Enter the wrestling world"}).click();
+    await expect(p.locator(".ppw-access-promotion").first()).toBeVisible();
+    if(playerId===managerId){
+     const companies=joined.availablePromotions;
+     expect(companies).toHaveLength(5);
+     const margins:number[]=[];
+     for(const company of companies){
+      const q=company.weekly;
+      expect(q.margin).toBe(q.media+q.sponsor-q.payroll-q.overhead);
+      margins.push(q.margin);
+      console.log(company.name,JSON.stringify(q));
+     }
+     expect(Math.min(...margins)).toBeLessThan(0);
+     expect(Math.max(...margins)).toBeGreaterThan(0);
+     const cards=p.locator(".ppw-access-promotion");
+     await expect(cards).toHaveCount(5);
+     for(const card of await cards.all()){
+      await card.locator("summary").click();
+      await expect(card).toContainText("Recurring income");
+      await expect(card).toContainText("Inherited media income");
+     }
+     for(const width of [320,390,430]){
+      await p.setViewportSize({width,height:844});
+      expect(await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+      await expect(cards.first().getByText(/Weekly margin/)).toBeVisible();
+      if(process.env.PPW_M8_EVIDENCE){
+       await mkdir(process.env.PPW_M8_EVIDENCE,{recursive:true});
+       await p.screenshot({path:resolve(process.env.PPW_M8_EVIDENCE,"picker-"+width+".png"),fullPage:true});
+      }
+     }
+     await p.setViewportSize({width:390,height:844});
+    }
     const promotionId=joined.availablePromotions[0].id;
     await onboarding("/api/claim",joined,{promotionId});
     const state=await session(p);
     expect(state.overview.promotion.id).toBe(promotionId);
     await p.reload();
-    await p.getByRole("textbox",{name:"Your manager name"}).fill(playerId===managerId?"Genesis Promoter A":"Genesis Promoter B");
-    await p.getByRole("button",{name:"Enter the wrestling world"}).click();
     await expect(p.getByRole("navigation",{name:"Promotion navigation"})).toBeVisible();
     return {page:p,promotionId,headers:{origin:host.origin,"x-ppw-csrf":state.csrfToken}};
    }

@@ -98,6 +98,7 @@ export function liveEditorialFieldLabels(d:LiveEditorialDiagnostic):string[]{
  return [...d.fields].flatMap((code,index)=>{
   if(code==="A")return [];
   const field=bookends[index]??"Card "+(Math.floor((index-3)/2)+1)+" "+(index%2?"headline":"recap");
-  return [field+" · "+ringsideFieldRules[code.toUpperCase() as RingsideFieldCode].toLowerCase().replaceAll("_"," ")];
+  const action=code==="C"||code===code.toLowerCase()?"edited":"verified replacement";
+  return [field+" · "+action+" · "+ringsideFieldRules[code.toUpperCase() as RingsideFieldCode].toLowerCase().replaceAll("_"," ")];
  });
 }

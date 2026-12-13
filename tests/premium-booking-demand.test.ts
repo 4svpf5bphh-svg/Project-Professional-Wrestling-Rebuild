@@ -53,3 +53,40 @@ test("PPV preview shares certified final-two billing and recent event inputs",()
  assert.ok(previewEventFinances({...context,recentPremiumEvents:0},options).ppv>
   previewEventFinances({...context,recentPremiumEvents:3},options).ppv);
 });
+
+import {PPV_TIER_BASE_BUYS} from "../src/domain/show-audience.js";
+import {originalProductionCost} from "../src/domain/legacy-show-economics.js";
+
+test("distribution pays for orders, with diminishing premium cost recovery and frozen card parity",()=>{
+ assert.equal(distributorNetPpvRevenue("LOCAL",690,true),430);
+ assert.equal(distributorNetPpvRevenue("LOCAL",1800,true),660);
+ assert.equal(distributorNetPpvRevenue("LOCAL",690),2382);
+ assert.equal(distributorNetPpvRevenue("LOCAL",1800),3660);
+ let last=0;
+ for(const tier of ["LOCAL","INDEPENDENT","RISING","NATIONAL","GLOBAL"] as const){
+  const base=PPV_TIER_BASE_BUYS[tier],limit=tier==="GLOBAL"?1600000:2*base;
+  const upgrade=originalProductionCost(tier,"MAJOR")-originalProductionCost(tier,"REGULAR");
+  const pay=(n:number)=>distributorNetPpvRevenue(tier,n);
+  assert.equal(pay(0),0);
+  assert.ok(pay(base)>last);
+  last=pay(base);
+  for(let n=10;n<=limit;n+=10)assert.ok(pay(n)>=pay(n-10));
+  assert.equal(pay(base)-distributorNetPpvRevenue(tier,base,true),Math.round(upgrade/4));
+  assert.ok(pay(limit)-pay(base)>upgrade/20);
+  assert.ok(pay(limit)-distributorNetPpvRevenue(tier,limit,true)<upgrade/2);
+  const context={tier,eventType:"MAJOR" as const,marketId:"home",ticketStrategy:"STANDARD" as const,
+   mediaReach:75,market:{audiencePotential:70,wrestlingInterest:78,spendingIndex:100},
+   local:{awareness:64,liveStrength:70,loyalty:59},capacity:2500,weeklyHireCost:8500,away:false};
+  const bids=[0,Math.round(base/10),base,Math.round(base*1.5),limit];
+  const cards=[cold,hot,{...hot,recentEvents:4}].map(premiumBooking=>{
+   const options={people:[],participants:8,appearanceFees:14000,premiumBooking};
+   const current=previewEventFinances(context,options);
+   const old=previewEventFinances({...context,legacyBroadcastValuation:true},options);
+   assert.equal(current.buys,old.buys);
+   assert.equal(current.ppv,pay(current.buys!));
+   assert.equal(current.net-old.net,current.ppv-old.ppv);
+   return [current.buys,old.ppv,current.ppv,old.net,current.net];
+  });
+  console.log("Paid orders",JSON.stringify({tier,orders:bids.map(n=>[n,distributorNetPpvRevenue(tier,n,true),pay(n)]),cards}));
+ }
+});

@@ -22,7 +22,7 @@ export type RightHandEvidence=Partial<{
   best:number|null;bestKind:"MATCH"|"ANGLE"|null;highlight?:{position:number;finish:string|null;winnerSide:string|null;
    cast:{name:string;side:string|null}[];weakest:number|null;slotCount:number}|null};
 }>;
-export type RightHandContinuity={category:"CONTRACT"|"PROGRAMME"|"STAFF";state:"SIGNED"|"DEVELOPED"|"FILLED"|"STILL_OPEN"};
+export type RightHandContinuity={category:"BACKSTAGE";state:"FOLLOW_UP";name:string;decision:string;status:string;result:string|null;due:number|null}|{category:"CONTRACT"|"PROGRAMME"|"STAFF";state:"SIGNED"|"DEVELOPED"|"FILLED"|"STILL_OPEN"};
 export type RightHandAdvice={
  category:RightHandCategory;id:string;personId?:string;title:string;copy:string;detail:string;
 };
@@ -155,6 +155,15 @@ export function rightHandContinuityCopy(continuity:RightHandContinuity|undefined
  if(!continuity)return undefined;
  const brick=character==="BRICK";
  switch(continuity.state){
+  case "FOLLOW_UP":{
+   const result=continuity.result==="WIN"?"a win":continuity.result==="LOSS"?"another loss":
+    continuity.result==="NO_WINNER"?"no decision":"no match this week";
+   const agreement=continuity.decision==="TALK"?"You listened without promising a match.":
+    continuity.status==="PROMISED"&&continuity.due!==null?"Appearance due "+weekLabel(continuity.due)+".":
+    "Appearance promise "+continuity.status.toLowerCase()+".";
+   return continuity.name+" raised a losing run · "+result+". "+agreement+" "+
+    (brick?"Give the next outing a purpose.":"Check the dates before you commit another slot.");
+  }
   case "SIGNED":return brick?"The contract we flagged last week has a signed next term. Build around the dates you've secured.":
    "The renewal flagged last week now has signed terms. Account for the secured dates in your next programme.";
   case "DEVELOPED":return brick?"The programme we flagged got another chapter. Keep an eye on how the next one builds from it.":

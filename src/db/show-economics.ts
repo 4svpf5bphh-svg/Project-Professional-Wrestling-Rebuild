@@ -32,7 +32,7 @@ export interface SettleShowInput{worldId:string;promotionId:string;showId:string
 export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowInput){
  const rows=await tx.query<{
   seed:string|number;market_id:string|null;show_day:number|null;event_type:EventType|null;
-  production_level:ProductionLevel|null;capacity_production_budget:boolean;
+  production_level:ProductionLevel|null;capacity_production_budget:boolean;current_broadcast_valuation:boolean;
   booking_class:"REGULAR"|"PREMIUM";media_demand_effect:number;tv_promotion_cost:number;
   tv_campaign_delivered:boolean|null;partner:string|null;
   booking_expected_demand:number|null;booking_ticket_yield:string|null;
@@ -46,7 +46,7 @@ export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowIn
   booking_philosophy?:Philosophy|null;recent_premium?:number|null;commercial_support:string;resource_charged:boolean;show_completed:boolean;
   staff_grace_until_week_index:number|null;production_staff_id:string|null;production_alumnus:unknown;production_recent_ended_week:number|null;
  }>(`
- SELECT w.seed,d.market_id,d.show_day,d.event_type,d.ticket_strategy,d.booking_class,d.production_level,d.capacity_production_budget,
+ SELECT w.seed,d.market_id,d.show_day,d.event_type,d.ticket_strategy,d.booking_class,d.production_level,d.capacity_production_budget,d.current_broadcast_valuation,
   d.booking_expected_demand,d.booking_ticket_yield::text,
   d.booking_snapshot_fingerprint,${mediaDemandEffectSql("d")} AS media_demand_effect,
   coalesce(campaign.production_cost,0) AS tv_promotion_cost,
@@ -210,6 +210,8 @@ export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowIn
   worldStaffWithAlumni(x.seed,[],x.production_alumnus?[x.production_alumnus]:[]).find(s=>s.staffId===x.production_staff_id)??null;
  if(x.production_staff_id&&!employee)
   throw new Error("Unknown assigned World production employee");
+ const programmeDelivery=input.deliveredProgramme?assessShowDelivery({...input.deliveredProgramme,
+  ticketStrategy:x.ticket_strategy,productionLevel:x.production_level??undefined,averageStars:input.averageMatchRating}):null;
  const audience=input.deliveredProgramme?.programme.format==="LIVE"?
   {format:null,householdRating:null,estimatedViewers:null,ppvBuys:null}:
   projectShowAudience({tier:x.tier,
@@ -217,15 +219,14 @@ export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowIn
   mediaReach:x.media_reach,awareness:x.awareness,liveStrength:x.live_strength,
   loyalty:x.loyalty,wrestlingInterest:x.wrestling_interest,
   expectedDemand:adjustedDemand,averageMatchRating:input.averageMatchRating,
+  audienceLossPercent:programmeDelivery?.audienceLossPercent,
   ...(input.certifiedBooking&&x.booking_class==="PREMIUM"?{premiumBooking:{
    headliners:input.certifiedBooking.headliners,programmeHeat:input.certifiedBooking.programmeHeat,
    titlePrestige:input.certifiedBooking.titlePrestige,recentEvents:x.recent_premium??0,
   }}:{})});
- const programmeDelivery=input.deliveredProgramme?assessShowDelivery({...input.deliveredProgramme,
-  ticketStrategy:x.ticket_strategy,productionLevel:x.production_level??undefined,averageStars:input.averageMatchRating}):null;
  const campaignAudience=audience.householdRating!==null&&x.tv_campaign_delivered!==null?
   televisionCampaignRating(audience.householdRating,x.tv_campaign_delivered):null;
- const ppvRevenue=distributorNetPpvRevenue(x.tier,audience.ppvBuys);
+ const ppvRevenue=distributorNetPpvRevenue(x.tier,audience.ppvBuys,!x.current_broadcast_valuation);
  const productionBudget=eventProductionBudget(x.tier,x.event_type,original.venueCost,
   Math.round(Math.min(x.capacity,expectedDemand)*Number(x.booking_ticket_yield)),
   Number(x.commercial_support),x.production_level??undefined,x.capacity_production_budget?x.capacity:undefined);

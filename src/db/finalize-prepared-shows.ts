@@ -1,3 +1,4 @@
+import {invalidStorySql} from "./story-commitments.js";
 import type {TransactionPool} from "./transaction.js";
 import {applyWorldCommand} from "./world-commands.js";
 import {validatePreparedDraft,preparedDraftFingerprint,type ReadyDraftEvidence} from "../domain/prepared-show.js";
@@ -74,10 +75,11 @@ export async function finalizePreparedWorldShows(pool:TransactionPool,input:Fina
       );
       if(candidates.length>256)throw new Error("Prepared show candidate limit exceeded");
       const slots=candidates.length?await tx.query<{
-        draft_id:string;slot_id:string;position:number;kind:string;payload:unknown;
+        draft_id:string;slot_id:string;position:number;kind:string;payload:unknown;invalid_story:boolean;
       }>(
-        `SELECT s.draft_id,s.slot_id,s.position,s.kind,s.payload
-           FROM ppw_card_slots s WHERE s.world_id=$1 AND s.draft_id=ANY($2::text[])
+        `SELECT s.draft_id,s.slot_id,s.position,s.kind,s.payload,
+           ${invalidStorySql("d.promotion_id","((d.year-1)*52+d.week-1)")} AS invalid_story
+           FROM ppw_card_slots s JOIN ppw_booking_drafts d USING(world_id,draft_id) WHERE s.world_id=$1 AND s.draft_id=ANY($2::text[])
            ORDER BY s.draft_id,s.position LIMIT 20001`,
         [input.worldId,candidates.map(c=>c.draft_id)],
       ):[];
@@ -111,7 +113,7 @@ export async function finalizePreparedWorldShows(pool:TransactionPool,input:Fina
         // Saved valid cards are accepted at World Lock even if Confirm was
         // never pressed. An explicit confirmation remains tamper-evident.
         const confirmed=d.lock_ready_fingerprint!==null;
-        const error=validatePreparedDraft(evidence);
+        const error=byShow.get(d.draft_id)?.some(s=>s.invalid_story)?"STORY_REVIEW_REQUIRED":validatePreparedDraft(evidence);
         const permitted=d.controller_player_id!==null&&
           d.controller_player_id===d.assessment_owner &&
           (!confirmed||d.lock_ready_by_player_id===d.controller_player_id);

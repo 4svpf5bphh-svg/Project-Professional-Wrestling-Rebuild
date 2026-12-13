@@ -1,5 +1,9 @@
 # Living World — reusable calibration evidence
 
+## 2026-12-12 — MPR8.2 commissioning
+
+Released MPR8.1 cd7a6e93adc29d9bdb6ab63c6480d54544c2b34a is the baseline. No new calibration measurements at commissioning. Use one matched authentic seed 131225 and targeted controlled broadcast/PPV scenarios per MPR8-2-WRESTLING-AUTHENTICITY.md; retain earlier MPR8 economic results as guardrails.
+
 ## 2026-12-12 — MPR8.1 · MPR8.1 presentation and settlement controls
 
 Runtime `6253a7856c0ee332b1cb48dc613df8d06f246600`. [Signed before and after measurements](../mpr8-1/README.md#matched-signed-traffic) against released MPR8. One additional statement on opening Locker Room and four on explicitly requesting a draft comparison. No observed idle requests or additional booking writes. Direct production settlement matched $25,118 Lean, $29,550 Standard and $35,460 Premium on identical Crown Pavilion TV inputs. The 318 PostgreSQL checks passed with unchanged budgets. No economic recalibration, migration, new provider, production World or long balance replay.
@@ -998,3 +1002,47 @@ The final three-season sample reduces pooled year-three margin to 34.7% of core 
 Application checkpoint `89e65b87656a43e6145040a20f37ce184825793e` on `multiplayer-readiness/mpr8-competitive-living-world`. The one matched 156-week replay on seed 7241 signed 44 of 50 offers against 56 of 135 on the economic baseline. Regular road dates moved from 47 to 136, net event proceeds from $1,340,895 to $3,119,507 and losing road dates from one to 18. [Seed 7241 evidence and commands](../mpr8/EVIDENCE.md#targeted-industry-correction-for-owner-review)
 
 The settlement expense cap, cash reserve, wage threshold, production cost and demand curves, progression and commercial rules remain unchanged. The signed spending test still separates a $72,391 gain from a $181,666 loss. Only one seed was commissioned for the correction. Owner acceptance remains separate.
+
+## MPR8.2 · Commissioning recovery
+
+Seed 131225, 125 shows. Week 1/13 locks used 1514/1485 queries, 487/429 write statements. No provider requests. [Measurements](../mpr8-2/EVIDENCE.md)
+
+## MPR8.2 · A · Signature booking
+
+Synthetic year certified the Rumble, four-way replacement and ladder retrieval. Two existing roster columns added to the batch. No new queries or provider calls. [Measurements](../mpr8-2/EVIDENCE.md)
+
+## MPR8.2 · B · Recurring series
+
+Reused four recent show receipts and the agreement already loaded for scoring. No migration or new calls for scheduling. [Measurements](../mpr8-2/EVIDENCE.md)
+
+## MPR8.2 · C · Contract delivery
+
+Keep paid sales, signed guarantees and existing review policy. A 13/67 episode loses 65% of pre-competition audience. Paired Local lost $23,768 in bonuses over 13 episodes. [Measurements](../mpr8-2/EVIDENCE.md)
+
+## MPR8.2 · D · Premium proceeds
+
+Reference orders contribute one quarter of standard tier production upgrade on new PPVs. Local 690 buys $430 → $2,382. Signed contracts, demand and previous drafts retain terms. [Measurements](../mpr8-2/EVIDENCE.md)
+
+## MPR8.2 · E · Integrated verification
+
+Matched seed 131225 over 13 weeks. All 109 regular dates met, 16 weekend PPVs, all companies healthy, exact cash. Combined ending cash −$27,773, no broader retuning. [Measurements](../mpr8-2/EVIDENCE.md)
+
+## MPR8.2 · E · Protected rematch correction
+
+Keep established pin or submission after a protected first encounter. No eligible discretionary stipulations were applied in the matched 131225 premium sample. No financial changes. [Measurements](../mpr8-2/EVIDENCE.md)
+
+### MPR8.3 · Ringside recovery
+
+Synthetic production generator and related tests passed 173/173. Four allowance statements and one mock request unchanged. Continue A–D and complete E including integrated tests. [Measurements](../mpr8-3/EVIDENCE.md).
+
+### MPR8.3 · Certified career episodes and consent alternatives
+
+A and B core implementation, 78 and 20 targeted checks passed plus 11 including new cases. Consent read still nine statements. Continue C and D, signed career and disagreement journeys and integrated E. [Measurements](../mpr8-3/EVIDENCE.md).
+
+### MPR8.3 · Title commitments and starting companies
+
+C and D implemented, including additive 0240 after pending 0239. Three signed career journeys and authentic five-company Chromium comparison passed, five targeted PostgreSQL/domain tests passed. Existing consultation wording repaired. Next finish editorial and career edge cases and integrated measurements, then verify both workflows including WebKit on the final revision. [Measurements](../mpr8-3/EVIDENCE.md).
+
+### MPR8.3 · Signed promotion choice, career follow-up and editorial verification
+
+Recovered the existing work on 291d376e. Fixed the signed premium comparison label and partial commercial state. The original premium journey plus four career journeys pass in Chromium. Passed typecheck, release build, two-manager readiness, 322 PostgreSQL and 189 targeted tests, with the matched weekly SQL count unchanged at 515. Check both push workflows for this revision before acceptance, including WebKit and first-show coverage. Repeat only failed paths and preserve the MPR8.2 calibration. [Measurements](../mpr8-3/EVIDENCE.md).

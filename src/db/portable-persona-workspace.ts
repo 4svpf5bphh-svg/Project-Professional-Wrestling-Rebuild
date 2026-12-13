@@ -1,3 +1,5 @@
+import {careerEpisodesSql,type CareerEpisode} from "./career-episodes.js";
+import {lossReply} from "../domain/career-episodes.js";
 import {worldStaff,type StaffRole} from "../domain/world-staff.js";
 import {staffAlumnusSql} from "../domain/alumni-staff-catalog.js";
 import {careerAmbitionNotes,wrestlerCareerAmbition,wrestlerPersonality,wrestlerTraits,
@@ -154,7 +156,7 @@ export async function readPortablePersonaWorkspace(pool:TransactionPool,s:Person
    canEdit:false,nextPitchWeek:0};
   const wrestler=roster.find(x=>x.person_id===selected)!;
   const currentContact=wrestler.contact_type!=="FORMER";
-  const [current]=await tx.query<{persona:unknown;revision:number|null;
+  const [current]=await tx.query<{episodes:CareerEpisode[]|null;persona:unknown;revision:number|null;
    introduced_week_index:number|null;negotiated:boolean|null;reception:number|null;
    presented_weeks:number;average_crowd:number|null;
    last_launch:{kind:"REPACKAGE"|"TURN";outcome:"CONNECTED"|"MIXED"|"COOL";weekIndex:number}|null;
@@ -186,7 +188,7 @@ export async function readPortablePersonaWorkspace(pool:TransactionPool,s:Person
    GROUP BY recent.person_id
    HAVING count(DISTINCT recent.week_index)>=2
    ORDER BY team_weeks DESC,opponent_weeks DESC,recent.person_id LIMIT 3)
-   SELECT stored.persona,stored.revision,stored.introduced_week_index,
+   SELECT CASE WHEN $7 THEN ${careerEpisodesSql("$3","$4")} END AS episodes,stored.persona,stored.revision,stored.introduced_week_index,
     stored.provenance='NEGOTIATED' AS negotiated,person.gimmick_reception AS reception,
     exposure.presented_weeks,exposure.average_crowd,
     (SELECT jsonb_build_object('kind',launch.kind,'outcome',launch.outcome,'weekIndex',launch.week_index)
@@ -213,7 +215,7 @@ export async function readPortablePersonaWorkspace(pool:TransactionPool,s:Person
     ) weekly
    ) exposure
    WHERE person.world_id=$1 AND person.person_id=$3`,
-  [s.worldId,s.promotionId,selected,now,roster.filter(person=>person.contact_type!=="FORMER").map(person=>person.person_id),currentContact]);
+  [s.worldId,s.promotionId,selected,now,roster.filter(person=>person.contact_type!=="FORMER").map(person=>person.person_id),currentContact,!updating]);
   if(!current)throw new Error("Missing wrestler identity projection");
   const persona=current.revision!==null?
    validatePortablePersona(current.persona,wrestler.name):
@@ -366,7 +368,7 @@ export async function readPortablePersonaWorkspace(pool:TransactionPool,s:Person
   const ambition=wrestlerCareerAmbition(traits,{
    stage:wrestler.career_stage,recognition:wrestler.recognition,fatigue:wrestler.fatigue,
   });
-  return {roster:listed,...mailPayload,personId:selected,personName:wrestler.name,
+  return {roster:listed,...mailPayload,...(current.episodes?{episodes:current.episodes}:{}),personId:selected,personName:wrestler.name,
    gimmickLab:currentContact?{
     freshness:gimmickFreshness({currentWeek:now,introducedWeek:current.negotiated?current.introduced_week_index:null,
      presentations:current.presented_weeks,averageCrowd:current.average_crowd}),
@@ -418,7 +420,9 @@ export async function readPortablePersonaWorkspace(pool:TransactionPool,s:Person
     personality:x.personality_voice?wrestlerPersonality(wrestler.person_id):undefined,
     ...(x.editorial_reply_tone!==null&&x.editorial_reply_tone>=0?{editorialTone:x.editorial_reply_tone}:{}),
     ...(typeof x.editorial_message_text==="string"?{editorialMessage:x.editorial_message_text}:{}),
-    ...(typeof x.editorial_reply_text==="string"?{editorialReply:x.editorial_reply_text}:{}),
+    ...(typeof x.editorial_reply_text==="string"?{editorialReply:x.editorial_reply_text}:
+     x.kind==="LOSS_STREAK"&&x.decision==="TALK"&&x.responded_week_index!==null&&x.responded_week_index<now&&!updating?
+      {editorialReply:lossReply(current.episodes??[],x.responded_week_index,x.decision,ambition)}:{}),
     ...(x.personality_voice&&x.responded_week_index!==null&&
      x.responded_week_index>=now-(updating?1:0)?{awaitingWeeklyReply:true}:{}),
     ...(x.editorial_reply_week_index!==null?{editorialReplyWeekIndex:x.editorial_reply_week_index}:{}),

@@ -50,6 +50,7 @@ test("AI WWE books Royal Rumble independently alongside Raw and preserves import
   assert.deepEqual(wwe.map(x=>[x.booking_class,x.show_name,x.event_importance]),[
    ["PREMIUM","Royal Rumble",96],["REGULAR","Monday Night Raw",76]]);
   assert.notEqual(wwe[0]!.show_day,wwe[1]!.show_day);
+  assert.equal(wwe[1]!.show_day,1,"Raw airs on Monday without a signed override");
   const report=await withWorldTransaction(db.pool,tx=>inspectWeekConflicts(tx,world));
   assert.equal(report.provisionalClear,true);
   assert.equal(report.activePromotions,8);

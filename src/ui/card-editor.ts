@@ -1,3 +1,5 @@
+import {storyLabel,storySummary,type StoryClause} from "../domain/story-commitment.js";
+import {shortBroadcastLoss} from "../domain/show-delivery.js";
 import type {readBookingSkeletons,changeBookingSkeleton} from "../db/booking-skeletons.js";
 import type {SkeletonSlot} from "../domain/booking-skeleton.js";
 import {appendRightHand} from "./right-hand.js";
@@ -473,11 +475,16 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   port.onDraftChange?.(dirty);expanded=null;render();root.querySelector<HTMLElement>(match?".ppw-action-match":".ppw-action-angle")?.focus({preventScroll:true});
  }
  function setMatch(slotId:string,next:EditorMatch){
+  if(next.championshipId!==matches.get(slotId)?.championshipId||next.championshipContest||
+   JSON.stringify(next.teams)!==JSON.stringify(matches.get(slotId)?.teams)){
+   next={...next,storyOverride:undefined,storyClause:undefined};
+  }
   if(next.elimination||next.format!=="SINGLES"&&next.format!=="TAG")
    next={...next,tempo:undefined,directive:undefined,afterBell:undefined};
   if(next.directive&&!acceptsDirective(next.directive,next.plannedFinish))next={...next,directive:undefined};
   if(next.afterBell==="TITLE_STAREDOWN"&&!next.championshipId||
    next.afterBell==="BEATDOWN"&&isNoWinnerMatchFinish(next.plannedFinish))next={...next,afterBell:undefined};
+  for(const key of draftConsentFeedback.keys())if(key.startsWith(slotId+":"))draftConsentFeedback.delete(key);
   matches.set(slotId,next);markDirty();render();
  }
  const openMatchPsychology=new Set<string>();
@@ -1401,6 +1408,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     const reason=c.reason==="MATCH_APPROVAL"?
      "Contractual say over this match":
      c.reason==="PROTECTED_LOSS"?
+      matches.get(c.slotId)?.afterBell==="BEATDOWN"?"A loss with a beatdown needs agreement":
       "A clean or submission loss needs agreement":
       "The wrestler has asked to be consulted";
     const label=dirty?"RECHECK AFTER SAVE":
@@ -1430,6 +1438,8 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
      port.requestCreativeConsent&&view.canEdit&&!view.ready)
      box.append(button("Ask "+c.name,()=>void requestAgreement(c.slotId,c.personId),
       saving,"ppw-card-creative-ask"));
+    if(!dirty&&c.discussion)box.append(el("p","ppw-card-creative-advice",c.discussion));
+    if(!dirty&&c.alternatives?.length)box.append(el("small","","Open Edit this match to review protected finishes with the same winner."));
     if(c.decision==="DECLINED")
      box.append(el("small","",
       "They won't agree to this version. Reconsider the finish, opponents or assignment."));
@@ -1585,7 +1595,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
      for(const [label,value] of [["Expected attendance",count(quote.attendance)],
       ["Venue occupancy",occupancy+"%"],["Tickets to break even",count(quote.breakEven)],
       ["Ticket revenue",dollars(quote.gate)],
-      ...((eventContext.premium??eventContext.eventType==="MAJOR")?[["Estimated PPV distribution",dollars(quote.ppv)]]:[]),
+      ...((eventContext.premium??eventContext.eventType==="MAJOR")?[["Estimated PPV buys",(quote.buys??0).toLocaleString("en-GB")],["Estimated PPV distribution",dollars(quote.ppv)]]:[]),
       ...(quote.merchandise?[["Estimated merchandise sales",dollars(quote.merchandise.gross)]]:[]),
       ["Event costs",dollars(quote.costs)]]){
       const tile=el("div","");tile.append(el("dt","",label),el("dd","",value));figures.append(tile);
@@ -2061,6 +2071,8 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
       const stakes=m.titleOpportunityId?"Title opportunity":m.championshipContest==="INTERIM"?"Interim title":
        m.championshipContest==="UNIFICATION"?"Title unification":"Title match";
       facts.append(el("span","",stakes+" · "+(title?.name??"Championship")));
+      if(m.storyClause)facts.append(el("span","",storyLabel(m.storyClause.kind)+" · "+m.storyClause.weeks+" weeks after a clean title loss"));
+      if(title?.story)facts.append(el("span","",storySummary(title.story)+(m.storyOverride?" · Override · −1 trust on delivery":"")));
      }
      if(m.titleOpportunityDefence)facts.append(el("span","","Title opportunity defence"));
      if(m.titleOpportunityAfterSlotId)facts.append(el("span","","Post-match cash-in"));
@@ -2424,11 +2436,13 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
       if(!dirty&&issue.decision==="DECLINED"){
        const advice=consentRebookingAdvice(issue,m.plannedFinish);
        if(advice)review.append(el("p","ppw-card-creative-advice",advice));
-       if(issue.reason==="PROTECTED_LOSS"&&
-        ["CLEAN_PIN","SUBMISSION"].includes(m.plannedFinish)&&view.canEdit&&!view.ready)
-        review.append(button("Try a protected finish",()=>{
-         edit(m,{plannedFinish:"PROTECTED_FINISH",cheatingWrestlerId:undefined});
-        },saving,"ppw-card-creative-edit"));
+       if(issue.discussion)review.append(el("p","",issue.discussion));
+       if(issue.alternatives?.length&&mutable()&&!view.ready&&!needsRevisionRefresh){
+        review.append(el("p","","Keep your winner and change only the finish. Save to recheck every agreement. Full approval still applies."));
+        for(const plannedFinish of issue.alternatives)
+         review.append(button(plannedFinish==="FLASH_PIN"?"Use a flash pin":"Try a protected finish",
+          ()=>edit(m,{plannedFinish}),saving,"ppw-card-creative-edit"));
+       }
       }
      }
      body.append(review);
@@ -3234,6 +3248,37 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
        }
        const storylineField=take("Storyline (optional)");
        const detailsBlock=block("Direction & duration",direction,grid(minutesField,storylineField));
+       const title=view.championships.find(c=>c.championshipId===m.championshipId);
+       const ids=assignedIds(m);
+       const challenger=ids.find(id=>id!==title?.holderId);
+       const active=title?.story&&title.story.due>=(view.year-1)*52+view.week-1?title.story:null;
+       if(active&&!m.championshipContest){
+        detailsBlock.append(el("p","ppw-booking-hint",storySummary(active)));
+        if(active.kind==="LAST_CHANCE"&&ids.includes(active.personId)){
+         const accepted=m.storyOverride===active.id;
+         detailsBlock.append(el("p","ppw-card-creative-advice","A certified early rematch breaks your word. Promotion trust with "+active.name+" falls by one."),
+          button(accepted?"Withdraw override":"Override last chance · −1 trust",
+           ()=>edit(m,{storyOverride:accepted?undefined:active.id,storyClause:undefined}),!mutable(),"ppw-card-creative-edit"));
+        }
+       }else if(title?.holderId&&challenger&&ids.includes(title.holderId)&&m.format==="SINGLES"&&
+          !title.interim&&!m.tournamentId&&!m.titleOpportunityId){
+        const stories=view.programmes.filter(p=>(p.programmeFormat??"RIVALRY")==="RIVALRY"&&
+         (!p.storyTitle||p.storyTitle===title.championshipId)&&
+         p.cast?.some(c=>c.side==="A"&&ids.includes(c.personId))&&p.cast.some(c=>c.side==="B"&&ids.includes(c.personId)));
+        const choices:StoryClause[]=stories.flatMap(p=>(["LAST_CHANCE","RETURN_MATCH"] as const)
+         .flatMap(kind=>([2,4] as const).map(weeks=>({kind,weeks,championId:title.holderId!,challengerId:challenger,programmeId:p.programmeId}))));
+        if(choices.length||m.storyClause){
+         const name=roster.get(challenger)?.name??"the challenger";
+         const key=(c:StoryClause)=>JSON.stringify([c.programmeId,c.kind,c.weeks]);
+         detailsBlock.append(createChoiceDialog("Title condition",m.storyClause?key(m.storyClause):"",
+          [{value:"",label:"No commitment"},...choices.map(c=>({value:key(c),label:storyLabel(c.kind)+" · "+c.weeks+" weeks"+
+           (stories.length>1?" · "+stories.find(p=>p.programmeId===c.programmeId)?.label:"")}))],
+          value=>edit(m,{storyClause:choices.find(c=>key(c)===value),storyOverride:undefined}),!mutable()),
+          el("p","ppw-booking-hint","Only if "+name+" loses by clean pin or submission. Last chance keeps them out of this title match. A return promises another shot. The window starts next week and ends if the reign changes. A missed return costs three trust points if both could work. A draw counts as a return. No contests and injury stoppages do not."));
+        }
+       }
+       if((m.storyClause||m.storyOverride)&&!active)detailsBlock.append(button("Clear story terms",
+        ()=>edit(m,{storyClause:undefined,storyOverride:undefined}),!mutable(),"ppw-card-creative-edit"));
        if(view.programmes.some(p=>p.cast?.length&&
         p.cast.every(person=>assignedIds(m).includes(person.personId))))
         detailsBlock.append(el("p","ppw-guide-winner-reminder",
@@ -3802,14 +3847,23 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   const wizardOpen=inProgressWizards.size>0;
   foot.append(button(saving?"Saving…":dirty?"Save changes":"Save card",()=>{void save();},
     !mutable()||needsRevisionRefresh||needsMatch||wizardOpen||(!dirty&&view.ready),"ppw-primary"));
+  for(const m of committedMatches){
+   const title=view.championships.find(t=>t.championshipId===m.championshipId);
+   if(m.storyClause)foot.append(el("small","ppw-booking-hint",storyLabel(m.storyClause.kind)+" · "+title?.name+
+     " · "+m.storyClause.weeks+" weeks if "+roster.get(m.storyClause.challengerId)?.name+" loses by clean pin or submission."));
+   if(title?.story)foot.append(el("small","ppw-booking-hint",storySummary(title.story)+
+    (m.storyOverride?" · Early rematch costs one trust point once certified.":"")));
+  }
   if(port.confirmReady)foot.append(button(
    dirty?"Save & confirm show":view.ready?"Confirmed":"Confirm show",
    ()=>{if(dirty)void save(true);else void confirm();},
    !mutable()||needsRevisionRefresh||(!dirty&&view.ready)||needsMatch||wizardOpen,"ppw-confirm"));
   if(view.programme&&!view.ready&&!needsMatch&&usedMinutes<view.programme.targetMinutes){
    const short=view.programme.targetMinutes-usedMinutes;
+   const loss=view.programme.contracted?shortBroadcastLoss(usedMinutes,view.programme.targetMinutes):0;
    foot.append(el("small","ppw-card-time-warning",short+" min below the programme expectation. "+
     (short>view.programme.targetMinutes*.18?
+     loss?"At this length, expect "+loss+"% less TV audience, no network bonus and weaker repeat demand.":
      "A short show can reduce repeat demand"+(view.programme.format==="TV"?" and affect your broadcaster review.":"."):
      "A small shortfall may draw a delivery warning.")+" You can still confirm."));
   }

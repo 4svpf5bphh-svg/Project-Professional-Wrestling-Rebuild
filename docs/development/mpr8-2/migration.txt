@@ -1,0 +1,8 @@
+      3 bookings|10|ba31bc33d0666338ea1c8f484a9a85df
+      3 bookings|76|1ea28ae6d5bb84a36290bb93df167d33
+      3 deals|4|0eb3360685e390a6cb314b88e8da1957
+      3 deals|4|6afee3da6dd2aa701c58669bd7f71406
+      3 economics|2|05e1e97c68c82dd5042d2665738ff5d0
+      3 economics|70|3b4635e9d95ad80f76ed818f271170a3
+      3 shows|2|4a5af4ce67aa2d765470343c19bca401
+      3 shows|73|ee701a087a6fa66d7a32371f657e4279

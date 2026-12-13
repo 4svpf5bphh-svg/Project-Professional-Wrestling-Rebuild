@@ -1,3 +1,4 @@
+import {matchCastSql} from "./career-episodes.js";
 import {randomUUID} from "node:crypto";
 import {
  rightHandAdvice,rightHandContinuityCopy,
@@ -171,6 +172,7 @@ export const rightHandRolloverSql=`
   INSERT INTO ppw_right_hand_packets(world_id,promotion_id,player_id,week_index,evidence,character,continuity,editorial_state)
   SELECT o.world_id,o.promotion_id,o.player_id,o.idx,o.evidence,o.character,
    CASE
+    WHEN follow.fact IS NOT NULL THEN follow.fact
     WHEN prior.evidence ? 'CONTRACT' AND EXISTS(
      SELECT 1 FROM ppw_signed_service_windows service WHERE service.world_id=o.world_id
       AND service.promotion_id=o.promotion_id AND service.person_id=prior.evidence->'CONTRACT'->>'person'
@@ -196,6 +198,26 @@ export const rightHandRolloverSql=`
     AND o.evidence ?| array['CONTRACT','BOOK','VENUE','PROGRAMME','FINANCE','RESULTS']
     THEN 'WAITING' ELSE 'FALLBACK' END
   FROM owners o
+  LEFT JOIN LATERAL (
+   SELECT jsonb_build_object('category','BACKSTAGE','state','FOLLOW_UP','name',left(person.name,80),
+    'decision',r.decision,'status',r.status,'result',result.verdict,'due',r.due_week_index) AS fact
+   FROM ppw_backstage_requests r JOIN ppw_people person USING(world_id,person_id)
+   LEFT JOIN LATERAL (
+    SELECT CASE WHEN m.actual_winner_side IS NULL THEN 'NO_WINNER'
+     WHEN member.side=m.actual_winner_side THEN 'WIN' ELSE 'LOSS' END AS verdict
+    FROM ppw_completed_shows sh JOIN ppw_completed_show_matches m USING(world_id,show_id)
+    JOIN ppw_card_slots s ON s.world_id=m.world_id AND s.draft_id=m.show_id AND s.slot_id=m.match_id
+    LEFT JOIN ppw_booking_drafts d ON d.world_id=sh.world_id AND d.draft_id=sh.show_id
+    CROSS JOIN LATERAL (${matchCastSql("s")}) member
+    WHERE sh.world_id=o.world_id AND sh.promotion_id=o.promotion_id AND sh.year=$2 AND sh.week=$3
+     AND member.person=r.person_id
+    ORDER BY d.show_day DESC NULLS LAST,sh.show_id DESC,m.position DESC LIMIT 1
+   ) result ON TRUE
+   WHERE r.world_id=o.world_id AND r.promotion_id=o.promotion_id AND r.kind='LOSS_STREAK'
+    AND r.decision IN ('TALK','PROMISE_APPEARANCE') AND r.responded_week_index BETWEEN o.idx-3 AND o.idx-1
+    AND (r.responded_week_index=o.idx-1 OR r.settled_week_index=o.idx-1 OR result.verdict IS NOT NULL)
+   ORDER BY r.responded_week_index DESC,r.request_id LIMIT 1
+  ) follow ON TRUE
   LEFT JOIN ppw_right_hand_packets prior ON prior.world_id=o.world_id AND prior.promotion_id=o.promotion_id
    AND prior.player_id=o.player_id AND prior.week_index=o.idx-1
   WHERE o.evidence<>'{}'

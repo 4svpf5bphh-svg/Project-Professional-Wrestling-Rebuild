@@ -322,6 +322,7 @@ for(const width of [320,390]){
   await expect(page).toHaveURL(/#\/market$/);
   await expect(page.getByRole("heading",{name:"Talent Market"})).toBeVisible();
   await expect(page.locator(".ppw-directory-offer")).toBeVisible();
+  await expect(page.getByRole("heading",{name:"Talent Market"})).toBeVisible();
   await expect(page.locator(".ppw-directory-card").first()).toContainText(name);
   expect(filters).toHaveLength(1);
   expect(filters[0]?.search).toBe(name);

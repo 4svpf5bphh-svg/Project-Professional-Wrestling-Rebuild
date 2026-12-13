@@ -2,6 +2,7 @@
  * capable resolver. Card depth follows programme length, tier and the
  * available budget, subject to genuine scheduled talent and venue rights.
  */
+import {stageAttraction,type Attraction} from "./ai-attractions.js";
 import type {InterimContestKind} from "./interim-championship.js";
 import {createHash} from "node:crypto";
 import {DeterministicRng,deterministicSeedFromText} from "../simulation/legacy/rng.js";
@@ -18,7 +19,7 @@ import {aiBookingHistory,aiLineupKey,type AiCertifiedLineup} from "./ai-booking-
 import type {ProgrammePayoff} from "./programme-finales.js";
 export interface AiRosterCandidate extends StaffWrestlerCandidate{
  momentum:number;popularity:number;recognition:number;presentation:number;matchCraft:number;
- localFollowing?:number;
+ fatigue?:number;safety?:number;localFollowing?:number;
  careerStage?:string|null;contractExpires?:number;remainingDates?:number|null;appearanceFee?:number;
  roleExpectation?:string;ownContract?:boolean;screenManagerId?:string|null;managedClients?:number;
 }
@@ -42,7 +43,7 @@ export interface AiCardInput{
  protectedProgrammePairs?:readonly (readonly [string,string])[];
  creative?:AiProgrammeBeat|null;
  incident?:{kind:BackstageCurveballKind;personId:string|null;partnerId:string|null}|null;
- allowMultiWay?:boolean;
+ allowMultiWay?:boolean;attraction?:Attraction;
  recentResults?:readonly CertifiedContenderResult[];
  establishedPartners?:readonly {aId:string;bId:string}[];
  separatedTagPairs?:ReadonlySet<string>;
@@ -54,12 +55,13 @@ export interface AiCardInput{
 }
 export type AiCardMatch={
  participants:{personId:string;contractId:string}[];
- matchType?:"SINGLES"|"TAG";family?:"TEAMS"|"INDIVIDUAL";
- sides?:readonly {sideId:"A"|"B"|"C";participants:{personId:string;contractId:string}[]}[];
- scriptedWinnerSide?:"A"|"B";
+ matchType?:"SINGLES"|"TAG"|"MULTI_PERSON"|"BATTLE_ROYAL";
+ ruleset?:"ELIMINATION";eliminationOrder?:string[];stipulation?:"LADDER"|"SUBMISSION"|"TWO_OUT_OF_THREE";family?:"TEAMS"|"INDIVIDUAL";
+ sides?:readonly {sideId:string;participants:{personId:string;contractId:string}[]}[];
+ scriptedWinnerSide?:string;
  scriptedWinner:string;bookingDivision:"MEN"|"WOMEN";
  intent:"COMPETITIVE"|"STORY"|"PROTECTIVE"|"SHOWCASE"|"TECHNICAL"|"HIGH_RISK"|"EPIC";
- plannedFinish:"CLEAN_PIN"|"SUBMISSION"|"FLASH_PIN"|"PROTECTED_FINISH";
+ plannedFinish:"CLEAN_PIN"|"OVER_THE_TOP_ROPE"|"RETRIEVAL"|"SECOND_FALL"|"SUBMISSION"|"FLASH_PIN"|"PROTECTED_FINISH";
  plannedLengthMinutes:number;mainEvent:boolean;
  programmeId?:string;championshipId?:string;
  championshipContest?:InterimContestKind;
@@ -252,7 +254,7 @@ export function chooseAiWorldCard(input:AiCardInput):AiCardResult{
     !Number.isInteger(p.weeklyCapacity)||p.weeklyCapacity<1||p.weeklyCapacity>7||
     ![p.momentum,p.popularity,p.recognition,p.presentation,p.matchCraft].every(isStat))
    throw new Error("Invalid original AI wrestler profile");
-  if((used.get(p.personId)??0)>=p.weeklyCapacity)continue;
+  if((p.remainingDates??1)<=0||(used.get(p.personId)??0)>=p.weeklyCapacity)continue;
   const prior=unique.get(p.personId);
   if(!prior||p.contractId<prior.contractId)unique.set(p.personId,p);
  }
@@ -817,21 +819,45 @@ function buildAiCard(input:AiCardInput,schedule:StaffScheduleChoice,
      {championshipId:reserve.championshipId,championshipContest:reserve.championshipContest}:{}),
   };
  });
+ stageAttraction(input,matches,available,sceneCast,room);
+ const premium=input.programme?.format==="PPV";
+ const identity=input.strategy?.identity;
+ // Only an earned singles payoff can change the win condition. Leave
+ // protected finishes, championship rules and short-handed cards alone.
+ const payoff=matches.find(m=>m.creativePayoff&&!m.championshipId&&m.participants.length===2&&
+  m.plannedFinish!=="PROTECTED_FINISH"&&m.participants.every(p=>{
+   const wrestler=byId.get(p.personId)!;
+   return wrestler.matchCraft>=60&&(wrestler.fatigue??0)<45&&(wrestler.safety??0)>=60;
+  }));
+ // A protected first meeting promises a decisive rematch on the original
+ // terms. Preserve its planned pin or submission even after intervening angles.
+ if(premium&&payoff&&beat?.programme.lastFinish!=="PROTECTED_FINISH"&&!input.strategy?.cautious){
+  if(identity==="WORKRATE"){
+   payoff.intent="TECHNICAL";payoff.stipulation="SUBMISSION";payoff.plannedFinish="SUBMISSION";
+  }else if(payoff.plannedLengthMinutes>=20){
+   payoff.stipulation="TWO_OUT_OF_THREE";payoff.plannedFinish="SECOND_FALL";
+  }
+ }
  const angle=storyAngle?{...storyAngle,payload:{
   ...storyAngle.payload,position:Math.max(1,matches.length-1),
  }}:null;
- if(input.allowMultiWay&&!input.strategy?.cautious&&input.week%3===0&&matches.length>=3){
-  const opener=matches[0]!;
-  if(opener.participants.length===2&&!opener.championshipId&&!opener.programmeId&&!opener.supportingProgrammeId){
+ if(input.allowMultiWay&&!input.attraction&&!input.strategy?.cautious&&matches.length>=3){
+  const opener=matches.find(m=>!m.mainEvent&&m.participants.length===2&&
+   !m.programmeId&&!m.championshipId&&!m.supportingProgrammeId&&
+   (singlesRepeat(m.participants[0]!.personId,m.participants[1]!.personId)>0||
+    premium&&(identity==="SPECTACLE"||m.intent==="SHOWCASE")));
+  if(opener){
    const used=new Set([...matches.flatMap(m=>m.participants),...(angle?.payload.participants??[])].map(p=>p.personId));
+   const spent=[...used].reduce((sum,id)=>sum+fee(byId.get(id)!),0);
    const sides=opener.participants.map(p=>[p.personId]);
    const third=rotationOrder.filter(p=>!used.has(p.personId)&&p.bookingDivision===opener.bookingDivision&&
-    (p.appearanceFee??0)===0).sort((a,b)=>history.repeat([...sides,[a.personId]])-
+    (p.fatigue??0)<55&&spent+fee(p)<=room&&
+    opener.participants.every(other=>canMeet(p,byId.get(other.personId)!))).sort((a,b)=>history.repeat([...sides,[a.personId]])-
      history.repeat([...sides,[b.personId]]))[0];
    if(third){
     const participants=[...opener.participants,{personId:third.personId,contractId:third.contractId}];
     const ids=["A","B","C"] as const;
-    matches[0]={...opener,family:"INDIVIDUAL",participants,plannedFinish:"CLEAN_PIN",
+    matches[matches.indexOf(opener)]={...opener,matchType:"MULTI_PERSON",family:"INDIVIDUAL",participants,plannedFinish:"CLEAN_PIN",
      sides:participants.map((person,index)=>({sideId:ids[index]!,participants:[person]})),
      scriptedWinnerSide:opener.scriptedWinner===participants[0]!.personId?"A":"B"};
    }
@@ -865,7 +891,9 @@ export function programmeAiCard(input:{
   matches.find(match=>match!==featured&&match.matchType==="TAG")??(matches.length>1?matches[0]:null);
  const third=matches.find(match=>match!==featured&&match!==supporting);
  const topics=[
-  {match:featured,kind:"INTERVIEW" as const,position:matches.length-1,minutes:6},
+  {match:featured,kind:featured.programmeId&&programme.format==="PPV"?"CONFRONTATION" as const:
+    featured.championshipId?"CHALLENGE" as const:featured.intent==="SHOWCASE"||
+    primary?.kind==="INTERVIEW"?"PROMO" as const:"INTERVIEW" as const,position:matches.length-1,minutes:6},
   ...(supporting?[{match:supporting,kind:"PROMO" as const,position:matches.indexOf(supporting),minutes:5}]:[]),
   ...(third?[{match:third,kind:"CHALLENGE" as const,position:matches.indexOf(third),minutes:4}]:[]),
  ];
@@ -879,13 +907,14 @@ export function programmeAiCard(input:{
   const actors=topic.match.participants.filter(person=>!topicsUsed.has(person.personId))
    .sort((a,b)=>(cast.get(b.personId)?.presentation??0)-(cast.get(a.personId)?.presentation??0));
   const actor=actors[0];
-  const target=topic.match.participants.find(person=>person.personId!==actor?.personId);
+  const target=topic.match.participants.find(person=>person.personId!==actor?.personId&&
+   (topic.kind!=="CONFRONTATION"||!topicsUsed.has(person.personId)));
   const contentLimit=programme.slotMinutes===null?programme.limitMinutes??Infinity:programme.slotMinutes-4;
   if(!actor||!target||minutes+topic.minutes>contentLimit)continue;
   if((cast.get(actor.personId)?.presentation??0)<48)continue;
   scenes.push(buildBookedSegmentPayload({
    slotId:"ai-card-context-"+index,position:topic.position,kind:topic.kind,
-   actorIds:[actor.personId],targetIds:[target.personId],targetPresence:"MENTIONED",
+   actorIds:[actor.personId],targetIds:[target.personId],targetPresence:topic.kind==="CONFRONTATION"?undefined:"MENTIONED",
    outcome:"HAPPENS",durationMinutes:topic.minutes,
   },[actor,target]));
   topicsUsed.add(actor.personId);

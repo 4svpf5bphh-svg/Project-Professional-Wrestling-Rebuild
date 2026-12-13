@@ -47,6 +47,9 @@ test("a signed new manager compares promotions, books, confirms and reads certif
     await expect(company).toContainText("Featured talent");
     await expect(company).toContainText("Crown World Championship");
     await expect(company).toContainText("Broadcast");
+    await expect(company).toContainText("Broadcast · Signed with VibeFlix");
+    await expect(company).toContainText("Weekly margin unavailable");
+    await expect(company.locator(".ppw-access-margin")).toHaveCount(0);
    }
    await capture("promotion-comparison",company);
    await company.getByRole("button",{name:"Run this promotion"}).click();

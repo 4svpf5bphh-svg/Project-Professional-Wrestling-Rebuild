@@ -1,3 +1,4 @@
+import {workingChangeSql,type WorkingChange} from "./career-episodes.js";
 import {withSqlClient} from "./postgres.js";
 import type {TransactionPool} from "./transaction.js";
 import {rightHandColumn,rightHandView,type RightHandRow} from "./right-hand.js";
@@ -7,7 +8,7 @@ import {rightHandColumn,rightHandView,type RightHandRow} from "./right-hand.js";
 export async function readLockerRoom(pool:TransactionPool,scope:{worldId:string;promotionId:string;playerId:string}){
  const [row]=await withSqlClient(pool,tx=>tx.query<{
   revision:string;right_hand:RightHandRow|null;
-  ties:{a:string;b:string;trust:number;familiarity:number}[];
+  ties:{change?:WorkingChange|null;a:string;b:string;trust:number;familiarity:number}[];
   projects:{person:string;mentor:string|null;paused:boolean;approach:string}[];
  }>(`
  WITH roster AS MATERIALIZED (
@@ -18,7 +19,7 @@ export async function readLockerRoom(pool:TransactionPool,scope:{worldId:string;
  )
  SELECT w.revision,${rightHandColumn("w","p.promotion_id","$3","'MEDICAL','CONTRACT'")},
   COALESCE((SELECT jsonb_agg(t) FROM (
-   SELECT r.person_a_id a,r.person_b_id b,r.professional_trust trust,r.familiarity
+   SELECT ${workingChangeSql("$2","((w.year-1)*52+w.week-1)")} AS change,r.person_a_id a,r.person_b_id b,r.professional_trust trust,r.familiarity
    FROM ppw_wrestler_relationships r JOIN roster a ON r.person_a_id=a.person_id
     JOIN roster b ON r.person_b_id=b.person_id
    WHERE r.world_id=w.world_id AND r.familiarity>0
