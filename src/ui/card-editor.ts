@@ -2159,9 +2159,11 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     if(m.teams.length<=2)for(const [sideIndex,side] of m.teams.entries()){
      if(sideIndex)matchup.append(el("span","ppw-card-versus","VS"));
      const group=el("div","ppw-card-matchup-side");
+     const namedTeam=namedTagSide(side);
      // A trio is short enough to name all its wrestlers. Larger squads stay
      // condensed rather than creating an endless running-order ticket.
-     for(const person of side.slice(0,3))if(person)group.append(cardIdentity(person));
+     if(namedTeam)group.append(el("span","ppw-card-person",namedTeam.name));
+     else for(const person of side.slice(0,3))if(person)group.append(cardIdentity(person));
      if(side.length>3)group.append(el("span","ppw-card-extra-people",
       "+"+(side.length-3)+" more"));
      if(!side.some(Boolean))group.append(el("span","ppw-muted","Choose wrestlers"));
@@ -2181,8 +2183,9 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     (segment&&angleCastingReadiness(segment).complete&&Boolean(segment.programmeId))){
     const facts=el("div","ppw-card-booked-facts");
     if(m){
-     const winner=m.winnerSide===null?null:m.teams[m.winnerSide]?.filter(
-      (person):person is PersonPick=>person!==null).map(selectedName).join(" & ");
+     const winnerSide=m.winnerSide===null?null:m.teams[m.winnerSide];
+     const winner=winnerSide&&(namedTagSide(winnerSide)?.name??winnerSide.filter(
+      (person):person is PersonPick=>person!==null).map(selectedName).join(" & "));
      if(isNoWinnerMatchFinish(m.plannedFinish))facts.append(el("span","","No winner · "+nice(m.plannedFinish)));
      if(winner)facts.append(el("span","","Planned winner · "+winner));
      if(m.championshipId){

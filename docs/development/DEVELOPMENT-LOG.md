@@ -1,3 +1,7 @@
+## 2026-12-13 · MPR8.6 · Signed commercial and tag billing comparison
+
+Compared both starter contracts and the same tag ticket on released MPR8.5 and the candidate at 320, 390 and 430 px. Offer cards distinguish the weekly review target from the 13-week delivery mandate. The running order and planned winner now use the verified team name. The commissioned artwork is retained after the build's local regeneration. Use the exact branch workflow history for hosted gate status. [Evidence](mpr8-6/EVIDENCE.md).
+
 ## 2026-12-13 · MPR8.6 · Integrated release-review checkpoint
 
 A–E are complete on `multiplayer-readiness/mpr8-6-player-experience`. Signed Chromium, the matched authentic 52-week Worlds, certified tag and PPV story checks, and the two populated 0244 rehearsals passed locally. The clear-angle path dropped from seven taps to six. Ordinary two-company weekly lock remains at 587 SQL statements and 223 changed rows. F requires Verify rebuild, including signed WebKit and the annual gate, and authentic original-main Genesis on the same remote tip. See the evidence and workflow history before release review. [Evidence](mpr8-6/EVIDENCE.md).

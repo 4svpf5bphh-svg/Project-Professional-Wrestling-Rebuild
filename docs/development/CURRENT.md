@@ -3,7 +3,7 @@
 
 ## 2026-12-13 · MPR8.6 · Integrated release-review checkpoint
 
-A–E are complete on `multiplayer-readiness/mpr8-6-player-experience`. Signed Chromium, the matched authentic 52-week Worlds, certified tag and PPV story checks, and the two populated 0244 rehearsals passed locally. The clear-angle path dropped from seven taps to six. Ordinary two-company weekly lock remains at 587 SQL statements and 223 changed rows. F requires Verify rebuild, including signed WebKit and the annual gate, and authentic original-main Genesis on the same remote tip. See the evidence and workflow history before release review. [Evidence](mpr8-6/EVIDENCE.md).
+A–E are complete on `multiplayer-readiness/mpr8-6-player-experience`. Signed Chromium, the matched authentic 52-week Worlds, certified tag and PPV story checks, and the two populated 0244 rehearsals passed locally. The clear-angle path dropped from seven taps to six. Signed offer cards distinguish the weekly review target from the mandate, and the booking ticket bills an established tag team by name. Ordinary two-company weekly lock remains at 587 SQL statements and 223 changed rows. F requires Verify rebuild, including signed WebKit and the annual gate, and authentic original-main Genesis on the same remote tip. See the evidence and workflow history before release review. [Evidence](mpr8-6/EVIDENCE.md).
 
 ## 2026-12-13 · MPR8.6 · Player experience implementation checkpoint
 

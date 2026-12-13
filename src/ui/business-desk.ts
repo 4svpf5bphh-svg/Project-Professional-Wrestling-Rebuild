@@ -2046,7 +2046,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
        timing.append(arenaPulseIcon("tv"),el("strong","",(day[offeredDay-1]??"Weekly")+" · "+offeredHour),
         el("span","",identity.window==="PRIME"?"Prime time":identity.window==="OFF_PEAK"?"Off peak":"Fixed slot"));
        const measures=el("dl","");
-       for(const [label,value] of [["Rating target",broadcasterRatingTarget(code,business.tier,offeredReach).toFixed(2)],
+       for(const [label,value] of [["Weekly review target",broadcasterRatingTarget(code,business.tier,offeredReach).toFixed(2)],
         ["Distribution reach","+"+Math.round(offer.reachIncrease)]]){
         const result=el("div","");result.append(el("dt","",label),el("dd","",value));measures.append(result);
        }
@@ -2062,7 +2062,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
        if(offer.mandateTarget){
         const mandate=document.createElement("details");
         mandate.append(el("summary","ppw-commercial-slot",
-         "13-week mandate · "+formatTvRating(offer.mandateTarget)+" rating"),
+         "13-week delivery mandate · "+formatTvRating(offer.mandateTarget)+" rating"),
          el("small","","At least 75% of scheduled episodes must air on time and meet this rating. After a warning, repeated misses can halve the uplift or end the deal."));
         item.append(mandate);
        }

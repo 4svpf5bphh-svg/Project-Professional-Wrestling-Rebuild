@@ -92,6 +92,9 @@ test("iPhone selects complete teams for a tag match and turns both partners with
  await expect(briefing).toContainText("Partnership developing");
  await expect(briefing).toContainText("Alex Shelley and Chris Sabin");
  await dialog.getByRole("button",{name:"Complete match"}).click();
+ const matchup=page.locator(".ppw-card-matchup").filter({hasText:"The Rivals"});
+ await expect(matchup).toContainText("Machine Guns");
+ await expect(page.getByText("Planned winner · The Rivals",{exact:true})).toBeVisible();
  await page.getByRole("button",{name:"+ Add angle"}).click();
  dialog=page.getByRole("dialog",{name:"Edit angle"});
  await dialog.locator(".ppw-angle-category-tiles")
