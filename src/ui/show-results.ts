@@ -94,12 +94,14 @@ function matchPortraits(entry:ShowResultEntry):HTMLElement|null{
  const strip=node("div","ppw-result-lineup");
  strip.setAttribute("aria-label","Match competitors");
  if(sides.length>=3&&sides.every(side=>side.length===1))strip.dataset.individualField="true";
+ if(sides.length===2&&sides.some(side=>side.length>1))strip.dataset.teamField="true";
  for(const [index,side] of sides.slice(0,4).entries()){
   if(index&&strip.dataset.individualField!=="true"){
    const versus=node("span","ppw-result-vs","VS");
    versus.setAttribute("aria-hidden","true");strip.append(versus);
   }
   const group=node("div","ppw-result-team");
+  group.style.setProperty("--ppw-result-side-size",String(Math.min(3,side.length)));
   for(const person of side.slice(0,3)){
    const competitor=node("div","ppw-result-competitor");
    const photoWell=node("span","ppw-result-photo");
@@ -112,10 +114,11 @@ function matchPortraits(entry:ShowResultEntry):HTMLElement|null{
     photo.addEventListener("error",()=>{photo.remove();fallback.hidden=false;});
     photoWell.append(photo);
    }
-   competitor.append(photoWell,node("span","ppw-result-competitor-name",person.name));
    if(entry.matchContext?.winnerNames.includes(person.name)){
-    competitor.dataset.winner="true";competitor.append(node("small","ppw-pulse-winner","WINNER"));
+    competitor.dataset.winner="true";
+    photoWell.append(node("small","ppw-pulse-winner","WINNER"));
    }
+   competitor.append(photoWell,node("span","ppw-result-competitor-name",person.name));
    group.append(competitor);
   }
   if(side.length>3)group.append(node("span","ppw-result-more",

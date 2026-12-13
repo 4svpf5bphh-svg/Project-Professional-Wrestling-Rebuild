@@ -241,8 +241,18 @@ export async function readWorldHeritage(pool:TransactionPool,
  if(!validHeritageScope(scope))
   throw new Error("Invalid World history viewer");
  return withSqlClient(pool,async tx=>{
-  const allowed=await tx.query<{year:number;week:number}>(`
-   SELECT w.year,w.week FROM ppw_worlds w
+  const allowed=await tx.query<{year:number;week:number;
+   season_coverage:{year:number;publishedWeeks:number}[]}>(`
+   SELECT w.year,w.week,ARRAY(
+    SELECT jsonb_build_object('year',season.year,'publishedWeeks',count(n.week)::integer)
+    FROM generate_series(greatest(1,w.year-7),w.year) season(year)
+    LEFT JOIN ppw_world_news_weeks n ON n.world_id=w.world_id AND n.year=season.year
+     AND (n.year,n.week)<(w.year,w.week)
+     AND NOT EXISTS(SELECT FROM ppw_world_update_runs pending
+      WHERE w.phase='UPDATING' AND pending.world_id=w.world_id
+       AND (pending.year,pending.week)=(n.year,n.week) AND pending.state='ACTIVE')
+    GROUP BY season.year ORDER BY season.year DESC
+   ) AS season_coverage FROM ppw_worlds w
    JOIN ppw_promotion_controls c ON c.world_id=w.world_id
     AND c.promotion_id=$3 AND c.player_id=$2 AND c.active
    JOIN ppw_memberships m ON m.world_id=w.world_id AND m.player_id=$2
@@ -270,6 +280,7 @@ export async function readWorldHeritage(pool:TransactionPool,
     FROM ppw_world_moments WHERE world_id=$1
     ORDER BY year DESC,week DESC,moment_key DESC LIMIT 41`,[scope.worldId]);
   return {
+   seasonCoverage:allowed[0]!.season_coverage,
    honours:honours.map(h=>({year:h.year,category:h.category,
     subjectId:h.subject_id,name:h.subject_name,promotionName:h.promotion_name,
     citation:h.citation,week:h.source_week})),

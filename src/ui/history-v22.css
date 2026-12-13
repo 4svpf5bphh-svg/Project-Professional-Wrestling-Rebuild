@@ -190,3 +190,15 @@ html:is([data-ppw-screen=records],[data-ppw-screen=hall-of-fame],[data-ppw-scree
 @media(min-width:425px){
  #game .hi-tabs.ppw-trophy-filter-list{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
+
+#game .ppw-v22-history .ppw-industry-world-rank{
+ grid-template-columns:38px 43px minmax(0,1fr) auto
+}
+#game .ppw-v22-history .ppw-industry-world-rank>.ppw-world-record-rank{
+ width:100%;min-width:0;text-align:start;white-space:nowrap;overflow-wrap:normal;
+ font-size:16px;font-variant-numeric:tabular-nums
+}
+@media(max-width:345px){
+ #game .ppw-v22-history .ppw-industry-world-rank{grid-template-columns:34px 35px minmax(0,1fr) auto}
+ #game .ppw-v22-history .ppw-industry-world-rank>.ppw-world-record-rank{font-size:15px}
+}

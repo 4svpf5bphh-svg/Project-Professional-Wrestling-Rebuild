@@ -805,11 +805,17 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
    const section=el("section","ppw-industry-list ppw-heritage");
    const historyTopTarget=root.querySelector<HTMLElement>(".hi-hero h1, .hi-hero")??root;
    let heritageCount=0;
-   const latestYear=Math.max(0,...(heritageTab==="HALL"?heritage?.hall??[]:heritage?.honours??[]).map(entry=>entry.year));
-   const chosenYear=heritageYears[heritageTab]??(latestYear||view.year);
+   const awardYears=(heritageTab==="HALL"?heritage?.hall??[]:heritage?.honours??[]).map(e=>e.year);
+   const seasonCoverage=heritage?.seasonCoverage??[];
+   const latestYear=Math.max(0,...awardYears);
+   const latestClosedYear=Math.max(0,...seasonCoverage.filter(s=>s.year<view!.year).map(s=>s.year));
+   const chosenYear=heritageYears[heritageTab]??(latestYear||latestClosedYear||view.year);
+   const chosenCoverage=seasonCoverage.find(s=>s.year===chosenYear);
+   const missingHistory=chosenYear<view.year&&chosenCoverage&&chosenCoverage.publishedWeeks<52;
+   const coverageText=missingHistory?
+    "The archive has "+chosenCoverage.publishedWeeks+" of 52 published weeks for Year "+chosenYear+".":null;
    const ceremony=el("section","hi-ceremony");
-   const years=[...new Set([...(heritageTab==="HALL"?heritage?.hall??[]:heritage?.honours??[]).map(e=>e.year),view.year])]
-    .sort((a,b)=>b-a);
+   const years=[...new Set([...awardYears,...seasonCoverage.map(s=>s.year),view.year])].sort((a,b)=>b-a);
    const season=el("div","hi-archive-controls");
    season.append(archiveChoice("Season",String(chosenYear),
     years.map(year=>[String(year),"Year "+year+(year===view!.year?" · Current":"")]),
@@ -835,8 +841,14 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
     emblem.setAttribute("aria-hidden","true");
     emblem.append(el("span","","✦"),el("strong","","YEAR-END HONOURS"));
     emblem.classList.add("hi-sr");section.append(emblem);
-    if(heritage&&!heritage.honours.some(x=>x.year===chosenYear))section.append(el("div","ppw-heritage-empty-spotlight",
-     "The stage is set. The first annual honours will be announced after 52 weeks of verified wrestling."));
+    if(heritage&&!heritage.honours.some(x=>x.year===chosenYear)){
+     const message=chosenYear===view.year?
+      "The current season is still in progress. Year-end honours are decided after Week 52.":
+      coverageText?coverageText+" Annual honours require a complete season archive.":
+      chosenCoverage?"No performances met the award criteria for Year "+chosenYear+".":
+      "No annual honours were recorded for Year "+chosenYear+".";
+     section.append(el("div","ppw-heritage-empty-spotlight",message));
+    }
     const yearHonours=(heritage?.honours??[]).filter(x=>x.year===chosenYear);
     heritageCount=yearHonours.length;
     for(const [index,award] of yearHonours.entries()){
@@ -857,8 +869,11 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
     if(heritage&&!heritage.hall.some(x=>x.year===chosenYear)){
      const wall=el("div","ppw-hall-empty-wall");
      wall.append(el("span","ppw-hall-emblem","✦"),
-      el("strong","","THE FIRST CLASS AWAITS"),
-      el("p","","Greatness earns a place here. Once eligible retired careers have been certified at year-end, their names become part of this World's history."));
+      el("strong","",chosenYear===view.year?"THE CURRENT SEASON":"NO INDUCTEES RECORDED"),
+      el("p","",chosenYear===view.year?"Retired careers are considered at the end of the season.":
+       coverageText?coverageText+" Inductions require a complete season archive.":
+       chosenCoverage?"No retiring wrestlers met the Hall of Fame criteria in Year "+chosenYear+".":
+       "No Hall of Fame class was recorded for Year "+chosenYear+"."));
      section.append(wall);
     }
     const classYear=Math.max(0,...(heritage?.hall??[]).map(member=>member.year));
@@ -988,7 +1003,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
      "No rated, completed matches in this division's recent window yet."));
     for(const wrestler of leaders){
      const item=el("article","ppw-industry-record-row ppw-industry-world-rank");
-     const rank=el("strong","","#"+wrestler.rank);
+     const rank=el("strong","ppw-world-record-rank","#"+wrestler.rank);
      const identity=el("div","ppw-industry-rank-details");
      identity.append(el("span","",wrestler.name+
       (wrestler.champion?"  ♛":"")),

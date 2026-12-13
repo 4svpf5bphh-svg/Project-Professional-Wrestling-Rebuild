@@ -4,6 +4,10 @@
 
 
 
+## 2026-12-13 · MPR8.5 · E · Almanac and Results alignment
+
+Parent `a5f4d7e5b6c57bea8f1aafc027f2519246b43165`. A certified 47-week archive now shows its actual coverage. Results portraits share a baseline and World ranks fit phones. Review the full and incomplete season evidence and continue F from the remote tip. [Evidence](mpr8-5/EVIDENCE.md).
+
 ## 2026-12-13 · MPR8.5 · D · Material Ringside facts
 
 Parent `b5e716c184c3f199a8d62078bd61071985777b50`. The report separates the certified decision from the actual intervention and includes performed on-air stakes for a verified later bout. Ordinary v17 wrestling prose remains available. Ninety-two match, editorial and cache cases passed. Continue E from the remote checkpoint. [Evidence](mpr8-5/EVIDENCE.md).

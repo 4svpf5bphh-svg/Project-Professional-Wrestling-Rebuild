@@ -4,6 +4,10 @@
 
 
 
+## 2026-12-13 · MPR8.5 · Almanac coverage
+
+The existing World Heritage authorization statement also reads up to eight seasons of published checkpoint totals. The confirmed 47-of-52 fixture yields no annual awards or Hall induction. A complete archive can have an empty class. The certified retirement, annual awards and repeat rollover checks pass. [Evidence](../mpr8-5/EVIDENCE.md).
+
 ## 2026-12-13 · MPR8.5 · Ringside evidence
 
 The owned show projection adds the exact intervention outcome and safe on-air bout context using the loaded card and certified receipts. The existing editorial dispatch, budgets and cache remain in use. The 92 targeted cases passed. [Evidence](../mpr8-5/EVIDENCE.md).

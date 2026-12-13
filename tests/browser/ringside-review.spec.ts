@@ -38,6 +38,48 @@ const review={showHeadline:"Omega gives Dynamite its spark",
   recap:"Joe threw heavy leather, but Omega's V-Trigger opened the door to the One Winged Angel and a clean pin."},
  {slotId:"angle",headline:"A challenge made",recap:"A pointed microphone exchange held the audience's attention."}]};
 
+test("Results line up competitors in singles, tag, triple threat and four-way draws",async({page})=>{
+ const wrestlers=["The International Junior Heavyweight Champion", "Okada", "Místico", "Joe"];
+ const examples=[{format:"SINGLES",sides:[[0],[1]],winner:[0]},
+  {format:"TAG",sides:[[0,1],[2,3]],winner:[2,3]},
+  {format:"TRIPLE_THREAT",sides:[[0],[1],[2]],winner:[1]},
+  {format:"FATAL_FOUR_WAY",sides:[[0],[1],[2],[3]],winner:[]}];
+ const result={...show,angleCount:0,matchCount:examples.length,entries:examples.map(({format,sides,winner},position)=>({
+  ...show.entries[0],slotId:"format-"+position,position,outcome:winner.length?"CLEAN_PIN":"TIME_LIMIT_DRAW",
+  matchContext:{format,sideParticipants:sides.map(side=>side.map(i=>({personId:"fixture-"+i,name:wrestlers[i]}))),
+   sides:sides.map(side=>side.map(i=>wrestlers[i])),winnerNames:winner.map(i=>wrestlers[i]),isMainEvent:position===3},
+ }))};
+ await page.route("**/api/session",route=>route.fulfill({json:session}));
+ await page.route("**/api/card",route=>route.fulfill({json:
+  route.request().postDataJSON().method==="resultsArchive"?{items:[{...result,entries:undefined}],nextCursor:null}:result}));
+ await page.route("**/api/results-commentary",route=>route.fulfill({json:{status:"unavailable"}}));
+ await page.goto("/#/results");
+ await page.getByRole("button",{name:/Read ringside report/}).click();
+ await revealAllOwnedResults(page);
+ const lineups=page.getByLabel("Match competitors");
+ await expect(lineups).toHaveCount(4);
+ for(const width of [320,390,430]){
+  await page.setViewportSize({width,height:844});
+  for(const [index,{winner,sides}] of examples.entries()){
+   const lineup=lineups.nth(index);
+   await expect(lineup.getByText("WINNER",{exact:true})).toHaveCount(winner.length);
+   const boxes=await lineup.locator(".ppw-result-competitor").evaluateAll(nodes=>nodes.map(node=>({
+    portrait:node.querySelector(".ppw-result-photo")!.getBoundingClientRect().top,
+    name:node.querySelector(".ppw-result-competitor-name")!.getBoundingClientRect().top,
+   })));
+   expect(boxes).toHaveLength(sides.flat().length);
+   const rows=sides.length>2?[boxes.slice(0,2),boxes.slice(2)]:[boxes];
+   for(const row of rows){
+    for(const box of row){
+     expect(Math.abs(box.portrait-row[0]!.portrait)).toBeLessThanOrEqual(1);
+     expect(Math.abs(box.name-row[0]!.name)).toBeLessThanOrEqual(1);
+    }
+   }
+  }
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+ }
+});
+
 async function textContrast(locator:Locator){
  return locator.evaluate(element=>{
   const channels=(color:string)=>color.match(/[\d.]+/g)!.map(Number);
