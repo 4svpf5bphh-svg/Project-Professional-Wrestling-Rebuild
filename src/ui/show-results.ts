@@ -1043,6 +1043,7 @@ function mountCompletedContent(root:HTMLElement,show:CompletedShowView,port:Resu
  if(!facts.childElementCount)overview.append(node("p","ppw-muted",
   "This show has no detailed certified ratings or business figures to compare."));
  const crew=node("details","ppw-manager-snapshot ppw-show-crew");
+ crew.setAttribute("aria-label","Crew and Gorilla notes");
  crew.append(node("summary","ppw-manager-snapshot-toggle","Crew and Gorilla notes"));
  if(report){
   const office=node("div","ppw-post-show-road-agent");
@@ -1071,6 +1072,8 @@ function mountCompletedContent(root:HTMLElement,show:CompletedShowView,port:Resu
      show.shortform.roadAgent.note:observation.note;
     line.append(node("h4","",observation.headline),
      node("p","",rewritten));
+    if(observation.slotId&&storyLinks.has(observation.slotId))
+     line.append(control("See the recorded moment","ppw-ringside-text-button",()=>openMoment(observation.slotId!)));
     specific.append(line);
    }
    office.append(specific);

@@ -30,7 +30,7 @@ test("a protected finish records outside interference without inventing a belt t
  const fallout=projectVerifiedBroadcastFallout(row,show,m,name,sides,"c",["a","b"]);
  assert.equal(fallout.title?.changed,false);
  assert.equal(fallout.title?.winnerName,"Alice");
- assert.deepEqual(fallout.interference,{personName:"Carol",outcome:"SUCCESS"});
+ assert.deepEqual(fallout.interference,{personName:"Carol",outcome:"SUCCESS",alteredFinish:true});
  assert.deepEqual(fallout.injuries,[]);
 });
 test("stoppage names the verified injured wrestler without inventing recovery time",()=>{

@@ -4,6 +4,10 @@
 
 
 
+## 2026-12-13 · MPR8.5 · Matched default World Lock
+
+The combined shared week with existing card delegation used five requests, 592 SQL statements and 242 changed rows on both trees. Enabling autonomous programme creation remains a separate opt-in. The four legacy v17 request and publication snapshots reproduced exactly on the integration tree. [Evidence](../mpr8-5/EVIDENCE.md).
+
 ## 2026-12-13 · MPR8.5 · Almanac coverage
 
 The existing World Heritage authorization statement also reads up to eight seasons of published checkpoint totals. The confirmed 47-of-52 fixture yields no annual awards or Hall induction. A complete archive can have an empty class. The certified retirement, annual awards and repeat rollover checks pass. [Evidence](../mpr8-5/EVIDENCE.md).

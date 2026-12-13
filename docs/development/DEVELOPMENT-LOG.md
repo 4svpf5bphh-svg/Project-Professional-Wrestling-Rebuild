@@ -1,3 +1,7 @@
+## 2026-12-13 · MPR8.5 · Integration checkpoint
+
+Parent `a51a14ffdeed15a8e2f973790f94b7b5b5772eda`. Integration restored themed Road Agent contrast and linked optional crew findings to the certified receipt. The four historical v17 fixture requests and published reports match their commissioned snapshots byte for byte. Remaining F work is the matched read measurements and exact-head Actions status. [Evidence](mpr8-5/EVIDENCE.md).
+
 ## 2026-12-13 · MPR8.5 · E · Almanac and Results alignment
 
 Parent `a5f4d7e5b6c57bea8f1aafc027f2519246b43165`. A certified 47-week archive now shows its actual coverage. Results portraits share a baseline and World ranks fit phones. Review the full and incomplete season evidence and continue F from the remote tip. [Evidence](mpr8-5/EVIDENCE.md).
