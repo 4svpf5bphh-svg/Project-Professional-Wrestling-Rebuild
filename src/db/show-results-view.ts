@@ -21,7 +21,7 @@ import {validateCompletedShowReceipt,type CompletedShowReceipt}
 import type {CompletedSegmentStory} from "./completed-show-results.js";
 import {readCardParticipants} from "../domain/card-participants.js";
 import {readCanonicalMatchLayout} from "../domain/match-sides.js";
-import {describeMatchFinish} from "../domain/show-match-story.js";
+import {certifiedTeamNames,describeMatchFinish} from "../domain/show-match-story.js";
 import {projectBroadcastIdentities,broadcastNameplate,type BroadcastIdentity}
  from "../domain/show-broadcast-personas.js";
 import type {SegmentConsequenceIntent} from "../domain/segment-consequences.js";
@@ -38,6 +38,9 @@ export interface CompletedMatchBroadcastContext{
  finishProp?:import("../domain/bookable-match.js").FinishProp;
  refereeSpot?:import("../domain/bookable-match.js").RefereeSpot;
  format:string;intent:string;plannedMinutes:number|null;
+ /** Canonical rules and base format for display, while older transcripts
+  * retain their existing format field. */
+ stipulatedRules?:{format:string;stipulation:string};
  isMainEvent?:boolean;
  sides:string[][];sideParticipants?:{personId:string;name:string}[][];
  teamNames?:readonly (string|null)[];
@@ -479,18 +482,17 @@ export async function readCompletedShowView(
      layout.sides.length===4?"FOUR_WAY":"SINGLES";
     const stipulation=readMatchStipulation(payload.stipulation,stipFormat);
     const savedNames=(byFallout.get(match.matchId)?.evidence_json as {teamNames?:unknown}|undefined)?.teamNames;
-    const teamNames=layout.family==="TEAMS"&&Array.isArray(savedNames)&&
-     savedNames.length===layout.sides.length?savedNames.map((value,i)=>
-      layout.sides[i]!.participants.length===2&&typeof value==="string"&&value.trim()&&value.length<=160?value:null):null;
+    const teamNames=layout.family==="TEAMS"?certifiedTeamNames(savedNames,layout.sides.map(side=>side.participants)):undefined;
     winningTeam=teamNames?.[layout.sides.findIndex(side=>side.sideId===match.actualWinnerSide)]??null;
     matchContext={format:stipulation==="STANDARD"?format:
       stipulationLabel(stipulation)+" · "+format,
+     ...(stipulation!=="STANDARD"?{stipulatedRules:{format,stipulation:stipulationLabel(stipulation)}}:{}),
      isMainEvent:match.position===mainEventPosition,
      intent:typeof payload.intent==="string"?payload.intent:"COMPETITIVE",
      plannedMinutes:typeof payload.plannedLengthMinutes==="number"?
       payload.plannedLengthMinutes:null,
      sides:layout.sides.map(side=>side.participants.map(p=>name(p.personId))),
-     ...(teamNames?.some(Boolean)?{teamNames}:{}),
+     ...(teamNames?{teamNames}:{}),
      sideParticipants:layout.sides.map(side=>side.participants.map(p=>({
       personId:p.personId,name:name(p.personId)}))),
      winnerNames:[...winnerNames],
@@ -513,6 +515,14 @@ export async function readCompletedShowView(
     ironMan:matchContext?.format.startsWith("Iron Man Match · "),
     finishProp:matchContext?.finishProp,refereeSpot:matchContext?.refereeSpot,
    });
+   const fallout=projectVerifiedBroadcastFallout(byFallout.get(match.matchId),
+    receipt,match,name,new Map(matchContext?.sides.map((side,i)=>[
+     i<26?String.fromCharCode(65+i):"A"+String.fromCharCode(65+i-26),side
+    ])??[]),
+    (slot.payload as {interference?:{personId?:string}}).interference?.personId??null,
+    participants);
+   if(winningTeam&&fallout.title?.changed&&fallout.title.division==="TAG")
+    fallout.title={...fallout.title,winnerName:winningTeam};
    entries.push({slotId:match.matchId,position:match.position,type:"MATCH",
     headline,summary,crowdResponse:match.crowdResponse,
     ...(match.audienceReaction?{audienceReaction:match.audienceReaction}:{}),
@@ -520,12 +530,7 @@ export async function readCompletedShowView(
     performerIdentities:personaFor(participants),
     programmeChapters:programmesBySlot.get(match.matchId)??[],
     ...(matchContext?{matchContext}:{}),
-    fallout:projectVerifiedBroadcastFallout(byFallout.get(match.matchId),
-     receipt,match,name,new Map(matchContext?.sides.map((side,i)=>[
-      i<26?String.fromCharCode(65+i):"A"+String.fromCharCode(65+i-26),side
-     ])??[]),
-     (slot.payload as {interference?:{personId?:string}}).interference?.personId??null,
-     participants)});
+    fallout});
   }
   for(const segment of receipt.segments){
    const slot=bySlot.get(segment.slotId);

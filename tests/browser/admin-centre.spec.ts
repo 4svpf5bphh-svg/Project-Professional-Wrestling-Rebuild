@@ -72,6 +72,7 @@ test("owner Admin lives only under Business and exposes audited Groq controls",a
  await page.goto("/#/home");
  await expect(page.getByRole("button",{name:"Continue resolution"})).toHaveCount(0);
  await page.getByRole("button",{name:"More",exact:true}).click();
+ await page.getByRole("dialog",{name:"More"}).getByRole("button",{name:/^Administration,/}).click();
  await expect(page.getByRole("dialog",{name:"More"})
   .getByRole("link",{name:/Admin/})).toBeVisible();
  await page.getByRole("dialog",{name:"More"})
@@ -122,9 +123,9 @@ test("ordinary manager has Game Settings, but cannot discover or access the oper
  await page.route("**/api/admin",route=>{calls++;return route.fulfill({status:403,json:{error:"Not authorised"}});});
  await page.goto("/#/home");
  await page.getByRole("button",{name:"More",exact:true}).click();
+ await page.getByRole("dialog",{name:"More"}).getByRole("button",{name:/Administration/}).click();
  await expect(page.getByRole("dialog",{name:"More"})
   .getByRole("link",{name:/Admin/})).toHaveCount(0);
- await page.getByRole("dialog",{name:"More"}).getByRole("button",{name:/Administration/}).click();
  await page.getByRole("link",{name:"Game Settings",exact:true}).click();
  await expect(page.getByRole("heading",{name:"Game Settings",exact:true})).toBeVisible();
  await expect(page.getByRole("checkbox",{name:"Offer milestone videos"})).toBeVisible();

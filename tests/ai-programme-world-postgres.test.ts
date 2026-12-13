@@ -401,6 +401,14 @@ test("Head Booker holds a hot owner rivalry for its confirmed PPV in preview and
   assert.ok(protectedCard.segments?.some(segment=>segment.programmeId===story?.programme_id));
   assert.equal((await q("SELECT 1 FROM ppw_card_slots WHERE world_id=$1 AND draft_id='tv-2'")).length,0);
   assert.equal((await q("SELECT 1 FROM ppw_programme_resolved_activities WHERE world_id=$1")).length,0);
+  const rested=await q<{person_id:string}>(`UPDATE ppw_people SET status='RETIRED'
+   WHERE world_id=$1 AND status='ACTIVE' AND person_id NOT IN ('samoa-joe','will-ospreay') RETURNING person_id`);
+  const shortCard=await preview();
+  assert.equal(shortCard.matches?.length,1);
+  assert.ok(hasRivals(shortCard.matches![0]!.payload.participants));
+  assert.equal(shortCard.matches![0]!.payload.plannedFinish,"TIME_LIMIT_DRAW");
+  assert.equal(shortCard.matches![0]!.payload.scriptedWinnerSide,null);
+  await q("UPDATE ppw_people SET status='ACTIVE' WHERE world_id=$1 AND person_id=ANY($2::text[])",rested.map(p=>p.person_id));
   await q("UPDATE ppw_programmes SET heat=60 WHERE world_id=$1");
   const cold=await preview();
   assert.ok(cold.matches?.some(match=>hasRivals(match.payload.participants)));

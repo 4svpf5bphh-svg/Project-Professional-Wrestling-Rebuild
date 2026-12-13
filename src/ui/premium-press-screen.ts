@@ -83,7 +83,7 @@ export function mountPremiumPressScrum(root:HTMLElement,port:PremiumPressPort,
     const effect=q.choiceEffects?.[option];
     if(effect&&effect!=="COMMENT"){
      const hint=el("small","ppw-muted",effect==="PROMOTE"?
-      "Build interest in the next regular show":"Public credit can lift the wrestlers’ morale");
+      "Build interest if a regular show airs this week":"Public credit can lift the wrestlers’ morale");
      hint.id="press-reply-effect-"+option;
      select.setAttribute("aria-describedby",hint.id);
      choices.append(hint);

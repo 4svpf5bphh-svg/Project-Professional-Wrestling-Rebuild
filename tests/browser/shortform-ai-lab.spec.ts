@@ -69,6 +69,7 @@ test("iPhone protected AI Lab runs one fictional 20B voice batch and keeps saved
  });
  await page.goto("/#/home");
  await page.getByRole("button",{name:"More",exact:true}).click();
+ await page.getByRole("dialog",{name:"More"}).getByRole("button",{name:/^Administration,/}).click();
  await page.getByRole("dialog",{name:"More"})
   .getByRole("link",{name:/Admin/}).click();
  await expect(page.getByRole("heading",{name:"Post-show voices · Groq 20B"})).toBeVisible();

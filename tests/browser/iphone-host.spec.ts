@@ -204,11 +204,13 @@ test("iPhone signs in and opens every department through a single drawer",async(
  await menu.click();
  await expect(nav.locator(".ppw-v22-hub-tiles")).toBeVisible();
  expect(methods.length,"The promotion drawer never reads Neon").toBe(before);
+ await nav.getByRole("button",{name:/^Talent & titles,/}).click();
  await nav.getByRole("link",{name:"Talent Market"}).click();
  await expect(page).toHaveURL(/#\/market$/);
  await expect(nav).toBeHidden();
  await expect(menu).toHaveAttribute("aria-expanded","false");
  await page.getByRole("button",{name:"More",exact:true}).click();
+ await nav.getByRole("button",{name:/^Talent & titles,/}).click();
  await nav.getByRole("link",{name:"Contract Desk"}).click();
  await expect(page).toHaveURL(/#\/contracts$/);
  await page.getByRole("link",{name:"Book",exact:true}).click();
@@ -1053,6 +1055,7 @@ test("slow abandoned results cannot overwrite the next mobile workspace",async({
  await requested;
  const nav=page.getByRole("dialog",{name:"More"});
  await page.getByRole("button",{name:"More",exact:true}).click();
+ await nav.getByRole("button",{name:/^The industry,/}).click();
  await page.getByRole("link",{name:"PPW Wire & Dirt Sheets"}).click();
  await expect(page).toHaveURL(/#\/news$/);
  releaseShow();
@@ -2348,6 +2351,7 @@ for(const width of [320,390]){
   await expect(workspace).toHaveAttribute("aria-label","Wrestling World");
   await expect(workspace).toBeFocused();
   await page.getByRole("button",{name:"More",exact:true}).click();
+  await nav.getByRole("searchbox",{name:"Search management destinations"}).fill("Dirt Sheets");
   await nav.getByRole("link",{name:"PPW Wire & Dirt Sheets"}).focus();
   await page.keyboard.press("Enter");
   await expect(workspace).toHaveAttribute("aria-label","News");

@@ -1,3 +1,7 @@
+## 2026-12-13 · MPR8.6 · Integrated release-review checkpoint
+
+A–E are complete on `multiplayer-readiness/mpr8-6-player-experience`. Signed Chromium, the matched authentic 52-week Worlds, certified tag and PPV story checks, and the two populated 0244 rehearsals passed locally. The clear-angle path dropped from seven taps to six. Ordinary two-company weekly lock remains at 587 SQL statements and 223 changed rows. F requires Verify rebuild, including signed WebKit and the annual gate, and authentic original-main Genesis on the same remote tip. See the evidence and workflow history before release review. [Evidence](mpr8-6/EVIDENCE.md).
+
 ## 2026-12-13 · MPR8.6 · Player experience implementation checkpoint
 
 Rechecked the pinned MPR8.4 review against released MPR8.5. Implemented regional TV replacement quotes, shorter booking flows, department-first navigation, wrestling billing, press tradeoffs and Head Booker PPV build. The 34 targeted commercial, press and broadcast cases passed. Both matched authentic 52-week Worlds certified and all 13 companies survived. The prior 12-week programme lifecycle and revocation passed. Continue integrated mobile, billing and TV-to-PPV evidence from the verified assignment branch. [Evidence](mpr8-6/EVIDENCE.md).

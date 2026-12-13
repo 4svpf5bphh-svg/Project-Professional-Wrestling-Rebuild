@@ -41,7 +41,7 @@ interface Angle extends Broadcast{
 interface TitleChange extends Broadcast{
  slot_id:string;title_name:string;championship_id?:string;winner_name?:string|null;
  prior_reign_id?:string|null;prior_holder_name?:string|null;prior_defences?:number|null;
- unified?:boolean;
+ unified?:boolean;team_winner?:boolean;
 }
 export interface TournamentFinal extends Broadcast {
  [key:string]:unknown;
@@ -66,7 +66,7 @@ export function composeTournamentVictory(final:TournamentFinal){
   Number.isFinite(Number(final.final_rating_stars))&&
   Number(final.final_rating_stars)>=0&&Number(final.final_rating_stars)<=5;
  return {
-  title:final.winner_name+" wins "+final.tournament_name+" at "+final.show_name,
+  title:final.winner_name+(teams?" win ":" wins ")+final.tournament_name+" at "+final.show_name,
   summary:final.winner_name+" won "+final.tournament_name+" for "+
    final.promotion_name+" in a "+final.entrants_count+(teams?"-team ":"-wrestler ")+
    (final.division==="WOMEN"?"women's":"men's")+(block?" round-robin block.":" bracket.")+
@@ -240,8 +240,8 @@ export function composeWorldNews(bouts:readonly Bout[],angles:readonly Angle[],
    c.prior_holder_name?"That ends "+c.prior_holder_name+"’s reign."+defences:
    c.prior_reign_id?"The previous reign ended there."+defences:"";
   add("OFFICIAL",c,(c.unified?"title:unification:":"title:")+c.show_id+":"+c.slot_id,
-   c.unified&&champion?champion+" unifies "+c.title_name+" at "+c.show_name:
-   champion?champion+" captures "+c.title_name+" at "+c.show_name:
+   c.unified&&champion?champion+(c.team_winner?" unify ":" unifies ")+c.title_name+" at "+c.show_name:
+   champion?champion+(c.team_winner?" capture ":" captures ")+c.title_name+" at "+c.show_name:
     c.title_name+" changes hands at "+c.show_name,
    c.unified&&champion?champion+" won the unification match at "+c.show_name+
     ". The interim reign ended with one champion recognised."+result:
@@ -545,10 +545,10 @@ export async function publishCertifiedWorldNews(tx:SqlRows,worldId:string,year:n
    WHERE c.world_id=$1 AND c.year=$2 AND c.week=$3
    ORDER BY a.show_id,a.position LIMIT 3001`,[worldId,year,week]);
  const changes=await tx.query<{show_id:string;slot_id:string;title_name:string;championship_id:string;
-   winner_name:string|null;prior_reign_id:string|null;prior_holder_name:string|null;prior_defences:number|null;unified:boolean}>(`
+   winner_name:string|null;prior_reign_id:string|null;prior_holder_name:string|null;prior_defences:number|null;unified:boolean;team_winner:boolean}>(`
    SELECT x.show_id,x.slot_id,x.championship_id,
     CASE WHEN x.contest_kind='INTERIM' THEN 'Interim '||t.name ELSE t.name END AS title_name,x.prior_reign_id,
-    coalesce(person.name,team.name) AS winner_name,
+    coalesce(person.name,team.name) AS winner_name,x.winner_team_id IS NOT NULL AS team_winner,
     coalesce(previous_person.name,previous_team.name) AS prior_holder_name,
     previous.defenses AS prior_defences,x.unification_defences IS NOT NULL AS unified
    FROM ppw_completed_shows c

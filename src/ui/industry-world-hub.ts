@@ -28,7 +28,7 @@ import {HOT_TAG_NAME,HOT_TAG_TAGLINE,projectHotTagBroadcasterPost,dirtSheetBylin
 import {hotTagReactionKey} from "../domain/hot-tag-news.js";
 import {weeklyHotTagThread,weeklyEditorialAnchors,weeklyStoryPriority,weeklyHeadlinePriority,weeklyDisplayHeadline} from "../domain/weekly-world-editorial.js";
 import {backToTop} from "./back-to-top.js";
-import {projectHotTagNewsWrestlerPost} from "../domain/hot-tag-wrestler-voice.js";
+import {hotTagDisplayHandle,projectHotTagNewsWrestlerPost} from "../domain/hot-tag-wrestler-voice.js";
 import {drawLegendsVault,type LegendsVaultView,type LegendsVaultPreferences} from "./legends-vault.js";
 import {createWrestlerCard} from "./wrestler-card.js";
 import {promotionBrand} from "./broadcast-identity.js";
@@ -1220,6 +1220,11 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
     const key=story.year+":"+story.week;const items=editions.get(key)??[];items.push(story);editions.set(key,items);
    }
    const recentFallback:string[][]=[];
+   const wrestlerPosts=new Map(published.flatMap(story=>{
+    const post=projectHotTagNewsWrestlerPost(story,edition?.awards??[]);
+    return post?[[story.id,post] as const]:[];
+   }));
+   const wrestlerFeed=[...wrestlerPosts.values()];
    for(const stories of [...editions.values()].reverse()){
     const fallbackThisEdition:string[]=[];
     const usedFanText=new Set<string>();
@@ -1235,7 +1240,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
     const lead=ordered[0]?.id;let digest:HTMLElement|null=null;
     for(const story of ordered){
      const isFeature=isFeatured(story);
-     const wrestler=projectHotTagNewsWrestlerPost(story,edition?.awards??[]);
+     const wrestler=wrestlerPosts.get(story.id);
      const broadcaster=projectHotTagBroadcasterPost(story);
      const promoterKey=[story.year,story.week,story.id].join("/");
      const promoterEntries=statementCards.get(promoterKey)??[];
@@ -1345,7 +1350,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
      card.append(avatar);
      const copy=el("div","ppw-hot-tag-news-copy");
      copy.append(el("strong","",post.displayName),
-      el("small","",post.handle+
+      el("small","",(personId&&verified?hotTagDisplayHandle(verified,wrestlerFeed):post.handle)+
        (wrestler?" · Wrestler":network?" · Verified network":" · Fan reaction")));
      if("replyTo" in post&&typeof post.replyTo==="string")
       copy.append(el("small","ppw-hot-tag-reply-to","↳ Replying to "+post.replyTo));

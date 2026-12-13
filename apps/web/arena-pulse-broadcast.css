@@ -32,6 +32,7 @@ body>.ppw-card-edit-shade .ppw-pulse-booking-sheet .ppw-card-edit-head{backgroun
 body>.ppw-card-edit-shade .ppw-pulse-booking-sheet .ppw-card-edit-label{min-width:0}
 body>.ppw-card-edit-shade .ppw-pulse-booking-sheet .ppw-card-edit-label strong{overflow-wrap:anywhere}
 body>.ppw-card-edit-shade .ppw-pulse-booking-sheet .ppw-guide-progress{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;height:auto;margin:8px 0 14px}
+body>.ppw-card-edit-shade .ppw-pulse-booking-sheet .ppw-guide-progress[aria-valuemax="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
 body>.ppw-card-edit-shade .ppw-pulse-booking-sheet .ppw-guide-progress-dot{height:auto;display:grid;justify-items:center;gap:3px;padding:6px 2px;border:1px solid #38556b;border-radius:8px;color:#a9bfce;background:#101e2c}
 body>.ppw-card-edit-shade .ppw-pulse-booking-sheet .ppw-guide-progress-dot[data-done="true"]{background:#1f3a4b;color:#e0f7ff}
 body>.ppw-card-edit-shade .ppw-pulse-booking-sheet .ppw-guide-progress-dot[data-current="true"]{border-color:#e9c785;color:#ffe0a0;background:#3a362e}

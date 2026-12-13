@@ -7,7 +7,64 @@ import {createWorld,addPromotion} from "../src/db/world-operations.js";
 import {readTagTeamWorkspace,createTagTeam,disbandTagTeam} from "../src/db/tag-team-workspace.js";
 import {managerId,promotionId as crownId,rivalManagerId,rivalPromotionId,seedMilestone8World} from "./fixtures/milestone8-local-world.js";
 import {dispatchCardRpc} from "../src/web/card-rpc.js";
+import {saveShowCardMatches} from "../src/db/show-card-editor.js";
+import {markPreparedShowReady} from "../src/db/ready-prepared-show.js";
+import {lockWorldWeek} from "../src/db/world-lock.js";
+import {driveWorldResolution} from "../src/db/world-resolution-pipeline.js";
+import {readCompletedShowView} from "../src/db/show-results-view.js";
+import {readPublicCompletedShow} from "../src/db/public-completed-show.js";
 const url=process.env.PPW_NEON_TEST_URL;
+test("certified tag billing keeps an established name after a rename and keeps an improvised pair separate",{
+ skip:!url?"No disposable PostgreSQL":false,timeout:60_000,
+},async()=>{
+ const db=postgresPool(url!,3),worldId="tag-billing-"+randomUUID();
+ const scope={worldId,promotionId:crownId,playerId:managerId};
+ const q=<T extends Record<string,unknown>>(sql:string,...args:unknown[])=>
+  withWorldTransaction(db.pool,tx=>tx.query<T>(sql,[worldId,...args]));
+ const revision=async()=>Number((await q<{revision:string}>("SELECT revision FROM ppw_worlds WHERE world_id=$1"))[0]!.revision);
+ try{
+  // The second promotion has a signed spectator who can see the report.
+  await seedMilestone8World(db.pool,worldId,{commercial:true,secondManager:true});
+  const formation=await createTagTeam(db.pool,{...scope,requestId:"form",expectedRevision:await revision(),
+   name:"Motor City Machine Guns",personIds:["alex-shelley","chris-sabin"]});
+  assert.equal(formation.status,"APPLIED");
+  const sides=[["alex-shelley","chris-sabin"],["aj-styles","kurt-angle"]].map((people,i)=>({
+   sideId:i?"B":"A",participants:people.map(personId=>({personId,contractId:"deal-"+personId}))
+  }));
+  const book={matchType:"TAG",family:"TEAMS",sides,participants:sides.flatMap(s=>s.participants),
+   scriptedWinnerSide:"A",plannedFinish:"CLEAN_PIN",intent:"COMPETITIVE",plannedLengthMinutes:16};
+  const saved=await saveShowCardMatches(db.pool,{...scope,showId:"tv-1",requestId:"tag",expectedRevision:await revision(),
+   matches:[{slotId:"tag",payload:book}],runningOrder:["tag"]});
+  assert.equal(saved.status,"APPLIED");
+  const atlas={worldId,promotionId:rivalPromotionId,playerId:rivalManagerId,showId:"atlas-1"};
+  const away=await saveShowCardMatches(db.pool,{...atlas,requestId:"away",expectedRevision:await revision(),runningOrder:["b"],
+   matches:[{slotId:"b",payload:{matchType:"SINGLES",intent:"TECHNICAL",plannedFinish:"CLEAN_PIN",plannedLengthMinutes:18,
+    scriptedWinner:"talent-1-0",participants:["talent-1-0","talent-1-1"].map(personId=>({personId,contractId:"deal-"+personId}))}}]});
+  assert.equal(away.status,"APPLIED");
+  for(const show of [{...scope,showId:"tv-1"},atlas]){
+   assert.equal((await markPreparedShowReady(db.pool,{...show,requestId:"confirm-"+show.showId,
+    expectedRevision:await revision(),confirmReadyToRun:true})).status,"APPLIED");
+  }
+  await q("UPDATE ppw_worlds SET next_lock_at=now()-interval '1 second' WHERE world_id=$1");
+  assert.equal((await lockWorldWeek(db.pool,{worldId,requestId:"lock",expectedRevision:await revision()})).status,"APPLIED");
+  let advanced;
+  for(let step=0;step<10;step++){
+   advanced=await driveWorldResolution(db.pool,{worldId,resolutionId:"tag-billing",maxStages:16,deferEditorial:true});
+   if(advanced.status!=="LIMIT_REACHED")break;
+  }
+  assert.equal(advanced?.status,"PUBLISHED");
+  await q("UPDATE ppw_tag_teams SET name='New Name' WHERE world_id=$1 AND name='Motor City Machine Guns'");
+  const own=await readCompletedShowView(db.pool,{...scope,showId:"tv-1"},true);
+  const match=own.entries[0]!;
+  assert.deepEqual(match.matchContext?.teamNames,["Motor City Machine Guns",null]);
+  assert.deepEqual(match.matchContext?.winnerNames,["Alex Shelley","Chris Sabin"]);
+  assert.match(own.staffReport?.praise??"",/Motor City Machine Guns vs AJ Styles & Kurt Angle/);
+  const spectator=await readPublicCompletedShow(db.pool,{worldId,playerId:rivalManagerId,viewerPromotionId:rivalPromotionId,
+   targetPromotionId:crownId,showId:"tv-1"});
+  assert.equal(spectator.entries[0]?.winner,"Motor City Machine Guns");
+  assert.equal(spectator.entries[0]?.headline,"Motor City Machine Guns vs AJ Styles & Kurt Angle");
+ }finally{await db.close();}
+});
 test("World-portable tag pairs form once, require signed talent and survive idempotent retry",{
  skip:!url?"No disposable PostgreSQL":false
 },async()=>{

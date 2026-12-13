@@ -18,7 +18,7 @@ import {advertisedAttraction} from "../domain/ai-attractions.js";
 import {aiTagPairKey,planAiProgrammeBeat,startAiProgramme,type AiProgramme,type AiProgrammeBeat} from "../domain/ai-programmes.js";
 import {aiPromotionStrategy} from "../domain/ai-promotion-strategy.js";
 import {inauguralPair,chooseAiWorldCard,chooseAiTelevisionCard,chooseAiTitleChallenger,fitAiTelevisionSlot,programmeAiCard,
- type AiRosterCandidate,type AiCardInput} from "../domain/ai-world-card.js";
+ type AiRosterCandidate,type AiCardInput,type AiCardMatch} from "../domain/ai-world-card.js";
 import {normalizeBookableMatch} from "../domain/bookable-match.js";
 import {buildBookedSegmentPayload} from "../domain/segment-booking.js";
 import {originalTravelCost,originalTicketYield,type TicketStrategy,type ShowTier} from "../domain/legacy-show-economics.js";
@@ -241,6 +241,7 @@ function suggestion(o:Office,plan:Plan,r:Resources,automatic:boolean,creative?:C
  const direction=(id:string)=>o.directions.find(d=>d.id===id)?.choice;
  const stories=context.programmes.get(promotionId)??[];
  const reservedPayoffs=plan.premium?[]:o.payoff_rivalries.filter(story=>
+  direction(story.id)!=="PURSUE_REMATCH"&&
   !promises.some(term=>term.due<=idx&&term.title&&term.title===story.title));
  const reservedSingles=reservedPayoffs.flatMap(story=>story.a.length===1?
   [[story.a[0]!,story.b[0]!] as const]:[]);
@@ -261,7 +262,7 @@ function suggestion(o:Office,plan:Plan,r:Resources,automatic:boolean,creative?:C
  const premiumBeat=!plan.premium&&creative?.nextPremium===idx?
   programmeForCard(o,{...plan,premium:true},r,available,titlePool,strategy,creative):null;
  const premiumCast=premiumBeat?.payoff?storyCast(premiumBeat.programme):[];
- const book=(cast:AiRosterCandidate[])=>{
+ const book=(cast:AiRosterCandidate[],protectPayoffs=true)=>{
   const featured:NonNullable<AiCardInput["featuredPairs"]>[number][]=[];
   const title=titlePool.find(t=>promises.some(p=>p.title===t.championshipId))??
    (ppvFeature?titlePool.find(t=>t.championshipId===ppvFeature.title):
@@ -300,7 +301,8 @@ function suggestion(o:Office,plan:Plan,r:Resources,automatic:boolean,creative?:C
      .map(s=>[s.aId,s.bId] as const),
     ...creative?.stories.flatMap(programmePair)??[],
    ],
-   reservedPayoffs,premiumPayoffs:plan.premium?o.payoff_rivalries:undefined,
+   reservedPayoffs:protectPayoffs?reservedPayoffs:undefined,
+   premiumPayoffs:plan.premium?o.payoff_rivalries:undefined,
    establishedTeams:context.teams.filter(t=>ids.has(t.aId)&&ids.has(t.bId)),separatedTagPairs:r.separated,
    establishedPartners:[...ids].flatMap(aId=>(context.partners.get(aId)??[]).filter(bId=>ids.has(bId)&&aId<bId).map(bId=>({aId,bId}))),
    tagTitles:context.tagChampionships.get(promotionId)?.filter(t=>!reservedTitles.has(t.championshipId)&&
@@ -309,8 +311,24 @@ function suggestion(o:Office,plan:Plan,r:Resources,automatic:boolean,creative?:C
     ]})),
    attraction:plan.premium?advertisedAttraction(o.name,plan.series??"",plan.name):undefined});
  };
- const card=plan.premium?book(available):chooseAiTelevisionCard(available,
+ let card=plan.premium?book(available):chooseAiTelevisionCard(available,
   new Set([...premiumCast,...other.filter(p=>p.premium).flatMap(p=>p.people)]),book,programme);
+ const holdsSingles=(match:AiCardMatch)=>match.participants.length===2&&
+  reserveSingles(match.participants[0]!.personId,match.participants[1]!.personId);
+ let fallbackDraw=false;
+ if(card.status==="UNFILLED"&&!plan.premium&&reservedSingles.length){
+  // A thin roster can leave only the two rivals eligible to work TV.
+  // Preserve the date with an unresolved standard bout if the normal
+  // selector cannot find another card, without rewriting any title finish.
+  const fallback=book(available,false);
+  if(fallback.status==="READY"&&fallback.matches.every(match=>!holdsSingles(match)||
+   !match.championshipId&&!match.stipulation&&!reservedPayoffs.some(story=>
+    ["LET_STAND","PLAN_RETALIATION"].includes(direction(story.id)??"")&&
+    match.participants.every(person=>[...story.a,...story.b].includes(person.personId))))){
+   card=fallback;
+   fallbackDraw=true;
+  }
+ }
  if(card.status!=="READY")throw canBook(card.reason==="NO_VENUE_OR_DAY"?"No free venue on the scheduled day.":"No eligible pair with available dates.");
  const cast=new Map(available.filter(p=>!booked.some(b=>b.day===card.schedule.day&&b.personIds.includes(p.personId))&&
   booked.filter(b=>b.personIds.includes(p.personId)).length<p.weeklyCapacity).map(p=>[p.personId,p]));
@@ -354,7 +372,9 @@ function suggestion(o:Office,plan:Plan,r:Resources,automatic:boolean,creative?:C
  });
  const matches=bouts.map((m,i)=>{
   const rule=m.championshipId?context.titleRules.get(promotionId)?.get(m.championshipId):null;
+  const draw=fallbackDraw&&holdsSingles(m);
   const match=normalizeBookableMatch({...m,matchType:m.matchType??"SINGLES",
+   ...(draw?{scriptedWinner:null,scriptedWinnerSide:null,plannedFinish:"TIME_LIMIT_DRAW"}:{}),
    ...(rule==="HARDCORE"?{stipulation:"HARDCORE"}:{}),
    ...(rule==="TIMED_PURE"?{plannedLengthMinutes:Math.min(20,m.plannedLengthMinutes),plannedFinish:"CLEAN_PIN"}:{})});
   const protect=automatic&&["CLEAN_PIN","SUBMISSION"].includes(match.plannedFinish)&&
@@ -365,7 +385,7 @@ function suggestion(o:Office,plan:Plan,r:Resources,automatic:boolean,creative?:C
   const explicitStory=creative?.stories.find(p=>p.programmeId===m.programmeId&&p.format!=="RIVALRY");
   return {slotId:"booker-match-"+i,payload,programmeId:explicitStory?.programmeId,
    linkedProgrammeId:m.programmeId,
-   payoff:protect?undefined:m.creativePayoff,supportingProgrammeId:m.supportingProgrammeId};
+   payoff:protect||draw?undefined:m.creativePayoff,supportingProgrammeId:m.supportingProgrammeId};
  });
  const segments=angles.map(payload=>({slotId:payload.slotId,payload,
   programmeId:payload.slotId===card.angle?.payload.slotId&&primary===card.angle?.payload?card.angle.programmeId:

@@ -73,7 +73,7 @@ export function deriveCompletedMatchReportFacts(
    p.finishCheaterId:null;
   const career=p.multi?.result.members??p.tag?.result.members??p.consequencesPreview?.performers??[];
   const teamNames=projection.teamNamesByMatch?.get(p.slotId);
-  const sides=p.tag?.layout.sides.map((side,i)=>({
+  const sides=p.tag?.layout?.sides?.map((side,i)=>({
    people:side.participants.map(person=>person.personId),teamName:teamNames?.[i]??null
   }));
   return {matchId:p.slotId,personIds:[...participantIds],...(sides?{sides}:{}),

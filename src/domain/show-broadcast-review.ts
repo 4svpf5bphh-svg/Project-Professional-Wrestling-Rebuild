@@ -79,12 +79,12 @@ function intentOpening(intent:string,key:string):string{
  };
  return pick(lines[intent]??lines.COMPETITIVE!,key,10);
 }
-export function formatTitle(format:string):string{
+export function formatTitle(format:string,certified?:{format:string;stipulation:string}):string{
  // Older views encode the stipulated rules and format together. Parse the
  // format token independently so a cage or ladder never implies tag rules.
  const parts=format.split(" · ");
- const rules=parts.length>1?parts[0]:null;
- const base=parts.at(-1)??"";
+ const rules=certified?.stipulation??(parts.length>1?parts[0]:null);
+ const base=certified?.format??parts.at(-1)??"";
  const label=base==="BATTLE ROYAL"?"Battle royal":
   base==="SINGLES"?"Singles match":
   /^\d+-WAY$/.test(base)?base.toLowerCase()+" match":
@@ -246,7 +246,7 @@ export function reviewCompletedEntry(entry:ShowResultEntry,showId:string):Broadc
  const tone=broadcastTone(entry.crowdResponse);
  const isAngle=entry.type==="SEGMENT";
  const tag=isAngle?(entry.segmentKind??"ANGLE").replaceAll("_"," "):
-  formatTitle(entry.matchContext?.format??"SINGLES");
+  formatTitle(entry.matchContext?.format??"SINGLES",entry.matchContext?.stipulatedRules);
  let headline=entry.headline;
  const reactionText=reaction(entry.crowdResponse,key);
  const opinion=verdict(tone,key,isAngle);
@@ -273,7 +273,7 @@ export function reviewCompletedEntry(entry:ShowResultEntry,showId:string):Broadc
   const billing=context?.sides.map((side,i)=>context.teamNames?.[i]??side.join(" & ")).join(" vs ");
   const opening=intentOpening(context?.intent??"COMPETITIVE",key);
   const stakes=context?.championshipContested?" A championship was on the line.":"";
-  const format=context?formatTitle(context.format):"match";
+  const format=context?formatTitle(context.format,context.stipulatedRules):"match";
   const minutes=entry.fallout?.actualMinutes;
   const rating=entry.fallout?.ratingStars;
   const execution=entry.fallout?.executionQuality;

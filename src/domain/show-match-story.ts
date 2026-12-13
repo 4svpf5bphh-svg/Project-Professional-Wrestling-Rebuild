@@ -79,6 +79,12 @@ export function describeMatchFinish(input:{
 
 type MatchBilling={sides:readonly (readonly string[])[];winnerNames:readonly string[];
  teamNames?:readonly (string|null)[]};
+export function certifiedTeamNames(value:unknown,sides:readonly (readonly unknown[])[]){
+ if(!Array.isArray(value)||value.length!==sides.length)return undefined;
+ const names=value.map((name,i)=>sides[i]!.length===2&&typeof name==="string"&&
+  name.trim()&&name.length<=160?name:null);
+ return names.some(Boolean)?names:undefined;
+}
 export function matchSideBillings(match:MatchBilling){
  return match.sides.map((side,index)=>match.teamNames?.[index]??side.join(" & "));
 }

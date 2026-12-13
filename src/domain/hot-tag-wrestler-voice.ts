@@ -5,7 +5,7 @@
  */
 import type {CompletedShowView} from "../db/show-results-view.js";
 import type {HotTagNewsStory} from "./hot-tag-news.js";
-import {stableHotTagHash} from "./hot-tag-news.js";
+import {HOT_TAG_FAN_ACCOUNTS,stableHotTagHash} from "./hot-tag-news.js";
 import {publicWrestlerVoice} from "./wrestler-editorial-voice.js";
 
 export interface HotTagWrestlerPost {
@@ -25,9 +25,19 @@ const validName=(name:unknown):name is string=>
  typeof name==="string"&&name.trim().length>0&&name.length<=160;
 const choose=(key:string,lines:readonly string[])=>
  lines[stableHotTagHash(key)%lines.length]!;
+const handleSlug=(name:string)=>name.normalize("NFKD").replace(/[^a-zA-Z0-9]/g,"").slice(0,17);
 function identity(personId:string,name:string){
- const slug=name.normalize("NFKD").replace(/[^a-zA-Z0-9]/g,"").slice(0,17)||"Wrestler";
+ const slug=handleSlug(name)||"Wrestler";
  return "@"+slug+stableHotTagHash(personId).toString(36).slice(0,4);
+}
+/** Keep the stable account identity for links and cached editorial. Shorten
+ * only the displayed handle when this feed can distinguish the wrestlers. */
+export function hotTagDisplayHandle(post:HotTagWrestlerPost,feed:readonly HotTagWrestlerPost[]){
+ const slug=handleSlug(post.displayName);
+ if(!slug||HOT_TAG_FAN_ACCOUNTS.some(fan=>fan.handle.toLowerCase()==="@"+slug.toLowerCase())||
+  feed.some(other=>other.personId!==post.personId&&
+  handleSlug(other.displayName).toLowerCase()===slug.toLowerCase()))return post.handle;
+ return "@"+slug;
 }
 function post(personId:string,name:string,slotId:string,origin:"SHOW"|"NEWS",
  key:string,lines:readonly string[],voice?:{character?:string|null;kind:"WIN"|"ANGLE"|"AWARD";team?:boolean}):HotTagWrestlerPost{

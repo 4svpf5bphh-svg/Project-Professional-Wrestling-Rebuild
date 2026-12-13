@@ -686,8 +686,8 @@ function buildAiCard(input:AiCardInput,schedule:StaffScheduleChoice,
   const head=pool.shift()!;
   const sameDivision=pool.filter(p=>p.bookingDivision===head.bookingDivision);
   const candidates=sameDivision.filter(p=>canMeet(head,p));
-  if(!candidates.length&&!cards.length&&!tagChoice&&sameDivision.length&&pool.length===1)
-   candidates.push(...sameDivision);
+  if(!candidates.length&&!cards.length&&!tagChoice&&pool.length===1)
+   candidates.push(...sameDivision.filter(p=>!protectsPayoff([head.personId],[p.personId])));
   if(!candidates.length)continue;
   candidates.sort((a,b)=>{
    const ar=singlesRepeat(head.personId,a.personId);

@@ -33,7 +33,7 @@ import {showBroadcastHighlights} from "../domain/show-broadcast-highlights.js";
 import {writeFinalBellEditorial} from "../domain/show-broadcast-editorial.js";
 import {showReactionWire} from "../domain/show-reaction-wire.js";
 import {projectPopFeed} from "../domain/pop-social.js";
-import {projectHotTagShowWrestlerPosts} from "../domain/hot-tag-wrestler-voice.js";
+import {hotTagDisplayHandle,projectHotTagShowWrestlerPosts} from "../domain/hot-tag-wrestler-voice.js";
 import {HOT_TAG_NAME,HOT_TAG_TAGLINE} from "../domain/hot-tag-news.js";
 import "./show-results.css";
 import "./ringside-broadcast.css";
@@ -809,7 +809,7 @@ function mountCompletedContent(root:HTMLElement,show:CompletedShowView,port:Resu
    if(image)avatar.replaceChildren(image);
    const who=node("div","ppw-pop-who");
    who.append(node("strong","ppw-pop-display-name",post.displayName),
-    node("small","ppw-pop-handle",post.handle+" · Wrestler"));
+    node("small","ppw-pop-handle",hotTagDisplayHandle(post,wrestlerPosts)+" · Wrestler"));
    head.append(avatar,who,node("span","ppw-pop-mood","✓"));
    card.append(head,node("p","ppw-crowd-noise-quote ppw-pop-copy",post.text));
    const metrics=node("div","ppw-pop-metrics");

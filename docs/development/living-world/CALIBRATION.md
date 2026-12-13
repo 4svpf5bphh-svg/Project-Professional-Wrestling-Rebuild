@@ -1,5 +1,10 @@
 # Living World — reusable calibration evidence
 
+
+## 2026-12-13 · MPR8.6 · Regional TV and matched annual economics
+
+Two authentic 52-week replays from original-main seed 20261213 kept all 13 companies active, healthy and debt-free. Year-end cash was $234,894,568 on both, with 7 Independent, 3 Rising, 2 National and 1 Global promotion. The signed-deal PostgreSQL case separately confirms that the new quote replaces inherited media income and keeps the existing sponsor payment. The ordinary matched weekly lock retained four requests, 587 statements, 634 result rows and 223 changed rows. Encoded result bytes grew from 129,335 to 129,446. Provider requests remained at zero. [Evidence](../mpr8-6/EVIDENCE.md).
+
 ## 2026-12-13 · MPR8.5 · Full AI season
 
 The existing 52-week World Lock regression passed on disposable PostgreSQL 16 with the CI statement timeout. All eight AI companies survived annual recalibration, with 471 completed shows across the season. [Evidence](../mpr8-5/EVIDENCE.md#signed-results-return-and-52-week-verification).

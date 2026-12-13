@@ -77,6 +77,7 @@ test("bottom Business navigation enters the correct desk and Back restores the p
  await expect(page.getByText("The Big Event")).toBeVisible();
  await expect(page.locator(".ppw-management-menu")).toHaveCount(0);
  await page.getByRole("button",{name:"More",exact:true}).click();
+ await page.getByRole("dialog",{name:"More"}).getByRole("button",{name:/^Business,/}).click();
  await page.getByRole("dialog",{name:"More"})
   .getByRole("link",{name:/Finances/}).click();
  await expect(page).toHaveURL(/#\/finances$/);
