@@ -1,3 +1,11 @@
+## 2026-12-13 — MPR8.4 Player Experience & Booking Efficiency — commissioned, not started
+
+Owner approved Home/news/staff/Locker Room/Booking Room polish, consolidated Booker's Notebook and full optional AI Head Booker including one-show draft and ongoing explicit opt-in missing-card booking. Branch `multiplayer-readiness/mpr8-4-player-experience` from released 4b3a605efa0eae1542c3f16fd80685261dbb34c7. Read [MPR8.4](MPR8-4-PLAYER-EXPERIENCE.md), issue #196, CODEX-START. Complete A–D, no production, release, cron, reset, paid calls or MPR9. Documentation-only checkpoint; no new implementation or tests.
+
+## 2026-12-13 — MPR8.2 & MPR8.3 released
+
+PR #195 squash 4b3a605efa0eae1542c3f16fd80685261dbb34c7, identical tree to verified 7035f70d. Both hosted workflows passed (242 main, 16 WebKit, 23 Genesis). Production migrations 0239/0240 applied in guarded transaction, 536 existing drafts and completed shows preserved, Y1 W46 OPEN revision 1457 at release. Backup br-late-sound-zau5qkps READY without compute. Vercel dpl_Grf3D7AtRXG7RwkQh8S8ezk1idqp READY; public HTML 200 and unauthenticated session 401. No reset, paid upgrade or cron. Owner supplied physical iPhone feedback; issue #196. Authenticated game testing ongoing.
+
 ## 2026-12-13 — MPR8.3 · Signed promotion choice, career follow-up and editorial verification
 
 Parent `291d376e095e8f574c6fa9989250217114344f03`. Recovered the existing work on 291d376e. Fixed the signed premium comparison label and partial commercial state. The original premium journey plus four career journeys pass in Chromium. Passed typecheck, release build, two-manager readiness, 322 PostgreSQL and 189 targeted tests, with the matched weekly SQL count unchanged at 515. Check both push workflows for this revision before acceptance, including WebKit and first-show coverage. Repeat only failed paths and preserve the MPR8.2 calibration. [Evidence](mpr8-3/EVIDENCE.md). Fetch `multiplayer-readiness/mpr8-3-living-careers` and compare HEAD to git ls-remote origin refs/heads/multiplayer-readiness/mpr8-3-living-careers before resuming. Single writer. MPR8.2 remains the unreleased baseline. No release, production, reset, paid calls, cron or MPR9.
