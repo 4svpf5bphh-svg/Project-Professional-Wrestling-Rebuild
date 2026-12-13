@@ -40,6 +40,7 @@ on:
       - "tests/real-genesis-two-player-smoke.test.ts"
       - "tests/browser/milestone17-genesis-partnership.spec.ts"
       - "tests/fixtures/milestone8-local-host.ts"
+      - "tests/browser/milestone17-iphone-refinement.spec.ts"
       - "scripts/playtest-resolve-original-ci.ts"
       - "src/db/playtest-preview-readiness.ts"
       - "src/db/reconcile-original-main-genesis.ts"

@@ -1,5 +1,10 @@
 # Current PPW development state — MPR8.4.1 candidate under verification
 
+## 2026-12-13 · MPR8.4.1 · Four-way recovery in the signed iPhone journey
+
+Parent `be46e40015110b2788abf5cce0e8a0c9132dd5a6`. Genesis passed 23 steps and WebKit passed 16. The main run cleared 513 smoke tests and the signed business journeys, then an iPhone assertion expected the old decisionless model paragraph. The unchanged input now proves exact lead plus certified ending through reveal and reload. The signed journey passed with six accepted fields, one edited and no fallback. No application changes. Require both matching push checks before release consideration. [Evidence and owner pack](mpr8-4-1/EVIDENCE.md). Resume only from verified remote tip of `multiplayer-readiness/mpr8-4-1-live-hotfixes`. Single writer. Genuine provider and physical iPhone acceptance pending. No release, live operations, paid calls, cron or MPR9.
+
+
 ## 2026-12-13 · MPR8.4.1 · Signed image verification follow-up
 
 Parent `a494250b7d6bb22cdde1a103d21d057224b8f719`. Application candidate passed 322 PostgreSQL cases, 67 Ringside browser cases, 23 Genesis steps and both synthetic owner import rehearsals. Hosted WebKit cleared the 320 px tab check but the intercepted image did not appear. The revised signed host uses the authenticated poster endpoint and an in-memory WebP store. Chromium and typecheck passed again. No application changes. Check Verify rebuild and Genesis for this exact push. [Evidence and owner pack](mpr8-4-1/EVIDENCE.md). Resume only from verified remote tip of `multiplayer-readiness/mpr8-4-1-live-hotfixes`. Single writer. Genuine provider and physical iPhone acceptance pending. No release, live operations, paid calls, cron or MPR9.
