@@ -91,7 +91,7 @@ function workingPairsSql(person:"p"|"person",peers?:string){
 }
 type ShowRow={year:number;week:number;status:string;revision:string|number;seed:string|number;
  show_day:number|null;venue_id:string|null;lock_ready_fingerprint:string|null;
- custom_art?:{id:string;fit:string}|null;show_name:string|null;promotion_name:string;venue_name:string|null;market_name:string|null;
+ poster_style?:string|null;custom_art?:{id:string;fit:string}|null;show_name:string|null;promotion_name:string;venue_name:string|null;market_name:string|null;
  skeleton_plan:import("../domain/booking-skeleton.js").BookingSkeletonPlan|null;booking_class:"REGULAR"|"PREMIUM";ticket_strategy:string|null;
  tier:ShowTier;current_broadcast_valuation:boolean;offer_code:string|null;legacy_tv:boolean;programme_name:string|null;
  booking_open:boolean;within_window:boolean;is_current_week:boolean;broadcast_package:string|null;
@@ -134,6 +134,7 @@ async function readShowScope(tx:SqlRows,id:CardEditorIdentity,
   "d.lock_ready_fingerprint,d.show_name,d.booking_class,d.ticket_strategy,CASE WHEN d.skeleton_owner_player_id=$2 THEN d.skeleton_plan END AS skeleton_plan,p.tier,",
   "d.current_broadcast_valuation,network.offer_code,coalesce(p.weekly_media_income,0)>0 AS legacy_tv,",
   "coalesce(series.name,d.show_name) AS programme_name,",
+  "CASE WHEN d.booking_class='PREMIUM' THEN (SELECT style FROM ppw_kp_series_posters art WHERE art.world_id=d.world_id AND art.promotion_id=d.promotion_id AND art.series_id=d.show_series_id AND art.player_id=$2) END AS poster_style,",
   "CASE WHEN d.custom_poster_id IS NOT NULL THEN (SELECT jsonb_build_object('id',art.asset_id,'fit',art.fit) FROM ppw_ppv_poster_assets art WHERE art.world_id=d.world_id AND art.show_id=d.draft_id AND art.asset_id=d.custom_poster_id AND art.state='ATTACHED') END AS custom_art,",
   "p.name AS promotion_name,v.name AS venue_name,mkt.name AS market_name,",
   "(SELECT style FROM ppw_kp_broadcast_packages WHERE player_id=$2) AS broadcast_package,",
@@ -609,6 +610,7 @@ export async function readShowCardEditor(pool:TransactionPool,id:CardEditorIdent
    worldRevision:Number(show.revision),canEdit:show.booking_open&&show.within_window&&show.status==="DRAFT",
    ready:show.lock_ready_fingerprint!==null,
    day:show.show_day,venueId:show.venue_id,showName:show.show_name,
+   ...(show.poster_style?{posterStyle:show.poster_style}:{}),
    ...(show.custom_art?{customArt:{...show.custom_art,promotionId:id.promotionId}}:{}),
    promotionName:show.promotion_name,venueName:show.venue_name,
    marketName:show.market_name,bookingClass:show.booking_class,programme:programmeFor(show),

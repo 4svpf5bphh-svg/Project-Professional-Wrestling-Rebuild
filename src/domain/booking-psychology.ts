@@ -7,6 +7,12 @@ export const MATCH_DIRECTIVES={
  DECISIVE_PUT_OVER:"Decisive put-over",PROTECT_LOSER:"Protect the loser",
  PROTECT_BOTH:"Protect both sides",HEAT_SEEKING:"Heat-seeking dirty finish",
 } as const;
+// Directions share existing execution and crowd effects. No alliance or
+// individual fall attribution becomes part of the settled result.
+export const THREE_WAY_DIRECTIVES={
+ TECHNICAL_SHOWCASE:"Escalating exchanges",UNDERNEATH:"Fight through a two-on-one",
+ PROTECT_LOSER:"Opportunistic third wrestler"
+} as const;
 export const AFTER_BELL={
  HANDSHAKE:{label:"Respect / handshake",minutes:1,text:"Both sides shook hands after the bell."},
  BEATDOWN:{label:"Beatdown",minutes:2,text:"The winners jumped their opponents after the bell."},
@@ -40,8 +46,11 @@ export function readMatchPsychology(raw:Record<string,unknown>,context:{
   afterBell!==undefined&&(typeof afterBell!=="string"||!Object.hasOwn(AFTER_BELL,afterBell)))
   throw new Error("Invalid match psychology");
  if(tempo==="BALANCED"&&directive===undefined&&afterBell===undefined)return {};
- if(context.elimination||!(context.format==="SINGLES"||context.format==="TAG"&&context.size===2))
-  throw new Error("Match psychology requires singles or two-on-two tag rules");
+ if(context.format==="TRIPLE_THREAT"&&!context.elimination&&context.size===1){
+  if(afterBell!==undefined||directive!==undefined&&!Object.hasOwn(THREE_WAY_DIRECTIVES,directive))
+   throw new Error("Choose an eligible three-way direction");
+ }else if(context.elimination||!(context.format==="SINGLES"||context.format==="TAG"&&context.size===2))
+  throw new Error("Match psychology requires singles, three-way or two-on-two tag rules");
  if(directive!==undefined&&!acceptsDirective(directive as MatchDirective,context.finish))
   throw new Error("This directive requires a compatible scripted finish");
  if(afterBell==="TITLE_STAREDOWN"&&!context.championship||afterBell==="BEATDOWN"&&!context.winner)

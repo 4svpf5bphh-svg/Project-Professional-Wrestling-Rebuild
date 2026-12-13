@@ -278,8 +278,17 @@ html body #game .ppw-save-buttons button{width:100%;min-width:0;white-space:norm
 .ppw-notebook::backdrop{background:#020913cd}
 #game .ppw-notebook>header{display:flex;justify-content:space-between;align-items:center;gap:6px}
 #game .ppw-notebook>header h2{font-size:20px}
-#game .ppw-notebook :is(header,article,section)>button:not(.ppw-choice-dialog button),#game .ppw-notebook>input{min-height:44px;max-width:100%;min-width:0;white-space:normal;padding:6px 9px;margin:3px 0;color:#b8f0ff;background:#142f49;border:1px solid #43617b;border-radius:10px}
-#game .ppw-notebook>input{box-sizing:border-box;width:100%;font-size:16px}
+#game .ppw-notebook :is(header,article,section)>button:not(.ppw-choice-dialog button){min-height:44px;max-width:100%;min-width:0;white-space:normal;padding:6px 9px;margin:3px 0;color:#b8f0ff;background:#142f49;border:1px solid #43617b;border-radius:10px}
+#game .ppw-notebook .ppw-pulse-search{margin:5px 0 10px}
+#game .ppw-notebook .ppw-pulse-search:focus-within{outline:2px solid #7be5ff;outline-offset:2px}
+html body #game .ppw-notebook .ppw-pulse-search input[type=search]{background:transparent!important;outline:none!important;border:none!important;color:#eef6ff!important;box-shadow:none!important;min-height:44px}
+#game .ppw-notebook .ppw-pulse-search input::placeholder{color:#adcadc!important;opacity:1}
+html body #game .ppw-card-booking .ppw-card-show-identity[data-edition=true]{
+ grid-template-columns:minmax(0,1fr)!important;gap:9px!important;background:#0e2235!important;padding:9px!important}
+html body #game .ppw-card-booking .ppw-card-show-identity[data-edition=true]::after,
+#game .ppw-card-show-identity[data-edition=true] :is(.ppw-ep-card,.ppw-card-show-copy){display:none!important}
+#game .ppw-card-show-identity[data-edition=true] :is(.ppw-event-poster,.ppw-card-show-location,.ppw-pulse-card-state){
+ grid-area:auto;min-width:0;width:100%;box-sizing:border-box;margin:0}
 #game .ppw-notebook article{border-top:1px solid #38536e;padding:10px 0;font:14px/1.4 system-ui;overflow-wrap:anywhere}
 #game .ppw-notebook small{display:block;color:#efcf8b;margin:7px 0}
 #game .ppw-notebook p{margin:6px 0}
@@ -290,3 +299,11 @@ html body #game .ppw-save-buttons button{width:100%;min-width:0;white-space:norm
  #game .ppw-booking-tools:has(>button:nth-child(4)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
  #game .ppw-booking-tools button{white-space:nowrap}
 }
+/* The fourth workspace leaves too little space for Promises in narrow WebKit views. */
+@media(max-width:359px){
+ html body #game .ppw-messenger .ppw-backstage-tabs.ppw-backstage-workspaces{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+html body #game .ppw-messenger .ppw-backstage-people .ppw-backstage-tabs{
+ grid-template-columns:repeat(3,minmax(0,1fr))!important}
+html body #game .ppw-messenger .ppw-backstage-tabs>button{overflow-wrap:anywhere!important}

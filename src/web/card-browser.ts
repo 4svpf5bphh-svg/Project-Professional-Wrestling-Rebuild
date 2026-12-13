@@ -1,3 +1,4 @@
+import {labelPressAction} from "../ui/press-progress.js";
 import type {PosterEditReply,PosterMutation} from "../ui/custom-ppv-poster.js";
 import {clearLegendRevealPortal} from "../ui/legend-reveal-portal.js";
 import {mountPlanner,type PlannerPort} from "../ui/show-planner.js";
@@ -672,6 +673,8 @@ export async function mountResultsPage(root:HTMLElement,scope:Scope,onBack?:()=>
    root.dataset.pressActive="true";root.append(press);
    mountPremiumPressScrum(press,pressPort,session,()=>{
     press.remove();delete root.dataset.pressActive;
+    labelPressAction(source,{answered:session.questions.filter(q=>q.answerIndex!==null).length,
+     dismissed:session.dismissed});
     window.scrollTo({top:scroll,behavior:"instant"});
     source.focus({preventScroll:true});
    });

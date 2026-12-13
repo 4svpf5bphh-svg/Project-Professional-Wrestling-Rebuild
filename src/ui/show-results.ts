@@ -1,3 +1,4 @@
+import {labelPressAction} from "./press-progress.js";
 import {rightHandPanel} from "./right-hand.js";
 import type {RightHandBrief} from "../domain/right-hand.js";
 import {ppvPosterUrl} from "../domain/custom-ppv-poster.js";
@@ -1173,7 +1174,8 @@ function mountCompletedContent(root:HTMLElement,show:CompletedShowView,port:Resu
   const press=node("section","ppw-media-scrum");
   press.append(node("span","ppw-eyebrow","FROM THE PRESS ROOM"),
    node("h2","","Meet the Press"));
-  const action=node("button","ppw-results-next","Revisit press conference") as HTMLButtonElement;
+  const action=node("button","ppw-results-next") as HTMLButtonElement;
+  labelPressAction(action,show.pressProgress);
   action.type="button";action.onclick=()=>openPress(action);
   press.append(action);after.append(press);
  }

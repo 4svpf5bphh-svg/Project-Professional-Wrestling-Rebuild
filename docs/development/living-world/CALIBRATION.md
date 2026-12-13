@@ -1,5 +1,10 @@
 # Living World — reusable calibration evidence
 
+## 2026-12-13 · MPR8.4.1 · Signed mobile and integrated candidate
+
+Parent `39793a1334e833e9d957e0d6b098f2af7eb5f0a4`. Implemented all six phone corrections and reviewed the signed capture set. The same-input lock reached 516 statements and 196 writes on both servers. Three-way scored settlement and immutable press actions passed. The 194 focused cases passed, alongside the 5 psychology and 14 media cases, typecheck and release build. First checkpoint Genesis passed. Hosted WebKit caught a narrow Backstage tab and this candidate fixes the layout. Check both push workflows against the remote SHA. Owner review uses the two exact Sol exports. [Evidence and owner pack](../mpr8-4-1/EVIDENCE.md). Resume only from verified remote tip of `multiplayer-readiness/mpr8-4-1-live-hotfixes`. Single writer. Genuine provider and physical iPhone acceptance pending. No release, live operations, paid calls, cron or MPR9.
+
+
 ## 2026-12-13 · MPR8.4.1 · Ringside replay and publishing
 
 Parent `f7a507cbf62a802ef5cce37a66adeb502a95cb0f`. Both signed synthetic cards and the exact later archive survived. 191 focused cases plus 3 new cases passed. Generation and cached reads remain 14 and 1 statements in matched fixtures. Continue B and C. [Evidence and owner pack](../mpr8-4-1/EVIDENCE.md). Resume only from verified remote tip of `multiplayer-readiness/mpr8-4-1-live-hotfixes`. Single writer. Genuine provider and physical iPhone acceptance pending. No release, live operations, paid calls, cron or MPR9.

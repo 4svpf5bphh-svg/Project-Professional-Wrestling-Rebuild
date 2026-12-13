@@ -39,3 +39,42 @@ World Updating selects the configured incentive route. loadRingsideCommentary ch
 v15 already had the Lab's balanced word targets but made decisions optional, dropped DQ context and sent ambiguous title winner data. v16 distinguishes holder from match winner, omits title IDs and marks unknown decisive moves and multi-person falls. Marty can build legal exchanges, selling and opinion with the original lengths and current schema. The certified-action option was not a global switch for Sol. Its bookend check remains explicit. Actual false positives included a dropkick listed elsewhere, a dive, a powerbomb, hot-tag phrasing and the Lab's combined kickout versus the database's adjacent signature and near fall. Mask letters after the first three fields are headline/recap pairs. Uppercase rule letters mean engine copy, lowercase edited copy, A unchanged, C typography. A bounded second string identifies the first failed recap check. No rejected text enters operational storage. A separable material error can keep an independently checked lead of at least 40 words and half the original, with a rechecked decision if needed. Short fragments are replaced. Natural-language rules remain fallible.
 
 Checkpoint tests passed 191 focused cases with disposable PG plus three new semantic cases. Signed Chromium passed classic, archive and Lottery at 320/390/430 with a fresh worker for Lottery after reproducing host pinning. Remaining phone changes and integrated checks follow.
+
+## Signed phone review
+
+[Read all recaps side by side](COMPARISON.md). Inspect the signed [six-slot reconstruction](classic-samples.jpg) and [four-match PPV](lottery-samples.jpg) in running order. Their text comes from the same synthetic returns above. The signed test checks the complete text even when a paragraph extends below the screen.
+
+The comparison sheets show commissioned styling on top and candidate styling below, with 320, 390 and 430 CSS pixels from left to right. Disposable signed Chromium sessions use touch and reduced motion. The Results comparison isolates presentation using the same v16 fixture on both builds. Randomised promoter names vary. No original owner screenshots, private save or real iPhone was used.
+
+| Player journey | Change and verification |
+|---|---|
+| [Three-way](three.jpg) | Three individual sides still use SINGLES in storage. The editor and validator use canonical layout. The reopened card shows Car Crash and Escalating exchanges with side C winning. Existing execution, stamina, wear and crowd effects apply. A short-lived two-on-one maps to UNDERNEATH. The opportunistic direction needs a protected finish. Elimination and three-way post-match beats stay out. The separate PostgreSQL ladder test projects, settles and replays exactly once. |
+| [Notebook](notebook.jpg) | The shared search container owns the focus ring. The input stays transparent. Filter dialogs remain on demand. The signed test checks a single read and local search. |
+| [Booking Room](lottery.jpg) | The existing scoped draft query resolves the same player, promotion and series as Home. Both use the compact animated event poster. An attached edition image wins, then the series design, then stock. The signed fixture puts The Lottery in the current week for Home, then restores its original week. Tests also cover Inferno, broken images and clearing the design. Private upload bytes are substituted only for the new precedence test. Completed shows retain their existing custom attachment and series lookup. |
+| [Results](lottery-slot0.jpg) and [conference](lottery-press.jpg) | Purchased artwork remains in the opener. Dark navy surfaces replace the grey and brown backgrounds. The [reveal and skip controls](controls.jpg) have bottom clearance. Each width checks the actual hit target after scrolling. |
+| [After the Bell](lottery-entry.jpg) | Only a saved answer or dismissal establishes progress. The signed Results query aggregates the current controller’s receipts in the same statement. Lottery covers open without writing, resume on question two after reload, completion and read-only revisit after reload. Classic skips and reloads. PostgreSQL covers early end, rival denial, duplicate and racing submissions. Sol question tails are read for v16 only and pass the existing question filter. Earlier Sol transcripts retain their prior contextual prompts. |
+| [Public reply](reply.jpg) | Touch and keyboard change the selection. One pressed button gets a check, cyan border and blue fill. The signed test compares the preview to the confirmed and published copy across both managers. Immediate press replies show pending selection without a second confirmation. |
+
+## Integrated checks
+
+The first pushed checkpoint was `39793a1334e833e9d957e0d6b098f2af7eb5f0a4`. Genesis 49116805598 passed. WebKit 49116805595 found a clipped Backstage tab at 320. Narrow screens now give the four workspaces two rows and give the directory filters three columns. The original overflow assertion remains. Both hosted jobs now exercise the three signed publications and three-way editor in separate processes.
+
+The second pass tightened wrong-holder and forced-submission checks, preserved Mr. Perfect across sentence boundaries, distinguished pulling down the ladder from retrieving the belt and treated attempted falls as insufficient evidence of a decision. The projection accepts the real segment duration spelling as well as the planned-length fixture. Typecheck and approved-media release build passed. Focused groups passed 194 editorial, 5 psychology and multi-person settlement, and 14 press and poster cases. Signed Chromium also passed the MPR8.3 last-chance career and MPR8.4 suggestion, edit, revocation and two-week lock checks.
+
+### Same-input workload
+
+Two separate migrated loopback databases, same two-company identifier equal841, same seed, f7a507cb server versus candidate server. Both idle checks used the same candidate frontend for four seconds with no network requests. No provider requests. Figures are SQL statements, rows returned, rows written, SQL JSON bytes, HTTP bytes. The weekly figure aggregates four requests.
+
+| Operation | Commissioned | Candidate |
+|---|---|---|
+| Home | 2 / 2 / 0 / 1757 / 1709 | 2 / 2 / 0 / 1757 / 1709 |
+| Booking | 6 / 1 / 0 / 814 / 798 | 6 / 1 / 0 / 834 / 798 |
+| Weekly lock | 516 / 539 / 196 / 104698 / 877 | 516 / 539 / 196 / 104698 / 877 |
+| Published Home | 1 / 1 / 0 / 2656 / 2430 | 1 / 1 / 0 / 2656 / 2430 |
+| Published Results | 5 / 5 / 0 / 3692 / 2684 | 5 / 5 / 0 / 3714 / 2684 |
+
+The two nullable projection fields explain the small increase in regular SQL result bytes. Neither operation added a statement. No new migration, polling, model dispatch or scheduled job.
+
+### Verifying the integrated revision
+
+This evidence ships with the candidate. Use `git log -1 --format=%H -- docs/development/mpr8-4-1/EVIDENCE.md` to identify that checkpoint and compare to `git ls-remote origin refs/heads/multiplayer-readiness/mpr8-4-1-live-hotfixes`. Use the matching [Verify rebuild](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/workflows/verify.yml?query=branch%3Amultiplayer-readiness%2Fmpr8-4-1-live-hotfixes) and [Genesis](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/workflows/verify-original-genesis.yml?query=branch%3Amultiplayer-readiness%2Fmpr8-4-1-live-hotfixes) push runs for final counts and outcomes. Both must pass at the same SHA. WebKit installation was blocked locally by the download host. The hosted WebKit job retains its phone captures. Automated acceptance does not confer owner approval on generated prose.

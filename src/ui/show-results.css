@@ -639,39 +639,11 @@
 .ppw-results .ppw-manager-snapshot .ppw-result-pulse-stat strong{font-size:17px}
 .ppw-results .ppw-manager-snapshot-grid{margin-top:10px}
 .ppw-results[data-premium-poster]{
- --ppw-ppv-accent:#8ddcf4;--ppw-ppv-deep:#071c32;--ppw-ppv-surface:#132d47;
- --ppw-ppv-border:#5b9ab9;--ppw-ppv-warm:#f7e0b6;
+ --ppw-ppv-accent:#94e4f8;--ppw-ppv-deep:#091828;--ppw-ppv-surface:#12293d;
+ --ppw-ppv-border:#466981;--ppw-ppv-warm:#ffda8e;
  --ring-line:var(--ppw-ppv-border);--ring-accent:var(--ppw-ppv-accent);color:#f6faff}
-.ppw-results[data-premium-poster="thunder-strike"],
-.ppw-results[data-premium-poster="tidal-force"],
-.ppw-results[data-premium-poster="frozen-crown"]{
- --ppw-ppv-accent:#79e9ff;--ppw-ppv-deep:#06172e;
- --ppw-ppv-surface:#103b62;--ppw-ppv-border:#5eafe2}
-.ppw-results[data-premium-poster="inferno"],
-.ppw-results[data-premium-poster="blood-moon"],
-.ppw-results[data-premium-poster="riot-signal"]{
- --ppw-ppv-accent:#ffb065;--ppw-ppv-deep:#2b0d10;
- --ppw-ppv-surface:#5a231c;--ppw-ppv-border:#d47848;--ppw-ppv-warm:#ffe0aa}
-.ppw-results[data-premium-poster="high-noon"],
-.ppw-results[data-premium-poster="vegas-lights"],
-.ppw-results[data-premium-poster="crown-theatre"]{
- --ppw-ppv-accent:#ffd281;--ppw-ppv-deep:#261b1a;
- --ppw-ppv-surface:#51402a;--ppw-ppv-border:#ca9f60}
-.ppw-results[data-premium-poster="neon-nights"],
-.ppw-results[data-premium-poster="laser-grid"],
-.ppw-results[data-premium-poster="circuit-breaker"]{
- --ppw-ppv-accent:#7cfbd8;--ppw-ppv-deep:#111429;
- --ppw-ppv-surface:#26385d;--ppw-ppv-border:#57aeca}
-.ppw-results[data-premium-poster="empire"],
-.ppw-results[data-premium-poster="eclipse"],
-.ppw-results[data-premium-poster="spotlight-showdown"]{
- --ppw-ppv-accent:#e7cbff;--ppw-ppv-deep:#161225;
- --ppw-ppv-surface:#31294d;--ppw-ppv-border:#9d80be}
-.ppw-results[data-premium-poster="steelworks"],
-.ppw-results[data-premium-poster="aftershock"],
-.ppw-results[data-premium-poster="retro-broadcast"]{
- --ppw-ppv-accent:#e9dfb1;--ppw-ppv-deep:#202326;
- --ppw-ppv-surface:#363b3e;--ppw-ppv-border:#a49d7e}
+#game .ppw-results[data-premium-poster] :is(.ppw-results-next,.ppw-ringside-experience-actions button,.ppw-press-action){
+ text-decoration:none!important;scroll-margin-block:72px calc(108px + env(safe-area-inset-bottom))}
 #game .ppw-results[data-premium-poster] .ppw-result-hero,
 #game .ppw-results[data-premium-poster] .ppw-final-bell,
 #game .ppw-results[data-premium-poster] .ppw-result-entry,

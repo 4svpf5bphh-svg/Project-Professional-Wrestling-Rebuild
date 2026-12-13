@@ -345,7 +345,7 @@ function assertUnrecordedMultiPersonVictim(entry:ShowResultEntry,prose:string):v
    loser+"\\b","iu");
   const nameBeforeFinish=new RegExp(
    "\\b"+loser+"\\b[^.!?]{0,65}\\b(?:was (?:pinned|covered|rolled up|caught in a cradle)|took the (?:pin|fall|three[- ]count))\\b","iu");
-  if(prose.split(/(?<!Mr)[.!?;]/).map(moveSurface).some(s=>finishBeforeName.test(s)||nameBeforeFinish.test(s)))
+  if(prose.split(/(?<!Mr)[.!?;]|,?\s+(?:while|as|but|although|despite|after|with)\s+/iu).map(moveSurface).some(s=>finishBeforeName.test(s)||nameBeforeFinish.test(s)))
    throw new Error("Ringside named an unrecorded multi-person fall victim");
  }
 }
@@ -502,7 +502,7 @@ function assertCreativeReplay(entry:ShowResultEntry,prose:string){
  // Resolve only an immediate, unique subject carried into a new clause.
  const roster=entry.matchContext?.sides.flat()??[];
  let previous="";
- prose=prose.split(/(?<=[.!?;])\s+/u).map(part=>{
+ prose=prose.split(/(?<!\bMr\.)(?<=[.!?;])\s+/u).map(part=>{
   const actor=roster.filter(n=>new RegExp("(?<!\\S)"+matchAlias(entry,n)+"(?!\\S)").test(moveSurface(part)));
   const resolved=previous?part.replace(/^(?:He|She|They) (?=(?:hit|landed|delivered|used|got|kicked|made)\b)/,previous+" "):part;
   previous=actor.length===1?actor[0]!:actor.length?"":previous;
@@ -544,7 +544,7 @@ function assertCreativeReplay(entry:ShowResultEntry,prose:string){
  if(unrecordedImpact.test(remaining))
   throw new Error("Ringside narrated a high-impact spot absent from the certified replay");
  const finish=entry.fallout?.narration?.find(beat=>beat.kind==="FINISHER");
- for(const sentence of prose.split(/[.!?;]+|,?\s+and then\s+/iu)){
+ for(const sentence of prose.split(/(?<!Mr)[.!?;]+|,?\s+and then\s+/iu)){
   const text=moveSurface(sentence);
   if(!text)continue;
   const certifiedFinish=finish&&creativeBeatPatterns(entry,finish).some(p=>p.test(text));
@@ -592,6 +592,9 @@ function assertCreativeCast(entry:ShowResultEntry,prose:string){
  const acting=/\b(\p{Lu}[\p{L}'’.-]*(?:[ \t]+\p{Lu}[\p{L}'’.-]*){0,3})\s+(?:appeared (?:at ringside|on stage|in the ring)|ran in|interfered|entered the ring|hit (?:him|her|them|[A-Z]\w+)|pinned [A-Z]\w+|joined them (?:at ringside|in the ring|onstage)|(?:attacked|ambushed|interrupted|shoved|punched|tackled)\s+(?:him|her|them|\p{Lu}))/gu;
  for(const claim of prose.matchAll(acting)){
   const subject=moveSurface(claim[1]!).replace(/^(?:then|later|suddenly) /,"");
+  // A pronoun is not a new participant. Winner and ownership checks
+  // still apply to the action in its own slot.
+  if(["he","she","they"].includes(subject))continue;
   if(!cast.has(subject)&&![...cast].some(name=>name.split(" ").includes(subject)))throw new Error("Ringside introduced someone outside the certified cast");
  }
 }
@@ -607,7 +610,7 @@ function inventedBooking(text:string){
 /** Inspect decisions locally. A failed attempt may share a sentence with
  * the eventual finish. Never erase a following independent result claim. */
 function decisionText(prose:string){
- return prose.replace(/\b(?:almost|nearly|never|did not|didn['’]t|couldn['’]t|failed to|tried to|refused to|could not)\s+(?:pin(?:ned)?|tap(?:ped)?(?: out)?|submit(?:ted)?|retrieve|win|take the title)\b/gi,"attempted")
+ return prose.replace(/\b(?:almost|nearly|never|did not|didn['’]t|couldn['’]t|failed to|tried to|refused to|could not)\s+(?:pin(?:ned)?|tap(?:ped)?(?: out)?|submit(?:ted)?|retrieved?|win|won|took the title|take the title)\b/gi,"attempted")
   .replace(/\b(?:pin(?:fall)?|cover|submission|tap[- ]out) (?:attempt|try|threat)\b/gi,"attempt")
   .replace(/\b(?:attempted|tried|teased|thought about|went for) (?:a |the )?(?:pin(?:fall)?|cover|submission)\b/gi,"attempt")
   .replace(/\b(?:a |the )?cover (?:on |over )?[\p{L} .]{1,32}?(?=,? (?:only for|but|was broken|for two|for 2|until))|\b(?:pin|cover) (?:was )?(?:broken up|blocked|interrupted)\b/giu,"attempt");
@@ -642,16 +645,22 @@ function assertMaterialClaims(e:ShowResultEntry,prose:string){
   for(const name of people){
    const alias=matchAlias(e,name);
    const claims=(verb:string)=>new RegExp("(?<!\\S)"+alias+" (?:finally |then |later )?(?:"+verb+")(?!\\S)","u").test(text);
-   if(!winners.includes(name)&&claims("won$|wins$|won it|won clean|won with|took the match|retrieved|pulled down|unhooked|grabbed the suspended|made (?:him|her|them) tap|pinned (?:him|her|them)"))
+   if(!winners.includes(name)&&claims("won$|wins$|won it|won clean|won with|won by|wins by|took the match|retrieved|pulled down (?:the |his |her )?(?:belt|championship|title|prize)|unhooked|grabbed the suspended|made (?:him|her|them) tap|pinned (?:him|her|them)"))
     throw new Error("Ringside inverted the official match winner");
-   if(winners.includes(name)&&claims("tapped(?: out)?|was pinned|took the fall|lost the match|submitted$|was disqualified"))
+   if(winners.includes(name)&&claims("tapped(?: out)?|was pinned|took the fall|lost the match|submitted$|was disqualified|was (?:made|forced) to (?:submit|tap)"))
     throw new Error("Ringside inverted the official match winner");
    if((people.length>2||!isPin)&&claims("(?:was |got )?pinned|took the (?:fall|pin)|tapped out|submitted$")&&
     !(sides.length>=3&&winners.includes(name)&&isPin)&&!(people.length===2&&e.outcome==="SUBMISSION"))
     throw new Error("Ringside named an unrecorded fall victim");
+   if(e.outcome==="SUBMISSION"){
+    const forced=new RegExp("(?<!\\S)(?:submitted "+alias+"|(?:made|forced) "+alias+" (?:to )?(?:tap|submit))(?!\\S)");
+    if(winners.includes(name)&&forced.test(text))throw new Error("Ringside inverted the official match winner");
+    if(people.length>2&&(forced.test(text)||claims("tapped|scored the submission|forced (?:a |the )?tap|made .* tap")))
+     throw new Error("Ringside named an unrecorded individual submission");
+   }
    if(sides.length>2&&!winners.includes(name)&&new RegExp("(?:pinned|submitted|made|forced) "+alias+"(?: (?:to )?(?:submit|tap)|$| for three| to win| cleanly)").test(text))
     throw new Error("Ringside named an unrecorded multi-person fall victim");
-   if(name!==holder&&(claims("(?:retains|retained|remains champion|stays champion|became (?:the )?(?:new )?champion|left (?:as )?champion)")||
+   if(name!==holder&&(claims("(?:(?:retains|retained) (?:the |his |her |their )?(?:championship|belt|title|gold)|retained$|remains champion|stays champion|(?:is|was|became) (?:the )?(?:new )?(?:world )?champion|left (?:as )?champion)")||
     new RegExp("new (?:world )?champion "+alias+"(?!\\S)").test(text)))
     throw new Error("Ringside named the wrong title holder");
    if(!injury.some(i=>i.personName===name)&&(claims("(?:suffered|sustained) (?:a |an )?(?:(?:minor|moderate|major|severe) )?injury|was injured")||
@@ -665,7 +674,7 @@ function assertMaterialClaims(e:ShowResultEntry,prose:string){
 }
 function assertCreativeFinish(entry:ShowResultEntry,prose:string){
  if(entry.type==="MATCH")assertMaterialClaims(entry,prose);
- for(const method of prose.matchAll(new RegExp(literalFinish,"gi"))){
+ for(const method of decisionText(prose).matchAll(new RegExp(literalFinish,"gi"))){
   const category=(method[2]??method[3]??"").toLowerCase();
   const finish=entry.outcome;
   const supported=method[1]?.trim().toLowerCase()==="clean"?finish==="CLEAN_PIN":

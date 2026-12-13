@@ -13,6 +13,9 @@ test("signed phone review of the office and running order",async({page},info)=>{
  const database=disposableDatabaseUrl(process.env.PPW_M8_DATABASE_URL).href;
  const worldId="phone-"+randomUUID(),db=postgresPool(database);
  await seedFidelityWorld(db.pool,worldId);
+ // Put this edition in Home’s current booking week.
+ await withWorldTransaction(db.pool,tx=>tx.query("UPDATE ppw_booking_drafts SET week=1 WHERE world_id=$1 AND draft_id='the-lottery'",[worldId]));
+ await withWorldTransaction(db.pool,tx=>tx.query("INSERT INTO ppw_kp_series_posters(world_id,promotion_id,series_id,player_id,style) VALUES($1,$2,'lottery-series',$3,'AFTERSHOCK')",[worldId,promotionId,managerId]));
  const host=await startMilestone8Host(resolve("."),database,worldId);
  const go=async(route:string)=>page.goto(host.origin+"/#/"+route);
  const capture=async(name:string,selector:string)=>{
@@ -38,13 +41,48 @@ test("signed phone review of the office and running order",async({page},info)=>{
   await page.getByLabel("Private access code").fill(accessCode);
   await page.getByRole("button",{name:"Sign in",exact:true}).click();
   await capture("home",".ppw-home-priorities");
+  const edition=(scope:string,style:string)=>page.locator(scope+" [data-poster="+style+"] .ppw-ep-art");
+  await expect(edition(".ppw-home-show-spotlight","aftershock")).toHaveAttribute("src",/aftershock.svg/);
+  await withWorldTransaction(db.pool,tx=>tx.query("UPDATE ppw_booking_drafts SET week=2 WHERE world_id=$1 AND draft_id='the-lottery'",[worldId]));
   await go("staff");await capture("staff",".ppw-staff-meetings");
   await go("backstage");await page.getByRole("button",{name:"Locker Room",exact:true}).click();
   await expect(page.locator(".ppw-backstage-locker")).toContainText("Trust 78");
   await capture("locker",".ppw-backstage-tabs");
   await card("the-lottery");
-  console.log("art",await page.locator(".ppw-booking-event-art").getAttribute("src"));
+  await expect(edition(".ppw-card-show-identity","aftershock")).toHaveAttribute("src",/aftershock.svg/);
   await capture("lottery",".ppw-card-show-identity");
+  const asset=randomUUID();
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query(`INSERT INTO ppw_ppv_poster_assets(world_id,show_id,asset_id,promotion_id,player_id,
+    request_id,state,fit,bytes,width,height,cleanup_after)
+    VALUES($1,'the-lottery',$2,$3,$4,'signed-banner','ATTACHED','fit',100,100,100,NULL)`,
+    [worldId,asset,promotionId,managerId]);
+   await tx.query("UPDATE ppw_booking_drafts SET custom_poster_id=$2 WHERE world_id=$1 AND draft_id='the-lottery'",[worldId,asset]);
+  });
+  // Substitute only the private image bytes. The signed card must return this exact attachment.
+  const custom="**/api/card?poster=image**";
+  await page.route(custom,r=>r.fulfill({contentType:"image/svg+xml",body:'<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"/>'}));
+  await card("the-lottery");
+  const upload=page.locator(".ppw-card-show-identity .ppw-booking-event-art");
+  await expect(upload).toHaveAttribute("src",new RegExp(asset));
+  await expect(upload).toHaveCSS("object-fit","contain");
+  await expect.poll(()=>upload.evaluate(n=>(n as HTMLImageElement).naturalWidth)).toBe(100);
+  await page.unroute(custom);
+  await page.route(custom,r=>r.abort());
+  await card("the-lottery");
+  await expect(edition(".ppw-card-show-identity","aftershock")).toBeVisible();
+  await withWorldTransaction(db.pool,tx=>tx.query("UPDATE ppw_booking_drafts SET custom_poster_id=NULL WHERE world_id=$1 AND draft_id='the-lottery'",[worldId]));
+  await withWorldTransaction(db.pool,tx=>tx.query("UPDATE ppw_kp_series_posters SET style='INFERNO' WHERE world_id=$1",[worldId]));
+  await card("the-lottery");
+  await expect(edition(".ppw-card-show-identity","inferno")).toBeVisible();
+  await page.route("**/mpr2-ppv/inferno.svg",route=>route.abort());
+  await card("the-lottery");
+  const stock=page.locator(".ppw-card-show-identity .ppw-booking-event-art");
+  await expect(stock).toBeVisible();
+  const fallback=await stock.getAttribute("src");
+  await withWorldTransaction(db.pool,tx=>tx.query("DELETE FROM ppw_kp_series_posters WHERE world_id=$1",[worldId]));
+  await card("the-lottery");
+  await expect(stock).toHaveAttribute("src",fallback!);
   await withWorldTransaction(db.pool,tx=>tx.query(`UPDATE ppw_contracts SET creative_control=CASE WHEN person_id='chris-sabin' THEN 'FULL_APPROVAL' ELSE 'CONSULTATION' END WHERE world_id=$1 AND person_id IN ('alex-shelley','chris-sabin')`,[worldId]));
   await saveComparisonCard(page,host.origin,worldId);
   await card("tv-1");
@@ -56,6 +94,9 @@ test("signed phone review of the office and running order",async({page},info)=>{
   await expect(notebook).toContainText("Alex Shelley");
   await expect(notebook).toContainText("Approval needed");
   await expect(notebook.getByText("Approval needed",{exact:false})).toHaveCount(1);
+  await notebook.getByRole("searchbox").focus();
+  await expect(notebook.getByRole("searchbox")).toHaveCSS("background-color","rgba(0, 0, 0, 0)");
+  await expect(notebook.locator(".ppw-pulse-search")).toHaveCSS("outline-style","solid");
   await capture("notebook",".ppw-notebook");
   await notebook.getByRole("searchbox").fill("Nobody");
   await expect(notebook).toContainText("No observations");

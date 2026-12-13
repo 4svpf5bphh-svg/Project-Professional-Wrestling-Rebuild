@@ -21,9 +21,11 @@ const button=(title:string,click:()=>void)=>{
 /** The caller loads the conference only when the manager opens it. */
 export function mountPremiumPressScrum(root:HTMLElement,port:PremiumPressPort,
  view:PremiumPressView,onFinish:()=>void){
- const questions=view.dismissed?view.questions.filter(q=>q.answerIndex!==null):view.questions;
+ const transcript=view.dismissed||view.questions.every(q=>q.answerIndex!==null);
+ const questions=transcript?view.questions.filter(q=>q.answerIndex!==null):view.questions;
  let index=questions.findIndex(q=>q.answerIndex===null);
  if(index<0)index=0;
+ let pending:number|undefined;
  let busy=false,finished=false,error="";
  root.classList.add("ppw-press-active");
  const finish=()=>{
@@ -32,9 +34,9 @@ export function mountPremiumPressScrum(root:HTMLElement,port:PremiumPressPort,
  };
  async function dismiss(){
   if(busy||finished)return;
-  if(view.dismissed){finish();return;}
+  if(transcript){finish();return;}
   busy=true;error="";draw();
-  try{await port.dismiss();finish();}
+  try{view.dismissed=(await port.dismiss()).dismissed;finish();}
   catch(e){error=e instanceof Error?e.message:"Could not close the conference";
    busy=false;draw();}
  }
@@ -64,17 +66,19 @@ export function mountPremiumPressScrum(root:HTMLElement,port:PremiumPressPort,
    for(const [option,answer] of q.answers.entries()){
     const select=button(answer,()=>void (async()=>{
      if(busy)return;
-     busy=true;error="";draw();
+     pending=option;busy=true;error="";draw();
      try{
       const saved=await port.answer(q.id,option);
       q.answerIndex=saved.answerIndex;
-      busy=false;index++;
-      if(index===questions.length){void dismiss();return;}
+      pending=undefined;busy=false;
+      if(index===questions.length-1){void dismiss();return;}
+      index++;
       draw();
      }catch(e){error=e instanceof Error?e.message:"Could not record answer";
-      busy=false;draw();}
+      pending=undefined;busy=false;draw();}
     })());
     select.disabled=busy;
+    select.setAttribute("aria-pressed",String(pending===option));
     choices.append(select);
     const effect=q.demandChoices?.[option]??0;
     if(effect){
@@ -88,7 +92,7 @@ export function mountPremiumPressScrum(root:HTMLElement,port:PremiumPressPort,
   }
   shell.append(card);
   if(error)shell.append(el("p","ppw-alert ppw-error",error));
-  const skip=button(busy?"Saving…":view.dismissed?"Return to Results":"Skip / End conference",()=>void dismiss());
+  const skip=button(busy?"Saving…":transcript?"Return to Results":"Skip / End conference",()=>void dismiss());
   skip.disabled=busy;shell.append(skip);
   root.replaceChildren(shell);
  }

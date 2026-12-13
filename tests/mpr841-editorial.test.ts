@@ -18,6 +18,7 @@ test("distinguish attempts from facts in three-way, submission and retrieval cop
  const validate=(text:string)=>creativeRingsideFieldValidator(show)({slotIndex:2,field:"recap"},text);
  const reject=(...bad:string[])=>bad.forEach(text=>assert.throws(()=>validate(text),Error,text));
  validate("Perfect tried a cover on Riddle, but Takeshita broke it up. Takeshita won by pinfall and kept the title.");
+ validate("Takeshita got the pin while Riddle was stranded outside.");
  reject("Takeshita pinned Perfect.","Riddle took the fall.","Perfect wins the title.","Riddle retained the title.",
   "Riddle suffered a major injury.","Perfect suffered an injury.","Sting interfered.","Takeshita won with a powerbomb.",
   "Riddle won the match.","Perfect tapped out.","Last week they met in a street fight.");
@@ -26,9 +27,10 @@ test("distinguish attempts from facts in three-way, submission and retrieval cop
  context.format="SINGLES";match.outcome="SUBMISSION";
  fallout.title={name:"World title",changed:true,priorHolderName:"Maki Itoh",winnerName:"Mayu Iwatani"};
  validate("Itoh nearly pinned Iwatani. Iwatani came back to win by submission and took the title.");
- reject("Iwatani tapped out.","Iwatani pinned Itoh.","The referee counted three taps.","Itoh retained the belt.",
+ reject("Itoh is the new champion.","Itoh forced Iwatani to submit.","Iwatani tapped out.","Iwatani pinned Itoh.","The referee counted three taps.","Itoh retained the belt.",
   "Itoh was the new champion and Iwatani was injured.");
  context.format="Ladder Match · SINGLES";match.outcome="RETRIEVAL";
+ validate("Itoh pulled down the ladder and blocked the first climb. Iwatani retrieved the belt.");
  validate("Itoh started up and was pulled back down. Iwatani retrieved the belt.");
  reject("Itoh retrieved the championship.","She pinned her for three.","The referee counted two.","Iwatani won by submission.",
   "She tried a pinfall and the referee counted three.");
@@ -37,6 +39,7 @@ test("distinguish attempts from facts in three-way, submission and retrieval cop
 test("count, attribution and order survive paraphrase without a second kickout or invented finish",()=>{
  const {show}=syntheticResearchFullCard();
  const validate=(text:string)=>creativeRingsideFieldValidator(show)({slotIndex:5,field:"recap"},text);
+ validate("Omega hit a powerbomb. He pinned MJF after another exchange.");
  validate("Omega hit the One-Winged Angel but MJF kicked out at two. Omega later pinned him.");
  for(const bad of ["Omega hit the One Winged Angel but MJF kicked out at three.",
   "Omega hit the One Winged Angel but MJF kicked out at two. MJF kicked out again.",
@@ -63,6 +66,8 @@ test("repair a substantial recap at sentence boundaries, publish a decision and 
   assert.deepEqual(recapProvenance(parsed!.fields!,parsed!.details).at(-1),{card:6,source:"edited",reason:why});
   assert.deepEqual(readLiveEditorialDiagnostics([{...saved,details:"PRIVATE-CANARY"}]),[]);
  }
+ const attempted=run(lead+" Omega tried a pinfall but could not hold him down.");
+ assert.match(attempted.review!.slots[5]!.recap,/Kenny Omega won by clean pinfall[.]$/);
  const short=run("Omega got the pin. MJF won.");
  assert.equal(recapProvenance(short.diagnostics!.fields!).at(-1)?.source,"engine");
 });

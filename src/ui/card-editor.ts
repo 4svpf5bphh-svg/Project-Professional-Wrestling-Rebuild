@@ -1,3 +1,4 @@
+import {createAnimatedEventPoster} from "./animated-event-poster.js";
 import {openNotebook} from "./bookers-notebook.js";
 import {storyLabel,storySummary,type StoryClause} from "../domain/story-commitment.js";
 import {shortBroadcastLoss} from "../domain/show-delivery.js";
@@ -7,7 +8,7 @@ import {appendRightHand} from "./right-hand.js";
 import {bookingPacingStyle,evaluateArchivedMatchPacing,type ShowFlowReasonCode}
  from "../simulation/legacy/show-pacing.js";
 import type {MatchIntent} from "../simulation/legacy/types.js";
-import {MATCH_TEMPOS,MATCH_DIRECTIVES,AFTER_BELL,acceptsDirective,afterBellMinutes,
+import {MATCH_TEMPOS,MATCH_DIRECTIVES,THREE_WAY_DIRECTIVES,AFTER_BELL,acceptsDirective,afterBellMinutes,
  type MatchTempo,type MatchDirective,type AfterBell} from "../domain/booking-psychology.js";
 import {FINISH_PROPS,REFEREE_SPOTS,type FinishProp,type RefereeSpot} from "../domain/bookable-match.js";
 import {formatDollars} from "./money-format.js";
@@ -485,7 +486,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    JSON.stringify(next.teams)!==JSON.stringify(matches.get(slotId)?.teams)){
    next={...next,storyOverride:undefined,storyClause:undefined};
   }
-  if(next.elimination||next.format!=="SINGLES"&&next.format!=="TAG")
+  if(next.elimination||next.format!=="SINGLES"&&next.format!=="TAG"&&next.format!=="TRIPLE_THREAT")
    next={...next,tempo:undefined,directive:undefined,afterBell:undefined};
   if(next.directive&&!acceptsDirective(next.directive,next.plannedFinish))next={...next,directive:undefined};
   if(next.afterBell==="TITLE_STAREDOWN"&&!next.championshipId||
@@ -495,9 +496,10 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
  }
  const openMatchPsychology=new Set<string>();
  function matchPsychologyControls(m:EditorMatch){
-  if(m.elimination||m.format!=="SINGLES"&&m.format!=="TAG")return null;
+  const triple=m.format==="TRIPLE_THREAT";
+  if(m.elimination||m.format!=="SINGLES"&&m.format!=="TAG"&&!triple)return null;
   const psychology=el("div","ppw-guide-extra-content");
-  const choices=Object.entries(MATCH_DIRECTIVES).filter(([key])=>
+  const choices=Object.entries(triple?THREE_WAY_DIRECTIVES:MATCH_DIRECTIVES).filter(([key])=>
    acceptsDirective(key as MatchDirective,m.plannedFinish));
   const beats=Object.entries(AFTER_BELL).filter(([key])=>
    (key!=="TITLE_STAREDOWN"||Boolean(m.championshipId))&&
@@ -511,13 +513,16 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
      value=>setMatch(m.slotId,{...m,tempo:value as MatchTempo})),
     pick("Directive",m.directive??"",[["","None"],...choices],
      value=>setMatch(m.slotId,{...m,directive:value?value as MatchDirective:undefined})),
-    pick("After the bell",m.afterBell??"",[["","None"],...beats.map(([key,beat])=>
+    ...triple?[el("p","ppw-angle-guidance",m.directive==="TECHNICAL_SHOWCASE"?"In-ring skill drives the three-way exchanges.":
+     m.directive==="UNDERNEATH"?"A temporary pairing puts the third wrestler under pressure. Chemistry and presentation matter.":
+     m.directive==="PROTECT_LOSER"?"A well-timed steal protects the losing side. Match craft matters.":
+     "Choose a three-way direction. Flash pins and protected finishes also allow an opportunistic win.")]:[pick("After the bell",m.afterBell??"",[["","None"],...beats.map(([key,beat])=>
      [key,beat.label+" · "+beat.minutes+" min"] as const)],
-     value=>setMatch(m.slotId,{...m,afterBell:value?value as AfterBell:undefined})),
+     value=>setMatch(m.slotId,{...m,afterBell:value?value as AfterBell:undefined}))],
     el("p","ppw-angle-guidance",m.tempo==="CAR_CRASH"?"More exertion and medical risk. Short, well-conditioned matches handle the pace best.":
     m.tempo==="SLOW_BURN"?"Rewards craft and longer matches. A short slot can leave the crowd waiting.":
     m.tempo==="SPRINT"?"Favors stamina and a short slot. Trying to hold the pace for longer can hurt execution.":
-    "Pacing and direction shape the performance. Choose a post-match beat to reserve one or two minutes."));
+    triple?"Pacing affects execution and crowd response.":"Pacing and direction shape the performance. Choose a post-match beat to reserve one or two minutes."));
   if(m.afterBell)psychology.append(el("p","ppw-angle-guidance",
    afterBellMinutes(m.afterBell)+" minute"+(m.afterBell==="BEATDOWN"?"s":"")+" reserved after the bell."));
   return psychology;
@@ -1284,8 +1289,22 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    const art=el("img","ppw-booking-event-art") as HTMLImageElement;
    const stock=eventArtworkSource(showName,view.promotionName??"PPW",premium);
    const custom=premium&&view.customArt;
-   art.onerror=()=>{if(art.getAttribute("src")!==stock)art.src=stock;else art.remove();};
-   art.src=custom?ppvPosterUrl(custom.promotionId,view.showId,custom.id):stock;
+   const edition=premium?createAnimatedEventPoster({style:view.posterStyle,eventName:showName,
+    promotionName:view.promotionName??"PPW",compact:true}):null;
+   const useEdition=()=>{
+    if(!edition)return false;
+    spotlight.dataset.edition="true";
+    edition.querySelector("img")?.addEventListener("error",()=>{
+     delete spotlight.dataset.edition;
+     art.style.removeProperty("object-fit");art.src=stock;edition.replaceWith(art);
+    },{once:true});
+    art.replaceWith(edition);return true;
+   };
+   art.onerror=()=>{
+    if(art.getAttribute("src")===stock){art.remove();return;}
+    if(!useEdition()){art.style.removeProperty("object-fit");art.src=stock;}
+   };
+   if(custom||!edition)art.src=custom?ppvPosterUrl(custom.promotionId,view.showId,custom.id):stock;
    if(custom)art.style.objectFit=custom.fit==="fit"?"contain":"cover";
    art.alt="";art.decoding="async";
    marquee.append(el("span","ppw-eyebrow","SELECTED SHOW · "+(premium?"PPV":"TV")),
@@ -1298,7 +1317,9 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    spotlight.dataset.bookingClass=view.bookingClass??"REGULAR";
    const flag=el("span","ppw-pulse-card-state",view.ready?"Prepared for World Lock":view.canEdit?"Booking open · Draft":"Read only");
    flag.dataset.ready=String(view.ready);
-   spotlight.append(art,marquee,location,flag);top.append(spotlight);
+   spotlight.append(art,marquee,location,flag);
+   if(!custom)useEdition();
+   top.append(spotlight);
   }
   root.append(top);
   if(error&&expanded===null)root.append(el("p","ppw-alert ppw-error",error));

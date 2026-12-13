@@ -66,7 +66,7 @@ export function restoreTerraAuthoredDialogue(text:string,entry:ShowResultEntry,c
 function dialogueSentences(text:string):string[]{
  const saved:string[]=[];
  const masked=text.replace(quotePattern,whole=>"\x00"+(saved.push(whole)-1)+"\x00");
- return masked.split(/(?<=[.!?])\s+|\n+/).map(part=>
+ return masked.split(/(?<!\bMr\.)(?<=[.!?])\s+|\n+/).map(part=>
   part.replace(/\x00(\d+)\x00/g,(_whole,i:string)=>saved[Number(i)]??"").trim()).filter(Boolean);
 }
 const wordCount=(s:string)=>s.match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu)?.length??0;
@@ -132,11 +132,13 @@ function detailRule(error:unknown):RecapRule{
 }
 // An ending is an actual decision, not an early attempt or a prediction.
 function hasDecision(entry:ShowResultEntry,body:string){
- const text=body.replace(/\b(?:nearly|almost|never|did not|didn['’]t|could not|failed to) [^.!?;]{1,50}/gi,"");
+ const text=body.replace(/\b(?:pinfall|submission|cover|retrieval) (?:attempt|try|threat)\b/gi,"")
+  .replace(/\b(?:attempted|tried|teased|went for|threatened) (?:a |the )?(?:pinfall|submission|cover|retrieval)\b/gi,"")
+  .replace(/\b(?:nearly|almost|never|did not|didn['’]t|could not|failed to) [^.!?;]{1,50}/gi,"");
  switch(entry.outcome){
   case "CLEAN_PIN":case "FLASH_PIN":return /\b(?:pinfall(?! attempt)|pinned|took the pin|pin gave [^.!?]{1,40} the win|three[- ]count|counted three|(?:cover|held|down|shoulders)[^.!?]{0,45}\bthree|win with a later cover)\b/i.test(text);
   case "SUBMISSION":return /\b(?:tapped(?: out)?|forced (?:a |the )?tap|submitted|by submission|submission victory)\b/i.test(text);
-  case "RETRIEVAL":return /\b(?:retrieved|unhooked|pulled down|brought down|took down|retrieval|unclipped)\b/i.test(text);
+  case "RETRIEVAL":return /\b(?:retrieved|unhooked|(?:pulled|brought|took) down (?:the |his |her )?(?:championship|belt|title|prize|briefcase)|retrieval|unclipped)\b/i.test(text);
   case "DISQUALIFICATION":return /\b(?:disqualifi(?:ed|cation)|dq)\b/i.test(text);
   case "COUNT_OUT":return /\bcount(?:ed)?[- ]?out\b/i.test(text);
   default:return /\b(?:won|wins|victory|decision|draw|time limit|stoppage|stopped|no contest|surrendered|quit|eliminated|closed the casket|through the table|first blood|ten count)\b/i.test(text);
