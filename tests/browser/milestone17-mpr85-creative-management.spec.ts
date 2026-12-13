@@ -64,7 +64,7 @@ test("signed Contract Desk saves and clears a specific expiry instruction on pho
 test("signed After the Bell gives Brick and Syble the certified crowd and manager calls",async({page})=>{
  const database=disposableDatabaseUrl(process.env.PPW_M8_DATABASE_URL).href;
  const worldId="mpr85-debrief-"+randomUUID(),showId="tv-1",db=postgresPool(database);
- const keeper="aj-styles",opponent="kurt-angle",guide="ppw-manager-paul-heyman";
+ const keeper="aj-styles",opponent="kurt-angle",guide="ppw-manager-paul-heyman",runIn="fixture-regal";
  try{
   await seedMilestone8World(db.pool,worldId);
   const character=async(name:string)=>withWorldTransaction(db.pool,tx=>tx.query(`
@@ -76,16 +76,21 @@ test("signed After the Bell gives Brick and Syble the certified crowd and manage
   // needed to inspect the private reveal, projection and responsive controls.
   await withWorldTransaction(db.pool,async tx=>{
    await tx.query("SELECT ppw_seed_wrestling_managers($1)",[worldId]);
+   await tx.query("INSERT INTO ppw_people(world_id,person_id,name) VALUES($1,$2,'William Regal')",[worldId,runIn]);
    await tx.query("UPDATE ppw_worlds SET week=2 WHERE world_id=$1",[worldId]);
    await tx.query("UPDATE ppw_booking_drafts SET status='SUBMITTED' WHERE world_id=$1 AND draft_id=$2",[worldId,showId]);
    const participants=[keeper,opponent].map(personId=>({personId,contractId:"deal-"+personId}));
    const match={matchType:"SINGLES",family:"INDIVIDUAL",participants,
-    intent:"STORY",plannedFinish:"CLEAN_PIN",plannedLengthMinutes:20,scriptedWinner:keeper};
+    intent:"STORY",plannedFinish:"COUNT_OUT",plannedLengthMinutes:20,scriptedWinner:keeper,
+    interference:{personId:runIn,aidedSide:"A",plannedOutcome:"THWARTED"}};
    const angle={kind:"INTERVIEW",participants:[participants[0],{personId:guide,contractId:"fixture-guide"}],
-    actorIds:[keeper,guide],targetIds:[],outcome:"HAPPENS",durationMinutes:3};
+    actorIds:[keeper,guide],targetIds:[],outcome:"HAPPENS",durationMinutes:3,
+    scene:{location:"INTERVIEW_AREA",visual:"NONE",purpose:"SET_UP_MATCH"},
+    scriptedActions:[{action:"SPEAK",by:keeper,lineKind:"DIRECTION",
+     line:"Styles talks about his number-one contender match."}]};
    const reaction={taste:"STORIES",reason:"HEEL_HEAT",investment:73,performers:[{personId:keeper,kind:"HEEL_CHEERS"}]};
    const receipt={worldId,promotionId,showId,year:1,week:1,resolutionId:"fixture-mpr85",crowdResponse:85,
-    matches:[{matchId:"main",position:1,crowdResponse:87,actualFinish:"CLEAN_PIN",actualWinnerSide:"A",audienceReaction:reaction}],
+    matches:[{matchId:"main",position:1,crowdResponse:87,actualFinish:"COUNT_OUT",actualWinnerSide:"A",audienceReaction:reaction}],
     segments:[{slotId:"interview",position:0,kind:"INTERVIEW",outcome:"HAPPENS",crowdResponse:83,ratingStars:4,
      managerSupport:{clientId:keeper,managerId:guide,impact:3.4}}]};
    const json=JSON.stringify(receipt);
@@ -96,7 +101,13 @@ test("signed After the Bell gives Brick and Syble the certified crowd and manage
     VALUES($1,$2,'main',1,'MATCH',$3::jsonb),($1,$2,'interview',0,'SEGMENT',$4::jsonb)`,
     [worldId,showId,JSON.stringify(match),JSON.stringify(angle)]);
    await tx.query(`INSERT INTO ppw_completed_show_matches(world_id,show_id,match_id,position,crowd_response,actual_finish,actual_winner_side)
-    VALUES($1,$2,'main',1,87,'CLEAN_PIN','A')`,[worldId,showId]);
+    VALUES($1,$2,'main',1,87,'COUNT_OUT','A')`,[worldId,showId]);
+   await tx.query(`INSERT INTO ppw_completed_match_evidence(world_id,show_id,match_id,evidence_json)
+    VALUES($1,$2,'main',$3::jsonb)`,[worldId,showId,JSON.stringify({
+    matchId:"main",booking:{participants:[keeper,opponent],scriptedWinner:keeper,plannedFinish:"COUNT_OUT",
+     interferencePlannedOutcome:"THWARTED"},resolution:{actualWinner:keeper,actualFinish:"COUNT_OUT",
+      interference:{plannedOutcome:"THWARTED",actualOutcome:"THWARTED"}},
+   })]);
    await tx.query(`INSERT INTO ppw_completed_match_report_facts(world_id,show_id,match_id,rating_stars,execution_quality,
     chemistry_modifier,actual_minutes) VALUES($1,$2,'main',4.25,87,-4,20)`,[worldId,showId]);
    await tx.query(`INSERT INTO ppw_completed_show_segments(world_id,show_id,slot_id,position,kind,authored_outcome,crowd_response)
@@ -124,6 +135,9 @@ test("signed After the Bell gives Brick and Syble the certified crowd and manage
     if(name==="BRICK"){
      await expect(review).toHaveCount(0);
      await revealAllOwnedResults(page);
+     await expect(page.locator(".ppw-result-angle")).toContainText("AJ Styles vs Kurt Angle later on the card as a bid");
+     await expect(page.locator(".ppw-result-match")).toContainText("William Regal tried to interfere and was stopped.");
+     await expect(page.locator(".ppw-result-match")).toContainText("The referee's count decided the match.");
     }
     await page.getByRole("button",{name:"After the Bell"}).click();
     const heading=review.getByRole("heading",{name:"POST-SHOW MANAGEMENT BRIEF"});

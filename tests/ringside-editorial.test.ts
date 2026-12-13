@@ -746,3 +746,53 @@ test("completed angle fallback differentiates exceptional and quiet reception",(
  assert.match(buildVerifiedRingsideFallback(show).slots[0]!.recap,/particularly strong response/);
  assert.match(buildVerifiedRingsideFallback({...show,entries:[{...angle,crowdResponse:22}]} as CompletedShowView).slots[0]!.recap,/struggled to connect/);
 });
+
+test("v17 treats a thwarted run-in and the certified count-out as separate facts",()=>{
+ const show=structuredClone(example);
+ const bout=show.entries[0]!;
+ bout.outcome="COUNT_OUT";
+ bout.summary="Kenny Omega won by count-out.";
+ bout.fallout!.interference={personName:"William Regal",outcome:"THWARTED",alteredFinish:false};
+ const prompt=ringsideBrief(show,undefined,false,true);
+ assert.match(prompt.slots[0]?.fallout?.interferenceFact??"",/was stopped. The referee's count/);
+ const prose=(recap:string)=>({...valid,slots:[{...valid.slots[0]!,recap},valid.slots[1]!]});
+ const validCount="Regal tried to interfere and was stopped. Omega lured his opponent into a wild chase around ringside, then won by count-out.";
+ assert.doesNotThrow(()=>validateRingsideCopy(prose(validCount),show,{creative:true}));
+ assert.throws(()=>validateRingsideCopy(prose("Regal's interference caused the count-out. Omega won by count-out."),show,{creative:true}),
+  /thwarted/);
+ bout.outcome="PROTECTED_FINISH";
+ bout.fallout!.interference={personName:"William Regal",outcome:"SUCCESS",alteredFinish:true};
+ const success=ringsideBrief(show,undefined,false,true).slots[0]?.fallout;
+ assert.equal(success?.interference?.alteredFinish,true);
+ assert.match(success?.interferenceFact??"",/changed the finish to a disputed decision/);
+ bout.fallout!.interference={personName:"William Regal",outcome:"ABORTED",alteredFinish:false};
+ const aborted=ringsideBrief(show,undefined,false,true).slots[0]?.fallout;
+ assert.equal(aborted?.interference,undefined);
+ assert.equal(aborted?.interferenceFact,undefined);
+});
+
+test("v17 can report performed contender stakes without inventing an official challenger",async()=>{
+ const {performedAngleStakes}=await import("../src/domain/broadcast-stakes.js");
+ const show=structuredClone(example);
+ const [bout,angle]=show.entries;
+ bout!.position=2;
+ angle!.type="SEGMENT";angle!.segmentKind="INTERVIEW";
+ angle!.actorIds=["omega"];
+ angle!.segmentContext={actorNames:["Kenny Omega"],targetNames:[],videoPurpose:null,stableDecision:null,
+  turnTargetAlignment:null,scene:{location:"INTERVIEW_AREA",visual:"NONE",purpose:"SET_UP_MATCH"},
+  scriptedActions:[{by:"omega",action:"SPEAK",lineKind:"DIRECTION",
+   line:"Omega talks about his #1 contender match. Keep the announcement private."}]};
+ assert.deepEqual(performedAngleStakes(angle!,[bout!]),{matchName:"Kenny Omega vs Opponent"});
+ angle!.segmentContext.scriptedActions=[{by:"omega",action:"SPEAK",lineKind:"DIRECTION",line:"Omega talks about his #1 contender match."}];
+ const stakes=performedAngleStakes(angle!,[bout!]);
+ assert.deepEqual(stakes,{matchName:"Kenny Omega vs Opponent",contenderBid:true});
+ angle!.segmentContext.stakes=stakes;
+ const packet=ringsideBrief(show,undefined,false,true);
+ assert.match(JSON.stringify(packet),/bid to become the No. 1 contender/);
+ assert.doesNotMatch(JSON.stringify(packet),/Omega talks about his/);
+ const prose=(recap:string)=>({...valid,slots:[valid.slots[0]!,{...valid.slots[1]!,recap}]});
+ assert.doesNotThrow(()=>validateRingsideCopy(prose("Omega treated the bout as a step toward becoming the number-one contender."),show,{creative:true}));
+ assert.throws(()=>validateRingsideCopy(prose("Omega became the number-one contender."),show,{creative:true}),/contender designation/);
+ assert.equal(performedAngleStakes({...angle!,outcome:"INTERRUPTED"},[bout!]),undefined);
+ assert.equal(performedAngleStakes(angle!,[{...bout!,position:0}]),undefined);
+});

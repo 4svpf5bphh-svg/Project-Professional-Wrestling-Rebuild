@@ -3,6 +3,11 @@
 
 
 
+
+## 2026-12-13 · MPR8.5 · Ringside evidence
+
+The owned show projection adds the exact intervention outcome and safe on-air bout context using the loaded card and certified receipts. The existing editorial dispatch, budgets and cache remain in use. The 92 targeted cases passed. [Evidence](../mpr8-5/EVIDENCE.md).
+
 ## 2026-12-13 · MPR8.5 · After the Bell
 
 The signed debrief reuses the results view and its existing bounded optional Right Hand read. On-screen pairings add no fee unless the manager is actually booked. Contract expiry records a private certified departure only when there was an instruction and the term ended. No extra provider calls. [Evidence](../mpr8-5/EVIDENCE.md).

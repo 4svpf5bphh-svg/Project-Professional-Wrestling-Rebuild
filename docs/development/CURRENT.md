@@ -3,6 +3,11 @@
 
 
 
+
+## 2026-12-13 · MPR8.5 · D · Material Ringside facts
+
+Parent `b5e716c184c3f199a8d62078bd61071985777b50`. The report separates the certified decision from the actual intervention and includes performed on-air stakes for a verified later bout. Ordinary v17 wrestling prose remains available. Ninety-two match, editorial and cache cases passed. Continue E from the remote checkpoint. [Evidence](mpr8-5/EVIDENCE.md).
+
 ## 2026-12-13 · MPR8.5 · C · After the Bell and on-screen managers
 
 Parent `1e535f8e78b7bad91fc7124a0e048cc08d61b1a9`. Brick and Syble now debrief certified crowd, chemistry, contracts and staff contributions after the reveal. The signed manager shortcut and both advisers passed at phone widths. Metrics and crew notes stay available as optional details. Existing results cache and provider dispatch remain in use. Continue D on the verified branch tip. [Evidence](mpr8-5/EVIDENCE.md).

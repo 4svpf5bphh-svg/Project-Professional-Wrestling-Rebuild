@@ -1,3 +1,5 @@
+import {broadcastAngleStakesLine} from "./broadcast-stakes.js";
+import {certifiedInterferenceLine} from "./verified-broadcast-fallout.js";
 import {certifiedMatchFeature} from "./show-result-colour.js";
 import {writeFinalBellEditorial} from "./show-broadcast-editorial.js";
 import {isNoWinnerMatchFinish} from "../simulation/legacy/match-finishes.js";
@@ -650,8 +652,13 @@ function assertMaterialClaims(e:ShowResultEntry,prose:string){
     throw new Error("Ringside changed the medical severity");
  }
 }
+const contenderDesignation=/\b(?:became|becomes|was named|is now|was crowned|clinched|claimed|secured|earned|left as)\s+(?:the\s+)?(?:official\s+)?(?:new\s+)?(?:number[ -]one|no\.?\s*1|#\s*1|next)\s+(?:contender|challenger)\b/i;
+const decisiveInterference=/\b(?:run[- ]in|interference|intervention)\b(?:\s+(?:then|directly|ultimately|unquestionably))?\s+(?:caused|forced|decided|secured|handed|gave|produced|led to)\b[^.!?]{0,35}\b(?:finish|count[- ]out|victory|win|decision|pinfall|submission)\b|\b(?:finish|count[- ]out|win|decision)\b[^.!?]{0,22}\b(?:result of|caused by|because of|thanks to)\b[^.!?]{0,45}\b(?:run[- ]in|interference|intervention)\b/i;
 function assertCreativeFinish(entry:ShowResultEntry,prose:string){
  if(entry.type==="MATCH"){
+  const interference=entry.fallout?.interference;
+  if(interference?.outcome==="THWARTED"&&decisiveInterference.test(prose))
+   throw new Error("Ringside gave a thwarted run-in credit for the finish");
   assertMaterialClaims(entry,prose);
   assertCreativeMatchEvents(entry,prose);
   assertCreativeSignature(entry,prose);
@@ -670,6 +677,8 @@ function assertCreativeFinish(entry:ShowResultEntry,prose:string){
  if(/\b(?:ended in|went to|fought to) (?:a |the )?(?:draw|no contest)\b/i.test(prose)&&
   !isNoWinnerMatchFinish(entry.outcome)&&!(entry.outcome==="INJURY_STOPPAGE"&&!entry.matchContext?.winnerNames.length))
   throw new Error("Ringside invented a no-winner finish");
+ if(contenderDesignation.test(prose))
+  throw new Error("Ringside invented an official contender designation");
  if(inventedBooking(prose))
   throw new Error("Ringside invented a material booking, contract or medical claim");
 }
@@ -679,6 +688,8 @@ function assertCreativeBookendClaims(show:CompletedShowView,text:string){
   const named=show.entries.filter(e=>e.type==="MATCH"&&e.matchContext?.sides.flat().some(n=>
    new RegExp("(?<!\\S)"+matchAlias(e,n)+"(?!\\S)","u").test(words)));
   const evidence=named.length===1?named:show.entries;
+  if(contenderDesignation.test(sentence))
+   throw new Error("Ringside invented an official contender designation");
   if(inventedBooking(sentence))
    throw new Error("Ringside invented a material booking, contract or medical claim");
   if(changedTitleClaim.test(sentence)&&!evidence.some(e=>e.fallout?.title?.changed))
@@ -1244,11 +1255,8 @@ export function buildVerifiedRingsideFallback(show:CompletedShowView):RingsideCo
    const minutes=entry.fallout?.actualMinutes;
    const timing=minutes!=null&&minutes<=6?minutes+" minutes was all this one had. ":
     minutes!=null&&minutes>=22?"After "+minutes+" minutes, the match needed a finish worth the wait. ":"";
-   const interference=entry.fallout?.interference;
-   const intervention=interference?.personName&&interference.outcome==="SUCCESS"?
-    interference.personName+"'s interference affected the finish. ":
-    interference?.personName&&interference.outcome==="THWARTED"?
-     interference.personName+" tried to interfere, but the attempt was stopped. ":"";
+   const certifiedSpot=certifiedInterferenceLine(entry.fallout?.interference,entry.outcome);
+   const intervention=certifiedSpot?certifiedSpot+" ":"";
    return {slotId:entry.slotId,
     headline:(entry.headline||(names.length?winner+(opponents?" defeats "+opponents:" wins"):result)).slice(0,140),
     recap:("In the "+(["opening","second","third","fourth","fifth","sixth","seventh","eighth","ninth","tenth"][entry.position]??"later")+" bout, "+
@@ -1434,7 +1442,8 @@ function creativeAngleBrief(entry:ShowResultEntry){
  const performed=entry.outcome!=="REFUSED"&&entry.outcome!=="INTERRUPTED";
  return {actors:angle.actorNames,targets:angle.targetNames,targetPresence:angle.targetPresence,
   ...(performed?{
-   location:angle.scene?.location,videoPurpose:angle.videoPurpose,
+   location:angle.scene?.location,purpose:angle.scene?.purpose,videoPurpose:angle.videoPurpose,
+   ...(angle.stakes?{onAirStakes:broadcastAngleStakesLine(angle.stakes)}:{}),
    stableDecision:angle.stableDecision,turnPresentation:angle.turnPresentation,
    scriptedActions:angle.scriptedActions?.map(step=>({action:step.action,
     actor:verifiedRingsideSpeaker(entry,step.by),
@@ -1503,7 +1512,9 @@ export function ringsideBrief(show:CompletedShowView,memory:RingsideMemory={prio
     title:creative&&e.fallout.title?{name:e.fallout.title.name,changed:e.fallout.title.changed,
      priorHolder:e.fallout.title.priorHolderName,holder:e.fallout.title.changed?
       e.fallout.title.winnerName:e.fallout.title.priorHolderName}:e.fallout.title,injuries:e.fallout.injuries,
-    interference:e.fallout.interference,cheater:e.fallout.finishCheaterName,
+    interference:creative&&e.fallout.interference?.outcome==="ABORTED"?undefined:e.fallout.interference,
+    ...(creative?{interferenceFact:certifiedInterferenceLine(e.fallout.interference,e.outcome)??undefined}:{}),
+    cheater:e.fallout.finishCheaterName,
     ...(creative?{afterBell:e.fallout.afterBell&&!e.fallout.afterBell.held?e.fallout.afterBell.beat:undefined}:{}),eliminations:e.fallout.eliminations}}:{}),
    wrestlers:(e.performerIdentities??[]).filter(p=>!creative||e.type==="MATCH"||
     e.actorIds.includes(p.personId)||e.segmentContext?.targetPresence==="ON_SCREEN"&&e.targetIds.includes(p.personId)).map(p=>({

@@ -1,3 +1,5 @@
+import {broadcastAngleStakesLine} from "../domain/broadcast-stakes.js";
+import {certifiedInterferenceLine} from "../domain/verified-broadcast-fallout.js";
 import {labelPressAction} from "./press-progress.js";
 import {rightHandHeading} from "./right-hand.js";
 import type {RightHandBrief} from "../domain/right-hand.js";
@@ -206,6 +208,10 @@ function renderCertifiedEntry(entry:ShowResultEntry,show:CompletedShowView,cinem
  // including when another request holds the editorial claim.
  narrative.textContent=shortResultColour(entry,show.showId);
  append(body,narrative);
+ const intervention=certifiedInterferenceLine(entry.fallout?.interference,entry.outcome);
+ if(intervention)body.append(node("p","ppw-ringside-audience-note",intervention));
+ if(entry.segmentContext?.stakes)
+  body.append(node("p","ppw-ringside-audience-note",broadcastAngleStakesLine(entry.segmentContext.stakes)));
  const afterBell=entry.fallout?.afterBell;
  if(afterBell)append(body,node("p","ppw-ringside-audience-note",afterBell.held?
   "Medical took priority over the booked post-match beat.":

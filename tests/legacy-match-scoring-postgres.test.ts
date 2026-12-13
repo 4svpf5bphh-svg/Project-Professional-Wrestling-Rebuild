@@ -419,6 +419,19 @@ test("original match rating/crowd run from only current-week relational context"
     const countEvidence=deriveArchivedMatchEvidence(countOut);
     assert.equal(countEvidence[0]!.receipt.actualFinish,"COUNT_OUT");
     assert.equal(countEvidence[0]!.receipt.actualWinnerSide,"B");
+    await withWorldTransaction(db.pool,async tx=>{
+     await tx.query("UPDATE ppw_people SET status='ACTIVE' WHERE world_id=$1 AND person_id=$2",
+      [worldId,"interferer-"+id]);
+     await tx.query(`UPDATE ppw_card_slots SET payload=jsonb_set(payload,'{interference}',$3::jsonb)
+      WHERE world_id=$1 AND draft_id=$2 AND slot_id='opening'`,
+      [worldId,showId,JSON.stringify({personId:"interferer-"+id,contractId:"contract-i-"+id,
+       aidedSide:"B",plannedOutcome:"THWARTED"})]);
+    });
+    const failedSpot=deriveArchivedMatchEvidence(await previewArchivedShowMatchScores(db.pool,input))[0]!;
+    assert.equal(failedSpot.receipt.actualFinish,"COUNT_OUT");
+    assert.equal(failedSpot.receipt.actualWinnerSide,"B");
+    await withWorldTransaction(db.pool,tx=>tx.query(`UPDATE ppw_card_slots SET payload=payload-'interference'
+     WHERE world_id=$1 AND draft_id=$2 AND slot_id='opening'`,[worldId,showId]));
     await withWorldTransaction(db.pool,tx=>tx.query(
      `UPDATE ppw_card_slots SET payload=payload-'scriptedWinner'-'plannedLengthMinutes'
        || jsonb_build_object('plannedFinish','TIME_LIMIT_DRAW')

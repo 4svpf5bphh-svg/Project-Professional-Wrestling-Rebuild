@@ -156,7 +156,12 @@ test("approved login and both managers' private weekly advice through the signed
   await reveal.click();
   await page.getByRole("button",{name:"After the Bell"}).click();
   await expect(page.getByRole("region",{name:"Post-show review"})).toContainText("Brick");
-  await expect(page.getByRole("region",{name:"Post-show review"})).toContainText("92");
+  await expect(page.getByRole("region",{name:"Post-show review"})).toContainText("One match got them much louder");
+  await page.getByRole("heading",{name:"The night in numbers"}).click();
+  await expect(page.getByLabel("The night in numbers")).toContainText("82");
+  await page.getByRole("button",{name:"Full show",exact:true}).click();
+  await expect(page.locator(".ppw-result-meter")).toHaveText("92 / 100 crowd response");
+  await page.getByRole("button",{name:"After the Bell"}).click();
   expect(resultReads).toBe(1);
   await panelWidths("results");
   expect(host.providerRequests).toBe(0);

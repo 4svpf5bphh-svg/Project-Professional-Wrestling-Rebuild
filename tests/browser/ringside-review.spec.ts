@@ -313,7 +313,7 @@ for(const width of [320,390]){
   await page.setViewportSize({width,height:844});
   let reads=0;
   const receipt={...show,entries:[{
-   ...show.entries[0],
+   ...show.entries[0],audienceReaction:undefined,
    fallout:{...show.entries[0]!.fallout,
     programmeSignal:"COOL_PROGRAMME",
     injuries:[{personName:"Samoa Joe",severity:"MODERATE",weeksOut:3,
@@ -353,7 +353,7 @@ for(const width of [320,390]){
  });
  test(`Post-show handoff ${width}px keeps clean-card evidence without inventing a booking task`,async({page})=>{
   await page.setViewportSize({width,height:844});
-  const one={...show,entries:[{...show.entries[0],
+  const one={...show,entries:[{...show.entries[0],audienceReaction:undefined,
    fallout:{...show.entries[0]!.fallout,programmeSignal:null}
   },show.entries[1]]};
   await page.route("**/api/session",r=>r.fulfill({json:session}));
@@ -908,7 +908,7 @@ test("post-show direct wrestler dossier keeps the completed broadcast cached",as
  await revealAllOwnedResults(page);
  await page.getByRole("button",{name:"After the Bell"}).click();
  await page.locator(".ppw-next-show-choice").first()
-  .getByRole("button",{name:"Open wrestler dossier"}).click();
+  .getByRole("button",{name:"Check roster",exact:true}).click();
  await expect(page.getByRole("dialog",{name:"Wrestler dossier"})).toBeVisible();
  expect(resultsReads).toBe(1);expect(profileReads).toBe(1);
 });

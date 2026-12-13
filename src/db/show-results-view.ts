@@ -1,3 +1,4 @@
+import {performedAngleStakes,type BroadcastAngleStakes} from "../domain/broadcast-stakes.js";
 import type {RightHandCharacter} from "../domain/right-hand.js";
 import {hasRightHandResultsSql} from "./right-hand.js";
 import type {ShowDelivery} from "../domain/show-delivery.js";
@@ -42,7 +43,7 @@ export interface CompletedMatchBroadcastContext{
   winnerNames:string[];championshipContested:boolean;
 }
 export interface CompletedAngleContext{
- actorNames:string[];targetNames:string[];
+ actorNames:string[];targetNames:string[];stakes?:BroadcastAngleStakes;
  /** Canonical booking controls whether the named target appears on camera. */
  targetPresence?:"MENTIONED"|"ON_SCREEN"|null;
  videoPurpose:string|null;stableDecision:"ACCEPTED"|"REJECTED"|null;
@@ -584,6 +585,11 @@ export async function readCompletedShowView(
     performerIdentities:personaFor(story?[
      ...story.actorIds,...story.targetIds]:readCardParticipants(slot.payload)
       .map(x=>x.personId))});
+  }
+  const bouts=entries.filter(e=>e.type==="MATCH");
+  for(const angle of entries.filter(e=>e.type==="SEGMENT")){
+   const stakes=performedAngleStakes(angle,bouts);
+   if(angle.segmentContext&&stakes)angle.segmentContext.stakes=stakes;
   }
   entries.sort((a,b)=>a.position-b.position);
   const show:CompletedShowView={showId:input.showId,year:receipt.year,week:receipt.week,
