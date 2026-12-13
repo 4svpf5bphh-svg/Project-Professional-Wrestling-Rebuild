@@ -26,4 +26,4 @@ Read the original Marty Vale creative brief in docs/development/mpr5b/intelligen
 - [x] Record concise evidence in docs/development/mpr8-4-2/EVIDENCE.md and update CURRENT, checklist, DEVELOPMENT-LOG each tested coherent push; verify remote SHA, continue through ordinary failures. No release, MPR9 or unapproved production access. Independent player-experience review stays separate.
 
 
-The local matched SQL, request, cache and signed Chromium evidence is recorded. Exact-head Verify rebuild, WebKit and authentic Genesis remain the review gates. Genuine live acceptance remains open for the separate release. [Candidate evidence](mpr8-4-2/EVIDENCE.md).
+The local matched SQL, request, cache and signed Chromium evidence includes ordinary covers, near-fall headlines and actual finish contradictions. Exact-head Verify rebuild, WebKit and authentic Genesis remain the review gates. Genuine live acceptance remains open for the separate release. [Candidate evidence](mpr8-4-2/EVIDENCE.md).

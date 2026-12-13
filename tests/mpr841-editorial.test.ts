@@ -39,7 +39,10 @@ test("distinguish attempts from facts in three-way, submission and retrieval cop
 
 test("ordinary kickouts and moving through replay freely preserve the real decision",()=>{
  const {show}=syntheticResearchFullCard();
- const validate=(text:string)=>creativeRingsideFieldValidator(show)({slotIndex:5,field:"recap"},text);
+ const check=creativeRingsideFieldValidator(show);
+ const validate=(text:string)=>check({slotIndex:5,field:"recap"},text);
+ check("showHeadline","Two near pinfalls before Omega took the match");
+ assert.throws(()=>check("showHeadline","Two submission victories on the card"),/finish count/);
  validate("Omega hit a powerbomb. He pinned MJF after another exchange.");
  validate("Omega hit the One-Winged Angel but MJF kicked out at two. Omega later pinned him.");
  validate("MJF kicked out again. Omega hit the One Winged Angel but MJF kicked out at two. Omega later pinned him.");
@@ -48,7 +51,7 @@ test("ordinary kickouts and moving through replay freely preserve the real decis
 
   "MJF landed the One-Winged Angel.","Omega won with a Snap Dragon Suplex.",
 
-  "MJF won the match.","MJF suffered a concussion.","Omega announced a rematch for next week. The rematch was booked."])
+  "MJF won the match.","MJF submitted.","MJF suffered a concussion.","Omega announced a rematch for next week. The rematch was booked."])
   assert.throws(()=>validate(bad),Error,bad);
 });
 

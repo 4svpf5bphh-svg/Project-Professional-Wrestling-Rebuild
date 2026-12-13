@@ -313,8 +313,9 @@ function assertMoveExecutionOwnership(entry:ShowResultEntry,prose:string):void{
 
 /** Reject editorial bookends that invent counts of completed finishes. */
 function assertCertifiedShowCounts(show:CompletedShowView,headline:string,opening:string,
- closing:string):void{
- const text=[headline,opening,closing].join(" ");
+ closing:string,creative=false):void{
+ const bookends=[headline,opening,closing].join(" ");
+ const text=creative?bookends.replace(/\bnear[- ](?:pinfalls?|submissions?|tap[- ]?outs?)\b/gi,"near falls"):bookends;
  const numbers:Record<string,number>={one:1,two:2,both:2,three:3,four:4,five:5,
   six:6,seven:7,eight:8,nine:9};
  const claims=/\b(one|two|both|three|four|five|six|seven|eight|nine|[1-9]|a pair of)\s+(?:[\p{L}’'-]+\s+){0,3}(submissions?|tap[- ]?outs?|pinfalls?|title changes?)\b/giu;
@@ -616,7 +617,7 @@ function assertMaterialClaims(e:ShowResultEntry,prose:string){
   if(!isPin&&["RETRIEVAL","SUBMISSION","COUNT_OUT","DISQUALIFICATION","TEN_COUNT","TABLE_BREAK"].includes(e.outcome)&&
     /\b(?:pinned|pins|counted (?:to )?three|three count|for (?:the )?three|pinfall victory|won (?:it |the match )?(?:with|by) (?:a )?pin)\b/.test(text))
    throw new Error("Ringside contradicted the certified match finish");
-  if(e.outcome!=="SUBMISSION"&&/\b(?:tapped out|submitted to (?:the|a|his|her|their) (?:hold|lock|choke)|forced (?:him|her|them) to submit)\b/.test(text))
+  if(e.outcome!=="SUBMISSION"&&/\b(?:tapped out|(?:tapped|submitted)$|submitted to (?:the|a|his|her|their) (?:hold|lock|choke)|forced (?:him|her|them) to submit)\b/.test(text))
    throw new Error("Ringside contradicted the submission finish");
   for(const name of people){
    const alias=matchAlias(e,name);
@@ -812,7 +813,7 @@ function validateRingsideFacts(v:RingsideCopy,show:CompletedShowView,options:Val
   }
  }
  const fullStory=[v.showHeadline,v.opening,v.closing,...slots.flatMap(x=>[x.headline,x.recap])].join(" ");
- if(slotIndex===undefined)assertCertifiedShowCounts(show,v.showHeadline,v.opening,v.closing);
+ if(slotIndex===undefined)assertCertifiedShowCounts(show,v.showHeadline,v.opening,v.closing,options.creative);
  if(options.creative&&slotIndex===undefined)assertCreativeBookendClaims(show,fullStory);
  // Bookends lead with stakes and judgments. Report specific spots in their
  // own slot, where the recorded wrestler, sequence and finish can be checked.
