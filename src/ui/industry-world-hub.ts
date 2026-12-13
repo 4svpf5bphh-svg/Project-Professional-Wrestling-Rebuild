@@ -568,7 +568,18 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
   if(active==="BROADCASTS"&&view){const status=el("span","ppw-v22-world-week","W"+view.week);status.dataset.phase=String(view.phase??"").toLowerCase();head.append(status);}
   if(active==="STANDINGS"){const art=arenaPulseArt("world","ppw-pulse-world-art");art.alt="PPW World — PPW Media Desk";head.prepend(art);}
 
-  if(history){root.append(historyBar(()=>port.back?.(),view?.kpBalance),historyHero(active==="RECORDS"?"records":heritageTab==="HALL"?"hall":heritageTab==="MOMENTS"?"moments":"awards",true),historyTabs(active==="RECORDS"?"records":heritageTab==="HALL"?"hall-of-fame":heritageTab==="MOMENTS"?"world-moments":"annual-awards"));}
+  const relationsAction=(label:string,media=false)=>{
+   const action=btn(label,()=>{void import("./promoter-relations.js").then(module=>
+    module.openPromoterRelations(port.promoterRelations!,action,media?"MEDIA":undefined));});
+   action.dataset.newsFocus=media?"media-play":"promoter-relations";
+   return action;
+  };
+  if(history){
+   const relation=port.promoterRelations?relationsAction("Promoter Relations"):undefined;
+   root.append(historyBar(()=>port.back?.(),view?.kpBalance,false,relation),
+    historyHero(active==="RECORDS"?"records":heritageTab==="HALL"?"hall":heritageTab==="MOMENTS"?"moments":"awards",true),
+    historyTabs(active==="RECORDS"?"records":heritageTab==="HALL"?"hall-of-fame":heritageTab==="MOMENTS"?"world-moments":"annual-awards"));
+  }
   else if(active==="LEGENDS"){root.append(historyBar(()=>port.back?.(),legends?.balance??view?.kpBalance,true));if(!legends)root.append(head);}else root.append(head);
   if(error)root.append(el("p","ppw-alert ppw-error",error));
   if(active==="LEGENDS"){
@@ -594,17 +605,9 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
    root.append(section);
    return;
   }
-   const relationsAction=(label:string,media=false)=>{
-   const action=btn(label,()=>{void import("./promoter-relations.js").then(module=>
-    module.openPromoterRelations(port.promoterRelations!,action,media?"MEDIA":undefined));});
-   action.dataset.newsFocus=media?"media-play":"promoter-relations";
-   return action;
-  };
-  if(newsLayout||history||active==="STANDINGS"||active==="BROADCASTS"){
-   const tabs=worldWorkspaceTabs(newsLayout?"news":history?"records":active==="BROADCASTS"?"broadcasts":"industry",
-    port.promoterRelations?relationsAction("Promoter Relations"):undefined);
-   if(history)root.querySelector(".hi-destination-tabs")?.before(tabs);
-   if(!tabs.isConnected)root.append(tabs);
+  if(newsLayout||active==="STANDINGS"||active==="BROADCASTS"){
+   root.append(worldWorkspaceTabs(newsLayout?"news":active==="BROADCASTS"?"broadcasts":"industry",
+    port.promoterRelations?relationsAction("Promoter Relations"):undefined));
   }
   if(!view){if(!loading)root.append(btn("Retry",()=>void load()));return;}
     if(newsLayout){

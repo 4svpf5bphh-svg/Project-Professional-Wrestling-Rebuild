@@ -1,6 +1,10 @@
 # Current PPW development state — MPR8.6 in verification
 
 
+## 2026-12-13 · MPR8.6 · Compact Almanac and signed iPhone verification
+
+Hosted iPhone verification on `26f27a69` caught a second navigation row moving Almanac records below the approved initial phone layout. Promoter Relations now sits in the existing Almanac header, with its original archive tabs and keyboard focus behavior. The signed December journey confirms record position, filter hit areas, privacy and routes. Check Verify rebuild and authentic Genesis on the same remote tip. [Evidence](mpr8-6/EVIDENCE.md).
+
 ## 2026-12-13 · MPR8.6 · Existing return-match commitments
 
 The hosted signed WebKit journey on `68859545` found that a PPV hold could remove a promised title rematch from the normal preview before its deadline. Existing return-match commitments now take priority. Review the signed journey with the dedicated PPV protection case and use GitHub Actions for verification of the exact tip. [Evidence](mpr8-6/EVIDENCE.md).

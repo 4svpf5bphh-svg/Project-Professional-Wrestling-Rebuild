@@ -22,7 +22,6 @@ test("signed promoter books TV and reads the first show through Tape Library",as
   await mkdir(dir,{recursive:true});
   await page.screenshot({path:resolve(dir,name+".png"),animations:"disabled"});
  };
- const world=page.getByRole("navigation",{name:"World workspaces"});
  const go=async(route:string)=>page.goto(host.origin+"/#/"+route);
  const b=(name:string)=>page.getByRole("button",{name,exact:true});
  const advance=async()=>{
@@ -62,7 +61,7 @@ test("signed promoter books TV and reads the first show through Tape Library",as
    await expect(more.getByRole("link",{name:"Contract Desk",exact:true})).toBeVisible();
    await button(more,"Close menu").tap();
    await go("records");
-   if(!released)await expect(button(world,"Promoter Relations")).toBeVisible();
+   if(!released)await expect(b("Promoter Relations")).toBeVisible();
    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   }
   await page.setViewportSize({width:390,height:844});
