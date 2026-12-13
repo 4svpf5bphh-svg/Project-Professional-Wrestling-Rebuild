@@ -31,5 +31,8 @@ Owner reports Talent Manager renewed all expiring contracts, including wrestlers
 
 Verify both exact-head workflows and the WebKit job before release review. See the [integrated evidence](mpr8-5/EVIDENCE.md#f--integrated-candidate).
 
+- [x] Exercise the real Tape Library return between Brick and Syble while retaining both debriefs, the reveal assertions and all three mobile widths.
+- [x] Complete the previously cancelled 52-week AI World check against isolated PostgreSQL. [Verification evidence](mpr8-5/EVIDENCE.md#signed-results-return-and-52-week-verification)
+
 ## Sequencing
 Finish this confirmed assignment independently of the pending review. The coordinating assistant and owner will evaluate independent recommendations when available; do not enlarge scope or start MPR9 on your own. Preserve existing game and measured Neon economy. 

@@ -78,3 +78,13 @@ In the matched opt-in test on candidate code, Weeks 1–2 had identical SQL and 
 ### Exact-head release review
 
 Compare the commit shown in **Verify rebuild** and **Verify authentic original-main Genesis** to `git rev-parse HEAD` on the published assignment branch. Both workflows and the WebKit job must pass for the review tip. The signed Chromium captures are in the Verify rebuild iPhone refinement artifact, and WebKit captures are in `ppw-broadcast-webkit`. The authentic Genesis workflow retains both signed browsers' partnership evidence. Genuine provider and physical iPhone acceptance remain separate owner-authorised gameplay checks. The Year 1 archive gap is visible and requires source evidence or an owner policy decision for any historic recognition.
+
+### Signed Results return and 52-week verification
+
+At checkpoint `2e2f89c5f7a2018a4e001051620d145a9961ef3c`, the WebKit journey in Verify rebuild run 49149002136 reached Brick’s debrief and captured both it and the match portraits at 320, 390 and 430 px. The timeout at line 225 came on the second attempt to open the show from the archive. The open report and archive share `#/results`. The app stores the open show ID in browser history state, so navigating to that same URL can leave the report open and the archive button absent.
+
+The test now returns through **Tape Library**, which creates an archive entry without the report ID. It then reopens the certified show as Syble and checks that the reveal is still available. The existing certified content assertions, zero provider requests, no-spoiler check, and all three capture widths remain in the test. The change is confined to the browser test and handover.
+
+Signed Chromium passed Contract Desk and After the Bell, producing `debrief-{brick,syble}-{320,390,430}.png` and `results-portraits-{320,390,430}.png`. Almanac passed on an isolated rerun after an initial local session HTTP 503. The hosted WebKit job runs each of the three journeys separately.
+
+The previously cancelled 52-week AI World gate passed on disposable PostgreSQL 16 in 61 seconds using `node scripts/ppw.mjs verify year` and the CI statement limit. All eight promotions certified Week 52 and survived healthy through annual recalibration. The season delivered 471 completed shows. Typecheck and the staged release build passed locally. [Checkpoint run](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/49149002136) · [Candidate branch checks](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions?query=branch%3Amultiplayer-readiness%2Fmpr8-5-creative-management)

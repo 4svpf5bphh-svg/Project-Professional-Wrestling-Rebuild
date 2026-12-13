@@ -1,3 +1,7 @@
+## 2026-12-13 · MPR8.5 · Signed Results return and annual World gate
+
+Parent `2e2f89c5f7a2018a4e001051620d145a9961ef3c`. WebKit’s second archive lookup relied on a same-URL navigation that could preserve the open report. The test now uses the Tape Library control and retains both adviser passes at 320, 390 and 430 px. The cancelled 52-week gate passed locally with 471 completed shows and eight surviving AI promotions. [Evidence](mpr8-5/EVIDENCE.md#signed-results-return-and-52-week-verification).
+
 ## 2026-12-13 · MPR8.5 · Integrated review candidate
 
 Parent `2af1f6c4579fe7e9822944b9097915f9e565a276`. A–F are integrated. Matched default lock used 592 SQL statements and 242 changed rows on both builds. The first opt-in rivalry chapter required 11 additional statements and eight metered row changes. Home, Contracts, Planner, booking and Results kept their request counts. Check Verify rebuild with WebKit and authentic original-main Genesis at the exact remote tip before release review. [Evidence](mpr8-5/EVIDENCE.md).

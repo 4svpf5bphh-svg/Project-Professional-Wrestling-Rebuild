@@ -1,5 +1,8 @@
 # Living World — reusable calibration evidence
 
+## 2026-12-13 · MPR8.5 · Full AI season
+
+The existing 52-week World Lock regression passed on disposable PostgreSQL 16 with the CI statement timeout. All eight AI companies survived annual recalibration, with 471 completed shows across the season. [Evidence](../mpr8-5/EVIDENCE.md#signed-results-return-and-52-week-verification).
 
 
 

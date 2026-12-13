@@ -1,5 +1,8 @@
 # Current PPW development state — MPR8.5 review candidate
 
+## 2026-12-13 · MPR8.5 · Signed Results and 52-week verification
+
+Resumed from `2e2f89c5f7a2018a4e001051620d145a9961ef3c`. The signed journey returns from Brick’s report to the Tape Library before reopening the same certified show as Syble. The 52-week AI World passed on disposable PostgreSQL with all eight promotions surviving annual recalibration. See the exact-tip Actions checks and capture locations in the [handover evidence](mpr8-5/EVIDENCE.md#signed-results-return-and-52-week-verification).
 
 
 

@@ -220,8 +220,11 @@ test("signed After the Bell gives Brick and Syble the certified crowd and manage
    const evidence=process.env.PPW_M8_EVIDENCE;
    if(evidence)await mkdir(evidence,{recursive:true});
    for(const name of ["BRICK","SYBLE"] as const){
-    await character(name);
-    await page.goto(host.origin+"/#/results");
+    if(name==="SYBLE"){
+     await character(name);
+     // The report and archive share #/results. The Tape Library control clears the report history state.
+     await page.getByRole("button",{name:/^Tape Library/}).click();
+    }
     await page.getByRole("button",{name:/Ascension.*Read ringside report/}).click();
     const review=page.getByRole("region",{name:"Post-show review"});
     if(name==="BRICK"){
