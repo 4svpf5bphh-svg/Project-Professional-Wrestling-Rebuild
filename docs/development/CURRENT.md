@@ -1,4 +1,12 @@
-# Current PPW development state — MPR8.4.1 candidate under verification
+# Current PPW development state — MPR8.4.2 commissioned
+
+## 2026-12-13 — MPR8.4.2 Ringside creative freedom — commissioned, not started
+
+Branch `multiplayer-readiness/mpr8-4-2-ringside-creative-freedom` from released 28863c915236b33efebb14cda08647223524cb7c. Owner approved material-facts-only editorial policy; ordinary reversible wrestling action is creative. Read [MPR8.4.2](MPR8-4-2-RINGSIDE-CREATIVE-FREEDOM.md), CODEX-START, prior evidence. Complete targeted implementation and real-pipeline automated acceptance, no API setup or extra provider calls. Genuine next-live acceptance remains pending. No production, merge, deployment, cron or MPR9. Documentation-only commission.
+
+## 2026-12-13 — MPR8.4.1 released; live AI acceptance failed
+
+PR #198 at 28863c915236b33efebb14cda08647223524cb7c, identical tree to verified candidate 759ecbdf8a7e9fc0798c2856e6d7c7a2cfb7d132. Verify rebuild 49120898049 and Genesis 49120898111 passed. Fresh backup br-crimson-bonus-za48xfuy READY without compute; no migrations or credentials changed. World Y1 W50 OPEN rev1579, 573 shows at release. Production READY. Y1 W51 v16 Sol report AAAAAARAr / AKO, 1 of 3 unchanged, 1 edited, 1 fallback. One call 24.285s, 2404 tokens. User rejects unnecessary replay and move ownership policing. Raw rejected text unavailable.
 
 ## 2026-12-13 · MPR8.4.1 · Four-way recovery in the signed iPhone journey
 
