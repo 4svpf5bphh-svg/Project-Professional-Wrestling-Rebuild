@@ -49,12 +49,11 @@ test("old injury, production and title evidence never claim the current World st
  const old=view([match("a")]);
  old.gorillaLog={
   ...({staffName:"Mika",policy:"STICK_TO_CARD",crowdAdjustment:0,
-    incidents:[{position:0,kind:"CROWD",evidence:"Verified",choice:"KEEP",
+    incidents:[{position:0,kind:"CROWD_SURGE",evidence:"Verified",choice:"KEEP",
       reason:"Verified"}]} as unknown as NonNullable<CompletedShowView["gorillaLog"]>)
  };
  const actions=postShowHandoff(old).actions;
- assert.equal(actions[0]?.destination,"staff");
- assert.equal(actions.length,1);
+ assert.equal(actions.length,0,"A normal crowd surge calls for no management intervention");
  assert.ok(actions.every(a=>!a.detail.includes("currently injured")));
 });
 
@@ -77,4 +76,22 @@ test("dossier route requires exactly one matching certified wrestler identity",(
  ambiguous.fallout!.injuries=[{personName:"Samoa Joe",severity:"MINOR",
   weeksOut:2,stoppage:false}];
  assert.equal(postShowHandoff(view([ambiguous])).actions[0]?.personId,undefined);
+});
+
+
+test("one night of heel cheers gives Brick and Syble a choice without booking a turn",()=>{
+ const bout=match("surprise");
+ bout.audienceReaction={taste:"STORIES",reason:"HEEL_HEAT",investment:76,
+  performers:[{personId:"omega",kind:"HEEL_CHEERS"}]};
+ bout.performerIdentities=[{personId:"omega",ringName:"Kenny Omega",character:"HEEL",
+  style:null,signatureMoves:[],finishingMoves:[],source:"ROSTER_GUIDE"}];
+ const brick=postShowHandoff(view([bout])).actions[0]!;
+ const syble=postShowHandoff({...view([bout]),assistantCharacter:"SYBLE"}).actions[0]!;
+ assert.equal(brick.key,"alignment");
+ assert.match(brick.headline,/Kenny Omega/);
+ assert.match(brick.detail,/stay heel/);
+ assert.match(syble.detail,/slow turn/);
+ assert.doesNotMatch(brick.detail,/more than once/);
+ assert.equal(brick.personId,"omega");
+ assert.notEqual(brick.detail,syble.detail);
 });

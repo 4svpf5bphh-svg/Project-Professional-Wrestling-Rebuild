@@ -9,6 +9,8 @@ export interface PostShowStaffObservation{
 }
 export function postShowStaffObservations(show:CompletedShowView):PostShowStaffObservation[]{
  const matches=show.entries.filter(x=>x.type==="MATCH");
+ const pairing=(entry:ShowResultEntry)=>entry.matchContext?.sides.filter(side=>side.length)
+  .map(side=>side.join(" & ")).join(" vs ")||entry.headline;
  const observations:PostShowStaffObservation[]=[];
  const add=(key:PostShowStaffObservation["key"],e:ShowResultEntry,
   headline:string,note:string)=>observations.push({key,slotId:e.slotId,headline,note});
@@ -34,13 +36,13 @@ export function postShowStaffObservations(show:CompletedShowView):PostShowStaffO
   e.fallout.executionQuality<55).sort((a,b)=>
    a.fallout!.executionQuality!-b.fallout!.executionQuality!||a.position-b.position)[0];
  if(rough)add("execution",rough,"The match execution needs attention",
-  rough.headline+" recorded an execution concern. Consider a clearer match structure "+
+  pairing(rough)+" recorded an execution concern. Consider a clearer match structure "+
   "before revisiting that pairing.");
  const difficult=[...matches].filter(e=>typeof e.fallout?.chemistryModifier==="number"&&
   e.fallout.chemistryModifier<=-3).sort((a,b)=>
    a.fallout!.chemistryModifier!-b.fallout!.chemistryModifier!||a.position-b.position)[0];
  if(difficult)add("chemistry",difficult,"The pairing didn't click",
-  difficult.headline+" recorded a negative chemistry signal. A different role or opponent "+
+  pairing(difficult)+" recorded a negative chemistry signal. A different role or opponent "+
   "may serve the programme better than immediately repeating the match.");
  const repetitive=matches.find(e=>e.fallout?.programmeSignal==="PROGRAMME_REPETITION"||
   e.fallout?.programmeSignal==="COOL_PROGRAMME");

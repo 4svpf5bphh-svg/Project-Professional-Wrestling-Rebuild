@@ -59,7 +59,7 @@ export function cardActionDomain(method:string):
    "saveAnnualPremium"].includes(method))
   return "booking";
  if(method.startsWith("kp")||method==="kpWorkspace")return "kayfabe";
- if(["renewContract","submitContractOffer","requestContractDates","withdrawContractRenewal",
+ if(["setContractExpiryInstruction","renewContract","submitContractOffer","requestContractDates","withdrawContractRenewal",
   "withdrawContractOffer","cancelContractDates"].includes(method))return "contracts";
  if(["legendsVault","legendSeen"].includes(method))return "legends";
  if(["business","signCommercial","previewRestructure","restructurePromotion"].includes(method))
@@ -67,7 +67,7 @@ export function cardActionDomain(method:string):
  return "general";
 }
 export type DeskErrorCode="KP_BALANCE"|"ALREADY_OWNED"|"ART_PENDING"|"LEGEND_LOCKED"|
- "RENEWAL_ARRANGED"|"RENEWAL_MANUAL"|"CONTRACT_EXPIRED"|"STORY_CHANGED"|
+ "RENEWAL_ARRANGED"|"RENEWAL_VETO"|"RENEWAL_MANUAL"|"CONTRACT_EXPIRED"|"STORY_CHANGED"|
  "OFFER_PENDING"|"OFFER_OVERLAP"|"OFFER_MINIMUM"|"OFFER_START"|
  "OFFER_CAPACITY"|"OFFER_TERMS"|"RENEWAL_SOURCE"|"CAREER_PROJECT"|
  "SHARED_COST"|"SHARED_CARD"|"TALENT_PACT_TERMS"|"MEDIA_PLAY_LIMIT"|"MEDIA_PLAY_EVIDENCE"|
@@ -76,7 +76,8 @@ export type DeskErrorCode="KP_BALANCE"|"ALREADY_OWNED"|"ART_PENDING"|"LEGEND_LOC
 export function deskErrorCode(message:string,method:string):DeskErrorCode|null{
  const domain=cardActionDomain(method);
  if(domain==="contracts"){
-  if(/renewal already arranged|renewal already reserved/i.test(message))return "RENEWAL_ARRANGED";
+  if(/clear the let-expire instruction/i.test(message))return "RENEWAL_VETO";
+  if(/renewal already arranged|renewal already reserved|next term is already signed or agreed/i.test(message))return "RENEWAL_ARRANGED";
   if(/manual negotiation required/i.test(message))return "RENEWAL_MANUAL";
   if(/contract already expired/i.test(message))return "CONTRACT_EXPIRED";
   if(/offer to this wrestler is already pending/i.test(message))return "OFFER_PENDING";
@@ -133,6 +134,7 @@ export function deskErrorMessage(code:unknown):string|null{
   ALREADY_OWNED:"You already own this collectible or style. Check your personal collection.",
   ART_PENDING:"This collectible is awaiting approved artwork and cannot be purchased yet.",
   LEGEND_LOCKED:"This legend has not entered the shared World yet. Check the Vault clues.",
+  RENEWAL_VETO:"Open the current contract and clear the expiry instruction before making a renewal offer.",
   RENEWAL_ARRANGED:"A renewal is already accepted. Reload Contracts to see the next agreement.",
   RENEWAL_MANUAL:"These renewal terms need a negotiated offer. Review the duration and payment before submitting.",
   CONTRACT_EXPIRED:"This agreement has expired. Review the wrestler’s availability in the Talent Market.",

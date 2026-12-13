@@ -1,4 +1,47 @@
-# Current PPW development state — MPR8.4.2 candidate
+# Current PPW development state — MPR8.5 review candidate
+
+## 2026-12-13 · MPR8.5 · Signed Results and 52-week verification
+
+Resumed from `2e2f89c5f7a2018a4e001051620d145a9961ef3c`. The signed journey returns from Brick’s report to the Tape Library before reopening the same certified show as Syble. The 52-week AI World passed on disposable PostgreSQL with all eight promotions surviving annual recalibration. See the exact-tip Actions checks and capture locations in the [handover evidence](mpr8-5/EVIDENCE.md#signed-results-return-and-52-week-verification).
+
+
+
+
+## 2026-12-13 · MPR8.5 · Integrated review candidate
+
+Parent `2af1f6c4579fe7e9822944b9097915f9e565a276`. A–F are integrated. Matched default lock used 592 SQL statements and 242 changed rows on both builds. The first opt-in rivalry chapter required 11 additional statements and eight metered row changes. Home, Contracts, Planner, booking and Results kept their request counts. Check Verify rebuild with WebKit and authentic original-main Genesis at the exact remote tip before release review. [Evidence](mpr8-5/EVIDENCE.md).
+
+## 2026-12-13 · MPR8.5 · Integration checkpoint
+
+Parent `a51a14ffdeed15a8e2f973790f94b7b5b5772eda`. Integration restored themed Road Agent contrast and linked optional crew findings to the certified receipt. The four historical v17 fixture requests and published reports match their commissioned snapshots byte for byte. Remaining F work is the matched read measurements and exact-head Actions status. [Evidence](mpr8-5/EVIDENCE.md).
+
+## 2026-12-13 · MPR8.5 · E · Almanac and Results alignment
+
+Parent `a5f4d7e5b6c57bea8f1aafc027f2519246b43165`. A certified 47-week archive now shows its actual coverage. Results portraits share a baseline and World ranks fit phones. Review the full and incomplete season evidence and continue F from the remote tip. [Evidence](mpr8-5/EVIDENCE.md).
+
+## 2026-12-13 · MPR8.5 · D · Material Ringside facts
+
+Parent `b5e716c184c3f199a8d62078bd61071985777b50`. The report separates the certified decision from the actual intervention and includes performed on-air stakes for a verified later bout. Ordinary v17 wrestling prose remains available. Ninety-two match, editorial and cache cases passed. Continue E from the remote checkpoint. [Evidence](mpr8-5/EVIDENCE.md).
+
+## 2026-12-13 · MPR8.5 · C · After the Bell and on-screen managers
+
+Parent `1e535f8e78b7bad91fc7124a0e048cc08d61b1a9`. Brick and Syble now debrief certified crowd, chemistry, contracts and staff contributions after the reveal. The signed manager shortcut and both advisers passed at phone widths. Metrics and crew notes stay available as optional details. Existing results cache and provider dispatch remain in use. Continue D on the verified branch tip. [Evidence](mpr8-5/EVIDENCE.md).
+
+## 2026-12-13 · MPR8.5 · B · Delegated programme lifecycle
+
+Parent checkpoint `098d21e8d04199fb829766a5e23301bff0c5e17e`. Programme management now requires a separate Staff Office instruction. The twelve-week disposable career certified a four-chapter rivalry and PPV finale, then a solo story that stopped advancing after revocation. The owner's confirmed programme remained active. Signed 320/390/430 preview and consent, 13 targeted cases, typecheck and build passed. Continue C on the verified branch tip. [Evidence](mpr8-5/EVIDENCE.md).
+
+## 2026-12-13 · MPR8.5 · A · Contract renewal authority
+
+Verified the commissioned parent `12503a08d4f33fe77db74f9d72d86caadced9fec`. Contract Desk and Talent Manager share the term-specific expiry instruction. Seven PostgreSQL checks covered the real mixed World Lock, takeover and expiry. The signed phone journey verified persistence and explicit reversal. Migration 0242 passed two populated disposable applications. Contract Desk still uses five reads. Continue B on the verified branch tip. Confirmed-departure debrief follows in C. [Evidence](mpr8-5/EVIDENCE.md).
+
+## 2026-12-13 — MPR8.5 Creative Management — commissioned, not started
+
+Branch `multiplayer-readiness/mpr8-5-creative-management` from released c3c4c1620fecf6a5ca77be39b2f4795dacda22ae. Read [MPR8.5](MPR8-5-CREATIVE-MANAGEMENT.md) and CODEX-START. Complete confirmed issue #200 scope A–F, including contract opt-out, Head Booker programmes, right-hand debrief, manager usefulness, results context, year-end and mobile polish. Independent review pending; do not act on unfinished review or start MPR9. No production, release, paid calls, cron or reset. Documentation-only commissioning.
+
+## 2026-12-13 — MPR8.4.2 released; initial live acceptance improved
+
+PR #199 at c3c4c1620fecf6a5ca77be39b2f4795dacda22ae, exact verified 2e9322c8 candidate; Verify rebuild 49129189810 and Genesis 49129189821 passed. No migrations, extra provider calls, credentials or cron changes. Backup br-holy-cherry-zak4xtiz READY without compute; Vercel READY, public app/auth checks passed. Y2 W1 live Ascension v17 (one Sol call) retained all three match recaps (two unchanged, one recovered), interview unchanged. Further context defects and creative-management feedback recorded issue #200. No claim of consistent long-run provider acceptance.
 
 ## 2026-12-13 · MPR8.4.2 · Ringside creative freedom candidate
 

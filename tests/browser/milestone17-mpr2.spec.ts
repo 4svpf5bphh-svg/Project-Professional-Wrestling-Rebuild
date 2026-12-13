@@ -210,7 +210,7 @@ test("signed MPR2 catalogue, independent equipped styles and bounded workspace r
     if(key==="territory-tv") {
      await verifyTerritoryBand(report.locator(".ppw-audience-head .ppw-result-audience-label"),".ppw-audience-head");
      await verifyTerritoryBand(report.locator(".ppw-crowd-flow-heading"),".ppw-crowd-flow-heading");
-     await verifyTerritoryBand(report.locator(".ppw-post-show-brief > h2"),".ppw-post-show-brief > h2");
+     await verifyTerritoryBand(report.getByRole("heading",{name:"POST-SHOW MANAGEMENT BRIEF"}),".ppw-post-show-brief > .ppw-right-hand-header");
     }
     await expect(report.locator(".ppw-report-chart polyline")).toHaveCount(1);
     await expect(report.locator(".ppw-report-chart circle")).toHaveCount(5);

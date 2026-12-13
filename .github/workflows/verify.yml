@@ -1110,6 +1110,10 @@ jobs:
           psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0240_story_commitments.sql
           psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0241_head_booker.sql
           psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0241_head_booker.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0242_contract_expiry_instructions.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0242_contract_expiry_instructions.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0243_head_booker_programmes.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0243_head_booker_programmes.sql
       - name: Play the signed business and multiplayer journeys against disposable PostgreSQL
         env:
           PGPASSWORD: ppw_test
@@ -1186,6 +1190,10 @@ jobs:
           signed_preview milestone17-iphone-refinement.spec.ts "signed company objectives"
           signed_preview milestone17-december-refinement.spec.ts "signed December workspaces" "$RUNNER_TEMP/ppw-iphone-refinement/december"
           signed_preview milestone17-wrestling-managers.spec.ts "signed wrestling managers"
+          signed_preview milestone17-mpr85-creative-management.spec.ts "signed Contract Desk" "$RUNNER_TEMP/ppw-iphone-refinement/mpr85"
+          signed_preview milestone17-mpr85-creative-management.spec.ts "signed After the Bell" "$RUNNER_TEMP/ppw-iphone-refinement/mpr85"
+          signed_preview milestone17-mpr85-creative-management.spec.ts "signed Almanac" "$RUNNER_TEMP/ppw-iphone-refinement/mpr85"
+          signed_preview milestone17-mpr84-head.spec.ts "signed Head Booker" "$RUNNER_TEMP/ppw-iphone-refinement/mpr85"
           createdb -h localhost -U ppw_test -T ppw_test ppw_m8_heenan
           PPW_M8_DATABASE_URL=postgres://ppw_test:ppw_test@127.0.0.1:5432/ppw_m8_heenan \
             signed_preview milestone17-wrestling-managers.spec.ts "signed Bobby Heenan"
@@ -1333,19 +1341,25 @@ jobs:
           PPW_M8_BROWSER: webkit
           PPW_M8_REDUCED_MOTION: '1'
         run: |
-          PPW_M8_EVIDENCE=test-results/mpr7-business node scripts/ppw.mjs playtest milestone17-mpr7-business.spec.ts
-          PPW_M8_EVIDENCE=test-results/mpr8-competitive node scripts/ppw.mjs playtest milestone17-mpr8-competitive.spec.ts
-          node scripts/ppw.mjs playtest milestone17-mpr1-delivery.spec.ts
-          node scripts/ppw.mjs playtest milestone17-mpr81-private.spec.ts
+          signed_webkit() {
+            npm exec -- playwright test --config playwright.milestone8.config.ts --reporter=line,github "$@"
+          }
+          PPW_M8_EVIDENCE=test-results/mpr7-business signed_webkit milestone17-mpr7-business.spec.ts
+          PPW_M8_EVIDENCE=test-results/mpr8-competitive signed_webkit milestone17-mpr8-competitive.spec.ts
+          signed_webkit milestone17-mpr1-delivery.spec.ts
+          signed_webkit milestone17-mpr81-private.spec.ts
           for scenario in careers return consent wait; do
-            PPW_M8_EVIDENCE=test-results/mpr83 node scripts/ppw.mjs playtest "milestone17-mpr83-$scenario.spec.ts"
+            PPW_M8_EVIDENCE=test-results/mpr83 signed_webkit "milestone17-mpr83-$scenario.spec.ts"
           done
-          PPW_M8_EVIDENCE=test-results/mpr81-visual node scripts/ppw.mjs playtest milestone17-mpr81-visual.spec.ts
+          PPW_M8_EVIDENCE=test-results/mpr81-visual signed_webkit milestone17-mpr81-visual.spec.ts
           for scenario in visual head lock; do
-            PPW_M8_EVIDENCE=test-results/mpr84 node scripts/ppw.mjs playtest "milestone17-mpr84-$scenario.spec.ts"
+            PPW_M8_EVIDENCE=test-results/mpr84 signed_webkit "milestone17-mpr84-$scenario.spec.ts"
           done
           for scenario in classic lottery archive week51 triple; do
-            PPW_M8_EVIDENCE=test-results/mpr841 node scripts/ppw.mjs playtest "milestone17-mpr841-$scenario.spec.ts"
+            PPW_M8_EVIDENCE=test-results/mpr841 signed_webkit "milestone17-mpr841-$scenario.spec.ts"
+          done
+          for journey in "Contract Desk" "After the Bell" Almanac; do
+            PPW_M8_EVIDENCE=test-results/mpr85 signed_webkit milestone17-mpr85-creative-management.spec.ts --grep "signed $journey"
           done
       - name: Retain WebKit broadcast frames
         if: always()

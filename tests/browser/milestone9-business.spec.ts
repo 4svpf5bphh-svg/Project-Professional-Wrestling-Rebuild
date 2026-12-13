@@ -175,6 +175,7 @@ test("a modest gate and an ambitious loss drive different decisions in a signed 
    await button(page,"After the Bell").tap();
    await capture(page,"after-the-bell");
    if(!baseline){
+    await page.getByRole("heading",{name:"The night in numbers"}).click();
     await expect(page.getByText(/tickets in demand when confirmed/)).toBeVisible();
     await expect(page.getByText(/Competing shows reduced demand/)).toBeVisible();
     await button(page,"Review cash and commitments").tap();

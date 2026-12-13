@@ -1,3 +1,10 @@
+/** The row belongs to the source term and is cleared when its owner leaves. */
+export function expiryInstructionSql(contract:string){
+ return `SELECT 1 FROM ppw_contract_expiry_instructions veto
+  WHERE veto.world_id=${contract}.world_id AND veto.promotion_id=${contract}.promotion_id
+   AND veto.contract_id=${contract}.contract_id AND veto.source_start_week_index=${contract}.start_week_index`;
+}
+
 /** A usable next term can be an accepted proposal or a separately signed
  * agreement. Use the same service windows as the booking desk. */
 export function agreedNextTermSql(contract:string){

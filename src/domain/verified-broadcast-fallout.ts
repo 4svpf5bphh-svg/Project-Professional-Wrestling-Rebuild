@@ -27,11 +27,21 @@ export interface BroadcastFallout{
   "PROGRAMME_REPETITION"|null;
  title?:BroadcastTitle;
  injuries:BroadcastMedical[];
- interference?:{personName:string|null;outcome:"SUCCESS"|"THWARTED"|"ABORTED"};
+ interference?:{personName:string|null;outcome:"SUCCESS"|"THWARTED"|"ABORTED";
+  alteredFinish?:boolean};
  eliminations:string[];
  narration?:NarratedMatchBeat[];
  afterBell?:CertifiedAfterBell;
 }
+export function certifiedInterferenceLine(spot:BroadcastFallout["interference"],finish:string):string|null{
+ if(!spot||spot.outcome==="ABORTED")return null;
+ const name=spot.personName??"An outside wrestler";
+ if(spot.outcome==="THWARTED")return name+" tried to interfere and was stopped."+
+  (finish==="COUNT_OUT"?" The referee's count decided the match.":"");
+ return spot.alteredFinish?name+"'s successful interference changed the finish to a disputed decision.":
+  name+" successfully interfered during the match.";
+}
+
 export interface RecordedMatchFalloutRow extends Record<string,unknown>{
  match_id:string;evidence_json:unknown;
  report_rating_stars?:string|number|null;
@@ -140,7 +150,9 @@ export function projectVerifiedBroadcastFallout(
   }
   if("interference" in resolution&&resolution.interference){
    result.interference={personName:interfererId?name(interfererId):null,
-    outcome:resolution.interference.actualOutcome};
+    outcome:resolution.interference.actualOutcome,
+    alteredFinish:resolution.interference.actualOutcome==="SUCCESS"&&
+     evidence.booking.plannedFinish!==match.actualFinish};
   }
   if("completedEliminationOrder" in resolution&&
    resolution.completedEliminationOrder?.length){

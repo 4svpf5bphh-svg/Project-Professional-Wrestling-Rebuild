@@ -1,3 +1,4 @@
+import {characterManagerScene} from "../domain/character-managers.js";
 import {createAnimatedEventPoster} from "./animated-event-poster.js";
 import {openNotebook} from "./bookers-notebook.js";
 import {storyLabel,storySummary,type StoryClause} from "../domain/story-commitment.js";
@@ -386,6 +387,30 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   }
   try{setMatch(match.slotId,assignBookedTeam(match,side,team.members));}
   catch(e){error=errorText(e);render();}
+ }
+ function castAssignedManager(segment:EditorSegment){
+  if(!characterManagerScene(segment.kind)||segment.actors.length>=20||
+   segment.scene?.purpose==="ANNOUNCE_TITLE_OPPORTUNITY")return null;
+  const live=new Set(liveSegmentPersonIds(segment));
+  const listed=new Set([...segment.actors,...segment.targets].map(p=>p.personId));
+  const available=(view?.characterManagers??[]).filter(p=>live.has(p.clientId)&&!listed.has(p.personId));
+  if(!available.length)return null;
+  const choices=el("div","ppw-guide-feud-cast-buttons");
+  for(const person of new Map(available.map(guide=>[guide.personId,guide])).values()){
+   const label="Add "+person.name+(person.appearanceFee?" · "+formatDollars(person.appearanceFee)+"/appearance":"");
+   choices.append(button(label,()=>{
+    const prior=roster.get(person.personId);
+    const member={personId:person.personId,contractId:prior?.contractId||person.contractId};
+    try{
+     const next=addSegmentPerson(segment,"actors",member);
+     if(!prior?.contractId)roster.set(person.personId,{...prior,...member,name:person.name,
+      division:null,available:true,reason:"AVAILABLE",creativeControl:person.creativeControl,
+      appearanceFee:person.appearanceFee});
+     editSegment(segment,{actors:next.actors});
+    }catch(err){error=errorText(err);render();}
+   },!mutable(),"ppw-guide-feud-cast-button"));
+  }
+  return choices;
  }
  function castAngleGroup(segment:EditorSegment,role:"actors"|"targets",choice:string){
   const groups=[
@@ -3509,6 +3534,8 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
        for(const choice of [...side.querySelectorAll<HTMLElement>(".ppw-field:has(select)")]){const next=popout(choice);if(next)side.append(next);}
        participants.append(side);
       }
+      const assignedManagers=castAssignedManager(segment);
+      if(assignedManagers)participants.append(assignedManagers);
       const sequence=createAngleSequenceEditor(segment,id=>selectedName([...segment.actors,...segment.targets].find(p=>p.personId===id)??null),mutable(),(change,redraw)=>{
        const current=segments.get(slotId);if(!current)return;const scriptedActions=change(current.scriptedActions);
        if(redraw)editSegment(current,{scriptedActions});else{segments.set(slotId,{...current,scriptedActions});markDirty();}
@@ -3746,6 +3773,8 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
         }
        const hint=el("p","ppw-booking-hint",castReadiness.hint);
        guide.append(hint,...cast);
+       const assignedManagers=segment&&castAssignedManager(segment);
+       if(assignedManagers)guide.append(assignedManagers);
        guide.append(button("← Match or scene type",()=>{
         slotBookingSteps.set(slotId,"SETUP");resetGuideScroll=true;render();
        },false,"ppw-guide-back"));

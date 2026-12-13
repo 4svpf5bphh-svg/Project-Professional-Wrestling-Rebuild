@@ -15,6 +15,43 @@ export function characterManagerRights(person:string,promotion:string,week:strin
    ${needsDate?"AND (manager_contract.family='EXCLUSIVE' OR manager_contract.remaining_dates>0)":""})`;
 }
 
+export type BookableCharacterManager={
+ clientId:string;personId:string;contractId:string;name:string;appearanceFee:number;
+ creativeControl:string;weeklyCapacity:number;remainingDates:number|null;
+ popularity:number;recognition:number;presentation:number;
+};
+
+/** Private cast shortcuts for an owned show. Final booking and fee authority
+ * remains with the ordinary editor, consent checks and weekly settlement. */
+export function characterManagerCastSql(world:string,promotion:string,week:string){
+ return `SELECT jsonb_agg(to_jsonb(eligible)) FROM (
+  SELECT pair.client_id AS "clientId",guide.person_id AS "personId",guide.name,
+   rights.contract_id AS "contractId",rights.appearance_fee::float8 AS "appearanceFee",
+   rights.creative_control AS "creativeControl",rights.remaining_dates AS "remainingDates",
+   coalesce(guide.weekly_service_capacity,7) AS "weeklyCapacity",
+   coalesce(guide.popularity,50) AS popularity,coalesce(guide.recognition,50) AS recognition,
+   coalesce(guide.presentation,50) AS presentation
+  FROM ppw_character_managers pair
+  JOIN ppw_people guide ON (guide.world_id,guide.person_id)=(pair.world_id,pair.manager_id)
+   AND guide.status='ACTIVE' AND ${managerCapabilitySql("guide")}
+  JOIN LATERAL (
+   SELECT c.contract_id,c.appearance_fee,c.creative_control,c.remaining_dates FROM ppw_contracts c
+   WHERE (c.world_id,c.promotion_id,c.person_id)=(pair.world_id,pair.promotion_id,pair.manager_id)
+    AND c.status='SIGNED' AND ${week} BETWEEN c.start_week_index AND c.expires_week_index
+    AND (c.family='EXCLUSIVE' OR c.remaining_dates>0)
+   ORDER BY c.start_week_index DESC,(c.family='EXCLUSIVE') DESC,c.contract_id LIMIT 1
+  ) rights ON true
+  WHERE pair.world_id=${world} AND pair.promotion_id=${promotion} AND pair.assigned_week_index<=${week}
+   AND NOT ${incidentRestrictedSql("guide.world_id","guide.person_id",week)}
+   AND NOT EXISTS(SELECT FROM ppw_medical_absences med WHERE med.world_id=guide.world_id
+    AND med.person_id=guide.person_id AND med.status='ACTIVE' AND med.cleared_week_index>${week})
+   AND NOT EXISTS(SELECT FROM ppw_contracts rival WHERE rival.world_id=guide.world_id
+    AND rival.person_id=guide.person_id AND rival.promotion_id<>pair.promotion_id AND rival.status='SIGNED'
+    AND rival.family='EXCLUSIVE' AND ${week} BETWEEN rival.start_week_index AND rival.expires_week_index)
+  ORDER BY pair.client_id LIMIT 256
+ ) eligible`;
+}
+
 export async function readCharacterManagerOptions(pool:TransactionPool,scope:{
  worldId:string;promotionId:string;playerId:string;personId:string;
 }){

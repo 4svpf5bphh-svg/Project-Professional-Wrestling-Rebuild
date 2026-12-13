@@ -29,6 +29,18 @@ function portrait(character:RightHandCharacter,className:string){
 
 const weekLabel=(weekIndex:number)=>"Y"+(Math.floor(weekIndex/52)+1)+" W"+(weekIndex%52+1);
 
+
+export function rightHandHeading(character:RightHandCharacter,heading:string,weekIndex:number,briefing=false){
+ const header=node("div","ppw-right-hand-header");
+ const copy=node("div");
+ const name=characters[character].name;
+ if(briefing)copy.append(node("h2","",heading),node("p","ppw-right-hand-kicker",name));
+ else copy.append(node("p","ppw-right-hand-kicker",heading),node("h2","",name));
+ copy.append(node("p","ppw-right-hand-date",weekLabel(weekIndex)));
+ header.append(portrait(character,"ppw-right-hand-avatar"),copy);
+ return header;
+}
+
 type PanelOptions={
  heading?:string;
  compact?:boolean;
@@ -50,13 +62,7 @@ export function rightHandPanel(brief:RightHandBrief|undefined,options:PanelOptio
   return panel;
  }
  panel.dataset.character=brief.character.toLowerCase();
- const header=node("div","ppw-right-hand-header");
- const heading=node("div");
- heading.append(node("p","ppw-right-hand-kicker",options.heading??"Weekly briefing"),
-  node("h2","",characters[brief.character].name),
-  node("p","ppw-right-hand-date",weekLabel(brief.weekIndex)));
- header.append(portrait(brief.character,"ppw-right-hand-avatar"),heading);
- panel.append(header);
+ panel.append(rightHandHeading(brief.character,options.heading??"Weekly briefing",brief.weekIndex));
  if(brief.continuity)panel.append(node("p","ppw-right-hand-continuity",brief.continuity));
  const limit=options.preferences?2:brief.archived?3:brief.items.length;
  for(const [index,item] of brief.items.slice(0,limit).entries()){

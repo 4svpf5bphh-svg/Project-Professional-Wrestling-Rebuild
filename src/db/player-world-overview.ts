@@ -5,7 +5,7 @@ import {beforeWeekClearanceSql,sharedWeekReadinessSql,type SharedWeekReadiness} 
 import {publishedShowSql} from "./published-show-sql.js";
 import {staffPressureSql,staffPressureEvidenceSql} from "./staff-pressure-sql.js";
 import {creativeAdviceSourcesSql,creativeAdviceEvidenceSql} from "./creative-staff-advice.js";
-import {agreedNextTermSql} from "./contract-renewal-status-sql.js";
+import {agreedNextTermSql,expiryInstructionSql} from "./contract-renewal-status-sql.js";
 import {weekDateRangeSql} from "./week-date-sql.js";
 import {withSqlClient} from "./postgres.js";
 import type {TransactionPool} from "./transaction.js";
@@ -606,6 +606,7 @@ export async function readPlayerWorldOverview(
         AND c.expires_week_index BETWEEN (w.year-1)*52+w.week-1
          AND (w.year-1)*52+w.week+2
         AND NOT EXISTS (${agreedNextTermSql("c")})
+        AND NOT EXISTS (${expiryInstructionSql("c")})
         LIMIT 1) AS expiring_talent,
      EXISTS (SELECT 1 FROM ppw_contract_offers o
        WHERE o.world_id=w.world_id AND o.promotion_id=owned.promotion_id

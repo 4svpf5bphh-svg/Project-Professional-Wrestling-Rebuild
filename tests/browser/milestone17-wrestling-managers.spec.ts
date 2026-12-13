@@ -1,3 +1,4 @@
+import {bookingHistoryState} from "../../src/web/host-navigation.js";
 import {randomUUID} from "node:crypto";
 import {mkdir} from "node:fs/promises";
 import {join,resolve} from "node:path";
@@ -224,6 +225,27 @@ for(const isLegend of [false,true])test(isLegend?
    const opponent={personId:"will-ospreay",contractId:"deal-will-ospreay"};
    const validMatch={slotId:"main",payload:{matchType:"SINGLES",family:"INDIVIDUAL",participants:[client,opponent],
     intent:"STORY",plannedFinish:"CLEAN_PIN",scriptedWinner:wrestler,plannedLengthMinutes:12}};
+   const contextBefore=await (await call("load")).json();
+   expect(contextBefore.characterManagers).toEqual(expect.arrayContaining([
+    expect.objectContaining({clientId:wrestler,personId:manager,contractId:guide.contractId})
+   ]));
+   if(!isLegend){
+    await page.evaluate(state=>history.pushState(state,"","#/card"),bookingHistoryState(worldId,promotionId,showId));
+    await page.reload();
+    const editor=page.getByRole("dialog",{name:"Edit angle"});
+    await page.getByRole("button",{name:"+ Add angle"}).click();
+    const first=editor.getByRole("button",{name:"Select wrestler",exact:true});
+    if(!await first.count())await editor.getByRole("button",{name:"Continue · Select wrestlers"}).click();
+    await first.or(editor.getByRole("button",{name:"+ Add wrestler",exact:true})).first().click();
+    await page.getByRole("dialog",{name:"Choose wrestler"}).locator(".ppw-wrestler-card")
+     .filter({hasText:"Samoa Joe"}).click();
+    const shortcut=editor.getByRole("button",{name:/Add Paul Heyman/});
+    await expect(shortcut).toBeVisible();
+    if(evidence)await capture("assigned-manager-cast",shortcut);
+    await shortcut.click();
+    await expect(editor.getByText("Paul Heyman",{exact:true})).toBeVisible();
+    await editor.getByRole("button",{name:"Close card editor"}).click();
+   }
    const tracked=await (await call("save",{...await change(),matches:[validMatch],segments:[
     {slotId:"first",payload:scene},{slotId:"second",payload:{...scene,kind:"INTERVIEW"}}],
     runningOrder:["first","main","second"]})).json();

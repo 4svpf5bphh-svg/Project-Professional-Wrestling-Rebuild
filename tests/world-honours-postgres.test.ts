@@ -84,10 +84,6 @@ test("complete World year settles earned honours, career Hall and moments once f
     UPDATE ppw_people SET status='RETIRED'
     WHERE world_id=$1 AND person_id=$2`,[world,hero]);
    await tx.query(`
-    INSERT INTO ppw_ledger_events(world_id,year,week,event_type,payload)
-    VALUES($1,1,52,'WRESTLER_RETIRED',
-     jsonb_build_object('personId',$2::text))`,[world,hero]);
-   await tx.query(`
     INSERT INTO ppw_world_news_weeks(world_id,year,week)
     SELECT $1,1,generate_series(1,51)`,[world]);
    await tx.query(`
@@ -102,8 +98,14 @@ test("complete World year settles earned honours, career Hall and moments once f
   assert.equal(response.published,true);
   assert.equal((await withWorldTransaction(db.pool,tx=>
    publishCertifiedWorldNews(tx,world,1,52))).published,false);
+  assert.equal(await withWorldTransaction(db.pool,tx=>
+   publishYearEndHallOfFame(tx,world,1,52)),0,
+   "A complete archive can have no eligible retirement class");
   // Match the production sequencing: career retirement is settled before
   // the year-end Hall decision, inside the same authoritative transaction.
+  await withWorldTransaction(db.pool,tx=>tx.query(`
+   INSERT INTO ppw_ledger_events(world_id,year,week,event_type,payload)
+   VALUES($1,1,52,'WRESTLER_RETIRED',jsonb_build_object('personId',$2::text))`,[world,hero]));
   assert.equal(await withWorldTransaction(db.pool,tx=>
    publishYearEndHallOfFame(tx,world,1,52)),1);
   assert.equal(await withWorldTransaction(db.pool,tx=>
@@ -111,19 +113,23 @@ test("complete World year settles earned honours, career Hall and moments once f
    "A deserving retiree cannot be inducted twice");
   // Simulate a long-lived certified archive using only actually completed
   // shows; older pages must remain reachable without preloading them.
-  await withWorldTransaction(db.pool,tx=>tx.query(`
-   INSERT INTO ppw_world_moments(world_id,year,week,moment_key,kind,
-    headline,description,promotion_name,show_id)
-   SELECT $1,1,s.week,'event:'||s.show_id||':'||suffix.n,
-    'EVENT','Historic edition '||s.week,'A completed public broadcast.',
-    'Human Pro',s.show_id
-   FROM ppw_completed_shows s CROSS JOIN (VALUES(1),(2)) AS suffix(n)
-   WHERE s.world_id=$1 AND s.week<52`,[world]));
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query(`
+    INSERT INTO ppw_world_moments(world_id,year,week,moment_key,kind,
+     headline,description,promotion_name,show_id)
+    SELECT $1,1,s.week,'event:'||s.show_id||':'||suffix.n,
+     'EVENT','Historic edition '||s.week,'A completed public broadcast.',
+     'Human Pro',s.show_id
+    FROM ppw_completed_shows s CROSS JOIN (VALUES(1),(2)) AS suffix(n)
+    WHERE s.world_id=$1 AND s.week<52`,[world]);
+   await tx.query("UPDATE ppw_worlds SET year=2,week=1,phase='OPEN' WHERE world_id=$1",[world]);
+  });
   const first=await readWorldHeritage(db.pool,{
    worldId:world,promotionId:"promotion-0",playerId:owners[0]!});
   const second=await readWorldHeritage(db.pool,{
    worldId:world,promotionId:"promotion-1",playerId:owners[1]!});
   assert.deepEqual(first,second,"World history must be identical for rival managers");
+  assert.deepEqual(first.seasonCoverage,[{year:2,publishedWeeks:0},{year:1,publishedWeeks:52}]);
   assert.ok(first.honours.some(x=>x.category==="MATCH"&&x.name.includes(" vs ")));
   assert.ok(first.honours.some(x=>x.category==="WRESTLER_MEN"&&x.subjectId===hero));
   assert.ok(first.honours.some(x=>x.category==="PROMOTION"&&x.subjectId==="promotion-0"));

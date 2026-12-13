@@ -74,6 +74,7 @@ import {readKayfabeWorkspace,readPromoterAchievementWorkspace,claimKayfabeWeek,a
  from "../db/kayfabe-points.js";
 import {readPromotionRecordBook} from "../db/promotion-record-book.js";
 import {requestAdditionalDates,readPendingDateRequests,cancelDateRequest} from "../db/contract-date-requests.js";
+import {setContractExpiryInstruction} from "../db/contract-expiry-instructions.js";
 import {withdrawRenewal} from "../db/withdraw-contract-renewal.js";
 import type {RenewalDelegation} from "../domain/delegated-renewal.js";
 import {proposeSameTermsRenewal} from "../db/contract-renewals.js";
@@ -314,6 +315,7 @@ export interface WorldMutationInput { worldId:string; requestId:string; expected
 export interface ClaimInput extends WorldMutationInput { promotionId:string }
 export interface StaffContinuityInput extends ClaimInput {
   aiHeadBooker?:boolean;
+  aiHeadBookerProgrammes?:boolean;
   allowUnfinishedFallback:boolean;
   autoRenewSameTerms?:boolean;
   allowLogisticsFallback?:boolean;
@@ -499,6 +501,16 @@ export async function proposeRenewalAsActor(
  validate(context.actor.playerId,"actor");validateMutation(input);
  validate(input.promotionId,"promotion");validate(input.contractId,"contract");
  return proposeSameTermsRenewal(context.pool,{...input,playerId:context.actor.playerId});
+}
+
+export async function setContractExpiryInstructionAsActor(
+ context:WorldApiContext,
+ input:WorldMutationInput & {promotionId:string;contractId:string;letExpire:boolean},
+){
+ validate(context.actor.playerId,"actor");validateMutation(input);
+ validate(input.promotionId,"promotion");validate(input.contractId,"contract");
+ if(typeof input.letExpire!=="boolean")throw new Error("Invalid contract expiry instruction");
+ return setContractExpiryInstruction(context.pool,{...input,playerId:context.actor.playerId});
 }
 
 export async function withdrawRenewalAsActor(

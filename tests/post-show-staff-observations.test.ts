@@ -43,3 +43,12 @@ test("repetition is distinct from chemistry and only certified results trigger i
  assert.equal(notes[0]?.key,"rivalry");
  assert.match(notes[0]!.note,/repetition/);
 });
+
+
+test("chemistry advice names the actual pairing instead of the result headline",()=>{
+ const bout=match("main",0);
+ bout.headline="The Undertaker victorious";
+ bout.matchContext!.sides=[["The Undertaker"],["Místico"]];
+ bout.fallout!.chemistryModifier=-4;
+ assert.match(postShowStaffObservations(view([bout]))[0]!.note,/The Undertaker vs Místico/);
+});

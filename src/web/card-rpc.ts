@@ -35,7 +35,7 @@ import {calendarAsActor,upsertCalendarAsActor,archiveCalendarAsActor,
  spendingPlanAsActor,
  staffWorkspaceAsActor,promotionRecordBookAsActor,setStaffContinuityAsActor,setGorillaPolicyAsActor,gorillaWorkspaceAsActor,saveGorillaShowAsActor,hireTalentManagerAsActor,releaseTalentManagerAsActor,hireStaffAsActor,releaseStaffAsActor,renewStaffAsActor,industryWorldAsActor,industryFeaturedAsActor,industryNewsAsActor,worldHeritageAsActor,legendsVaultAsActor,legendRevealSeenAsActor,olderWorldMomentsAsActor,kayfabeWorkspaceAsActor,achievementsWorkspaceAsActor,claimKayfabeWeekAsActor,kayfabeActionAsActor,worldTalentRankingsAsActor,worldCareerSearchAsActor,
  submitContractOfferAsActor,requestAdditionalDatesAsActor,cancelDateRequestAsActor,
- proposeRenewalAsActor,withdrawRenewalAsActor,withdrawContractOfferAsActor,
+ proposeRenewalAsActor,setContractExpiryInstructionAsActor,withdrawRenewalAsActor,withdrawContractOfferAsActor,
  backstagePromisesAsActor,portablePersonaAsActor,requestPersonaAsActor,backstageDecisionAsActor,markBackstageReadAsActor,markBackstageWorldMailReadAsActor,chooseBackstageStoryFollowUpAsActor,replyToBroadcasterAsActor,respondBackstageStaffAsActor,respondStaffDisagreementAsActor,respondBackstageFreeAgentAsActor,respondPartnerMediationAsActor,backstageArchiveAsActor,
  tagTeamWorkspaceAsActor,createTagTeamAsActor,disbandTagTeamAsActor,nameTagTeamAsActor,createTrioAsActor,
  workingConnectionsAsActor,stableChoicesAsActor,stableWorkspaceAsActor,createStableAsActor,addStableMemberAsActor,
@@ -518,6 +518,8 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
   const fallback=p.allowUnfinishedFallback,logistics=p.allowLogisticsFallback;
   const renew=p.autoRenewSameTerms;
   if(p.aiHeadBooker!==undefined&&typeof p.aiHeadBooker!=="boolean")throw Error("Invalid Head Booker consent");
+  const manageProgrammes=p.aiHeadBookerProgrammes;
+  if(manageProgrammes!==undefined&&typeof manageProgrammes!=="boolean")throw Error("Invalid programme management consent");
   const days=p.permittedDays,venues=p.permittedVenueIds;
   if(typeof fallback!=="boolean"||typeof logistics!=="boolean"||
    (renew!==undefined&&typeof renew!=="boolean")||
@@ -525,7 +527,7 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
    !Array.isArray(venues)||venues.some(x=>typeof x!=="string"))
    throw new Error("Invalid staff delegation");
   return setStaffContinuityAsActor(context,{worldId,promotionId,
-   requestId,expectedRevision,allowUnfinishedFallback:fallback,aiHeadBooker:p.aiHeadBooker,
+   requestId,expectedRevision,allowUnfinishedFallback:fallback,aiHeadBooker:p.aiHeadBooker,aiHeadBookerProgrammes:manageProgrammes,
    allowLogisticsFallback:logistics,autoRenewSameTerms:renew as boolean|undefined,
    permittedDays:days as number[],permittedVenueIds:venues as string[]});
  }
@@ -560,6 +562,11 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
   return proposeRenewalAsActor(context,{worldId,promotionId,requestId,
    expectedRevision,contractId:id("contractId"),
    ...(p.delegation===undefined?{}:{delegation:readRenewalDelegation(p.delegation)})});
+ if(method==="setContractExpiryInstruction"){
+  if(typeof p.letExpire!=="boolean")throw new Error("Invalid contract expiry instruction");
+  return setContractExpiryInstructionAsActor(context,{worldId,promotionId,requestId,
+   expectedRevision,contractId:id("contractId"),letExpire:p.letExpire});
+ }
  if(method==="withdrawContractRenewal")
   return withdrawRenewalAsActor(context,{worldId,promotionId,requestId,
    expectedRevision,proposalId:id("proposalId")});

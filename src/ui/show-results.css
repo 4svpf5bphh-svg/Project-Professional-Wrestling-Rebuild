@@ -254,7 +254,7 @@
  scroll-behavior:auto!important;transition:none!important}}
 
 /* Phase 9: show verified wrestler art on Ringside, not the movable booking card. */
-.ppw-result-lineup{display:flex;align-items:center;justify-content:center;
+.ppw-result-lineup{--ppw-result-portrait-height:100px;display:flex;align-items:flex-start;justify-content:center;
  gap:8px;flex-wrap:wrap;margin:6px 0 1px;padding:13px 7px;
  border-radius:13px;background:linear-gradient(110deg,#172b3d,#0e1d2d);
  border:1px solid #33566b}
@@ -262,7 +262,7 @@
  flex:1 1 0;min-width:0;gap:8px;flex-wrap:wrap}
 .ppw-result-competitor{min-width:0;width:min(98px,100%);
  display:flex;flex-direction:column;align-items:center;gap:6px}
-.ppw-result-photo{width:82px;height:100px;max-width:100%;position:relative;
+.ppw-result-photo{width:82px;height:var(--ppw-result-portrait-height);max-width:100%;position:relative;
  display:grid;place-items:center;overflow:hidden;border:1px solid #4a6681;
  border-radius:10px 10px 6px 6px;background:#203647}
 .ppw-result-photo img{width:100%;height:100%;object-fit:cover;
@@ -272,7 +272,7 @@
 .ppw-result-photo-fallback[hidden]{display:none}
 .ppw-result-competitor-name{font-size:12px;font-weight:800;line-height:1.2;
  color:#f0f7ff;text-align:center;overflow-wrap:anywhere}
-.ppw-result-vs{font-size:11px;letter-spacing:.1em;font-weight:950;color:#f2c77b}
+.ppw-result-vs{align-self:flex-start;margin-top:calc(var(--ppw-result-portrait-height)/2 - .5em);font-size:11px;letter-spacing:.1em;font-weight:950;color:#f2c77b}
 .ppw-result-more{font-size:11px;color:#aec5d8;text-align:center}
 .ppw-post-show-brief{border:1px solid #3c6370;border-radius:17px;
  padding:17px 15px;background:linear-gradient(145deg,#133542,#102331);
@@ -289,9 +289,9 @@
 .ppw-post-show-road-agent strong{font-size:15px}
 .ppw-post-show-road-agent p{font-size:14px;line-height:1.5;margin:0}
 @media(max-width:390px){
- .ppw-result-lineup{gap:5px;padding:9px 5px}
+ .ppw-result-lineup{--ppw-result-portrait-height:85px;gap:5px;padding:9px 5px}
  .ppw-result-team{gap:5px}
- .ppw-result-photo{width:66px;height:85px}
+ .ppw-result-photo{width:66px}
  .ppw-result-competitor{width:68px}
  .ppw-result-competitor-name{font-size:11px}
  .ppw-post-show-brief{padding:14px 11px}
@@ -765,7 +765,17 @@
 .ppw-result-lineup[data-individual-field=true] .ppw-result-competitor{width:100%}
 .ppw-result-lineup[data-individual-field=true] .ppw-result-photo{width:min(100%,78px);height:auto;aspect-ratio:4/5}
 .ppw-result-lineup[data-individual-field=true] .ppw-result-photo img{position:absolute;inset:0}
-.ppw-result-lineup[data-individual-field=true] .ppw-pulse-winner{max-width:100%;white-space:normal}
+.ppw-result-lineup[data-team-field=true] .ppw-result-team{
+ display:grid;grid-template-columns:repeat(var(--ppw-result-side-size),minmax(0,98px));
+ align-items:start
+}
+.ppw-result-lineup[data-team-field=true] .ppw-result-competitor{width:100%}
+.ppw-result-lineup[data-team-field=true] .ppw-result-more{grid-column:1/-1}
+.ppw-result-photo>.ppw-pulse-winner{
+ position:absolute;inset:auto 0 0;padding:2px 1px;text-align:center;
+ color:#16120d;background:#ffcb7f;font-size:8px;line-height:1.25;
+ font-weight:900;letter-spacing:.02em;white-space:nowrap
+}
 @media(max-width:430px){
  .ppw-result-lineup[data-individual-field=true]{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 }
@@ -773,3 +783,14 @@
  border-radius:15px;overflow:hidden;isolation:isolate;
 }
 #game .ppw-results .ppw-result-entry>summary:focus-visible{outline-offset:-3px}
+
+.ppw-post-show-brief .ppw-right-hand-header{margin-bottom:0}
+.ppw-post-show-brief .ppw-right-hand-header h2{font-size:18px;color:var(--right-hand-text)}
+.ppw-post-show-brief .ppw-right-hand-kicker{margin-top:4px}
+.ppw-post-show-brief .ppw-next-show-choice{display:grid;gap:8px}
+.ppw-post-show-brief .ppw-next-show-route{justify-self:start;text-align:left}
+.ppw-post-show-highlight{padding:10px 12px;border-inline-start:3px solid var(--right-hand-accent);
+ background:#142a37;border-radius:4px 9px 9px 4px}
+.ppw-post-show-highlight h3{font-size:15px;margin:0 0 4px;color:var(--right-hand-accent)}
+.ppw-post-show-highlight p{font-size:13px;line-height:1.45}
+.ppw-show-crew summary{min-height:44px;align-content:center;font-weight:800}

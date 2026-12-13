@@ -371,3 +371,110 @@ test("AI programmes develop and settle through the real World pipeline", {
   }).finally(() => db.close());
  }
 });
+
+test("Delegated Head Booker builds programmes across TV and PPV with owner consent and revocation",{
+ skip:!url?"Disposable PostgreSQL required":false,timeout:120_000,
+},async t=>{
+ const {randomUUID}=await import("node:crypto");
+ const {seedMilestone8World,managerId,promotionId}=await import("./fixtures/milestone8-local-world.js");
+ const {setStaffContinuity}=await import("../src/db/staff-continuity.js");
+ const {previewHeadBooker}=await import("../src/db/head-booker.js");
+ const {saveShowCardMatches}=await import("../src/db/show-card-editor.js");
+ const {markPreparedShowReady}=await import("../src/db/ready-prepared-show.js");
+ const db=postgresPool(url!,4), worldId="delegated-creative-"+randomUUID();
+ const scope={worldId,promotionId,playerId:managerId};
+ const q=<T extends Record<string,unknown>>(sql:string,args:readonly unknown[]=[])=>
+  withWorldTransaction(db.pool,tx=>tx.query<T>(sql,[worldId,...args]));
+ const revision=async()=>Number((await q<{revision:string}>("SELECT revision FROM ppw_worlds WHERE world_id=$1"))[0]!.revision);
+ const set=async(requestId:string,head:boolean,creative:boolean)=>setStaffContinuity(db.pool,{
+  ...scope,requestId,expectedRevision:await revision(),aiHeadBooker:head,aiHeadBookerProgrammes:creative,
+  allowUnfinishedFallback:false,
+ });
+ const facts=()=>q<{programme_id:string;ai_authored:boolean;status:string;programme_format:string;
+  started_week_index:number;activity_count:number;resolved_week_index:number|null;booking_class:string|null;payoff:string|null}>(`
+  SELECT p.programme_id,p.ai_authored,p.status,p.programme_format,p.started_week_index,p.activity_count,
+   f.resolved_week_index,f.payoff,d.booking_class
+  FROM ppw_programmes p LEFT JOIN ppw_programme_finales f USING(world_id,promotion_id,programme_id)
+  LEFT JOIN ppw_booking_drafts d ON (d.world_id,d.draft_id)=(f.world_id,f.show_id)
+  WHERE p.world_id=$1 AND p.promotion_id=$2 ORDER BY p.started_week_index,p.programme_id`,[promotionId]);
+ const counts={statements:0,writeStatements:0,rows:0,providerCalls:0};
+ const meter:TransactionPool={async connect(){
+  const conn=await db.pool.connect();
+  return {release:()=>conn.release(),async query<T extends Record<string,unknown>>(sql:string,params:readonly unknown[]){
+   const rows=await conn.query<T>(sql,params);
+   counts.statements++;
+   if(/\b(?:INSERT INTO|UPDATE \w+\s+SET|DELETE FROM)\b/i.test(sql))counts.writeStatements++;
+   counts.rows+=rows.length;
+   return rows;
+  }};
+ }};
+ t.mock.method(globalThis,"fetch",()=>{
+  counts.providerCalls++;
+  throw Error("Disposable careers have no external provider");
+ });
+ try{
+  await seedMilestone8World(db.pool,worldId,{commercial:true});
+  await q("UPDATE ppw_people SET career_stage='PROSPECT',match_craft=72 WHERE world_id=$1 AND person_id='ricochet'");
+  await q("UPDATE ppw_people SET career_stage='VETERAN',match_craft=96 WHERE world_id=$1 AND person_id='aj-styles'");
+  await q("UPDATE ppw_contracts SET expires_week_index=51 WHERE world_id=$1 AND promotion_id=$2",[promotionId]);
+  await q("DELETE FROM ppw_booking_drafts WHERE world_id=$1 AND draft_id='the-lottery'");
+  await q(`INSERT INTO ppw_annual_premium_plans(world_id,promotion_id,year,events,tier_at_commit,confirmed_week_index)
+    VALUES($1,$2,1,'[{"week":6,"seriesId":"lottery-series"}]','LOCAL',0)`,[promotionId]);
+  const initial=await facts();
+  assert.equal(initial.length,1);
+  const ownerStory=initial[0]!.programme_id;
+  const preview=await previewHeadBooker(db.pool,{...scope,showId:"tv-1",requestId:"preview",expectedRevision:await revision()});
+  assert.ok("matches" in preview&&preview.matches?.length);
+  assert.deepEqual(await facts(),initial,"A one-show preview has no durable story effect");
+  await assert.rejects(set("programme-without-booker",false,true),/Enable the AI Head Booker/);
+  assert.equal((await set("booker-only",true,false)).status,"APPLIED");
+  let paused:Awaited<ReturnType<typeof facts>>|undefined;
+  for(let week=1;week<=12;week++){
+   if(week===2)assert.equal((await set("programme-authority",true,true)).status,"APPLIED");
+   if(week===10){
+    paused=await facts();
+    assert.equal((await set("pause-programme-authority",true,false)).status,"APPLIED");
+   }
+   if(week===2){
+    // The owner works their own title programme on a confirmed card.
+    const showId="tv-2";
+    const payload={matchType:"SINGLES",intent:"TECHNICAL",scriptedWinner:"samoa-joe",
+     plannedFinish:"CLEAN_PIN",plannedLengthMinutes:19,
+     participants:[{personId:"samoa-joe",contractId:"deal-samoa-joe"},
+      {personId:"will-ospreay",contractId:"deal-will-ospreay"}]};
+    const written=await saveShowCardMatches(db.pool,{...scope,showId,expectedRevision:await revision(),
+     requestId:"owner-tonight",runningOrder:["owner-main"],matches:[{slotId:"owner-main",payload}]});
+    assert.equal(written.status,"APPLIED");
+    const ready=await markPreparedShowReady(db.pool,{...scope,showId,expectedRevision:written.revision,
+     requestId:"owner-confirm",confirmReadyToRun:true});
+    assert.equal(ready.status,"APPLIED");
+   }
+   await q("UPDATE ppw_worlds SET next_lock_at=clock_timestamp()-interval '1 second' WHERE world_id=$1");
+   const lock={worldId,requestId:"lock-"+week,expectedRevision:await revision()};
+   assert.equal((await lockWorldWeek(meter,lock)).status,"APPLIED");
+   assert.equal((await lockWorldWeek(db.pool,lock)).status,"REPLAYED");
+   const step=await driveWorldResolution(meter,{worldId,resolutionId:"delegated-story-"+week,maxStages:16,deferEditorial:true});
+   assert.equal(step.status,"PUBLISHED",JSON.stringify(step));
+   if(week===1)assert.equal((await facts()).filter(p=>p.ai_authored).length,0);
+  }
+  const programmes=await facts();
+  t.diagnostic(JSON.stringify({counts,programmes}));
+  const owner=programmes.find(p=>p.programme_id===ownerStory)!;
+  const others=programmes.filter(p=>p.ai_authored);
+  assert.ok(others.length>=2,"A fresh promotion story can follow a completed one");
+  assert.ok(others.some(p=>p.programme_format!=="RIVALRY"),"The roster supports a non-rivalry story");
+  assert.ok(others.some(p=>p.status==="COMPLETED"&&p.activity_count>=3&&p.resolved_week_index!==null));
+  assert.ok(others.some(p=>p.status==="COMPLETED"&&p.booking_class==="PREMIUM"),"A booked PPV delivers a payoff");
+  assert.equal(owner.status,"ACTIVE");
+  assert.equal(owner.resolved_week_index,null);
+  assert.ok(owner.activity_count>=1);
+  assert.deepEqual(others,paused!.filter(p=>p.ai_authored),"Revocation preserves all existing AI story facts");
+  const manual=await q<{slot_id:string}>(`SELECT slot_id FROM ppw_card_slots WHERE world_id=$1 AND draft_id='tv-2'`);
+  assert.deepEqual(manual,[{slot_id:"owner-main"}]);
+  const duplicate=await q(`SELECT payload->>'programmeId' FROM ppw_ledger_events
+   WHERE world_id=$1 AND event_type='PROGRAMME_STARTED' AND payload->>'promotionId'=$2
+   GROUP BY 1 HAVING count(*)>1`,[promotionId]);
+  assert.equal(duplicate.length,0);
+  assert.equal(counts.providerCalls,0);
+ }finally{await db.close();}
+});

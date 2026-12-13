@@ -259,6 +259,7 @@ test("signed manager books, advances and reads actual certified weeks",async({pa
     if(!baseline||await afterBell.count()){
      await tap(afterBell);
      if(commercial&&!baseline){
+      await tap(game(page).getByRole("heading",{name:"The night in numbers"}));
       const distribution=game(page).getByText("PPV DISTRIBUTION",{exact:true});
       await expect(distribution).toBeVisible();
       await distribution.scrollIntoViewIfNeeded();

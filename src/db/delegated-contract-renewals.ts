@@ -1,5 +1,5 @@
 import type {SqlRows} from "./world-operations.js";
-import {agreedNextTermSql} from "./contract-renewal-status-sql.js";
+import {agreedNextTermSql,expiryInstructionSql} from "./contract-renewal-status-sql.js";
 import {worldStaff} from "../domain/world-staff.js";
 import {delegatedRenewalTerms,type RenewalStrategy} from "../domain/delegated-renewal.js";
 import {marketWeeklyValue,canAcceptTerms,type PersonEconomics,
@@ -32,6 +32,7 @@ function readTasks(tx:SqlRows,worldId:string,week:number){
     AND c.start_week_index=q.source_start_week_index
     AND $2 BETWEEN c.start_week_index AND c.expires_week_index
     AND NOT EXISTS (${agreedNextTermSql("c")})
+    AND NOT EXISTS (${expiryInstructionSql("c")})
     AND NOT EXISTS(SELECT 1 FROM ppw_contract_renewal_proposals r WHERE r.world_id=c.world_id
      AND r.contract_id=c.contract_id AND r.status='PENDING')
     AND NOT EXISTS(SELECT 1 FROM ppw_contract_offers o WHERE o.world_id=c.world_id

@@ -457,7 +457,7 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
     management.append(createChoiceDialog("On-screen manager",current?.personId??"",choices,
      value=>void assignManager(value||null),saving||!view.canEditCareerProject));
    }else management.append(button(current?"Change manager":"Choose manager",()=>void chooseManager(),saving||!view.canEditCareerProject));
-   management.append(el("p","","Book the manager into a character segment to use the pairing on screen."));
+   management.append(el("p","","Cast the manager alongside their client in a promo, interview or celebration. The pairing can affect the crowd reaction, and a live appearance uses a date and the signed fee."));
    const pairing=disclosure("Manager assignment"+(current?" · "+current.name:""),management);
    pairing.open=!!managerChoices||success.startsWith("On-screen");
    repertoire.append(pairing);

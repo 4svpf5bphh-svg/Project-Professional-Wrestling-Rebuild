@@ -729,6 +729,7 @@ test("signed show results reveal one timeline and gate the recap, archive and Me
    expect(mediaRequests).toHaveLength(1);
    await expect.poll(()=>review().length).toBe(2);
    await after.click();
+   await report.getByRole("heading",{name:"The night in numbers"}).click();
    await expect(report.getByText("$120,000",{exact:true})).toBeVisible();
    await expect(report.getByText("$88,000",{exact:true})).toBeVisible();
    await capture("after-bell",report.getByText("$88,000",{exact:true}));

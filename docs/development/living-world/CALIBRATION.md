@@ -1,5 +1,40 @@
 # Living World — reusable calibration evidence
 
+## 2026-12-13 · MPR8.5 · Full AI season
+
+The existing 52-week World Lock regression passed on disposable PostgreSQL 16 with the CI statement timeout. All eight AI companies survived annual recalibration, with 471 completed shows across the season. [Evidence](../mpr8-5/EVIDENCE.md#signed-results-return-and-52-week-verification).
+
+
+
+
+## 2026-12-13 · MPR8.5 · Matched management reads and opt-in cost
+
+Home, contract, Planner, card editor and Results retained their request and SQL statement budgets, with a quiet ten-second Home idle window. A fixed-identity weekly replay recorded 11 additional statements, five write statements and eight changed rows when the delegated Head Booker started and certified a rivalry chapter. [Evidence](../mpr8-5/EVIDENCE.md).
+
+## 2026-12-13 · MPR8.5 · Matched default World Lock
+
+The combined shared week with existing card delegation used five requests, 592 SQL statements and 242 changed rows on both trees. Enabling autonomous programme creation remains a separate opt-in. The four legacy v17 request and publication snapshots reproduced exactly on the integration tree. [Evidence](../mpr8-5/EVIDENCE.md).
+
+## 2026-12-13 · MPR8.5 · Almanac coverage
+
+The existing World Heritage authorization statement also reads up to eight seasons of published checkpoint totals. The confirmed 47-of-52 fixture yields no annual awards or Hall induction. A complete archive can have an empty class. The certified retirement, annual awards and repeat rollover checks pass. [Evidence](../mpr8-5/EVIDENCE.md).
+
+## 2026-12-13 · MPR8.5 · Ringside evidence
+
+The owned show projection adds the exact intervention outcome and safe on-air bout context using the loaded card and certified receipts. The existing editorial dispatch, budgets and cache remain in use. The 92 targeted cases passed. [Evidence](../mpr8-5/EVIDENCE.md).
+
+## 2026-12-13 · MPR8.5 · After the Bell
+
+The signed debrief reuses the results view and its existing bounded optional Right Hand read. On-screen pairings add no fee unless the manager is actually booked. Contract expiry records a private certified departure only when there was an instruction and the term ended. No extra provider calls. [Evidence](../mpr8-5/EVIDENCE.md).
+
+## 2026-12-13 · MPR8.5 · Delegated programme career
+
+The signed preview had no writes. The twelve-week two-promotion lifecycle used 6,867 SQL statements and 1,343 write statements, with no provider requests. It certified four episodes of a rivalry at a planned PPV, then a solo journey before revocation. The existing eight-rival scenario passed. [Evidence](../mpr8-5/EVIDENCE.md).
+
+## 2026-12-13 · MPR8.5 · Contract Desk and renewal batch
+
+With 120 owned and 480 rival contracts, baseline and candidate both used five statements and returned 122 rows. Encoded SQL results were 75,658 and 77,938 bytes. Six queued instructions settled through the existing three-statement preparation batch, and its empty pass remained one statement. [Evidence](../mpr8-5/EVIDENCE.md).
+
 ## 2026-12-13 · MPR8.4.2 · Ringside creative freedom candidate
 
 v17 gives Sol ordinary match action and keeps certified outcomes and durable consequences with the World. Same-input publication retained all 13 legitimate recaps, up from 12, including all three synthetic Ascension recaps. Generation and cache stayed at 14 and 1 SQL statements with the same token ceilings. The fixed-identity signed weekly lock used 592 statements and 242 changed rows on both v16 and v17, with zero provider requests. Signed Results proves exact text through reveal and reload, plus certified recovery for malformed or contradictory model output. Resume from the verified remote branch tip. Exact-head Verify rebuild and authentic original-main Genesis are the release-review gates. The last finish-claim check changes no request or query budgets. Genuine live acceptance follows separate owner-authorised release. [Evidence](../mpr8-4-2/EVIDENCE.md).
