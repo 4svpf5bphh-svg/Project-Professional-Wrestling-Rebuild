@@ -1,4 +1,12 @@
-# Current PPW development state — MPR8.4 commissioned
+# Current PPW development state — MPR8.4.1 commissioned
+
+## 2026-12-13 — MPR8.4.1 Live hotfixes and Ringside parity — commissioned, not started
+
+Branch `multiplayer-readiness/mpr8-4-1-live-hotfixes` from 970ca223326e5b273551b40736a90595753c86b4. Read [MPR8.4.1](MPR8-4-1-LIVE-HOTFIXES.md), CODEX-START, original lab SYSTEM.txt and FINDINGS. P0 W46 Lottery mask AAAAFARARAF, zero of four AI recaps survived; exact raw rejected text not retained. Fix prompt-to-publish parity and six other owner defects. Genuine provider output acceptance outstanding; no paid call without approval. Complete A–C, no production, release, reset, cron, or MPR9. Documentation-only commissioning.
+
+## 2026-12-13 — MPR8.4 released
+
+PR #197 squash 970ca223326e5b273551b40736a90595753c86b4; exact tested 7117a155 tree, Verify rebuild 49105189650 and Genesis 49105189741 passed. Four authorised old backups deleted, fresh br-hidden-king-zauyrq8u READY no compute; migration 0241 applied, 537 booking records, 536 completed shows, 1 control, 566 assessments preserved, all delegation flags off. Y1 W46 OPEN revision 1460 at release. Vercel READY and public checks passed. Owner W47 playtest reported seven defects, AI all-four-recap fallback verified. No historical regeneration or live mutation in investigation.
 
 ## 2026-12-13 · MPR8.4 · Final release corrections
 
