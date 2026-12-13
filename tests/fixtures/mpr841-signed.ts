@@ -10,14 +10,15 @@ import {revealAllOwnedResults} from "../fixtures/reveal-results.js";
 import {pack,publishFixture,sample} from "../fixtures/mpr841.js";
 
 
-export function signedResults(name:"classic"|"lottery"|"archive"){test("signed Results publication "+name,async({page},info)=>{
+export function signedResults(name:"classic"|"lottery"|"archive"|"week51"){test("signed Results publication "+name,async({page},info)=>{
  test.skip(!process.env.PPW_M8_DATABASE_URL,"Loopback only");
  const database=disposableDatabaseUrl(process.env.PPW_M8_DATABASE_URL).href,db=postgresPool(database);
  const out=process.env.PPW_M8_EVIDENCE??info.outputPath("screens");
  mkdirSync(out,{recursive:true});
  const returned=process.env.PPW_RINGSIDE_IMPORT;
- const raw=returned&&name!=="archive"?readFileSync(resolve(returned,name+".json"),"utf8"):sample(name);
+ const raw=returned&&(name==="classic"||name==="lottery")?readFileSync(resolve(returned,name+".json"),"utf8"):sample(name);
  const {worldId,show,request,diagnostics,review}=await publishFixture(db.pool,name,raw).finally(()=>db.close());
+ if(!review)throw new Error("Expected a published article");
  expect(request).toEqual(JSON.parse(readFileSync(pack+"/"+name+".request.json","utf8")));
  const origins=recapProvenance(diagnostics.fields,diagnostics.details);
  const pairs=review.slots.map((slot,i)=>({...origins[i],raw:JSON.parse(raw).slots["card_"+i],published:slot}));
@@ -70,7 +71,7 @@ export function signedResults(name:"classic"|"lottery"|"archive"){test("signed R
   console.log("Cache reads",host.samples.filter(s=>s.path==="/api/results-commentary"));
   await page.reload();
   await expect(page.locator(".ppw-ringside-slot").last()).toContainText(review.slots.at(-1)!.recap);
-  if(name!=="archive"){
+  if(name==="classic"||name==="lottery"){
    const button=(name:string)=>page.getByRole("button",{name,exact:true});
    const reads=()=>host.samples.filter(s=>s.path==="/api/media-scrum");
    const openPanel=async()=>{
@@ -111,7 +112,7 @@ export function signedResults(name:"classic"|"lottery"|"archive"){test("signed R
    }
   }
   expect(host.providerRequests).toBe(0);
-  if(!returned)for(const pair of pairs)expect(pair.published.recap).toBe(pair.raw.recap);
+  if(!returned||name==="week51"||name==="archive")for(const pair of pairs)expect(pair.published.recap).toBe(pair.raw.recap);
   expect(origins.filter(x=>x.source==="engine")).toEqual([]);
  }finally{await host.close();}
 });

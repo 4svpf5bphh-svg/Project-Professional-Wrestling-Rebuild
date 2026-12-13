@@ -10,10 +10,12 @@ import {loadRingsideCommentary,inspectRingsideFixture} from "../../src/db/ringsi
 import {DEFAULT_RINGSIDE_SETTINGS} from "../../src/domain/ringside-settings.js";
 import {creativeRingsideFieldValidator} from "../../src/domain/ringside-editorial.js";
 import {openAiIncentiveModel} from "../../src/domain/openai-incentive-policy.js";
-import {seedMilestone8World,managerId,promotionId,disposableDatabaseUrl} from "./milestone8-local-world.js";
+import {seedMilestone8World,managerId,promotionId,rivalManagerId,disposableDatabaseUrl} from "./milestone8-local-world.js";
 import type {MatchBeat} from "../../src/domain/certified-match-beats.js";
 import {readCanonicalMatchLayout} from "../../src/domain/match-sides.js";
-export const pack="docs/development/mpr8-4-1";
+const historicalPack="docs/development/mpr8-4-1";
+export const pack="docs/development/mpr8-4-2";
+export const ringsideCards=["classic","lottery","archive","week51"] as const;
 type Bout={sides:string[][];minutes:number;stars:number;crowd:number;finish:string;title?:string;prior?:number;beats?:MatchBeat[]};
 const omega:Bout={sides:[["Kenny Omega"],["MJF"]],minutes:27,stars:4.75,crowd:96,finish:"CLEAN_PIN",
  beats:[{kind:"SIGNATURE",person:"Kenny Omega",move:"One Winged Angel"},{kind:"NEAR_FALL",cover:"Kenny Omega",escape:"MJF"}]};
@@ -29,14 +31,22 @@ const cards:Record<string,Bout[]>={
   {sides:[["Místico"],["William Regal"]],minutes:13,stars:3.75,crowd:74,finish:"CLEAN_PIN",beats:[{kind:"NEAR_FALL",cover:"William Regal",escape:"Místico"}]},
   {sides:[["Mayu Iwatani"],["Maki Itoh"]],minutes:19,stars:4.25,crowd:91,finish:"SUBMISSION",title:"CWA Women's Championship",prior:1},
   {sides:[["The Undertaker"],["Samoa Joe"]],minutes:24,stars:4.5,crowd:94,finish:"RETRIEVAL",title:"CWA World Championship"}],
- archive:[omega]
+ archive:[omega],
+ week51:[
+  {sides:[["Austin Gunn","Colten Gunn"],["Chris Sabin","Yoshiki Inamura"]],minutes:15,stars:3.5,crowd:78,finish:"CLEAN_PIN",
+   beats:[{kind:"HOT_TAG",out:"Austin Gunn",in:"Colten Gunn"}]},
+  {sides:[["Mr. Perfect"],["Matt Riddle"]],minutes:12,stars:3.25,crowd:73,finish:"SUBMISSION",
+   beats:[{kind:"NEAR_FALL",cover:"Matt Riddle",escape:"Mr. Perfect"},{kind:"SIGNATURE",person:"Matt Riddle",move:"Floating Bro"}]},
+  {sides:[["Místico"],["William Regal"]],minutes:13,stars:3.75,crowd:74,finish:"CLEAN_PIN",
+   beats:[{kind:"NEAR_FALL",cover:"William Regal",escape:"Místico"}]}
+ ]
 };
-export async function publishFixture(pool:TransactionPool,kind:string,raw:string){
+export async function publishFixture(pool:TransactionPool,kind:string,raw:string,finishReason="stop"){
  disposableDatabaseUrl(process.env.PPW_M8_DATABASE_URL);
  const worldId="parity-"+randomUUID(),showId="lab-"+kind,token=randomUUID(),playerId=managerId;
  const scope={worldId,promotionId,showId,playerId};
  await seedMilestone8World(pool,worldId,{commercial:true,secondManager:true});
- const bouts=cards[kind]!,regular=kind==="archive";
+ const bouts=cards[kind]!,regular=kind==="archive"||kind==="week51";
  const receipt:CompletedShowReceipt={worldId,promotionId,showId,year:1,week:3,resolutionId:"lab",crowdResponse:85,
   matches:bouts.flatMap(({finish,crowd},position)=>finish==="INTERVIEW"?[]:[{matchId:"slot-"+position,position,crowdResponse:crowd,actualFinish:finish,actualWinnerSide:"A"}]),
   segments:kind==="classic"?[{slotId:"slot-1",position:1,kind:"INTERVIEW",outcome:"HAPPENS",crowdResponse:87,ratingStars:4}]:[]};
@@ -45,7 +55,7 @@ export async function publishFixture(pool:TransactionPool,kind:string,raw:string
   const args=[worldId,promotionId,showId];
   await tx.query("UPDATE ppw_worlds SET week=4,phase='UPDATING' WHERE world_id=$1",[worldId]);
   await tx.query(`INSERT INTO ppw_booking_drafts(world_id,promotion_id,draft_id,year,week,status,show_day,booking_class,event_type,show_name)
-   VALUES($1,$2,$3,1,3,'SUBMITTED',7,$4,$5,$6)`,[...args,regular?"REGULAR":"PREMIUM",regular?"REGULAR":"MAJOR",regular?"CWA Weekly":"The Lottery"]);
+   VALUES($1,$2,$3,1,3,'SUBMITTED',7,$4,$5,$6)`,[...args,regular?"REGULAR":"PREMIUM",regular?"REGULAR":"MAJOR",kind==="week51"?"CWA Ascension":regular?"CWA Weekly":"The Lottery"]);
   if(kind==="lottery"){
    await tx.query("UPDATE ppw_booking_drafts SET show_series_id='lottery-series' WHERE world_id=$1 AND draft_id=$2",[worldId,showId]);
    await tx.query("INSERT INTO ppw_kp_series_posters(world_id,promotion_id,series_id,player_id,style) VALUES($1,$2,'lottery-series',$3,'AFTERSHOCK')",[worldId,promotionId,managerId]);
@@ -106,20 +116,32 @@ export async function publishFixture(pool:TransactionPool,kind:string,raw:string
   calls++;
   assert.deepEqual(JSON.parse(String(init?.body)),request);
   assert.doesNotMatch(String(init?.body),/PRIVATE-CANARY/);
-  return Response.json({choices:[{finish_reason:"stop",message:{content:raw}}],usage:{prompt_tokens:1,completion_tokens:1,total_tokens:2}});
+  return Response.json({choices:[{finish_reason:finishReason,message:{content:raw}}],usage:{prompt_tokens:1,completion_tokens:1,total_tokens:2}});
  },"OPENAI","UPDATE",token,undefined,{...openAiIncentiveModel("RESULTS"),key:"fixture",dailyCap:200000,validThrough:Date.now()+60000});
- assert.equal(result.status,"ready");assert.equal(calls,1);
+ assert.equal(calls,1);
  assert.deepEqual(await loadRingsideCommentary(pool,scope,undefined),{status:"pending"});
  const diagnostics=await withWorldTransaction(pool,async tx=>{
   await tx.query("UPDATE ppw_world_update_jobs SET state='READY',claim_until=null,claim_token=null WHERE world_id=$1",[worldId]);
   await tx.query("UPDATE ppw_world_update_runs SET state='COMPLETE',public_state='READY',finished_at=now() WHERE world_id=$1",[worldId]);
   await tx.query("UPDATE ppw_worlds SET phase='OPEN' WHERE world_id=$1",[worldId]);
-  const [saved]=await tx.query<{editorial_diagnostics:{fields:string;details?:string}[]}>("SELECT editorial_diagnostics FROM ppw_ringside_reports WHERE world_id=$1",[worldId]);
+  const [saved]=await tx.query<{report_json:unknown;editorial_diagnostics:{fields:string;details?:string}[]}>(
+   "SELECT report_json,editorial_diagnostics FROM ppw_ringside_reports WHERE world_id=$1",[worldId]);
+  assert.doesNotMatch(JSON.stringify(saved),/PRIVATE-CANARY|REJECTED-DRAFT-CANARY/);
+  if(result.status!=="ready")assert.equal(saved!.report_json,null);
   return saved!.editorial_diagnostics[0]!;
  });
- assert.deepEqual(await loadRingsideCommentary(measured(cache),scope,undefined),result);
+ const cached=await loadRingsideCommentary(measured(cache),scope,undefined,async()=>{
+  throw new Error("A cached read must not dispatch");
+ });
+ await assert.rejects(loadRingsideCommentary(pool,{...scope,playerId:rivalManagerId},undefined),
+  /unavailable to this controller/);
+ if(result.status!=="ready"){
+  assert.equal(cached.status,"unavailable");
+  return {generation,cache,worldId,show,request,reasons:[],diagnostics,review:null};
+ }
+ assert.deepEqual(cached,result);
  const validate=creativeRingsideFieldValidator(show);
  const reasons=show.entries.map((_,slotIndex)=>{try{validate({slotIndex,field:"recap"},JSON.parse(raw).slots["card_"+slotIndex]?.recap);return null;}catch(e){return (e as Error).message;}});
  return {generation,cache,worldId,show,request,reasons,diagnostics,review:result.review};
 }
-export const sample=(name:string)=>readFileSync(pack+"/"+name+".raw.json","utf8");
+export const sample=(name:string)=>readFileSync((name==="week51"?pack:historicalPack)+"/"+name+".raw.json","utf8");

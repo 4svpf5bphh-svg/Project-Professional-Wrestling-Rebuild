@@ -2,7 +2,7 @@
  * Every returned passage must pass the existing hard factual validator.
  */
 import type {CompletedShowView,ShowResultEntry} from "../db/show-results-view.js";
-import {buildVerifiedRingsideFallback,creativeRingsideFieldValidator,RingsideSlotValidationError,
+import {buildVerifiedRingsideFallback,ringsideDecisionText,creativeRingsideFieldValidator,RingsideSlotValidationError,
  removeVerbatimRecapEchoes,scrubRingsidePrivateMetadata,validateRingsideCopy,
  ringsideReaderQualityIssue,withOccasionalWrestlingHistory,verifiedRingsideDialogue,type RingsideCopy}
  from "./ringside-editorial.js";
@@ -132,9 +132,7 @@ function detailRule(error:unknown):RecapRule{
 }
 // An ending is an actual decision, not an early attempt or a prediction.
 function hasDecision(entry:ShowResultEntry,body:string){
- const text=body.replace(/\b(?:pinfall|submission|cover|retrieval) (?:attempt|try|threat)\b/gi,"")
-  .replace(/\b(?:attempted|tried|teased|went for|threatened) (?:a |the )?(?:pinfall|submission|cover|retrieval)\b/gi,"")
-  .replace(/\b(?:nearly|almost|never|did not|didn['’]t|could not|failed to) [^.!?;]{1,50}/gi,"");
+ const text=ringsideDecisionText(body);
  switch(entry.outcome){
   case "CLEAN_PIN":case "FLASH_PIN":return /\b(?:pinfall(?! attempt)|pinned|took the pin|pin gave [^.!?]{1,40} the win|three[- ]count|counted three|(?:cover|held|down|shoulders)[^.!?]{0,45}\bthree|win with a later cover)\b/i.test(text);
   case "SUBMISSION":return /\b(?:tapped(?: out)?|forced (?:a |the )?tap|submitted|by submission|submission victory)\b/i.test(text);

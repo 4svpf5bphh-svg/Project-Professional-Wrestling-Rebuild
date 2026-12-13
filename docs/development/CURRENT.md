@@ -1,4 +1,9 @@
-# Current PPW development state — MPR8.4.2 commissioned
+# Current PPW development state — MPR8.4.2 candidate
+
+## 2026-12-13 · MPR8.4.2 · Ringside creative freedom candidate
+
+v17 gives Sol ordinary match action and keeps certified outcomes and durable consequences with the World. Same-input publication retained all 13 legitimate recaps, up from 12, including all three synthetic Ascension recaps. The generation/cache path stayed at 14/1 SQL statements with the same token ceilings. Signed Results proves exact text through reveal and reload, plus certified recovery for malformed or contradictory model output. Resume from the verified remote branch tip. Exact-head Verify rebuild and authentic original-main Genesis are the release-review gates. Genuine live acceptance follows separate owner-authorised release. [Evidence](mpr8-4-2/EVIDENCE.md).
+
 
 ## 2026-12-13 — MPR8.4.2 Ringside creative freedom — commissioned, not started
 

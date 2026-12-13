@@ -60,7 +60,7 @@ test("Sol separates legal connective action from new decisive spots, format viol
  check(5,original+" MJF won over the crowd.",true);
  check(5,"Omega kicked out of MJF's One Winged Angel at two. Then MJF pinned Omega.");
  check(5,"MJF escaped Omega's One Winged Angel at two. Control changed hands as the match opened up. Omega then took a pin.");
- check(5,original+" MJF kicked out again at two.");
+ check(5,"MJF kicked out again at two. "+original,true);
  check(5,"Omega made a hot tag to his partner. "+original);
  check(5,original+" Omega swung a chair.");
  check(5,original+" MJF was taken to hospital.");

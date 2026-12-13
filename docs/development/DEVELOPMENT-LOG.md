@@ -1,5 +1,10 @@
 ## 2026-12-13 — MPR8.4.2 Ringside creative freedom — commissioned, not started
 
+## 2026-12-13 · MPR8.4.2 · Ringside creative freedom candidate
+
+v17 gives Sol ordinary match action and keeps certified outcomes and durable consequences with the World. Same-input publication retained all 13 legitimate recaps, up from 12, including all three synthetic Ascension recaps. The generation/cache path stayed at 14/1 SQL statements with the same token ceilings. Signed Results proves exact text through reveal and reload, plus certified recovery for malformed or contradictory model output. Resume from the verified remote branch tip. Exact-head Verify rebuild and authentic original-main Genesis are the release-review gates. Genuine live acceptance follows separate owner-authorised release. [Evidence](mpr8-4-2/EVIDENCE.md).
+
+
 Branch `multiplayer-readiness/mpr8-4-2-ringside-creative-freedom` from released 28863c915236b33efebb14cda08647223524cb7c. Owner approved material-facts-only editorial policy; ordinary reversible wrestling action is creative. Read [MPR8.4.2](MPR8-4-2-RINGSIDE-CREATIVE-FREEDOM.md), CODEX-START, prior evidence. Complete targeted implementation and real-pipeline automated acceptance, no API setup or extra provider calls. Genuine next-live acceptance remains pending. No production, merge, deployment, cron or MPR9. Documentation-only commission.
 
 ## 2026-12-13 — MPR8.4.1 released; live AI acceptance failed

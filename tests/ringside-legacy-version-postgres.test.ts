@@ -5,15 +5,16 @@ import {postgresPool} from "../src/db/postgres.js";
 import {withWorldTransaction} from "../src/db/transaction.js";
 import {createWorld,addPromotion} from "../src/db/world-operations.js";
 import {loadRingsideCommentary} from "../src/db/ringside-commentary.js";
-import {RINGSIDE_PROMPT_VERSION,RINGSIDE_LEGACY_VERSION}
+import {RINGSIDE_PROMPT_VERSION,RINGSIDE_PREVIOUS_VERSION,RINGSIDE_LEGACY_VERSION}
  from "../src/domain/ringside-editorial.js";
 
 const url=process.env.PPW_NEON_TEST_URL;
-test("An immutable legacy v4 article takes priority over newer v5 attempts in one owner-scoped query",{
+for(const version of [RINGSIDE_LEGACY_VERSION,RINGSIDE_PREVIOUS_VERSION])
+test("An immutable "+version+" article takes priority over a current attempt",{
  skip:!url?"No disposable PostgreSQL":false
 },async()=>{
  const suffix=randomUUID(),worldId="legacy-ringside-"+suffix;
- const promotionId="promotion",showId="show",playerId="author";
+ const promotionId="promotion",showId="show",playerId="author-"+suffix;
  const db=postgresPool(url!,3);
  const copy={showHeadline:"The champion had the last word",
   opening:"It was a noisy night at ringside.",
@@ -40,7 +41,7 @@ test("An immutable legacy v4 article takes priority over newer v5 attempts in on
      state,attempts,claim_token,claim_until,report_json)
     VALUES($1,$2,$3,$4,$6,'original','READY',1,$7,now()-interval '1 hour',$8::jsonb),
      ($1,$2,$3,$5,$6,'replacement','FAILED',2,$9,now()-interval '1 hour',NULL)`,
-    [worldId,promotionId,showId,RINGSIDE_LEGACY_VERSION,
+    [worldId,promotionId,showId,version,
      RINGSIDE_PROMPT_VERSION,"a".repeat(64),randomUUID(),JSON.stringify(copy),
      randomUUID()]);
   });
@@ -55,7 +56,7 @@ test("An immutable legacy v4 article takes priority over newer v5 attempts in on
     SELECT prompt_version,state,report_json FROM ppw_ringside_reports
     WHERE world_id=$1 AND show_id=$2 ORDER BY prompt_version`,[worldId,showId]));
   assert.equal(saved.length,2);
-  assert.deepEqual(saved.find(x=>x.prompt_version===RINGSIDE_LEGACY_VERSION)?.report_json,copy);
+  assert.deepEqual(saved.find(x=>x.prompt_version===version)?.report_json,copy);
   assert.equal(saved.find(x=>x.prompt_version===RINGSIDE_PROMPT_VERSION)?.state,"FAILED");
  }finally{
   await withWorldTransaction(db.pool,async tx=>{

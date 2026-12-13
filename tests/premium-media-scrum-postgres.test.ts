@@ -78,6 +78,8 @@ test("certified PPV scrum records first owner response once, preserves outcomes 
   assert.deepEqual(await readPremiumScrum(db.pool,scope),initial);
   await syntheticVersion("ringside-v16");
   assert.deepEqual(await readPremiumScrum(db.pool,scope),rewritten);
+  await syntheticVersion("ringside-v17");
+  assert.deepEqual(await readPremiumScrum(db.pool,scope),rewritten);
   assert.equal((await answerPremiumScrum(db.pool,scope,"MAIN_EVENT",1)).saved,true);
   assert.equal((await answerPremiumScrum(db.pool,scope,"MAIN_EVENT",1)).saved,false,
    "repeated submission cannot duplicate an answer");
