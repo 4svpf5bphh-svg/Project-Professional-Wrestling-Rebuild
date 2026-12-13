@@ -23,7 +23,7 @@ export function careerLine(e:CareerEpisode){
 }
 export function workingLine(c:WorkingChange){
  return date(c.week)+" · "+(c.team?"Teammates":"Opponents")+" · "+c.shows+
-  (c.strain?" poor":" strong")+" outings · professional trust "+signed(c.delta);
+  (c.strain?" poor":" strong")+" outings · professional trust "+(c.delta?signed(c.delta):"unchanged");
 }
 export function lossReply(episodes:CareerEpisode[],week:number,decision:string,ambition?:string|null){
  const results=episodes.filter(e=>e.week===week&&["WIN","LOSS","NO_WINNER","NO_MATCH"].includes(e.kind));

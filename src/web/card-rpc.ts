@@ -1,3 +1,5 @@
+import {previewHeadBooker} from "../db/head-booker.js";
+import {readNotebook} from "../db/bookers-notebook-sql.js";
 import {readLockerRoom} from "../db/locker-room.js";
 import {PRODUCTION_LEVELS} from "../domain/staff-production.js";
 import {changeBookingSkeleton,readBookingSkeletons} from "../db/booking-skeletons.js";
@@ -50,7 +52,7 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
  const p=input as Record<string,unknown>;
  const id=(name:string)=>{const x=p[name];if(typeof x!=="string"||!x||x.length>200)throw new Error("Invalid "+name);return x;};
  const worldId=id("worldId"),promotionId=id("promotionId");
- const showId=["load","talent","save","ready","creativeConsent","results"].includes(method)?
+ const showId=["load","talent","previewHeadBooker","save","ready","creativeConsent","results"].includes(method)?
   id("showId"):"";
  if(method==="overview")return overviewAsActor(context,worldId);
  if(method==="setSharedDarkWeek"){
@@ -181,6 +183,7 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
  if(method==="programmes")return programmeWorkspaceAsActor(context,worldId,promotionId);
  if(method==="stables")return stableWorkspaceAsActor(context,worldId,promotionId);
  if(method==="tagTeams")return tagTeamWorkspaceAsActor(context,worldId,promotionId);
+ if(method==="notebook")return readNotebook(context.pool,partnerScope);
  if(method==="lockerRoom")return readLockerRoom(context.pool,partnerScope);
  if(method==="backstagePromises"){
   if(p.view!=="OUTSTANDING"&&p.view!=="HISTORY")throw new Error("Invalid Backstage Promises view");
@@ -514,6 +517,7 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
  if(method==="setStaffContinuity"){
   const fallback=p.allowUnfinishedFallback,logistics=p.allowLogisticsFallback;
   const renew=p.autoRenewSameTerms;
+  if(p.aiHeadBooker!==undefined&&typeof p.aiHeadBooker!=="boolean")throw Error("Invalid Head Booker consent");
   const days=p.permittedDays,venues=p.permittedVenueIds;
   if(typeof fallback!=="boolean"||typeof logistics!=="boolean"||
    (renew!==undefined&&typeof renew!=="boolean")||
@@ -521,7 +525,7 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
    !Array.isArray(venues)||venues.some(x=>typeof x!=="string"))
    throw new Error("Invalid staff delegation");
   return setStaffContinuityAsActor(context,{worldId,promotionId,
-   requestId,expectedRevision,allowUnfinishedFallback:fallback,
+   requestId,expectedRevision,allowUnfinishedFallback:fallback,aiHeadBooker:p.aiHeadBooker,
    allowLogisticsFallback:logistics,autoRenewSameTerms:renew as boolean|undefined,
    permittedDays:days as number[],permittedVenueIds:venues as string[]});
  }
@@ -679,6 +683,8 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
  }
  if(method==="endProgramme")return endProgrammeAsActor(context,{
   worldId,promotionId,requestId,expectedRevision,programmeId:id("programmeId")});
+ if(method==="previewHeadBooker")return previewHeadBooker(context.pool,{
+  worldId,promotionId,showId,requestId,expectedRevision,playerId:context.actor.playerId});
  if(method==="save"){
   if(!Array.isArray(p.matches)||!Array.isArray(p.runningOrder)||
    (p.segments!==undefined&&!Array.isArray(p.segments)))

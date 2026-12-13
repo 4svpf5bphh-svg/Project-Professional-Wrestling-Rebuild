@@ -25,7 +25,12 @@ export async function markPreparedShowReady(pool:TransactionPool,input:MarkPrepa
     worldId:input.worldId,playerId:input.playerId,
     requestId:input.requestId,expectedRevision:input.expectedRevision,
     commandType:"MARK_PREPARED_SHOW_READY",requiresOpenWeek:true,
-    execute:async tx=>{
+    execute:tx=>checkAndPrepareShow(tx,input),
+  });
+}
+
+/** Shared checks for an explicit confirmation or a locked Head Booker mandate. */
+export async function checkAndPrepareShow(tx:import("./world-operations.js").SqlRows,input:Pick<MarkPreparedShowInput,"worldId"|"playerId"|"promotionId"|"showId">){
       const control=await tx.query<{draft_id:string;year:number;week:number;show_day:number|null;
         venue_id:string|null;show_economics_enabled:boolean;has_incidents:boolean}>(
         `SELECT d.draft_id,d.year,d.week,d.show_day,d.venue_id,w.show_economics_enabled,
@@ -129,6 +134,4 @@ export async function markPreparedShowReady(pool:TransactionPool,input:MarkPrepa
         preparedForLock:true,fingerprint,
         ...(snapshot?{expectedDemand:snapshot.expectedDemand,
          ticketYield:snapshot.ticketYield}:{})};
-    },
-  });
-}
+  }

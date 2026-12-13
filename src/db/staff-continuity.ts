@@ -5,7 +5,7 @@ export interface SetStaffContinuityInput {
   worldId:string;playerId:string;promotionId:string;
   requestId:string;expectedRevision:number;allowUnfinishedFallback:boolean;
   allowLogisticsFallback?:boolean;permittedDays?:number[];permittedVenueIds?:string[];
-  autoRenewSameTerms?:boolean;
+  autoRenewSameTerms?:boolean;aiHeadBooker?:boolean;
 }
 /** Player-authored BEFORE Lock; actor ID comes from verified middleware.
  * Staff cannot rewrite existing card scripts, negotiate or create authority
@@ -14,6 +14,7 @@ export interface SetStaffContinuityInput {
 export async function setStaffContinuity(pool:TransactionPool,input:SetStaffContinuityInput){
   if(!input.promotionId||input.promotionId.length>200 ||
       typeof input.allowUnfinishedFallback!=="boolean")throw new Error("Invalid staff continuity setting");
+  if(input.aiHeadBooker!==undefined&&typeof input.aiHeadBooker!=="boolean")throw Error("Invalid Head Booker consent");
   if(input.autoRenewSameTerms!==undefined&&typeof input.autoRenewSameTerms!=="boolean")
    throw new Error("Invalid Talent Manager consent");
   const days=input.permittedDays??[],venues=input.permittedVenueIds??[];
@@ -46,7 +47,12 @@ export async function setStaffContinuity(pool:TransactionPool,input:SetStaffCont
         if(employed.length!==1)throw new Error("Hire a Talent Manager before enabling delegated renewals");
       }
       await tx.query(
-        `INSERT INTO ppw_staff_continuity_settings
+        `WITH policy AS (
+           UPDATE ppw_promotion_controls SET ai_head_booker=$11
+           WHERE world_id=$1 AND promotion_id=$2 AND player_id=$3 AND active
+            AND $11::boolean IS NOT NULL AND ai_head_booker IS DISTINCT FROM $11
+         )
+         INSERT INTO ppw_staff_continuity_settings
            (world_id,promotion_id,owner_player_id,allow_unfinished_fallback,
             allow_logistics_fallback,permitted_days,permitted_venue_ids,
             auto_renew_same_terms)
@@ -64,7 +70,7 @@ export async function setStaffContinuity(pool:TransactionPool,input:SetStaffCont
                  ELSE ppw_staff_continuity_settings.auto_renew_same_terms END`,
         [input.worldId,input.promotionId,input.playerId,input.allowUnfinishedFallback,
          input.allowLogisticsFallback??false,days,venues,changeLogistics,
-         input.autoRenewSameTerms??false,input.autoRenewSameTerms!==undefined],
+         input.autoRenewSameTerms??false,input.autoRenewSameTerms!==undefined,input.aiHeadBooker??null],
       );
       return {promotionId:input.promotionId,allowUnfinishedFallback:input.allowUnfinishedFallback};
     },

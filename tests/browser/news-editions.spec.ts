@@ -101,8 +101,8 @@ for(const width of [320,390]){
     await digest.getByText("Alix Vale answers a challenge").click();
     await expect(digest.getByRole("link",{name:"Read results"})).toHaveAttribute("href","#/results");
     await expect(article).toContainText("Winter Crown");
-    await expect(article.getByText("A certified title change.")).toBeVisible();
-    await expect(article.getByText("Editorial opinion")).toBeVisible();
+    await expect(article.getByText("A certified title change.")).toHaveCount(0);
+    await expect(article.getByText("Editorial opinion")).toHaveCount(0);
     await expect(article.getByText("The desk expects a difficult first defence.")).toBeVisible();
     await expect(news.locator(".ppw-news-previous-weeks").getByText("Editorial opinion")).toHaveCount(0);
    }else{

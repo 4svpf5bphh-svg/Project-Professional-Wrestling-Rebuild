@@ -1227,15 +1227,15 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
       statementAction({...story,showId:story.showId||null},null):undefined;
      const item=isFeature?el("article","ppw-news-story"):document.createElement("details");
      const commentary=story.editorial?.commentary;
-     const editorialOpinion=official&&commentary?.trim()&&commentary.trim()!==story.summary.trim()
-      ?el("p","ppw-news-editorial",commentary):null;
-     editorialOpinion?.prepend(el("strong","ppw-news-opinion-label","Editorial opinion"));
+     const fallback=story.summary.trim().replace(/\s+/g," ").split(/(?<=[.!?]) /);
+     const article=el("p",official&&commentary?.trim()?"ppw-news-editorial":"",
+      commentary?.trim()||[...new Set(fallback)].join(" ")||story.title);
      if(!isFeature){
       if(!digest){digest=el("section","ppw-news-digest");digest.dataset.newsYear=String(story.year);digest.dataset.newsWeek=String(story.week);digest.append(el("h3","ppw-news-eyebrow","ELSEWHERE THIS WEEK"));section.append(digest);}
       const brief=item;brief.className="ppw-news-brief";
-      brief.append(el("summary","ppw-news-story-title",story.editorial?.headline??weeklyDisplayHeadline(story)),el("p","",story.summary),el("small","ppw-industry-muted",[story.promotionName,story.showName].filter(Boolean).join(" · ")));
+      brief.append(el("summary","ppw-news-story-title",story.editorial?.headline??weeklyDisplayHeadline(story)),article,el("small","ppw-industry-muted",[story.promotionName,story.showName,"Year "+story.year,"Week "+story.week].filter(Boolean).join(" · ")));
       brief.insertBefore(editorialThumbnail(story,"OFFICIAL"),brief.children[1]??null);
-      if(editorialOpinion)brief.append(editorialOpinion);
+
       if(story.id.startsWith("press:")&&story.promotionId===view.ownPromotionId&&port.openOwnResults)brief.append(btn("Read the completed PPV",()=>port.openOwnResults?.(story.showId)));
       if(story.id.startsWith("programme:official:")){
        const open=programmeResultButton(story,true);
@@ -1267,12 +1267,12 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
       item.append(el("span","ppw-news-desk",official?officialDesk:story.id===lead?"THE RUMOUR MILL":"AROUND THE CIRCUIT"),
        ...(!official?[el("span","ppw-v22-rumour",wild?"Unconfirmed gossip":"Unconfirmed report"),el("span","ppw-v22-visually-hidden",wild?"IN-GAME GOSSIP":"IN-GAME RUMOUR")]:[]),
        el("strong","ppw-news-story-title",story.editorial?.headline??weeklyDisplayHeadline(story)),
-       el("p","",official?story.summary:commentary??story.summary));
+       article);
       if(official&&(story.id.startsWith("title:unification:")||story.id.startsWith("event:"))){
        const label=story.id.startsWith("title:unification:")?"Unification special":"PPV special";
        item.prepend(el("span","ppw-special-issue",label));
       }
-      if(editorialOpinion)item.append(editorialOpinion);
+
       if(attribution)item.append(attribution);
       item.append(el("small","ppw-industry-muted",[story.promotionName,story.showName,
        "Year "+story.year,"Week "+story.week].filter(Boolean).join(" · ")));

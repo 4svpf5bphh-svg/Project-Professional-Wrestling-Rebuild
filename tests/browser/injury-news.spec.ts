@@ -27,6 +27,7 @@ test("iPhone shows verified match injury without fabricating current medical cle
  });
  await page.goto("/#/home");
  await expect(page.locator(".ppw-home-updates")).toBeVisible();
+ await page.locator(".ppw-home-updates:not([open]) > summary").click();
  await page.getByText("Reveal post-show updates",{exact:true}).click();
  await expect(page.getByRole("heading",{name:"Recent match injuries"})).toBeVisible();
  await expect(page.getByText("Alice suffered an injury")).toBeVisible();
@@ -65,6 +66,7 @@ test("iPhone clears mixed injury and title news without touching mandatory actio
  });
  await page.goto("/#/home");
  await expect(page.locator(".ppw-home-updates")).toBeVisible();
+ await page.locator(".ppw-home-updates:not([open]) > summary").click();
  await page.getByText("Reveal post-show updates",{exact:true}).click();
  await expect(page.getByText("Alice won World Championship")).toBeVisible();
  await expect(page.getByText("Alice suffered an injury")).toBeVisible();
@@ -98,6 +100,7 @@ test("iPhone lets a booker open and dismiss genuine return-to-ring clearance",as
  });
  await page.goto("/#/home");
  await expect(page.locator(".ppw-home-updates")).toBeVisible();
+ await page.locator(".ppw-home-updates:not([open]) > summary").click();
  await page.getByText("Reveal post-show updates",{exact:true}).click();
  await expect(page.getByRole("heading",{name:"Cleared to return"})).toBeVisible();
  await expect(page.getByText("Alice is available again")).toBeVisible();

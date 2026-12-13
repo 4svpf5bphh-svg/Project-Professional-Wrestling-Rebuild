@@ -7,8 +7,8 @@ import type {readStaffWorkspace} from "../db/staff-workspace.js";
 import type {ConsultationItem,StaffConsultation} from "../domain/staff-consultation.js";
 import {STAFF_ROLES,type StaffRole} from "../domain/world-staff.js";
 import {GORILLA_POLICIES,type GorillaPolicy} from "../domain/gorilla-position.js";
-import {staffMeetingDialogue,staffRecommendationVoice} from "./staff-meeting-voice.js";
-import {STAFF_PURPOSE,type StaffMeetingTarget} from "../domain/staff-meeting-brief.js";
+
+import {type StaffMeetingTarget} from "../domain/staff-meeting-brief.js";
 import {staffOfficeThemeClass} from "../domain/staff-office-themes.js";
 import {managementContractHorizon} from "../domain/backstage-management-context.js";
 import {staffOfficeBrand,staffOfficeSections} from "./staff-office-presentation.js";
@@ -20,7 +20,7 @@ export interface StaffPort{
  saveGorilla?(input:{requestId:string;expectedRevision:number;policy:GorillaPolicy}):Promise<unknown>;
  save(input:{requestId:string;expectedRevision:number;
   allowUnfinishedFallback:boolean;allowLogisticsFallback:boolean;
-  autoRenewSameTerms:boolean;
+  autoRenewSameTerms:boolean;aiHeadBooker?:boolean;
   permittedDays:number[];permittedVenueIds:string[]}):Promise<unknown>;
  hire(input:{requestId:string;expectedRevision:number;staffId:string;
   weeklySalary:number;termWeeks:52|104}):Promise<unknown>;
@@ -49,7 +49,7 @@ const urgencyRank={ACTION:0,WATCH:1,CLEAR:2};
 const agendaLabels={ACTION:"Needs attention",WATCH:"Worth a look",CLEAR:"Routine"};
 export function mountStaffDesk(root:HTMLElement,port:StaffPort,initialPane:StaffPane="MEETINGS"){
  let view:StaffView|null=null,loading=false,saving=false,error="",notice="";
- let fallback=false,logistics=false,autoRenew=false;
+ let headBooker=false,fallback=false,logistics=false,autoRenew=false;
  let gorillaPolicy:GorillaPolicy="STICK_TO_CARD";
  let days=new Set<number>(),venues=new Set<string>(),requestId="";
  let department:StaffRole="ROAD_AGENT",termWeeks:52|104=52;
@@ -63,7 +63,7 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort,initialPane:Staff
   if(view&&(view.year!==v.year||view.week!==v.week||view.worldRevision!==v.worldRevision)){
    consultation=undefined;consultError="";
   }
-  view=v;fallback=v.allowUnfinishedFallback;logistics=v.allowLogisticsFallback;
+  view=v;headBooker=!!v.aiHeadBooker;fallback=v.allowUnfinishedFallback;logistics=v.allowLogisticsFallback;
   gorillaPolicy=v.gorillaPolicy??"STICK_TO_CARD";
   autoRenew=v.autoRenewSameTerms;days=new Set(v.permittedDays);
   venues=new Set(v.permittedVenueIds);
@@ -107,6 +107,7 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort,initialPane:Staff
   saving=true;error="";notice="";render();
   try{
    const result=await port.save({requestId:id,expectedRevision:view.worldRevision,
+    ...(headBooker!==!!view.aiHeadBooker?{aiHeadBooker:headBooker}:{}),
     allowUnfinishedFallback:fallback,allowLogisticsFallback:logistics,
     autoRenewSameTerms:autoRenew,permittedDays:logistics?[...days].sort():[],
     permittedVenueIds:logistics?[...venues].sort():[]});
@@ -389,8 +390,11 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort,initialPane:Staff
   if(pane==="MARKET"){root.append(market);return;}
   const continuity=el("section","ppw-staff-panel");
   continuity.append(el("h2","","Show cover and delegation"),
+   toggle("AI Head Booker",
+    "From Y"+view.year+" W"+view.week+" at World Lock, book missing regular cards and planned PPVs. Your cards and creative terms take priority. You still manage contracts, finances, staff, programmes and Backstage. Save with this off to pause before lock.",
+    headBooker,v=>{headBooker=v;},!view.canEdit||saving),
    toggle("Emergency cover for an unfinished show",
-    "Staff can arrange a fallback if you miss World Lock; existing scripted finishes remain untouched.",
+    "Emergency singles cover when the Head Booker is off. Existing scripts stay intact.",
     fallback,v=>{fallback=v;},!view.canEdit||saving),
    toggle("Delegate same-terms wrestler renewals",
     "Your employed Talent Manager submits unchanged terms close to expiry. Wrestlers can refuse.",
@@ -411,6 +415,7 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort,initialPane:Staff
     !view.canEdit||saving));
    continuity.append(el("h3","","Approved venues"),venuesBlock);
   }
+  if(view.bookerNotice)continuity.append(el("p","ppw-alert",view.bookerNotice));
   if(view.lockedLogisticsDelegated)continuity.append(el("p","ppw-staff-muted",
    "This week's scheduling instructions are already frozen."));
   continuity.append(button(saving?"Saving…":"Save staff instructions",()=>void save(),
@@ -462,7 +467,7 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort,initialPane:Staff
    staff:["Review staff",()=>selectPane("TEAM")]
   } as const;
   const [label,action]=actions[target];
-  if(action)row.append(button(label,()=>action()));
+  if(action){const link=button(label,()=>action());link.dataset.destination=target;row.append(link);}
  }
  function appendConsultation(row:HTMLElement,item:ConsultationItem|undefined,nextStep:string){
   if(!item)return;
@@ -498,9 +503,7 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort,initialPane:Staff
    return row;
   };
   const agendaItems:{row:HTMLElement;priority:number}[]=[];
-  const subjects={FEATURED_PROGRAMME:"Featured programme",FATIGUE:"Roster fatigue"};
-  type AgendaSubject=keyof typeof subjects;
-  const subjectRows=new Map<AgendaSubject,{row:HTMLElement;priority:number}[]>();
+  const subjects=new Map<string,HTMLElement>();
   let urgent=false;
   for(const shared of cases){
    const followUp=rowFor("case:"+shared.conversationId);
@@ -514,20 +517,17 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort,initialPane:Staff
    const caption=el("div","");
    caption.append(el("strong","",shared.personName),
     el("small","ppw-staff-muted ppw-staff-agenda-status",needsAttention?"Needs attention":"Still open"));
-   if(contributing.length)caption.append(el("small","ppw-staff-meeting-byline",
-    contributing.map(brief=>brief.staffName).join(" · ")));
+   caption.classList.add("ppw-staff-meeting-byline");
    summary.append(caption);followUp.append(summary,
     el("p","",shared.renewalArranged?(shared.nextShowCovered?
      "Signed terms cover the next planned event.":"Follow-on terms signed."):
      shared.renewalPending?"Renewal offer awaiting a decision.":managementContractHorizon(shared.context)));
-   for(const brief of contributing){
-    const evidence=el("div","ppw-staff-case-evidence");
-    evidence.append(el("strong","",brief.staffName??""),
-     el("p","ppw-staff-dialogue",brief.message),
-     el("p","ppw-staff-meeting-recommendation",brief.nextStep));
-    const primary=briefs.find(item=>item.staffName===brief.staffName&&item.conversationId===shared.conversationId);
-    if(primary)appendConsultation(evidence,views.get(primary.role),brief.nextStep);
-    followUp.append(evidence);
+   const lead=contributing.find(b=>b.urgency==="ACTION")??contributing[0];
+   if(lead){
+    const speaker=briefs.find(b=>b.staffName===lead.staffName&&b.conversationId===shared.conversationId);
+    const view=speaker&&views.get(speaker.role);
+    if(view)appendConsultation(followUp,view,"");
+    else if(shared.kind!=="CONTRACT"&&lead.nextStep)followUp.append(el("p","",lead.nextStep));
    }
    const actions=el("div","ppw-staff-actions");
    if(port.openBackstage)actions.append(button("Open conversation",
@@ -545,52 +545,37 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort,initialPane:Staff
    const finance=rowFor("finances");
    const shortfall=office.financialAdvice.operatingRoom<0;
    finance.append(el("summary","","Financial adviser · Spending room"),
-    el("p","",office.financialAdvice.summary),
-    el("p","",shortfall?
-     "Before adding a weekly guarantee, compare an existing roster booking or reserve a smaller package for the dates you actually need.":
-     "Set aside the next venue and production costs before agreeing a signing bonus. Compare a short deal with a full renewal."),
-    el("small","ppw-staff-meeting-boundary","Office budget guidance"));
+    el("p","",office.financialAdvice.summary));
    if(port.openBusiness)finance.append(button("Review spending policy",()=>port.openBusiness?.()));
    urgent ||= shortfall;
    agendaItems.push({row:finance,priority:shortfall?0:2});
   }
-  for(const brief of briefs){
+  for(const brief of [...briefs].sort((a,b)=>urgencyRank[a.urgency]-urgencyRank[b.urgency])){
    const slot=rowFor("department:"+brief.role);
    const heading=el("summary","");
    const caption=el("div","");
-   const remit=STAFF_PURPOSE[brief.role];
-   const shared=brief.conversationId?caseRows.get(brief.conversationId):undefined;
-   const priority=brief.staffName&&!shared?urgencyRank[brief.urgency]:undefined;
-   const onAgenda=priority!==undefined&&priority<2;
-   caption.append(el("span","ppw-staff-kicker",roles(brief.role)),
-    el("strong","",brief.staffName??"Vacant · no specialist employed"));
-   const dialogue=brief.staffName?staffMeetingDialogue({role:brief.role,staffName:brief.staffName,
-    personality:brief.personality,message:brief.message}):"";
-   if(onAgenda)caption.append(el("small","ppw-staff-meeting-byline ppw-staff-agenda-status",agendaLabels[brief.urgency]),
-    el("span","ppw-staff-agenda-headline",dialogue));
-   heading.append(caption);slot.append(heading,
-    el("p","ppw-staff-meeting-context",remit.responsibility+" — "+remit.effect));
-   if(brief.staffName&&shared){
-    slot.append(button("Open shared agenda item",()=>{
-     shared.open=true;shared.querySelector("summary")?.focus();
-    }));
-   }else if(brief.staffName){
-    if(!onAgenda)slot.append(el("p","ppw-staff-dialogue",dialogue));
-    if(brief.nextStep)slot.append(el("p","ppw-staff-meeting-recommendation",
-     staffRecommendationVoice({role:brief.role,personality:brief.personality,
-      urgency:brief.urgency,nextStep:brief.nextStep,specialism:brief.specialism})));
-    appendConsultation(slot,views.get(brief.role),brief.nextStep);
-   }else{
-    slot.append(el("p","ppw-staff-dialogue","No specialist has been hired for this department."));
+   if(brief.conversationId&&caseRows.has(brief.conversationId))continue;
+   const priority=urgencyRank[brief.urgency]??1;
+   const scout=brief.role==="SCOUT"&&office.scoutReport?.length;
+   if(brief.staffName&&priority===2&&!scout)continue;
+   const subject=brief.agendaSubject??brief.role;
+   const existing=subjects.get(subject);
+   if(existing){
+    if(!existing.querySelector('[data-destination="'+brief.target+'"]'))appendMeetingAction(existing,brief.target);
+    continue;
    }
-   if(brief.specialism)slot.append(el("small","ppw-staff-meeting-specialism","Specialism: "+brief.specialism));
-   slot.append(el("small","ppw-staff-meeting-boundary",remit.boundary));
-   if(brief.role==="TALENT_MANAGER"&&brief.staffName)
-    slot.append(el("small","ppw-staff-meeting-policy",
-     "Same-terms renewal delegation: "+(office.autoRenewSameTerms?"enabled":"disabled")));
-   if(brief.role==="ROAD_AGENT"&&brief.staffName)
-    slot.append(el("small","ppw-staff-meeting-policy",
-     "Standing Gorilla policy: "+gorillaPolicy.replaceAll("_"," ").toLowerCase()));
+   subjects.set(subject,slot);
+   const opinion=views.get(brief.role);
+   const topic=brief.agendaSubject==="FEATURED_PROGRAMME"?"Featured programme":
+    brief.agendaSubject==="FATIGUE"?"Roster fatigue":roles(brief.role);
+   caption.append(el("strong","",topic+(scout?" · "+brief.staffName:"")),
+    el("small","ppw-staff-meeting-byline",brief.staffName?agendaLabels[brief.urgency]??"Review":"Vacant · no specialist employed"));
+   if(brief.staffName){
+    const fact=brief.message.split(/(?<=[.!?]) (?=We can |We need |I would |I’d |Try )/)[0]!;
+    caption.append(el("span","ppw-staff-agenda-headline",fact));
+    if(opinion)appendConsultation(slot,opinion,"");
+   }
+   heading.append(caption);slot.prepend(heading);
    if(brief.role==="SCOUT"&&brief.staffName&&office.scoutReport?.length){
     for(const prospect of office.scoutReport){
      const item=el("div","ppw-staff-scout-pick");
@@ -605,31 +590,13 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort,initialPane:Staff
     if(port.openMarket&&brief.target!=="market")appendMeetingAction(slot,"market");
    }
    if(brief.staffName){
-    slot.append(el("small","ppw-staff-voice","— "+brief.staffName+" · "+roles(brief.role)));
-    if(!shared)appendMeetingAction(slot,brief.target);
-   }else slot.append(button("Browse staff for this role",()=>{
-    department=brief.role;selectPane("MARKET");
-   }));
-   if(onAgenda){
+    appendMeetingAction(slot,brief.target);
     urgent ||= priority===0;
-    if(brief.agendaSubject){
-     const siblings=subjectRows.get(brief.agendaSubject)??[];
-     siblings.push({row:slot,priority});subjectRows.set(brief.agendaSubject,siblings);
-    }else agendaItems.push({row:slot,priority});
-   }else departments.append(slot);
-  }
-  for(const [subject,siblings] of subjectRows){
-   if(siblings.length===1){agendaItems.push(siblings[0]!);continue;}
-   siblings.sort((a,b)=>a.priority-b.priority);
-   const group=rowFor("subject:"+subject);
-   const caption=el("div","");
-   caption.append(el("strong","",subjects[subject]),el("small","ppw-staff-meeting-byline",
-    siblings.map(item=>item.row.querySelector("summary strong")?.textContent).join(" · ")));
-   const summary=el("summary","");summary.append(caption);
-   group.append(summary);
-   const departments=el("div","ppw-staff-meeting-agenda");
-   departments.append(...siblings.map(item=>item.row));group.append(departments);
-   agendaItems.push({row:group,priority:siblings[0]!.priority});
+    agendaItems.push({row:slot,priority});
+   }else{
+    slot.append(button("Browse staff for this role",()=>{department=brief.role;selectPane("MARKET");}));
+    departments.append(slot);
+   }
   }
   agenda.append(el("h3","","Weekly agenda"));
   if(!urgent)agenda.append(el("p","ppw-staff-muted","No urgent decisions this week."));

@@ -83,10 +83,11 @@ for(const width of [320,390]){
   });
   await page.goto("/#/home");
   const desk=page.getByRole("region",{name:"Opportunities",exact:true});
-  await desk.getByRole("button",{name:"Review story and bookings"}).click();
+  await expect(desk).toHaveCount(0);
+  await page.goto("/#/programmes");
+  await page.locator(".ppw-programme-switch").first().click();
   await expect(page.getByRole("button",{name:"Story",exact:true})).toHaveAttribute("aria-current","page");
-  await page.goBack();
-  await desk.getByRole("button",{name:"Plan next chapter"}).click();
+  await page.getByRole("button",{name:"Plan",exact:true}).click();
   await expect(page.getByRole("button",{name:"Plan",exact:true})).toHaveAttribute("aria-current","page");
   await page.getByRole("button",{name:"Introduce their ambition"}).click();
   let dialog=page.getByRole("dialog",{name:"Edit angle"});

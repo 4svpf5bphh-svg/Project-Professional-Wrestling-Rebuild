@@ -1,5 +1,24 @@
 # Living World — reusable calibration evidence
 
+## 2026-12-13 · MPR8.4 · Final release corrections
+
+The five-week established-team replay held venue, production, pricing and $346,603 in appearance fees constant. Event net was −$134,817 at the checkpoint and −$134,818 with the correction. Both had six fulfilled delegated shows. The unmodified-roster candidate's three-way added an actual paid appearance and the five-week event deficit increased by $9,487. Existing financial and audience coefficients stayed in use. The established-team replay measured 11 additional statements across five signed World advances with two newly certified title contests. Notebook filters stayed local after one existing read. See [the matched replay and verification](../mpr8-4/EVIDENCE.md#final-release-corrections).
+
+## 2026-12-13 · MPR8.4 · Integrated review candidate
+
+Parent `6945251a3b818f42fe9c59e576d7b8576115f60a`. A–D implemented. Twelve signed weeks on original-main plus the matched touring replay reached Y1 W13 OPEN. 13 delegated shows, 12 manual, no unfilled cards. New plans now use rival venue, ticket and production forecasts. Review the $180754 event deficit, all-singles sample and marginal W5 TV. Migration 0241 remains disposable-only. Build, 322 PostgreSQL cases, 107 browser cases and focused signed journeys passed. Require both Actions checks including WebKit on the exact reviewed tip. No physical iPhone acceptance yet. [Evidence](../mpr8-4/EVIDENCE.md). Resume from the verified tip of `multiplayer-readiness/mpr8-4-player-experience`. Single writer. No release or MPR9.
+
+
+## 2026-12-13 · MPR8.4 · Head Booker preview and weekly authority
+
+Parent `83e5aec71708d3567dd7983aec18a3fee785a44c`. Both booking modes implemented with additive migration 0241. Typecheck, signed preview and revocation, 66 focused checks and the corrected disclosure test passed. Complete the running 12-week rehearsal and integrated checks before review. [Evidence](../mpr8-4/EVIDENCE.md). Resume from the verified tip of `multiplayer-readiness/mpr8-4-player-experience`. Single writer. No release or MPR9.
+
+
+## 2026-12-13 · MPR8.4 · Office, Booking Room and private Notebook
+
+Parent `53b3d88d6bbab9036540ddccf35bf1456c64c7cc`. A and B implemented. Signed Chromium, 54 focused checks and 104 browser cases passed including three updated notification journeys on retry. Baseline lock 515 statements. Continue C and D with the authentic offline export and final evidence. [Evidence](../mpr8-4/EVIDENCE.md). Resume from the verified tip of `multiplayer-readiness/mpr8-4-player-experience`. Single writer. No release or MPR9.
+
+
 ## 2026-12-12 — MPR8.2 commissioning
 
 Released MPR8.1 cd7a6e93adc29d9bdb6ab63c6480d54544c2b34a is the baseline. No new calibration measurements at commissioning. Use one matched authentic seed 131225 and targeted controlled broadcast/PPV scenarios per MPR8-2-WRESTLING-AUTHENTICITY.md; retain earlier MPR8 economic results as guardrails.

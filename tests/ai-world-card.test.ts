@@ -703,3 +703,54 @@ test("alternating identities keep distinct nights until a fixed slot overrides b
  assert.equal(regularNight("WWE","custom",4,{custom:2}),4);
  assert.equal(regularNight("Other",null,null,{"":3}),3);
 });
+
+test("delegation books a vacant tag title between eligible established teams in the same division",()=>{
+ const teams=[
+  {teamId:"unmatched",aId:"talent-00",bId:"talent-03"},
+  {teamId:"men-a",aId:"talent-01",bId:"talent-02"},
+  {teamId:"men-b",aId:"talent-04",bId:"talent-05"},
+ ];
+ const args={...base,week:1,delegated:true,establishedTeams:teams,
+  tagTitles:[{championshipId:"vacant",holderTeamId:null,heat:80}]};
+ const title=chooseAiWorldCard(args);
+ assert.ok(title.status==="READY");
+ const tag=title.matches.find(m=>m.championshipId==="vacant");
+ assert.equal(tag?.matchType,"TAG");
+ assert.deepEqual(tag?.sides?.map(s=>s.participants.map(p=>p.personId)),
+  [["talent-01","talent-02"],["talent-04","talent-05"]]);
+ const ordinary=chooseAiWorldCard({...args,tagTitles:[]});
+ assert.ok(ordinary.status==="READY"&&ordinary.matches.some(m=>m.matchType==="TAG"));
+ for(const restricted of [
+  {establishedTeams:teams.slice(0,2)},
+  {protectedProgrammePairs:[["talent-01","talent-04"]] as const},
+  {roster:roster.map(p=>p.personId==="talent-04"?{...p,remainingDates:0}:p)},
+  {appearanceRoom:300,roster:roster.map(p=>({...p,appearanceFee:100}))},
+ ]){
+  const result=chooseAiWorldCard({...args,...restricted});
+  assert.ok(result.status==="READY"&&result.matches.every(m=>m.matchType!=="TAG"));
+ }
+});
+
+test("a compact delegated premium card can stage a standard three-way when the field fits",()=>{
+ const smallRoster=roster.filter(p=>p.bookingDivision==="MEN").slice(0,5).map(p=>({...p,appearanceFee:100}));
+ const args={...base,roster:smallRoster,delegated:true,allowMultiWay:true,appearanceRoom:500,
+  eventType:"MAJOR" as const,strategy:{identity:"SPECTACLE",focus:"PAY_OFF_RIVALRIES"} as const,
+  programme:showProgramme({bookingClass:"PREMIUM",tier:"INDEPENDENT",seriesName:"Crossroads"})};
+ const booked=chooseAiWorldCard(args);
+ assert.ok(booked.status==="READY");
+ const match=booked.matches.find(m=>m.matchType==="MULTI_PERSON");
+ assert.equal(match?.sides?.length,3);
+ assert.equal(match?.plannedFinish,"CLEAN_PIN");
+ assert.equal(match?.stipulation,undefined);
+ assert.equal(booked.matches.length,2);
+ assert.equal(new Set(booked.matches.flatMap(m=>m.participants.map(p=>p.personId))).size,5);
+ for(const restricted of [
+  {appearanceRoom:400},
+  {roster:smallRoster.map(p=>({...p,fatigue:60}))},
+  {roster:smallRoster.map((p,i)=>i===4?{...p,remainingDates:1,contractExpires:12}:p)},
+  {eventType:"REGULAR" as const,programme:showProgramme({bookingClass:"REGULAR",tier:"INDEPENDENT",seriesName:"Flagship"})},
+ ]){
+  const safe=chooseAiWorldCard({...args,...restricted});
+  assert.ok(safe.status==="READY"&&safe.matches.every(m=>m.matchType!=="MULTI_PERSON"));
+ }
+});

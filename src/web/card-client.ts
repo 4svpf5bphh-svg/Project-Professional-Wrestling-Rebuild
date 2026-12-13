@@ -50,16 +50,16 @@ export function createCardClient(scope:CardSessionScope,
   return latest;
  };
  async function request(method:string,extra:Record<string,unknown>){
-  if(!["overview","setRightHand","rightHandHistory","rightHandResults","setSharedDarkWeek","dismissAttention","dismissAttentionBatch","load","talent","save","ready","creativeConsent","results","programmes","startProgramme","endProgramme","saveProgrammeCreativeIntent","planProgrammeFinale","chooseProgrammeDirection","standingProgrammeConsent","stables","createStable",
+  if(!["overview","setRightHand","rightHandHistory","rightHandResults","setSharedDarkWeek","dismissAttention","dismissAttentionBatch","load","talent","previewHeadBooker","save","ready","creativeConsent","results","programmes","startProgramme","endProgramme","saveProgrammeCreativeIntent","planProgrammeFinale","chooseProgrammeDirection","standingProgrammeConsent","stables","createStable",
    "addStableMember","removeStableMember","disbandStable","setStableRole","stableChoices",
    "workingConnections","persona","requestPersona","backstage","markBackstageRead",
    "markBackstageWorldRead","chooseBackstageStoryFollowUp","respondBackstageNetwork","respondBackstageStaff","respondBackstageDisagreement","respondBackstageFreeAgent","respondPartnerMediation","respondBackstageCurveball",
-   "lockerRoom","backstagePromises","backstageArchive","backstageDecision","resultsArchive","publicResults",
+   "notebook","lockerRoom","backstagePromises","backstageArchive","backstageDecision","resultsArchive","publicResults",
    "championships","championshipHistory","tournaments","createChampionship","vacateChampionship","changeInterimTitle","setChampionshipHeritage","createTournament","cancelTournament","replaceTournamentEntrant","tagTeams","createTagTeam","disbandTagTeam","renameTagTeam","createTrio",
    "planner","planShow","bookingSkeletons","changeBookingSkeleton","saveCreativeOutline","calendar","saveCalendar","archiveCalendar","saveAnnualPremium","renameBookedPremium","contracts","wrestlerDirectory","wrestlerProfile","wrestlerCareer","saveWrestlerRepertoire","saveCareerProject","dojo","changeDojo","submitContractOffer","business","signCommercial","requestBroadcastDay","setFeaturedAct","setSpendingPlan","setSportingGoal","setBoardMandate","acceptCareerMove","setHouseStyle","previewRestructure","restructurePromotion","staff","staffConsultation","setStaffContinuity","setGorillaPolicy","gorillaWorkspace","saveGorillaShow","hireTalentManager","releaseTalentManager","hireStaff","releaseStaff","renewStaff","industry","sharedSupershow","sharedSupershowAction","sharedVenues","sharedTitles","strategicMedia","mediaPlay","talentSharing","partnerTalent","talentPact","industryNews","ratingsChallenges","changeRatingsChallenge","confirmPromoterStatement","worldHeritage","legendsVault","legendSeen","worldMomentsOlder","kpWorkspace","achievements","kpClaimWeek","kpAction","industryFeatured","worldRankings","rivalryLedger","worldCareerSearch","promotionRecordBook","requestContractDates","cancelContractDates","renewContract",
    "withdrawContractRenewal","withdrawContractOffer","characterManagerOptions","assignCharacterManager"].includes(method))
    throw new Error("Unknown card action");
-  if(["load","talent","save","ready","results"].includes(method)&&!showId)
+  if(["load","talent","previewHeadBooker","save","ready","results"].includes(method)&&!showId)
    throw new Error("A booked show is required for this action");
   const token=scope.readCsrfToken?scope.readCsrfToken():csrfToken;
   if(!token)throw new Error("Sign in to the promotion again before continuing.");

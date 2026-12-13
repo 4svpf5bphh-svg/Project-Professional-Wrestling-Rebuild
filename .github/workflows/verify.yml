@@ -1108,6 +1108,8 @@ jobs:
           psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0239_broadcast_valuation.sql
           psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0240_story_commitments.sql
           psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0240_story_commitments.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0241_head_booker.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0241_head_booker.sql
       - name: Play the signed business and multiplayer journeys against disposable PostgreSQL
         env:
           PGPASSWORD: ppw_test
@@ -1127,6 +1129,9 @@ jobs:
             PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-player-experience/mpr83-chromium" node scripts/ppw.mjs playtest "milestone17-mpr83-$scenario.spec.ts"
           done
           PPW_M8_EVIDENCE=test-results/mpr81-visual node scripts/ppw.mjs playtest milestone17-mpr81-visual.spec.ts
+          for scenario in visual head lock; do
+            PPW_M8_EVIDENCE=test-results/mpr84 node scripts/ppw.mjs playtest "milestone17-mpr84-$scenario.spec.ts"
+          done
           PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-dynasty" node scripts/ppw.mjs playtest milestone17-dynasty.spec.ts
           PPW_M8_BROWSER_WORLD=verify-solo-playtest PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-decisions" node scripts/ppw.mjs playtest milestone8-authenticated.spec.ts
           PPW_M8_EXISTING_WORLD=verify-solo-playtest PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-cosmetics" node scripts/ppw.mjs playtest milestone8-visual.spec.ts
@@ -1333,6 +1338,9 @@ jobs:
             PPW_M8_EVIDENCE=test-results/mpr83 node scripts/ppw.mjs playtest "milestone17-mpr83-$scenario.spec.ts"
           done
           PPW_M8_EVIDENCE=test-results/mpr81-visual node scripts/ppw.mjs playtest milestone17-mpr81-visual.spec.ts
+          for scenario in visual head lock; do
+            PPW_M8_EVIDENCE=test-results/mpr84 node scripts/ppw.mjs playtest "milestone17-mpr84-$scenario.spec.ts"
+          done
       - name: Retain WebKit broadcast frames
         if: always()
         uses: actions/upload-artifact@v4

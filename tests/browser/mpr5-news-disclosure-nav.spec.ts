@@ -178,6 +178,7 @@ test("MPR5 Section C1: Reveal post-show updates persists by world, player and pu
 
  // Sealed initially on Home
  await page.goto("/#/home");
+ await page.locator("details.ppw-home-updates > summary").click();
  const details=page.locator("details.ppw-home-show-updates");
  await expect(details).toBeVisible();
  expect(await details.evaluate(el=>(el as HTMLDetailsElement).open)).toBe(false);
@@ -239,6 +240,7 @@ test("MPR5 Section C1: Reveal post-show updates persists by world, player and pu
  currentOverview=baseOverview({year:2,week:7,titleWeek:6});
  currentSession={...currentSession,worldId:"world-c",playerId:"player-a",overview:currentOverview};
  await page.reload();
+ await page.locator("details.ppw-home-updates > summary").click();
  const restricted=page.locator("details.ppw-home-show-updates");
  expect(await restricted.evaluate(el=>(el as HTMLDetailsElement).open)).toBe(false);
  await restricted.locator("summary").click();

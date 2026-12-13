@@ -104,8 +104,12 @@ export async function setSharedDarkWeekConsent(pool:TransactionPool,input:{
  * Zero dates are charged and no draft is rewritten. A saved show takes priority
  * if a manager confirms it after the approvals were recorded. */
 export async function prepareManualWeekContinuity(tx:SqlRows,worldId:string,year:number,week:number){
- const owners=await tx.query<SharedWeekReadiness&{player_id:string;has_draft:boolean;delegated:boolean}>(`
-  SELECT manager.*,c.player_id,
+ const owners=await tx.query<SharedWeekReadiness&{player_id:string;has_draft:boolean;delegated:boolean;booker:boolean}>(`
+  SELECT manager.*,c.player_id,c.ai_head_booker AND NOT EXISTS(
+    SELECT FROM ppw_booking_drafts d WHERE d.world_id=$1 AND d.promotion_id=manager."promotionId"
+     AND d.year=$2 AND d.week=$3 AND d.status='DRAFT' AND d.lock_ready_fingerprint IS NULL
+     AND (d.skeleton_plan IS NOT NULL OR EXISTS(SELECT FROM ppw_card_slots s
+      WHERE s.world_id=d.world_id AND s.draft_id=d.draft_id))) AS booker,
    EXISTS(SELECT FROM ppw_booking_drafts d WHERE d.world_id=$1
     AND d.promotion_id=manager."promotionId" AND d.year=$2 AND d.week=$3
     AND d.status IN ('DRAFT','SUBMITTED')) AS has_draft,
@@ -119,9 +123,9 @@ export async function prepareManualWeekContinuity(tx:SqlRows,worldId:string,year
   throw Error("The World needs an active human controller to advance");
  const shared=owners.length===2&&owners[0]!.player_id!==owners[1]!.player_id;
  const dark=owners.filter(owner=>!owner.ready&&!owner.submitted&&(
-  shared?owner.approvals===2:owners.length===1&&owner.available&&!owner.has_draft));
+  shared?owner.approvals===2:owners.length===1&&owner.available&&!owner.has_draft&&!owner.booker));
  if(owners.some(owner=>!owner.ready&&!dark.includes(owner)&&
-  !(owner.available&&owner.delegated&&!owner.has_draft))){
+  !(owner.available&&(owner.booker||owner.delegated&&!owner.has_draft)))){
   throw Error("A manager has an unfinished current-week show. Review the card, staff cover or dark week approvals before advancing.");
  }
  if(!dark.length)return;

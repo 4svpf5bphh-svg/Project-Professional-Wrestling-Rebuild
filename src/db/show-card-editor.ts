@@ -91,7 +91,7 @@ function workingPairsSql(person:"p"|"person",peers?:string){
 }
 type ShowRow={year:number;week:number;status:string;revision:string|number;seed:string|number;
  show_day:number|null;venue_id:string|null;lock_ready_fingerprint:string|null;
- show_name:string|null;promotion_name:string;venue_name:string|null;market_name:string|null;
+ custom_art?:{id:string;fit:string}|null;show_name:string|null;promotion_name:string;venue_name:string|null;market_name:string|null;
  skeleton_plan:import("../domain/booking-skeleton.js").BookingSkeletonPlan|null;booking_class:"REGULAR"|"PREMIUM";ticket_strategy:string|null;
  tier:ShowTier;current_broadcast_valuation:boolean;offer_code:string|null;legacy_tv:boolean;programme_name:string|null;
  booking_open:boolean;within_window:boolean;is_current_week:boolean;broadcast_package:string|null;
@@ -134,6 +134,7 @@ async function readShowScope(tx:SqlRows,id:CardEditorIdentity,
   "d.lock_ready_fingerprint,d.show_name,d.booking_class,d.ticket_strategy,CASE WHEN d.skeleton_owner_player_id=$2 THEN d.skeleton_plan END AS skeleton_plan,p.tier,",
   "d.current_broadcast_valuation,network.offer_code,coalesce(p.weekly_media_income,0)>0 AS legacy_tv,",
   "coalesce(series.name,d.show_name) AS programme_name,",
+  "CASE WHEN d.custom_poster_id IS NOT NULL THEN (SELECT jsonb_build_object('id',art.asset_id,'fit',art.fit) FROM ppw_ppv_poster_assets art WHERE art.world_id=d.world_id AND art.show_id=d.draft_id AND art.asset_id=d.custom_poster_id AND art.state='ATTACHED') END AS custom_art,",
   "p.name AS promotion_name,v.name AS venue_name,mkt.name AS market_name,",
   "(SELECT style FROM ppw_kp_broadcast_packages WHERE player_id=$2) AS broadcast_package,",
   "(w.phase IN ('OPEN','UPDATING') AND w.next_lock_at>clock_timestamp()) AS booking_open,",
@@ -608,6 +609,7 @@ export async function readShowCardEditor(pool:TransactionPool,id:CardEditorIdent
    worldRevision:Number(show.revision),canEdit:show.booking_open&&show.within_window&&show.status==="DRAFT",
    ready:show.lock_ready_fingerprint!==null,
    day:show.show_day,venueId:show.venue_id,showName:show.show_name,
+   ...(show.custom_art?{customArt:{...show.custom_art,promotionId:id.promotionId}}:{}),
    promotionName:show.promotion_name,venueName:show.venue_name,
    marketName:show.market_name,bookingClass:show.booking_class,programme:programmeFor(show),
    broadcastPackage:show.broadcast_package,
@@ -755,6 +757,17 @@ export async function readBookableCardTalent(pool:TransactionPool,id:CardEditorI
  });
 }
 export async function saveShowCardMatches(pool:TransactionPool,input:SaveCardEditorInput){
+ const execute=cardWriter(input,"PLAYER");
+ return applyWorldCommand(pool,{
+  worldId:input.worldId,playerId:input.playerId,requestId:input.requestId,
+  expectedRevision:input.expectedRevision,requiresOpenWeek:true,
+  commandType:"SAVE_SHOW_CARD_MATCHES",execute,
+ });
+}
+
+/** A suggestion runs all ordinary checks up to the write boundary.
+ * Only the frozen server batch may submit a missing card after the deadline. */
+export function cardWriter(input:SaveCardEditorInput,mode:"PLAYER"|"PREVIEW"|"LOCK"){
  if(!Array.isArray(input.matches)||input.matches.length<1||
   input.matches.length>100||!Array.isArray(input.runningOrder)||
   input.runningOrder.length<1||input.runningOrder.length>100)
@@ -821,18 +834,15 @@ export async function saveShowCardMatches(pool:TransactionPool,input:SaveCardEdi
   if(!spot.contractId)throw new Error("Choose the run-in wrestler's signed agreement before saving");
   return [{personId:spot.personId,contractId:spot.contractId}];
  });
- return applyWorldCommand(pool,{
-  worldId:input.worldId,playerId:input.playerId,requestId:input.requestId,
-  expectedRevision:input.expectedRevision,requiresOpenWeek:true,
-  commandType:"SAVE_SHOW_CARD_MATCHES",
-  execute:async tx=>{
+ return async (tx:SqlRows)=>{
    const show=await readShowScope(tx,input);
-   if(!show.booking_open||!show.within_window||show.status!=="DRAFT")
+   if((!show.booking_open&&mode!=="LOCK")||!show.within_window||show.status!=="DRAFT")
     throw new Error("Show is not an editable draft in the advance booking window");
    const current=boundedSlots(await tx.query<SlotRow>(
     "SELECT slot_id,position,kind,payload FROM ppw_card_slots"+
     " WHERE world_id=$1 AND draft_id=$2 ORDER BY position LIMIT 101",
     [input.worldId,input.showId]));
+   if(mode!=="PLAYER"&&(current.length||show.lock_ready_fingerprint))throw Error("Existing card preserved");
    const existingSegments=current.filter(s=>s.kind==="SEGMENT");
    const segments=authored??existingSegments.map(s=>({
     slotId:s.slot_id,payload:s.payload
@@ -1147,6 +1157,10 @@ export async function saveShowCardMatches(pool:TransactionPool,input:SaveCardEdi
      personId:p.person_id,side:p.side,programmeFormat:p.programme_format})));
     const programmeMatchLinks=mergeProgrammeMatchLinks(
      automaticMatchLinks,explicitMatchLinks);
+   const result={showId:input.showId,matchCount:matches.length,
+    segmentCount:segments.length,slotCount:input.runningOrder.length,performers:appearances.length,
+    preparedForLock:false};
+   if(mode==="PREVIEW")return result;
    // Clear stale programme references and shift slot positions in one SQL
    // round trip, keeping the established 15-query booking transfer budget.
    await tx.query([
@@ -1240,10 +1254,7 @@ export async function saveShowCardMatches(pool:TransactionPool,input:SaveCardEdi
     "booking_snapshot_fingerprint=NULL",
     "WHERE world_id=$1 AND draft_id=$2 AND promotion_id=$3",
    ].join(" "),[input.worldId,input.showId,input.promotionId]);
-   return {showId:input.showId,matchCount:matches.length,
-    segmentCount:segments.length,slotCount:input.runningOrder.length,performers:appearances.length,
-    preparedForLock:false};
-  },
- });
+   return result;
+ };
 }
 import {verifyFactionWarRosters} from "./faction-development.js";

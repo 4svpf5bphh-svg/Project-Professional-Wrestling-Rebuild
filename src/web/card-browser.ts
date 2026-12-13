@@ -121,6 +121,7 @@ export function mountBookingPage(root:HTMLElement,scope:Scope,
   },
   openKayfabe:navigate("kayfabe",()=>
    mountKayfabePage(root,scope,()=>mountCardEditor(root,port))),
+  previewHeadBooker:input=>call("previewHeadBooker",input),
   save:({requestId,expectedRevision,matches,segments,runningOrder})=>
    call("save",{requestId,expectedRevision,matches,segments,runningOrder}),
   confirmReady:({requestId,expectedRevision})=>
@@ -149,6 +150,7 @@ export function mountBookingPage(root:HTMLElement,scope:Scope,
   openRoster:navigate("roster",()=>mountRosterMarket(root,rosterMarketPort(root,scope,call),"ROSTER")),
   openMarket:navigate("market",()=>mountRosterMarket(root,rosterMarketPort(root,scope,call),"MARKET")),
   openBusiness:navigate("commercials",()=>mountBusinessDesk(root,businessPort(root,scope,call), "COMMERCIAL")),
+  notebook:()=>call("notebook"),notebookProfile:id=>openWrestlerDossier(root,scope,call,id),
   openDelegation:()=>onNavigate?onNavigate("staff",true):mountStaffDesk(root,staffPort(root,scope,call),"DELEGATION"),
   openStaff:navigate("staff",()=>mountStaffDesk(root,staffPort(root,scope,call))),
   openGorilla:async(showId,refresh)=>{

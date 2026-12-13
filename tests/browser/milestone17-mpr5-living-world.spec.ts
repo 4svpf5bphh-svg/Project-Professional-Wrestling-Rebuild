@@ -175,6 +175,7 @@ test("signed two-manager MPR5 Living Wrestling World journey (rival broadcasts, 
    await login(page,host.origin,managerId);
 
    // Section C1: Reveal post-show updates starts sealed, persists across route changes & reload, zero extra writes
+   await page.locator("details.ppw-home-updates:not([open]) > summary").click();
    const detailsA=page.locator("details.ppw-home-show-updates");
    await expect(detailsA).toBeVisible();
    expect(await detailsA.evaluate(el=>(el as HTMLDetailsElement).open)).toBe(false);
@@ -252,6 +253,7 @@ test("signed two-manager MPR5 Living Wrestling World journey (rival broadcasts, 
    await page.goto(host.origin+"/#/home");
 
    // Manager B post-show updates MUST stay sealed (scoped per player)
+   await page.locator("details.ppw-home-updates:not([open]) > summary").click();
    const detailsB=page.locator("details.ppw-home-show-updates");
    await expect(detailsB).toBeVisible();
    expect(await detailsB.evaluate(el=>(el as HTMLDetailsElement).open)).toBe(false);

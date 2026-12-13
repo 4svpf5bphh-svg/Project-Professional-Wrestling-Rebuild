@@ -42,12 +42,13 @@ export function aiRegularOffWeekSql() {
  * dark week. The broadcaster audit can still register a missed delivery.
  */
 export function noRegularShowRequiredSql() {
- return `(${aiRegularOffWeekSql()} OR (${autonomous} AND EXISTS (
+ return `(${aiRegularOffWeekSql()} OR EXISTS (
   SELECT FROM ppw_week_staff_fallback_runs run
   JOIN ppw_command_receipts receipt ON receipt.world_id=run.world_id
    AND receipt.request_id=run.command_request_id
    AND receipt.command_type='GENERATE_WEEK_STAFF_FALLBACK_CARDS'
   WHERE run.world_id=p.world_id AND run.year=$2 AND run.week=$3
-   AND (receipt.result->'unavailableAi') ? p.promotion_id
- )))`;
+   AND ((${autonomous} AND (receipt.result->'unavailableAi') ? p.promotion_id)
+    OR (receipt.result->'scheduledOffBooker') ? p.promotion_id)
+ ))`;
 }

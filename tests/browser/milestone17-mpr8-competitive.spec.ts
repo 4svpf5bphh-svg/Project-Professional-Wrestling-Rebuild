@@ -91,7 +91,7 @@ test("signed managers accept a Ratings War challenge and keep booking skeletons 
    await screenshot(page,"locker-room-"+width);
    await page.goto(host.origin+"/#/home");
    await expect(page.getByRole("region",{name:"Needs attention",exact:true})).toBeVisible();
-   await expect(page.getByRole("region",{name:"Opportunities",exact:true})).toBeVisible();
+   await expect(page.getByRole("region",{name:"Opportunities",exact:true})).toHaveCount(0);
    await screenshot(page,"home-priorities-"+width);
    await page.goto(host.origin+"/#/roster");
    await page.locator(".ppw-directory-list .ppw-wrestler-card").filter({hasText:"Samoa Joe"}).first().click();

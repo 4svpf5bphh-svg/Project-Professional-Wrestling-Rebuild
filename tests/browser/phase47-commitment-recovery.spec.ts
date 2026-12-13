@@ -57,7 +57,7 @@ for(const width of [320,390])test(`Phase 47 ${width}px private request outcomes 
     {role:"CREATIVE",staffName:"Cameron",urgency:"WATCH",conversationId:"alice"}
    ],managementCases:[shared,other],managementBriefs:[
     {staffName:"Morgan",urgency:"WATCH",conversationId:"frank",
-     message:"Frank has signed follow-on terms.",nextStep:"The signed dates cover Quay Return."},
+     message:"Frank has signed follow-on terms.",nextStep:"Signed terms cover the next planned event."},
     {staffName:"Cameron",urgency:"WATCH",conversationId:"alice",
      message:"Alice has recent match form.",nextStep:"Plan a singles chapter for Alice."}
    ]}});
@@ -153,7 +153,7 @@ for(const width of [320,390])test(`Phase 47 ${width}px private request outcomes 
  await expect(alice).toContainText("Needs attention");
  await expect(alice).toContainText("Plan a singles chapter for Alice.");
  await expect(frank).not.toContainText("Cameron");
- await expect(page.getByText("The signed dates cover Quay Return.",{exact:true})).toHaveCount(1);
+ await expect(page.getByText("Signed terms cover the next planned event.",{exact:true})).toHaveCount(1);
  await page.getByText("Other departments",{exact:true}).click();
  await expect(page.getByText("Vacant · no specialist employed")).toBeVisible();
  await frank.locator("summary").click();

@@ -86,8 +86,9 @@ export async function inspectWorldResolutionReadiness(
           AND d.status='SUBMITTED' AND (d.booking_class='REGULAR'
            OR (d.booking_class='PREMIUM' AND ${premiumOnlyWeekSql("p")}))))) AS regular_submitted,
      (EXISTS(SELECT FROM ppw_week_continuity_assessments a
-       WHERE a.world_id=$1 AND a.year=$2 AND a.week=$3 AND a.status='AI_MANAGED'
-        AND a.show_id IS NULL)
+       WHERE a.world_id=$1 AND a.year=$2 AND a.week=$3 AND ((a.status='AI_MANAGED' AND a.show_id IS NULL)
+        OR (a.ai_head_booker AND NOT EXISTS(SELECT FROM ppw_playtest_dark_weeks off
+         WHERE (off.world_id,off.year,off.week,off.promotion_id)=(a.world_id,a.year,a.week,a.promotion_id)))))
       AND NOT EXISTS(SELECT FROM ppw_week_staff_fallback_runs f
        WHERE f.world_id=$1 AND f.year=$2 AND f.week=$3)) AS fallback_pending,
      (SELECT eligible_promotions FROM ppw_week_resource_clearances
