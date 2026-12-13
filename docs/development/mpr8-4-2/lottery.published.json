@@ -1,0 +1,37 @@
+{
+  "mask": "AAAAAAAAAAA",
+  "details": "AAAA",
+  "reasons": [
+    null,
+    null,
+    null,
+    null
+  ],
+  "review": {
+    "showHeadline": "Everybody Had a Plan Until Someone Moved the Ladder",
+    "opening": "A splendid evening for people who enjoy watching clever wrestlers solve horrible problems. Nobody had a more awkward one than the man trying to find a clear path up a ladder.",
+    "closing": "I keep coming back to Mayu Iwatani’s patience. How many wrestlers would have thrown away that advantage just to get a little applause?",
+    "slots": [
+      {
+        "slotId": "slot-0",
+        "headline": "Takeshita Picks His Moment",
+        "recap": "Matt Riddle and Mr. Perfect had the right idea for about thirty seconds. Keep Konosuke Takeshita outside and settle things between yourselves. Then Perfect tried a cover on Riddle, only for Takeshita to break it up. There went the understanding. Riddle chased a leg, Perfect went looking for an angle and the champion kept slipping back into the picture just as somebody thought he had the ring to himself. Takeshita won by pinfall and retained the title. Terrific timing throughout, though word of a moderate injury to Riddle took some of the shine off it."
+      },
+      {
+        "slotId": "slot-1",
+        "headline": "Regal Can’t Keep Místico Grounded",
+        "recap": "William Regal treated the wrist like a door handle. Every time Místico tried to leave, Regal gave it another turn. Místico rolled with the pressure and came up running. He dove through the ropes, then sold the landing by cradling that hand all the way back in. Regal covered him for two, but Místico kicked out. The lovely touch was the change of feet that followed. Místico quit pushing off the bad hand and started pivoting round the Englishman instead. Regal was still reaching when the pace went up again. Místico pinned Regal cleanly."
+      },
+      {
+        "slotId": "slot-2",
+        "headline": "Iwatani Turns Patience into Gold",
+        "recap": "Maki Itoh wanted a scrap and for a while Mayu Iwatani was silly enough to oblige. A headbutt soon cured her of that. Iwatani took the fight down to the mat, worked the arm and made Itoh carry her weight through every escape. Itoh came roaring back with a powerbomb, but she spent so long shaking feeling into her fingers that Iwatani had time to roll clear. Listen to that crowd pulling for every inch on the crawl to the ropes. This time Itoh tapped out. Iwatani won by submission and took the title. That was a beauty."
+      },
+      {
+        "slotId": "slot-3",
+        "headline": "Joe Runs Out of Rungs",
+        "recap": "Samoa Joe had the better of the fight on the floor. Trouble was, the prize was a long way above it. The Undertaker kept nudging the ladder out of line, forcing Joe to climb down and start again. Once Joe got a hand on the belt before a tug at his boot spoiled the whole enterprise. A cover would have been useless here. The Undertaker took his time getting upright, wedged a boot against the bottom rung and began the long climb. He pulled down the championship belt to retain the title. I felt every step of those last few feet."
+      }
+    ]
+  }
+}

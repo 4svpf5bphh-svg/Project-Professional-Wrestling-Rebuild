@@ -1,0 +1,31 @@
+{
+  "mask": "AAAAAAAAR",
+  "details": "AAK",
+  "reasons": [
+    null,
+    null,
+    "Ringside narrated a high-impact spot absent from the certified replay"
+  ],
+  "review": {
+    "showHeadline": "A Hand on the Rope, a Hand on the Wrist",
+    "opening": "Ascension gave me three different answers to the same question: what do you do when the other fellow has you exactly where he wants you? My favourite answer came from the man who quit trying to win the strength contest.",
+    "closing": "The Gunns had the busiest match on the card. Regal and Místico had the best argument. I would happily watch another ten minutes of those two changing their minds about how to wrestle each other.",
+    "slots": [
+      {
+        "slotId": "slot-0",
+        "headline": "Sabin Gets Two and a Good Look at the Lights",
+        "recap": "Sabin folded Austin Gunn up and had him for two before Colten got across to break the cover. The Gunns paid him back by cutting the ring in half. Austin stopped looking for the big shot and started putting his whole weight across Sabin's shoulders. It was ugly, efficient work until Sabin slipped out under the bottom rope, came back in on the other side and found Inamura's hand. Inamura came in like a man who'd spent the entire match watching somebody park in his space. He sent Colten skidding with a shoulder block, but couldn't keep the Gunns separated. Austin and Colten Gunn took the match by pinfall."
+      },
+      {
+        "slotId": "slot-1",
+        "headline": "Perfect Finds the Wrist Under All That Noise",
+        "recap": "Matt Riddle got the first laugh, beckoning Mr. Perfect in and catching him on the way with a kick. A dropkick bought Perfect enough room to try a cover. Riddle rolled a shoulder off the canvas and made Perfect think twice about staying close. The Floating Bro brought everybody to their feet. Riddle hooked a leg, got two and slapped the mat in frustration while Perfect rolled away clutching his ribs. Perfect had been a fraction late to every loose exchange. Once he got hold of the wrist he could make Riddle wrestle at his speed. That last scramble took them halfway to the ropes before Riddle tapped out. Mr. Perfect won by submission."
+      },
+      {
+        "slotId": "slot-2",
+        "headline": "Regal Couldn't Keep Místico Where He Wanted Him",
+        "recap": "William Regal got two. Místico kicked out. Místico pinned William Regal for the three-count."
+      }
+    ]
+  }
+}

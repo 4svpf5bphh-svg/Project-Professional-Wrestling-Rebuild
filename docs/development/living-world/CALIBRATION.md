@@ -1,5 +1,10 @@
 # Living World — reusable calibration evidence
 
+## 2026-12-13 · MPR8.4.2 · Ringside creative freedom candidate
+
+v17 gives Sol ordinary match action and keeps certified outcomes and durable consequences with the World. Same-input publication retained all 13 legitimate recaps, up from 12, including all three synthetic Ascension recaps. Generation and cache stayed at 14 and 1 SQL statements with the same token ceilings. The fixed-identity signed weekly lock used 592 statements and 242 changed rows on both v16 and v17, with zero provider requests. Signed Results proves exact text through reveal and reload, plus certified recovery for malformed or contradictory model output. Resume from the verified remote branch tip. Exact-head Verify rebuild and authentic original-main Genesis are the release-review gates. The last finish-claim check changes no request or query budgets. Genuine live acceptance follows separate owner-authorised release. [Evidence](../mpr8-4-2/EVIDENCE.md).
+
+
 ## 2026-12-13 · MPR8.4.1 · Four-way recovery in the signed iPhone journey
 
 Parent `be46e40015110b2788abf5cce0e8a0c9132dd5a6`. Genesis passed 23 steps and WebKit passed 16. The main run cleared 513 smoke tests and the signed business journeys, then an iPhone assertion expected the old decisionless model paragraph. The unchanged input now proves exact lead plus certified ending through reveal and reload. The signed journey passed with six accepted fields, one edited and no fallback. No application changes. Require both matching push checks before release consideration. [Evidence and owner pack](../mpr8-4-1/EVIDENCE.md). Resume only from verified remote tip of `multiplayer-readiness/mpr8-4-1-live-hotfixes`. Single writer. Genuine provider and physical iPhone acceptance pending. No release, live operations, paid calls, cron or MPR9.

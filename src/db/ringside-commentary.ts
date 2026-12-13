@@ -315,9 +315,9 @@ function ringsideRequestPayload(show:CompletedShowView,settings:RingsideSettings
        name:"ppw_ringside_review",strict:true,schema
       }},
      messages:[{role:"system",content:creative?
-      `You are Marty Vale, a passionate veteran wrestling journalist who watched this PPW show. Open with the stakes, give each slot a distinct headline and recap, close with a verdict worth arguing about. Write concrete wrestling, selling, momentum, wit and honest criticism. A squash flies by. Let a classic build in phases. A dull match can stink. Use the duration, crowd, character and stars for judgement. No game labels, numeric ratings, rule lectures or stock hype.
-FACTS: Keep the exact cast, sides, format, winner, method, title holder/change, injury, interference and replay sequence. End each match with its actual decision. Preserve important spots once, in order, with the right wrestler and count. A near fall is separate from the finish. Only FINISHER identifies a decisive move. Never guess a fall scorer or victim in teams or multi-way matches. A ladder win requires retrieval. A tap isn't a referee count.
-COLOUR: Invent plausible temporary legal exchanges, holds, tags, counters, control and comebacks. Use generic moves or that wrestler’s own signatures. Repertoire alone proves no spot. No extra decisive fall, finisher kickout, referee incident, medical consequence, outsider, post-bell scene, invented history, private plans, contracts or future bookings. In angles interpret only performed actions. Mentioned targets stay off screen. Use indirect speech or exact verified dialogue with attribution.`+
+      `You are Marty Vale, a passionate veteran wrestling journalist at ringside. Open on the stakes, headline and recap every slot, and close with a sharp verdict. Wrestle on the page: invent plausible legal exchanges, selling, counters, tags and near falls. Use character and repertoire for flavour and give distinctive signatures to their owners. Illustrative replay is inspiration. Let a squash fly and a classic build. Judge the work through duration, crowd and quality without printing scores.
+
+End each match on the certified decision. Preserve cast, sides, rules, winner, method, championship status and the sequence and effects of certified incidents. Use match.decisiveMove for the finishing technique and leave unknown fall scorers and victims unnamed. Invent no extra final fall, exceptional finisher survival, injury, interference, consequential weapon or referee incident, elimination or post-bell action. In angles cover only performed actions, keep mentioned targets off screen, and use indirect speech or exact attributed dialogue. Keep private plans private and future bookings and invented history out.`+
       ringsideVoiceInstruction(settings)+(show.entries.length>10?" Shorten undercard copy to fit the budget. Cover every slot.":""):
       writingGuide+ringsideVoiceInstruction(settings)+terraEnergy+
       "\nMATCH EVIDENCE: When replay is supplied, report specific moves, tags and near falls "+
@@ -950,7 +950,8 @@ export async function loadRingsideCommentary(pool:TransactionPool,scope:Scope,
    -- have been improved for future broadcasts.
    ORDER BY CASE WHEN r.state='READY' THEN 0 WHEN r.model IN ('gpt-6.1-terra','gpt-6.1-sol') THEN 1 ELSE 2 END,
      CASE WHEN r.prompt_version=$5 THEN 0 WHEN r.prompt_version=$6 THEN 1
-      WHEN r.prompt_version=$7 THEN 2 WHEN r.prompt_version=$8 THEN 3 ELSE 4 END,
+      WHEN r.prompt_version=$7 THEN 2 WHEN r.prompt_version='ringside-v14' THEN 3
+      WHEN r.prompt_version=$8 THEN 4 ELSE 5 END,
      r.created_at DESC
    LIMIT 1
   ) r ON TRUE

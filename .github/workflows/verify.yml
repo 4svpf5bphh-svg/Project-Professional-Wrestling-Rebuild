@@ -1132,7 +1132,7 @@ jobs:
           for scenario in visual head lock; do
             PPW_M8_EVIDENCE=test-results/mpr84 node scripts/ppw.mjs playtest "milestone17-mpr84-$scenario.spec.ts"
           done
-          for scenario in classic lottery archive triple; do
+          for scenario in classic lottery archive week51 triple; do
             PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-player-experience/mpr841" node scripts/ppw.mjs playtest "milestone17-mpr841-$scenario.spec.ts"
           done
           PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-dynasty" node scripts/ppw.mjs playtest milestone17-dynasty.spec.ts
@@ -1344,7 +1344,7 @@ jobs:
           for scenario in visual head lock; do
             PPW_M8_EVIDENCE=test-results/mpr84 node scripts/ppw.mjs playtest "milestone17-mpr84-$scenario.spec.ts"
           done
-          for scenario in classic lottery archive triple; do
+          for scenario in classic lottery archive week51 triple; do
             PPW_M8_EVIDENCE=test-results/mpr841 node scripts/ppw.mjs playtest "milestone17-mpr841-$scenario.spec.ts"
           done
       - name: Retain WebKit broadcast frames

@@ -17,9 +17,10 @@ test("distinguish attempts from facts in three-way, submission and retrieval cop
  fallout.title={name:"World title",changed:false,priorHolderName:"Konosuke Takeshita",winnerName:"Konosuke Takeshita"};
  const validate=(text:string)=>creativeRingsideFieldValidator(show)({slotIndex:2,field:"recap"},text);
  const reject=(...bad:string[])=>bad.forEach(text=>assert.throws(()=>validate(text),Error,text));
- validate("Perfect tried a cover on Riddle, but Takeshita broke it up. Takeshita won by pinfall and kept the title.");
+ validate("Perfect covered Riddle. Takeshita broke the cover up. Riddle broke his grip in the scramble. Takeshita won by pinfall and kept the title.");
  validate("Takeshita got the pin while Riddle was stranded outside.");
- reject("Takeshita pinned Perfect.","Riddle took the fall.","Perfect wins the title.","Riddle retained the title.",
+ reject("Riddle broke his wrist.","The referee was knocked down.","Perfect was eliminated.",
+  "Takeshita pinned Perfect.","Takeshita covered Riddle for three.","Riddle took the fall.","The title became vacant.","Perfect wins the title.","Riddle retained the title.",
   "Riddle suffered a major injury.","Perfect suffered an injury.","Sting interfered.","Takeshita won with a powerbomb.",
   "Riddle won the match.","Perfect tapped out.","Last week they met in a street fight.");
  fallout.injuries=[];
@@ -36,16 +37,21 @@ test("distinguish attempts from facts in three-way, submission and retrieval cop
   "She tried a pinfall and the referee counted three.");
 });
 
-test("count, attribution and order survive paraphrase without a second kickout or invented finish",()=>{
+test("ordinary kickouts and moving through replay freely preserve the real decision",()=>{
  const {show}=syntheticResearchFullCard();
- const validate=(text:string)=>creativeRingsideFieldValidator(show)({slotIndex:5,field:"recap"},text);
+ const check=creativeRingsideFieldValidator(show);
+ const validate=(text:string)=>check({slotIndex:5,field:"recap"},text);
+ check("showHeadline","Two near pinfalls before Omega took the match");
+ assert.throws(()=>check("showHeadline","Two submission victories on the card"),/finish count/);
  validate("Omega hit a powerbomb. He pinned MJF after another exchange.");
  validate("Omega hit the One-Winged Angel but MJF kicked out at two. Omega later pinned him.");
+ validate("MJF kicked out again. Omega hit the One Winged Angel but MJF kicked out at two. Omega later pinned him.");
+ validate("MJF escaped Omega's One Winged Angel at two. Control changed hands as the match opened up.");
  for(const bad of ["Omega hit the One Winged Angel but MJF kicked out at three.",
-  "Omega hit the One Winged Angel but MJF kicked out at two. MJF kicked out again.",
+
   "MJF landed the One-Winged Angel.","Omega won with a Snap Dragon Suplex.",
-  "MJF escaped Omega's One Winged Angel at two. Control changed hands as the match opened up.",
-  "MJF won the match.","MJF suffered a concussion.","Omega announced a rematch for next week. The rematch was booked."])
+
+  "MJF won the match.","MJF submitted.","MJF suffered a concussion.","Omega announced a rematch for next week. The rematch was booked."])
   assert.throws(()=>validate(bad),Error,bad);
 });
 
