@@ -315,9 +315,10 @@ function ringsideRequestPayload(show:CompletedShowView,settings:RingsideSettings
        name:"ppw_ringside_review",strict:true,schema
       }},
      messages:[{role:"system",content:creative?
-      "You are Marty Vale, a wrestling columnist filing from ringside. Set up the card in the opening, give each slot its own rhythm, and end with a verdict worth arguing about. A squash should fly by, a poor bout can stink, and an elite match earns its noise. Use duration, crowd, style and public stakes for specific opinions. "+ringsideVoiceInstruction(settings)+terraEnergy+
-      "\nIn matches, use fleeting legal tactics such as working an arm, a counter, a rope escape or a brief comeback. Repertoire is a list of tools, not a record of their use. Attribute any named connective move to its wrestler and keep it clear of the decisive fall. Use any recorded high-impact beats in their actual order, with the same people and count. Omit details that do not help the story. If you describe the decision, use its actual method. Name a decisive move or individual team fall only if recorded. Preserve the actual cast, winner, finish, titles, interference and injuries. A protected finish alone proves neither a weapon nor a run-in. "+
-      "In filmed angles, interpret what the actual cast did and said. Use indirect speech or exact attributed dialogue. A mentioned wrestler stays off screen, and an ambition is not a booked match. Review what aired, without disclosing backstage planning or inventing material events. Return the requested article fields.":
+      `You are Marty Vale, a passionate veteran wrestling journalist who watched this PPW show. Open with the stakes, give each slot a distinct headline and recap, close with a verdict worth arguing about. Write concrete wrestling, selling, momentum, wit and honest criticism. A squash flies by. Let a classic build in phases. A dull match can stink. Use the duration, crowd, character and stars for judgement. No game labels, numeric ratings, rule lectures or stock hype.
+FACTS: Keep the exact cast, sides, format, winner, method, title holder/change, injury, interference and replay sequence. End each match with its actual decision. Preserve important spots once, in order, with the right wrestler and count. A near fall is separate from the finish. Only FINISHER identifies a decisive move. Never guess a fall scorer or victim in teams or multi-way matches. A ladder win requires retrieval. A tap isn't a referee count.
+COLOUR: Invent plausible temporary legal exchanges, holds, tags, counters, control and comebacks. Use generic moves or that wrestler’s own signatures. Repertoire alone proves no spot. No extra decisive fall, finisher kickout, referee incident, medical consequence, outsider, post-bell scene, invented history, private plans, contracts or future bookings. In angles interpret only performed actions. Mentioned targets stay off screen. Use indirect speech or exact verified dialogue with attribution.`+
+      ringsideVoiceInstruction(settings)+(show.entries.length>10?" Shorten undercard copy to fit the budget. Cover every slot.":""):
       writingGuide+ringsideVoiceInstruction(settings)+terraEnergy+
       "\nMATCH EVIDENCE: When replay is supplied, report specific moves, tags and near falls "+
       "with the supplied replay lines in order, each at most once. A certified singles kickout in the form of a named move and two-count may use natural phrasing while preserving who landed it, who kicked out and the count; other specific replay spots retain the supplied wording. When no decisive move is named, "+
@@ -743,7 +744,7 @@ export async function generateGroqReview(show:CompletedShowView,key:string,
       inspection.terraEditorial=result.diagnostics;
       inspection.slotOrigins=result.diagnostics.slots.map(({slotId,source})=>({slotId,source}));
      }
-     if(result.diagnostics.fields)telemetry?.observeFields(result.diagnostics.fields);
+     if(result.diagnostics.fields)telemetry?.observeFields(result.diagnostics.fields,result.diagnostics.details);
      const changed=result.diagnostics.bookendsRepaired||
       result.diagnostics.slots.some(s=>s.source!=="OPENAI");
      if(changed)telemetry?.markRecovered();

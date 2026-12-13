@@ -233,10 +233,11 @@ test("Sol recovers each field through the real weekly claim, report cache and ow
   assert.equal((await processWorldUpdate(db.pool,scope,deps))?.status,"PUBLISHED");
   const mixed=await loadRingsideCommentary(db.pool,viewer,undefined,mock);
   assert.ok(mixed.status==="ready");
-  assert.equal(mixed.review.slots[0]?.recap,validMatch);
+  assert.equal(mixed.review.slots[0]?.recap,validMatch+" Hana Reed won by clean pinfall.");
   assert.equal(mixed.review.slots[1]?.recap,validAngle);
   assert.doesNotMatch(mixed.review.slots[2]!.headline,/card 3/i);
-  assert.equal(mixed.review.slots[2]!.recap,"Both came out with something to prove.");
+  assert.match(mixed.review.slots[2]!.recap,/Hana Reed/);
+  assert.doesNotMatch(mixed.review.slots[2]!.recap,/84|crowd score/i);
   assert.deepEqual(await loadRingsideCommentary(db.pool,viewer,undefined,mock),mixed);
   assert.equal(mixed.review.slots[3]?.headline,"The long way around");
   assert.match(mixed.review.slots[3]!.recap,/Hana Reed/);
@@ -249,11 +250,11 @@ test("Sol recovers each field through the real weekly claim, report cache and ow
   const get=(id:string)=>readLiveEditorialDiagnostics(saved.find(s=>s.show_id===id)?.editorial_diagnostics)[0]!;
   assert.equal(saved.find(s=>s.show_id==="five")?.state,"READY");
   assert.equal(get("five").providerCalls,1);
-  assert.equal(get("five").fields!.slice(7,9),"ii");
+  assert.equal(get("five").fields!.slice(7,9),"iI");
   assert.doesNotMatch(JSON.stringify(saved),/84\/100|I signed the new contract/);
   assert.equal(get("five").complete,true);
   assert.equal(get("five").outcome,"RECOVERED");
-  assert.deepEqual(ringsideFieldCounts(get("five").fields!),{accepted:8,cleaned:2,fallback:3});
+  assert.deepEqual(ringsideFieldCounts(get("five").fields!),{accepted:7,cleaned:2,fallback:4});
   assert.deepEqual(ringsideFieldCounts(get("single").fields!),{accepted:4,cleaned:0,fallback:1});
   assert.deepEqual(ringsideFieldCounts(get("all").fields!),{accepted:0,cleaned:0,fallback:5});
   assert.equal(get("malformed").reason,"INVALID_OUTPUT");

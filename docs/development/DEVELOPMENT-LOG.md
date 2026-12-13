@@ -1,3 +1,8 @@
+
+## 2026-12-13 · MPR8.4.1 · Ringside replay and publishing
+
+Parent `f7a507cbf62a802ef5cce37a66adeb502a95cb0f`. Both signed synthetic cards and the exact later archive survived. 191 focused cases plus 3 new cases passed. Generation and cached reads remain 14 and 1 statements in matched fixtures. Continue B and C. [Evidence and owner pack](mpr8-4-1/EVIDENCE.md). Resume only from verified remote tip of `multiplayer-readiness/mpr8-4-1-live-hotfixes`. Single writer. Genuine provider and physical iPhone acceptance pending. No release, live operations, paid calls, cron or MPR9.
+
 ## 2026-12-13 — MPR8.4.1 Live hotfixes and Ringside parity — commissioned, not started
 
 Branch `multiplayer-readiness/mpr8-4-1-live-hotfixes` from 970ca223326e5b273551b40736a90595753c86b4. Read [MPR8.4.1](MPR8-4-1-LIVE-HOTFIXES.md), CODEX-START, original lab SYSTEM.txt and FINDINGS. P0 W46 Lottery mask AAAAFARARAF, zero of four AI recaps survived; exact raw rejected text not retained. Fix prompt-to-publish parity and six other owner defects. Genuine provider output acceptance outstanding; no paid call without approval. Complete A–C, no production, release, reset, cron, or MPR9. Documentation-only commissioning.

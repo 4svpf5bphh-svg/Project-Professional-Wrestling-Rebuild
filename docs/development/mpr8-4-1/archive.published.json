@@ -1,0 +1,19 @@
+{
+  "mask": "AAAAA",
+  "details": "A",
+  "reasons": [
+    null
+  ],
+  "review": {
+    "showHeadline": "Omega Wins, but MJF Survives the One Winged Angel",
+    "opening": "CWA Weekly delivered a demanding singles contest with one extraordinary interruption to expectations: MJF survived Kenny Omega’s best-known weapon. The strongly responsive crowd had plenty to reward across 27 minutes, and the result required more than that remarkable near-fall.",
+    "closing": "Omega earned the victory; MJF supplied the moment that will keep people talking. Crucially, the match offered both—a startling escape and a conclusive result—without needing outside interference to manufacture its drama.",
+    "slots": [
+      {
+        "slotId": "slot-0",
+        "headline": "MJF Escapes at Two; Omega Still Earns Three",
+        "recap": "For 27 minutes, Kenny Omega’s measured control met MJF’s urgent resistance, with neither a championship nor outside involvement needed to give the contest weight. Omega’s patient pressure and MJF’s determination made this a strong exchange rather than merely a wait for the big move. Then Omega hit the One Winged Angel—and MJF kicked out at two. That was the extraordinary wrinkle: MJF survived the cover, not the match. With the crowd responding strongly, the bout still had to establish a winner beyond its most startling moment. Omega later secured a separate clean cover that held for three. No shortcut, no disputed officiating, and no mistaking the earlier two-count for the finish. Excellent wrestling, with MJF’s resistance making Omega work for a victory that felt properly earned."
+      }
+    ]
+  }
+}

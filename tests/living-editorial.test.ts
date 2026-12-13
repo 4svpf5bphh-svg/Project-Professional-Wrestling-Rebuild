@@ -6,7 +6,7 @@ import {trackLiveEditorial} from "../src/domain/live-editorial-diagnostics.js";
 import {ringsideFieldCounts} from "../src/domain/terra-editorial-diagnostics.js";
 import {openAiIncentiveModel} from "../src/domain/openai-incentive-policy.js";
 
-const prose="Omega made patience look like a dare. MJF won over the crowd by refusing to hurry.";
+const prose="Omega made patience look like a dare. MJF won over the crowd by refusing to hurry. Omega pinned MJF cleanly.";
 const incentive={...openAiIncentiveModel("RESULTS"),key:"fixture",dailyCap:200000,validThrough:Date.now()+60000};
 async function publish(recap:string){
  const {show,draft}=syntheticResearchFullCard();
@@ -56,8 +56,8 @@ test("A surviving headline cannot hide a verified replacement",async()=>{
 
 test("A recoverable score does not hide the remaining card label or a false decision",async()=>{
  const result=await publish("Slot 4: Omega made a 4.25-star match look easy. MJF played to the crowd throughout card_5.");
- assert.equal(result.text,"Omega made a match look easy. MJF played to the crowd throughout the match.");
- const mixed=await publish("Omega made patience look like a dare. Crowd score: 87.\n\nMJF won over the crowd by refusing to hurry.");
+ assert.equal(result.text,"Omega made a match look easy. MJF played to the crowd throughout the match. Kenny Omega won by clean pinfall.");
+ const mixed=await publish("Omega made patience look like a dare. Crowd score: 87.\n\nMJF won over the crowd by refusing to hurry. Omega pinned MJF cleanly.");
  assert.equal(mixed.text,prose.replace(". ",".\n\n"));
  const wrong=await publish("MJF beat Omega (84/100).");
  assert.equal(wrong.counts.fallback,1);

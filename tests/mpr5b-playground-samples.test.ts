@@ -77,12 +77,15 @@ test("MPR5B playground Results: preserve certified singles kickout without requi
  for(const change of [
   "Then MJF hit the One Winged Angel—and Omega kicked out at two.",
   "Then Omega hit the One Winged Angel—and MJF kicked out at three.",
-  "Then Omega hit the One Winged Angel—and MJF kicked out at two. Omega hit a powerbomb."
+  "Then Omega hit the One Winged Angel—and MJF kicked out at two. Omega hit a powerbomb for the win."
  ]){
   const bad=structuredClone(samples.results);
   bad.slots.card_0.recap=bad.slots.card_0.recap.replace("Then Omega hit the One Winged Angel—and MJF kicked out at two.",change);
   assert.equal(surface.validate(JSON.stringify(bad)).rawAccepted,false,change);
  }
+ const colour=structuredClone(samples.results);
+ colour.slots.card_0.recap="Omega hit a powerbomb. MJF rolled clear and shook his head. "+colour.slots.card_0.recap;
+ assert.equal(surface.validate(JSON.stringify(colour)).rawAccepted,true);
  const bad=structuredClone(samples.results);
  bad.showHeadline="Omega Survives the One Winged Angel";
  assert.equal(surface.validate(JSON.stringify(bad)).rawAccepted,false);

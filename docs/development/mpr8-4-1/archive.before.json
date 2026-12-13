@@ -1,0 +1,18 @@
+{
+  "mask": "MMAAR",
+  "reasons": [
+    "Ringside narrated a high-impact spot absent from the certified replay"
+  ],
+  "review": {
+    "showHeadline": "Kenny Omega vs MJF sets the standard at CWA Weekly",
+    "opening": "CWA Weekly had a crowd that made itself heard.",
+    "closing": "Omega earned the victory; MJF supplied the moment that will keep people talking. Crucially, the match offered both—a startling escape and a conclusive result—without needing outside interference to manufacture its drama.",
+    "slots": [
+      {
+        "slotId": "slot-0",
+        "headline": "MJF Escapes at Two; Omega Still Earns Three",
+        "recap": "Kenny Omega vs MJF had 27 minutes to build towards the finish. Kenny Omega landed One Winged Angel. Kenny Omega got two. MJF kicked out. Kenny Omega pinned MJF for the three-count. The wrestling set an exceptional standard; the crowd gave it the reception it deserved."
+      }
+    ]
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "mask": "AAAAAARARAA",
+  "reasons": [
+    null,
+    "Ringside narrated a high-impact spot absent from the certified replay",
+    "Ringside narrated a high-impact spot absent from the certified replay",
+    null
+  ],
+  "review": {
+    "showHeadline": "Everybody Had a Plan Until Someone Moved the Ladder",
+    "opening": "A splendid evening for people who enjoy watching clever wrestlers solve horrible problems. Nobody had a more awkward one than the man trying to find a clear path up a ladder.",
+    "closing": "I keep coming back to Mayu Iwatani’s patience. How many wrestlers would have thrown away that advantage just to get a little applause?",
+    "slots": [
+      {
+        "slotId": "slot-0",
+        "headline": "Takeshita Picks His Moment",
+        "recap": "Matt Riddle and Mr. Perfect had the right idea for about thirty seconds. Keep Konosuke Takeshita outside and settle things between yourselves. Then Perfect tried a cover on Riddle, only for Takeshita to break it up. There went the understanding. Riddle chased a leg, Perfect went looking for an angle and the champion kept slipping back into the picture just as somebody thought he had the ring to himself. Takeshita won by pinfall and retained the title. Terrific timing throughout, though word of a moderate injury to Riddle took some of the shine off it."
+      },
+      {
+        "slotId": "slot-1",
+        "headline": "Regal Can’t Keep Místico Grounded",
+        "recap": "William Regal got two. Místico kicked out. Místico pinned William Regal for the three-count."
+      },
+      {
+        "slotId": "slot-2",
+        "headline": "Iwatani Turns Patience into Gold",
+        "recap": "In the third bout, Mayu Iwatani against Maki Itoh met in a singles match. Mayu Iwatani earned a submission victory. Mayu Iwatani is the new champion. The finish gave a strong match the payoff it deserved."
+      },
+      {
+        "slotId": "slot-3",
+        "headline": "Joe Runs Out of Rungs",
+        "recap": "Samoa Joe had the better of the fight on the floor. Trouble was, the prize was a long way above it. The Undertaker kept nudging the ladder out of line, forcing Joe to climb down and start again. Once Joe got a hand on the belt before a tug at his boot spoiled the whole enterprise. A cover would have been useless here. The Undertaker took his time getting upright, wedged a boot against the bottom rung and began the long climb. He pulled down the championship belt to retain the title. I felt every step of those last few feet."
+      }
+    ]
+  }
+}

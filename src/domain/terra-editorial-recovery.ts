@@ -7,7 +7,7 @@ import {buildVerifiedRingsideFallback,creativeRingsideFieldValidator,RingsideSlo
  ringsideReaderQualityIssue,withOccasionalWrestlingHistory,verifiedRingsideDialogue,type RingsideCopy}
  from "./ringside-editorial.js";
 import {ringsideProseQualityFailure} from "./ringside-prose-quality.js";
-import type {RingsideFieldCode,TerraEditorialDiagnostics,TerraEditReason} from "./terra-editorial-diagnostics.js";
+import type {RecapRule,RingsideFieldCode,TerraEditorialDiagnostics,TerraEditReason} from "./terra-editorial-diagnostics.js";
 const textOk=(value:unknown,max:number):value is string=>
  typeof value==="string"&&value.trim().length>0&&value.length<=max&&!/[<>\x00-\x08]/.test(value);
 const quoteKey=(line:string)=>line.normalize("NFKC").toLowerCase()
@@ -116,6 +116,44 @@ function presentation(text:string){
   .replace(/\bprotected victory\b/gi,"victory")
   .trim();
 }
+function detailRule(error:unknown):RecapRule{
+ const m=error instanceof Error?error.message:"";
+ if(/winner|shoulders/.test(m))return "W";
+ if(/title|championship/.test(m))return "T";
+ if(/fall victim|team fall/.test(m))return "V";
+ if(/decisive move/.test(m))return "D";
+ if(/unowned|owner|wrong wrestler/.test(m))return "O";
+ if(/reordered/.test(m))return "E";
+ if(/interference|weapon|object/.test(m))return "X";
+ if(/medical|injury/.test(m))return "I";
+ if(/replay|spot|mechanics/.test(m))return "K";
+ const code=creativeRule(error);
+ return code==="D"?"Q":code==="I"?"C":code==="P"||code==="B"||code==="F"?code:"M";
+}
+// An ending is an actual decision, not an early attempt or a prediction.
+function hasDecision(entry:ShowResultEntry,body:string){
+ const text=body.replace(/\b(?:nearly|almost|never|did not|didn['’]t|could not|failed to) [^.!?;]{1,50}/gi,"");
+ switch(entry.outcome){
+  case "CLEAN_PIN":case "FLASH_PIN":return /\b(?:pinfall(?! attempt)|pinned|took the pin|pin gave [^.!?]{1,40} the win|three[- ]count|counted three|(?:cover|held|down|shoulders)[^.!?]{0,45}\bthree|win with a later cover)\b/i.test(text);
+  case "SUBMISSION":return /\b(?:tapped(?: out)?|forced (?:a |the )?tap|submitted|by submission|submission victory)\b/i.test(text);
+  case "RETRIEVAL":return /\b(?:retrieved|unhooked|pulled down|brought down|took down|retrieval|unclipped)\b/i.test(text);
+  case "DISQUALIFICATION":return /\b(?:disqualifi(?:ed|cation)|dq)\b/i.test(text);
+  case "COUNT_OUT":return /\bcount(?:ed)?[- ]?out\b/i.test(text);
+  default:return /\b(?:won|wins|victory|decision|draw|time limit|stoppage|stopped|no contest|surrendered|quit|eliminated|closed the casket|through the table|first blood|ten count)\b/i.test(text);
+ }
+}
+function decisionLine(entry:ShowResultEntry){
+ const side=entry.matchContext?.winnerNames.join(" and ");
+ if(!side)return entry.summary;
+ switch(entry.outcome){
+  case "CLEAN_PIN":return side+" won by clean pinfall.";
+  case "FLASH_PIN":return side+" won by flash pin.";
+  case "SUBMISSION":return side+" won by submission.";
+  case "DISQUALIFICATION":return side+" won by disqualification.";
+  case "RETRIEVAL":return side+" climbed the ladder and retrieved the prize.";
+  default:return entry.summary;
+ }
+}
 function finalizeCreativeRingside(input:RingsideCopy,show:CompletedShowView,fallback:RingsideCopy){
  const validate=creativeRingsideFieldValidator(show);
  const clean=(value:unknown)=>typeof value==="string"?value.trim().replace(/[\ud800-\udfff]/gu,"�").replace(/\r\n?/g,"\n").replace(/[\u00a0\u202f]/g," "):"";
@@ -127,45 +165,60 @@ function finalizeCreativeRingside(input:RingsideCopy,show:CompletedShowView,fall
   closing:presentation(working.closing),slots:working.slots.map(slot=>({...slot,
    headline:presentation(slot.headline),recap:presentation(slot.recap)}))};
  const scrubbed=scrubRingsidePrivateMetadata(presented,show)??presented;
+ let details="";
  const inspect=(field:Parameters<typeof validate>[0],raw:unknown,normalized:string,certified:string,max:number)=>{
   const entry=typeof field==="string"?undefined:show.entries[field.slotIndex];
   const safe=(value:string)=>textOk(value,max)&&!/[\x0b\x0c\x0e-\x1f\x7f\ud800-\udfff\u202a-\u202e\u2066-\u2069]/u.test(value);
-  const check=(value:string)=>{
+  const recap=typeof field!=="string"&&field.field==="recap";
+  const match=recap&&entry?.type==="MATCH"?entry:null;
+  const check=(value:string):{text:string;code:RingsideFieldCode;detail?:RecapRule}=>{
    if(!safe(value))
     return {text:"",code:"S" as const};
    const quoted=entry?restoreTerraAuthoredDialogue(value,entry,true):{text:value,unsupported:false};
    if(quoted.unsupported)return {text:"",code:"D" as const};
    if(!safe(quoted.text))return {text:"",code:"S" as const};
    try{validate(field,quoted.text);return {text:quoted.text,code:"A" as const};}
-   catch(error){return {text:"",code:creativeRule(error)};}
+   catch(error){return {text:"",code:creativeRule(error),detail:detailRule(error)};}
   };
   const whole=check(normalized);
-  if(whole.text)return {text:whole.text,code:whole.text===raw?"A":normalized!==clean(raw)?"i":"C"};
-  // Removing an independently failing paragraph must leave an independently
-  // valid passage. Keep the original chronology and never assemble new claims.
-  const recoverable=["D","M","P","B","I","S"].includes(whole.code)&&max>=650;
-  if(recoverable){
-   const paragraphs=normalized.split(/\n\s*\n/);
-   const kept=paragraphs.flatMap(paragraph=>{
-    const reviewed=check(paragraph.trim());
-    if(reviewed.text)return [reviewed.text];
-    if(!["I","P","D"].includes(reviewed.code))return [];
-    // An unlabeled sentence after a disclosure may continue it. Only keep
-    // independently validated text before it in this paragraph.
-    const sentences:string[]=[];
-    for(const sentence of dialogueSentences(paragraph)){
-     const checked=check(sentence);
-     if(checked.code==="P")break;
-     if(checked.text)sentences.push(checked.text);
+  const missing=!!match&&!!whole.text&&!hasDecision(match,whole.text);
+  const short=recap&&wordCount(normalized)<(match?12:8);
+  if(recap)details+=whole.detail??(short?"S":missing?"L":whole.code==="D"?"Q":whole.code==="S"?"S":whole.text===raw?"A":"C");
+  if(whole.text&&!short&&!missing)return {text:whole.text,code:whole.text===raw?"A":normalized!==clean(raw)?"i":"C"};
+  const code=short&&whole.text?"S":missing?"F":whole.code;
+  // Keep complete sentences in order. For a bad material claim retain
+  // only a substantial standalone lead, never pronouns following a cut.
+  if(!short&&max>=650&&code!=="S"){
+   const factual=code==="F"||code==="R"||code==="M"||code==="B";
+   let body=whole.text;
+   if(!body){
+    const kept:string[]=[];
+    for(const paragraph of normalized.split(/\n\s*\n/)){
+     const reviewed=check(paragraph.trim());
+     if(reviewed.text){kept.push(reviewed.text);continue;}
+     const sentences:string[]=[];
+     let stop=false;
+     for(const sentence of dialogueSentences(paragraph)){
+      const checked=check(sentence);
+      if(checked.text)sentences.push(checked.text);
+      else if(checked.code!=="I"){stop=true;break;}
+     }
+     if(sentences.length)kept.push(sentences.join(" "));
+     if(stop)break;
     }
-    return sentences.length?[sentences.join(" ")]:[];
-   });
-   const joined=check(kept.join("\n\n"));
-   if(joined.text&&wordCount(joined.text)>=5&&!/^(?:therefore|instead|that was why|because of that)\b/i.test(joined.text))return {text:joined.text,code:whole.code.toLowerCase()};
+    body=kept.join("\n\n");
+   }
+   const enough=wordCount(body)>=(factual&&!missing?40:recap?match?12:8:5)&&
+    (!factual||wordCount(body)>=wordCount(normalized)*.5);
+   if(enough&&!/^(?:therefore|instead|that was why|because of that)\b/i.test(body)){
+    if(match&&!hasDecision(match,body))body+=" "+decisionLine(match);
+    const joined=check(body);
+    if(joined.text)return {text:joined.text,code:code.toLowerCase()};
+   }
   }
   return {text:certified.replaceAll("<","‹").replaceAll(">","›")
    .replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\u202a-\u202e\u2066-\u2069]/g,"").slice(0,max).replace(/[\ud800-\udfff]/gu,"�")||"See the certified results.",
-   code:whole.code};
+   code};
  };
  const headline=inspect("showHeadline",input.showHeadline,scrubbed.showHeadline,fallback.showHeadline,140);
  const opening=inspect("opening",input.opening,scrubbed.opening,fallback.opening,900);
@@ -192,7 +245,7 @@ function finalizeCreativeRingside(input:RingsideCopy,show:CompletedShowView,fall
   return {slotId:slot.slotId,headline:h.text,recap:r.text};
  });
  const review={showHeadline:headline.text,opening:opening.text,closing:closing.text,slots};
- const diagnostics:TerraEditorialDiagnostics={version:1,slots:origins,fields,
+ const diagnostics:TerraEditorialDiagnostics={version:1,slots:origins,fields,details,
   bookendsRepaired:[headline,opening,closing].some(x=>x.code!=="A"),warnings:[]};
  if(ringsideProseQualityFailure(review))diagnostics.warnings.push("STOCK_PROSE");
  if(ringsideReaderQualityIssue(review,show))diagnostics.warnings.push("UNDERWRITTEN_MATCH");

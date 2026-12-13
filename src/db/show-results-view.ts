@@ -62,6 +62,7 @@ export interface ShowResultEntry{
  segmentKind?:string;
  /** Certified on-screen delivery, distinct from spectator response. */
  segmentRatingStars?:number;
+ segmentMinutes?:number;
  segmentContext?:CompletedAngleContext;
  segmentEditorial?:true;
  audienceReaction?:AudienceResponse;
@@ -457,7 +458,11 @@ export async function readCompletedShowView(
      winnerNames:[...winnerNames],
      championshipContested:typeof payload.championshipId==="string"&&
       payload.championshipId.length>0,
-     ...(match.actualFinish==="FOREIGN_OBJECT"&&
+     // Older imported cards can specify a witnessed DQ prop. Never
+     // project a planned weapon across a changed finish or unknown foul.
+     ...((match.actualFinish==="FOREIGN_OBJECT"||
+       match.actualFinish==="DISQUALIFICATION"&&payload.plannedFinish===match.actualFinish&&
+       byFallout.get(match.matchId)?.report_finish_cheater_person_id&&payload.finishProp==="STEEL_CHAIR")&&
       typeof payload.finishProp==="string"?{
       finishProp:payload.finishProp as import("../domain/bookable-match.js").FinishProp}:{}),
      ...(match.actualFinish===payload.plannedFinish&&
@@ -537,6 +542,7 @@ export async function readCompletedShowView(
     summary:editorial?.summary??story?.summary.split(" The action unfolded:")[0]??
      "The "+human(segment.kind).toLowerCase()+" was recorded.",
     ...(editorial?{segmentEditorial:true as const}:{}),
+    ...(typeof angle.plannedLengthMinutes==="number"&&segment.outcome==="HAPPENS"?{segmentMinutes:angle.plannedLengthMinutes}:{}),
     crowdResponse:segment.crowdResponse,outcome:segment.outcome,
     ...(segment.audienceReaction?{audienceReaction:segment.audienceReaction}:{}),
     ...(segment.managerSupport?{managerSupport:segment.managerSupport}:{}),

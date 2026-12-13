@@ -1,5 +1,10 @@
 # Living World — reusable calibration evidence
 
+## 2026-12-13 · MPR8.4.1 · Ringside replay and publishing
+
+Parent `f7a507cbf62a802ef5cce37a66adeb502a95cb0f`. Both signed synthetic cards and the exact later archive survived. 191 focused cases plus 3 new cases passed. Generation and cached reads remain 14 and 1 statements in matched fixtures. Continue B and C. [Evidence and owner pack](../mpr8-4-1/EVIDENCE.md). Resume only from verified remote tip of `multiplayer-readiness/mpr8-4-1-live-hotfixes`. Single writer. Genuine provider and physical iPhone acceptance pending. No release, live operations, paid calls, cron or MPR9.
+
+
 ## 2026-12-13 · MPR8.4 · Final release corrections
 
 The five-week established-team replay held venue, production, pricing and $346,603 in appearance fees constant. Event net was −$134,817 at the checkpoint and −$134,818 with the correction. Both had six fulfilled delegated shows. The unmodified-roster candidate's three-way added an actual paid appearance and the five-week event deficit increased by $9,487. Existing financial and audience coefficients stayed in use. The established-team replay measured 11 additional statements across five signed World advances with two newly certified title contests. Notebook filters stayed local after one existing read. See [the matched replay and verification](../mpr8-4/EVIDENCE.md#final-release-corrections).

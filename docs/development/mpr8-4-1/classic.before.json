@@ -1,0 +1,48 @@
+{
+  "mask": "AAAARAAAAARARAR",
+  "reasons": [
+    "Ringside used an unowned signature move",
+    null,
+    null,
+    "Ringside narrated a high-impact spot absent from the certified replay",
+    "Ringside invented use of an unrecorded weapon",
+    "Ringside narrated a high-impact spot absent from the certified replay"
+  ],
+  "review": {
+    "showHeadline": "The Most Expensive Second of Kenny Omega’s Night",
+    "opening": "Bron Breakker barely gave us time to sit down. By the end of the evening I was on my feet, trying to see a shoulder through a forest of hands.",
+    "closing": "Give me a reason to care about the next inch of canvas and I’ll happily give you half an hour. Two men here could have done with learning that lesson from the main event.",
+    "slots": [
+      {
+        "slotId": "slot-0",
+        "headline": "Four Minutes Too Many for Finch",
+        "recap": "Bron Breakker went to Spear for the finish. Bron Breakker pinned Leo Finch for the three-count. The finish settled the result. The wrestling gave the crowd little to get behind."
+      },
+      {
+        "slotId": "slot-1",
+        "headline": "One Last Ride, on Merit",
+        "recap": "The Undertaker talked about time running out with the gravity of a man who can hear every tick. What caught me was the insistence on earning a crack at Gunther. One Last Ride sounds a good deal more interesting when even the man taking it doubts how much road he has left."
+      },
+      {
+        "slotId": "slot-2",
+        "headline": "The Miz Gets Three. We Get Sixteen.",
+        "recap": "Baron Corbin kept backing The Miz towards the ropes, and Miz kept ducking out through the same gap. Fine the first time. By the third trip I was beginning to take a professional interest in the stitching on the turnbuckle. A short clothesline finally gave Corbin something to build on. He went straight back to waiting. They lost the room somewhere in those interminable pauses, and even a sharp little flurry of forearms came a beat too late. Miz pinned Corbin cleanly after 16 minutes. I’d have happily settled for eight."
+      },
+      {
+        "slotId": "slot-3",
+        "headline": "FTR Find a Way Home",
+        "recap": "Dax Harwood made the tag and Cash Wheeler came in fresh. Dax Harwood & Cash Wheeler earned the three-count. The building gave the finish plenty back."
+      },
+      {
+        "slotId": "slot-4",
+        "headline": "Styles Wins, Gunther Retains",
+        "recap": "In the fifth bout, AJ Styles against Gunther met in a singles match. AJ Styles took the decision by disqualification. Gunther remains champion. The finish gave a strong match the payoff it deserved."
+      },
+      {
+        "slotId": "slot-5",
+        "headline": "A Shoulder, an Inch and a Very Long Silence",
+        "recap": "Kenny Omega vs MJF had 27 minutes to build towards the finish. Kenny Omega landed One Winged Angel. Kenny Omega got two. MJF kicked out. Kenny Omega pinned MJF for the three-count. This was a match of exceptional quality, and the response matched it."
+      }
+    ]
+  }
+}
