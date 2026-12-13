@@ -1,3 +1,7 @@
+## 2026-12-13 · MPR8.6 · Player experience implementation checkpoint
+
+Rechecked the pinned MPR8.4 review against released MPR8.5. Implemented regional TV replacement quotes, shorter booking flows, department-first navigation, wrestling billing, press tradeoffs and Head Booker PPV build. The 34 targeted commercial, press and broadcast cases passed. Both matched authentic 52-week Worlds certified and all 13 companies survived. The prior 12-week programme lifecycle and revocation passed. Continue integrated mobile, billing and TV-to-PPV evidence from the verified assignment branch. [Evidence](mpr8-6/EVIDENCE.md).
+
 ## 2026-12-13 — MPR8.6 Player Experience Finalisation — commissioned, not started
 
 Branch `multiplayer-readiness/mpr8-6-player-experience` from released bd74ab4a8e510a6c5b8066980a660df8db9e76ed. Complete [MPR8.6](MPR8-6-PLAYER-EXPERIENCE-FINALISATION.md) A–F from independent review issue #201, recheck against MPR8.5. No additional feature systems. MPR9 #192 retains scheduled off-week and concurrency corrections and up to five human managers. No production, release, paid calls, cron, reset or MPR9. Documentation-only commission.

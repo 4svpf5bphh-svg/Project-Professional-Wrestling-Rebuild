@@ -79,12 +79,17 @@ function intentOpening(intent:string,key:string):string{
  };
  return pick(lines[intent]??lines.COMPETITIVE!,key,10);
 }
-function formatTitle(format:string):string{
- if(format==="BATTLE ROYAL")return "Battle royal";
- if(format==="SINGLES")return "Singles match";
- if(format.endsWith("-WAY"))return format.replace("-WAY","-way match").toLowerCase();
- if(format.includes("team"))return format.toLowerCase()+" match";
- return format.toLowerCase()+" tag match";
+export function formatTitle(format:string):string{
+ // Older views encode the stipulated rules and format together. Parse the
+ // format token independently so a cage or ladder never implies tag rules.
+ const parts=format.split(" · ");
+ const rules=parts.length>1?parts[0]:null;
+ const base=parts.at(-1)??"";
+ const label=base==="BATTLE ROYAL"?"Battle royal":
+  base==="SINGLES"?"Singles match":
+  /^\d+-WAY$/.test(base)?base.toLowerCase()+" match":
+  /^(?:\d+-team )?[2-5]v[2-5]$/.test(base)?base.toLowerCase()+" tag match":"Match";
+ return rules?rules+" · "+label:label;
 }
 function finishColour(outcome:string,key:string):string{
  const lines:Record<string,string[]>={
@@ -265,7 +270,7 @@ export function reviewCompletedEntry(entry:ShowResultEntry,showId:string):Broadc
       " The crowd reaction outstripped the segment's execution.":"")];
  }else{
   const context=entry.matchContext;
-  const billing=context?.sides.map(side=>side.join(" & ")).join(" vs ");
+  const billing=context?.sides.map((side,i)=>context.teamNames?.[i]??side.join(" & ")).join(" vs ");
   const opening=intentOpening(context?.intent??"COMPETITIVE",key);
   const stakes=context?.championshipContested?" A championship was on the line.":"";
   const format=context?formatTitle(context.format):"match";

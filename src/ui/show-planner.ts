@@ -691,8 +691,11 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
      const current=quote(currentVenue,strategy);
      finance.replaceChildren(node("h3","Box office estimate"),
       node("p","Before the cast is booked. This uses local ticket demand and base costs. Cast, staff savings and rival shows can change the result."));
-     if(premium)finance.append(node("p","PPV estimate includes "+recentPremiumEvents+
-      " certified event"+(recentPremiumEvents===1?"":"s")+" in the preceding six weeks. Unknown future events and booking stakes are not assumed."));
+     if(premium)finance.append(node("p",(recentPremiumEvents?
+      "PPV estimate accounts for "+recentPremiumEvents+" certified premium event"+
+       (recentPremiumEvents===1?"":"s")+" in the preceding six weeks.":
+      "No certified premium events in the preceding six weeks.")+
+      " Unknown future events and booking stakes are not assumed."));
      const figures=node("dl","","ppw-planner-finance-figures");
      for(const [label,value] of [
       ["Estimated gate",formatMoney(current.gate)],

@@ -258,7 +258,7 @@ test("iPhone booker can author a Face or Heel turn for a contracted wrestler wit
  await page.screenshot({path:"test-results/presentation-screenshots/phase22-turn-what.png",animations:"disabled"});
  await dialog.getByRole("group",{name:"Storytelling purpose choices"}).scrollIntoViewIfNeeded();
  await page.screenshot({path:"test-results/presentation-screenshots/phase22-turn-where-why.png",animations:"disabled"});
- await dialog.getByRole("button",{name:"Next · Staff briefing"}).click();
+ await dialog.getByRole("button",{name:"Review booking"}).click();
  await expect(dialog.getByText("STEP 4 OF 4 · REVIEW")).toBeVisible();
  await dialog.getByRole("button",{name:"Complete angle"}).click();
  await page.getByRole("button",{name:/Save card|Save changes/}).click();
@@ -296,7 +296,7 @@ test("iPhone booker can start an unsaved rivalry challenge in the streamlined an
  await expect(page.locator(".ppw-card-rivalry-launch")).toHaveCount(0);
  await page.getByRole("button",{name:"+ Add angle"}).click();
  const dialog=page.getByRole("dialog",{name:"Edit angle"});
- await expect(dialog.getByText("STEP 1 OF 4 · SETUP")).toBeVisible();
+ await expect(dialog.getByText("STEP 1 OF 3 · SETUP")).toBeVisible();
  await dialog.locator(".ppw-angle-category-tiles")
   .getByRole("button",{name:"Challenges"}).click();
  await dialog.getByRole("button",{name:"Continue · Select wrestlers"}).click();

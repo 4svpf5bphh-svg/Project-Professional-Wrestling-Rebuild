@@ -118,7 +118,7 @@ for(const width of [320,390]){
   await page.screenshot({path:"test-results/v22-angle-editor-"+width+".png",animations:"disabled"});
   await editor.getByRole("button",{name:"Select wrestler",exact:true}).click();
   await picker.getByRole("button",{name:/^Alice · Women/}).click();
-  await editor.getByRole("button",{name:"Add to card",exact:true}).click();
+  await editor.getByRole("button",{name:"Review booking",exact:true}).click();
   await editor.getByRole("button",{name:"Complete angle",exact:true}).click();
   // Three picker entrances (including the cancelled one), one bounded RPC.
   expect(methods.filter(x=>x==="talent")).toHaveLength(1);

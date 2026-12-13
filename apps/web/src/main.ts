@@ -44,7 +44,8 @@ import "../../../src/ui/choice-dialog.css";
 import "../../../src/ui/legacy-artwork.css";
 import {managementArtwork} from "../../../src/ui/v22-management-art.js";
 import {closeCinematic,cinematicPreferences,cinematicsEnabled,playCinematic} from "../../../src/ui/cinematic-player.js";
-import {guideStep,renderFirstShowGuide,type FirstShowProgress,type FirstShowStep} from "./first-show-guide.js";
+import {guideStep,qualifiesForFirstShow,renderFirstShowGuide,type FirstShowProgress,type FirstShowStep} from "./first-show-guide.js";
+import {readRingsideProgress} from "../../../src/ui/ringside-progress.js";
 import {controlBar,controlHero,mountNotifications,unreadNotificationCount} from "../../../src/ui/control-v22.js";
 import type {PlayerWorldOverview} from "../../../src/db/player-world-overview.js";
 import type {AvailablePromotion} from "../../../src/db/available-promotions.js";
@@ -618,13 +619,42 @@ function renderNavigation(section:HostSection){
   }
   if(!entries.childElementCount)continue;
   sectionGroup.dataset.department=group.label;sectionGroup.append(entries);groups.append(sectionGroup);
-  const tile=button("",()=>{input.value="";essentials.hidden=true;for(const child of groups.children)(child as HTMLElement).hidden=child!==sectionGroup;listHeading.firstElementChild!.textContent=group.label.toUpperCase();listHeading.lastElementChild!.textContent=entries.childElementCount+(entries.childElementCount===1?" destination":" destinations");hubBack.hidden=false;navigation.scrollTop=0;sectionGroup.querySelector<HTMLElement>("a")?.focus({preventScroll:true});});
+  const tile=button("",()=>{
+   essentials.hidden=true;
+   for(const child of groups.children)(child as HTMLElement).hidden=child!==sectionGroup;
+   listHeading.firstElementChild!.textContent=group.label.toUpperCase();
+   listHeading.lastElementChild!.textContent=entries.childElementCount+(entries.childElementCount===1?" destination":" destinations");
+   groups.hidden=listHeading.hidden=hubBack.hidden=false;
+   navigation.scrollTop=0;sectionGroup.querySelector<HTMLElement>("a")?.focus({preventScroll:true});
+  });
   tile.className="ppw-v22-hub-tile";tile.dataset.tone=group.tone;tile.setAttribute("aria-label",group.label+", "+entries.childElementCount+(entries.childElementCount===1?" destination":" destinations"));
   const iconWell=el("span","ppw-v22-hub-tile-icon");iconWell.append(managementArtwork(group.icon));tile.append(managementArtwork(group.tone,true),iconWell,el("strong","",group.label),el("small","",group.description),el("span","ppw-v22-hub-arrow","›"));
   if(group.label==="Administration"){tile.classList.add("ppw-v22-hub-admin");essentials.append(tile);}else tiles.append(tile);
  }
- const listHeading=sectionHead("ALL DESTINATIONS","");const hubBack=button("‹ Departments",()=>{input.value="";input.dispatchEvent(new Event("input",{bubbles:true}));navigation.scrollTop=0;});hubBack.className="ppw-v22-hub-back";hubBack.hidden=true;drawer.append(hubBack,listHeading,groups);
- input.oninput=()=>{const q=input.value.trim().toLowerCase();hubBack.hidden=!q;essentials.hidden=!!q;let count=0;for(const group of groups.querySelectorAll<HTMLElement>(".ppw-nav-group")){let visible=0;for(const link of group.querySelectorAll<HTMLElement>("a")){link.hidden=!!q&&!link.dataset.search?.includes(q);if(!link.hidden)visible++;}group.hidden=visible===0;count+=visible;}listHeading.firstElementChild!.textContent=q?"SEARCH RESULTS":"ALL DESTINATIONS";listHeading.lastElementChild!.textContent=q?count+" destinations":"";};
+ const listHeading=sectionHead("SEARCH RESULTS","");
+ const hubBack=button("‹ Departments",()=>{
+  input.value="";input.dispatchEvent(new Event("input",{bubbles:true}));navigation.scrollTop=0;
+  input.focus({preventScroll:true});
+ });
+ hubBack.className="ppw-v22-hub-back";
+ drawer.append(hubBack,listHeading,groups);
+ input.oninput=()=>{
+  const q=input.value.trim().toLowerCase();
+  hubBack.hidden=listHeading.hidden=groups.hidden=!q;
+  essentials.hidden=!!q;
+  let count=0;
+  for(const group of groups.querySelectorAll<HTMLElement>(".ppw-nav-group")){
+   let visible=0;
+   for(const link of group.querySelectorAll<HTMLElement>("a")){
+    link.hidden=!!q&&!link.dataset.search?.includes(q);
+    if(!link.hidden)visible++;
+   }
+   group.hidden=visible===0;count+=visible;
+  }
+  listHeading.firstElementChild!.textContent="SEARCH RESULTS";
+  listHeading.lastElementChild!.textContent=count+" destinations";
+ };
+ input.dispatchEvent(new Event("input"));
  navigation.append(drawer);
  navigation.scrollTop=0;
  navigation.onkeydown=event=>{
@@ -785,7 +815,22 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
  if(section==="business"||section==="roster"||section==="contracts"||section==="programmes")
   completeGuideVisit(section);
  const guide=el("aside");
+ const completeGuideFromResults=(show:{year:number;week:number})=>{
+  const progress=readGuide(guideKey);
+  if(progress&&qualifiesForFirstShow(progress,show)){
+   storeGuide(guideKey,{...progress,done:true});
+   guide.remove();
+  }
+ };
+ const recoverGuideFromResults=(shows:readonly {showId:string;year:number;week:number}[])=>{
+  const progress=readGuide(guideKey);
+  if(!progress||progress.done)return;
+  const read=shows.find(show=>qualifiesForFirstShow(progress,show)&&
+   readRingsideProgress(currentSession,show.showId).full);
+  if(read)completeGuideFromResults(read);
+ };
  const updateGuide=(overview:PlayerWorldOverview)=>{
+  recoverGuideFromResults(overview.promotion?.latestShows??[]);
   const progress=readGuide(guideKey);
   if(!progress||progress.done)return;
   if(!guide.isConnected)view.before(guide);
@@ -969,7 +1014,7 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
    case "business":case "finances":case "commercials":case "ratings-war":
    case "business-standing":case "business-activity":case "business-events":
    case "business-territories":{
-    const mounted=mountBusinessPage(view,scope,back);
+    const mounted=mountBusinessPage(view,scope,back,openResults);
     if(adjacentBusinessRoutes.has(section)&&location.hash!==businessRatingsHash)
      businessWorkspace={root:view,session:currentSession,mounted,enteredAt:Date.now()};
     break;
@@ -1001,12 +1046,8 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
      const showId=readResultsHistory(history.state,scope.worldId,scope.promotionId);
      if(showId)void mountResultsPage(view,{...scope,showId},back,"previous screen",{
       weekShows:promotion.latestShows,openShow:openResults,openArchive:()=>openSection("results"),
-    },()=>{
-     const progress=readGuide(guideKey);
-     if(progress&&guideStep(currentSession.overview,progress)?.showId===showId)
-      storeGuide(guideKey,{...progress,done:true});
-     });
-     else void mountResultsArchivePage(view,scope,back,openResults);
+    },completeGuideFromResults);
+     else void mountResultsArchivePage(view,scope,back,openResults,recoverGuideFromResults);
      break;
     }
    case "programmes":{

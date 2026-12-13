@@ -260,7 +260,6 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
  let specialOwned:readonly string[]|null=null,specialBusy=false;
  let focusedPerson=port.focusWrestler??null,focusBusy=false;
  let focusedChallenge=port.focusTitleChallenge??null;
- let formatChoice:Format="SINGLES";
  let initialProgrammeFocusDone=false;
  const openStyles=new Set<string>();
  const openRunIns=new Set<string>();
@@ -294,9 +293,15 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   roster.get(pick.personId)?.name??pick.personId;
  const mutable=()=>view?.canEdit===true&&!saving;
  const errorText=(e:unknown)=>e instanceof Error?e.message:"Unable to load booking";
- const matchLabel=(m:EditorMatch)=>bookedMatchHeadline(m,selectedName);
  const eligibleTeams=()=>view?.bookableTeams??[];
  const eligibleTrios=()=>view?.bookableTrios??[];
+ const namedTagSide=(side:EditorMatch["teams"][number])=>{
+  if(side.length!==2||side.some(p=>!p))return undefined;
+  const matching=eligibleTeams().filter(team=>team.members.length===2&&
+   team.members.every(member=>side.some(p=>p?.personId===member.personId)));
+  return matching.length===1?matching[0]:undefined;
+ };
+ const matchLabel=(m:EditorMatch)=>bookedMatchHeadline(m,selectedName,side=>namedTagSide(side)?.name);
  const team=()=>new Set<StaffRole>((view?.advisers??[]).map(x=>x.role as StaffRole));
  const advisorPeople=():AdvisorPerson[]=>[...roster.values()].map(x=>({
   personId:x.personId,name:x.name??x.personId,inRingQuality:x.inRingQuality,
@@ -506,7 +511,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   dirty=pending.wasDirty;pendingRequestId=null;error="";success="";
   port.onDraftChange?.(dirty);expanded=null;render();root.querySelector<HTMLElement>(match?".ppw-action-match":".ppw-action-angle")?.focus({preventScroll:true});
  }
- function setMatch(slotId:string,next:EditorMatch){
+ function setMatch(slotId:string,next:EditorMatch,redraw=true){
   if(next.championshipId!==matches.get(slotId)?.championshipId||next.championshipContest||
    JSON.stringify(next.teams)!==JSON.stringify(matches.get(slotId)?.teams)){
    next={...next,storyOverride:undefined,storyClause:undefined};
@@ -517,7 +522,8 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   if(next.afterBell==="TITLE_STAREDOWN"&&!next.championshipId||
    next.afterBell==="BEATDOWN"&&isNoWinnerMatchFinish(next.plannedFinish))next={...next,afterBell:undefined};
   for(const key of draftConsentFeedback.keys())if(key.startsWith(slotId+":"))draftConsentFeedback.delete(key);
-  matches.set(slotId,next);markDirty();render();
+  matches.set(slotId,next);markDirty();
+  if(redraw)render();
  }
  const openMatchPsychology=new Set<string>();
  function matchPsychologyControls(m:EditorMatch){
@@ -535,15 +541,15 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    };
    psychology.append(
     pick("Pacing",m.tempo??"BALANCED",Object.entries(MATCH_TEMPOS),
-     value=>setMatch(m.slotId,{...m,tempo:value as MatchTempo})),
+     value=>edit(m,{tempo:value as MatchTempo})),
     pick("Directive",m.directive??"",[["","None"],...choices],
-     value=>setMatch(m.slotId,{...m,directive:value?value as MatchDirective:undefined})),
+     value=>edit(m,{directive:value?value as MatchDirective:undefined})),
     ...triple?[el("p","ppw-angle-guidance",m.directive==="TECHNICAL_SHOWCASE"?"In-ring skill drives the three-way exchanges.":
      m.directive==="UNDERNEATH"?"A temporary pairing puts the third wrestler under pressure. Chemistry and presentation matter.":
      m.directive==="PROTECT_LOSER"?"A well-timed steal protects the losing side. Match craft matters.":
      "Choose a three-way direction. Flash pins and protected finishes also allow an opportunistic win.")]:[pick("After the bell",m.afterBell??"",[["","None"],...beats.map(([key,beat])=>
      [key,beat.label+" · "+beat.minutes+" min"] as const)],
-     value=>setMatch(m.slotId,{...m,afterBell:value?value as AfterBell:undefined}))],
+     value=>edit(m,{afterBell:value?value as AfterBell:undefined}))],
     el("p","ppw-angle-guidance",m.tempo==="CAR_CRASH"?"More exertion and medical risk. Short, well-conditioned matches handle the pace best.":
     m.tempo==="SLOW_BURN"?"Rewards craft and longer matches. A short slot can leave the crowd waiting.":
     m.tempo==="SPRINT"?"Favors stamina and a short slot. Trying to hold the pace for longer can hurt execution.":
@@ -554,14 +560,14 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
  }
  function scriptWinner(match:EditorMatch,side:number){
   explicitlyScripted.add(match.slotId);
-  setMatch(match.slotId,changeWinner(match,side));
+  setMatch(match.slotId,changeWinner(matches.get(match.slotId)??match,side));
  }
  function changeMatchFormat(match:EditorMatch,format:Format){
   if(format===match.format)return;
   const apply=()=>{
    if(!mutable()||matches.get(match.slotId)!==match)return;
    explicitlyScripted.delete(match.slotId);
-   formatChoice=format;resetGuideScroll=true;
+   resetGuideScroll=true;
    setMatch(match.slotId,newEditorMatch(match.slotId,format));
   };
   if(assignedIds(match).length){
@@ -1004,7 +1010,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   segments.set(s.slotId,{...s,...patch});markDirty();render();
  }
  function edit(match:EditorMatch,patch:Partial<EditorMatch>){
-  setMatch(match.slotId,{...match,...patch});
+  setMatch(match.slotId,{...(matches.get(match.slotId)??match),...patch});
  }
  async function save(alsoConfirm=false){
   if(!mutable()||!view||needsRevisionRefresh)return;
@@ -1787,7 +1793,13 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   if(mutable()&&!expanded&&view.programmes.length){
    const stories=el("section","ppw-booking-continue");
    stories.append(el("h3","","Continue a programme"));
-   for(const story of view.programmes.slice(0,2)){
+   const onCard=new Set([
+    ...committedSegments.flatMap(s=>s.programmeId&&angleCastingReadiness(s).complete?[s.programmeId]:[]),
+    ...committedMatches.flatMap(m=>matchCastingReadiness(m).complete?
+     [...(m.programmeId?[m.programmeId]:[]),...(savedStories.get(m.slotId)??[])]:[])
+   ]);
+   const unfinished=view.programmes.filter(story=>!onCard.has(story.programmeId));
+   for(const story of unfinished.slice(0,2)){
     const idea=recommendProgrammeAngles(story)[0];
     if(!idea)continue;
     const next=button("",()=>{
@@ -1799,7 +1811,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     next.append(el("strong","",story.label),el("small","",idea.title+" · "+idea.minutes+" min ›"));
     stories.append(next);
    }
-   if(view.programmes.length>2&&port.openProgrammes)stories.append(button("All programmes",port.openProgrammes));
+   if(unfinished.length>2&&port.openProgrammes)stories.append(button("All programmes",port.openProgrammes));
    if(stories.childElementCount>1)root.append(stories);
   }
   // Match size and rules belong to the first guided screen, not a dropdown
@@ -1829,7 +1841,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   }
   actions.append(button("+ Add match",()=>{
    const id="match-"+crypto.randomUUID();
-   matches.set(id,newEditorMatch(id,formatChoice));
+   matches.set(id,newEditorMatch(id,"SINGLES"));
    guidedPickerSlots.add(id);
    slotBookingSteps.set(id,"SETUP");
    order.push(id);expanded=id;startWizard(id);
@@ -2635,7 +2647,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     controls.append(field("Intent",selector(m.intent,
      ["COMPETITIVE","SHOWCASE","DOMINANT","TECHNICAL","HIGH_RISK",
       "STORY","PROTECTIVE","EPIC"].map(x=>[x,nice(x)]),
-      v=>setMatch(slotId,changeMatchIntent(m,v)),!mutable())));
+      v=>setMatch(slotId,changeMatchIntent(matches.get(slotId)??m,v)),!mutable())));
     const simFormat=m.format==="MULTI_TEAM"?"MULTI_TEAM":
      ["TRIOS","FOUR_V_FOUR","FIVE_V_FIVE"].includes(m.format)?"LARGE_TEAM":m.format;
     controls.append(field("Stipulation",selector(m.stipulation??"STANDARD",
@@ -2751,7 +2763,13 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     }
     controls.append(field("Minutes",numberField(m.plannedLengthMinutes,
      stipulationMinimumMinutes(m.stipulation??"STANDARD"),60,
-     v=>edit(m,{plannedLengthMinutes:v}),!mutable())));
+     // Native change fires as the player taps the next control. Keep that
+     // control mounted until its click, using the updated draft immediately.
+     v=>{
+      const latest=matches.get(slotId);
+      if(latest&&latest.plannedLengthMinutes!==v)
+       setMatch(slotId,{...latest,plannedLengthMinutes:v},false);
+     },!mutable())));
     if(impact)controls.append(impact);
     body.append(controls);
     // One direct run-in choice in Script, never another nested accordion.
@@ -2847,7 +2865,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
       range.type="range";range.min="0";range.max="100";range.step="1";
       range.value=String(style[key]);range.disabled=!mutable();
       range.setAttribute("aria-label",names[key]);
-      range.onchange=()=>setMatch(slotId,changeMatchStyle(m,key,Number(range.value)));
+      range.onchange=()=>setMatch(slotId,changeMatchStyle(matches.get(slotId)??m,key,Number(range.value)));
       label.append(top,range);dims.append(label);
      }
      sheet.append(dims);
@@ -2882,8 +2900,8 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
        id=>selectTrioForMatch(m,side,id),!mutable())));
      }
      if(m.teams[side]!.length===2&&eligibleTeams().length){
-      const booked=eligibleTeams().find(t=>t.members.length===2&&
-       t.members.every(p=>m.teams[side]!.some(chosen=>chosen?.personId===p.personId)));
+      const booked=namedTagSide(m.teams[side]!);
+      if(booked)sideCard.querySelector("h3")!.textContent=booked.name;
       sideCard.append(field("Choose tag team",selector(booked?.teamId??"",
        [["","Select a complete team"],...eligibleTeams().map(t=>[t.teamId,t.name])],
        id=>selectTeamForMatch(m,side,id),!mutable())));
@@ -3201,8 +3219,22 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
         "No additional appearance fees · "+fees.alreadyBooked+
         " wrestler"+(fees.alreadyBooked===1?" is":"s are")+
         " already counted on this show's live card."));
-      return brief;
+      const requiresReview=staff.some(note=>note.level==="WATCH")||
+       decision?.dataset.level==="watch"||conditions.some(item=>item.watch)||
+       Boolean(projected.overBy||cash?.breachesTalentLimit||cash?.mayBreachTalentLimit||
+        cash?.projectedBelowReserve||concerns.some(c=>c.slotId===slotId&&c.requiresConsent&&c.decision!=="APPROVED"));
+      return {brief,requiresReview};
      };
+     const angleReview=segment&&(fullEditor||stage==="OUTCOME"||stage==="REVIEW")?
+      buildStaffBriefing(activeView):null;
+     const reviewAngle=()=>{
+      slotBookingSteps.set(slotId,"REVIEW");resetGuideScroll=true;render();
+     };
+     const angleReady=Boolean(segment&&readiness.complete&&
+      (!segment.scriptedActions.length||isAuthoredAngleSequence(segment.scriptedActions,{
+       kind:segment.kind,actorIds:segment.actors.map(p=>p.personId),targetIds:segment.targets.map(p=>p.personId),
+       targetPresence:segment.targetPresence
+      })));
      let stepNav:HTMLElement|null=null;
      if(matchEditor&&m){
       // Adapted 3-step guided match editor: one authoritative editor reusing
@@ -3348,7 +3380,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
        const choices=el("div","ppw-guide-direction-tiles");
        for(const [value,name] of directions){
         const pick=button(name,()=>setMatch(slotId,
-         changeMatchIntent(m,value as typeof m.intent)),!mutable(),
+         changeMatchIntent(matches.get(slotId)??m,value as typeof m.intent)),!mutable(),
          "ppw-guide-direction-tile");
         pick.setAttribute("aria-pressed",String(m.intent===value));
         choices.append(pick);
@@ -3435,7 +3467,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
         const styleBlock=block("Match style",style);
         styleBlock.classList.add("ppw-match-style-block");
        }
-       block("Staff briefing",buildStaffBriefing(activeView));
+       block("Staff briefing",buildStaffBriefing(activeView).brief);
        const removal=takeNode(":scope > .ppw-remove");
        if(!inProgressWizards.has(slotId)){
         form.append(button("Cancel",()=>closeWizard(slotId,true),false,"ppw-v22-editor-alt"));
@@ -3550,24 +3582,29 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
       form.append(button("Step-by-step booking",()=>{slotBookingSteps.set(slotId,"SETUP");changeEditorMode(slotId,true);},false,"ppw-v22-editor-alt"));
       const actions=el("div","ppw-v22-editor-actions");
       actions.append(button("Cancel",()=>closeWizard(slotId,!inProgressWizards.has(slotId)),false,"ppw-v22-editor-cancel"));
-      const sequenceReady=!segment.scriptedActions.length||isAuthoredAngleSequence(segment.scriptedActions,{kind:segment.kind,actorIds:segment.actors.map(p=>p.personId),targetIds:segment.targets.map(p=>p.personId),targetPresence:segment.targetPresence});
       if(!readiness.complete&&segment.actors.length)form.append(el("p","ppw-v22-edit-validation",readiness.hint));
-      actions.append(button(inProgressWizards.has(slotId)?"Add to card":"Save changes",()=>{slotBookingSteps.set(slotId,"REVIEW");resetGuideScroll=true;render();},!mutable()||!readiness.complete||!sequenceReady,"ppw-v22-editor-primary"));
+      if(!angleReview?.requiresReview)actions.append(button("Review booking",reviewAngle,
+       !mutable()||!angleReady,"ppw-v22-editor-alt"));
+      actions.append(button(angleReview?.requiresReview?"Next · Staff briefing":
+       inProgressWizards.has(slotId)?"Add to card":"Save changes",
+       angleReview?.requiresReview?reviewAngle:()=>endWizard(slotId),
+       !mutable()||!angleReady,"ppw-v22-editor-primary"));
       body.classList.add("ppw-v22-editor-form");body.replaceChildren(form,actions);
      }else{
      const guide=el("section","ppw-guide-booking");
      guide.dataset.step=stage;
      const stepIndex=stage==="SETUP"?1:stage==="CAST"?2:stage==="OUTCOME"?3:4;
+     const stepCount=stage==="REVIEW"||angleReview?.requiresReview?4:3;
      guide.append(el("span","ppw-eyebrow",
-      "STEP "+stepIndex+" OF 4 · "+(stage==="SETUP"?"SETUP":
+      "STEP "+stepIndex+" OF "+stepCount+" · "+(stage==="SETUP"?"SETUP":
        stage==="CAST"?"CAST":stage==="OUTCOME"?"SCRIPT":"REVIEW")));
      const progress=el("div","ppw-guide-progress");
      progress.setAttribute("role","progressbar");
      progress.setAttribute("aria-label","Booking step");
      progress.setAttribute("aria-valuemin","1");
-     progress.setAttribute("aria-valuemax","4");
+     progress.setAttribute("aria-valuemax",String(stepCount));
      progress.setAttribute("aria-valuenow",String(stepIndex));
-     for(const [index,name] of ["Setup","Cast","Script","Review"].entries()){
+     for(const [index,name] of ["Setup","Cast","Script","Review"].slice(0,stepCount).entries()){
       const dot=el("span","ppw-guide-progress-dot");
       dot.dataset.done=String(index+1<=stepIndex);
       dot.dataset.current=String(index+1===stepIndex);
@@ -3876,25 +3913,21 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
         slotBookingSteps.set(slotId,"CAST");
         resetGuideScroll=true;render();
        },false,"ppw-guide-back"));
-       const sequenceReady=!segment?.scriptedActions.length||
-        isAuthoredAngleSequence(segment.scriptedActions,{
-         kind:segment.kind,actorIds:segment.actors.map(p=>p.personId),
-         targetIds:segment.targets.map(p=>p.personId),
-         targetPresence:segment.targetPresence});
-       actions.append(button("Next · Staff briefing",()=>{
-        slotBookingSteps.set(slotId,"REVIEW");resetGuideScroll=true;render();
-       },!mutable()||!readiness.complete||!sequenceReady,
+       if(!angleReview?.requiresReview)actions.append(button("Review booking",reviewAngle,
+        !mutable()||!angleReady,"ppw-guide-back"));
+       actions.append(button(angleReview?.requiresReview?"Next · Staff briefing":"Complete angle",
+        angleReview?.requiresReview?reviewAngle:()=>endWizard(slotId),!mutable()||!angleReady,
        "ppw-primary ppw-booking-done"));
        guide.append(actions);
       }else{
-       guide.append(buildStaffBriefing(activeView));
+       guide.append(angleReview!.brief);
        const actions=el("div","ppw-guide-actions");
        actions.append(button("← Revise script",()=>{
         slotBookingSteps.set(slotId,"OUTCOME");resetGuideScroll=true;render();
        },false,"ppw-guide-back"));
        actions.append(button("Complete angle",()=>{
         endWizard(slotId);
-       },!mutable()||!readiness.complete,"ppw-primary ppw-booking-done"));
+       },!mutable()||!angleReady,"ppw-primary ppw-booking-done"));
        guide.append(actions);
       }
       if(remove)guide.append(remove);

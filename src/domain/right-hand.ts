@@ -39,7 +39,7 @@ const num=(value:number)=>Math.round(value).toLocaleString("en-GB");
 const weekLabel=(weekIndex:number)=>"Y"+(Math.floor(weekIndex/52)+1)+" W"+(weekIndex%52+1);
 
 export function rightHandAdvice(e:RightHandEvidence,character:RightHandCharacter,
- weekIndex:number,alternates:readonly string[]=[]):RightHandAdvice[]{
+ weekIndex:number,alternates:readonly string[]=[],archived=false):RightHandAdvice[]{
  const brick=character==="BRICK";
  const items:RightHandAdvice[]=[];
  function add(category:RightHandCategory,target:Target,title:string,detail:string,
@@ -96,12 +96,24 @@ export function rightHandAdvice(e:RightHandEvidence,character:RightHandCharacter
  }
  if(e.PROGRAMME){
   const p=e.PROGRAMME;
+  const rhythm=(weekIndex+p.activities)%3;
+  const brickBuild=archived?"Pick the next stake the crowd can see. Then save the big payoff for when the story earns it.":
+   p.booked?"The next chapter is on the card. Give it enough room to land.":
+   p.activities===0?"Give them one reason to want this fight. A challenge or an interview will do.":
+   ["Show what’s at stake before you give away the finish.","Give one side something to answer for. Keep the big match in reserve.",
+    "Let the next chapter change the balance. The payoff will mean more when somebody has something to lose."][rhythm]!;
+  const sybleBuild=archived?"Use the current momentum for a specific next chapter. Let the audience see what changes if either side wins.":
+   p.booked?"The next chapter is booked. Check where it sits and what the audience should take away.":
+   p.activities===0?"Give the audience a reason to choose a side before asking them to buy the match.":
+   ["Use the heat to introduce a stake the audience can follow.","Let the other side answer. Give both acts a reason to be in the story.",
+    "Build anticipation for the payoff with one development the crowd will remember."][rhythm]!;
   add("PROGRAMME",p,"Plan the next chapter",
-   p.repetition>=2?"The programme has repeated recent activity.":"The programme has active heat worth protecting.",
+   !archived&&p.booked?"A chapter is on the current card.":p.repetition>=2?
+    "The programme has repeated recent activity.":"The programme has active heat worth protecting.",
    p.repetition>=2?"Give this story a new beat. The same exchange again will take the edge off it.":
-    "Pick the next stake the crowd can see. Then save the big payoff for when the story earns it.",
+    brickBuild,
    p.repetition>=2?"Change the stakes or the format of the next chapter. Another repeat spends momentum without moving the story.":
-    "Use the current momentum for a specific next chapter. Let the audience see what changes if either side wins.",
+    sybleBuild,
    ["Make the next chapter tell us something new about who's in it. Keep the big match in reserve.",
     "Give the next chapter a change the audience can name. Keep the payoff distinct from the build."]);
  }

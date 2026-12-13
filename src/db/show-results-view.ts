@@ -40,6 +40,7 @@ export interface CompletedMatchBroadcastContext{
  format:string;intent:string;plannedMinutes:number|null;
  isMainEvent?:boolean;
  sides:string[][];sideParticipants?:{personId:string;name:string}[][];
+ teamNames?:readonly (string|null)[];
   winnerNames:string[];championshipContested:boolean;
 }
 export interface CompletedAngleContext{
@@ -457,6 +458,7 @@ export async function readCompletedShowView(
     throw new Error("Completed match card changed since resolution");
    let winnerNames:string[]=[];
    let matchContext:CompletedMatchBroadcastContext|undefined;
+   let winningTeam:string|null=null;
    let participants=readCardParticipants(slot.payload).map(p=>p.personId);
    try{
     const layout=readCanonicalMatchLayout(slot.payload);
@@ -476,6 +478,11 @@ export async function readCompletedShowView(
      layout.sides.length===3?"TRIPLE_THREAT":
      layout.sides.length===4?"FOUR_WAY":"SINGLES";
     const stipulation=readMatchStipulation(payload.stipulation,stipFormat);
+    const savedNames=(byFallout.get(match.matchId)?.evidence_json as {teamNames?:unknown}|undefined)?.teamNames;
+    const teamNames=layout.family==="TEAMS"&&Array.isArray(savedNames)&&
+     savedNames.length===layout.sides.length?savedNames.map((value,i)=>
+      layout.sides[i]!.participants.length===2&&typeof value==="string"&&value.trim()&&value.length<=160?value:null):null;
+    winningTeam=teamNames?.[layout.sides.findIndex(side=>side.sideId===match.actualWinnerSide)]??null;
     matchContext={format:stipulation==="STANDARD"?format:
       stipulationLabel(stipulation)+" · "+format,
      isMainEvent:match.position===mainEventPosition,
@@ -483,6 +490,7 @@ export async function readCompletedShowView(
      plannedMinutes:typeof payload.plannedLengthMinutes==="number"?
       payload.plannedLengthMinutes:null,
      sides:layout.sides.map(side=>side.participants.map(p=>name(p.personId))),
+     ...(teamNames?.some(Boolean)?{teamNames}:{}),
      sideParticipants:layout.sides.map(side=>side.participants.map(p=>({
       personId:p.personId,name:name(p.personId)}))),
      winnerNames:[...winnerNames],
@@ -501,7 +509,7 @@ export async function readCompletedShowView(
    }catch{/* Older completed matches still retain their finish and score. */}
    const {headline,summary}=describeMatchFinish({
     actualFinish:match.actualFinish,actualWinnerSide:match.actualWinnerSide,
-    winnerNames,participants:participants.map(name),
+    winnerNames,winningTeam,participants:participants.map(name),
     ironMan:matchContext?.format.startsWith("Iron Man Match · "),
     finishProp:matchContext?.finishProp,refereeSpot:matchContext?.refereeSpot,
    });

@@ -12,9 +12,62 @@ import {readPlayerWorldOverview} from "../src/db/player-world-overview.js";
 import {readPromotionRecordBook} from "../src/db/promotion-record-book.js";
 import {signCommercialDeal} from "../src/db/commercial-deals.js";
 import {settleCommercialWorldWeek} from "../src/db/weekly-commercial-settlement.js";
+import {settleRecurringWorldFinances} from "../src/db/weekly-recurring-finances.js";
 import {dispatchCardRpc} from "../src/web/card-rpc.js";
 
 const url=process.env.PPW_NEON_TEST_URL;
+test("regional rights replace inherited media in the actual weekly ledger on a fortnightly schedule",{
+ skip:!url?"No disposable PostgreSQL":false,
+},async()=>{
+ const world="regional-rights-"+randomUUID(),playerId="manager-"+randomUUID(),promotionId="promotion-0";
+ const db=postgresPool(url!,3);
+ const scope={worldId:world,playerId,promotionId};
+ try{
+  await importOriginalGenesis(db.pool,originalGenesisFixture(world));
+  await joinWorld(db.pool,{worldId:world,playerId,requestId:"join",expectedRevision:0});
+  await submitPromotionClaim(db.pool,{...scope,requestId:"claim",expectedRevision:1});
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query(`UPDATE ppw_promotions SET tier='INDEPENDENT',media_reach=25,weekly_media_income=79014,
+    weekly_sponsor_income=48571,event_cadence_weeks=2 WHERE world_id=$1 AND promotion_id=$2`,[world,promotionId]);
+   await tx.query("UPDATE ppw_worlds SET week=10,next_lock_at=now()+interval '1 day' WHERE world_id=$1",[world]);
+   await tx.query(`INSERT INTO ppw_booking_drafts(world_id,draft_id,promotion_id,year,week,status,show_day,show_name,event_type,booking_class)
+    SELECT $1,'review-tv-'||w,$2,1,w,'SUBMITTED',7,'Circuit TV','REGULAR','REGULAR'
+    FROM generate_series(1,9,2) w
+    UNION ALL SELECT $1,'review-ppv',$2,1,7,'SUBMITTED',6,'Circuit PPV','MAJOR','PREMIUM'`,[world,promotionId]);
+   await tx.query(`INSERT INTO ppw_completed_shows(world_id,promotion_id,show_id,year,week,resolution_id,crowd_response,receipt_json,receipt_digest)
+    SELECT $1,$2,draft_id,year,week,draft_id,75,'{}',repeat('a',64) FROM ppw_booking_drafts
+    WHERE world_id=$1 AND promotion_id=$2`,[world,promotionId]);
+   await tx.query(`INSERT INTO ppw_show_economics(world_id,show_id,promotion_id,year,week,attendance,expected_demand,
+    gate_revenue,venue_cost,production_cost,travel_cost,appearance_fees,total_cost,net_result,incremental_cash,
+    audience_format,tv_household_rating,estimated_viewers)
+    SELECT $1,draft_id,$2,year,week,950,1100,20000,4000,2000,0,2500,8500,11500,14000,
+     CASE WHEN booking_class='REGULAR' THEN 'TV' END,
+     CASE WHEN booking_class='REGULAR' THEN .09 END,
+     CASE WHEN booking_class='REGULAR' THEN 90000 END
+    FROM ppw_booking_drafts WHERE world_id=$1 AND promotion_id=$2`,[world,promotionId]);
+   await settleRecurringWorldFinances(tx,world,1,9);
+  });
+  const office=await readBusinessWorkspace(db.pool,scope);
+  assert.equal(office.weeklyMediaIncome,79014);
+  const offer=office.commercialOffers.find(o=>o.code==="BROADCAST_PULSE_STREAM");
+  assert.equal(offer?.weeklyIncome,83755);
+  const sign=await signCommercialDeal(db.pool,{...scope,requestId:"network",
+   expectedRevision:office.worldRevision,offerCode:"BROADCAST_PULSE_STREAM"});
+  assert.equal(sign.status,"APPLIED");
+  if(sign.status!=="APPLIED")throw new Error("Expected agreement");
+  assert.equal(sign.result.weeklyIncome,offer.weeklyIncome);
+  assert.equal(sign.result.airingDay,7);
+  await withWorldTransaction(db.pool,async tx=>{
+   await settleRecurringWorldFinances(tx,world,1,10);
+   const rows=await tx.query(`SELECT week,(payload->>'mediaIncome')::int AS media,
+    (payload->>'sponsorIncome')::int AS sponsor FROM ppw_ledger_events
+    WHERE world_id=$1 AND event_type='PROMOTION_RECURRING_FINANCES' AND payload->>'promotionId'=$2
+    ORDER BY week`,[world,promotionId]);
+   assert.deepEqual(rows,[{week:9,media:79014,sponsor:48571},{week:10,media:83755,sponsor:48571}]);
+  });
+  assert.equal((await readBusinessWorkspace(db.pool,scope)).weeklyMediaIncome,83755);
+ }finally{await db.close();}
+});
 test("a certified live schedule can win an available streaming slot after losing TV income",{
  skip:!url?"No disposable PostgreSQL":false,
 },async()=>{

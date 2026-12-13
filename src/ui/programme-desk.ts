@@ -26,6 +26,7 @@ import {recommendProgrammeBlueprintBeat}
  from "../domain/programme-blueprint-advice.js";
 import {describeWrestlerStory} from "../domain/programme-story-spine.js";
 import {createWrestlerPortrait} from "./wrestler-portrait.js";
+import {createWrestlerCard} from "./wrestler-card.js";
 import {wrestlerInitials} from "./wrestler-card.js";
 export type ProgrammeView=Awaited<ReturnType<typeof readProgrammeWorkspace>>;
 export interface ProgrammeDeskPort{
@@ -135,7 +136,9 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
     key:p.kind+":"+p.refId,label:p.kind==="TEAM"?"TEAM · "+p.name+" ("+
      (view?.teams.find(t=>t.refId===p.refId)?.memberIds??[])
       .map(id=>view?.people.find(person=>person.refId===id)?.name??"Unknown")
-      .join(" & ")+")":p.name}))];
+      .join(" & ")+")":p.name,
+    render:p.kind==="PERSON"?()=>createWrestlerCard({personId:p.refId,name:p.name,
+     division:p.division,alignment:p.alignment},{context:"BOOKING",compact:true}):undefined}))];
    const others=[...refsA.flatMap((value,index)=>side==="A"&&index===i||!value?[]:[value]),
     ...refsB.flatMap((value,index)=>side==="B"&&index===i||!value?[]:[value])];
    const forbidden=new Set(rosterOptions().filter(p=>!availableProgrammeOption({kind:p.kind,refId:p.refId},others,teamMembers()))
@@ -143,7 +146,7 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
    const label=newFormat==="RIVALRY"?"Side "+side+" participant "+(i+1):
     "Story participant "+(i+1);
    wrap.append(createChoiceDialog(label,selected,choices.map(choice=>({
-    value:choice.key,label:choice.label,
+    value:choice.key,label:choice.label,render:"render" in choice?choice.render:undefined,
     disabled:forbidden.has(choice.key)&&choice.key!==selected
    })),value=>{
     const found=rosterOptions().find(p=>p.kind+":"+p.refId===value);

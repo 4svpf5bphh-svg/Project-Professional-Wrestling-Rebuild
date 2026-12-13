@@ -180,6 +180,8 @@ test("iPhone standalone keeps the five-tab dock and More reachable",async({page}
  expect(drawerBox!.x).toBeGreaterThanOrEqual(0);
  expect(drawerBox!.x+drawerBox!.width).toBeLessThanOrEqual(390);
  await expect(drawer.locator(".ppw-tab")).toHaveCount(0);
+ await expect(drawer.getByRole("link",{name:"Backstage",exact:true})).toBeHidden();
+ await drawer.getByRole("button",{name:/^Backstage,/}).click();
  await expect(drawer.getByRole("link",{name:"Backstage",exact:true})).toBeVisible();
  await expect(drawer.getByRole("link",{name:/Staff/})).toBeVisible();
  await page.keyboard.press("Escape");

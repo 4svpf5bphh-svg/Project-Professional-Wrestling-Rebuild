@@ -1,4 +1,4 @@
-import {describeNoWinnerFinish} from "./show-match-story.js";
+import {describeNoWinnerFinish,matchSideBillings,matchWinnerBilling} from "./show-match-story.js";
 import {finishPropLabel} from "./bookable-match.js";
 /** Succinct, result-compatible match colour when a Groq report is unavailable. */
 import type {ShowResultEntry} from "../db/show-results-view.js";
@@ -21,7 +21,7 @@ function titleConsequence(title:BroadcastTitle|undefined){
 function pinLine(context:ShowResultEntry["matchContext"],flash:boolean){
  if(!context?.winnerNames.length)return null;
  const {sides,winnerNames,format}=context;
- const winner=winnerNames.join(" & ");
+ const winner=matchWinnerBilling(context);
  if(sides.length===2&&sides.every(side=>side.length===1)&&winnerNames.length===1&&
     !/iron man|elimination|falls/i.test(format)&&sides.some(side=>side[0]===winner)){
   const opponent=sides.find(side=>side[0]!==winner)?.[0];
@@ -35,7 +35,7 @@ export function shortResultColour(entry:ShowResultEntry,showId:string):string{
   return entry.summary;
  }
  if(entry.fallout?.narration)return certifiedMatchFeature(entry,showId).recap;
- const winner=entry.matchContext?.winnerNames.join(" & ")||"The winner";
+ const winner=matchWinnerBilling(entry.matchContext)||"The winner";
 
  const mood=entry.audienceReaction?.reason==="HEEL_HEAT"?"The finish gave the crowd a reason to want the heel beaten.":
   entry.crowdResponse>=80?choice(["The building erupted.","The finish drew a roar from the crowd."],key,1):
@@ -73,7 +73,7 @@ export function shortResultColour(entry:ShowResultEntry,showId:string):string{
 
 export function certifiedMatchFeature(entry:ShowResultEntry,showId:string){
  const {fallout,matchContext}=entry;
- const winner=matchContext?.winnerNames.join(" & ");
+ const winner=matchWinnerBilling(matchContext);
  const plural=(matchContext?.winnerNames.length??0)>1;
  const say=(singular:string,multiple:string)=>winner+" "+(plural?multiple:singular);
  const title=fallout?.title;
@@ -86,11 +86,11 @@ export function certifiedMatchFeature(entry:ShowResultEntry,showId:string){
  const flash=finish==="FLASH_PIN";
  const hot=entry.crowdResponse>=75;
  const stars=fallout?.ratingStars??0;
- const bout=matchContext?.sides.map(side=>side.join(" & ")).join(" vs ");
- const titleLine=title?(title.changed?title.winnerName+" takes "+title.name:
-  title.priorHolderName?title.priorHolderName+" holds on to "+title.name:
+ const bout=matchContext?matchSideBillings(matchContext).join(" vs "):null;
+ const titleLine=title?(title.changed?title.winnerName+(title.division==="TAG"?" take ":" takes ")+title.name:
+  title.priorHolderName?title.priorHolderName+(title.division==="TAG"?" hold on to ":" holds on to ")+title.name:
   title.name+" stays vacant"):null;
- const none=finish==="TIME_LIMIT_DRAW"&&bout?bout+" goes to the time limit":
+ const none=finish==="TIME_LIMIT_DRAW"&&bout?bout+" reaches the time limit":
   finish==="DOUBLE_DISQUALIFICATION"?"The referee throws it out":
   finish==="DOUBLE_COUNT_OUT"?"Neither side beats the count":
   finish==="INJURY_STOPPAGE"?"A medical stoppage ends the match":entry.headline||"No decision in the ring";

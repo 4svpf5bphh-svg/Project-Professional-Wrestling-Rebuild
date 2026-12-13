@@ -2,6 +2,7 @@
  * No new database reads and no inferred finishes, ratings or consequences.
  */
 import type {ShowResultEntry} from "../db/show-results-view.js";
+import {matchSideBillings,matchWinnerBilling} from "../domain/show-match-story.js";
 export interface BreakdownItem{
  slotId:string;position:number;kind:"MATCH"|"ANGLE";headline:string;
  participants:string;winner:string|null;stars:number|null;segmentStars:number|null;crowd:number;
@@ -13,7 +14,7 @@ export function projectShowBreakdown(entries:readonly ShowResultEntry[]):Breakdo
  return entries.map(entry=>{
   const match=entry.type==="MATCH";
   const participants=match?
-   (entry.matchContext?.sides.map(team=>team.join(" & ")).join(" vs ")??entry.headline):
+   (entry.matchContext?matchSideBillings(entry.matchContext).join(" vs "):entry.headline):
    [...(entry.segmentContext?.actorNames??[]),...(entry.segmentContext?.targetNames??[])]
     .join(" · ")||entry.headline;
   const fallout=entry.fallout;
@@ -26,8 +27,7 @@ export function projectShowBreakdown(entries:readonly ShowResultEntry[]):Breakdo
   if(fallout?.programmeSignal==="COOL_PROGRAMME")keyMoments.push("Rivalry momentum cooled");
   return {slotId:entry.slotId,position:entry.position,kind:match?"MATCH":"ANGLE",
    headline:entry.headline,participants,
-   winner:match&&entry.matchContext?.winnerNames.length?
-    entry.matchContext.winnerNames.join(" & "):null,
+   winner:match?matchWinnerBilling(entry.matchContext)||null:null,
    stars:match&&typeof fallout?.ratingStars==="number"?fallout.ratingStars:null,
    segmentStars:!match&&typeof entry.segmentRatingStars==="number"?
     entry.segmentRatingStars:null,

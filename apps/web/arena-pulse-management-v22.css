@@ -142,7 +142,7 @@ html:is([data-ppw-screen=business],[data-ppw-screen=finances],[data-ppw-screen=c
 #navigation .ppw-v22-hub-admin{display:flex;flex-direction:row;align-items:center;justify-content:space-between;min-height:44px;width:100%;margin-top:11px;padding-left:11px}
 #navigation .ppw-v22-hub-admin :is(.ppw-v22-hub-tile-art,.ppw-v22-hub-tile-icon,.ppw-v22-hub-arrow){display:none}
 #navigation .ppw-nav-group{scroll-margin-top:6px}
-#navigation :is(.ppw-nav-group,.ppw-nav-drawer-entry)[hidden],#navigation .ppw-v22-hub-essentials[hidden]{display:none!important}
+#navigation :is(.ppw-nav-group,.ppw-nav-groups,.ppw-nav-drawer-entry,.ppw-v22-hub-essentials,.ppw-v22-hub-sectionhead)[hidden]{display:none!important}
 @media(max-width:350px){#navigation.ppw-navigation-open:has(.ppw-v22-hub-heading){padding-inline:10px!important}#navigation .ppw-v22-hub-tile{min-height:103px;padding:9px}.ppw-v22-hub-tile strong{font-size:13px}.ppw-v22-hub-tile small{font-size:9px}#game .ppw-v22-office-wordmark h1{font-size:24px!important}#game .ppw-v22-finance-weekly .ppw-finance-snapshot-tile strong{font-size:16px!important}}
 
 /* V22 supplied vector art, not Unicode substitutes. */

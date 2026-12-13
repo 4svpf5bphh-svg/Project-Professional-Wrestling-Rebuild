@@ -49,6 +49,13 @@ export function deriveRoadAgentReport(receipt:CompletedShowReceipt,
  const finalMatch=matches.reduce((max,item)=>Math.max(max,item.m.position),-1);
  const opener=matches.reduce((min,item)=>Math.min(min,item.m.position),Infinity);
  const identify=(match:typeof matches[number]|undefined,fallback:string)=>{
+  const facts=match?.f;
+  if(facts?.sides?.length&&facts.personIds&&facts.participantNames){
+   const names=new Map(facts.personIds.map((id,i)=>[id,facts.participantNames![i]]));
+   const teams=facts.sides.map(side=>side.teamName??
+    side.people.map(id=>names.get(id)).filter(Boolean).join(" & "));
+   if(teams.every(Boolean))return teams.join(" vs ");
+  }
   const names=match?.f.participantNames?.filter(Boolean)??[];
   return names.length>=2?names.join(" vs "):fallback;
  };

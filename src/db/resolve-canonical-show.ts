@@ -147,7 +147,8 @@ export async function resolveCanonicalShow(
    const fact=factsByMatch.get(item.matchId)!;
    const narration=resolveMatchBeats({...context,match:certifiedByMatch.get(item.matchId)!,
     minutes:fact.actualMinutes,execution:fact.executionQuality,repertoire:projection.repertoires});
-   return {...item,narration};
+   const teamNames=projection.teamNamesByMatch.get(item.matchId);
+   return {...item,narration,...(teamNames?{teamNames}:{})};
   });
   const recorded=await recordCompletedShowInTransaction(tx,receipt,evidence,stories);
   if(recorded==="RECORDED"){

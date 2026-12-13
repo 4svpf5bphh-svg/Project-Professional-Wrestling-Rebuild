@@ -952,23 +952,28 @@ test("small iPhones have four direct links and More at the bottom",async({page})
  await expect(nav).toBeVisible();
  await expect(nav.locator(".ppw-tab")).toHaveCount(0);
  await expect(page.locator(".ppw-bottom-navigation .ppw-bottom-tab span:last-child")).toHaveText(["Home","Book","Roster","World","More"]);
- for(const label of ["Finances","Deals & Markets","Ratings War","Staff Office"]){
+ const search=nav.getByRole("searchbox",{name:"Search management destinations"});
+ for(const label of ["Finances","Ratings War","Staff Office","Deals & Markets"]){
+  await search.fill(label);
   await expect(nav.getByRole("link",{name:new RegExp(label)})).toBeVisible();
  }
  await nav.getByRole("link",{name:"Deals & Markets"}).click();
  await expect(page).toHaveURL(/#\/commercials$/);
  await expect(page.getByRole("heading",{name:"Commercials",level:1})).toBeVisible();
  await page.getByRole("button",{name:"More",exact:true}).click();
+ await nav.getByRole("button",{name:/^Business,/}).click();
  await nav.getByRole("link",{name:/Finances/}).click();
  await expect(page).toHaveURL(/#\/finances$/);
  await expect(page.getByRole("heading",{name:"Finances"})).toBeVisible();
  await page.getByRole("button",{name:"More",exact:true}).click();
  expect(await overflow()).toBeLessThanOrEqual(1);
+ await nav.getByRole("button",{name:/^Talent & titles,/}).click();
  await nav.getByRole("link",{name:"Contract Desk"}).click();
  await expect(page).toHaveURL(/#\/contracts$/);
  await expect(nav).toBeHidden();
  await page.setViewportSize({width:390,height:844});
  await page.getByRole("button",{name:"More",exact:true}).click();
+ await nav.getByRole("button",{name:/^The industry,/}).click();
  await page.getByRole("link",{name:"PPW Wire & Dirt Sheets"}).click();
  await expect(page).toHaveURL(/#\/news$/);
  await expect(nav).toBeHidden();

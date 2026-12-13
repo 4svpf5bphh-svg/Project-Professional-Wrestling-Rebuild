@@ -166,15 +166,17 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
   if(refs.length>600)throw new Error("Programme refs exceed bounded capacity");
   // Distinct signed roster: no per-wrestler queries, and zero date balances
   // still count as on-roster if the agreement itself remains in force.
-  const roster=await tx.query<{person_id:string;name:string;full_approval:boolean}>([
-   "SELECT p.person_id,p.name,",
+  const roster=await tx.query<{person_id:string;name:string;full_approval:boolean;division:string|null;alignment:string|null}>([
+   "SELECT p.person_id,p.name,p.booking_division AS division,coalesce(a.alignment,p.default_alignment) AS alignment,",
    "bool_or(c.creative_control='FULL_APPROVAL') AS full_approval",
    "FROM ppw_people p JOIN ppw_contracts c",
    "ON c.world_id=p.world_id AND c.person_id=p.person_id",
+   "LEFT JOIN ppw_promotion_wrestler_alignments a ON a.world_id=p.world_id",
+   "AND a.person_id=p.person_id AND a.promotion_id=$2",
    "WHERE p.world_id=$1 AND c.promotion_id=$2 AND p.status='ACTIVE'",
    "AND c.status='SIGNED' AND c.start_week_index<=$3",
    "AND c.expires_week_index>=$3",
-   "GROUP BY p.person_id,p.name ORDER BY p.name,p.person_id LIMIT 501"
+   "GROUP BY p.person_id,p.name,p.booking_division,p.default_alignment,a.alignment ORDER BY p.name,p.person_id LIMIT 501"
   ].join(" "),[scope.worldId,scope.promotionId,currentWeek]);
   if(roster.length>500)throw new Error("Roster too large for programme editor");
   const teams=await tx.query<{team_id:string;name:string;person_ids:string[]}>([
@@ -447,7 +449,8 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
    canEdit:auth.booking_open,programmes:programmesView,
    championships:championships.map(c=>({
     championshipId:c.championship_id,name:c.name,division:c.division})),
-   people:roster.map(p=>({kind:"PERSON" as const,refId:p.person_id,name:p.name})),
+   people:roster.map(p=>({kind:"PERSON" as const,refId:p.person_id,name:p.name,
+    ...(p.division?{division:p.division}:{}),...(p.alignment?{alignment:p.alignment}:{})})),
    teams:teamOptions.map(t=>({kind:"TEAM" as const,refId:t.team_id,name:t.name,
     memberIds:t.person_ids})),
   };

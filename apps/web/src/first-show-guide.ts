@@ -8,10 +8,14 @@ export interface FirstShowProgress {
  done:boolean;
 }
 
+export function qualifiesForFirstShow(progress:FirstShowProgress,show:{year:number;week:number}){
+ return !progress.done&&(show.year-1)*52+show.week>=progress.start;
+}
+
 export function guideStep(overview:PlayerWorldOverview,progress:FirstShowProgress){
  const {promotion,world}=overview;
  if(!promotion||progress.done)return null;
- const latest=promotion.latestShows?.find(show=>(show.year-1)*52+show.week>=progress.start);
+ const latest=promotion.latestShows?.find(show=>qualifiesForFirstShow(progress,show));
  if(latest)return {
   title:"Read your results",
   text:"See the certified finishes, crowd response and business receipts in Ringside.",

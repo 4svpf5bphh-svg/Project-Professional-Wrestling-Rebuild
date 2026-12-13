@@ -3,6 +3,7 @@ interface Choice {
  value:string;
  label:string;
  disabled?:boolean;
+ render?():HTMLElement;
 }
 
 export function openChoiceDialog(label:string,trigger:HTMLElement,content:HTMLElement,initialFocus?:HTMLElement){
@@ -54,6 +55,11 @@ export function createChoiceDialog(label:string,value:string,choices:readonly Ch
   for(const choice of choices){
    const option=document.createElement("button");
    option.type="button";option.textContent=choice.label;
+   if(choice.render){
+    const presentation=choice.render();
+    option.setAttribute("aria-label",choice.label);
+    option.replaceChildren(presentation);
+   }
    option.disabled=choice.disabled===true;
    option.setAttribute("aria-pressed",String(choice.value===value));
    if(choice.value===value)activeChoice=option;
@@ -76,7 +82,7 @@ export function createChoiceDialog(label:string,value:string,choices:readonly Ch
     const filter=search.value.trim().toLowerCase();
     let matches=0;
     for(const option of Array.from(list.querySelectorAll("button"))){
-     option.hidden=!option.textContent?.toLowerCase().includes(filter);
+     option.hidden=!((option.getAttribute("aria-label")??option.textContent)??"").toLowerCase().includes(filter);
      if(!option.hidden)matches++;
     }
     empty.hidden=matches>0;

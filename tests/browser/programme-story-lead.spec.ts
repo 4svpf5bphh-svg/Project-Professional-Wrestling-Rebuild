@@ -106,7 +106,7 @@ for(const width of [320,390]){
   // Avoid matching a hidden <option> label in the optional Storyline selector.
   await expect(dialog.getByRole("button",{name:"Next · Script outcome"})).toBeEnabled();
   await dialog.getByRole("button",{name:"Next · Script outcome"}).click();
-  await dialog.getByRole("button",{name:"Next · Staff briefing"}).click();
+  await expect(dialog.getByRole("button",{name:"Next · Staff briefing"})).toHaveCount(0);
   await dialog.getByRole("button",{name:"Complete angle"}).click();
   await page.getByRole("button",{name:/Save card|Save changes/}).click();
   await expect(page.getByText("Show card saved")).toBeVisible();

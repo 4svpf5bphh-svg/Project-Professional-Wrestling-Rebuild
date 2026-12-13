@@ -176,6 +176,7 @@ test("isolated AI benchmark operator sees the lab, never World or Playtests cont
  await page.goto("/#/home");
  await page.getByRole("button",{name:"More",exact:true}).click();
  const nav=page.getByRole("dialog",{name:"More"});
+ await nav.getByRole("button",{name:/^Administration,/}).click();
  await expect(nav.getByRole("link",{name:/Admin/})).toBeVisible();
  await nav.getByRole("link",{name:/Admin/}).click();
  await expect(page.getByRole("heading",{name:"Wrestling IQ Lab"})).toBeVisible();

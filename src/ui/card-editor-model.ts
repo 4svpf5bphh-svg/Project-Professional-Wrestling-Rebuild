@@ -154,8 +154,8 @@ export function changeMatchStipulation(match:EditorMatch,
   ...(stipulation==="STANDARD"||stipulation==="HARDCORE"?{}:{interference:undefined})};
 }
 export function bookedMatchHeadline(match:EditorMatch,
- nameFor:(participant:PersonPick|null)=>string):string{
- const teams=match.teams.map(side=>side.map(nameFor).join(" & "));
+ nameFor:(participant:PersonPick|null)=>string,teamName?:(side:EditorMatch["teams"][number])=>string|undefined):string{
+ const teams=match.teams.map(side=>teamName?.(side)??side.map(nameFor).join(" & "));
  const billing=match.stipulation&&match.stipulation!=="STANDARD"?
   stipulationLabel(match.stipulation)+" · ":"";
  if(match.format==="BATTLE_ROYAL")return billing+"Battle royal · "+

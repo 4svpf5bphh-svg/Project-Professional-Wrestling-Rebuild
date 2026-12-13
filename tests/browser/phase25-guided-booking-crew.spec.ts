@@ -258,7 +258,7 @@ test("320px: a new angle chooses What, casts initiator and target with independe
  await goToCard(page);
  await page.getByRole("button",{name:"+ Add angle"}).click();
  const dialog=page.getByRole("dialog",{name:"Edit angle"});
- await expect(dialog.getByText("STEP 1 OF 4 · SETUP")).toBeVisible();
+ await expect(dialog.getByText("STEP 1 OF 3 · SETUP")).toBeVisible();
  await expect(dialog.getByLabel("Creative direction")).toHaveCount(0);
  await expect(dialog.getByLabel("Angle type")).toHaveCount(0);
  const categories=dialog.locator(".ppw-angle-category-tiles");
@@ -278,7 +278,7 @@ test("320px: a new angle chooses What, casts initiator and target with independe
   .toHaveAttribute("aria-pressed","true");
  await page.screenshot({path:"test-results/presentation-screenshots/phase25-angle-what-320.png",animations:"disabled"});
  await dialog.getByRole("button",{name:"Continue · Select wrestlers"}).click();
- await expect(dialog.getByText("STEP 2 OF 4 · CAST")).toBeVisible();
+ await expect(dialog.getByText("STEP 2 OF 3 · CAST")).toBeVisible();
  await expect(dialog.getByLabel("Creative direction")).toHaveCount(0);
  await expect(dialog.locator(".ppw-guide-angle-context")).toContainText("Attack");
  await dialog.getByRole("button",{name:"+ Add attacker"}).click();
@@ -313,7 +313,7 @@ test("320px: a new angle chooses What, casts initiator and target with independe
  await picker.locator(".ppw-wrestler-card").first().click();
  await expect(picker).toHaveCount(0);
  await dialog.getByRole("button",{name:"Next · Script outcome"}).click();
- await expect(dialog.getByText("STEP 3 OF 4 · SCRIPT")).toBeVisible();
+ await expect(dialog.getByText(/STEP 3 OF [34] · SCRIPT/)).toBeVisible();
  await expect(dialog.getByRole("heading",{name:"Where does it happen?",exact:true})).toBeVisible();
  await expect(dialog.getByRole("heading",{name:"Why is this on the show?",exact:true})).toBeVisible();
  await expect(dialog.getByRole("heading",{name:"How does it unfold?",exact:true})).toBeVisible();

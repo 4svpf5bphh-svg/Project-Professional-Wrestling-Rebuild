@@ -39,8 +39,12 @@ test("certified PPV scrum records first owner response once, preserves outcomes 
    await tx.query("INSERT INTO ppw_promotion_controls(world_id,player_id,promotion_id) VALUES($1,$2,'crown'),($1,$3,'rival')",
     [worldId,owner,rival]);
    for(const name of ["Joe","Riddle"])await tx.query(
-    "INSERT INTO ppw_people(world_id,person_id,name,booking_division) VALUES($1,$2,$3,'MEN')",
+    "INSERT INTO ppw_people(world_id,person_id,name,booking_division,morale) VALUES($1,$2,$3,'MEN',60)",
     [worldId,name.toLowerCase(),name]);
+   await tx.query(`INSERT INTO ppw_contracts(world_id,contract_id,promotion_id,person_id,family,status,
+    start_week_index,expires_week_index,weekly_guarantee,appearance_fee,remaining_dates)
+    VALUES($1,'joe-deal','crown','joe','LIMITED_NON_EXCLUSIVE','SIGNED',0,51,0,1000,12),
+     ($1,'riddle-deal','crown','riddle','LIMITED_NON_EXCLUSIVE','SIGNED',0,51,0,1000,12)`,[worldId]);
    await tx.query("INSERT INTO ppw_booking_drafts(world_id,draft_id,promotion_id,year,week,status,booking_class,show_name) VALUES($1,'ppv-one','crown',1,1,'SUBMITTED','PREMIUM','Starlight PPV')",
     [worldId]);
    await tx.query("INSERT INTO ppw_card_slots(world_id,draft_id,slot_id,position,kind,payload) VALUES($1,'ppv-one','main',0,'MATCH',$2::jsonb)",
@@ -64,7 +68,7 @@ test("certified PPV scrum records first owner response once, preserves outcomes 
   await assert.rejects(readPremiumScrum(db.pool,scope),/Completed show unavailable/);
   await assert.rejects(dismissPremiumScrum(db.pool,scope),/Completed show unavailable/);
   await withWorldTransaction(db.pool,tx=>tx.query(
-   "UPDATE ppw_worlds SET week=2,phase='OPEN' WHERE world_id=$1",[worldId]));
+   "UPDATE ppw_worlds SET week=2,phase='OPEN',next_lock_at=now()+interval '1 day' WHERE world_id=$1",[worldId]));
   await withWorldTransaction(db.pool,tx=>tx.query("INSERT INTO ppw_ringside_reports(world_id,promotion_id,show_id,prompt_version,receipt_digest,model,state,claim_token,claim_until,report_json) VALUES($1,'crown','ppv-one','test-press',repeat('a',64),'gpt-6.1-terra','READY','fixture',now(),$2::jsonb)",
    [worldId,JSON.stringify({pressQuestions:{MAIN_EVENT:"How will you build on that main event finish?",BIG_PICTURE:"Did a wrestler win the championship?",NEXT_CHAPTER:"What direction should fans expect next?"}})]));
   const rewritten=await readPremiumScrum(db.pool,scope);
@@ -80,7 +84,11 @@ test("certified PPV scrum records first owner response once, preserves outcomes 
   assert.deepEqual(await readPremiumScrum(db.pool,scope),rewritten);
   await syntheticVersion("ringside-v17");
   assert.deepEqual(await readPremiumScrum(db.pool,scope),rewritten);
-  assert.equal((await answerPremiumScrum(db.pool,scope,"MAIN_EVENT",1)).saved,true);
+  assert.deepEqual(initial.questions[0]!.choiceEffects,["PROMOTE","PRAISE","PRAISE"]);
+  const praise=await answerPremiumScrum(db.pool,scope,"MAIN_EVENT",1);
+  assert.equal(praise.saved,true);
+  assert.equal(praise.praised,1);
+  assert.equal(praise.demandEffect,0);
   assert.equal((await answerPremiumScrum(db.pool,scope,"MAIN_EVENT",1)).saved,false,
    "repeated submission cannot duplicate an answer");
   await assert.rejects(answerPremiumScrum(db.pool,scope,"MAIN_EVENT",2),
@@ -102,6 +110,15 @@ test("certified PPV scrum records first owner response once, preserves outcomes 
    WHERE world_id=$1 AND show_id=$2 AND player_id=$3`,
    [worldId,scope.showId,owner]));
   assert.deepEqual(recorded,[{count:"1",answer_index:1}]);
+  const promote=await answerPremiumScrum(db.pool,scope,"BIG_PICTURE",0);
+  assert.equal(promote.demandEffect,1);
+  assert.equal(promote.praised,0);
+  assert.equal((await answerPremiumScrum(db.pool,scope,"BIG_PICTURE",0)).saved,false);
+  const effects=await withWorldTransaction(db.pool,tx=>tx.query(`
+   SELECT (SELECT morale FROM ppw_people WHERE world_id=$1 AND person_id='joe')::int AS joe,
+    (SELECT morale FROM ppw_people WHERE world_id=$1 AND person_id='riddle')::int AS riddle,
+    (SELECT sum(demand_effect) FROM ppw_press_reactions WHERE world_id=$1)::int AS demand`,[worldId]));
+  assert.deepEqual(effects,[{joe:62,riddle:60,demand:1}]);
   // Skipping is private, idempotent and preserves the published answer.
   await assert.rejects(dismissPremiumScrum(db.pool,{...scope,playerId:rival}),
    /unavailable|controller|permission/i);
@@ -114,14 +131,14 @@ test("certified PPV scrum records first owner response once, preserves outcomes 
   assert.equal(stories.length,2);
   assert.ok(stories.every(a=>a.title.includes("Josh Robinson")));
   assert.ok(stories.some(a=>a.certainty==="CONFIRMED"&&
-   a.summary.includes("behind closed doors")));
+   a.summary.includes(praise.answer)&&a.summary.includes(promote.answer)));
   assert.ok(stories.some(a=>a.certainty==="SPECULATION"));
   assert.ok(stories.every(a=>!a.title.includes("declines")));
-  assert.deepEqual(await progress(),{answered:1,dismissed:true});
+  assert.deepEqual(await progress(),{answered:2,dismissed:true});
   const ended=await readPremiumScrum(db.pool,scope);
   assert.equal(ended.dismissed,true);
   assert.equal(ended.questions[0]?.answerIndex,1);
-  assert.equal(ended.questions[1]?.answerIndex,null);
+  assert.equal(ended.questions[1]?.answerIndex,0);
   await assert.rejects(answerPremiumScrum(db.pool,scope,"NEXT_CHAPTER",0),
    /press conference has ended/,
    "A stale browser may not publish fresh manager words after closing");
@@ -134,6 +151,7 @@ test("certified PPV scrum records first owner response once, preserves outcomes 
    WHERE world_id=$1 AND show_id=$2 AND player_id=$3
    ORDER BY question_id`,[worldId,scope.showId,owner]));
   assert.deepEqual(marker,[
+   {question_id:"BIG_PICTURE",answer_index:0},
    {question_id:"DISMISSED",answer_index:0},
    {question_id:"MAIN_EVENT",answer_index:1}
   ]);
@@ -210,7 +228,7 @@ test("certified PPV scrum records first owner response once, preserves outcomes 
   const official=racedNews.find(x=>x.certainty==="CONFIRMED")!;
   assert.ok(official);
   if(answerWasSaved){
-   assert.match(official.summary,/What happened in that ring speaks for itself/);
+   assert.ok(official.summary.includes(raced.questions[0]!.answers[0]!));
    assert.match(official.summary,/2 remaining questions were left unanswered/);
   }else{
    assert.match(official.title,/without taking questions/);

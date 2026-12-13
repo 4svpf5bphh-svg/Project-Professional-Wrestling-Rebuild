@@ -101,6 +101,8 @@ function matchPortraits(entry:ShowResultEntry):HTMLElement|null{
    versus.setAttribute("aria-hidden","true");strip.append(versus);
   }
   const group=node("div","ppw-result-team");
+  const teamName=entry.matchContext?.teamNames?.[index];
+  if(teamName)group.setAttribute("aria-label",teamName);
   group.style.setProperty("--ppw-result-side-size",String(Math.min(3,side.length)));
   for(const person of side.slice(0,3)){
    const competitor=node("div","ppw-result-competitor");
@@ -411,7 +413,7 @@ type ResultsPort={
  openProgrammes?:(personId:string)=>void;
  navigation?:ResultsNavigation;
  cinematicScope?:CinematicScope;
- onRead?():void;
+ onRead?(show:CompletedShowView):void;
 };
 export async function mountShowResults(root:HTMLElement,port:ResultsPort){
  activateWorkspaceRoot(root,"ppw-results");
@@ -644,7 +646,7 @@ function renderResultsReport(root:HTMLElement,show:CompletedShowView,port:Result
   const completeShow=count===show.entries.length;
   writeRingsideProgress(cinematicScope,show.showId,{revealed:count,full:completeShow,introHandled:true});
   if(completeShow){
-   complete();port.onRead?.();
+   complete();port.onRead?.(show);
    if(skip)focus=timeline.querySelector("h2")??undefined;
   }else{showProgress();void readEditorial();}
   if(focus){
@@ -657,7 +659,8 @@ function renderResultsReport(root:HTMLElement,show:CompletedShowView,port:Result
  while(count<saved)appendNext();
  if(progress.full||count===show.entries.length){
   writeRingsideProgress(cinematicScope,show.showId,{revealed:count,full:true,introHandled:true});
-  complete();port.onRead?.();
+  complete();
+  if(progress.full)port.onRead?.(show);
  }else{
   showProgress();
   next.hidden=show.entries.length===0;

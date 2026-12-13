@@ -119,7 +119,7 @@ export function mountPersonaDesk(root:HTMLElement,
   requestId:string;expectedRevision:number}|null=null;
  let inboxFilter:"ALL"|"UNREAD"|"ACTIVE"|"HISTORY"|"ARCHIVED"|
   "STAFF"|"NETWORK"|"SCOUT"|"FREE_AGENT"|"WRESTLERS"|"DISAGREEMENTS"|"LOCKER_ROOM"|"STORIES"|"WORLD"=initialInboxFilter;
- let inboxFiltersOpen=initialInboxFilter==="UNREAD";
+ let inboxFiltersOpen=false;
  let inboxSearch="",peopleSearch="";
  let peopleLimit=24;
  let peopleKind:"ALL"|"ROSTER"|"STAFF"="ALL";
@@ -1122,6 +1122,12 @@ export function mountPersonaDesk(root:HTMLElement,
    secondary.className="ppw-backstage-secondary";
    secondary.open=inboxFiltersOpen;
    const filterSummary=el("summary","","Message filters");
+   if(!["ALL","ACTIVE","ARCHIVED"].includes(inboxFilter)){
+    const selected=primary.ownerDocument.createElement("span");
+    selected.className="ppw-muted";
+    selected.textContent=" · "+(inboxFilter==="UNREAD"?"Unread":inboxFilter.replaceAll("_"," ").toLowerCase());
+    filterSummary.append(selected);
+   }
    filterSummary.onclick=()=>{inboxFiltersOpen=!secondary.open;};
    secondary.append(filterSummary);
    const filters=el("div","ppw-backstage-secondary-options");

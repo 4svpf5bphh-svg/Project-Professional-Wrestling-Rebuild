@@ -108,5 +108,17 @@ export function projectPopFeed(show:CompletedShowView,reactions:readonly ResultR
    emoji
   }] as PopPost[];
  });
- return [...shared,...local].slice(0,8);
+ const usedCopy=new Set<string>();
+ return [...shared,...local].flatMap(post=>{
+  if(usedCopy.has(post.text))return [];
+  usedCopy.add(post.text);
+  if(post.reply){
+   if(usedCopy.has(post.reply.text)){
+    const {reply:_reply,replyIdentity:_replyIdentity,...standalone}=post;
+    return [standalone];
+   }
+   usedCopy.add(post.reply.text);
+  }
+  return [post];
+ }).slice(0,8);
 }

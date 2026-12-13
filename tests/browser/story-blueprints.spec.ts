@@ -104,7 +104,7 @@ for(const width of [320,390]){
   await expect(dialog.locator(
    '.ppw-guide-script-choice[data-field="Storytelling purpose"] .ppw-guide-script-tile[data-value="REVEAL_MOTIVATION"]'
   )).toHaveAttribute("aria-pressed","true");
-  await dialog.getByRole("button",{name:"Next · Staff briefing"}).click();
+  await dialog.getByRole("button",{name:/^(Review booking|Next · Staff briefing)$/}).click();
   await dialog.getByRole("button",{name:"Complete angle"}).click();
   await page.getByRole("button",{name:/Save card|Save changes/}).click();
   await expect(page.getByText("Show card saved")).toBeVisible();
@@ -113,8 +113,8 @@ for(const width of [320,390]){
   // Planning it is a second explicit command only after the card is saved.
   await page.locator(".ppw-card-bar .ppw-expand").last().click();
   dialog=page.getByRole("dialog",{name:"Edit angle"});
-  if(await dialog.getByRole("button",{name:"Next · Staff briefing"}).count())
-   await dialog.getByRole("button",{name:"Next · Staff briefing"}).click();
+  if(await dialog.getByRole("button",{name:/^(Review booking|Next · Staff briefing)$/}).count())
+   await dialog.getByRole("button",{name:/^(Review booking|Next · Staff briefing)$/}).click();
   await expect(dialog.getByRole("group",{name:"Choose storyline ending"})).toBeVisible();
   await dialog.getByRole("button",{name:"Plan this storyline ending"}).click();
   await expect(page.getByText(/Storyline ending planned/)).toBeVisible();

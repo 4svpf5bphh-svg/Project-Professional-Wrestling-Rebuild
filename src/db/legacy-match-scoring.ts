@@ -181,8 +181,20 @@ export async function previewArchivedShowMatchScoresInTransaction(
     });
     const slots=await tx.query<{
       slot_id:string;position:number;kind:string;payload:unknown;title_prestige:number|null;title_promotion_id:string|null;heritage_rule:HeritageRule|null;
+      named_teams?:{name:string;people:string[]}[];
     }>(
-      `SELECT slot_id,position,kind,payload,c.prestige AS title_prestige,c.promotion_id AS title_promotion_id,c.heritage_rule FROM ppw_card_slots slot
+      `SELECT slot_id,position,kind,payload,c.prestige AS title_prestige,c.promotion_id AS title_promotion_id,c.heritage_rule
+       ${includeMatchBeats?`,CASE WHEN slot.kind='MATCH' AND payload->>'matchType' IN ('TAG','MULTI_TEAM') THEN ARRAY(
+         SELECT jsonb_build_object('name',team.name,'people',array_agg(member.person_id))
+         FROM ppw_tag_teams team JOIN ppw_tag_team_members member USING(world_id,team_id)
+         WHERE team.world_id=slot.world_id AND team.status='ACTIVE' AND member.active
+          AND (team.formed_week_index IS NULL OR team.formed_week_index<=${showWeekIndex})
+          AND member.person_id IN (SELECT participant->>'personId' FROM jsonb_array_elements(slot.payload->'participants') participant)
+         GROUP BY team.team_id,team.name
+         HAVING count(*)=2 AND count(*)=(SELECT count(*) FROM ppw_tag_team_members all_members
+          WHERE all_members.world_id=slot.world_id AND all_members.team_id=team.team_id AND all_members.active)
+         ORDER BY team.team_id LIMIT 120) END AS named_teams`:""}
+       FROM ppw_card_slots slot
         LEFT JOIN ppw_championships c ON c.world_id=slot.world_id AND c.promotion_id=coalesce((
          SELECT slot.payload->>'titlePromotionId' FROM ppw_shared_supershows j
          WHERE j.world_id=slot.world_id AND j.show_id=slot.draft_id AND j.promotion_a=$3
@@ -884,6 +896,16 @@ export async function previewArchivedShowMatchScoresInTransaction(
       elimination:layout.eliminationOrder.length>0,
       refereeSpot:raw.plannedFinish===projections[i]!.authoredFinish?raw.refereeSpot:undefined};
     }):[];
+    const teamNamesByMatch=new Map(matches.flatMap((slot,i)=>{
+     const layout=layouts[i]!;
+     if(layout.family!=="TEAMS"||!slot.named_teams?.length)return [];
+     const names=layout.sides.map(side=>{
+      if(side.participants.length!==2)return null;
+      const found=slot.named_teams!.filter(team=>side.participants.every(p=>team.people.includes(p.personId)));
+      return found.length===1?found[0]!.name:null;
+     });
+     return names.some(Boolean)?[[slot.slot_id,names] as const]:[];
+    }));
     const repertoires=new Map<string,PortablePersona>();
     if(includeMatchBeats)for(const p of persons){
      // Old imported identities that fail current repertoire validation can
@@ -897,7 +919,7 @@ export async function previewArchivedShowMatchScoresInTransaction(
     if(programme.format==="TV"&&show.offer_code&&show.current_broadcast_valuation)programme.contracted=true;
     if(programme.format==="TV"&&show.network_day)programme.networkDay=show.network_day;
     return {titleBookings,tagTitleBookings,titleOpportunityDefences,eventImportance:show.event_importance,programme,
-     matchBeatContexts,repertoires,psychologyByMatch,physicalByMatch,
+     matchBeatContexts,teamNamesByMatch,repertoires,psychologyByMatch,physicalByMatch,
      veteranMatches:new Set(includeMatchBeats?layouts.flatMap((layout,i)=>
       layout.participants.some(({personId})=>["VETERAN","SPECIAL_ATTRACTION"]
        .includes(interfererProfiles.get(personId)?.career_stage??""))?[matches[i]!.slot_id]:[]):[]),

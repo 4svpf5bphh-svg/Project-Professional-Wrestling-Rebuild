@@ -594,17 +594,19 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
    root.append(section);
    return;
   }
-  if(!view){if(!loading)root.append(btn("Retry",()=>void load()));return;}
    const relationsAction=(label:string,media=false)=>{
    const action=btn(label,()=>{void import("./promoter-relations.js").then(module=>
     module.openPromoterRelations(port.promoterRelations!,action,media?"MEDIA":undefined));});
    action.dataset.newsFocus=media?"media-play":"promoter-relations";
    return action;
   };
-  if(newsLayout||active==="STANDINGS"||active==="BROADCASTS"){
-   root.append(worldWorkspaceTabs(newsLayout?"news":active==="BROADCASTS"?"broadcasts":"industry",
-    port.promoterRelations?relationsAction(newsLayout?"Make a media play":"Promoter Relations",newsLayout):undefined));
+  if(newsLayout||history||active==="STANDINGS"||active==="BROADCASTS"){
+   const tabs=worldWorkspaceTabs(newsLayout?"news":history?"records":active==="BROADCASTS"?"broadcasts":"industry",
+    port.promoterRelations?relationsAction("Promoter Relations"):undefined);
+   if(history)root.querySelector(".hi-destination-tabs")?.before(tabs);
+   if(!tabs.isConnected)root.append(tabs);
   }
+  if(!view){if(!loading)root.append(btn("Retry",()=>void load()));return;}
     if(newsLayout){
     const nav=el("nav","ppw-industry-nav ppw-v22-media-tabs");
    nav.setAttribute("aria-label","News desks");
@@ -614,6 +616,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
     b.setAttribute("aria-current",active===key?"page":"false");
     nav.append(b);
    }
+   if(port.promoterRelations)nav.append(relationsAction("Make a media play",true));
    root.append(nav);
   }
   if(active==="STANDINGS"){

@@ -101,7 +101,7 @@ for(const width of [320,390]){
   await expect(dialog.locator(
    '.ppw-guide-script-choice[data-field="Storytelling purpose"] .ppw-guide-script-tile[data-value="REVEAL_MOTIVATION"]'
   )).toHaveAttribute("aria-pressed","true");
-  await dialog.getByRole("button",{name:"Next · Staff briefing"}).click();
+  await expect(dialog.getByRole("button",{name:"Next · Staff briefing"})).toHaveCount(0);
   await dialog.getByRole("button",{name:"Complete angle"}).click();
   await page.getByRole("button",{name:/Save card|Save changes/}).click();
   await expect(page.getByText("Show card saved")).toBeVisible();
