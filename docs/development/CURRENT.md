@@ -1,4 +1,12 @@
-# Current PPW development state — MPR8.5 review candidate
+# Current PPW development state — MPR8.6 commissioned
+
+## 2026-12-13 — MPR8.6 Player Experience Finalisation — commissioned, not started
+
+Branch `multiplayer-readiness/mpr8-6-player-experience` from released bd74ab4a8e510a6c5b8066980a660df8db9e76ed. Complete [MPR8.6](MPR8-6-PLAYER-EXPERIENCE-FINALISATION.md) A–F from independent review issue #201, recheck against MPR8.5. No additional feature systems. MPR9 #192 retains scheduled off-week and concurrency corrections and up to five human managers. No production, release, paid calls, cron, reset or MPR9. Documentation-only commission.
+
+## 2026-12-13 — MPR8.5 released
+
+PR #202 at bd74ab4a8e510a6c5b8066980a660df8db9e76ed, exact candidate eab9f4c9c2b93ce8cfeb0606e83d737f73028aa4. Verify rebuild 49155571417 (242 main,16 WebKit) and Genesis 49155571371 (23) passed; 52-week AI World 471 shows, all eight AI promotions survived. Backup br-winter-violet-zaook4cb ready without compute. Migrations 0242/0243 applied in one guarded transaction; nine existing table projections identical, 605 shows/drafts, 514 contracts, 60 programmes, Y2 W2 OPEN rev1675 preserved. Production READY; public app 200, unauthenticated session expected 401. No cron or provider changes. Programme authority defaults off. Physical iPhone and genuine provider acceptance pending. Year 1 gap remains truthfully disclosed.
 
 ## 2026-12-13 · MPR8.5 · Signed Results and 52-week verification
 
