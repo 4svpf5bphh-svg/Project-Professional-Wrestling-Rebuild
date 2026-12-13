@@ -1,5 +1,9 @@
 # MPR8.4 — Player Experience & Booking Efficiency
 
+## 2026-12-13 · MPR8.4 · Final release corrections
+
+Parent `d5402935071d5d5378aad700d545fb71fcbc340c`. Notebook filters use the shared Arena Pulse selectors. Head Booker considers eligible established tag teams for vacant belts and permits standard three-ways when certified history or premium billing supports them and the cast fits. Signed phone review, shared lock, one-show preview and the focused booking replay are recorded in [Evidence](mpr8-4/EVIDENCE.md#final-release-corrections). Verify both hosted jobs against the pushed tip before release review. Physical iPhone acceptance remains open. Single writer.
+
 ## 2026-12-13 · MPR8.4 · Integrated review candidate
 
 Parent `6945251a3b818f42fe9c59e576d7b8576115f60a`. A–D implemented. Twelve signed weeks on original-main plus the matched touring replay reached Y1 W13 OPEN. 13 delegated shows, 12 manual, no unfilled cards. New plans now use rival venue, ticket and production forecasts. Review the $180754 event deficit, all-singles sample and marginal W5 TV. Migration 0241 remains disposable-only. Build, 322 PostgreSQL cases, 107 browser cases and focused signed journeys passed. Require both Actions checks including WebKit on the exact reviewed tip. No physical iPhone acceptance yet. [Evidence](mpr8-4/EVIDENCE.md). Resume from the verified tip of `multiplayer-readiness/mpr8-4-player-experience`. Single writer. No release or MPR9.

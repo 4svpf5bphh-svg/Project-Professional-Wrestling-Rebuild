@@ -8,8 +8,11 @@ import {postgresPool} from "../src/db/postgres.js";
 import {withWorldTransaction} from "../src/db/transaction.js";
 import {startMilestone8Host} from "../tests/fixtures/milestone8-local-host.js";
 import {managerId,rivalManagerId,promotionId,rivalPromotionId,accessCode,disposableDatabaseUrl} from "../tests/fixtures/milestone8-local-world.js";
+import {readCanonicalMatchLayout,requireSupportedScoringLayout} from "../src/domain/match-sides.js";
 import type {ShowSeries} from "../src/domain/show-calendar.js";
 import type {readBookableCardTalent} from "../src/db/show-card-editor.js";
+const weeks=Number(process.env.PPW_MPR84_WEEKS??12);
+assert.ok(Number.isInteger(weeks)&&weeks>=1&&weeks<=12);
 const url=disposableDatabaseUrl(process.env.PPW_M8_DATABASE_URL).href;
 const db=postgresPool(url);
 const fixture=JSON.parse(await readFile(process.env.PPW_MPR84_GENESIS!,"utf8"));
@@ -70,10 +73,20 @@ try{
    AND NOT p.manager_only AND c.creative_control='NONE' ORDER BY p.popularity DESC,c.person_id LIMIT 2`,[worldId,promotionId]));
  const side=(i:number)=>[{kind:"PERSON",refId:pair[i]!.person_id}];
  await a.card("startProgramme",{sideA:side(0),sideB:side(1)});
+ if(process.env.PPW_MPR84_ESTABLISHED_TEAMS==="1"){
+  const byName=new Map<string,string>(fixture.people.map((p:{name:string;id:string})=>[p.name,p.id]));
+  for(const [name,first,second] of [
+   ["Ironclad Technicians","Josh Alexander","Kyle O'Reilly"],
+   ["Ironclad Strikers","Kota Ibushi","Myron Reed"],
+   ["Ironclad Brawlers","Eddie Kingston","Tommaso Ciampa"],
+  ]){
+   assert.equal((await a.card("createTagTeam",{name,personIds:[byName.get(first!),byName.get(second!)]})).status,"APPLIED");
+  }
+ }
  const opt=await a.card("setStaffContinuity",{allowUnfinishedFallback:false,aiHeadBooker:true,
   allowLogisticsFallback:false,permittedDays:[],permittedVenueIds:[]});
  assert.equal(opt.status,"APPLIED");
- for(let week=1;week<=12;week++){
+ for(let week=1;week<=weeks;week++){
   if(week===5||week===9){
    const [ask]=await withWorldTransaction(db.pool,tx=>tx.query<{request_id:string}>(`
     SELECT request_id FROM ppw_backstage_requests WHERE world_id=$1 AND promotion_id=$2
@@ -111,7 +124,16 @@ try{
     WHERE w.world_id=$1 AND d.week=$2 AND d.promotion_id=$3 GROUP BY 1,2,3,p.cash`,[worldId,week,promotionId]));
   const traffic=samples.reduce((t,s)=>[t[0]!+s.sqlStatements,t[1]!+s.sqlResultRows,t[2]!+s.sqlChangedRows,
    t[3]!+s.sqlResultBytes,t[4]!+s.bytes],[0,0,0,0,0]);
-  console.log(JSON.stringify({week,stats,traffic}));
+  const certified=await withWorldTransaction(db.pool,tx=>tx.query<{payload:unknown}&Record<string,unknown>>(`SELECT d.show_name,d.venue_id,d.ticket_strategy,
+   d.production_level,s.payload->>'stipulation' stipulation,s.payload->>'championshipId' title,s.payload
+   FROM ppw_completed_shows c JOIN ppw_booking_drafts d ON d.world_id=c.world_id AND d.draft_id=c.show_id
+   JOIN ppw_completed_show_matches m ON m.world_id=c.world_id AND m.show_id=c.show_id
+   JOIN ppw_card_slots s ON s.world_id=m.world_id AND s.draft_id=m.show_id AND s.slot_id=m.match_id
+   WHERE c.world_id=$1 AND c.week=$2 AND c.promotion_id=$3 ORDER BY c.show_id,m.position`,[worldId,week,promotionId]));
+  console.log(JSON.stringify({week,stats,traffic,certified:certified.map(({payload,...record})=>{
+   const layout=readCanonicalMatchLayout(payload);
+   return {...record,format:requireSupportedScoringLayout(layout),sides:layout.sides};
+  })}));
   assert.equal(stats[0]?.week,week+1);
   assert.equal(stats.length,week===5?2:1);
   if(week===5)assert.ok(stats.some(s=>s.show_name==="Crossroads"));
@@ -129,10 +151,10 @@ try{
   (SELECT count(*) FROM ppw_backstage_requests WHERE world_id=$1 AND promotion_id=$2 AND status='FULFILLED') AS kept
   `,[worldId,promotionId,rivalPromotionId]));
  console.log(facts);
- assert.equal(Number(facts[0]?.seals),12);
- assert.equal(Number(facts[0]?.editions),12);
- assert.equal(Number(facts[0]?.manual),12);
- assert.equal(Number(facts[0]?.shows),13);
+ assert.equal(Number(facts[0]?.seals),weeks);
+ assert.equal(Number(facts[0]?.editions),weeks);
+ assert.equal(Number(facts[0]?.manual),weeks);
+ assert.equal(Number(facts[0]?.shows),weeks+Number(weeks>=5));
 }finally{
  for(const s of sessions)await s.client.dispose();
  await host.close();await db.close();

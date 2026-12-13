@@ -3,6 +3,7 @@ import {resolve} from "node:path";
 import {expect,test,type APIRequestContext} from "@playwright/test";
 import {postgresPool} from "../../src/db/postgres.js";
 import {withWorldTransaction} from "../../src/db/transaction.js";
+import {readCanonicalMatchLayout,requireSupportedScoringLayout} from "../../src/domain/match-sides.js";
 import {startMilestone8Host} from "../fixtures/milestone8-local-host.js";
 import {accessCode,disposableDatabaseUrl,managerId,promotionId,rivalManagerId,rivalPromotionId,seedMilestone8World} from "../fixtures/milestone8-local-world.js";
 
@@ -86,7 +87,25 @@ test("delegated shared lock · scarce venue, protected cast, manual priority and
   await a.card("ready",{showId});
   const before=(await a.card("load",{showId})).slots;
   expect(before).toHaveLength(1);
+  // Give the PPV a rested, sustainable contender field around the
+  // existing champion while keeping the already confirmed TV card.
+  await sql(`UPDATE ppw_promotions SET ai_risk_tolerance=90,ai_match_quality_preference=60,ai_star_preference=40
+   WHERE world_id=$1 AND promotion_id='promotion-009'`);
+  await sql(`UPDATE ppw_people SET fatigue=5 WHERE world_id=$1
+   AND person_id IN (SELECT person_id FROM ppw_contracts WHERE world_id=$1 AND promotion_id='promotion-009')`);
+  await sql(`UPDATE ppw_contracts SET remaining_dates=5,expires_week_index=CASE WHEN person_id IN
+   ('samoa-joe','aj-styles','kurt-angle','ricochet','will-ospreay') THEN 5 ELSE 51 END
+   WHERE world_id=$1 AND promotion_id='promotion-009' AND person_id<>'chris-sabin'`);
   await a.advance(2);
+  const certified=await sql(`SELECT s.payload,coalesce(s.payload->>'stipulation','STANDARD') stipulation,
+   s.payload->>'championshipId' title
+   FROM ppw_completed_show_matches m JOIN ppw_card_slots s
+    ON s.world_id=m.world_id AND s.draft_id=m.show_id AND s.slot_id=m.match_id
+   WHERE m.world_id=$1 AND m.show_id='the-lottery' ORDER BY m.position`);
+  const formats=certified.map(({payload,...match})=>({...match,
+   format:requireSupportedScoringLayout(readCanonicalMatchLayout(payload))}));
+  expect(formats).toContainEqual({format:"TRIPLE_THREAT",stipulation:"STANDARD",title:null});
+  expect(formats).toContainEqual({format:"SINGLES",stipulation:"STANDARD",title:"crown-world"});
   expect(await sql("SELECT slot_id FROM ppw_card_slots WHERE world_id=$1 AND draft_id='tv-2'")).toEqual([{slot_id:"manual-lead"}]);
   const events=await sql("SELECT show_id FROM ppw_completed_shows WHERE world_id=$1 AND week=2 ORDER BY show_id");
   expect(events.map(x=>x.show_id)).toEqual(["the-lottery","tv-2"]);

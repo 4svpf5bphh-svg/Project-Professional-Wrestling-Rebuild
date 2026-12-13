@@ -53,6 +53,8 @@ on:
       - "db/migrations/0240_story_commitments.sql"
       - "docs/development/mpr8-2/**"
       - "src/domain/ai-attractions.ts"
+      - "src/domain/ai-world-card.ts"
+      - "src/db/head-booker.ts"
       - "src/domain/show-audience.ts"
       - "src/domain/show-calendar.ts"
       - "src/db/show-economics.ts"

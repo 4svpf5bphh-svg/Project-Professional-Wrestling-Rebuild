@@ -45,6 +45,9 @@ export interface AiCardInput{
  protectedProgrammePairs?:readonly (readonly [string,string])[];
  creative?:AiProgrammeBeat|null;
  incident?:{kind:BackstageCurveballKind;personId:string|null;partnerId:string|null}|null;
+ // A delegated card can book owner-established teams and use compact
+ // contender fields within its sustainable cast budget.
+ delegated?:boolean;
  allowMultiWay?:boolean;attraction?:Attraction;
  recentResults?:readonly CertifiedContenderResult[];
  establishedPartners?:readonly {aId:string;bId:string}[];
@@ -336,6 +339,9 @@ function buildAiCard(input:AiCardInput,schedule:StaffScheduleChoice,
    programmeId:beat.programme.programmeId,championshipId:beat.programme.championshipId??undefined,
    heat:0}:null;
  const reserve=creativePair??priority[0]??null;
+ const protectedPairs=input.protectedProgrammePairs??(input.protectedProgrammePair?[input.protectedProgrammePair]:[]);
+ const canMeet=(a:AiRosterCandidate,b:AiRosterCandidate)=>a.bookingDivision===b.bookingDivision&&
+  !protectedPairs.some(pair=>pair.includes(a.personId)&&pair.includes(b.personId));
  const canTeam=(a:string,b:string)=>!input.separatedTagPairs?.has(aiTagPairKey(a,b));
  const establishedTagCandidates:(readonly {
   teamId:string;aId:string;bId:string;a:AiRosterCandidate|undefined;
@@ -367,7 +373,7 @@ function buildAiCard(input:AiCardInput,schedule:StaffScheduleChoice,
  // result may create an authentic team via settleCanonicalTagTitleContests.
  const namedMembers=new Set(establishedTagCandidates.flatMap(t=>[t.aId,t.bId]));
  const provisionalTagCandidates:(typeof establishedTagCandidates[number])[]=[];
- if(titleOpportunity){
+ if(titleOpportunity&&!input.delegated){
   for(const division of ["MEN","WOMEN"] as const){
    const free=available.filter(p=>p.bookingDivision===division&&
     !namedMembers.has(p.personId)&&
@@ -396,11 +402,20 @@ function buildAiCard(input:AiCardInput,schedule:StaffScheduleChoice,
   const eligibleTeams=(title:typeof titleCandidates[number])=>tagCandidates.filter(team=>
    (!title.bookingDivision||team.a!.bookingDivision===title.bookingDivision)&&
    !title.excludedPeople?.some(id=>id===team.aId||id===team.bId));
+  type Team=typeof tagCandidates[number];
+  const compatible=(first:Team,second:Team)=>first.teamId!==second.teamId&&
+   [first.a!,first.b!].every(a=>[second.a!,second.b!].every(b=>a.personId!==b.personId&&canMeet(a,b)));
+  const canAffordTag=(first:Team,second:Team)=>
+   [first.a!,first.b!,second.a!,second.b!,...(reserve?[byId.get(reserve.aId)!,byId.get(reserve.bId)!]:[])]
+    .reduce((cost,person)=>cost+(person.appearanceFee??0),0)<=(input.appearanceRoom??Infinity);
+  const legalOpponent=(first:Team,second:Team)=>compatible(first,second)&&canAffordTag(first,second);
   const eligibleTagTitle=titleCandidates.find(t=>{
    if(t.championshipContest!=="UNIFICATION"&&input.eventType!=="MAJOR"&&
     (!inauguralWeek||t.holderTeamId!==null&&t.championshipContest!=="INTERIM"))return false;
    const teams=eligibleTeams(t);
    if(t.unificationOpponentTeamId&&!teams.some(x=>x.teamId===t.unificationOpponentTeamId))return false;
+   if(input.delegated)return teams.some(first=>(!t.holderTeamId||first.teamId===t.holderTeamId)&&
+    teams.some(second=>(!t.unificationOpponentTeamId||second.teamId===t.unificationOpponentTeamId)&&legalOpponent(first,second)));
    return t.holderTeamId?teams.some(x=>x.teamId===t.holderTeamId):teams.length>=2;
   });
   const qualifiedTeams=eligibleTagTitle?eligibleTeams(eligibleTagTitle):tagCandidates;
@@ -424,12 +439,14 @@ function buildAiCard(input:AiCardInput,schedule:StaffScheduleChoice,
     (bScore??0)-(aScore??0);
   });
   const firstTeam=eligibleTagTitle?.holderTeamId?
-   orderedTeams.find(t=>t.teamId===eligibleTagTitle.holderTeamId):orderedTeams[0];
+   orderedTeams.find(t=>t.teamId===eligibleTagTitle.holderTeamId):
+   input.delegated?orderedTeams.find(t=>orderedTeams.some(other=>legalOpponent(t,other))):orderedTeams[0];
   const secondTeam=firstTeam?orderedTeams.find(t=>t.teamId!==firstTeam.teamId&&
   (!eligibleTagTitle?.unificationOpponentTeamId||t.teamId===eligibleTagTitle.unificationOpponentTeamId)&&
   t.a!.bookingDivision===firstTeam.a!.bookingDivision &&
   ![firstTeam.aId,firstTeam.bId].includes(t.aId)&&
-  ![firstTeam.aId,firstTeam.bId].includes(t.bId)):undefined;
+  ![firstTeam.aId,firstTeam.bId].includes(t.bId)&&
+  (!input.delegated||legalOpponent(firstTeam,t))):undefined;
  let rotatingTag:[typeof orderedTeams[number],typeof orderedTeams[number]]|null=null;
  if(!eligibleTagTitle&&firstTeam&&secondTeam&&input.certifiedLineups?.length){
   const ids=(team:typeof firstTeam)=>[team.aId,team.bId];
@@ -439,7 +456,7 @@ function buildAiCard(input:AiCardInput,schedule:StaffScheduleChoice,
   let bestScore=score(firstTeam,secondTeam);
   for(const [i,a] of orderedTeams.entries())for(const b of orderedTeams.slice(i+1)){
    if(a.a!.bookingDivision!==b.a!.bookingDivision||ids(b).some(id=>ids(a).includes(id))||
-    cost(a)+cost(b)>cost(firstTeam)+cost(secondTeam))continue;
+    cost(a)+cost(b)>cost(firstTeam)+cost(secondTeam)||input.delegated&&!legalOpponent(a,b))continue;
    const value=score(a,b);
    if(value>bestScore){bestScore=value;rotatingTag=[a,b];}
   }
@@ -480,9 +497,6 @@ function buildAiCard(input:AiCardInput,schedule:StaffScheduleChoice,
  const fee=(p:AiRosterCandidate)=>sceneCast.has(p.personId)?0:p.appearanceFee??0;
  const sceneFees=[...sceneCast].reduce((sum,id)=>sum+(byId.get(id)?.appearanceFee??0),0);
  const room=(input.appearanceRoom??Infinity)-sceneFees;
- const protectedPairs=input.protectedProgrammePairs??(input.protectedProgrammePair?[input.protectedProgrammePair]:[]);
- const canMeet=(a:AiRosterCandidate,b:AiRosterCandidate)=>a.bookingDivision===b.bookingDivision&&
-  !protectedPairs.some(pair=>pair.includes(a.personId)&&pair.includes(b.personId));
  // Certified opportunities may inform discretionary bouts, never replace a title
  // defence or an authored programme payoff. No extra contracted dates.
  const incident=input.incident;
@@ -844,7 +858,7 @@ function buildAiCard(input:AiCardInput,schedule:StaffScheduleChoice,
  const angle=storyAngle?{...storyAngle,payload:{
   ...storyAngle.payload,position:Math.max(1,matches.length-1),
  }}:null;
- if(input.allowMultiWay&&!input.attraction&&!input.strategy?.cautious&&matches.length>=3){
+ if(input.allowMultiWay&&!input.attraction&&!input.strategy?.cautious&&matches.length>=(input.delegated?2:3)){
   const opener=matches.find(m=>!m.mainEvent&&m.participants.length===2&&
    !m.programmeId&&!m.championshipId&&!m.supportingProgrammeId&&
    (singlesRepeat(m.participants[0]!.personId,m.participants[1]!.personId)>0||
@@ -853,10 +867,11 @@ function buildAiCard(input:AiCardInput,schedule:StaffScheduleChoice,
    const used=new Set([...matches.flatMap(m=>m.participants),...(angle?.payload.participants??[])].map(p=>p.personId));
    const spent=[...used].reduce((sum,id)=>sum+fee(byId.get(id)!),0);
    const sides=opener.participants.map(p=>[p.personId]);
-   const third=rotationOrder.filter(p=>!used.has(p.personId)&&p.bookingDivision===opener.bookingDivision&&
+   const canAdd=!input.delegated||used.size+1<=Math.min(Math.floor(coverage),tierCast,runtimeCast);
+   const third=canAdd?rotationOrder.filter(p=>!used.has(p.personId)&&p.bookingDivision===opener.bookingDivision&&
     (p.fatigue??0)<55&&spent+fee(p)<=room&&
     opener.participants.every(other=>canMeet(p,byId.get(other.personId)!))).sort((a,b)=>history.repeat([...sides,[a.personId]])-
-     history.repeat([...sides,[b.personId]]))[0];
+     history.repeat([...sides,[b.personId]]))[0]:undefined;
    if(third){
     const participants=[...opener.participants,{personId:third.personId,contractId:third.contractId}];
     const ids=["A","B","C"] as const;

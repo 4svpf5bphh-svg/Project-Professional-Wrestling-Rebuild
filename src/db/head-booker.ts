@@ -199,12 +199,15 @@ function suggestion(o:Office,plan:Plan,r:Resources,automatic:boolean){
    eventType:plan.premium?"MAJOR":"REGULAR",tier:o.tier,appearanceRoom:room,
    strategy:aiPromotionStrategy(profile),activeVenues:venues.map(v=>v.id),
    preferredVenueIds:venues.filter(v=>v.market===o.home).map(v=>v.id),bookedShows:booked,
-   contractedDay:day,excludedDays:other.flatMap(x=>x.day?[x.day]:[]),allowMultiWay:cast.length>=14,certifiedLineups,recentResults,
+   contractedDay:day,excludedDays:other.flatMap(x=>x.day?[x.day]:[]),delegated:true,allowMultiWay:true,certifiedLineups,recentResults,
    promisedPeople:promises.map(t=>t.id),featuredPairs:featured,
    protectedProgrammePairs:stories.filter(s=>direction(s.programmeId)==="LET_STAND"||direction(s.programmeId)==="PLAN_RETALIATION").map(s=>[s.aId,s.bId]),
    establishedTeams:context.teams.filter(t=>ids.has(t.aId)&&ids.has(t.bId)),separatedTagPairs:r.separated,
    establishedPartners:[...ids].flatMap(aId=>(context.partners.get(aId)??[]).filter(bId=>ids.has(bId)&&aId<bId).map(bId=>({aId,bId}))),
-   tagTitles:context.tagChampionships.get(promotionId)?.filter(t=>!reservedTitles.has(t.championshipId)&&!!t.holderTeamId),
+   tagTitles:context.tagChampionships.get(promotionId)?.filter(t=>!reservedTitles.has(t.championshipId)&&
+    (!t.championshipContest||!!t.holderTeamId)).map(t=>({...t,excludedPeople:[
+     ...t.excludedPeople??[],...o.terms.filter(term=>term.kind==="LAST_CHANCE"&&term.title===t.championshipId).map(term=>term.id),
+    ]})),
    attraction:plan.premium?advertisedAttraction(o.name,plan.series??"",plan.name):undefined});
  };
  const card=plan.premium?book(available):chooseAiTelevisionCard(available,new Set(other.filter(p=>p.premium).flatMap(p=>p.people)),book,programme);
@@ -225,12 +228,14 @@ function suggestion(o:Office,plan:Plan,r:Resources,automatic:boolean){
  const angles=[...primary?[primary]:[],...programmeAiCard({matches:bouts,primary,programme,roster:available})];
  const matches=bouts.map((m,i)=>{
   const rule=m.championshipId?context.titleRules.get(promotionId)?.get(m.championshipId):null;
-  const protect=automatic&&m.participants.some(p=>p.personId!==m.scriptedWinner&&cast.get(p.personId)?.creativeControl==="PROTECTED_FINISHES")
-    &&["CLEAN_PIN","SUBMISSION"].includes(m.plannedFinish);
-  const payload=normalizeBookableMatch({...m,matchType:m.matchType??"SINGLES",
-   ...(protect?{plannedFinish:"PROTECTED_FINISH",stipulation:undefined}:{}),
+  const match=normalizeBookableMatch({...m,matchType:m.matchType??"SINGLES",
    ...(rule==="HARDCORE"?{stipulation:"HARDCORE"}:{}),
    ...(rule==="TIMED_PURE"?{plannedLengthMinutes:Math.min(20,m.plannedLengthMinutes),plannedFinish:"CLEAN_PIN"}:{})});
+  const protect=automatic&&["CLEAN_PIN","SUBMISSION"].includes(match.plannedFinish)&&
+   match.sides.some(side=>side.sideId!==match.scriptedWinnerSide&&
+    side.participants.some(p=>cast.get(p.personId)?.creativeControl==="PROTECTED_FINISHES"));
+  const payload=protect&&rule!=="TIMED_PURE"?
+   normalizeBookableMatch({...match,plannedFinish:"PROTECTED_FINISH",stipulation:rule==="HARDCORE"?"HARDCORE":undefined}):match;
   return {slotId:"booker-match-"+i,payload};
  });
  const segments=angles.map(payload=>({slotId:payload.slotId,payload,

@@ -276,15 +276,15 @@ html body #game .ppw-save-buttons button{width:100%;min-width:0;white-space:norm
 @media(max-width:350px){#game .ppw-save-buttons{grid-template-columns:1fr}}
 #game .ppw-notebook{width:min(94vw,480px);max-height:82dvh;box-sizing:border-box;border-radius:18px;border:1px solid #426485;color:#edf7ff;background:#091b2d;padding:14px;overscroll-behavior:contain}
 .ppw-notebook::backdrop{background:#020913cd}
-#game .ppw-notebook :is(header,div){display:flex;justify-content:space-between;align-items:center;gap:6px}
-#game .ppw-notebook h2{font-size:20px}
-#game .ppw-notebook :is(button,input,select){min-height:44px;max-width:100%;min-width:0;white-space:normal;padding:6px 9px;margin:3px 0;color:#b8f0ff;background:#142f49;border:1px solid #43617b;border-radius:10px}
-#game .ppw-notebook :is(input,select){width:100%;font-size:16px}
+#game .ppw-notebook>header{display:flex;justify-content:space-between;align-items:center;gap:6px}
+#game .ppw-notebook>header h2{font-size:20px}
+#game .ppw-notebook :is(header,article,section)>button:not(.ppw-choice-dialog button),#game .ppw-notebook>input{min-height:44px;max-width:100%;min-width:0;white-space:normal;padding:6px 9px;margin:3px 0;color:#b8f0ff;background:#142f49;border:1px solid #43617b;border-radius:10px}
+#game .ppw-notebook>input{box-sizing:border-box;width:100%;font-size:16px}
 #game .ppw-notebook article{border-top:1px solid #38536e;padding:10px 0;font:14px/1.4 system-ui;overflow-wrap:anywhere}
 #game .ppw-notebook small{display:block;color:#efcf8b;margin:7px 0}
 #game .ppw-notebook p{margin:6px 0}
-#game .ppw-notebook select{white-space:nowrap;height:44px}
-@media(max-width:410px){#game .ppw-notebook>div{display:grid;grid-template-columns:1fr;gap:0}}
+#game .ppw-notebook-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:5px}
+#game .ppw-notebook-filters .ppw-choice-dialog{width:300px}
 
 @media(max-width:369px){
  #game .ppw-booking-tools:has(>button:nth-child(4)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}

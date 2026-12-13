@@ -1,3 +1,4 @@
+import {createChoiceDialog} from "./choice-dialog.js";
 import type {readNotebook} from "../db/bookers-notebook-sql.js";
 type Notes=Awaited<ReturnType<typeof readNotebook>>;
 type Person=Notes[number]["people"][number];
@@ -14,14 +15,17 @@ export function openNotebook(root:HTMLElement,load:()=>Promise<Notes>,dossier:(i
  const close=()=>dialog.close();
  const header=el("header","");header.append(el("h2","Booker’s Notebook"),button("Close",close));
  const search=el("input","");search.type="search";search.placeholder="Find a wrestler";search.setAttribute("aria-label",search.placeholder);
- const filter=(name:string,values:Record<string,string>)=>{
-  const select=el("select","");select.setAttribute("aria-label",name);
-  for(const [value,label] of Object.entries(values))select.add(new Option(label,value));
-  return select;
- };
- const type=filter("Observation",{ALL:"All types",TAG:"Partners",SINGLES:"Opponents",CROWD:"Crowd",FORM:"Form",COMMITMENT:"Commitments",REQUEST:"Concerns"});
- const age=filter("Recency",{ALL:"12 weeks",FOUR:"4 weeks",ONE:"1 week"});
- const filters=el("div","");filters.append(type,age);
+ let type="ALL",age=12;
+ let redraw=()=>{};
+ const filters=el("div","");filters.className="ppw-notebook-filters";
+ filters.append(
+  createChoiceDialog("Observation",type,Object.entries({
+   ALL:"All types",TAG:"Partners",SINGLES:"Opponents",CROWD:"Crowd",FORM:"Form",COMMITMENT:"Commitments",REQUEST:"Concerns",
+  }).map(([value,label])=>({value,label})),value=>{type=value;redraw();},false,true),
+  createChoiceDialog("Recency",String(age),[12,4,1].map(weeks=>({
+   value:String(weeks),label:weeks===1?"1 week":weeks+" weeks",
+  })),value=>{age=Number(value);redraw();},false,true),
+ );
  const list=el("section","Reading your records…");
  dialog.append(header,search,filters,list);root.append(dialog);
  dialog.onclose=()=>dialog.remove();dialog.showModal();
@@ -30,8 +34,8 @@ export function openNotebook(root:HTMLElement,load:()=>Promise<Notes>,dossier:(i
   if(!dialog.isConnected)return;
   const draw=(limit=10)=>{
    const term=search.value.trim().toLowerCase();
-   const matches=notes.filter(n=>n.age<=(age.value==="ONE"?1:age.value==="FOUR"?4:12)&&
-    (type.value==="ALL"||type.value===n.type||type.value==="CROWD"&&n.market)&&
+   const matches=notes.filter(n=>n.age<=age&&
+    (type==="ALL"||type===n.type||type==="CROWD"&&n.market)&&
     n.people.some(p=>p.name.toLowerCase().includes(term)));
    list.replaceChildren(el("small",matches.length?Math.min(matches.length,limit)+" of "+matches.length+" recent notes":"No observations in this selection."));
    for(const note of matches.slice(0,limit)){
@@ -46,6 +50,6 @@ export function openNotebook(root:HTMLElement,load:()=>Promise<Notes>,dossier:(i
    }
    if(matches.length>limit)list.append(button("Show more",()=>draw(limit+10)));
   };
-  search.oninput=type.onchange=age.onchange=()=>draw();draw();
+  search.oninput=redraw=()=>draw();redraw();
  }).catch(()=>{list.textContent="Notebook unavailable. Close and reopen to retry.";});
 }

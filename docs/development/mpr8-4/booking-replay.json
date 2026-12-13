@@ -1,0 +1,468 @@
+{
+  "originalSource": "039a76481412df289704a5710d1622dc20f74fec",
+  "checkpoint": "d5402935071d5d5378aad700d545fb71fcbc340c",
+  "seed": 131225,
+  "worldId": "mpr84-e30cd587-62cc-4109-b223-a124af3c8f04",
+  "scenario": "Run scripts/playtest-mpr84.ts with PPW_MPR84_GENESIS, PPW_MPR84_REPLAY_ID and a fresh migrated loopback PPW_M8_DATABASE_URL. Set PPW_MPR84_WEEKS=5 for the focused replay and PPW_MPR84_ESTABLISHED_TEAMS=1 for the signed team setup. Use the candidate reporter with either revision.",
+  "deliveryFields": [
+    "week",
+    "status",
+    "deliveredMinutes"
+  ],
+  "routeFields": [
+    "venue",
+    "ticketStrategy",
+    "production"
+  ],
+  "originalCheckpointRecount": {
+    "publishedWeeks": 12,
+    "delegatedShows": 13,
+    "manualShows": 12,
+    "providerRequests": 0,
+    "unfilledCards": 0,
+    "venueCollisions": 0,
+    "formats": {
+      "SINGLES": 32
+    },
+    "titleContests": {
+      "founding:singles": 3
+    },
+    "endCash": 5862145,
+    "delivery": [
+      [
+        1,
+        "FULFILLED",
+        45
+      ],
+      [
+        2,
+        "FULFILLED",
+        47
+      ],
+      [
+        3,
+        "FULFILLED",
+        46
+      ],
+      [
+        4,
+        "FULFILLED",
+        45
+      ],
+      [
+        5,
+        "FULFILLED",
+        65
+      ],
+      [
+        5,
+        "MARGINAL",
+        58
+      ],
+      [
+        6,
+        "FULFILLED",
+        47
+      ],
+      [
+        7,
+        "FULFILLED",
+        47
+      ],
+      [
+        8,
+        "FULFILLED",
+        48
+      ],
+      [
+        9,
+        "FULFILLED",
+        51
+      ],
+      [
+        10,
+        "FULFILLED",
+        48
+      ],
+      [
+        11,
+        "FULFILLED",
+        55
+      ],
+      [
+        12,
+        "FULFILLED",
+        55
+      ]
+    ],
+    "eventNet": -180754,
+    "totalCost": 1340897,
+    "gateRevenue": 1115676,
+    "appearanceFees": 675855,
+    "operatorTraffic": {
+      "statements": 14889,
+      "returnedRows": 76659,
+      "driverChangedRows": 18737,
+      "sqlResultBytes": 21245254,
+      "httpBytesIncludingRetries": 15544
+    },
+    "nonSingles": [],
+    "routes": [
+      [
+        "venue-0025",
+        "STANDARD",
+        "LEAN"
+      ]
+    ]
+  },
+  "unchangedRosterCandidate": {
+    "publishedWeeks": 5,
+    "delegatedShows": 6,
+    "manualShows": 5,
+    "providerRequests": 0,
+    "unfilledCards": 0,
+    "venueCollisions": 0,
+    "formats": {
+      "SINGLES": 13,
+      "TRIPLE_THREAT": 1
+    },
+    "titleContests": {
+      "founding:singles": 3
+    },
+    "endCash": 5906771,
+    "delivery": [
+      [
+        1,
+        "FULFILLED",
+        45
+      ],
+      [
+        2,
+        "FULFILLED",
+        47
+      ],
+      [
+        3,
+        "FULFILLED",
+        46
+      ],
+      [
+        4,
+        "FULFILLED",
+        45
+      ],
+      [
+        5,
+        "FULFILLED",
+        65
+      ],
+      [
+        5,
+        "MARGINAL",
+        58
+      ]
+    ],
+    "eventNet": -111031,
+    "totalCost": 641458,
+    "gateRevenue": 507329,
+    "appearanceFees": 325768,
+    "operatorTraffic": {
+      "statements": 6652,
+      "returnedRows": 32948,
+      "driverChangedRows": 8485,
+      "sqlResultBytes": 9200487,
+      "httpBytesIncludingRetries": 6449
+    },
+    "nonSingles": [
+      {
+        "week": 3,
+        "show": "Ironclad Pro Flagship",
+        "format": "TRIPLE_THREAT",
+        "championship": null,
+        "sides": [
+          [
+            "Mayu Iwatani"
+          ],
+          [
+            "Megan Bayne"
+          ],
+          [
+            "Tabata"
+          ]
+        ]
+      }
+    ],
+    "routes": [
+      [
+        "venue-0025",
+        "STANDARD",
+        "LEAN"
+      ]
+    ]
+  },
+  "establishedTeamsCheckpoint": {
+    "publishedWeeks": 5,
+    "delegatedShows": 6,
+    "manualShows": 5,
+    "providerRequests": 0,
+    "unfilledCards": 0,
+    "venueCollisions": 0,
+    "formats": {
+      "TAG": 4,
+      "SINGLES": 8
+    },
+    "titleContests": {
+      "founding:singles": 3
+    },
+    "endCash": 5882977,
+    "delivery": [
+      [
+        1,
+        "FULFILLED",
+        45
+      ],
+      [
+        2,
+        "FULFILLED",
+        47
+      ],
+      [
+        3,
+        "FULFILLED",
+        46
+      ],
+      [
+        4,
+        "FULFILLED",
+        45
+      ],
+      [
+        5,
+        "FULFILLED",
+        52
+      ],
+      [
+        5,
+        "FULFILLED",
+        48
+      ]
+    ],
+    "eventNet": -134817,
+    "totalCost": 662275,
+    "gateRevenue": 504266,
+    "appearanceFees": 346603,
+    "operatorTraffic": {
+      "statements": 6661,
+      "returnedRows": 33058,
+      "driverChangedRows": 8502,
+      "sqlResultBytes": 9229191,
+      "httpBytesIncludingRetries": 6449
+    },
+    "nonSingles": [
+      {
+        "week": 1,
+        "show": "Ironclad Pro Flagship",
+        "format": "TAG",
+        "championship": null,
+        "sides": [
+          [
+            "Kota Ibushi",
+            "Myron Reed"
+          ],
+          [
+            "Eddie Kingston",
+            "Tommaso Ciampa"
+          ]
+        ]
+      },
+      {
+        "week": 2,
+        "show": "Ironclad Pro Flagship",
+        "format": "TAG",
+        "championship": null,
+        "sides": [
+          [
+            "Kota Ibushi",
+            "Myron Reed"
+          ],
+          [
+            "Eddie Kingston",
+            "Tommaso Ciampa"
+          ]
+        ]
+      },
+      {
+        "week": 4,
+        "show": "Ironclad Pro Flagship",
+        "format": "TAG",
+        "championship": null,
+        "sides": [
+          [
+            "Eddie Kingston",
+            "Tommaso Ciampa"
+          ],
+          [
+            "Josh Alexander",
+            "Kyle O'Reilly"
+          ]
+        ]
+      },
+      {
+        "week": 5,
+        "show": "Crossroads",
+        "format": "TAG",
+        "championship": null,
+        "sides": [
+          [
+            "Eddie Kingston",
+            "Tommaso Ciampa"
+          ],
+          [
+            "Josh Alexander",
+            "Kyle O'Reilly"
+          ]
+        ]
+      }
+    ],
+    "routes": [
+      [
+        "venue-0025",
+        "STANDARD",
+        "LEAN"
+      ]
+    ]
+  },
+  "establishedTeamsCandidate": {
+    "publishedWeeks": 5,
+    "delegatedShows": 6,
+    "manualShows": 5,
+    "providerRequests": 0,
+    "unfilledCards": 0,
+    "venueCollisions": 0,
+    "formats": {
+      "TAG": 4,
+      "SINGLES": 8
+    },
+    "titleContests": {
+      "founding:tag": 2,
+      "founding:singles": 3
+    },
+    "endCash": 5882976,
+    "delivery": [
+      [
+        1,
+        "FULFILLED",
+        45
+      ],
+      [
+        2,
+        "FULFILLED",
+        47
+      ],
+      [
+        3,
+        "FULFILLED",
+        46
+      ],
+      [
+        4,
+        "FULFILLED",
+        45
+      ],
+      [
+        5,
+        "FULFILLED",
+        52
+      ],
+      [
+        5,
+        "FULFILLED",
+        48
+      ]
+    ],
+    "eventNet": -134818,
+    "totalCost": 662274,
+    "gateRevenue": 504266,
+    "appearanceFees": 346603,
+    "operatorTraffic": {
+      "statements": 6672,
+      "returnedRows": 33069,
+      "driverChangedRows": 8515,
+      "sqlResultBytes": 9232625,
+      "httpBytesIncludingRetries": 6449
+    },
+    "nonSingles": [
+      {
+        "week": 1,
+        "show": "Ironclad Pro Flagship",
+        "format": "TAG",
+        "championship": "founding:tag",
+        "sides": [
+          [
+            "Kota Ibushi",
+            "Myron Reed"
+          ],
+          [
+            "Eddie Kingston",
+            "Tommaso Ciampa"
+          ]
+        ]
+      },
+      {
+        "week": 2,
+        "show": "Ironclad Pro Flagship",
+        "format": "TAG",
+        "championship": null,
+        "sides": [
+          [
+            "Eddie Kingston",
+            "Tommaso Ciampa"
+          ],
+          [
+            "Kota Ibushi",
+            "Myron Reed"
+          ]
+        ]
+      },
+      {
+        "week": 4,
+        "show": "Ironclad Pro Flagship",
+        "format": "TAG",
+        "championship": null,
+        "sides": [
+          [
+            "Eddie Kingston",
+            "Tommaso Ciampa"
+          ],
+          [
+            "Josh Alexander",
+            "Kyle O'Reilly"
+          ]
+        ]
+      },
+      {
+        "week": 5,
+        "show": "Crossroads",
+        "format": "TAG",
+        "championship": "founding:tag",
+        "sides": [
+          [
+            "Eddie Kingston",
+            "Tommaso Ciampa"
+          ],
+          [
+            "Josh Alexander",
+            "Kyle O'Reilly"
+          ]
+        ]
+      }
+    ],
+    "routes": [
+      [
+        "venue-0025",
+        "STANDARD",
+        "LEAN"
+      ]
+    ]
+  }
+}

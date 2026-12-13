@@ -1,5 +1,9 @@
 # Living World — reusable calibration evidence
 
+## 2026-12-13 · MPR8.4 · Final release corrections
+
+The five-week established-team replay held venue, production, pricing and $346,603 in appearance fees constant. Event net was −$134,817 at the checkpoint and −$134,818 with the correction. Both had six fulfilled delegated shows. The unmodified-roster candidate's three-way added an actual paid appearance and the five-week event deficit increased by $9,487. Existing financial and audience coefficients stayed in use. The established-team replay measured 11 additional statements across five signed World advances with two newly certified title contests. Notebook filters stayed local after one existing read. See [the matched replay and verification](../mpr8-4/EVIDENCE.md#final-release-corrections).
+
 ## 2026-12-13 · MPR8.4 · Integrated review candidate
 
 Parent `6945251a3b818f42fe9c59e576d7b8576115f60a`. A–D implemented. Twelve signed weeks on original-main plus the matched touring replay reached Y1 W13 OPEN. 13 delegated shows, 12 manual, no unfilled cards. New plans now use rival venue, ticket and production forecasts. Review the $180754 event deficit, all-singles sample and marginal W5 TV. Migration 0241 remains disposable-only. Build, 322 PostgreSQL cases, 107 browser cases and focused signed journeys passed. Require both Actions checks including WebKit on the exact reviewed tip. No physical iPhone acceptance yet. [Evidence](../mpr8-4/EVIDENCE.md). Resume from the verified tip of `multiplayer-readiness/mpr8-4-player-experience`. Single writer. No release or MPR9.
