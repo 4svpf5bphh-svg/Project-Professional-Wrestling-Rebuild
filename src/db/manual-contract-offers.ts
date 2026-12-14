@@ -240,7 +240,8 @@ async function resolvePersonOffers(tx:SqlRows,worldId:string,personId:string,bun
    if(b.media_reach===null)throw new Error("Original promotion media reach not imported");
    const mediaReach=b.media_reach;
    const scoreTerms=(terms:OfferTerms)=>marketOfferScore(p,terms,{
-    personId,promotionId:b.promotion_id,offerId:b.offer_id,seed,tier:b.tier,mediaReach,
+    personId,promotionId:b.promotion_id,decisionWeek:current,aiBidId:b.ai_bid?b.offer_id:undefined,
+    seed,tier:b.tier,mediaReach,
     prior:b.has_history,trust:b.backstage_trust,renewal:!!b.source_contract_id,delegated:b.delegated,
     philosophy:b.booking_philosophy??null,activeExclusive:!!activeHome,
     sameCircuit:activeHome?.home_market_id!=null&&activeHome.home_market_id===b.home_market_id,

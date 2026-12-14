@@ -1,6 +1,6 @@
 import {industryEraAt,industryEraNames,upcomingIndustryEra} from "../domain/industry-era.js";
 import type {AudienceTaste} from "../domain/audience-reaction.js";
-import {publishedShowSql} from "./published-show-sql.js";
+import {publishedRivalResultSql,publishedShowSql} from "./published-show-sql.js";
 import {fictionalPromotionOwner} from "./owner-identities.js";
 /** The public Industry sheet: one World clock, standings and only finished
  * broadcasts. Unsubmitted rival card details, finances and negotiations stay
@@ -88,8 +88,7 @@ export async function readIndustryWorldHub(pool:TransactionPool,input:{
    SELECT c.show_id,c.promotion_id,p.name AS promotion_name,
     d.show_name,d.booking_class,c.year,c.week,
     c.crowd_response,d.show_day,e.audience_format,e.tv_household_rating::text,e.ppv_buys,
-    (d.booking_origin='AI' AND EXISTS (SELECT 1 FROM ppw_world_news_weeks published
-     WHERE (published.world_id,published.year,published.week)=(c.world_id,c.year,c.week))) AS public_results,
+    ${publishedRivalResultSql("c")} AS public_results,
     EXISTS(SELECT 1 FROM ppw_promotion_controls controller
      WHERE controller.world_id=c.world_id AND controller.promotion_id=c.promotion_id
      AND controller.active) AS human_managed

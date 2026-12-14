@@ -15,7 +15,7 @@ export type SharedWeekReadiness={
 
 function consentEvidenceSql(year:string,week:string){
  return `md5(jsonb_build_array(
-  (SELECT jsonb_agg(jsonb_build_array(d.draft_id,d.revision,d.status,d.lock_ready_fingerprint)
+  (SELECT jsonb_agg(jsonb_build_array(d.draft_id,d.revision,d.status,d.lock_ready_fingerprint,d.show_day,d.venue_id)
     ORDER BY d.draft_id) FROM ppw_booking_drafts d WHERE d.world_id=p.world_id
     AND d.promotion_id=p.promotion_id AND d.year=${year} AND d.week=${week}
     AND d.status IN ('DRAFT','SUBMITTED')),

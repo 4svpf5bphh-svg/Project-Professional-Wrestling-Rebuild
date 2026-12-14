@@ -1,6 +1,6 @@
 import {seriesNight} from "../domain/show-calendar.js";
 import {stipulationLabel,readMatchStipulation} from "../domain/match-stipulations.js";
-import {publishedShowSql} from "./published-show-sql.js";
+import {publishedRivalResultSql,publishedShowSql} from "./published-show-sql.js";
 import { publicStoryBlueprintName } from "../domain/story-blueprints.js";
 /** Spectator read of verified results from another promotion.
  * Only certified outcomes and public match information; no future booking,
@@ -46,17 +46,13 @@ export async function readPublicCompletedShow(pool:TransactionPool,input:{
    "JOIN ppw_promotions p ON p.world_id=c.world_id AND p.promotion_id=c.promotion_id",
    "LEFT JOIN ppw_show_economics e ON (e.world_id,e.show_id)=(c.world_id,c.show_id)",
    "AND e.promotion_id=c.promotion_id AND (e.year,e.week)=(c.year,c.week)",
-   "LEFT JOIN ppw_promotion_controls rival ON rival.world_id=c.world_id",
-   "AND rival.promotion_id=c.promotion_id AND rival.active",
    "JOIN ppw_promotion_controls viewer ON viewer.world_id=c.world_id",
    "AND viewer.player_id=$2 AND viewer.promotion_id=$3 AND viewer.active",
    "JOIN ppw_memberships member ON member.world_id=c.world_id",
    "AND member.player_id=$2 AND member.status='ACTIVE'",
    "WHERE c.world_id=$1 AND c.promotion_id=$4 AND c.show_id=$5",
    `AND ${publishedShowSql("c","w")}`,
-   "AND (rival.player_id<>viewer.player_id OR (d.booking_origin='AI' AND EXISTS (",
-   "SELECT 1 FROM ppw_world_news_weeks published WHERE published.world_id=c.world_id",
-   "AND published.year=c.year AND published.week=c.week))) LIMIT 1"
+   `AND ${publishedRivalResultSql("c")} LIMIT 1`
   ].join(" "),[input.worldId,input.playerId,input.viewerPromotionId,
    input.targetPromotionId,input.showId]);
   if(shows.length!==1)throw new Error("Rival completed results unavailable");

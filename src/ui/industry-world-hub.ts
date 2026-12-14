@@ -771,7 +771,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
        row.append(el("strong","",show.showName),el("small","","Y"+show.year+" W"+show.week+metric));
        if(show.isYours&&port.openOwnResults)row.append(btn("Open Results",
         ()=>port.openOwnResults?.(show.showId)));
-       else if((show.humanManaged||show.publicResults)&&port.publicResults)row.append(btn("Read Results",
+       else if(show.publicResults&&port.publicResults)row.append(btn("Read Results",
         ()=>void readRivalResult(show.promotionId,show.showId)));
        detail.append(row);
       }
@@ -1157,7 +1157,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
       const watch=btn("Read completed show",()=>port.openOwnResults?.(award.showId));
       watch.classList.add("ppw-news-poster-open");poster.append(watch);
      }else if(view.broadcasts.some(b=>b.promotionId===award.promotionId&&
-      b.showId===award.showId&&(b.humanManaged||b.publicResults))&&port.publicResults){
+      b.showId===award.showId&&b.publicResults)&&port.publicResults){
       const watch=btn("Read rival results",()=>void readRivalResult(
        award.promotionId,award.showId));
       watch.classList.add("ppw-news-poster-open");poster.append(watch);
@@ -1496,7 +1496,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
      identity.append(el("strong","",show.showName),el("small","ppw-industry-muted",brand.mark+" · "+metric));
      card.append(crest,identity);
     if(show.isYours&&port.openOwnResults){const report=btn("Report",()=>port.openOwnResults?.(show.showId));report.setAttribute("aria-label","Open Results · "+show.showName);card.append(report);}
-    else if((show.humanManaged||show.publicResults)&&port.publicResults){const report=btn("Report",()=>void readRivalResult(show.promotionId,show.showId));report.setAttribute("aria-label","Read Results · "+show.showName);card.append(report);}
+    else if(show.publicResults&&port.publicResults){const report=btn("Report",()=>void readRivalResult(show.promotionId,show.showId));report.setAttribute("aria-label","Read Results · "+show.showName);card.append(report);}
     broadcastList?.append(card);
    }
    const broadcastTop=backToTop(head.querySelector("h1")??head);

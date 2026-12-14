@@ -338,7 +338,7 @@ export async function queueAiMarketBids(tx:SqlRows,worldId:string,index:number,s
      if(!terms.dateEntitlement||terms.startWeekIndex>week+52||!affordable(club,terms)||
       canAcceptTerms(p,terms,candidate.commitments,week))return [];
      const score=marketOfferScore(p,terms,{personId:candidate.person_id,promotionId:club.promotion_id,
-      seed,offerId:id,tier:club.tier,mediaReach:club.reach,trust,prior,renewal:!!incumbent,
+      seed,decisionWeek:week,aiBidId:id,tier:club.tier,mediaReach:club.reach,trust,prior,renewal:!!incumbent,
       philosophy:club.booking_philosophy,activeExclusive:!!active,
       sameCircuit:active?.home!=null&&active.home===club.home_market_id});
      const surplus=score-club.acceptance_threshold;

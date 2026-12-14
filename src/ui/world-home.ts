@@ -398,7 +398,7 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
    const unanimous=(manager:typeof managers[number])=>
     manager.approvals===managers.length&&managers.every(voter=>voter.available);
    const readyCount=managers.filter(manager=>
-    manager.scheduledOff||manager.ready||manager.submitted||unanimous(manager)).length;
+    manager.scheduledOff||manager.ready||manager.submitted||(!overview.sharedDarkRecovery&&unanimous(manager))).length;
    const summary=el("summary","ppw-home-recovery-summary");
    summary.append(el("strong","","Shared World readiness"),
     el("small","",readyCount+" of "+overview.sharedWeekReadiness.length+" promotions ready"));
@@ -407,7 +407,8 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
    for(const manager of managers){
     const row=el("div","ppw-home-recovery-row");
     row.append(el("strong","",manager.name),el("p","ppw-home-small",
-     manager.scheduledOff?"Scheduled off-week":unanimous(manager)?(managers.length===2?"Both managers approved a dark week":"All managers approved a dark week"):manager.ready?"Card confirmed":
+     manager.scheduledOff?"Scheduled off-week":overview.sharedDarkRecovery&&manager.approvals>0?
+     "Recovery votes saved. Current booking conflicts will be checked before recovery.":unanimous(manager)?(managers.length===2?"Both managers approved a dark week":"All managers approved a dark week"):manager.ready?"Card confirmed":
      !manager.available?"Manager unavailable":"Card needs attention"));
     if(manager.approvedByYou||(!manager.scheduledOff&&!manager.confirmed&&
      managers.every(voter=>voter.available)&&

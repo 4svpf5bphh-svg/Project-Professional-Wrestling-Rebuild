@@ -5,7 +5,9 @@ import {wrestlerPersonality} from "./wrestler-personality.js";
 /** Evaluate a single package. No competing terms or rival scores are inputs.
  * Scouting uses today's facts. Resolution re-evaluates at the deadline. */
 export function marketOfferScore(p:PersonEconomics,terms:OfferTerms,c:{
- personId:string;promotionId:string;offerId:string;seed:string;tier:string;mediaReach:number;
+ personId:string;promotionId:string;decisionWeek:number;seed:string;tier:string;mediaReach:number;
+ /** Existing AI bids use server-generated identities for their deterministic draw. */
+ aiBidId?:string;
  trust:number;prior:boolean;renewal:boolean;delegated?:boolean;philosophy:Philosophy|null;
  activeExclusive:boolean;sameCircuit:boolean;
 }){
@@ -17,6 +19,7 @@ export function marketOfferScore(p:PersonEconomics,terms:OfferTerms,c:{
  const raw=offerUtility(p,terms,{tier:c.tier,mediaReach:c.mediaReach,
   hasPriorRelationship:c.prior,trust:c.trust,personality:c.delegated?undefined:wrestlerPersonality(c.personId),
   personId:c.delegated?undefined:c.personId,seed:c.seed,
-  offerId:c.activeExclusive?JSON.stringify([c.personId,c.promotionId,terms.startWeekIndex]):c.offerId});
+  offerId:c.activeExclusive?JSON.stringify([c.personId,c.promotionId,terms.startWeekIndex]):
+   c.aiBidId??JSON.stringify([c.personId,c.promotionId,c.decisionWeek])});
  return Math.round((raw-penalty+alignment+travelFit)*10)/10;
 }
