@@ -1,3 +1,5 @@
+import {unreservedPromotionSql} from "./world-access-authorization.js";
+import {finalizeAtPublishedBoundary} from "./promotion-handover.js";
 import {closeTalentPactAfterWeek} from "./talent-sharing.js";
 import {settleDevelopmentalDojoWithTrainers} from "./developmental-dojo.js";
 import {settleBoardWeek} from "./board-seasons.js";
@@ -201,10 +203,13 @@ export async function advanceResolvedWorldWeek(pool:TransactionPool,input:Advanc
         throw new Error("World week has unresolved schedule conflicts");
       // No certified World can bypass unsettled wrestler negotiations.
       const outstanding=await tx.query<{pending:boolean}>(`
-       SELECT (EXISTS(SELECT 1 FROM ppw_contract_offers WHERE world_id=$1 AND status='PENDING'
+       SELECT (EXISTS(SELECT 1 FROM ppw_contract_offers bid WHERE world_id=$1 AND status='PENDING'
+      AND ${unreservedPromotionSql("bid.world_id","bid.promotion_id")}
         AND coalesce(final_week_index,submitted_week_index)<=$2)
-        OR EXISTS(SELECT 1 FROM ppw_contract_renewal_proposals WHERE world_id=$1 AND status='PENDING')
-        OR EXISTS(SELECT 1 FROM ppw_contract_date_requests WHERE world_id=$1 AND status='PENDING'))
+        OR EXISTS(SELECT 1 FROM ppw_contract_renewal_proposals bid WHERE world_id=$1 AND status='PENDING'
+      AND ${unreservedPromotionSql("bid.world_id","bid.promotion_id")})
+        OR EXISTS(SELECT 1 FROM ppw_contract_date_requests bid WHERE world_id=$1 AND status='PENDING'
+      AND ${unreservedPromotionSql("bid.world_id","bid.promotion_id")}))
         AS pending`,[input.worldId,weekIndex]);
       if(outstanding[0]!.pending)throw new Error("Contract desk negotiations must resolve before World rollover");
       // One atomic, idempotent publication of completed World news; no new cron.
@@ -238,7 +243,7 @@ export async function advanceResolvedWorldWeek(pool:TransactionPool,input:Advanc
       // Retain the canonical daily cadence (a 52-week year, 1 real day/week).
       // If the resolver misses a whole day, do not reopen with a deadline
       // already in the past; this needs an explicit recovery policy.
-      const moved=await tx.query<{year:number;week:number}>(
+      const moved=await tx.query<{year:number;week:number;handover_pending:boolean}>(
         `UPDATE ppw_worlds
            SET year=CASE WHEN week=52 THEN year+1 ELSE year END,
                week=CASE WHEN week=52 THEN 1 ELSE week+1 END,
@@ -248,7 +253,9 @@ export async function advanceResolvedWorldWeek(pool:TransactionPool,input:Advanc
          WHERE world_id=$1 AND phase='RESOLVING'
            AND year=$2 AND week=$3
            AND ($4::boolean OR next_lock_at+interval '1 day'>clock_timestamp())
-         RETURNING year,week`,
+         RETURNING year,week,EXISTS(
+          SELECT FROM ppw_account_suspensions s WHERE s.world_id=$1 AND s.transfer_pending
+         ) AS handover_pending`,
         [input.worldId,year,week,input.manualRecovery===true],
       );
       if(moved.length!==1) throw new Error("World rollover deadline expired; recovery required");
@@ -397,6 +404,7 @@ export async function advanceResolvedWorldWeek(pool:TransactionPool,input:Advanc
          input.manualRecovery===true&&input.deferEditorial===true],
       );
       if(input.manualRecovery&&input.deferEditorial)await startWorldUpdating(tx,{worldId:input.worldId,year,week});
+      else if(moved[0]!.handover_pending)await finalizeAtPublishedBoundary(tx,input.worldId,false);
       return {completedYear:year,completedWeek:week,
         nextYear:moved[0]!.year,nextWeek:moved[0]!.week,resolvedPromotions:resolved};
     },

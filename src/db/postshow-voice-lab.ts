@@ -2,7 +2,7 @@
  * Separate from Ringside's strictly typed preview records, never a World event.
  */
 import {randomUUID} from "node:crypto";
-import {withSqlClient} from "./postgres.js";
+import {withSqlClient,withSqlEffect} from "./postgres.js";
 import type {TransactionPool} from "./transaction.js";
 import {getPostShowVoiceBenchmark} from "../domain/postshow-voice-lab.js";
 import {readPostShowVoiceCopy,blendPostShowVoiceCopy,type PostShowVoiceCopy}
@@ -65,7 +65,7 @@ export async function saveShortformVoiceLabRun(pool:TransactionPool,input:Input)
   ...(fan?{fanThreads:{eligible:fan.eligible,accepted:fan.accepted,replies:fan.replies}}:{})
  }):null;
  const runId=randomUUID();
- await withSqlClient(pool,db=>db.query(`
+ await withSqlEffect(pool,db=>db.query(`
   INSERT INTO ppw_shortform_ai_lab_runs(
    run_id,world_id,player_id,scenario_id,model,status,error_code,
    duration_ms,provider_calls,input_tokens,output_tokens,copy_json,
@@ -75,7 +75,7 @@ export async function saveShortformVoiceLabRun(pool:TransactionPool,input:Input)
  [runId,input.worldId,input.playerId,input.scenarioId,status,errorCode,
   input.durationMs,input.providerCalls,input.inputTokens,input.outputTokens,
   raw,diagnostics]));
- await withSqlClient(pool,db=>db.query(`
+ await withSqlEffect(pool,db=>db.query(`
   DELETE FROM ppw_shortform_ai_lab_runs
   WHERE world_id=$1 AND player_id=$2 AND run_id NOT IN(
    SELECT run_id FROM ppw_shortform_ai_lab_runs

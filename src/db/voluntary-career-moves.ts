@@ -1,4 +1,7 @@
-import {applyWorldCommand} from "./world-commands.js";
+import {assertSafeAdmission} from "./world-admission.js";
+import {claimPromotion} from "./world-operations.js";
+import {clearPrivatePromotionWorkspace,clearPromotionTenure,hasHandoverObligations} from "./promotion-handover.js";
+import {applyWorldCommand,canonicalCommandFingerprint} from "./world-commands.js";
 import type {TransactionPool} from "./transaction.js";
 
 export type CareerOffer={promotionId:string;name:string;tier:string;expiresWeek:number};
@@ -34,43 +37,32 @@ export function acceptCareerMove(pool:TransactionPool,input:{
 }){
  if(input.acceptMove!==true)throw new Error("Explicit acceptance is required for a career move");
  return applyWorldCommand(pool,{...input,commandType:"ACCEPT_BOARD_CAREER_MOVE",requiresOpenWeek:true,
+  requestFingerprint:canonicalCommandFingerprint({promotionId:input.promotionId,targetPromotionId:input.targetPromotionId}),
   execute:async tx=>{
-   const [owner]=await tx.query<{offer:CareerOffer|null;year:number;week:number;blocked:boolean}>(`
-    SELECT (${careerOfferSql}) AS offer,w.year,w.week,
-     EXISTS(SELECT FROM ppw_booking_drafts d WHERE d.world_id=w.world_id
-      AND d.promotion_id IN ($3,$4) AND (d.year,d.week)>=(w.year,w.week)
-      AND (d.status='SUBMITTED' OR (d.status='DRAFT' AND d.lock_ready_fingerprint IS NOT NULL)))
-      OR EXISTS(SELECT FROM ppw_talent_pacts pact WHERE pact.world_id=w.world_id AND pact.status IN ('PROPOSED','AGREED','ACTIVE')
-      AND (pact.promotion_a IN ($3,$4) OR pact.promotion_b IN ($3,$4)))
-      OR EXISTS(SELECT FROM ppw_shared_supershows joint WHERE joint.world_id=w.world_id
-       AND joint.status IN ('SUBMITTED','NEGOTIATING') AND (joint.year,joint.week)>=(w.year,w.week)
-       AND (joint.promotion_a IN ($3,$4) OR joint.promotion_b IN ($3,$4))) AS blocked
-    FROM ppw_worlds w
+   const {worldId,playerId,promotionId,targetPromotionId}=input;
+   const {year,week}=await assertSafeAdmission(tx,worldId);
+   const [owner]=await tx.query<{offer:CareerOffer|null}>(`
+    SELECT (${careerOfferSql}) AS offer FROM ppw_worlds w
     JOIN ppw_promotions p ON p.world_id=w.world_id AND p.promotion_id=$3 AND p.lifecycle='ACTIVE'
     JOIN ppw_promotion_controls c ON (c.world_id,c.promotion_id,c.player_id)=(p.world_id,p.promotion_id,$2)
      AND c.active
     JOIN ppw_memberships member ON (member.world_id,member.player_id)=(c.world_id,c.player_id)
      AND member.status='ACTIVE'
-    WHERE w.world_id=$1`,[input.worldId,input.playerId,input.promotionId,input.targetPromotionId]);
-   if(owner?.offer?.promotionId!==input.targetPromotionId)throw new Error("This career offer is unavailable to your office");
-   if(owner.blocked)throw new Error("The move needs both offices free of confirmed cards, pending shared shows and active partnerships");
-   const released=await tx.query(`
-    UPDATE ppw_promotion_controls SET active=false
-    WHERE (world_id,player_id,promotion_id)=($1,$2,$3) AND active RETURNING promotion_id`,
-    [input.worldId,input.playerId,input.promotionId]);
-   if(released.length!==1)throw new Error("Your current promotion control changed");
-   const claimed=await tx.query(`
-    WITH claimed AS (
-     INSERT INTO ppw_promotion_controls(world_id,player_id,promotion_id,active) VALUES($1,$2,$4,true)
-     ON CONFLICT(world_id,player_id,promotion_id) DO UPDATE SET active=true RETURNING promotion_id
-    ), management AS (
-     UPDATE ppw_promotions SET management_mode=CASE WHEN promotion_id=$4 THEN 'HUMAN' ELSE 'AI' END
-      WHERE world_id=$1 AND promotion_id IN ($3,$4)
-    )
-    INSERT INTO ppw_career_moves(world_id,player_id,offered_year,accepted_week,old_promotion_id,new_promotion_id)
-    SELECT $1,$2,$5,$6,$3,promotion_id FROM claimed RETURNING new_promotion_id`,
-    [input.worldId,input.playerId,input.promotionId,input.targetPromotionId,owner.year,owner.week]);
-   if(claimed.length!==1)throw new Error("Career move was not recorded");
+    WHERE w.world_id=$1`,[worldId,playerId,promotionId]);
+   if(owner?.offer?.promotionId!==targetPromotionId)throw new Error("This career offer is unavailable to your office");
+   if(await hasHandoverObligations(tx,worldId,promotionId,year,week)||
+      await hasHandoverObligations(tx,worldId,targetPromotionId,year,week))
+    throw new Error("The move needs both offices free of confirmed cards and signed partnerships");
+   await clearPromotionTenure(tx,worldId,promotionId,playerId,year,week);
+   const result=await claimPromotion(tx,worldId,playerId,targetPromotionId);
+   if(!result.claimed)throw new Error("The target office is not ready for handover");
+   const [prior]=await tx.query<{player_id:string}>(`
+    SELECT player_id FROM ppw_promotion_controls
+    WHERE world_id=$1 AND promotion_id=$2 AND NOT active ORDER BY player_id LIMIT 1`,[worldId,targetPromotionId]);
+   if(prior)await clearPrivatePromotionWorkspace(tx,worldId,targetPromotionId,prior.player_id,year,week);
+   await tx.query("UPDATE ppw_promotions SET management_mode='HUMAN' WHERE world_id=$1 AND promotion_id=$2",[worldId,targetPromotionId]);
+   await tx.query(`INSERT INTO ppw_career_moves(world_id,player_id,offered_year,accepted_week,old_promotion_id,new_promotion_id)
+    VALUES($1,$2,$3,$4,$5,$6)`,[worldId,playerId,year,week,promotionId,targetPromotionId]);
    return {previousPromotionId:input.promotionId,promotionId:input.targetPromotionId};
   }});
 }

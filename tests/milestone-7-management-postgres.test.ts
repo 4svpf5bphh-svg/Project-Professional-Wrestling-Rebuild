@@ -1,3 +1,4 @@
+import {marketOfferScore} from "../src/domain/market-offer-score.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {randomUUID} from "node:crypto";
@@ -19,7 +20,7 @@ import {decideBackstageRequest,settleBackstagePromises} from "../src/db/backstag
 import {readContractDesk} from "../src/db/contract-desk-workspace.js";
 import {MeasuredQuerySession} from "../src/db/query-meter.js";
 import {worldStaff} from "../src/domain/world-staff.js";
-import {offerUtility,type OfferTerms,type PersonEconomics} from "../src/domain/contract-economics.js";
+import {type OfferTerms,type PersonEconomics} from "../src/domain/contract-economics.js";
 
 const url=process.env.PPW_NEON_TEST_URL;
 
@@ -113,8 +114,10 @@ test("Milestone 7 World Lock reconciles delegated renewal outcomes and existing 
   assert.ok(terms("priority").weeklyGuarantee<=8000);
   assert.ok(terms("priority").appearanceFee<=6000);
   assert.ok(terms("cost").weeklyGuarantee<terms("balanced").weeklyGuarantee);
-  const score=(name:string)=>offerUtility(person,terms(name),{tier:"INDEPENDENT",mediaReach:40,
-   hasPriorRelationship:true,trust:50,seed:"7",offerId:"delegate-"+name});
+  const score=(name:string)=>marketOfferScore(person,terms(name),{
+   personId:name,promotionId,decisionWeek:10,tier:"INDEPENDENT",mediaReach:40,prior:true,trust:50,seed:"7",
+   renewal:true,delegated:true,philosophy:null,activeExclusive:false,sameCircuit:false,
+  });
   const minOthers=Math.min(score("balanced"),score("unchanged"),score("priority"));
   assert.ok(score("cost")<minOthers);
   await withWorldTransaction(db.pool,tx=>tx.query(`UPDATE ppw_worlds

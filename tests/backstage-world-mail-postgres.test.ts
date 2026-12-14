@@ -23,6 +23,13 @@ test("certified broadcaster, hired staff and real free-agent scouts and direct o
    await createWorld(tx,{id:worldId,name:"Backstage mail test",seed:123,rulesetVersion:"test"});
    await addPromotion(tx,worldId,{id:promotionId,name:"CWA",tier:"LOCAL"});
    await addPromotion(tx,worldId,{id:rivalId,name:"Rival",tier:"LOCAL"});
+  });
+  assert.equal((await joinWorld(db.pool,{worldId,playerId:owner,
+   requestId:"join-"+id,expectedRevision:0})).status,"APPLIED");
+  const claim=await submitPromotionClaim(db.pool,{worldId,playerId:owner,
+   promotionId,requestId:"claim-"+id,expectedRevision:1});
+  assert.equal(claim.status,"APPLIED");
+  await withWorldTransaction(db.pool,async tx=>{
    await tx.query("INSERT INTO ppw_people(world_id,person_id,name,fatigue,popularity) VALUES($1,$2,'Tired Wrestler',76,50),($1,$3,'Available Prospect',5,55)",[worldId,wrestler,freeAgent]);
    await tx.query(`INSERT INTO ppw_contracts
     (world_id,contract_id,person_id,promotion_id,family,status,remaining_dates,expires_week_index)
@@ -47,11 +54,6 @@ test("certified broadcaster, hired staff and real free-agent scouts and direct o
      'After a certified audience miss VibeFlix responded: Improve next week.',
      'EVENT')`,[worldId,promotionId,showId]);
   });
-  assert.equal((await joinWorld(db.pool,{worldId,playerId:owner,
-   requestId:"join-"+id,expectedRevision:0})).status,"APPLIED");
-  const claim=await submitPromotionClaim(db.pool,{worldId,playerId:owner,
-   promotionId,requestId:"claim-"+id,expectedRevision:1});
-  assert.equal(claim.status,"APPLIED");
   const before=await withWorldTransaction(db.pool,tx=>tx.query<{revision:string}>(
    "SELECT revision::text FROM ppw_worlds WHERE world_id=$1",[worldId]));
   const inbox=await withWorldTransaction(db.pool,tx=>readWorldMail(tx,scope));

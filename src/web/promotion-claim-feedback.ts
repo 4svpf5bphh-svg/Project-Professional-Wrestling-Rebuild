@@ -18,6 +18,10 @@ export function requireSuccessfulPromotionClaim(response:unknown):void{
   throw new Error("Another manager may have taken this company. Refresh the available promotions.");
  if(c.reason==="PLAYER_HAS_PROMOTION")
   throw new Error("You already manage another promotion. Refresh the World.");
+ if(c.reason==="WORLD_FULL")
+  throw new Error("All manager seats are filled. Ask the World owner about capacity.");
+ if(c.reason==="HANDOVER_PENDING")
+  throw new Error("This company has a card in progress. Check again after the current show has settled.");
  if(c.reason==="NOT_MEMBER")
   throw new Error("Join the World before taking over a promotion.");
  throw new Error("The company was not assigned to you. Refresh available promotions.");

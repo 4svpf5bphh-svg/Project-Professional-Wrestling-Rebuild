@@ -28,6 +28,13 @@ test("a published-show free agent receives an owner-only answer; a separate cano
    await createWorld(tx,{id:worldId,name:"Free-agent conversations",seed:42,rulesetVersion:"test"});
    await addPromotion(tx,worldId,{id:promotionId,name:"CWA",tier:"GLOBAL"});
    await addPromotion(tx,worldId,{id:rivalId,name:"Rival",tier:"LOCAL"});
+  });
+  assert.equal((await joinWorld(db.pool,{worldId,playerId,
+   requestId:"join-"+id,expectedRevision:0})).status,"APPLIED");
+  const claim=await submitPromotionClaim(db.pool,{worldId,playerId,promotionId,
+   requestId:"claim-"+id,expectedRevision:1});
+  assert.equal(claim.status,"APPLIED");
+  await withWorldTransaction(db.pool,async tx=>{
    await tx.query("UPDATE ppw_worlds SET offer_acceptance_threshold=0 WHERE world_id=$1",
     [worldId]);
    await tx.query("UPDATE ppw_promotions SET cash=5000000,media_reach=90 WHERE world_id=$1 AND promotion_id=$2",
@@ -46,11 +53,6 @@ test("a published-show free agent receives an owner-only answer; a separate cano
    await tx.query("INSERT INTO ppw_world_news_weeks(world_id,year,week) VALUES($1,1,1)",
     [worldId]);
   });
-  assert.equal((await joinWorld(db.pool,{worldId,playerId,
-   requestId:"join-"+id,expectedRevision:0})).status,"APPLIED");
-  const claim=await submitPromotionClaim(db.pool,{worldId,playerId,promotionId,
-   requestId:"claim-"+id,expectedRevision:1});
-  assert.equal(claim.status,"APPLIED");
   const original=await withWorldTransaction(db.pool,tx=>readWorldMail(tx,scope));
   const approach=original.find(x=>x.kind==="FREE_AGENT")!;
   assert.ok(approach);

@@ -70,6 +70,7 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
  let selectedArchiveId:string|null=null;
  let archiveView=false;
  let showAllProgrammes=false;
+ let pendingStart:{key:string;requestId:string}|null=null;
  let creationOpen=false,focusResolved=false,focusWarning="";
  const adviceOpen=new Set<string>();
  const storyDrafts=new Map<string,ProgrammeCreativeIntent>();
@@ -102,10 +103,13 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
   try{
    const response=await action();
    if(response&&typeof response==="object"&&"status" in response&&
-    (response as {status:unknown}).status==="STALE")
-    throw new Error("A rivalry has changed. Review the latest details before continuing.");
+    (response as {status:unknown}).status==="STALE"){
+    view=await port.load();
+    error="The World changed. Review the refreshed details, then save your selection again.";
+    return;
+   }
    view=await port.load();success=result;refsA=[null];refsB=[null];
-   newFormat="RIVALRY";titleId=null;
+   newFormat="RIVALRY";titleId=null;pendingStart=null;
   }catch(e){error=e instanceof Error?e.message:"Programme change failed";}
   finally{working=false;render();}
  }
@@ -117,8 +121,11 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
    const response=await port.chooseDirection({programmeId,showId,slotId,choice,
     requestId:crypto.randomUUID(),expectedRevision:view.worldRevision});
    if(response&&typeof response==="object"&&"status" in response&&
-    (response as {status:unknown}).status==="STALE")
-    throw new Error("The rivalry changed. Check the latest result before deciding again.");
+    (response as {status:unknown}).status==="STALE"){
+    view=await port.load();
+    error="The rivalry changed. Check the latest result before deciding again.";
+    return;
+   }
    view=await port.load();
    success="Decision recorded. You can now book the next chapter.";
   }catch(e){error=e instanceof Error?e.message:"Unable to save this decision";}
@@ -952,10 +959,15 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
     (newFormat==="RIVALRY"?b.length>=1&&b.length<=2:b.length===0);
    creation.append(button(working?"Saving…":"Start "+
     (newFormat==="RIVALRY"?"rivalry":"story"),()=>{
-    void run(()=>port.start({requestId:crypto.randomUUID(),
-     expectedRevision:view!.worldRevision,sideA:a,sideB:b,
-     programmeFormat:newFormat,championshipId:titleId}),
-     "New "+(newFormat==="RIVALRY"?"rivalry":"story")+" started");
+    const intent={sideA:a,sideB:b,programmeFormat:newFormat,championshipId:titleId};
+    const key=JSON.stringify(intent);
+    if(pendingStart?.key!==key)pendingStart={key,requestId:crypto.randomUUID()};
+    const {requestId}=pendingStart;
+    void run(async()=>{
+     const response=await port.start({...intent,requestId,expectedRevision:view!.worldRevision});
+     if((response as {status?:string})?.status==="STALE")pendingStart=null;
+     return response;
+    },"New "+(newFormat==="RIVALRY"?"rivalry":"story")+" started");
    },working||overlap||!castReady));
    const createDetails=document.createElement("details");
    createDetails.className="ppw-programme-create-fold";

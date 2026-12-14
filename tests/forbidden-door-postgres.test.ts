@@ -3,8 +3,8 @@ import {strict as assert} from "node:assert";
 import {randomUUID} from "node:crypto";
 import {postgresPool} from "../src/db/postgres.js";
 import {withWorldTransaction} from "../src/db/transaction.js";
-import {changeSharedSupershow,prepareSharedSupershow} from "../src/db/shared-supershow.js";
-import {changeTalentPact,readTalentSharing} from "../src/db/talent-sharing.js";
+import {changeSharedSupershow,prepareSharedSupershow,readSharedSupershow} from "../src/db/shared-supershow.js";
+import {advanceTalentPactAtLock,changeTalentPact,readTalentSharing} from "../src/db/talent-sharing.js";
 import {inspectWeekConflicts} from "../src/db/week-conflicts.js";
 import {seedMilestone8World,managerId,promotionId,rivalManagerId,rivalPromotionId}
  from "./fixtures/milestone8-local-world.js";
@@ -69,6 +69,9 @@ test("Forbidden Door optional event yields to injury, expiry, cash, conflicts an
   await change(atlas,{...keys,kind:"APPROVE_SLOT",cardVersion:6,slotId:"A1"});
   await change(crown,{...keys,kind:"CONFIRM",cardVersion:6});
   await change(atlas,{...keys,kind:"CONFIRM",cardVersion:6});
+  const joint=await readSharedSupershow(db.pool,crown);
+  assert.equal(joint.event?.confirmedYou,true);
+  assert.equal(joint.event?.confirmedPartner,true);
   await withWorldTransaction(db.pool,async tx=>{
    await tx.query("UPDATE ppw_worlds SET phase='RESOLVING' WHERE world_id=$1",[worldId]);
    const ordinary=[[promotionId,"tv-1","will-ospreay","samoa-joe"],
@@ -84,6 +87,8 @@ test("Forbidden Door optional event yields to injury, expiry, cash, conflicts an
    const normal=await inspectWeekConflicts(tx,worldId);
    assert.equal(normal.provisionalClear,true);
    await tx.query("SAVEPOINT successful_admission",[]);
+   await tx.query(`INSERT INTO ppw_account_suspensions(world_id,player_id,suspended_generation,reserved_promotion_id)
+    VALUES($1,$2,0,$3)`,[worldId,rivalManagerId,rivalPromotionId]);
    const admitted=await prepareSharedSupershow(tx,worldId,normal);
    assert.equal(admitted.provisionalClear,true);
    assert.deepEqual(await tx.query("SELECT status FROM ppw_shared_supershows WHERE world_id=$1 AND show_id=$2",[worldId,showId]),[{status:"SUBMITTED"}]);
@@ -147,6 +152,24 @@ test("Forbidden Door pact has a single immutable offer, protects fees and requir
   const pactKeys={pactId:proposed.id,version:proposed.version};
   await assert.rejects(act(a,{kind:"PROPOSE",weeks:8,terms:[offer]}),/pending proposal/);
   await act(b,{...pactKeys,kind:"APPROVE"});
+  const third={worldId,promotionId:"rival-2",playerId:worldId+"-third"};
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query("INSERT INTO ppw_players(player_id) VALUES($1)",[third.playerId]);
+   await tx.query("INSERT INTO ppw_memberships(world_id,player_id,status) VALUES($1,$2,'ACTIVE')",
+    [worldId,third.playerId]);
+   await tx.query("INSERT INTO ppw_promotion_controls(world_id,player_id,promotion_id) VALUES($1,$2,$3)",
+    [worldId,third.playerId,third.promotionId]);
+  });
+  assert.equal((await readTalentSharing(db.pool,b)).pact?.status,"AGREED");
+  assert.equal((await readTalentSharing(db.pool,third)).pact,null);
+  await assert.rejects(act(third,{...pactKeys,kind:"CANCEL"}),/active human partner/);
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query("SAVEPOINT lock_with_three",[]);
+   await advanceTalentPactAtLock(tx,worldId,0);
+   assert.equal((await tx.query<{status:string}>("SELECT status FROM ppw_talent_pacts WHERE world_id=$1",[worldId]))[0]?.status,"ACTIVE");
+   await tx.query("ROLLBACK TO SAVEPOINT lock_with_three",[]);
+   await tx.query("RELEASE SAVEPOINT lock_with_three",[]);
+  });
   await act(a,{...pactKeys,kind:"CANCEL"});
   assert.equal((await readTalentSharing(db.pool,b)).pact?.cancellation,"PARTNER");
   await assert.rejects(act(b,{...pactKeys,kind:"KEEP"}),/your own/);

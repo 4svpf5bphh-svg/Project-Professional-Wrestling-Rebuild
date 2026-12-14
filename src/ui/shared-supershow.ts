@@ -5,11 +5,11 @@ import {AFTER_BELL,MATCH_DIRECTIVES,MATCH_TEMPOS,acceptsDirective,
  type MatchPsychology,type MatchTempo,type MatchDirective,type AfterBell} from "../domain/booking-psychology.js";
 
 export interface SharedSupershowPort{
- loadShared():Promise<Awaited<ReturnType<typeof readSharedSupershow>>>;
- changeShared(action:Record<string,unknown>,revision:number,requestId:string):Promise<{status:string}>;
- searchVenues(search:string):Promise<Awaited<ReturnType<typeof sharedVenueChoices>>>;
- titles(promotionId:string):Promise<Awaited<ReturnType<typeof sharedTitleChoices>>>;
- search(lender:string,search:string):Promise<{personId:string;name:string}[]>;
+ loadShared(partnerPromotionId?:string):Promise<Awaited<ReturnType<typeof readSharedSupershow>>>;
+ changeShared(action:Record<string,unknown>,revision:number,requestId:string,partnerPromotionId?:string):Promise<{status:string}>;
+ searchVenues(search:string,partnerPromotionId?:string):Promise<Awaited<ReturnType<typeof sharedVenueChoices>>>;
+ titles(promotionId:string,partnerPromotionId?:string):Promise<Awaited<ReturnType<typeof sharedTitleChoices>>>;
+ search(lender:string,search:string,partnerPromotionId?:string):Promise<{personId:string;name:string}[]>;
  openResults(showId:string):void;
 }
 const days=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
@@ -69,6 +69,7 @@ export function mountSharedSupershow(root:HTMLElement,port:SharedSupershowPort){
  type View=Awaited<ReturnType<typeof port.loadShared>>;
  type Event=NonNullable<View["event"]>;
  let view:View|undefined;
+ let selectedPartner:string|undefined;
  let error="";
  let busy=false;
  let terms:{year:number;week:number;day:number;name:string;venueId:string;venueLabel:string;budget:number;ticketStrategy:string}|null=null;
@@ -76,14 +77,14 @@ export function mountSharedSupershow(root:HTMLElement,port:SharedSupershowPort){
   winner:string;finish:string;minutes:number;title?:{id:string;name:string;promotionId:string}}&MatchPsychology|null=null;
  let finishCounter:{slotId:string;finish:string;winner:"A"|"B"}|null=null;
  let order:string[]|null=null;
- async function reload(){view=await port.loadShared();}
+ async function reload(){view=await port.loadShared(selectedPartner);}
  async function move(action:Record<string,unknown>){
   if(!view||busy)return;
   busy=true;error="";render();
   const event=view.event;
   try{
    const reply=await port.changeShared({...event&&{showId:event.id,termsVersion:event.termsVersion,cardVersion:event.cardVersion},
-    ...action},view.revision,crypto.randomUUID());
+    ...action},view.revision,crypto.randomUUID(),view.partner?.id);
    if(reply.status==="STALE")error="The World changed. Review the latest card and try again.";
    else {terms=null;script=null;order=null;finishCounter=null;}
    await reload();
@@ -110,7 +111,7 @@ export function mountSharedSupershow(root:HTMLElement,port:SharedSupershowPort){
    field("Week",String(t.week),x=>t.week=Number(x),"number"),
    createChoiceDialog("Day",String(t.day),days.map((label,i)=>({value:String(i+1),label})),
     x=>{t.day=Number(x);render();},busy),
-   remotePicker("supershow venue",async search=>(await port.searchVenues(search)).map(v=>({
+   remotePicker("supershow venue",async search=>(await port.searchVenues(search,view?.partner?.id)).map(v=>({
     value:v.venueId,label:v.name+" · "+money(v.cost)})),v=>{t.venueId=v.value;t.venueLabel=v.label;render();}),
    el("p",t.venueLabel||"Choose a venue"),
    field("Maximum combined cost",String(t.budget),x=>t.budget=Number(x),"number"),
@@ -158,7 +159,7 @@ export function mountSharedSupershow(root:HTMLElement,port:SharedSupershowPort){
     position==="personA"?"Wrestler A":"Wrestler B"),
     el("strong",m[position]?.label??"Choose a wrestler"));
    for(const owner of owners)group.append(remotePicker(owner.name+" wrestlers",async search=>
-    (await port.search(owner.id,search)).map(p=>({value:p.personId,label:p.name})),
+    (await port.search(owner.id,search,view?.partner?.id)).map(p=>({value:p.personId,label:p.name})),
     choice=>{m[position]=choice;render();}));
    root.append(group);
   }
@@ -179,7 +180,7 @@ export function mountSharedSupershow(root:HTMLElement,port:SharedSupershowPort){
   for(const owner of owners){
    const pick=button("Titles from "+owner.name,()=>void (async()=>{
     try{
-     const choices=(await port.titles(owner.id)).filter(c=>c.division===m.format);
+     const choices=(await port.titles(owner.id,view?.partner?.id)).filter(c=>c.division===m.format);
      const list=createChoiceDialog(owner.name+" titles","",choices.map(c=>({value:c.id,label:c.name})),id=>{
       const selected=choices.find(c=>c.id===id);
       if(selected)m.title={...selected,promotionId:owner.id};
@@ -259,7 +260,14 @@ export function mountSharedSupershow(root:HTMLElement,port:SharedSupershowPort){
   if(error){const message=el("p",error);message.setAttribute("role","status");root.append(message);}
   if(!view){root.append(busy?el("p","Opening supershow…"):button("Retry",()=>void start()));return;}
   const e=view.event;
-  if(!view.partner){root.append(el("p","A supershow requires two active human managers."));return;}
+  if((view.partners?.length??0)>1&&(!e||e.status==="CANCELLED")&&!terms){
+   root.append(createChoiceDialog("Supershow partner",view.partner?.id??"",
+    view.partners.map(p=>({label:p.name,value:p.id})),id=>{selectedPartner=id;void start();},busy));
+  }
+  if(!view.partner){
+   root.append(el("p",view.partners?.length?"Choose a partner promotion.":"A supershow requires an active human partner."));
+   return;
+  }
   if(terms){paintTerms(terms,e);return;}
   if(!e||e.status==="CANCELLED"){
    if(e)root.append(el("strong",e.name),el("p",cancellationLabels[e.cancellationReason??""]??"Event cancelled."));
@@ -272,6 +280,10 @@ export function mountSharedSupershow(root:HTMLElement,port:SharedSupershowPort){
    el("p",days[e.day-1]+" · Y"+e.year+" W"+e.week+" · "+(e.venueName??e.venueId)),
    el("small","Budget cap "+money(e.budget)+" · "+e.ticketStrategy.toLowerCase()+" tickets"));
   root.append(eventInfo);
+  if(view.partnerAvailable===false&&e.status!=="CERTIFIED"){
+   root.append(el("p","The partner manager’s access is suspended. The confirmed event remains scheduled."));
+   return;
+  }
   if(e.status==="CERTIFIED"){
    root.append(el("p","Event complete · Prestige "+e.prestige),button("Read shared Ringside report",()=>port.openResults(e.id)));
    const currentYear=Math.floor(view.weekIndex/52)+1;

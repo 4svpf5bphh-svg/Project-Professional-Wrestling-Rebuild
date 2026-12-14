@@ -1,3 +1,4 @@
+import {unsuspendedSql} from "./world-access-authorization.js";
 import {prepareHeadBooker,type HeadCard} from "./head-booker.js";
 import {inauguralPair} from "../domain/ai-world-card.js";
 import {regularNight} from "../domain/show-calendar.js";
@@ -232,7 +233,9 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
           AND NOT EXISTS(SELECT FROM ppw_playtest_dark_weeks off
            WHERE off.world_id=a.world_id AND off.year=a.year AND off.week=a.week
             AND off.promotion_id=a.promotion_id)
-           AND p.lifecycle='ACTIVE' AND ((a.ai_head_booker AND a.controller_player_id=m.player_id)
+           AND p.lifecycle='ACTIVE'
+           AND (a.controller_player_id IS NULL OR ${unsuspendedSql("a.world_id","a.controller_player_id")})
+           AND ((a.ai_head_booker AND a.controller_player_id=m.player_id)
            OR (a.show_id IS NULL
            AND (a.status='STAFF_FALLBACK_ELIGIBLE' OR
              (a.status='AI_MANAGED' AND p.management_mode='AI'

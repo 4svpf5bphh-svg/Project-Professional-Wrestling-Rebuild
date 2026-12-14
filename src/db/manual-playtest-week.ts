@@ -1,4 +1,4 @@
-import {beforeWeekClearanceSql,recoverSharedDarkWeek} from "./shared-dark-week.js";
+import {beforeWeekClearanceSql,recoverSharedDarkWeek,RecoveryConsentChanged,sharedWeekReadinessSql} from "./shared-dark-week.js";
 import type {TransactionPool} from "./transaction.js";
 import {withWorldTransaction} from "./transaction.js";
 import {lockWorldWeek} from "./world-lock.js";
@@ -16,13 +16,18 @@ export async function advancePlaytestWeek(pool:TransactionPool,worldId:string,
   const rows=await tx.query<{year:number;week:number;phase:string;revision:number|string;has_recovery:boolean}>(`
    SELECT year,week,phase,revision,(phase='RESOLVING' AND
     ${beforeWeekClearanceSql("w.world_id","w.year","w.week")} AND EXISTS(
-    SELECT FROM ppw_shared_dark_week_consents consent
-    WHERE consent.world_id=w.world_id AND consent.year=w.year AND consent.week=w.week
-     AND consent.recover_after_lock AND NOT EXISTS(
-      SELECT FROM ppw_playtest_dark_weeks off WHERE off.world_id=consent.world_id
-       AND off.year=consent.year AND off.week=consent.week AND off.promotion_id=consent.promotion_id
+    WITH managers AS MATERIALIZED (
+     ${sharedWeekReadinessSql("w.world_id","w.year","w.week","NULL::text","true")}
+    )
+    SELECT FROM managers target WHERE NOT target.confirmed
+     AND (NOT target.submitted OR (SELECT count(*) FROM managers)=2)
+     AND (SELECT count(*) FROM managers) BETWEEN 2 AND 5
+     AND NOT EXISTS (SELECT FROM managers WHERE NOT available)
+     AND target.approvals=(SELECT count(*) FROM managers)
+     AND NOT EXISTS(
+      SELECT FROM ppw_playtest_dark_weeks off WHERE off.world_id=w.world_id
+       AND off.year=w.year AND off.week=w.week AND off.promotion_id=target."promotionId"
      )
-    GROUP BY consent.promotion_id HAVING count(*)=2
    )) AS has_recovery FROM ppw_worlds w WHERE world_id=$1 FOR UPDATE`,
    [worldId]);
   const w=rows[0];
@@ -39,9 +44,15 @@ export async function advancePlaytestWeek(pool:TransactionPool,worldId:string,
   if(lock.status==="STALE")throw new Error("Another manager changed the World. Refresh and review.");
  }
  if(gate.hasRecovery){
-  const recovery=await recoverSharedDarkWeek(pool,{worldId,year:expectedYear,week:expectedWeek,
-   requestId:resolutionId+":shared-dark:"+gate.revision,expectedRevision:gate.revision});
-  if(recovery.status==="STALE")throw Error("Shared World approvals changed. Refresh and compare the current week.");
+  try{
+   const recovery=await recoverSharedDarkWeek(pool,{worldId,year:expectedYear,week:expectedWeek,
+    requestId:resolutionId+":shared-dark:"+gate.revision,expectedRevision:gate.revision});
+   if(recovery.status==="STALE")throw Error("Shared World approvals changed. Refresh and compare the current week.");
+  }catch(error){
+   // A changed dispute can make the saved votes irrelevant. Recheck the
+   // canonical plan, which either reports the current blocker or continues.
+   if(!(error instanceof RecoveryConsentChanged))throw error;
+  }
  }
  const result=await driveWorldResolution(pool,{worldId,resolutionId,maxStages:6,manualRecovery:true,deferEditorial});
  return {status:result.status,steps:result.steps,blockers:result.blockers,

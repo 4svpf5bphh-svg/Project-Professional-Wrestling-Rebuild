@@ -1,3 +1,4 @@
+import {unsuspendedSql} from "./world-access-authorization.js";
 import {seededPromotionRank} from "../domain/resource-arbitration.js";
 import type {StaffRole} from "../domain/world-staff.js";
 import type {SqlRows} from "./world-operations.js";
@@ -35,6 +36,7 @@ export async function settleSealedStaffOffers(tx:SqlRows,worldId:string,year:num
   JOIN ppw_worlds w ON w.world_id=b.world_id
   LEFT JOIN ppw_promotions p ON p.world_id=b.world_id AND p.promotion_id=b.promotion_id
   WHERE b.world_id=$1 AND b.status='PENDING' AND b.week_index<=$2
+   AND ${unsuspendedSql("b.world_id","b.player_id")}
   ORDER BY b.staff_id,b.weekly_salary DESC,b.term_weeks DESC
   LIMIT 129`,[worldId,index]);
  if(!pending.length)return;
@@ -70,8 +72,9 @@ export async function settleSealedStaffOffers(tx:SqlRows,worldId:string,year:num
    'role',role,'roleSlot',role_slot,'weeklySalary',weekly_salary,'termWeeks',term_weeks)
   FROM signed`,[worldId,year,week,index,JSON.stringify(awards)]);
  await tx.query(`
-  UPDATE ppw_sealed_staff_offers SET status=CASE WHEN offer_id=ANY($3::text[]) THEN 'SIGNED'
+  UPDATE ppw_sealed_staff_offers b SET status=CASE WHEN offer_id=ANY($3::text[]) THEN 'SIGNED'
    WHEN week_index<$2 THEN 'EXPIRED' ELSE 'UNAVAILABLE' END
-  WHERE world_id=$1 AND week_index<=$2 AND status='PENDING'`,
+  WHERE world_id=$1 AND week_index<=$2 AND status='PENDING'
+   AND ${unsuspendedSql("b.world_id","b.player_id")}`,
   [worldId,index,awards.map(award=>award.offer_id)]);
 }

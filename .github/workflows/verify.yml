@@ -13,7 +13,9 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 28
+    # Allow the signed browser and PostgreSQL suites to finish before the
+    # separately time-bounded Programme and annual gates.
+    timeout-minutes: 40
     services:
       postgres:
         image: postgres:16
@@ -1116,6 +1118,12 @@ jobs:
           psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0243_head_booker_programmes.sql
           psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0244_press_answer_receipts.sql
           psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0244_press_answer_receipts.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0245_invited_multiplayer.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0245_invited_multiplayer.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0246_multiplayer_lifecycle.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0246_multiplayer_lifecycle.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0247_private_control_tenure.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0247_private_control_tenure.sql
       - name: Play the signed business and multiplayer journeys against disposable PostgreSQL
         env:
           PGPASSWORD: ppw_test
@@ -1142,6 +1150,7 @@ jobs:
             PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-player-experience/mpr841" node scripts/ppw.mjs playtest "milestone17-mpr841-$scenario.spec.ts"
           done
           PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-player-experience/mpr86" node scripts/ppw.mjs playtest milestone17-mpr86-player.spec.ts
+          PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-player-experience/mpr9" node scripts/ppw.mjs playtest milestone17-mpr9-invitations.spec.ts
           PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-dynasty" node scripts/ppw.mjs playtest milestone17-dynasty.spec.ts
           PPW_M8_BROWSER_WORLD=verify-solo-playtest PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-decisions" node scripts/ppw.mjs playtest milestone8-authenticated.spec.ts
           PPW_M8_EXISTING_WORLD=verify-solo-playtest PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-cosmetics" node scripts/ppw.mjs playtest milestone8-visual.spec.ts
@@ -1267,6 +1276,10 @@ jobs:
         env:
           PPW_NEON_TEST_URL: postgres://ppw_test:ppw_test@localhost:5432/ppw_test
         run: npm run test:postgres
+      - name: Verify atomic invitation, handover, capacity and exceptional consent
+        env:
+          PPW_NEON_TEST_URL: postgres://ppw_test:ppw_test@127.0.0.1:5432/ppw_test
+        run: npm exec -- tsx --test tests/invited-multiplayer-postgres.test.ts
       - name: Run the mixed human and AI Programme acceptance playtest
         env:
           PPW_NEON_TEST_URL: postgres://ppw_test:ppw_test@localhost:5432/ppw_test
@@ -1365,6 +1378,7 @@ jobs:
             PPW_M8_EVIDENCE=test-results/mpr85 signed_webkit milestone17-mpr85-creative-management.spec.ts --grep "signed $journey"
           done
           PPW_M8_EVIDENCE=test-results/mpr86 signed_webkit milestone17-mpr86-player.spec.ts
+          PPW_M8_EVIDENCE=test-results/mpr9 signed_webkit milestone17-mpr9-invitations.spec.ts
       - name: Retain WebKit broadcast frames
         if: always()
         uses: actions/upload-artifact@v4

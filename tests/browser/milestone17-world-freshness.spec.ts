@@ -41,7 +41,8 @@ test("a signed rival sees World publication through warm routes and history",asy
    expect(atlasRevision.headers()["cache-control"]).toBe("no-store");
    expect(await atlasRevision.json()).toEqual({
     worldId,playerId:rivalManagerId,promotionId:rivalPromotionId,year:1,week:1,
-    revision:expect.any(Number)
+    revision:expect.any(Number),accessGeneration:0,controlTenure:expect.stringMatching(
+     /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/),
    });
    const card=(target:Page,token:string,promotion:string,method:string,showId:string,
     fields:Record<string,unknown>={})=>target.request.post(host.origin+"/api/card",{
@@ -201,8 +202,8 @@ test("a signed rival sees World publication through warm routes and history",asy
      [worldId,managerId]);
    });
    const inactive=await rival.request.get(revisionPath);
-   expect(inactive.status()).toBe(403);
-   expect(await inactive.json()).toEqual({error:"Active promotion required"});
+   expect(inactive.status()).toBe(401);
+   expect(await inactive.json()).toEqual({error:"Sign in required"});
    await withSqlClient(db.pool,async tx=>{
     await tx.query("UPDATE ppw_memberships SET status='ACTIVE' WHERE world_id=$1 AND player_id=$2",
      [worldId,managerId]);

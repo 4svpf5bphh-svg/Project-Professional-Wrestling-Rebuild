@@ -453,7 +453,7 @@ export async function availablePromotionsAsActor(
   validate(context.actor.playerId,"actor");
   validate(worldId,"World");
   if (afterId!==null) validate(afterId,"cursor");
-  return listAvailablePromotions(context.pool,worldId,afterId,limit);
+  return listAvailablePromotions(context.pool,worldId,afterId,limit,true);
 }
 
 /** Request only: no dates are added until a separate authoritative acceptance. */

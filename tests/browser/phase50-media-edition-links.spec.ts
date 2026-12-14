@@ -47,7 +47,7 @@ for(const width of [320,390]){
    if(p.method==="industry")return r.fulfill({json:{
     worldName:"Genesis",year:2,week:25,ownPromotionId:"home",
     ownPromotionName:"CWA",promotions:[],headlines:[],
-    broadcasts:[{showId:"rival-show",promotionId:"rival",humanManaged:true}]
+    broadcasts:[{showId:"rival-show",promotionId:"rival",humanManaged:true,publicResults:true}]
    }});
    if(p.method==="industryNews")return r.fulfill({json:news});
    if(p.method==="results")return r.fulfill({json:{

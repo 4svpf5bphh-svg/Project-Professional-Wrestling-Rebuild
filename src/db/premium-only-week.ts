@@ -38,11 +38,39 @@ export function aiRegularOffWeekSql() {
  ))`;
 }
 
+/** An active manager follows their saved calendar. Legacy schedules without
+ * a series use the existing cadence unless a current TV deal is weekly.
+ * A planned card still goes through the ordinary booking and lock checks.
+ */
+export function humanCalendarOffWeekSql(year="$2",week="$3") {
+ const index=`((${year}::integer-1)*52+${week}::integer-1)`;
+ return `(${premiumOnlyWeekSql("p",year,week)} OR (
+  NOT EXISTS (SELECT FROM ppw_show_series s WHERE s.world_id=p.world_id
+   AND s.promotion_id=p.promotion_id AND s.active AND s.event_type='REGULAR')
+  AND p.event_cadence_weeks>1 AND upper(trim(p.name)) NOT IN ('WWE','AEW')
+  AND mod(${index},nullif(p.event_cadence_weeks,0))<>0
+  AND NOT EXISTS (SELECT FROM ppw_commercial_deals deal WHERE deal.world_id=p.world_id
+   AND deal.promotion_id=p.promotion_id AND deal.kind='BROADCAST' AND deal.status='ACTIVE'
+   AND ${index} BETWEEN deal.start_week_index AND deal.end_week_index)
+ ))`;
+}
+
+export function humanScheduledOffWeekSql(year="$2",week="$3") {
+ return `(${humanCalendarOffWeekSql(year,week)} AND NOT EXISTS (
+  SELECT FROM ppw_booking_drafts planned WHERE planned.world_id=p.world_id
+   AND planned.promotion_id=p.promotion_id AND planned.year=${year} AND planned.week=${week}
+   AND (planned.status='DRAFT' OR (planned.status='SUBMITTED' AND planned.booking_class='REGULAR'))
+ ))`;
+}
+
 /** An AI failure is durable evidence of a missed event, not a scheduled
  * dark week. The broadcaster audit can still register a missed delivery.
  */
 export function noRegularShowRequiredSql() {
- return `(${aiRegularOffWeekSql()} OR EXISTS (
+ return `(${aiRegularOffWeekSql()} OR (${humanScheduledOffWeekSql()} AND EXISTS (
+  SELECT FROM ppw_promotion_controls c JOIN ppw_memberships m USING(world_id,player_id)
+  WHERE c.world_id=p.world_id AND c.promotion_id=p.promotion_id AND c.active AND m.status='ACTIVE'
+ )) OR EXISTS (
   SELECT FROM ppw_week_staff_fallback_runs run
   JOIN ppw_command_receipts receipt ON receipt.world_id=run.world_id
    AND receipt.request_id=run.command_request_id

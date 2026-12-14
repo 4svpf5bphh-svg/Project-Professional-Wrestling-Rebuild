@@ -1,6 +1,6 @@
 import pg from "pg";
 import type { SqlRows } from "./world-operations.js";
-import type { TransactionPool } from "./transaction.js";
+import {withWorldTransaction,type TransactionPool} from "./transaction.js";
 
 /** Narrow adapter: each transaction pins one physical client.
  * Never log SQL parameters: they may contain private player data.
@@ -30,4 +30,11 @@ export function postgresPool(connectionString: string, max = 4): { pool: Transac
 export async function withSqlClient<T>(pool: TransactionPool, work: (db: SqlRows) => Promise<T>): Promise<T> {
   const client = await pool.connect();
   try { return await work(client); } finally { client.release(); }
+}
+
+/** Pin a transaction for player-originated effects that used a single implicit
+ * transaction before signed host authorization. Trusted background jobs retain
+ * their ordinary connection path for reservation and reconciliation. */
+export function withSqlEffect<T>(pool:TransactionPool,work:(tx:SqlRows)=>Promise<T>){
+ return pool.authorization?withWorldTransaction(pool,work):withSqlClient(pool,work);
 }

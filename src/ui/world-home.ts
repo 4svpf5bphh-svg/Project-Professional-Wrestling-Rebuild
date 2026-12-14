@@ -394,22 +394,29 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
 
   if(overview.sharedWeekReadiness?.length&&port.setSharedDarkWeek){
    const panel=el("details","panel ppw-home-recovery") as HTMLDetailsElement;
-   const readyCount=overview.sharedWeekReadiness.filter(manager=>
-    manager.ready||manager.submitted||manager.approvals===2).length;
+   const managers=overview.sharedWeekReadiness;
+   const unanimous=(manager:typeof managers[number])=>
+    manager.approvals===managers.length&&managers.every(voter=>voter.available);
+   const readyCount=managers.filter(manager=>
+    manager.scheduledOff||manager.ready||manager.submitted||(!overview?.sharedDarkRecovery&&unanimous(manager))).length;
    const summary=el("summary","ppw-home-recovery-summary");
    summary.append(el("strong","","Shared World readiness"),
     el("small","",readyCount+" of "+overview.sharedWeekReadiness.length+" promotions ready"));
    panel.append(summary);
    const feedback=el("p","ppw-home-small");feedback.setAttribute("role","status");
-   for(const manager of overview.sharedWeekReadiness){
+   for(const manager of managers){
     const row=el("div","ppw-home-recovery-row");
     row.append(el("strong","",manager.name),el("p","ppw-home-small",
-     manager.approvals===2?"Both managers approved a dark week":manager.ready?"Card confirmed":
+     manager.scheduledOff?"Scheduled off-week":overview.sharedDarkRecovery&&manager.approvals>0?
+     "Recovery votes saved. Current booking conflicts will be checked before recovery.":unanimous(manager)?(managers.length===2?"Both managers approved a dark week":"All managers approved a dark week"):manager.ready?"Card confirmed":
      !manager.available?"Manager unavailable":"Card needs attention"));
-    if((bookingOpen&&!manager.ready&&!manager.submitted)||overview.sharedDarkRecovery){
+    if(manager.approvedByYou||(!manager.scheduledOff&&!manager.confirmed&&
+     managers.every(voter=>voter.available)&&
+     ((bookingOpen&&!manager.ready&&!manager.submitted)||
+      (overview.sharedDarkRecovery&&(!manager.submitted||managers.length===2))))){
      const approve=!manager.approvedByYou;
      const action=actionButton("primary",approve?"Approve dark week":"Withdraw approval",async()=>{
-      if(approve&&!await confirmAction("Both managers must agree. "+manager.name+
+      if(approve&&!await confirmAction("All "+managers.length+" managers must agree. "+manager.name+
        " will keep its contracts and skip this week’s shows.",
        {title:"Approve a dark week?",confirm:"Approve dark week"}))return;
       if(!action.isConnected)return;

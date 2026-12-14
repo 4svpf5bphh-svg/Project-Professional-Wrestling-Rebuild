@@ -1,8 +1,9 @@
+import {requireSignedEffect} from "./world-access-authorization.js";
 
 /** One explicit shared weekly consultation. No page-load calls or World mutations. */
 import {createHash} from "node:crypto";
 import type {TransactionPool} from "./transaction.js";
-import {withSqlClient} from "./postgres.js";
+import {withSqlClient,withSqlEffect} from "./postgres.js";
 import {readStaffWorkspace} from "./staff-workspace.js";
 import {readWorldMail,type WorldMail} from "./backstage-world-mail.js";
 import {postShowVoiceEnabled} from "./postshow-voice-batches.js";
@@ -136,7 +137,7 @@ export async function readStaffConsultation(pool:TransactionPool,scope:Scope,
   return result(existing.state==="READY"&&items.length?"READY":"FALLBACK",items);
  }
  // Atomic claim, once per game week across both screens and devices.
- const claims=await withSqlClient(pool,tx=>tx.query<{week_index:number}>(`
+ const claims=await withSqlEffect(pool,tx=>tx.query<{week_index:number}>(`
   INSERT INTO ppw_staff_consultations(world_id,promotion_id,player_id,week_index,digest,state)
   SELECT w.world_id,c.promotion_id,c.player_id,$4,$5,'PENDING'
   FROM ppw_worlds w JOIN ppw_promotion_controls c ON c.world_id=w.world_id
@@ -164,11 +165,14 @@ export async function readStaffConsultation(pool:TransactionPool,scope:Scope,
   return active.length===1;
  };
  const items=await generateStaffConsultationItems(anchors,{provider,key,pool,gemini,incentive:selection?.config,
-  transport:config.transport??fetch,fence,
+  transport:async(...args)=>{
+   await requireSignedEffect(pool);
+   return (config.transport??fetch)(...args);
+  },fence,
   groqBackupKey:provider==="GEMINI"?geminiStaffGroqBackupKey(process.env,scope.worldId):undefined});
  const copy=items.length?JSON.stringify(consultationCacheCopy(anchors,items)):null;
  try{
-  const settled=await withSqlClient(pool,tx=>tx.query<{week_index:number}>(`
+  const settled=await withSqlEffect(pool,tx=>tx.query<{week_index:number}>(`
    UPDATE ppw_staff_consultations s SET state=$6,copy_json=$7::jsonb
    WHERE s.world_id=$1 AND s.promotion_id=$2 AND s.player_id=$3
     AND s.week_index=$4 AND s.digest=$5 AND s.state='PENDING'

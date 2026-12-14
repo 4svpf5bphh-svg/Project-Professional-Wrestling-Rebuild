@@ -11,7 +11,7 @@ import {STORY_REACTION_CTES} from "./backstage-story-reactions.js";
 import {storyReactionVoice} from "../domain/wrestler-editorial-voice.js";
 import {fullRealRosterIdentityFor} from "../content/full-real-roster-identity-guide.js";
 import type {TransactionPool} from "./transaction.js";
-import {withSqlClient} from "./postgres.js";
+import {withSqlClient,withSqlEffect} from "./postgres.js";
 import {worldStaff,type WorldStaffMember} from "../domain/world-staff.js";
 import {staffDebateVoices,type StaffDebateVoices} from "../domain/backstage-staff-dialogue.js";
 import {staffAlertVoice} from "../domain/staff-mail-voice.js";
@@ -530,7 +530,7 @@ WITH owner AS MATERIALIZED (
    follow_through_week_index
   FROM ppw_backstage_requests request
   WHERE request.world_id=$1 AND request.promotion_id=$2
-   AND request.kind='PARTNERSHIP' AND request.decision='MEDIATE'
+   AND NOT request.handover_private AND request.kind='PARTNERSHIP' AND request.decision='MEDIATE'
    AND request.status='ANSWERED' AND request.related_person_id IS NOT NULL
    AND request.responded_week_index BETWEEN greatest(0,o.now-12) AND o.now
   ORDER BY request.responded_week_index DESC,request.request_id DESC LIMIT 2
@@ -589,7 +589,7 @@ WITH owner AS MATERIALIZED (
  LEFT JOIN ppw_backstage_partner_replies reply ON reply.world_id=r.world_id
   AND reply.promotion_id=r.promotion_id AND reply.source_request_id=r.request_id
  WHERE r.world_id=$1 AND r.promotion_id=$2
-  AND r.kind='PARTNERSHIP' AND r.decision='MEDIATE'
+  AND NOT r.handover_private AND r.kind='PARTNERSHIP' AND r.decision='MEDIATE'
   AND r.follow_through_kind='MEDIATION_MATCH_COMPLETED'
   AND r.follow_through_week_index BETWEEN greatest(0,o.now-12) AND o.now
  ORDER BY r.follow_through_week_index DESC,r.request_id DESC LIMIT 2
@@ -853,6 +853,9 @@ LEFT JOIN ppw_player_attention_dismissals receipt ON receipt.world_id=$1
  AND receipt.promotion_id=$2 AND receipt.player_id=$3
  AND receipt.attention_id=c.id
 WHERE (c.evidence NOT LIKE 'staff:%' OR staff_reply.status IS DISTINCT FROM 'ACKNOWLEDGED')
+ AND NOT (coalesce(reply.handover_private,false) OR coalesce(staff_reply.handover_private,false)
+  OR coalesce(debate.handover_private,false) OR coalesce(partner_reply.handover_private,false)
+  OR coalesce(agent_reply.handover_private,false))
 ORDER BY coalesce(curveball.status IN ('PENDING','COMMITTED'),false) DESC,c.created_week_index DESC,c.id DESC LIMIT 20
 `;
 function decode(rows:readonly MailRow[]):WorldMail[]{
@@ -1006,7 +1009,7 @@ export async function markWorldMailRead(pool:TransactionPool,scope:{
  if(!/^backstage-world:[a-f0-9]{32}$/.test(mailId)||
   ![worldId,promotionId,playerId].every(x=>typeof x==="string"&&!!x&&x.length<=200))
   throw new Error("Invalid Backstage mail receipt");
- return withSqlClient(pool,async tx=>{
+ return withSqlEffect(pool,async tx=>{
   const messages=await readWorldMail(tx,{worldId,promotionId,playerId});
   const target=messages.find(m=>m.id===mailId);
   if(!target)throw new Error("That message is no longer available to this manager");

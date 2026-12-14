@@ -8,7 +8,7 @@ import {crowdFollowingSql,sustainedFollowing} from "./crowd-following.js";
 import type {SqlRows} from "./world-operations.js";
 import type {TransactionPool} from "./transaction.js";
 import {applyWorldCommand} from "./world-commands.js";
-import {withSqlClient} from "./postgres.js";
+import {withSqlClient,withSqlEffect} from "./postgres.js";
 import {backstageDecisionEffect,type BackstageKind,type BackstageDecision}
  from "../domain/backstage-conversations.js";
 export interface BackstageDecisionInput {
@@ -672,7 +672,7 @@ export async function markBackstageThreadRead(pool:TransactionPool,s:{
  if(![s.worldId,s.promotionId,s.playerId,s.personId]
   .every(x=>typeof x==="string"&&!!x&&x.length<=200))
   throw new Error("Invalid Backstage read scope");
- return withSqlClient(pool,async tx=>{
+ return withSqlEffect(pool,async tx=>{
   const marked=await tx.query<{request_id:string}>([
    "UPDATE ppw_backstage_requests r SET read_week_index=(w.year-1)*52+w.week-1",
    "FROM ppw_worlds w JOIN ppw_promotion_controls c",

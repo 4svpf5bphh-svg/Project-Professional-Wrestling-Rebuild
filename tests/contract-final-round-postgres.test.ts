@@ -27,7 +27,7 @@ for(const reverse of [false,true]){
     [world,week,phase]));
   try{
    await withWorldTransaction(db.pool,async tx=>{
-    await createWorld(tx,{id:world,name:"Sealed final round",seed:12,rulesetVersion:"test"});
+    await createWorld(tx,{id:world,name:"Sealed final round",seed:10,rulesetVersion:"test"});
     for(const id of promotions)await addPromotion(tx,world,{id,name:id,tier:"NATIONAL"});
     await tx.query("UPDATE ppw_promotions SET cash=200000,media_reach=80 WHERE world_id=$1",[world]);
     await tx.query(`INSERT INTO ppw_people(world_id,person_id,name,status,recognition,popularity,

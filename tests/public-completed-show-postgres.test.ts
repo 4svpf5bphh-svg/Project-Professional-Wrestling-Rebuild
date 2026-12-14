@@ -144,6 +144,17 @@ test("real PostgreSQL permits only completed rival human results and never rival
   await assert.rejects(readCompletedShowView(db.pool,{worldId:world,playerId:viewer,
    promotionId:"their-company",showId:"completed"}),/unavailable|controller/);
   await withWorldTransaction(db.pool,tx=>tx.query("UPDATE ppw_promotion_controls SET active=false WHERE world_id=$1 AND player_id=$2",[world,rival]));
+  assert.deepEqual(await readPublicCompletedShow(db.pool,request),published);
+  const aiCustody=await readIndustryWorldHub(db.pool,{worldId:world,playerId:viewer,promotionId:"my-company"});
+  assert.equal(aiCustody.broadcasts.find(b=>b.showId==="completed")?.publicResults,true);
+  const successor="successor-"+id;
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query("INSERT INTO ppw_players(player_id) VALUES($1)",[successor]);
+   await tx.query("INSERT INTO ppw_memberships(world_id,player_id,status) VALUES($1,$2,'ACTIVE')",[world,successor]);
+   await tx.query("INSERT INTO ppw_promotion_controls(world_id,player_id,promotion_id) VALUES($1,$2,'their-company')",[world,successor]);
+  });
+  assert.deepEqual(await readPublicCompletedShow(db.pool,request),published);
+  await withWorldTransaction(db.pool,tx=>tx.query("DELETE FROM ppw_world_news_weeks WHERE world_id=$1 AND year=1 AND week=1",[world]));
   await assert.rejects(readPublicCompletedShow(db.pool,request),/unavailable/);
  }finally{await db.close();}
 });

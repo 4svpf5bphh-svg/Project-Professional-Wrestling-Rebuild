@@ -1,3 +1,5 @@
+import {AccessChanged} from "../db/world-access-authorization.js";
+import {canonicalCommandFingerprint} from "../db/world-commands.js";
 import {randomUUID} from "node:crypto";
 import type {WorldApiContext} from "../api/world-service.js";
 import {dispatchCardRpc} from "./card-rpc.js";
@@ -46,10 +48,16 @@ export async function handleCardHttp(request:Request,deps:CardHttpDependencies):
   action=data.method;
   if(deps.expectedWorldId&&data.worldId!==deps.expectedWorldId)
    return json(403,{error:"World not available"});
-  const result=await dispatchCardRpc(session.context,data.method,parsed);
+  const {pool}=session.context;
+  const {expectedRevision:_revision,requestId:_requestId,...payload}=data;
+  const context=pool.authorization?{...session.context,pool:{...pool,
+   authorization:{...pool.authorization,payloadFingerprint:canonicalCommandFingerprint(payload)}
+  }}:session.context;
+  const result=await dispatchCardRpc(context,data.method,parsed);
   if((action==="calendar"||action==="planner")&&deps.customPosterUploads)return json(200,{...result,customPosterUploads:true});
   return json(200,result);
  }catch(error){
+  if(error instanceof AccessChanged)return json(401,{error:"Sign in required"});
   const message=error instanceof Error?error.message:"";
   if(/revision|stale|conflict/i.test(message))return json(409,{error:"Card changed. Reload to continue"});
   const code=cardActionDomain(action)==="booking"?bookingErrorCode(message):

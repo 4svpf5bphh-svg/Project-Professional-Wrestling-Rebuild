@@ -2,6 +2,7 @@
  * All calls use a single acquired connection. Never use independent pooled
  * queries for the lock and subsequent writes.
  */
+import type {AccessSession,AccessState} from "./world-access-authorization.js";
 import type { SqlRows } from "./world-operations.js";
 
 export interface TransactionConnection extends SqlRows {
@@ -9,6 +10,13 @@ export interface TransactionConnection extends SqlRows {
 }
 export interface TransactionPool {
   connect(): Promise<TransactionConnection>;
+  authorization?:{
+    session:AccessSession;
+    initial:AccessState|null;
+    ownerId?:string|null;
+    payloadFingerprint?:string;
+    beforeCommit(tx:SqlRows):Promise<void>;
+  };
 }
 
 export async function withWorldTransaction<T>(
@@ -21,6 +29,7 @@ export async function withWorldTransaction<T>(
     await connection.query("BEGIN", []);
     began = true;
     const result = await work(connection);
+    await pool.authorization?.beforeCommit(connection);
     await connection.query("COMMIT", []);
     began = false;
     return result;

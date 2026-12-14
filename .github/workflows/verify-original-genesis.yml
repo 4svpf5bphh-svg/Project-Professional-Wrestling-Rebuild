@@ -56,6 +56,11 @@ on:
       - "docs/development/mpr8-2/**"
       - "docs/development/mpr8-5/**"
       - "docs/development/mpr8-6/**"
+      - "docs/development/mpr9/**"
+      - "db/migrations/0245_invited_multiplayer.sql"
+      - "db/migrations/0246_multiplayer_lifecycle.sql"
+      - "db/migrations/0247_private_control_tenure.sql"
+      - "docs/development/mpr9-1/**"
       - "src/domain/ai-attractions.ts"
       - "src/domain/ai-world-card.ts"
       - "src/db/head-booker.ts"
@@ -266,6 +271,12 @@ jobs:
           PPW_PLAYTEST_DB_URL: postgresql://ppw_test:ppw_test@localhost:5432/ppw_test
           SOURCE_FILE: ${{ runner.temp }}/fresh-original-main-genesis.json
         run: npx tsx --test tests/real-genesis-two-player-smoke.test.ts
+      - name: Verify progression, handover and five-manager consent from genuine Genesis
+        working-directory: rebuild
+        env:
+          PPW_NEON_TEST_URL: postgres://ppw_test:ppw_test@127.0.0.1:5432/ppw_test
+          PPW_MPR9_GENESIS: ${{ runner.temp }}/fresh-original-main-genesis.json
+        run: npm exec -- tsx --test tests/invited-multiplayer-postgres.test.ts
       - name: Publish exactly one genuine original World week in disposable CI
         working-directory: rebuild
         env:
@@ -279,14 +290,18 @@ jobs:
         env:
           PPW_M8_DATABASE_URL: postgres://ppw_test:ppw_test@127.0.0.1:5432/ppw_m8_genesis
           PPW_PC0_GENESIS: ${{ runner.temp }}/fresh-original-main-genesis.json
+          PPW_MPR9_GENESIS: ${{ runner.temp }}/fresh-original-main-genesis.json
           PPW_M8_EVIDENCE: ${{ runner.temp }}/ppw-genesis-partnership
           PPW_M8_REDUCED_MOTION: '1'
         run: |
           npm run web:build
           npx playwright install --with-deps chromium webkit
           node scripts/ppw.mjs playtest milestone17-genesis-partnership.spec.ts
+          PPW_M8_EVIDENCE="$PPW_M8_EVIDENCE/mpr9-chromium" node scripts/ppw.mjs playtest milestone17-mpr9-invitations.spec.ts
           PPW_M8_BROWSER=webkit PPW_M8_DATABASE_URL="${PPW_M8_DATABASE_URL}_webkit" \
             PPW_M8_EVIDENCE="$PPW_M8_EVIDENCE/webkit" node scripts/ppw.mjs playtest milestone17-genesis-partnership.spec.ts
+          PPW_M8_BROWSER=webkit PPW_M8_DATABASE_URL="${PPW_M8_DATABASE_URL}_webkit" \
+            PPW_M8_EVIDENCE="$PPW_M8_EVIDENCE/mpr9-webkit" node scripts/ppw.mjs playtest milestone17-mpr9-invitations.spec.ts
       - name: Retain signed Genesis partnership captures
         if: always()
         uses: actions/upload-artifact@v4

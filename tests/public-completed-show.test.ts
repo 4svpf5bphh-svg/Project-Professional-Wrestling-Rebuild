@@ -40,13 +40,14 @@ test("a fellow human manager sees only the completed canonical winner, star rati
  assert.equal(result.entries[0]!.ratingStars,4.25);
  assert.equal(queries.length,3);
  assert.match(queries[0]!,/ppw_completed_shows/);
- assert.match(queries[0]!,/ppw_promotion_controls rival/);
+ assert.match(queries[0]!,/ppw_promotion_controls viewer/);
+ assert.match(queries[0]!,/ppw_world_news_weeks published/);
  assert.match(queries[0]!,/ppw_memberships member/);
  assert.ok(queries.every(sql=>!/ppw_staff_show_reports|ppw_gorilla_show_logs|ppw_contracts/.test(sql)));
  assert.ok(!("staffReport" in result)&&!("commentary" in result));
 });
 
-test("a rival spectator cannot select their own promotion or unpublished and AI-only results",async()=>{
+test("a rival spectator cannot select their own promotion or unpublished results",async()=>{
  let queries=0;
  const pool:TransactionPool={async connect(){return {release(){},
   async query<T extends Record<string,unknown>>(_sql:string,_params:readonly unknown[]):Promise<readonly T[]>{
@@ -57,5 +58,5 @@ test("a rival spectator cannot select their own promotion or unpublished and AI-
  await assert.rejects(readPublicCompletedShow(pool,input),/rival/);
  assert.equal(queries,0);
  await assert.rejects(readPublicCompletedShow(pool,{...input,targetPromotionId:"AI"}),/unavailable/);
- assert.equal(queries,1,"Reject missing human ownership before reading any card slots");
+ assert.equal(queries,1,"Reject missing publication before reading any card slots");
 });

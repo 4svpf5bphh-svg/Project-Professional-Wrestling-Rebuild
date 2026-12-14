@@ -54,9 +54,11 @@ import {formatDollars} from "../../../src/ui/money-format.js";
 import {confirmAction} from "../../../src/ui/confirm-action.js";
 
 type SessionView={
+ accessGeneration?:number;controlTenure?:string|null;
  worldId:string;playerId:string;ownerName?:string|null;csrfToken:string;
  overview:PlayerWorldOverview;
  canManualAdvance?:boolean;canAiBenchmark?:boolean;
+ canManageInvitations?:boolean;canLeaveWorld?:boolean;
  unseenLegendReveal?:boolean;
  availablePromotions:AvailablePromotion[];
 };
@@ -111,7 +113,8 @@ function restoreHostScroll(root:HTMLElement,top:number){
 }
 function markHostVisit(){
  if(!session?.overview.promotion)return;
- const scope=JSON.stringify([session.worldId,session.playerId,session.overview.promotion.id]);
+ const scope=JSON.stringify([session.worldId,session.playerId,session.overview.promotion.id,
+  session.accessGeneration,session.controlTenure]);
  const state=history.state??{};
  const saved=state.ppwHostVisit;
  if(saved?.scope===scope&&Number.isSafeInteger(saved.depth)&&saved.depth>=0&&
@@ -187,11 +190,12 @@ function checkWorldRevision(current:SessionView,foreground=false){
    if(response.status===401||response.status===403){void loadSession();return false;}
    if(!response.ok)throw new Error("World freshness is unavailable");
    const position=await response.json() as WorldPosition&{
-    worldId:string;playerId:string;promotionId:string|null
+    worldId:string;playerId:string;promotionId:string|null;accessGeneration?:number;controlTenure?:string|null
    };
    if(!active())return false;
    if(position.worldId!==current.worldId||position.playerId!==current.playerId||
-    position.promotionId!==current.overview.promotion?.id){
+    position.promotionId!==current.overview.promotion?.id||
+    position.accessGeneration!==current.accessGeneration||position.controlTenure!==current.controlTenure){
     void loadSession();return false;
    }
    if(!Number.isSafeInteger(position.revision)||position.revision<0||
@@ -899,6 +903,33 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
    presentation.append(button("Replay opening cinematic",()=>playCinematic("opening")));
    view.classList.add("ppw-game-settings");
    view.append(button("‹ Back",back),heading,assistant,presentation);
+   if(currentSession.canManageInvitations){
+    const panel=el("section","ppw-pulse-panel");
+    view.append(panel);
+    void import("./invitation-desk.js").then(({mountInvitationDesk})=>{
+     if(panel.isConnected&&session===currentSession)
+      mountInvitationDesk(panel,(path,body)=>command(path,body,currentSession.csrfToken));
+    }).catch(()=>showError(panel,"World invitations could not open. Reopen Game Settings."));
+   }
+   if(currentSession.canLeaveWorld){
+    const panel=el("section","ppw-pulse-panel");
+    const leave=button("Leave World",async()=>{
+     if(!await confirmAction("Your promotion returns to AI. Unconfirmed cards and unsigned bids are cleared. Signed deals, championships and certified results stay with the company. Rejoining requires a fresh invitation.",
+      {title:"Leave the World?",confirm:"Leave World"}))return;
+     leave.disabled=true;
+     try{
+      await checkWorldRevision(currentSession,true);
+      if(session!==currentSession)return;
+      const result=await command("/api/join?membership=leave",{requestId:crypto.randomUUID(),
+       expectedRevision:worldPosition?.revision??currentSession.overview.world.revision,confirm:true},currentSession.csrfToken);
+      if(!commandAccepted(result))throw new Error("The World changed. Review your promotion and try again.");
+      suspendedBookings.clear();
+      await loadSession();
+     }catch(error){showError(panel,error instanceof Error?error.message:"Unable to leave the World.");}
+     finally{leave.disabled=false;}
+    });
+    panel.append(el("h2","","World membership"),leave);view.append(panel);
+   }
    return;
   }
   case "admin":{
@@ -1120,10 +1151,11 @@ window.addEventListener("ppw:open-backstage",event=>{
 
 async function loadSession(){
  const sequence=++sessionReadSequence;
+ const previous=session;
  session=null;worldPosition=null;revisionProbe=null;shellWeekIndex=0;
  closeCinematic();closeAccountProfile();
  document.querySelector(".ppw-launch-splash")?.remove();
- document.querySelectorAll<HTMLDialogElement>(".ppw-right-hand-dialog[open]").forEach(dialog=>dialog.close());
+ document.querySelectorAll<HTMLDialogElement>("dialog[open]").forEach(dialog=>dialog.close());
  pendingBackstageThread=null;pendingLegends=null;
  suspendBooking();retainedVisits.clear();
  lastRenderedSection=null;backstageReturnSection="home";hostVisit=null;worldWorkspace=null;businessWorkspace=null;
@@ -1140,10 +1172,18 @@ async function loadSession(){
   const r=await fetch("/api/session",{credentials:"same-origin",
    cache:"no-store"});
   if(sequence!==sessionReadSequence)return;
-  if(r.status===401){session=null;confirmedOwnerName=null;showLogin();return;}
+  if(r.status===401){
+   for(const workspace of suspendedBookings.values())workspace.controller?.destroy();
+   session=null;confirmedOwnerName=null;suspendedBookings.clear();showLogin();return;
+  }
   if(!r.ok)throw new Error("Your promotion is unavailable. Check your connection.");
   const incoming=await r.json() as SessionView;
   if(sequence!==sessionReadSequence)return;
+  if(previous&&(previous.worldId!==incoming.worldId||previous.playerId!==incoming.playerId||
+   previous.accessGeneration!==incoming.accessGeneration||previous.controlTenure!==incoming.controlTenure)){
+   for(const workspace of suspendedBookings.values())workspace.controller?.destroy();
+   suspendedBookings.clear();confirmedOwnerName=null;
+  }
   if(incoming.ownerName==null&&confirmedOwnerName?.playerId===incoming.playerId)
    incoming.ownerName=confirmedOwnerName.displayName;
   if(incoming.ownerName)confirmedOwnerName={
@@ -1279,10 +1319,46 @@ function showLogin(){
  const arrow=el("span","","→");arrow.setAttribute("aria-hidden","true");submit.append(arrow);
  const idLabel=el("label","","Player ID");identity.id="ppw-login-id";idLabel.setAttribute("for",identity.id);
  const codeLabel=el("label","","Private access code");secret.id="ppw-login-code";codeLabel.setAttribute("for",secret.id);
+ let accessMode:"CONFIGURED"|"INVITED"|"ACTIVATE"="CONFIGURED";
+ const invitation=document.createElement("input");
+ invitation.id="ppw-login-invitation";invitation.type="password";invitation.maxLength=64;
+ invitation.setAttribute("aria-label","Invitation code");
+ invitation.autocomplete="off";invitation.hidden=true;
+ const keyCopy=button("Copy my sign-in key",async()=>{
+  try{await navigator.clipboard.writeText(secret.value);status.textContent="Sign-in key copied.";}
+  catch{secret.focus();secret.select();status.textContent="Copy the selected sign-in key.";}
+ });
+ keyCopy.className="ppw-pulse-secondary";keyCopy.hidden=true;
+ const instructions=el("p","ppw-login-instructions","Enter your player ID and private access code.");
  const errorMessage=el("p","ppw-login-error");errorMessage.setAttribute("role","alert");
  const status=el("span","ppw-visually-hidden");status.setAttribute("role","status");
- form.append(formHead,el("p","ppw-login-instructions","Enter your player ID and private access code."),
-  idLabel,identity,codeLabel,password,submit,errorMessage,status);
+ const mode=(next:typeof accessMode)=>{
+  accessMode=next;
+  identity.hidden=idLabel.hidden=next!=="CONFIGURED";
+  identity.required=next==="CONFIGURED";
+  invitation.hidden=keyCopy.hidden=next!=="ACTIVATE";
+  invitation.required=next==="ACTIVATE";
+  secret.readOnly=next==="ACTIVATE";
+  secret.value=next==="ACTIVATE"?Array.from(crypto.getRandomValues(new Uint8Array(32)),
+   octet=>octet.toString(16).padStart(2,"0")).join(""):"";
+  invitation.value="";
+  setCodeVisibility(false);
+  secret.autocomplete=next==="ACTIVATE"?"new-password":"current-password";
+  codeLabel.textContent=next==="CONFIGURED"?"Private access code":"Private sign-in key";
+  submit.textContent=next==="ACTIVATE"?"Accept invitation":"Sign in";
+  instructions.textContent=next==="CONFIGURED"?"Enter your player ID and private access code.":
+   next==="ACTIVATE"?"Enter your invitation code. Save your generated sign-in key for future visits.":
+   "Enter the sign-in key you saved when you accepted your invitation.";
+  errorMessage.textContent="";
+  (next==="ACTIVATE"?invitation:next==="INVITED"?secret:identity).focus();
+ };
+ const accessOptions=el("div","ppw-login-access-options");
+ for(const [label,next] of [["Use player ID","CONFIGURED"],["Use sign-in key","INVITED"],
+  ["I have an invitation","ACTIVATE"]] as const){
+  const option=button(label,()=>mode(next));option.className="ppw-pulse-secondary";
+  accessOptions.append(option);
+ }
+ form.append(formHead,instructions,idLabel,identity,invitation,codeLabel,password,keyCopy,submit,errorMessage,status,accessOptions);
  form.onsubmit=async e=>{
   e.preventDefault();
   if(submit.disabled)return;
@@ -1291,10 +1367,13 @@ function showLogin(){
   const accessCode=secret.value;
   setCodeVisibility(false);
   try{
-   await command("/api/auth",{playerId:identity.value.trim(),accessCode});
+   const credentials=accessMode==="CONFIGURED"?{playerId:identity.value.trim(),accessCode}:
+    accessMode==="INVITED"?{invited:true,accessCode:accessCode.trim()}:
+     {activationCode:invitation.value.trim(),accessCode};
+   await command("/api/auth",credentials);
    secret.value="";await loadSession();
   }catch(error){
-   secret.value="";
+   if(accessMode!=="ACTIVATE")secret.value="";
    errorMessage.textContent=error instanceof Error?error.message:"Sign in failed";
    secret.focus();
   }finally{
@@ -1396,7 +1475,7 @@ function showClaim(){
  const card=el("section","ppw-access-panel ppw-v22-access");
  const mark=ppwLogo("ppw-access-mark");mark.alt="";mark.setAttribute("aria-hidden","true");card.append(mark,controlHero("PPW / CHOOSE YOUR PROMOTION","CHOOSE YOUR\nPROMOTION","One promotion per manager.","Pick a promotion"));
  if(!session.availablePromotions.length){
-  card.append(el("p","ppw-access-muted","No unclaimed promotions are currently available."),
+  card.append(el("p","ppw-access-muted","There is no available manager seat. Ask the World owner about capacity or check again later."),
    button("Refresh World",()=>void loadSession()));
  }
  if(session.availablePromotions.some(p=>p.weekly))card.append(el("p","ppw-access-muted",
@@ -1412,7 +1491,8 @@ function showClaim(){
   if(typeof p.rosterSize==="number"&&p.rosterSize>=0)
    facts.append(el("span","",p.rosterSize.toLocaleString("en-GB")+" signed wrestlers"));
   if(p.standing>0)facts.append(el("span","","World standing · "+p.standing+" of "+p.promotionCount));
-  if(typeof p.startingCash==="number")facts.append(el("span","","Starting cash · "+formatDollars(p.startingCash)));
+  if(p.handover)facts.append(el("span","","Take over the current roster, signed deals, finances and history."));
+  if(typeof p.startingCash==="number")facts.append(el("span","",(p.handover?"Current cash":"Starting cash")+" · "+formatDollars(p.startingCash)));
   if(p.rosterHighlights?.length)facts.append(el("span","","Featured talent · "+p.rosterHighlights.join(", ")));
   if(p.championships?.length)facts.append(el("span","","Championships · "+p.championships.join(", ")));
   if(p.broadcastNetwork)facts.append(el("span","","Broadcast · Signed with "+commercialCompanyName(p.broadcastNetwork)));
@@ -1434,7 +1514,7 @@ function showClaim(){
      "New board goal · "+q.target+" qualifying weeks if chosen now")));
    if(q.health)facts.append(el("span","","Financial health · "+q.health.toLowerCase().replaceAll("_"," ")));
    facts.append(budget);
-  }else facts.append(el("span","",p.startingCash===undefined?"Financial handover available after takeover.":"Weekly margin unavailable · incomplete recurring figures."));
+  }else if(!p.handover)facts.append(el("span","","Weekly margin unavailable · incomplete recurring figures."));
   if(facts.childElementCount)identity.append(facts);
   item.append(identity);
   item.append(button("Run this promotion",async()=>{
@@ -1445,8 +1525,12 @@ function showClaim(){
     const outcome=await command("/api/claim",{promotionId:p.id,requestId:crypto.randomUUID(),
      expectedRevision:session!.overview.world.revision},session!.csrfToken);
     requireSuccessfulPromotionClaim(outcome);
-    showFirstShowGuideFor(p.id);
-    showTakeoverBrand(p.id,p.name);
+    if(p.handover){
+     await loadSession();
+    }else{
+     showFirstShowGuideFor(p.id);
+     showTakeoverBrand(p.id,p.name);
+    }
    }catch(e){
     choosing=false;
     card.querySelectorAll<HTMLButtonElement>("button").forEach(b=>{b.disabled=false;});

@@ -1,3 +1,5 @@
+import {unsuspendedSql} from "./world-access-authorization.js";
+import {finalizeAtPublishedBoundary} from "./promotion-handover.js";
 import {randomUUID} from "node:crypto";
 import type {SqlRows} from "./world-operations.js";
 import {withWorldTransaction,type TransactionPool} from "./transaction.js";
@@ -52,10 +54,10 @@ export async function startWorldUpdating(tx:SqlRows,scope:Scope){
   JOIN ppw_memberships m ON m.world_id=c.world_id AND m.player_id=c.player_id AND m.status='ACTIVE'
   JOIN ppw_promotions promo ON promo.world_id=c.world_id AND promo.promotion_id=c.promotion_id
    AND promo.lifecycle='ACTIVE'
-  WHERE c.world_id=$1 AND c.active
+  WHERE c.world_id=$1 AND c.active AND ${unsuspendedSql("c.world_id","c.player_id")}
    AND EXISTS(
     SELECT 1 FROM ppw_backstage_requests r
-    WHERE r.world_id=$1 AND r.promotion_id=c.promotion_id AND r.personality_voice
+    WHERE r.world_id=$1 AND r.promotion_id=c.promotion_id AND r.personality_voice AND NOT r.handover_private
      AND (
       (r.created_week_index=$5 AND r.editorial_message_state IS NULL)
       OR (r.responded_week_index=$4 AND r.decision IS NOT NULL AND r.editorial_reply_state IS NULL)
@@ -284,8 +286,12 @@ export async function processWorldUpdate(pool:TransactionPool,requested:Scope,de
   await tx.query(`UPDATE ppw_backstage_requests SET read_week_index=NULL
    WHERE world_id=$1 AND personality_voice AND responded_week_index=$2
     AND decision IS NOT NULL AND read_week_index IS NOT NULL`,[scope.worldId,completedWeek]);
-  const opened=await tx.query("UPDATE ppw_worlds SET phase='OPEN',revision=revision+1 WHERE world_id=$1 AND phase='UPDATING' RETURNING world_id",[scope.worldId]);
-  if(opened.length!==1)throw Error("World update could not reopen booking");
+  const [opened]=await tx.query<{pending:boolean}>(`
+   UPDATE ppw_worlds SET phase='OPEN',revision=revision+1 WHERE world_id=$1 AND phase='UPDATING'
+   RETURNING EXISTS(SELECT FROM ppw_account_suspensions s WHERE s.world_id=$1 AND s.transfer_pending) AS pending`,
+   [scope.worldId]);
+  if(!opened)throw Error("World update could not reopen booking");
+  if(opened.pending)await finalizeAtPublishedBoundary(tx,scope.worldId,false);
   return outcome("PUBLISHED","PUBLISH_WORLD_EDITION",[],{state:state==="READY"?"READY":"FALLBACK"});
  });
 }

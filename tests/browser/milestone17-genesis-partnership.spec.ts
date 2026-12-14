@@ -33,7 +33,9 @@ test("claimed Genesis promotions can loan, book and certify together",async({pag
     await p.getByRole("textbox",{name:"Player ID"}).fill(playerId);
     await p.getByRole("textbox",{name:"Private access code"}).fill(accessCode);
     await p.getByRole("button",{name:"Sign in",exact:true}).click();
-    await expect.poll(async()=>(await session(p)).overview?.membership).toBe("NONE");
+    await expect.poll(async()=>(await p.request.get(host.origin+"/api/session")).status()).toBe(200);
+    const signed=await session(p);
+    expect(signed.overview?.membership).toBe("NONE");
     async function onboarding(route:string,state:Awaited<ReturnType<typeof session>>,extra:Record<string,unknown>={}){
      const result=await p.request.post(host.origin+route,{
       headers:{origin:host.origin,"x-ppw-csrf":state.csrfToken},
@@ -42,7 +44,7 @@ test("claimed Genesis promotions can loan, book and certify together",async({pag
      expect(result.ok()).toBe(true);
      expect(await result.json()).toMatchObject({status:"APPLIED"});
     }
-    await onboarding("/api/join",await session(p));
+    await onboarding("/api/join",signed);
     const joined=await session(p);
     console.log("Picker sample",JSON.stringify(host.samples.at(-1)));
     await p.reload();
@@ -195,10 +197,22 @@ test("claimed Genesis promotions can loan, book and certify together",async({pag
    await expectClash(1,3);
    expect((await card(borrower,"strategicMedia")).recent[0]).toMatchObject({outcome:"DELIVERED",demandEffect:3});
 
-   // The inherited schedule runs these two independents in alternate weeks.
-   for(const signer of [borrower,lender])for(const target of [borrower,lender])
-    await change(signer,"setSharedDarkWeek",{targetPromotionId:target.promotionId,approve:true});
+   // The inherited schedule gives both independents a normal off-week.
+   const offWeek=(await card(borrower,"overview")).sharedWeekReadiness;
+   expect(offWeek.map((row:{promotionId:string;scheduledOff:boolean;approvals:number})=>({
+    promotionId:row.promotionId,scheduledOff:row.scheduledOff,approvals:row.approvals
+   }))).toEqual([borrower.promotionId,lender.promotionId].sort().map(promotionId=>({
+    promotionId,scheduledOff:true,approvals:0
+   })));
+   expect((await session(page)).overview.world).toMatchObject({week:2,phase:"OPEN"});
    await advance(2);
+   const offWeekWork=await withSqlClient(db.pool,tx=>tx.query(`
+    SELECT (SELECT count(*)::integer FROM ppw_playtest_dark_weeks
+     WHERE world_id=$1 AND year=1 AND week=2 AND promotion_id=ANY($2::text[])) AS cancellations,
+     (SELECT count(*)::integer FROM ppw_completed_shows
+      WHERE world_id=$1 AND year=1 AND week=2 AND promotion_id=ANY($2::text[])) AS shows`,
+    [worldId,[borrower.promotionId,lender.promotionId]]));
+   expect(offWeekWork).toEqual([{cancellations:0,shows:0}]);
    const a2=await plan(borrower,3,5),b2=await plan(lender,3,5);
    const pick=(await card(borrower,"talent",{showId:a2.draftId,search:guest.name})).talent[0] as Talent;
    expect(pick).toMatchObject({personId:guest.personId,guest:true,available:true});

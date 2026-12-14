@@ -1135,3 +1135,7 @@ Recovered the existing work on 291d376e. Fixed the signed premium comparison lab
 ### MPR8.6 · Regional TV replacement and signed decisions
 
 Matched original-main seed 20261213 certified 52 weeks on both builds. All 13 promotions remained healthy and debt-free, with $234,894,568 aggregate cash on each. The separate same-input regional signature lifted certified weekly television income from $79,014 to $83,755, with unchanged sponsorship. The first week used 1,514 statements and 486 write statements on both runs. [Detailed figures and scope](../mpr8-6/EVIDENCE.md#commercial-replay).
+
+## MPR9.1 authorization cost
+
+The authentic workload used seed 20261019 and 13 promotions. Normal lock at two and five managers used 1,617 and 1,732 SQL statements, changing 1,848 and 1,858 rows respectively. Each published 14 shows in one edition. Authorization adds bounded checks to signed operations. [Matched workload](../mpr9-1/EVIDENCE.md#matched-workload)

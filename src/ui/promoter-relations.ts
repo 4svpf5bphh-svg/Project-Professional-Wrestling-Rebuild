@@ -11,11 +11,11 @@ type TalentChoice={personId:string;name:string};
 type TalentOffer=TalentChoice&{lender:string;dates:number;fee:number;invitedShowId?:string|null};
 const programmes={EXCHANGE:"Talent exchange",EXCURSION:"Development excursion",INVASION:"Invited invasion"} as const;
 export interface PromoterRelationsPort extends SharedSupershowPort{
- load():Promise<Relations>;
+ load(partnerPromotionId?:string):Promise<Relations>;
  loadMedia():Promise<Awaited<ReturnType<typeof readStrategicMedia>>>;
  playMedia(action:Record<string,unknown>,revision:number,requestId:string):Promise<{status:string;revision:number}>;
- search(lender:string,search:string):Promise<TalentChoice[]>;
- change(action:Record<string,unknown>,revision:number,requestId:string):Promise<{status:string;revision:number}>;
+ search(lender:string,search:string,partnerPromotionId?:string):Promise<TalentChoice[]>;
+ change(action:Record<string,unknown>,revision:number,requestId:string,partnerPromotionId?:string):Promise<{status:string;revision:number}>;
 }
 const currency=(value:number)=>"$"+value.toLocaleString("en-GB");
 const date=(week:number)=>"Y"+(Math.floor(week/52)+1)+" W"+(week%52+1);
@@ -45,6 +45,7 @@ export function openPromoterRelations(port:PromoterRelationsPort,trigger:HTMLEle
  panel.showModal();
  close.focus();
  let view:Relations|undefined;
+ let talentPartner:string|undefined;
  let editing=false;
  let busy=false;
  let weeks=8;
@@ -65,7 +66,7 @@ export function openPromoterRelations(port:PromoterRelationsPort,trigger:HTMLEle
  function updateFeedback(){feedback.textContent=error;feedback.hidden=!error;}
  async function refresh(){
   busy=true;render();
-  try{view=await port.load();}catch(e){error=e instanceof Error?e.message:"Could not open Promoter Relations";}
+  try{view=await port.load(talentPartner);}catch(e){error=e instanceof Error?e.message:"Could not open Promoter Relations";}
   finally{busy=false;render();}
  }
  async function act(kind:string,fields:Record<string,unknown>={}){
@@ -74,11 +75,11 @@ export function openPromoterRelations(port:PromoterRelationsPort,trigger:HTMLEle
   const pact=view.pact;
   try{
    const result=await port.change({kind,...(pact?{pactId:pact.id,version:pact.version}:{}),...fields},
-    view.revision,crypto.randomUUID());
+    view.revision,crypto.randomUUID(),view.partner?.id);
    if(result.status==="STALE"){
     error="The World changed. Review the current terms and try again.";
    }else editing=false;
-   view=await port.load();
+   view=await port.load(talentPartner);
   }catch(e){error=e instanceof Error?e.message:"The agreement could not be saved";}
   finally{busy=false;render();}
  }
@@ -90,7 +91,7 @@ export function openPromoterRelations(port:PromoterRelationsPort,trigger:HTMLEle
   async function runSearch(){
    find.disabled=true;matches.replaceChildren(element("p","Searching…"));
    try{
-    const choices=await port.search(lender,search.value.trim());
+    const choices=await port.search(lender,search.value.trim(),view?.partner?.id);
     const pick=createChoiceDialog("Wrestler from "+label,"",
      choices.map(c=>({label:c.name,value:c.personId})),id=>{
       const selected=choices.find(c=>c.personId===id);
@@ -261,7 +262,8 @@ export function openPromoterRelations(port:PromoterRelationsPort,trigger:HTMLEle
   if(tab==="SHARED"){
    body.append(element("h3","Annual supershow"),element("p",
     "Two human promotions can co-promote one premium event per year. Agree the date, venue and budget, then both approve the card. Split the gate and shared costs. Each promotion covers its own wrestler fees."));
-   if(!view.partner){showNoPartner();return;}
+   // A suspended controller can still be a party to a confirmed Supershow.
+   if(view.hasOtherHumanController===false){showNoPartner();return;}
    body.append(sharedBody);
    if(!sharedMounted){
     sharedMounted=true;
@@ -273,10 +275,26 @@ export function openPromoterRelations(port:PromoterRelationsPort,trigger:HTMLEle
   body.append(element("h3","Talent sharing"),element("p",
    "Trade guest appearances or arrange a paid loan with another human manager. Both approve the terms. For example, offer up to four guest dates in an eight-week pact while the wrestler stays under their existing contract."));
   const {own,partner,pact,open}=view;
-  if(!partner){showNoPartner();return;}
+  if((view.partners?.length??0)>1&&!pact){
+   body.append(createChoiceDialog("Partner promotion",partner?.id??"",
+    view.partners.map(p=>({label:p.name,value:p.id})),id=>{
+     talentPartner=id;terms=[];editing=false;void refresh();
+    },busy));
+  }
+  if(!partner){
+   if(view.partners?.length)body.append(element("p","Choose a partner promotion."));
+   else showNoPartner();
+   return;
+  }
   const partners=element("div");partners.className="ppw-relation-partners";
   partners.append(arenaPulseIcon("briefcase"),element("strong",own.name),element("span","&"),element("strong",partner.name));
   body.append(partners);
+  if(view.partnerAvailable===false){
+   body.append(element("p","The partner manager’s access is suspended. Signed terms remain in effect."));
+   if(pact)body.append(element("p",date(pact.startsWeek)+" – "+date(pact.endsWeek)),
+    ...pact.terms.map(term=>element("p",term.name+" · "+term.used+" of "+term.dates+" dates · "+currency(term.fee)+" per date")));
+   return;
+  }
   if(editing&&open){
    body.append(createChoiceDialog("Talent programme",programme,Object.entries(programmes)
     .map(([value,label])=>({value,label})).filter(option=>option.value!=="INVASION"||!!view?.invasionShows?.length||pact?.programme==="INVASION"),

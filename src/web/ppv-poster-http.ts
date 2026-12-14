@@ -1,3 +1,5 @@
+import {createHash} from "node:crypto";
+import {AccessChanged,requireSignedEffect} from "../db/world-access-authorization.js";
 import {MAX_POSTER_INPUT_BYTES,type PpvPosterFit} from "../domain/custom-ppv-poster.js";
 import {annualPosterShowId,abandonPpvPoster,authorisedPpvPoster,claimPpvPosterCleanup,completePpvPosterCleanup,
  PosterRejection,reservePpvPoster,savePpvPoster,type PosterScope} from "../db/custom-ppv-posters.js";
@@ -20,6 +22,7 @@ export async function handlePpvPoster(req:Request,pool:TransactionPool,session:{
  try{
   if(action==="cleanup"&&req.method==="POST"){
    const assets=await claimPpvPosterCleanup(pool,scope);
+   if(assets.length)await requireSignedEffect(pool);
    const removed=await Promise.all(assets.map(async id=>{
     try{await storage.delete(id);return id;}
     catch{return null;}
@@ -43,6 +46,7 @@ export async function handlePpvPoster(req:Request,pool:TransactionPool,session:{
    if(!uuid.test(id))return json(404,{error:"Poster unavailable."});
    const bytes=await authorisedPpvPoster(pool,event,id);
    if(!bytes)return json(404,{error:"Poster unavailable."});
+   await requireSignedEffect(pool);
    const content=await storage.get(id,bytes);
    return content?new Response(content,{headers:{...headers,"content-type":"image/webp","content-length":String(bytes)}}):
     json(404,{error:"Poster unavailable."});
@@ -58,17 +62,20 @@ export async function handlePpvPoster(req:Request,pool:TransactionPool,session:{
   if(fit!=="fit"&&fit!=="crop")return json(400,{error:"Choose fit or crop for this poster."});
   if(Number(req.headers.get("content-length"))>MAX_POSTER_INPUT_BYTES)
    return json(413,{error:"Choose an image up to 4 MiB."});
-  const reservation=await reservePpvPoster(pool,edit,fit);
+  const raw=Buffer.from(await req.arrayBuffer());
+  if(raw.length>MAX_POSTER_INPUT_BYTES)return json(413,{error:"Choose an image up to 4 MiB."});
+  const upload={...edit,contentDigest:createHash("sha256").update(raw).digest("hex")};
+  const reservation=await reservePpvPoster(pool,upload,fit);
   if("result" in reservation)return json(200,reservation.result);
   const {pending}=reservation;
   let mayHaveObject=false,attached=false;
   try{
-   const raw=Buffer.from(await req.arrayBuffer());
    const type=req.headers.get("content-type")?.toLowerCase()??"application/octet-stream";
    const image=await optimisePpvPoster(raw,type);
+   await requireSignedEffect(pool);
    mayHaveObject=true;
    await storage.put(pending.id,image.data);
-   const result=await savePpvPoster(pool,edit,{...pending,bytes:image.data.length,width:image.width,height:image.height});
+   const result=await savePpvPoster(pool,upload,{...pending,bytes:image.data.length,width:image.width,height:image.height});
    attached=result.status!=="STALE"&&result.result.poster?.id===pending.id;
    return json(200,result);
   }finally{
@@ -76,6 +83,7 @@ export async function handlePpvPoster(req:Request,pool:TransactionPool,session:{
    if(!attached)await abandonPpvPoster(pool,event,pending.id,mayHaveObject).catch(()=>{});
   }
  }catch(error){
+  if(error instanceof AccessChanged)return json(401,{error:"Sign in required"});
   if(error instanceof PosterRejection)return json(error.status,{error:error.message});
   if(error instanceof InvalidPpvPoster)return json(422,{error:error.message});
   if(error instanceof Error&&error.message==="World booking deadline passed")

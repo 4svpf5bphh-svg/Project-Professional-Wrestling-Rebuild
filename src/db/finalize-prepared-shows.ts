@@ -1,3 +1,4 @@
+import {unsuspendedSql} from "./world-access-authorization.js";
 import {invalidStorySql} from "./story-commitments.js";
 import type {TransactionPool} from "./transaction.js";
 import {applyWorldCommand} from "./world-commands.js";
@@ -67,6 +68,7 @@ export async function finalizePreparedWorldShows(pool:TransactionPool,input:Fina
             AND p.promotion_id=d.promotion_id AND p.lifecycle='ACTIVE'
           WHERE d.world_id=$1 AND d.year=$2 AND d.week=$3
             AND d.status='DRAFT'
+            AND (d.lock_ready_fingerprint IS NOT NULL OR ${unsuspendedSql("d.world_id","c.player_id")})
             AND EXISTS (SELECT 1 FROM ppw_card_slots slot
               WHERE slot.world_id=d.world_id AND slot.draft_id=d.draft_id)
             AND (a.status='PREPARED_DRAFT' OR d.booking_class='PREMIUM')

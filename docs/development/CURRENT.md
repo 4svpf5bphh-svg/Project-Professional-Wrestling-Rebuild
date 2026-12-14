@@ -1,4 +1,66 @@
-# Current PPW development state — MPR8.6 in verification
+# Current PPW development state — MPR9.1 commissioned
+
+## 2026-12-14 · MPR9.1 · Hosted verification time budget
+
+Verify rebuild completed signed Chromium, WebKit, iPhone emulation and PostgreSQL on the preceding candidate. The main job reached its 28-minute limit during Programme acceptance before the annual gates. Its 40-minute job limit gives the existing signed and database checks time to finish. The independent annual command deadlines still apply. Verify both workflows on this tip. [Evidence](mpr9-1/EVIDENCE.md)
+
+## 2026-12-14 · MPR9.1 · Solo Promoter Relations
+
+The signed gameplay suite passed on the preceding candidate. The last signed iPhone case exposed an extra Supershow request in a truly solo World. Promoter Relations now uses its existing controller read to keep the solo tab local. A suspended partner with retained control can still have a confirmed event. Verify both hosted workflows on this tip. [Evidence](mpr9-1/EVIDENCE.md)
+
+## 2026-12-14 · MPR9.1 · Locked recovery test
+
+Verify rebuild reached the signed locked-capacity test after passing the freshness and poster budgets. The test now checks the provisional recovery message, the unchanged World phase and contract dates before the operator acts, and actual certification after recovery. The existing pre-lock consent test still expects unanimous approval. Verify both workflows on this tip. [Evidence](mpr9-1/EVIDENCE.md)
+
+## 2026-12-14 · MPR9.1 · Signed freshness and image budgets
+
+The preceding candidate passed authentic Genesis, hosted Chromium smoke, WebKit and unit checks. The signed freshness probe now returns the active tenure in its original one SQL statement. An inactive membership returns the signed-access denial. Both signed poster journeys retained their one-query image reads. Verify both hosted workflows on this tip. [Evidence](mpr9-1/EVIDENCE.md)
+
+## 2026-12-14 · MPR9.1 · Published-result smoke fixtures
+
+The signed WebKit job passed the preceding candidate. The main smoke job caught four mocked browser cases that still supplied current control instead of publication for a public report. The fixtures now mark their published records explicitly. The four original assertions passed locally. Verify both hosted workflows on this exact tip. [Evidence](mpr9-1/EVIDENCE.md)
+
+## 2026-12-14 · MPR9.1 · Private projection and budget checks
+
+The successor can see the outstanding promise and its deadline while the archived predecessor reply stays private. An unsafe career target leaves both offices in place. The clean disposable PostgreSQL suite passed 328 tests before the final projection checks. On the repeated matched workload, normal lock used 1,617 and 1,732 statements with the same request and write counts. Confirm the two hosted gates for this verified remote tip. [Evidence](mpr9-1/EVIDENCE.md)
+
+## 2026-12-14 · MPR9.1 · Hosted budget follow-through
+
+Authentic Genesis passed on the first integrated candidate. The existing signed Business query budget exposed extra round trips on WebKit. The revised receipt now checks and locks the current authenticated account in its existing insert. Signed Business passed locally with the original assertion. The same checkpoint tightens suspended draft submission and electorate fencing. Verify both workflows on the new tip. [Evidence](mpr9-1/EVIDENCE.md)
+
+## 2026-12-14 · MPR9.1 · Integrated verification candidate
+
+The suspended manager’s two confirmed cards certified across an intervening off-week. Transfer followed the last publication. Signed Chromium followed the existing bilateral agreements across 2→3→5→2 managers. Two complete migration applications preserved 179 original projections. The matched 13-company workload measures the bounded authorization cost. Verify both hosted workflows on this exact tip before owner review. [Evidence](mpr9-1/EVIDENCE.md)
+
+## 2026-12-14 · MPR9.1 · Lifecycle and partnership integration
+
+Suspension now commits before World transfer and protects reserved seats, confirmed cards and signed partnerships. Login, signed commands and private reads consult durable access state. Career moves use the shared handover boundary. Promoter Relations lists active human partners while keeping the existing one-pact and annual-event limits. Typecheck, 39 targeted PostgreSQL cases and the 320/390/430-pixel signed Chromium invitation journey passed. Continue targeted frozen-tenure coverage, measurement and hosted gates. [Evidence](mpr9-1/EVIDENCE.md)
+
+## 2026-12-14 · MPR9.1 · Competitive integrity checkpoint
+
+Human roster bids now use the seeded decision window. Published rival reports remain available across custody. Home identifies saved recovery votes as provisional. Seventeen focused PostgreSQL cases passed. Continue access suspension, tenure cleanup and human partnership lifecycle work from the verified remote tip. [Evidence](mpr9-1/EVIDENCE.md)
+
+## 2026-12-14 — MPR9.1 commissioned (implementation not started)
+
+MPR9 ada0c9c0b6f26b7d6fd4d0690b0329e19ab9c3a3 passed exact-tip Verify rebuild 49280738796 and Genesis 49280739110, but independent review 23de17805b39aa527b0b24f6863b0f6ca93456dc blocks beta: 5 high, 6 medium, 1 low. Sole active assignment [MPR9.1](MPR9-1-SECURITY-INTEGRITY.md) on `multiplayer-readiness/mpr9-1-security-integrity` from UNRELEASED MPR9, not main. Owner clarified human-only talent sharing and bilateral joint Supershow are intentional: fix M4 lifecycle/partner selection, never remove features. Production remains MPR8.6. Preserve one World and 2–5 managers. No production, merge, release, live invitations, reset, paid calls or cron. MPR10 authenticity/portraits issue #204 deferred.
+
+
+## 2026-12-14 · MPR9 · Hosted fixture reliability
+
+The integrated candidate passed all 328 local PostgreSQL checks and signed Genesis passed on its hosted retry. Verify rebuild exposed two intermittent legacy fixtures after the signed journeys. The venue case now fixes the World identity that seeds its bookings. The correspondence case holds the mocked reply while it verifies the existing claim blocks the concurrent update, then checks disclosure before publication. The signed Genesis fixture waits for authenticated session readiness before onboarding. Resume from the remote assignment tip and verify both hosted gates at that SHA. [Evidence and run history](mpr9/EVIDENCE.md)
+
+## 2026-12-14 · MPR9 · Final tenure and integration checks
+
+The handover withdraws queued renewals from the former controller’s tenure. Authentic Genesis partnership verifies normal off-weeks without consent or fabricated results. The targeted compatibility cases passed for Backstage, show economics and the eligible-promotion comparison. The branch has a real signed 2/3/5-manager Chromium journey, genuine Genesis progression and handover tests, a matched 13-promotion workload, and two identical populated migration rehearsals. The first hosted checkpoint exposed the original AI fallback flag and a default signed read budget. The candidate preserves both. See [MPR9 evidence](mpr9/EVIDENCE.md) for verified policies, exact-tip gate history and release review. No live enablement has been authorised.
+
+## 2026-12-14 · MPR9 · Initial implementation and baseline replay
+
+The commissioned remote tip was verified against released MPR8.6. The repeated off-week advance failure and the Programme stale form from the pinned review are addressed. Fifteen targeted tests passed on disposable PostgreSQL. Invitation, safe claim and handover, and scalable consent are implemented with the private beta controls gated. Continue the signed manager journeys, migration rehearsal, matched workload and exact-tip hosted gates. [Evidence and policy](mpr9/EVIDENCE.md).
+
+## 2026-12-14 — MPR9 commissioned
+
+MPR8.6 released via PR #203 at dc252966b1c1796d3411eb5da4e3931e4bf9cd1d, Vercel READY; verified candidate 478fc1ac5d0f4a87cd18e27c98f589d7f534a58e, hosted checks 49172321012/49172321020. Recovery branch br-restless-tree-zahn8b6g READY without compute; migration 0244 preserves ten existing table projections, Y2 W2 OPEN rev1675. MPR9 sole active assignment on `multiplayer-readiness/mpr9-invited-multiplayer` from released main; issue #192 and [MPR9 checklist](MPR9-INVITED-MULTIPLAYER.md). Implementation not started. No production, release, paid calls, cron, reset or world advancement; preserve two-player defaults and gate new policy for owner approval.
+
 
 
 ## 2026-12-13 · MPR8.6 · Compact Almanac and signed iPhone verification

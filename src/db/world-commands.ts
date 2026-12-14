@@ -1,3 +1,5 @@
+import {createHash} from "node:crypto";
+import {AccessChanged,accessParameters} from "./world-access-authorization.js";
 import type { SqlRows } from "./world-operations.js";
 import { withWorldTransaction, type TransactionPool } from "./transaction.js";
 
@@ -8,6 +10,7 @@ export interface WorldCommand<T> {
   commandType: string;
   expectedRevision: number;
   requiresOpenWeek?: boolean;
+  requestFingerprint?: string;
   /** Optional for commands that revalidate their whole choice under the lock
    * and can commute with unrelated commands in the same booking week. */
   rebaseInBookingWeek?: number;
@@ -42,9 +45,27 @@ function assertCommand<T>(command: WorldCommand<T>): void {
  * revision rejection so a retried successful request can return its result.
  * The caller must supply a stable requestId for retries.
  */
+export function canonicalCommandFingerprint(value:unknown){
+ const order=(part:unknown):unknown=>{
+  if(Array.isArray(part))return part.map(order);
+  if(part===null||typeof part!=="object")return part;
+  return Object.fromEntries(Object.entries(part).sort(([a],[b])=>a.localeCompare(b))
+   .map(([key,entry])=>[key,order(entry)]));
+ };
+ return createHash("sha256").update(JSON.stringify(order(value))).digest("hex");
+}
+
 export async function applyWorldCommand<T>(pool: TransactionPool, command: WorldCommand<T>): Promise<CommandResult<T>> {
   assertCommand(command);
-  return withWorldTransaction(pool, async tx => {
+  const authorization=pool.authorization;
+  const fingerprint=command.requestFingerprint??authorization?.payloadFingerprint;
+  if(authorization&&(authorization.session.worldId!==command.worldId||
+   (command.playerId!=="system"&&authorization.session.playerId!==command.playerId)))throw new AccessChanged();
+  // The receipt insertion performs the last access check and takes the
+  // account lock immediately before commit. The World lock still owns the
+  // entire business decision. A failed fence rolls back every business write.
+  const connectionPool=authorization?{connect:()=>pool.connect()}:pool;
+  return withWorldTransaction(connectionPool, async tx => {
     const worlds = await tx.query<{ revision: string | number }>(
       "SELECT revision FROM ppw_worlds WHERE world_id=$1 FOR UPDATE", [command.worldId],
     );
@@ -57,36 +78,70 @@ export async function applyWorldCommand<T>(pool: TransactionPool, command: World
     // could incorrectly accept a command queued behind a lock at the cutoff.
     const receipts = await tx.query<{
       booking_open:boolean; booking_week?:number; player_id:string|null; command_type:string|null;
-      committed_revision:string|number|null; result:T|null;
+      committed_revision:string|number|null; result:T|null; request_fingerprint?:string|null;
+      actor_generation?:number|null;actor_tenure?:string|null;
+      authorized?:boolean|null;current_tenure?:string|null;
     }>(
       `SELECT (w.phase${updatingDraftCommands.has(command.commandType)?" IN ('OPEN','UPDATING')":"='OPEN'"} AND w.next_lock_at>clock_timestamp()) AS booking_open,
               r.player_id,r.command_type,r.committed_revision,r.result
+              ${fingerprint===undefined?"":",r.request_fingerprint"}
+              ${authorization?`,r.actor_generation,r.actor_tenure::text,
+               access.valid AND (NOT access.managed OR access.owner_id=$8) AS authorized,
+               access.tenure_id::text AS current_tenure`:""}
               ${command.rebaseInBookingWeek===undefined?"":",(w.year-1)*52+w.week-1 AS booking_week"}
          FROM ppw_worlds w LEFT JOIN ppw_command_receipts r
            ON r.world_id=w.world_id AND r.request_id=$2
+         ${authorization?"LEFT JOIN LATERAL ppw_host_access($3,$4,$5,$6,$7) access ON true":""}
         WHERE w.world_id=$1`,
-      [command.worldId,command.requestId],
+      [command.worldId,command.requestId,...(authorization?[...accessParameters(authorization.session),authorization.ownerId??null]:[])],
     );
     if (receipts.length!==1) throw new Error("World receipt lookup failed");
     const prior=receipts[0]!;
+    if(authorization&&(!prior.authorized||(authorization.initial&&prior.current_tenure!==authorization.initial.tenure_id)))
+      throw new AccessChanged();
     if (prior.player_id!==null) {
       if (prior.player_id!==command.playerId || prior.command_type!==command.commandType) throw new Error("Request ID collision");
+      if(prior.request_fingerprint!=null&&prior.request_fingerprint!==fingerprint)
+        throw new Error("Request ID collision");
+      if(authorization&&command.playerId!=="system"&&(prior.actor_generation!==authorization.session.generation||
+       prior.actor_tenure!==prior.current_tenure||(fingerprint!==undefined&&prior.request_fingerprint===null)))
+        throw new Error("This receipt belongs to a different session or promotion tenure");
+      await authorization?.beforeCommit(tx);
       return {status:"REPLAYED",revision:Number(prior.committed_revision),result:prior.result as T};
     }
     // Replays are safe after lock: only NEW writes are blocked.
     if (command.requiresOpenWeek && prior.booking_open!==true) throw new Error("World booking deadline passed");
     const sameBookingWeek=command.rebaseInBookingWeek!==undefined&&prior.booking_week===command.rebaseInBookingWeek;
     if (command.rebaseInBookingWeek!==undefined&&!sameBookingWeek||
-      revision!==command.expectedRevision&&(!sameBookingWeek||revision<command.expectedRevision))
+      revision!==command.expectedRevision&&(!sameBookingWeek||revision<command.expectedRevision)){
+      await authorization?.beforeCommit(tx);
       return { status: "STALE", revision };
+    }
     const result = await command.execute(tx, revision);
     const next = revision + 1;
     if (!Number.isSafeInteger(next)) throw new Error("World revision overflow");
     await tx.query("UPDATE ppw_worlds SET revision=$2 WHERE world_id=$1", [command.worldId,next]);
-    await tx.query(
-      "INSERT INTO ppw_command_receipts(world_id,request_id,player_id,command_type,result,committed_revision) VALUES ($1,$2,$3,$4,$5::jsonb,$6)",
-      [command.worldId,command.requestId,command.playerId,command.commandType,JSON.stringify(result),next],
-    );
+    const receipt=[command.worldId,command.requestId,command.playerId,command.commandType,JSON.stringify(result),next];
+    if(authorization){
+      const {session,ownerId}=authorization;
+      const inserted=await tx.query(`INSERT INTO ppw_command_receipts
+       (world_id,request_id,player_id,command_type,result,committed_revision,request_fingerprint,actor_generation,actor_tenure)
+       SELECT $1,$2,$3,$4,$5::jsonb,$6,$7,
+        CASE WHEN $3='system' THEN NULL ELSE $8::integer END,
+        CASE WHEN $3='system' THEN NULL ELSE access.tenure_id END
+       FROM ppw_host_access($1,$9,$8,$10,$11,true) access
+       WHERE access.valid AND (NOT access.managed OR access.owner_id=$12)
+       RETURNING request_id`,[...receipt,fingerprint??null,session.generation,session.playerId,session.configured,session.sessionId??null,ownerId??null]);
+      if(!inserted.length)throw new AccessChanged();
+    }else if(fingerprint!==undefined){
+      await tx.query(
+        "INSERT INTO ppw_command_receipts(world_id,request_id,player_id,command_type,result,committed_revision,request_fingerprint) VALUES ($1,$2,$3,$4,$5::jsonb,$6,$7)",
+        [...receipt,fingerprint]);
+    }else{
+      await tx.query(
+        "INSERT INTO ppw_command_receipts(world_id,request_id,player_id,command_type,result,committed_revision) VALUES ($1,$2,$3,$4,$5::jsonb,$6)",
+        receipt);
+    }
     return { status: "APPLIED", revision: next, result };
   });
 }

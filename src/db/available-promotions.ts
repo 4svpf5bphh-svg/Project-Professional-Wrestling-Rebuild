@@ -1,3 +1,4 @@
+import {activeManagerCountSql,worldCapacitySql} from "./world-admission.js";
 import {boardMandateTerms} from "./board-seasons.js";
 import type {TransactionPool} from "./transaction.js";
 import {withSqlClient} from "./postgres.js";
@@ -11,7 +12,7 @@ export interface AvailablePromotion {
  weekly?:WeeklyPosition&{margin:number};
  id:string;name:string;tier:string;lifecycle:string;
  homeMarketName:string|null;rosterSize:number;
- standing:number;promotionCount:number;startingCash?:number;
+ standing:number;promotionCount:number;startingCash?:number;handover?:boolean;
  rosterHighlights:string[];championships:string[];broadcastNetwork:string|null;
 }
 
@@ -21,7 +22,7 @@ export interface AvailablePromotion {
  * Claiming still rechecks eligibility and ownership in a World transaction.
  */
 export async function listAvailablePromotions(
- pool:TransactionPool,worldId:string,afterId:string|null=null,limit=25,
+ pool:TransactionPool,worldId:string,afterId:string|null=null,limit=25,requireSeat=false,
 ):Promise<AvailablePromotion[]>{
  if(!worldId||worldId.length>200)throw new Error("Invalid World scope");
  if(!Number.isSafeInteger(limit)||limit<1||limit>50)
@@ -29,7 +30,7 @@ export async function listAvailablePromotions(
  return withSqlClient(pool,async tx=>{
   const rows=await tx.query<{promotion_id:string;name:string;tier:string;
    position:WeeklyPosition|null;lifecycle:string;home_market_name:string|null;roster_size:number;
-   standing:number;promotion_count:number;starting_cash:string|null;
+   standing:number;promotion_count:number;starting_cash:string|null;handover:boolean;
    roster_highlights:string[];championships:string[];broadcast_network:string|null}>(`
    WITH ranked AS (
     SELECT p.world_id,p.promotion_id,p.name,p.tier,p.lifecycle,p.home_market_id,
@@ -41,12 +42,15 @@ export async function listAvailablePromotions(
     SELECT p.*,NOT EXISTS (SELECT 1 FROM ppw_promotion_controls previous
       WHERE previous.world_id=p.world_id AND previous.promotion_id=p.promotion_id) AS fresh FROM ranked p
     WHERE p.takeover_eligibility='STANDARD' AND p.promotion_id>$2
+      ${requireSeat?`AND ${activeManagerCountSql("$1")}<${worldCapacitySql("$1")}`:""}
       AND NOT EXISTS (SELECT 1 FROM ppw_promotion_controls c
        WHERE c.world_id=p.world_id AND c.promotion_id=p.promotion_id AND c.active)
     ORDER BY p.promotion_id LIMIT $3
    )
    SELECT e.promotion_id,e.name,e.tier,e.lifecycle,m.name AS home_market_name,
     e.standing,e.promotion_count,roster.roster_size,roster.roster_highlights,
+    (NOT e.fresh OR EXISTS (SELECT FROM ppw_completed_shows done
+     WHERE done.world_id=e.world_id AND done.promotion_id=e.promotion_id)) AS handover,
     CASE WHEN e.fresh THEN e.cash END AS starting_cash,
     CASE WHEN e.fresh AND w.phase='OPEN' AND e.weekly_media_income IS NOT NULL
      AND e.weekly_sponsor_income IS NOT NULL AND e.weekly_fixed_overhead IS NOT NULL
@@ -88,6 +92,7 @@ export async function listAvailablePromotions(
   return rows.map(r=>({id:r.promotion_id,name:r.name,tier:r.tier,
    lifecycle:r.lifecycle,homeMarketName:r.home_market_name,
    rosterSize:r.roster_size,standing:r.standing,promotionCount:r.promotion_count,
+   ...(r.handover?{handover:true}:{}),
    ...(r.starting_cash===null?{}:{startingCash:Number(r.starting_cash)}),
    ...(r.position?{weekly:{...r.position,
     margin:r.position.media+r.position.sponsor-r.position.overhead-r.position.payroll,

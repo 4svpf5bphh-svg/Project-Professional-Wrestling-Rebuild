@@ -305,6 +305,7 @@ export async function readStaffWorkspace(pool:TransactionPool,input:{
       AND slot.payload->'participants' @> jsonb_build_array(jsonb_build_object('personId',r.person_id))
     ) form
     WHERE r.world_id=w.world_id AND r.promotion_id=$3 AND r.management_context IS NOT NULL
+     AND NOT r.handover_private
      AND r.created_week_index BETWEEN greatest(0,clock.week_index-6) AND clock.week_index
      AND r.status IN ('PENDING','ANSWERED','PROMISED') AND person.status='ACTIVE'
     ORDER BY priority,r.created_week_index DESC,r.request_id LIMIT 3
@@ -348,7 +349,7 @@ export async function readStaffWorkspace(pool:TransactionPool,input:{
    ) last_match ON TRUE
    LEFT JOIN LATERAL (
     SELECT d.choice,d.chosen_week_index FROM ppw_programme_postshow_directions d
-    WHERE d.world_id=w.world_id AND d.promotion_id=$3
+    WHERE NOT d.handover_private AND d.world_id=w.world_id AND d.promotion_id=$3
      AND d.programme_id=spotlight.programme_id
     ORDER BY d.chosen_week_index DESC,d.chosen_at DESC LIMIT 1
    ) direction ON TRUE

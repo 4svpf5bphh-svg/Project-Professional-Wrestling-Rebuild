@@ -81,7 +81,12 @@ test("a locked weekly capacity conflict waits for fresh consent from two signed 
    expect(await (await advance(page,crownHeaders)).json()).toMatchObject({status:"BLOCKED"});
    expect(await balances()).toEqual(before);
    await approve(page);
-   await expect(page.getByText("Both managers approved a dark week",{exact:true})).toBeVisible();
+   const atlasReadiness=page.locator(".ppw-home-recovery-row").filter({hasText:"Atlas Wrestling"});
+   await expect(atlasReadiness.getByText(
+    "Recovery votes saved. Current booking conflicts will be checked before recovery.",{exact:true})).toBeVisible();
+   await expect(atlasReadiness.getByText("Both managers approved a dark week",{exact:true})).toHaveCount(0);
+   expect(await read("SELECT week,phase FROM ppw_worlds WHERE world_id=$1")).toEqual([{week:1,phase:"RESOLVING"}]);
+   expect(await balances()).toEqual(before);
    const evidence=process.env.PPW_M8_EVIDENCE;
    if(evidence){
     await mkdir(evidence,{recursive:true});

@@ -22,7 +22,8 @@ export async function submitPromotionClaim(
     playerId:input.playerId,
     requestId:input.requestId,
     expectedRevision:input.expectedRevision,
-    commandType:"CLAIM_PROMOTION",
+    commandType:"CLAIM_PROMOTION",requiresOpenWeek:true,
+    requestFingerprint:input.promotionId,
     execute:tx=>claimPromotion(tx,input.worldId,input.playerId,input.promotionId),
   });
 }

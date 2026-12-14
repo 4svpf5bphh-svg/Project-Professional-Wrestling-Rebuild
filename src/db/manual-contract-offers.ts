@@ -1,9 +1,10 @@
+import {unreservedPromotionSql} from "./world-access-authorization.js";
 import {type Philosophy} from "../domain/promotion-house-style.js";
 import type {SqlRows} from "./world-operations.js";
 import {marketOfferScore} from "../domain/market-offer-score.js";
 import {seededPromotionRank} from "../domain/resource-arbitration.js";
 import type {TransactionPool} from "./transaction.js";
-import {applyWorldCommand} from "./world-commands.js";
+import {applyWorldCommand,canonicalCommandFingerprint} from "./world-commands.js";
 import {withSqlClient} from "./postgres.js";
 import {canAcceptTerms,expiringExclusiveStart,requireEconomics,validateOfferTerms,
  type OfferTerms,type PersonEconomics,type ExistingCommitment} from "../domain/contract-economics.js";
@@ -66,6 +67,8 @@ export async function submitManualContractOffer(pool:TransactionPool,input:Manua
   throw new Error("Invalid offer identity");
  return applyWorldCommand(pool,{worldId:input.worldId,playerId:input.playerId,requestId:input.requestId,
  expectedRevision:input.expectedRevision,commandType:"SUBMIT_CONTRACT_OFFER",requiresOpenWeek:true,
+ requestFingerprint:canonicalCommandFingerprint({promotionId:input.promotionId,personId:input.personId,
+  finalOfferId:input.finalOfferId??null,sourceContractId:input.sourceContractId??null,terms:input.terms}),
  execute:async tx=>{
   const owner=await tx.query<{promotion_id:string;administration_since_week:number|null}>(controllerSql,[input.worldId,input.playerId,input.promotionId]);
   if(owner.length!==1)throw new Error("Promotion access denied");
@@ -147,6 +150,7 @@ export async function withdrawManualContractOffer(pool:TransactionPool,input:{
  if(!input.promotionId||!input.offerId)throw new Error("Invalid offer withdrawal");
  return applyWorldCommand(pool,{worldId:input.worldId,playerId:input.playerId,requestId:input.requestId,
  expectedRevision:input.expectedRevision,commandType:"WITHDRAW_CONTRACT_OFFER",requiresOpenWeek:true,
+ requestFingerprint:canonicalCommandFingerprint({promotionId:input.promotionId,offerId:input.offerId}),
  execute:async tx=>{
   const owner=await tx.query<{promotion_id:string}>(controllerSql,[input.worldId,input.playerId,input.promotionId]);
   if(owner.length!==1)throw new Error("Promotion access denied");
@@ -224,6 +228,7 @@ async function resolvePersonOffers(tx:SqlRows,worldId:string,personId:string,bun
     annual.world_id=o.world_id AND annual.promotion_id=o.promotion_id
     AND annual.person_id=o.person_id
    WHERE o.world_id=$1 AND o.person_id=$2 AND o.status='PENDING'
+     AND ${unreservedPromotionSql("o.world_id","o.promotion_id")}
      AND coalesce(o.final_week_index,o.submitted_week_index)<=$3
      AND o.ai_bundle_id IS NOT DISTINCT FROM $4::text ORDER BY o.offer_id`,[worldId,personId,current,bundleId]);
   if(!bids.length)return {personId:personId,accepted:0,rejected:0};
@@ -240,7 +245,8 @@ async function resolvePersonOffers(tx:SqlRows,worldId:string,personId:string,bun
    if(b.media_reach===null)throw new Error("Original promotion media reach not imported");
    const mediaReach=b.media_reach;
    const scoreTerms=(terms:OfferTerms)=>marketOfferScore(p,terms,{
-    personId,promotionId:b.promotion_id,offerId:b.offer_id,seed,tier:b.tier,mediaReach,
+    personId,promotionId:b.promotion_id,decisionWeek:current,aiBidId:b.ai_bid?b.offer_id:undefined,
+    seed,tier:b.tier,mediaReach,
     prior:b.has_history,trust:b.backstage_trust,renewal:!!b.source_contract_id,delegated:b.delegated,
     philosophy:b.booking_philosophy??null,activeExclusive:!!activeHome,
     sameCircuit:activeHome?.home_market_id!=null&&activeHome.home_market_id===b.home_market_id,

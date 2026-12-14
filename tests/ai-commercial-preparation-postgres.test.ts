@@ -16,7 +16,8 @@ const url=process.env.PPW_NEON_TEST_URL;
 test("Eight AI promotions generate roster-backed original-market shows and frozen commercial forecasts in one World stage",{
  skip:!url?"No disposable PostgreSQL":false,
 },async()=>{
- const world="ai-week-"+randomUUID(),db=postgresPool(url!,4);
+ // World identity seeds card selection. Use a fixed draw for the two venue trade-offs.
+ const world="ai-week-commercial-trade-offs",db=postgresPool(url!,4);
  try{
   const source=originalGenesisFixture(world,120);
   await importOriginalGenesis(db.pool,source);

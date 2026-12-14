@@ -5,7 +5,7 @@ import {weekDateRangeSql} from "./week-date-sql.js";
 /** Canonical programme lifecycle from the original PPW, adapted to row-scoped
  * Neon access. A programme belongs to one promotion, not the whole roster.
  */
-import {randomUUID} from "node:crypto";
+import {createHash,randomUUID} from "node:crypto";
 import {applyWorldCommand} from "./world-commands.js";
 import {withSqlClient} from "./postgres.js";
 import type {TransactionPool} from "./transaction.js";
@@ -100,7 +100,7 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
    "FROM ppw_programmes programme",
    "LEFT JOIN LATERAL (SELECT d.choice,d.show_id,d.slot_id,d.chosen_week_index",
    "FROM ppw_programme_postshow_directions d",
-   "WHERE d.world_id=programme.world_id AND d.promotion_id=programme.promotion_id",
+   "WHERE d.world_id=programme.world_id AND d.promotion_id=programme.promotion_id AND NOT d.handover_private",
    "AND d.programme_id=programme.programme_id",
    "ORDER BY d.chosen_week_index DESC,d.chosen_at DESC LIMIT 1) direction ON TRUE",
    // Exact accepted two-person wrestler pitch; declined ideas or historical
@@ -117,7 +117,7 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
    "AND b.promotion_id=a.promotion_id AND b.programme_id=a.programme_id",
    "AND b.ref_kind='PERSON' AND b.ref_id=r.related_person_id AND b.side<>a.side",
    "WHERE r.world_id=programme.world_id AND r.promotion_id=programme.promotion_id",
-   "AND r.kind='RIVALRY_PITCH' AND r.decision='EXPLORE_RIVALRY'",
+   "AND NOT r.handover_private AND r.kind='RIVALRY_PITCH' AND r.decision='EXPLORE_RIVALRY'",
    "AND r.status='ANSWERED' AND r.responded_week_index IS NOT NULL",
    "AND programme.started_week_index BETWEEN r.responded_week_index",
    "AND r.responded_week_index+26",
@@ -137,7 +137,7 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
    "AND a.programme_id=programme.programme_id",
    "AND a.week_index>direction.chosen_week_index AND a.week_index<=$3",
    ") follow_up ON direction.choice IS NOT NULL",
-   "WHERE programme.world_id=$1 AND programme.promotion_id=$2",
+   "WHERE programme.world_id=$1 AND programme.promotion_id=$2 AND NOT programme.handover_private",
    "ORDER BY CASE WHEN programme.status='ACTIVE' THEN 0 ELSE 1 END,",
    "programme.started_week_index DESC NULLS LAST,programme.programme_id LIMIT 101"
   ].join(" "),[scope.worldId,scope.promotionId,currentWeek]);
@@ -266,7 +266,7 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
    "SELECT programme_id,person_id,approved,score,decided_week_index,",
    "expires_week_index,match_type,permitted_outcome",
    "FROM ppw_programme_creative_agreements",
-   "WHERE world_id=$1 AND promotion_id=$2 AND programme_id=ANY($3::text[])",
+   "WHERE NOT handover_private AND world_id=$1 AND promotion_id=$2 AND programme_id=ANY($3::text[])",
    "ORDER BY programme_id,person_id LIMIT 301) term",
    "UNION ALL",
    "SELECT 'PLANNED'::text AS source,to_jsonb(upcoming) AS details FROM (",
@@ -510,6 +510,10 @@ export async function startProgramme(pool:TransactionPool,input:StartProgrammeIn
  return applyWorldCommand(pool,{
   worldId:input.worldId,playerId:input.playerId,requestId:input.requestId,
   expectedRevision:input.expectedRevision,commandType:"START_PROGRAMME",
+  requestFingerprint:createHash("sha256").update(JSON.stringify({
+   promotionId:input.promotionId,identity,sides,championshipId:input.championshipId??null,
+   factionStableId:input.factionStableId??null,civilWar:input.civilWar===true
+  })).digest("hex"),
   requiresOpenWeek:true,
   execute:async tx=>{
    const auth=await assertPromotion(tx,input);
