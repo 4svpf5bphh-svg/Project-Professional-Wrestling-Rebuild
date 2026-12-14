@@ -1479,7 +1479,8 @@ function showClaim(){
   if(typeof p.rosterSize==="number"&&p.rosterSize>=0)
    facts.append(el("span","",p.rosterSize.toLocaleString("en-GB")+" signed wrestlers"));
   if(p.standing>0)facts.append(el("span","","World standing · "+p.standing+" of "+p.promotionCount));
-  if(typeof p.startingCash==="number")facts.append(el("span","","Starting cash · "+formatDollars(p.startingCash)));
+  if(p.handover)facts.append(el("span","","Take over the current roster, signed deals, finances and history."));
+  if(typeof p.startingCash==="number")facts.append(el("span","",(p.handover?"Current cash":"Starting cash")+" · "+formatDollars(p.startingCash)));
   if(p.rosterHighlights?.length)facts.append(el("span","","Featured talent · "+p.rosterHighlights.join(", ")));
   if(p.championships?.length)facts.append(el("span","","Championships · "+p.championships.join(", ")));
   if(p.broadcastNetwork)facts.append(el("span","","Broadcast · Signed with "+commercialCompanyName(p.broadcastNetwork)));
@@ -1501,7 +1502,7 @@ function showClaim(){
      "New board goal · "+q.target+" qualifying weeks if chosen now")));
    if(q.health)facts.append(el("span","","Financial health · "+q.health.toLowerCase().replaceAll("_"," ")));
    facts.append(budget);
-  }else facts.append(el("span","",p.startingCash===undefined?"Take over the current roster, signed deals, finances and history.":"Weekly margin unavailable · incomplete recurring figures."));
+  }else if(!p.handover)facts.append(el("span","","Weekly margin unavailable · incomplete recurring figures."));
   if(facts.childElementCount)identity.append(facts);
   item.append(identity);
   item.append(button("Run this promotion",async()=>{

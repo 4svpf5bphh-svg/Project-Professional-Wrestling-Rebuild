@@ -45,7 +45,7 @@ export async function claimPromotion(
     FROM ppw_promotions p WHERE p.world_id=$1 AND p.promotion_id=$2
      AND p.takeover_eligibility='STANDARD' AND p.lifecycle='ACTIVE'`,
     [worldId,promotionId,year,week]);
-  if(!eligibility)throw new AdmissionError("This promotion is unavailable for takeover.");
+  if(!eligibility)throw new AdmissionError("Promotion not found or unavailable for takeover.");
   if(eligibility.full)return {claimed:false,reason:"WORLD_FULL"};
   // A first-time independent can have a seeded blank draft. A running AI
   // company with a private or confirmed card switches after that card settles.

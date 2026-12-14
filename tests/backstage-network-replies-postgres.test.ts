@@ -38,6 +38,13 @@ test("owner-only certified network conversations create durable, idempotent and 
     seed:91,rulesetVersion:"test"});
    await addPromotion(tx,worldId,{id:promotionId,name:"CWA",tier:"LOCAL"});
    await addPromotion(tx,worldId,{id:rivalId,name:"Rival",tier:"LOCAL"});
+  });
+  assert.equal((await joinWorld(db.pool,{worldId,playerId,
+   requestId:"join-"+id,expectedRevision:0})).status,"APPLIED");
+  const claim=await submitPromotionClaim(db.pool,{worldId,playerId,
+   promotionId,requestId:"claim-"+id,expectedRevision:1});
+  assert.equal(claim.status,"APPLIED");
+  await withWorldTransaction(db.pool,async tx=>{
    await tx.query([
     "INSERT INTO ppw_commercial_deals",
     "(world_id,deal_id,promotion_id,kind,offer_code,status,",
@@ -61,11 +68,6 @@ test("owner-only certified network conversations create durable, idempotent and 
     "'Network warns CWA','Certified poor TV ratings','EVENT')"
    ].join(" "),[worldId,key,promotionId,showId]);
   });
-  assert.equal((await joinWorld(db.pool,{worldId,playerId,
-   requestId:"join-"+id,expectedRevision:0})).status,"APPLIED");
-  const claim=await submitPromotionClaim(db.pool,{worldId,playerId,
-   promotionId,requestId:"claim-"+id,expectedRevision:1});
-  assert.equal(claim.status,"APPLIED");
   const ids=await withWorldTransaction(db.pool,tx=>tx.query<{mail_id:string}>(
    "SELECT 'backstage-world:'||md5('network:'||key) AS mail_id FROM unnest($1::text[]) AS key",
    [warnings]));

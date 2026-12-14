@@ -50,6 +50,13 @@ for(const [eventType,legacy] of [["REGULAR",false],["MAJOR",false],["MAJOR",true
     await tx.query(`INSERT INTO ppw_promotion_market_states(world_id,promotion_id,market_id,
      awareness,live_strength,loyalty) VALUES($1,$2,'metro',70,60,55)`,[world,p]);
    }
+  });
+  const owner="finance-owner-"+id;
+  await joinWorld(db.pool,{worldId:world,playerId:owner,
+   requestId:"join-finance-"+id,expectedRevision:0});
+  await submitPromotionClaim(db.pool,{worldId:world,playerId:owner,promotionId:promoter,
+   requestId:"claim-finance-"+id,expectedRevision:1});
+  await withWorldTransaction(db.pool,async tx=>{
    await tx.query(`INSERT INTO ppw_venues(world_id,venue_id,name,market_id,
     capacity,weekly_hire_cost,status) VALUES($1,'arena','Arena','metro',1000,10000,'ACTIVE')`,[world]);
    await tx.query(`INSERT INTO ppw_booking_drafts(world_id,draft_id,promotion_id,year,week,
@@ -182,11 +189,6 @@ for(const [eventType,legacy] of [["REGULAR",false],["MAJOR",false],["MAJOR",true
    attendance:result.attendance,capacity:1000,averageMatchRating:3.5,crowdResponse:78});
   assert.deepEqual(state[0],{awareness:expectedMarket.awareness,
    live_strength:expectedMarket.liveStrength,loyalty:expectedMarket.loyalty});
-  const owner="finance-owner-"+id;
-  await joinWorld(db.pool,{worldId:world,playerId:owner,
-   requestId:"join-finance-"+id,expectedRevision:0});
-  await submitPromotionClaim(db.pool,{worldId:world,playerId:owner,promotionId:promoter,
-   requestId:"claim-finance-"+id,expectedRevision:1});
   const desk=await readBusinessWorkspace(db.pool,{worldId:world,
    promotionId:promoter,playerId:owner});
   assert.equal(desk.shows.length,1);
