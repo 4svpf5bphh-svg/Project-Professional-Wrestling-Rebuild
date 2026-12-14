@@ -24,3 +24,11 @@ Sampled all six originals every 0.5 seconds. Timestamps are observable samples, 
 | `hall.mp4` | No discernible third-party mark in sampled frames. | None |
 | `opening.mp4` | No discernible third-party mark in sampled frames. | None |
 | `retirement.mp4` | No discernible third-party mark in sampled frames. | None |
+
+## Player experience, public dossiers and PPW Wire
+
+The manager-initiated rest command fingerprints wrestler, promotion and duration. The targeted disposable PostgreSQL suite exercises same-payload replay, changed-person and changed-duration collision, contract boundaries, refusal and the existing promise settlement. Agreement uses the fatigue thresholds already used for wrestler-initiated rest. An expired or exhausted deal cannot create a promise. The prior-tenure cooldown is private while an active rest obligation retains effect. The signed headline, controls and exact versioned film URL are checked in the existing iPhone refinement workflow.
+
+Dossiers reuse the bounded published Industry input. Their tests cover a public broadcast, suppression of an unpublished item, neutral role copy and zero extra Industry RPCs. The safe future mapping excludes repeated real event slots and all active human companies. The owner-provided live logs give reason codes but no retained rejected copy. The Wire fixture reconstructs public Y2 W2 cases from the current certified match shape. It verifies both accepted body paraphrases and field-level rejection of a reversed outcome, invented opponent, specific spot, title, signing and private claims. No new dispatch path.
+
+The thumbnail audit used the real build asset and stable ID resolvers. Six apparent local portrait issues were already corrected by the approved overlays. Eleven confirmed frames warrant owner review and all 344 external portraits remain unassessed after a Commons HTTP 403. [Portrait evidence](portraits/README.md)

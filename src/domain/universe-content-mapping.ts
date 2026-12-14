@@ -329,7 +329,7 @@ export interface PlannedSeriesRename{
  */
 export function planPromotionSeriesContentMapping(
  promotionId:string,
- existingSeries:readonly Pick<ShowSeries,"seriesId"|"name"|"eventType"|"active">[],
+ existingSeries:readonly Pick<ShowSeries,"seriesId"|"name"|"eventType"|"active"|"cadenceWeeks">[],
  proposals:readonly PromotionContentProposal[]=CANONICAL_PROMOTION_PROPOSALS
 ):PlannedSeriesRename[]{
  const proposal=proposals.find(p=>p.promotionId===promotionId);
@@ -339,11 +339,14 @@ export function planPromotionSeriesContentMapping(
  for(const row of existingSeries){
   if(!row.active)continue;
   if(!isGenericSeriesName(row.name))continue;
+  // A repeated real calendar slot needs an owner-approved naming plan
+  // across the year. An annual brand does not identify all of its editions.
+  if(proposal.promoter.origin==="REAL_WORLD"&&row.eventType==="MAJOR"&&row.cadenceWeeks<52)continue;
   const rule=proposal.seriesRenames.find(candidate=>
-   candidate.proposedEventType===row.eventType&&(
-    candidate.matchSeriesIds?.includes(row.seriesId)||
-    candidate.matchGenericNames?.some(rx=>rx.test(row.name.trim()))
-   ));
+   candidate.proposedEventType===row.eventType&&
+   candidate.matchSeriesIds?.includes(row.seriesId)&&
+   candidate.matchGenericNames?.some(rx=>rx.test(row.name.trim()))
+  );
   if(!rule)continue;
   const targetKey=rule.proposedName.trim().toLowerCase();
   if(row.name.trim().toLowerCase()===targetKey||taken.has(targetKey))continue;
@@ -428,12 +431,12 @@ export function resolvePublicPromoterDossier(
  const promoterRole=human?
   (input.isYours?"Human Manager & Promoter (You)":"Human Manager & Promoter"):
   useRealPack&&proposal?proposal.promoter.proposedPromoterRole:
-  proposal?.promoter.fictionalFallbackRole??"Creative Leadership & Promoter";
+  "Creative Leadership & Promoter";
  const legalOwnershipNote=human?
   "Human-controlled promotion; creative leadership and management held by the active player.":
-  proposal?.promoter.origin==="REAL_WORLD"?
-   "Game promoter reflects creative leadership, distinct from corporate/legal company ownership ("+proposal.promoter.legalOwner+").":
-   "Independent promotion; game promoter reflects creative leadership distinct from legal corporate structure.";
+  useRealPack&&proposal?.promoter.origin==="REAL_WORLD"?
+   "Legal ownership: "+proposal.promoter.legalOwner+".":
+   "This profile describes the promotion’s on-screen leadership.";
  const idKey=identityKeyFromLabel(input.publicIdentity);
  const voiceStyle=human?"Human-authored public statements":
   idKey?promoterVoice(idKey,stableHash(input.promotionId)):

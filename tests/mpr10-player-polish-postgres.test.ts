@@ -27,12 +27,12 @@ test("MPR10 Discuss rest agrees for fatigued talent, declines for fresh talent, 
    await tx.query("INSERT INTO ppw_promotion_controls(world_id,promotion_id,player_id,active) VALUES($1,$2,$3,true)",
     [worldId,scope.promotionId,scope.playerId]);
    await tx.query(`INSERT INTO ppw_people(world_id,person_id,name,status,fatigue,wear,career_stage,morale)
-    VALUES($1,'tired','Tired Vet','ACTIVE',62,40,'PRIME',55),
+    VALUES($1,'tired','Tired Vet','ACTIVE',70,40,'PRIME',55),
           ($1,'fresh','Fresh Prospect','ACTIVE',12,10,'PROSPECT',55)`,[worldId]);
    await tx.query(`INSERT INTO ppw_contracts(world_id,contract_id,promotion_id,person_id,status,family,
     remaining_dates,expires_week_index,role_expectation,weekly_guarantee,appearance_fee)
     VALUES($1,'c-tired',$2,'tired','SIGNED','EXCLUSIVE',NULL,10,'MID_CARD',1500,0),
-          ($1,'c-fresh',$2,'fresh','SIGNED','LIMITED_NON_EXCLUSIVE',8,10,'LOWER_CARD',0,900)`,
+          ($1,'c-fresh',$2,'fresh','SIGNED','LIMITED_NON_EXCLUSIVE',8,1,'LOWER_CARD',0,900)`,
     [worldId,scope.promotionId]);
   });
 
@@ -57,6 +57,14 @@ test("MPR10 Discuss rest agrees for fatigued talent, declines for fresh talent, 
    ...scope,personId:"tired",weeks:2,requestId:"rest-tired-1",expectedRevision:0,
   });
   assert.equal(replay.status,"REPLAYED");
+  for(const changed of [{personId:"fresh",weeks:2},{personId:"tired",weeks:1}] as const){
+   await assert.rejects(proposeBackstageRest(db.pool,{
+    ...scope,...changed,requestId:"rest-tired-1",expectedRevision:0,
+   }),/Request ID collision/);
+  }
+  await assert.rejects(proposeBackstageRest(db.pool,{
+   ...scope,personId:"fresh",weeks:2,requestId:"rest-outside-term",expectedRevision:1,
+  }),/contract ends/);
 
   // Duplicate rest proposal while active rest is in place is rejected.
   await assert.rejects(proposeBackstageRest(db.pool,{

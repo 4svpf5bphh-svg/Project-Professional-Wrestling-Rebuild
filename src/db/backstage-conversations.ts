@@ -7,7 +7,7 @@ import {crowdFollowingSql,sustainedFollowing} from "./crowd-following.js";
 /** Private wrestler correspondence, generated only at World publication. */
 import type {SqlRows} from "./world-operations.js";
 import type {TransactionPool} from "./transaction.js";
-import {applyWorldCommand} from "./world-commands.js";
+import {applyWorldCommand,canonicalCommandFingerprint} from "./world-commands.js";
 import {withSqlClient,withSqlEffect} from "./postgres.js";
 import {backstageDecisionEffect,type BackstageKind,type BackstageDecision}
  from "../domain/backstage-conversations.js";
@@ -147,13 +147,14 @@ export async function proposeBackstageRest(pool:TransactionPool,i:BackstageRestP
  return applyWorldCommand(pool,{worldId:i.worldId,playerId:i.playerId,
   requestId:i.requestId,expectedRevision:i.expectedRevision,
   commandType:"BACKSTAGE_REST_PROPOSAL",requiresOpenWeek:true,
+  requestFingerprint:canonicalCommandFingerprint({promotionId:i.promotionId,personId:i.personId,weeks:i.weeks}),
   execute:async tx=>{
    const found=await tx.query<{year:number;week:number;contract_id:string;
-    expires_week_index:number;fatigue:number|null;wear:number|null;
+    expires_week_index:number;fatigue:number|null;
     career_stage:string|null;injured:boolean;active_rest_due:number|null;
     pending_rest:boolean;recent_rest_discussion:boolean}>([
     "SELECT w.year,w.week,deal.contract_id,deal.expires_week_index,",
-    "p.fatigue,p.wear,p.career_stage,",
+    "p.fatigue,p.career_stage,",
     "EXISTS(SELECT 1 FROM ppw_medical_absences med WHERE med.world_id=w.world_id",
     "AND med.person_id=p.person_id AND med.status='ACTIVE'",
     "AND med.cleared_week_index>(w.year-1)*52+w.week-1) AS injured,",
@@ -166,7 +167,8 @@ export async function proposeBackstageRest(pool:TransactionPool,i:BackstageRestP
     "AND pend.kind='REST_REQUEST' AND pend.status='PENDING') AS pending_rest,",
     "EXISTS(SELECT 1 FROM ppw_backstage_requests prev WHERE prev.world_id=w.world_id",
     "AND prev.promotion_id=promo.promotion_id AND prev.person_id=p.person_id",
-    "AND prev.kind='REST_REQUEST' AND prev.created_week_index>=(w.year-1)*52+w.week-4) AS recent_rest_discussion",
+    "AND prev.kind='REST_REQUEST' AND NOT prev.handover_private",
+    "AND prev.created_week_index>=(w.year-1)*52+w.week-9) AS recent_rest_discussion",
     "FROM ppw_worlds w JOIN ppw_promotion_controls c ON c.world_id=w.world_id",
     "AND c.promotion_id=$2 AND c.player_id=$3 AND c.active",
     "JOIN ppw_memberships m ON m.world_id=c.world_id AND m.player_id=c.player_id AND m.status='ACTIVE'",
@@ -189,8 +191,11 @@ export async function proposeBackstageRest(pool:TransactionPool,i:BackstageRestP
    if(r.pending_rest)throw new Error("Reply to the wrestler's open rest request in this thread");
    if(r.recent_rest_discussion)throw new Error("You have already discussed rest with this wrestler recently");
    const veteran=r.career_stage==="VETERAN"||r.career_stage==="SPECIAL_ATTRACTION";
-   const declined=r.fatigue!==null&&r.fatigue<25&&!veteran&&(r.wear===null||r.wear<65);
-   const dueWeekIndex=declined?null:Math.min(weekIndex+i.weeks,r.expires_week_index);
+   // Match the workload thresholds used for wrestler-initiated rest.
+   const declined=(r.fatigue??0)<(veteran?48:65);
+   const endWeek=weekIndex+i.weeks;
+   if(endWeek>r.expires_week_index)throw new Error("The contract ends before this rest period. Choose a shorter break.");
+   const dueWeekIndex=declined?null:endWeek;
    const status=declined?"DECLINED" as const:"PROMISED" as const;
    const decision=declined?"DECLINE" as const:"AGREE_REST" as const;
    const reason=declined?"MANAGER_INITIATED_REST_DECLINED":"MANAGER_INITIATED_REST";

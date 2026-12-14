@@ -30,20 +30,26 @@ test("MPR10 A1: dry-run planner renames generic active series only and never tou
  assert.equal(isGenericSeriesName("Wrestle Kingdom"),false);
 
  const njpwPlan=planPromotionSeriesContentMapping("promotion-003",[
-  {seriesId:"calendar-default-flagship",name:"NJPW Road Series",eventType:"REGULAR",active:true},
-  {seriesId:"calendar-default-special",name:"NJPW Major Event",eventType:"MAJOR",active:true},
-  {seriesId:"calendar-default-crown",name:"Wrestle Kingdom",eventType:"MAJOR",active:true},
-  {seriesId:"legacy-inactive",name:"NJPW Major Event",eventType:"MAJOR",active:false}
+  {seriesId:"calendar-default-flagship",name:"NJPW Road Series",eventType:"REGULAR",active:true,cadenceWeeks:2},
+  {seriesId:"calendar-default-special",name:"NJPW Major Event",eventType:"MAJOR",active:true,cadenceWeeks:13},
+  {seriesId:"calendar-default-crown",name:"Wrestle Kingdom",eventType:"MAJOR",active:true,cadenceWeeks:13},
+  {seriesId:"legacy-inactive",name:"NJPW Major Event",eventType:"MAJOR",active:false,cadenceWeeks:52}
  ]);
- assert.equal(njpwPlan.length,1);
- assert.equal(njpwPlan[0]!.seriesId,"calendar-default-special");
- assert.equal(njpwPlan[0]!.previousName,"NJPW Major Event");
- assert.equal(njpwPlan[0]!.proposedName,"Dominion");
+ assert.deepEqual(njpwPlan,[]);
+ const aewPlan=planPromotionSeriesContentMapping("promotion-002",[
+  {seriesId:"calendar-default-special",name:"AEW PPV",eventType:"MAJOR",active:true,cadenceWeeks:13}
+ ]);
+ assert.deepEqual(aewPlan,[]);
+ const annual=planPromotionSeriesContentMapping("promotion-003",[
+  {seriesId:"calendar-default-special",name:"NJPW Major Event",eventType:"MAJOR",active:true,cadenceWeeks:52},
+  {seriesId:"human-created-major",name:"NJPW Major Event",eventType:"MAJOR",active:true,cadenceWeeks:52},
+ ]);
+ assert.deepEqual(annual.map(row=>[row.seriesId,row.proposedName]),[["calendar-default-special","Dominion"]]);
 
  // User-authored rename on a takeover promotion is never overwritten
  const customPlan=planPromotionSeriesContentMapping("promotion-009",[
-  {seriesId:"calendar-default-flagship",name:"CWA Ascension",eventType:"REGULAR",active:true},
-  {seriesId:"calendar-default-premium",name:"The Lottery",eventType:"MAJOR",active:true}
+  {seriesId:"calendar-default-flagship",name:"CWA Ascension",eventType:"REGULAR",active:true,cadenceWeeks:2},
+  {seriesId:"calendar-default-premium",name:"The Lottery",eventType:"MAJOR",active:true,cadenceWeeks:13}
  ]);
  assert.deepEqual(customPlan,[]);
 });
@@ -57,8 +63,8 @@ test("MPR10 A2: rival promoter dossier uses existing live identities while gated
  });
  assert.equal(dossier.promoterName,"Jordan Hayes","Unapproved real-world name must remain gated");
  assert.equal(dossier.monogram,"JH");
- assert.match(dossier.legalOwnershipNote,/TKO Group Holdings/);
- assert.match(dossier.legalOwnershipNote,/distinct from corporate\/legal/i);
+ assert.match(dossier.legalOwnershipNote,/on-screen leadership/i);
+ assert.doesNotMatch(dossier.legalOwnershipNote,/TKO Group Holdings/);
  assert.equal(dossier.portraitAssetPath,null,"Must not invent or substitute missing portrait files");
  assert.ok(dossier.voiceStyle.length>0);
 

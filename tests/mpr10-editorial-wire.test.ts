@@ -61,7 +61,7 @@ function y2w2SanitizedFixture():WeeklyStory[]{
  }));
 }
 
-test("MPR10 D2: live Y2 W2 Terra match commentary with verified pinfalls and kickout paraphrases is accepted",()=>{
+test("MPR10 D2: reconstructed Y2 W2 fixture accepts verified pinfall and kickout paraphrases",()=>{
  const stories=y2w2SanitizedFixture();
  assert.equal(stories.length,2);
  const anchors=weeklyEditorialAnchors(stories,[],[],[],true);
@@ -167,6 +167,21 @@ test("MPR10 D2: material falsehoods, reversed winners, wrong methods and invente
  },true);
  assert.equal(inventedKickout.copy[noReplayStory.id]?.commentary,undefined);
  assert.equal(inventedKickout.fields["commentary.UNVERIFIED_MATCH_SPOT"],1);
+
+ for(const [commentary,reason] of [
+  ["Bayley watched as Giulia pinned her at Stardom Grand.","UNVERIFIED_CLAIM"],
+  ["Bayley pinned Rhea Ripley after Giulia went to ringside at Stardom Grand.","UNVERIFIED_CLAIM"],
+  ["Bayley hit her Bayley-to-Belly before winning at Stardom Grand.","UNVERIFIED_MATCH_SPOT"],
+  ["Both wrestlers kicked out late at Stardom Grand.","UNVERIFIED_MATCH_SPOT"],
+  ["Bayley won the Stardom Grand championship by pinfall.","UNVERIFIED_CLAIM"],
+  ["Bayley joined All Elite Wrestling after Stardom Grand.","UNVERIFIED_CLAIM"],
+ ]){
+  const result=validateWeeklyEditorialDetailed([bayleyAnchor],{
+   [bayleyAnchor.key]:{headline:"Bayley at Stardom Grand",commentary}
+  },true);
+  assert.equal(result.copy[bayleyAnchor.story.id]?.commentary,undefined,commentary);
+  assert.equal(result.fields["commentary."+reason],1,commentary);
+ }
 
  // 7. Fabricated signing / private info
  const leaked=validateWeeklyEditorialDetailed([ospreayAnchor],{

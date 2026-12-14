@@ -619,10 +619,13 @@ test("signed show results reveal one timeline and gate the recap, archive and Me
    viewport:{width:390,height:844}});
   const mediaRequests:string[]=[];
   let playVegas=false;
+  let playPremium=false;
   let releaseMedia=()=>{};
   const heldMedia=new Promise<void>(resolve=>{releaseMedia=resolve;});
   await context.route(url=>url.pathname.startsWith("/cinematics/broadcast-v1/")&&url.pathname.endsWith(".mp4"),async route=>{
-   mediaRequests.push(new URL(route.request().url()).pathname);
+   const url=new URL(route.request().url());
+   mediaRequests.push(url.pathname);
+   if(playPremium&&url.pathname.endsWith("/intro-premium-live.mp4")&&url.search==="?v=2")return route.continue();
    if(playVegas&&mediaRequests.at(-1)?.endsWith("/intro-vegas-lights.mp4"))return route.continue();
    if(mediaRequests.length===1)await heldMedia;
    await route.abort().catch(()=>{});
@@ -817,6 +820,34 @@ test("signed show results reveal one timeline and gate the recap, archive and Me
    await preview.click();
    await expect.poll(()=>mediaRequests.at(-1)).toBe("/cinematics/broadcast-v1/intro-premium-live.mp4");
    await expect(posters.getByText("The intro could not play.")).toBeVisible();
+   expect(host.samples).toHaveLength(beforePreview);
+   playPremium=true;
+   await preview.click();
+   const premium=page.locator('dialog[data-broadcast-intro="premium-live"]');
+   const film=premium.locator("video");
+   await expect(premium).toBeVisible();
+   await expect.poll(()=>film.evaluate(video=>(video as HTMLVideoElement).currentTime)).toBeGreaterThan(0);
+   await film.evaluate(node=>{
+    const video=node as HTMLVideoElement;
+    video.pause();
+    video.currentTime=video.duration-2;
+   });
+   await expect(premium.locator(".ppw-broadcast-intro-names")).toBeVisible();
+   await expect(film).toHaveJSProperty("videoWidth",540);
+   await expect(film).toHaveJSProperty("videoHeight",960);
+   for(const width of [320,390,430]){
+    await page.setViewportSize({width,height:844});
+    const bounds=await premium.locator(".ppw-cinematic-controls").boundingBox();
+    expect(bounds!.x).toBeGreaterThanOrEqual(0);
+    expect(bounds!.x+bounds!.width).toBeLessThanOrEqual(width);
+    expect(bounds!.y+bounds!.height).toBeLessThanOrEqual(844);
+   }
+   await page.setViewportSize({width:390,height:844});
+   await premium.getByRole("button",{name:"Sound off"}).click();
+   await expect(film).toHaveJSProperty("muted",false);
+   await premium.getByRole("button",{name:"Skip intro"}).click();
+   await expect(premium).toHaveCount(0);
+   await expect(preview).toBeFocused();
    expect(host.samples).toHaveLength(beforePreview);
    const picker=posters.getByRole("combobox",{name:"Choose animated poster design"});
    const vegas=await picker.locator("option").filter({hasText:"Vegas Lights"}).getAttribute("value");

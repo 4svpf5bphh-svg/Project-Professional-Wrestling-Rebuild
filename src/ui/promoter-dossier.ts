@@ -119,7 +119,7 @@ export function openPromoterDossier(input:OpenPromoterDossierInput){
  }
 
  const recentShows=input.broadcasts
-  .filter(show=>show.promotionId===dossier.promotionId)
+  .filter(show=>show.promotionId===dossier.promotionId && show.publicResults)
   .slice(0,3);
  const showsSection=el("section","ppw-promoter-dossier-card");
  showsSection.append(el("h3","","Recent certified broadcasts"));

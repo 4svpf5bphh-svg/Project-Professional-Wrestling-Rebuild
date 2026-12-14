@@ -238,7 +238,9 @@ test("MPR10 C3 + A2 + B3: two-tab News, Rival Promoter Dossier (Industry & Relat
     headlines:[],
     broadcasts:[{showId:"show-wwe-1",promotionId:"promotion-001",promotionName:"WWE",
      showName:"Monday Night Raw",bookingClass:"REGULAR",year:1,week:7,crowdResponse:85,
-     showDay:1,humanManaged:false,publicResults:true,isYours:false}]
+     showDay:1,humanManaged:false,publicResults:true,isYours:false},
+     {showId:"private-draft",promotionId:"promotion-001",promotionName:"WWE",showName:"Private rehearsal",
+      bookingClass:"REGULAR",year:1,week:7,crowdResponse:0,humanManaged:true,publicResults:false,isYours:false}]
    }});
   }
   if(body.method==="industryNews"){
@@ -281,7 +283,9 @@ test("MPR10 C3 + A2 + B3: two-tab News, Rival Promoter Dossier (Industry & Relat
  await wweCard.getByRole("button",{name:"Promoter dossier"}).click();
  const dossier=page.getByRole("dialog",{name:/Jordan Hayes · Promoter dossier/});
  await expect(dossier).toBeVisible();
- await expect(dossier).toContainText("TKO Group Holdings");
+ await expect(dossier).toContainText("on-screen leadership");
+ await expect(dossier).not.toContainText("TKO Group Holdings");
+ await expect(dossier).not.toContainText("Private rehearsal");
  await expect(dossier).toContainText("Star-driven wrestling");
  await expect(dossier).toContainText("Monday Night Raw");
  expect(industryReads).toBe(readsAfterLoad);

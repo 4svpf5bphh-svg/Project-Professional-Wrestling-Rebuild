@@ -1,5 +1,9 @@
 # Current PPW development state — MPR10 recovery and continuation
 
+## 2026-12-14 · MPR10 · player experience and asset audit
+
+Rest requests fence replays and respect the real contract window. Rival dossiers use published evidence and existing identities. The Wire checks near-fall paraphrases together with material falsehoods. The portrait inventory now uses actual Genesis and Legend IDs and includes approved bundle frames. Next, record the matched 26-week financial assessment, complete signed playback and run both hosted gates on the integrated tip. [Evidence](mpr10/EVIDENCE.md)
+
 ## 2026-12-14 · MPR10 · approved Premium Live
 
 The approved mobile film replaces the default Premium Live clip. Source verification passed for all 12 films. The six original milestone and opening films were sampled and two owner replacement files identified. The recovery workflows were cancelled, and the continuation checkpoint exposed a stale Chromium contract-label assertion. See [evidence](mpr10/EVIDENCE.md). Next, finish signed playback, rest and dossier regressions, and the matched financial assessment.

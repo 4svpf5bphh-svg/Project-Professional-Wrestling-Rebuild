@@ -65,11 +65,12 @@ const futureClaim=/\b(?:(?:match|shot|rematch|debut|return|bout) (?:is |was |has
 const rumourFrame=/\b(?:if|might|maybe|could|should|rumou?r|theory|hope|would|think|wonder|doubt|believe|speculation|imagine|what about|how about|picture this)\b|\?/i;
 const hypothetical=/^(?:(?:and |but )?(?:what if|if|imagine|picture|suppose)|(?:could|would|should|can)\b)|\b(?:would|might|could|should|ought to|want(?:s|ed)?|hope(?:s|d)?|wish(?:es)?|i['’]d|we['’]d)\b/i;
 const privateClaim=/\b(?:private (?:talks|negotiations|deal|meeting|medical|plans?)|unpublished (?:card|plans?)|backstage access|backstage plans?|secretly (?:signed|agreed|negotiat\w*)|leaked (?:card|contract|plans?)|according to (?:an?|our) insider|(?:people|word) (?:backstage|in the locker room) (?:say|is))\b/i;
-function nameOccurs(text:string,name:string){
+function lastNameMention(text:string,name:string){
  const words=" "+norm(text)+" ",whole=norm(name).replace(/^the /,"");
  const tail=whole.split(" ").at(-1);
- return whole.length>=2&&(words.includes(" "+whole+" ")||!!tail&&tail.length>=3&&words.includes(" "+tail+" "));
+ return whole.length<2?-1:Math.max(words.lastIndexOf(" "+whole+" "),tail&&tail.length>=3?words.lastIndexOf(" "+tail+" "):-1);
 }
+const nameOccurs=(text:string,name:string)=>lastNameMention(text,name)>=0;
 function storyClauses(text:string){
  // A comma can pivot from a hypothetical to a separate asserted event.
  // Keep decimal points and commas within figures intact.
@@ -142,7 +143,9 @@ function creativePublicClaim(text:string,story:WeeklyStory,source:string){
    const unambiguousPronoun=Boolean(recordedWinner&&pronounActor&&nameOccurs(prior,recordedWinner)&&
     (!actualOpponent||!nameOccurs(prior,actualOpponent)||
      namedOpponent&&nameOccurs(opponent,actualOpponent)&&!nameOccurs(actor,actualOpponent)));
-   const identified=recordedWinner&&(nameOccurs(actor,recordedWinner)||unambiguousPronoun);
+   const winnerMention=recordedWinner?lastNameMention(actor,recordedWinner):-1;
+   const otherMention=actualOpponent?lastNameMention(actor,actualOpponent):-1;
+   const identified=winnerMention>otherMention||unambiguousPronoun;
    const explicitClauseMethod=opponent.match(/\b(?:by|via|with)\s+(?:a\s+|an\s+|the\s+)?(?:clean\s+)?(pinfall|pin|submission|disqualification|count[- ]out)\b/i)?.[1]??"";
    const methodProbe=active[0]+" "+explicitClauseMethod;
    const canonicalMethod=/\bpin/i.test(methodProbe)?/\bpinned|\bpinfall\b/i:
@@ -150,15 +153,15 @@ function creativePublicClaim(text:string,story:WeeklyStory,source:string){
     /disqualification/i.test(methodProbe)?/disqualification/i:/count[- ]out/i.test(methodProbe)?/count[- ]out/i:null;
    const opponentHead=opponent.split(/\b(?:at|in|on|for|by|via|with|to|after|before|despite|during|under|over|and|while|when|as)\b|[.,;:!?]/i)[0]?.trim()??"";
    const opponentProperNames=[...opponentHead.matchAll(/\b([A-Z][\p{L}'’-]{2,}(?:\s+[A-Z][\p{L}'’-]{2,})*)\b/gu)].map(m=>m[1]!);
-   const wrongNamedOpponent=Boolean(namedOpponent&&actualOpponent&&!nameOccurs(opponent,actualOpponent)&&(
+   const wrongNamedOpponent=Boolean(namedOpponent&&actualOpponent&&!nameOccurs(opponentHead,actualOpponent)&&(
     (recordedWinner&&nameOccurs(opponent,recordedWinner))||
     opponentProperNames.some(candidate=>!nameOccurs(story.showName??"",candidate)&&
      !nameOccurs(story.promotionName,candidate)&&!nameOccurs(actualOpponent,candidate))));
-   const genericOpponentRef=Boolean(namedOpponent&&actualOpponent&&!nameOccurs(opponent,actualOpponent)&&!wrongNamedOpponent&&
+   const genericOpponentRef=Boolean(namedOpponent&&actualOpponent&&!nameOccurs(opponentHead,actualOpponent)&&!wrongNamedOpponent&&
     /^(?:the |his |her |their |a |an )?(?:rival|opponent|challenger|opposition|field|competition|champion|titleholder|contender|foe|adversary|odds|test|challenge|late (?:rally|surge|push)|tough (?:test|challenge))\b/i.test(opponentHead));
    if(story.desk==="DIRT"||!identified||/dethron/i.test(active[0])&&story.sourceKind!=="TITLE"||
     wrongNamedOpponent||
-    (namedOpponent&&actualOpponent&&!nameOccurs(opponent,actualOpponent)&&!genericOpponentRef)||
+    (namedOpponent&&actualOpponent&&!nameOccurs(opponentHead,actualOpponent)&&!genericOpponentRef)||
     canonicalMethod&&(!canonicalMethod.test(facts)||namedOpponent&&!opponentVerified))
     return "UNVERIFIED_CLAIM";
    if(!actualOpponent&&namedOpponent&&opponent.trim()&&!/^(?:\s|[-–—,])*?(?:at|on|in|by|with|and|the match|the bout)\b/i.test(opponent))
@@ -276,11 +279,11 @@ function bounded(v:unknown,story:WeeklyStory,min:number,max:number,chars:number,
  if(story.id===WEEKLY_RATINGS_STORY&&/\bCHA\b/.test(text)&&/Chaotic Wrestling Alliance/i.test(source)){
   reject("UNVERIFIED_PROMOTION_ALIAS");return undefined;
  }
- const replaySpot=creative?/\b(?:kick(?:ed|s)? out|kickout|hot tag|near[- ]falls?|suplex|piledriver|powerbomb|dropkick|chokeslam|made the tag|referee bump)\b/i:
+ const replaySpot=creative?/\b(?:kick(?:ed|s|ing)? out|kickouts?|hot tag|near[- ]falls?|suplex|piledriver|powerbomb|dropkick|chokeslam|made the tag|referee bump|landed (?:a|an|his|her|their|the) (?!point\b|case\b)|hit (?:a|an|his|her|their|the) (?!stride\b|mark\b|spot\b|roof\b))\b/i:
   /\b(?:kick(?:ed|s)? out|kickout|hot tag|near[- ]falls?|suplex|piledriver|powerbomb|dropkick|chokeslam|landed|made the tag|referee bump)\b/i;
  if(replaySpot.test(text)){
-  const specificSpot=/\b(?:suplex|piledriver|powerbomb|dropkick|chokeslam|referee bump|made the tag|hot tag)\b/gi;
-  const nearFallSpot=/\b(?:kick(?:ed|s)? out|kickout|near[- ]falls?)\b/i;
+  const specificSpot=/\b(?:suplex|piledriver|powerbomb|dropkick|chokeslam|referee bump|made the tag|hot tag|landed (?:a|an|his|her|their|the) (?!point\b|case\b)|hit (?:a|an|his|her|their|the) (?!stride\b|mark\b|spot\b|roof\b))\b/i;
+  const nearFallSpot=/\b(?:kick(?:ed|s|ing)? out|kickouts?|near[- ]falls?)\b/i;
   const sourceHasNearFall=story.desk==="OFFICIAL"&&
    /\b(?:got two|kicked out|kickout|near[- ]fall|nearly had it|escaped at two|shoulder up)\b/i.test(source);
   const certifiedEscapee=source.match(/(?:^|[.!?]\s+)([^.!?]+?) kicked out\b/i)?.[1];
@@ -288,13 +291,12 @@ function bounded(v:unknown,story:WeeklyStory,min:number,max:number,chars:number,
    if(story.desk!=="OFFICIAL")return false;
    if(norm(source).includes(norm(line)))return true;
    if(!creative)return false;
-   for(const hit of line.matchAll(specificSpot)){
-    if(!norm(source).includes(norm(hit[0])))return false;
-   }
+   if(specificSpot.test(line))return false;
    if(nearFallSpot.test(line)){
     if(!sourceHasNearFall)return false;
-    const kicker=line.match(/([^.!?,;]+?)\s+kick(?:ed|s)? out\b/i)?.[1]?.trim();
-    if(certifiedEscapee&&kicker&&!/^(?:he|she|they|both|either|the winner|the champion|the challenger)$/i.test(kicker)){
+    if(/\b(?:(?:both|each) .{0,22}kick(?:ed|s|ing)? out|(?:two|three|multiple|several|repeated) (?:near[- ]falls?|kickouts?))\b/i.test(line))return false;
+    const kicker=line.match(/([^.!?,;]+?)\s+kick(?:ed|s|ing)? out\b/i)?.[1]?.trim();
+    if(certifiedEscapee&&kicker&&!/^(?:he|she|they|the winner|the champion|the challenger)$/i.test(kicker)){
      const hasEscapee=nameOccurs(kicker,certifiedEscapee);
      const hasProperName=/\b[A-Z][\p{L}'’-]{2,}\b/u.test(kicker);
      if(hasProperName&&!hasEscapee)return false;

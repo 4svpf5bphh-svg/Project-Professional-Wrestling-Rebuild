@@ -224,7 +224,7 @@ function playFilm(title:string,source:string,onFinish?:((fallback:boolean)=>void
  dialog.tabIndex=-1;
  document.body.append(dialog);
  try{dialog.showModal();}catch{finish(true);return true;}
- dialog.focus({preventScroll:true});
+ (branding?skip:dialog).focus({preventScroll:true});
  // Standalone MP4s are outside the PWA shell and /assets caches.
  timeOut(branding||legendDiscovery?5000:25000);
  video.src=source;

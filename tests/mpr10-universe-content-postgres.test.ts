@@ -29,7 +29,7 @@ test("MPR10 A1 PostgreSQL: gated series content mapping preserves user names, bo
     INSERT INTO ppw_show_series(world_id,promotion_id,series_id,name,role,event_type,cadence_weeks,anchor_week,importance,active)
     VALUES
      ($1,'promotion-003','calendar-default-flagship','NJPW Road Series','FLAGSHIP','REGULAR',1,0,68,true),
-     ($1,'promotion-003','calendar-default-special','NJPW Major Event','SPECIAL','MAJOR',13,3,87,true),
+     ($1,'promotion-003','calendar-default-special','NJPW Major Event','SPECIAL','MAJOR',52,3,87,true),
      ($1,'promotion-003','calendar-default-crown','Wrestle Kingdom','PREMIUM','MAJOR',52,13,99,true),
      ($1,'promotion-009','calendar-default-flagship','CWA Ascension','FLAGSHIP','REGULAR',2,0,58,true),
      ($1,'promotion-009','calendar-default-premium','Northstar Pro Premium','PREMIUM','MAJOR',26,24,85,true)`,
@@ -62,6 +62,10 @@ test("MPR10 A1 PostgreSQL: gated series content mapping preserves user names, bo
   assert.equal(dry.planned.length,1);
   assert.equal(dry.planned[0]!.promotionId,"promotion-003");
   assert.equal(dry.planned[0]!.proposedName,"Dominion");
+  const humanOptIn=await applyApprovedSeriesContentMapping(pool,{
+   worldId,approved:false,dryRun:true,promotionIds:["promotion-009"]
+  });
+  assert.deepEqual(humanOptIn.planned,[]);
 
   // 3. Approved test-override apply updates only ppw_show_series.name
   const applied=await applyApprovedSeriesContentMapping(pool,{
@@ -85,7 +89,7 @@ test("MPR10 A1 PostgreSQL: gated series content mapping preserves user names, bo
 
   const njpwSpecial=after.series.find(r=>r.promotion_id==="promotion-003"&&r.series_id==="calendar-default-special")!;
   assert.equal(njpwSpecial.name,"Dominion");
-  assert.equal(njpwSpecial.cadence_weeks,13,"Cadence must be untouched");
+  assert.equal(njpwSpecial.cadence_weeks,52,"Cadence must be untouched");
   assert.equal(njpwSpecial.anchor_week,3,"Anchor week must be untouched");
   // Human-controlled promotion untouched by default
   assert.equal(after.series.find(r=>r.promotion_id==="promotion-009"&&r.series_id==="calendar-default-flagship")!.name,"CWA Ascension");

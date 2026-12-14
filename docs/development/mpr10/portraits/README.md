@@ -1,16 +1,7 @@
-# MPR10 Portrait Audit Manifest & Retrieval Guide
+# MPR10 portrait inventory
 
-## Files in this directory
-- `portrait-inventory.csv` — Complete deduplicated CSV of all **786** canonical identities (643 active/market Genesis wrestlers + 143 Legend Vault identities), including stable ID, division, promotion/status, aliases, resolved path, disk dimensions/bytes, audit status, priority, reason, and exact proposed replacement filename.
-- `PRIORITY-REPLACEMENTS.md` — Actionable prioritized list for owner replacement supply:
-  - **P1A**: 6 local Legend portraits with severe crop (head cropped off) or baked PNG checkerboard backgrounds.
-  - **P1B**: 139 major-promotion active wrestlers missing portraits (initials fallback).
-  - **P2A**: 12 local Legend portraits with unmasked white boxes or secondary crop flaws.
-  - **P2B**: 42 smaller/regional active wrestlers missing portraits.
-  - **P3**: 118 free-agent / unassigned market talent missing portraits (in CSV).
-- `contact-sheets/legends-local-sheet-01.jpg` through `legends-local-sheet-04.jpg` — Readable 6x6 visual contact sheets covering **143/143** local Legend portraits (`480x624` WebP).
+[Runtime inventory](runtime-inventory.csv) covers 786 identities using the stable IDs from the authentic original-main export and current Legends catalogue. It records the display and persona names, the lookup used by the dossier resolver, the actual local or credited Commons URL, deployed dimensions and hashes, and the corresponding collectible asset for Legends. [Recovered inventory](portrait-inventory.csv) retains the original observations and provisional `genesis:...` references. Use IDs from the runtime inventory in an import.
 
-## Coverage & Visual Assessment Disclosure
-- **Local Legend portraits (`apps/web/public/assets/legends/*-portrait.webp`)**: 143/143 machine-checked (dimensions, file integrity) AND 143/143 visually inspected via the four contact sheets above.
-- **Remote Wikimedia Commons active/market portraits (`src/ui/wrestler-portrait.ts`)**: 344/643 catalogued with credited Wikimedia filenames and licences. Because this remote Antigravity environment does not permit outbound HTTP requests to `commons.wikimedia.org`, remote Commons thumbnails were **not** visually inspected in this session. Verify remote availability and licence metadata via the existing GitHub Actions workflow `.github/workflows/portrait-audit.yml` (`npm run portraits:audit` / `scripts/audit-portraits.ts`) and inspect Commons crops during owner review.
-- **Asset rights & workflow**: No images were scraped, generated, or substituted. Good existing portraits are preserved untouched. Supply owner-approved replacements using the exact proposed filenames listed in `PRIORITY-REPLACEMENTS.md`.
+All **143 Legend portraits** and **130 distinct catalogue cards** decoded from the built bundle. All portrait paths agree with the current stable-ID resolver. The deployable approved originals include overlays from the owner ZIP, so some checked-in fallback photos look different once built. The release verifier independently checked the original pack, Undertaker pilot and the exact Bobby Heenan files. The original four contact sheets are retained. The deployable sheets show the 57 changed or previously flagged assets at their actual framing. See the [owner priority list](PRIORITY-REPLACEMENTS.md) before commissioning replacements.
+
+The 643 Genesis identities resolve to **344 credited Commons URLs** and **299 initials fallbacks**. The existing Commons API returned HTTP 403 through this Cloud environment. The remote images remain unassessed for availability, dimensions, licence changes, identity and cropping. The project’s existing `portrait-audit.yml` audits Commons catalogue metadata when access is available. Missing Genesis filenames in the inventory are proposed delivery names. A later approved integration must register their stable IDs in the resolver, because the current Genesis resolver selects Commons by name and has no automatic local-file import. Legend replacement filenames already match their exact runtime paths.

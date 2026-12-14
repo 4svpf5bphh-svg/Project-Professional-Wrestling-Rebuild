@@ -37,7 +37,7 @@
 In `src/domain/show-calendar.ts`, fresh Genesis worlds already seed **10 named annual AEW PPVs** (`Revolution`, `Dynasty`, `Double or Nothing`, `Forbidden Door`, `Redemption`, `All In`, `All Out`, `WrestleDream`, `Full Gear`, `Worlds End`), whereas older existing worlds created under `majorEventIntervalWeeks = 13` may have **4 quarterly `AEW PPV` slots + 1 annual `All In`**.
 
 Changing an existing save's PPV count from 5/year to 10/year alters AEW's annual PPV revenue and appearance expense volume. Accordingly, MPR10 does **not** alter cadence silently and presents two bounded options for owner sign-off:
-1. **Option A — Rename-Only Preservation (Recommended for live/existing saves):** Keep exact existing `cadence_weeks` and `anchor_week` rows on existing saves; rename generic `AEW PPV` (`calendar-default-special`) cleanly without changing annual PPV count or financial volume. Fresh Genesis worlds retain the existing 10-PPV annual profile already in `show-calendar.ts`.
+1. **Option A — Rename-Only Preservation (Recommended for live/existing saves):** Keep exact existing `cadence_weeks` and `anchor_week` rows on existing saves; retain the generic `AEW PPV` (`calendar-default-special`) until a distinct name per existing occurrence is approved. Fresh Genesis worlds retain the existing 10-PPV annual profile already in `show-calendar.ts`.
 2. **Option B — Full 10-PPV Annual Slate Adoption on Existing Saves:** Explicitly opt-in to replace inactive/unbooked generic `AEW PPV` slots with the 10-PPV annual slate starting next season (requires separate financial/balance sign-off because it doubles AEW annual PPV volume on legacy saves).
 
 ---
@@ -69,10 +69,16 @@ Changing an existing save's PPV count from 5/year to 10/year alters AEW's annual
 1. **Zero schema migrations required:** `ppw_show_series.name` already stores display names independently of stable `series_id`, `ppw_booking_drafts.show_name`, and `ppw_completed_shows`.
 2. **Fresh Genesis adoption (after owner approval):** Once owner approves the mapping table, flipping `UNIVERSE_CONTENT_MAPPING_APPROVED = true` and updating `src/domain/show-calendar.ts` seeds the approved names for new worlds automatically.
 3. **Existing-world safe update:** Run `applyApprovedSeriesContentMapping(pool, { worldId, approved: true, dryRun: true })` to inspect the exact `PlannedSeriesRename[]` list, then apply with `dryRun: false`.
-   - **Immutable history guarantee:** Updates ONLY `ppw_show_series.name` for `active = TRUE` rows matching `GENERIC_SERIES_PATTERNS` on non-human promotions (unless explicitly targeted). Never touches:
+   - **Immutable history guarantee:** Updates ONLY `ppw_show_series.name` for `active = TRUE` rows matching `GENERIC_SERIES_PATTERNS` on non-human promotions (including when explicitly targeted). Never touches:
      - Human-authored series names (e.g., `CWA Ascension`, `CWA Weekly`, custom PPV names)
      - Already-created `ppw_booking_drafts` (`show_name`, `show_day`, `venue_id`, `status`)
      - Historical `ppw_completed_shows`, `ppw_world_news`, `ppw_ledger_events`, `ppw_show_economics`
      - `ppw_broadcast_deals`, `cadence_weeks`, `anchor_week`, `importance`, or company cash/finances
 4. **Exact rollback:** Every apply returns the exact `PlannedSeriesRename[]` (`promotionId`, `seriesId`, `previousName`, `proposedName`). Calling `rollbackSeriesContentMapping(pool, { worldId, plan })` atomically restores `ppw_show_series.name` to `previousName` inside a single `FOR UPDATE` World transaction.
 5. **Automated proof:** Verified in `tests/mpr10-universe-content.test.ts` (unit) and `tests/mpr10-universe-content-postgres.test.ts` (disposable PostgreSQL: gate block, dry-run, apply, immutable drafts/history/broadcasters/cadence/finances, and exact rollback).
+
+## Continuation decision on recurring event names
+
+The safe rename path requires a canonical company name, a known default series ID and its matching generic name. It skips human-controlled and renamed companies, inactive rows, and real promotion major series that recur more than once a year. **Revolution**, **Dominion**, **Halloween Havoc**, **Slammiversary**, **Homenaje a Dos Leyendas**, **Final Battle** and **All Star Grand Queendom** are examples for owner review on specific annual slots. They are not blanket replacements for each appearance of a recurring generic series. For a legacy save, keep the existing generic row pending an approved rotation at the existing dates, or consider the separately costed calendar change. Fresh defaults come from the original-derived cadence multiplied by the existing engine interval and the current built-in profiles. An event slot alone does not grant a broadcaster or change premium eligibility.
+
+All promoter names, roles, company ownership notes and portrait filenames above are proposals. The recovered research does not establish the role or legal entity at the simulated start for every promotion. The shipped dossier uses the existing in-game name and public house style, with a generic promoter role and approved crest or initials. Canonical creative leadership and legal ownership need era-specific confirmation before adopting the pack.
