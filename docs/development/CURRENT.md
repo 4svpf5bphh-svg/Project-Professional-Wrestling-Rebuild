@@ -1,4 +1,9 @@
-# Current PPW development state — MPR10 commissioned
+# Current PPW development state — MPR10 recovery and continuation
+
+## 2026-12-14 — MPR10 Antigravity recovery / Codex continuation
+
+Sonnet rescued unfinished implementation at 31593e82dcdc9bbc56139220177f77081aba6287 (60 files, one commit). A–D reported implemented and targeted tests passed individually; not release-certified. B local portrait inventory/contact sheets, 344 remote images uninspected, cinematic logo audit/approved film integration pending; E raw 26-week runs invalid as three-way comparison (all disciplined/delegated offers rejected; recommendation submitted manually, recurring ledger misreads wages/staff); F evidence and full integrated verification pending. Hosted runs 49408086753 / 49408087020 launched on recovery. See [continuation](mpr10/CODEX-CONTINUATION.md) and [recovery note](mpr10/RECOVERY-CHECKPOINT.md). Personal Codex sole writer; owner-approved PPV attachment verified separately, no unapproved content/finance changes. No production or cron.
+
 
 ## 2026-12-14 — MPR10 commissioned
 
