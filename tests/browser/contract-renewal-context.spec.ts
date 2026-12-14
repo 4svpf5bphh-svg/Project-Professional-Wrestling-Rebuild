@@ -226,6 +226,7 @@ for(const width of [320,390]){
    if(data.method==="contracts")return r.fulfill({json:{
     year:1,week:29,currentWeekIndex:28,worldRevision:8,canEdit:true,
     hasTalentManager:true,spendingPlan:null,
+    rightHand:{character:"SYBLE",weekIndex:28,editorialOptIn:false,items:[]},
     talentManager:{staffId:"shaw",name:"Rowan Shaw",insight:85},
     talentBudget:{cash:7500000,currentGuarantees:2200},
     roster:[takeshita],requests:[],renewals:[],offers:[],
@@ -242,8 +243,12 @@ for(const width of [320,390]){
   const card=page.locator(".ppw-contract-card").first();
   await card.locator(":scope > summary").click();
   await card.getByRole("button",{name:"Negotiate a new package"}).click();
-  await expect(card.locator(".ppw-contract-manager-recommendation"))
-   .toContainText("52 weeks, 24 dates");
+  const brief=card.locator(".ppw-contract-manager-recommendation");
+  await expect(brief).toContainText("Syble · Renewal brief");
+  await expect(brief).toContainText("52 weeks, 24 dates");
+  await expect(brief).toContainText("Market estimate from Rowan Shaw");
+  await expect(card.locator(".ppw-contract-cost-quote")).toContainText("Example term cost · 14 of 24 dates");
+  await expect(card.locator(".ppw-contract-cost-quote")).toContainText("Fee per worked date");
   await card.getByRole("button",{name:"Use recommended terms"}).click();
   const dates=card.getByLabel("Purchased dates for Konosuke Takeshita");
   await expect(dates).toHaveValue("24");

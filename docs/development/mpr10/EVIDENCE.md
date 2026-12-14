@@ -31,7 +31,7 @@ The manager-initiated rest command fingerprints wrestler, promotion and duration
 
 Dossiers reuse the bounded published Industry input. Their tests cover a public broadcast, suppression of an unpublished item, neutral role copy and zero extra Industry RPCs. The safe future mapping excludes repeated real event slots and all active human companies. The owner-provided live logs give reason codes but no retained rejected copy. The Wire fixture reconstructs public Y2 W2 cases from the current certified match shape. It verifies both accepted body paraphrases and field-level rejection of a reversed outcome, invented opponent, specific spot, title, signing and private claims. No new dispatch path.
 
-The thumbnail audit used the real build asset and stable ID resolvers. Six apparent local portrait issues were already corrected by the approved overlays. Eleven confirmed frames warrant owner review and all 344 external portraits remain unassessed after a Commons HTTP 403. [Portrait evidence](portraits/README.md)
+The thumbnail audit used the real build asset and stable ID resolvers. Six apparent local portrait issues were already corrected by the approved overlays. Eleven confirmed portrait defects warrant owner review and all 344 external portraits remain unassessed after a Commons HTTP 403. [Portrait evidence](portraits/README.md)
 
 ## Integrated local verification
 
@@ -40,6 +40,8 @@ The thumbnail audit used the real build asset and stable ID resolvers. Six appar
 - In a signed Head Booker comparison, a wrestler present in the preview was omitted after accepting a manager rest request. Same-payload retry replayed the receipt. In a separate authentic Northstar fixture, Samoa Joe agreed to rest through Week 3. The next due card certified with four other performers. World Lock settled the promise at week index 2 as `FULFILLED / REST_HONOURED` with zero trust change.
 - Identical 13-company signed workloads on released MPR9.1 and the continuation code both used four weekly requests, 1,217 SQL statements, 1,109 changed rows and zero provider calls. Both certified 13 shows. Home, Business, Planner, Booking and certified Results used 4, 4, 4, 8 and 7 SQL statements respectively in both versions. The promoter dossier makes no extra Industry read.
 - The three current-rules financial scenarios completed all 26 weeks with cash reconciliation across 39 promotion outcomes. See the [assessment](FINANCIAL-ASSESSMENT.md) for confirmed manual offers, actual delegated renewals, usage and cohort limits.
+
+The final voice audit routes recruitment and renewal briefs through the selected Right Hand. Talent Manager estimates and delegated actions are still available. The renewal quote now shows fixed outlay, the exact appearance fee and an illustrative 60% usage case. The historical Road Agent report keeps its factual observations, with its optional management follow-up shown in the existing Right Hand brief when that brief has no current editorial item. No extra read or provider call. [Signed 390px Premium Live capture](captures/mpr10-premium-live-390.png)
 
 ## Hosted requirements and owner review
 

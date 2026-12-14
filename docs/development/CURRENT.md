@@ -1,5 +1,9 @@
 # Current PPW development state — MPR10 recovery and continuation
 
+## 2026-12-14 · MPR10 · final adviser routing
+
+Recruitment, renewal and post-show advice now use the active Right Hand throughout. The Contract Desk exposes fixed wages, per-date fees and a clearly labelled usage example while preserving the specialist’s estimates and delegation. Signed playback, exact financial evidence and the final hosted gates are tracked in [evidence](mpr10/EVIDENCE.md).
+
 ## 2026-12-14 · MPR10 · integrated verification candidate
 
 All three 26-week authentic finance cases certified. Morgan Hartley used the actual delegated queue for 12 activated renewals. All 39 company balances reconcile. The matched 13-company benchmark preserves the release’s SQL and request counts. Signed player checks and original cinematic and portrait findings are in [evidence](mpr10/EVIDENCE.md). Verify rebuild and authentic Genesis must finish at the same exact remote tip. Owner choices remain gated.

@@ -931,6 +931,8 @@ function mountCompletedContent(root:HTMLElement,show:CompletedShowView,port:Resu
  }
  if(!show.entries.length)timeline.append(node("p","ppw-muted","There are no recorded card items."));
  const report=show.staffReport;
+ const observations=report?postShowStaffObservations(show)
+  .filter(observation=>observation.key!=="standout"):[];
  const management=node("section","ppw-post-show-brief ppw-right-hand-panel");
  management.setAttribute("aria-label","Post-show review");
  const renderDebrief=(brief?:RightHandBrief)=>{
@@ -940,6 +942,8 @@ function mountCompletedContent(root:HTMLElement,show:CompletedShowView,port:Resu
   const {actions,highlights}=postShowHandoff({...show,assistantCharacter:character});
   const voice=brief?.items.find(item=>item.category==="RESULTS"&&item.id===show.showId);
   if(voice)management.append(node("p","ppw-right-hand-voice",voice.copy));
+  else if(!observations.length&&report?.recommendation)
+   management.append(node("p","ppw-road-agent-next",report.recommendation));
   const choices=node("div","ppw-next-show-actions");
   for(const task of actions){
    const item=node("article","ppw-next-show-choice");
@@ -1057,15 +1061,6 @@ function mountCompletedContent(root:HTMLElement,show:CompletedShowView,port:Resu
    node("strong","",report.headline),
    node("p","ppw-road-agent-voice",report.praise),
    node("p","ppw-road-agent-voice",report.concern));
-  // Show the concrete evidence even when it came from the show's
-  // strongest match: a real injury or nine-minute overrun still needs care.
-  // These are bounded verified notes, never fabricated staff conversations.
-  const observations=postShowStaffObservations(show)
-   .filter(observation=>observation.key!=="standout");
-  // Avoid turning a strong match into another generic 'one to build on'
-  // card. The rating is already in The Night in Numbers and the report.
-  if(!observations.length&&report.recommendation)
-   office.append(node("p","ppw-road-agent-next",report.recommendation));
   if(observations.length){
    const specific=node("div","ppw-road-agent-observations");
    specific.append(node("strong","","On my desk tonight"));

@@ -284,12 +284,13 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
    pitch.append(el("span","ppw-directory-manager-eyebrow",
     rightHandLabel(rh,"OFFER BRIEF").toUpperCase()),
     el("h4","","Suggested opening terms"),
-    el("p","ppw-directory-manager-voice",proposed.voice),
     el("small","",
      "Market estimate from "+proposed.managerName+" (Talent Manager) · "+proposed.availability));
    if(fromProposal){
-    pitch.append(el("div","ppw-directory-manager-price",
-     money(proposed.projectedCommitment)+" maximum full-term cost"),
+    const term=fromProposal.weeks+" weeks"+
+     (fromProposal.family==="EXCLUSIVE"?" exclusive":", "+fromProposal.dates+" dates");
+    pitch.append(el("p","ppw-directory-manager-voice",term),
+     el("div","ppw-directory-manager-price",money(proposed.projectedCommitment)+" maximum full-term cost"),
      el("small","",proposed.willingness));
     if(proposed.affordability)pitch.append(el("p","",proposed.affordability));
     if(proposed.bookingContext)pitch.append(el("small","",proposed.bookingContext));
