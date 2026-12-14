@@ -1,5 +1,9 @@
 # Current PPW development state — MPR9.1 commissioned
 
+## 2026-12-14 · MPR9.1 · Locked recovery test
+
+Verify rebuild reached the signed locked-capacity test after passing the freshness and poster budgets. The test now checks the provisional recovery message, the unchanged World phase and contract dates before the operator acts, and actual certification after recovery. The existing pre-lock consent test still expects unanimous approval. Verify both workflows on this tip. [Evidence](mpr9-1/EVIDENCE.md)
+
 ## 2026-12-14 · MPR9.1 · Signed freshness and image budgets
 
 The preceding candidate passed authentic Genesis, hosted Chromium smoke, WebKit and unit checks. The signed freshness probe now returns the active tenure in its original one SQL statement. An inactive membership returns the signed-access denial. Both signed poster journeys retained their one-query image reads. Verify both hosted workflows on this tip. [Evidence](mpr9-1/EVIDENCE.md)
