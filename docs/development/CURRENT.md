@@ -1,5 +1,9 @@
 # Current PPW development state — MPR9 commissioned
 
+## 2026-12-14 · MPR9 · Hosted fixture reliability
+
+The integrated candidate passed all 328 local PostgreSQL checks and signed Genesis passed on its hosted retry. Verify rebuild exposed two intermittent legacy fixtures after the signed journeys. The venue case now fixes the World identity that seeds its bookings. The correspondence case holds the mocked reply while it verifies the existing claim blocks the concurrent update, then checks disclosure before publication. The signed Genesis fixture waits for authenticated session readiness before onboarding. Resume from the remote assignment tip and verify both hosted gates at that SHA. [Evidence and run history](mpr9/EVIDENCE.md)
+
 ## 2026-12-14 · MPR9 · Final tenure and integration checks
 
 The handover withdraws queued renewals from the former controller’s tenure. Authentic Genesis partnership verifies normal off-weeks without consent or fabricated results. The targeted compatibility cases passed for Backstage, show economics and the eligible-promotion comparison. The branch has a real signed 2/3/5-manager Chromium journey, genuine Genesis progression and handover tests, a matched 13-promotion workload, and two identical populated migration rehearsals. The first hosted checkpoint exposed the original AI fallback flag and a default signed read budget. The candidate preserves both. See [MPR9 evidence](mpr9/EVIDENCE.md) for verified policies, exact-tip gate history and release review. No live enablement has been authorised.

@@ -33,7 +33,9 @@ test("claimed Genesis promotions can loan, book and certify together",async({pag
     await p.getByRole("textbox",{name:"Player ID"}).fill(playerId);
     await p.getByRole("textbox",{name:"Private access code"}).fill(accessCode);
     await p.getByRole("button",{name:"Sign in",exact:true}).click();
-    await expect.poll(async()=>(await session(p)).overview?.membership).toBe("NONE");
+    await expect.poll(async()=>(await p.request.get(host.origin+"/api/session")).status()).toBe(200);
+    const signed=await session(p);
+    expect(signed.overview?.membership).toBe("NONE");
     async function onboarding(route:string,state:Awaited<ReturnType<typeof session>>,extra:Record<string,unknown>={}){
      const result=await p.request.post(host.origin+route,{
       headers:{origin:host.origin,"x-ppw-csrf":state.csrfToken},
@@ -42,7 +44,7 @@ test("claimed Genesis promotions can loan, book and certify together",async({pag
      expect(result.ok()).toBe(true);
      expect(await result.json()).toMatchObject({status:"APPLIED"});
     }
-    await onboarding("/api/join",await session(p));
+    await onboarding("/api/join",signed);
     const joined=await session(p);
     console.log("Picker sample",JSON.stringify(host.samples.at(-1)));
     await p.reload();

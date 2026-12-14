@@ -412,9 +412,14 @@ test("Weekly correspondence enriches the controller's recorded decision once in 
    await startWorldUpdating(tx,{worldId,year:1,week:2});
   });
   let calls=0;
+  let enterTransport!:()=>void, releaseReply!:()=>void;
+  const inFlight=new Promise<void>(resolve=>{enterTransport=resolve;});
+  const holdReply=new Promise<void>(resolve=>{releaseReply=resolve;});
   const generatedReply="I want to see intent turn into action at Home Wrestling, rather than be left waiting again.";
   const transport:typeof fetch=async(_url,init)=>{
    calls++;
+   enterTransport();
+   await holdReply;
    const payload=JSON.parse(String(init?.body));
    const context=JSON.parse(payload.messages[1].content);
    assert.equal(context.length,1);
@@ -428,13 +433,19 @@ test("Weekly correspondence enriches the controller's recorded decision once in 
   const route={...sol,...openAiIncentiveModel("DIALOGUE")};
   const updateScope={worldId,year:1,week:2};
   const deps={dialogueComplex:{selected:true,config:route},transport};
-  // Concurrent World Updating calls dispatch at most once.
-  const [a,b]=await Promise.all([
-   processWorldUpdate(db.pool,updateScope,deps),
-   processWorldUpdate(db.pool,updateScope,deps)
-  ]);
+  // Keep the first invocation in transport while the second checks the existing claim.
+  const preparing=processWorldUpdate(db.pool,updateScope,deps);
+  try{
+   await Promise.race([inFlight,preparing.then(()=>{throw Error("Correspondence did not reach transport");})]);
+   const concurrent=await processWorldUpdate(db.pool,updateScope,deps);
+   assert.equal(concurrent?.status,"BLOCKED");
+   assert.deepEqual(concurrent?.blockers,["WORLD_UPDATE_IN_PROGRESS"]);
+  }finally{
+   releaseReply();
+   await preparing;
+  }
   assert.equal(calls,1);
-  assert.ok([a,b].some(r=>r?.steps.some(s=>s.action==="PREPARE_WRESTLER_CORRESPONDENCE")));
+  assert.ok((await preparing)?.steps.some(s=>s.action==="PREPARE_WRESTLER_CORRESPONDENCE"));
   // While still in UPDATING (before PUBLIC publication), Week 3 reply is NOT disclosed early.
   const midUpdate=await readPortablePersonaWorkspace(db.pool,{worldId,promotionId,playerId,personId});
   assert.equal(midUpdate.conversations.find(item=>item.conversationId===conversationId)?.editorialReply,undefined);
