@@ -80,8 +80,8 @@ test("320px Talent Market keeps talent visible, remembers scouting filters, and 
  await expect(offer.getByText(/Year 1 Week 6/)).toBeVisible();
  await offer.getByRole("button",{name:/One night only/}).click();
  await expect(offer.getByText(/One-night booking available in Year 1 Week 6/)).toBeVisible();
- await expect(offer.locator(".ppw-directory-contract-estimate")).toContainText("POTENTIAL FULL-TERM COST");
- await expect(offer.getByRole("button",{name:"Use my recommendation"})).toBeVisible();
+ await expect(offer.locator(".ppw-directory-contract-estimate")).toContainText(/MAXIMUM OFFER COST|ALL-DATES MAXIMUM/);
+ await expect(offer.getByRole("button",{name:"Apply Talent Manager terms"})).toBeVisible();
  await offer.getByRole("button",{name:/Long term/}).click();
  await expect(offer.getByText(/52 weeks · 40 dates/)).toBeVisible();
  await offer.getByRole("button",{name:"Customise this offer"}).click();

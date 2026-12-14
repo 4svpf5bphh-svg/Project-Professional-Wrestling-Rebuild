@@ -1,5 +1,5 @@
 import {storySummary} from "../domain/story-commitment.js";
-import {appendRightHand} from "./right-hand.js";
+import {activeRightHandCharacter,appendRightHand,rightHandLabel} from "./right-hand.js";
 import {programmeHeatBand} from "../domain/programme-signals.js";
 import {createChoiceDialog} from "./choice-dialog.js";
 import {activateWorkspaceRoot} from "./workspace-root.js";
@@ -785,8 +785,9 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
      recentWinnerSide:latestMatch.winnerSide
     });
     const next=element("section","ppw-programme-decisions");
-    next.append(element("h4","","Result fallout"),
-     element("p","","Choose how the last result shapes the rivalry."));
+    const rh=activeRightHandCharacter(view.rightHand);
+    next.append(element("h4","",rightHandLabel(rh,"Result fallout")),
+     element("p","",suggested.observation+" "+suggested.suggestion));
     const options=element("div","ppw-programme-decision-actions");
     for(const idea of suggested.options){
      const selected=p.latestFollowUp?.choice===idea.choice&&

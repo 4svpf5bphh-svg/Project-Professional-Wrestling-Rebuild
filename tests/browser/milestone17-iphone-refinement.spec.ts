@@ -251,7 +251,9 @@ test("signed iPhone refinement workspaces remain readable and reachable",async({
    await capture("promoter-relations",relations);
    await page.keyboard.press("Escape");
    await go("news");
-   await expect(page.getByRole("button",{name:"Make a media play"})).toBeVisible();
+   await expect(page.getByRole("navigation",{name:"News desks"}).getByRole("button")).toHaveCount(2);
+   await expect(page.getByRole("button",{name:"Make a media play"})).toHaveCount(0);
+   await expect(page.getByRole("button",{name:"Promoter Relations",exact:true})).toBeVisible();
    await capture("media");
    await capture("media-highlights",page.locator(".ppw-news-poster").first());
    await capture("media-angle",page.locator(".ppw-news-poster").last());
@@ -423,7 +425,7 @@ test("signed Staff Meeting groups private advice and keeps settings and consulta
    await concern.locator("summary").click();
    await expect(concern.getByRole("button",{name:"Review contract"})).toBeVisible();
    await expect(concern.getByRole("button",{name:"Open conversation"})).toBeVisible();
-   await expect(page.getByText(/Financial adviser · Spending room/)).toBeVisible();
+   await expect(page.getByText(/(?:Brick|Syble|Your Right Hand) · Spending room/)).toBeVisible();
    await page.getByText("Other departments",{exact:true}).click();
    await expect(page.getByText("Vacant · no specialist employed").first()).toBeVisible();
    await page.getByText("Other departments",{exact:true}).click();

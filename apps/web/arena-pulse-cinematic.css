@@ -1,17 +1,26 @@
 .ppw-cinematic-dialog {
- color:#f2f6ff; background:#05080c; border:1px solid #526779; border-radius:16px; margin:auto;
- padding:12px; width:min(480px,calc(100% - 20px)); max-width:none;
- max-height:calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow:auto;
+ color:#f2f6ff; background:#000; border:0; border-radius:0; margin:0;
+ padding:0; width:100%; max-width:none; height:100dvh; max-height:none;
+ box-sizing:border-box; overflow:hidden;
 }
-.ppw-cinematic-dialog::backdrop { background:#000e; }
-.ppw-cinematic-title { margin:0 0 8px; color:#f4d28f; text-align:center; font:800 16px/1.4 system-ui,sans-serif; }
-.ppw-cinematic-dialog video { display:block; width:100%; height:min(69dvh,760px); object-fit:contain; background:#000; }
-.ppw-cinematic-status { margin:4px 0; color:#c6d3df; min-height:1em; font:500 12px/1.4 system-ui,sans-serif; text-align:center; }
-.ppw-cinematic-controls { display:flex; justify-content:center; flex-wrap:wrap; gap:6px; }
+.ppw-cinematic-dialog[open] {
+ position:fixed; inset:0; display:grid;
+ grid-template-rows:auto minmax(0,1fr) auto auto;
+ justify-items:center; align-items:center;
+ padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right))
+  max(14px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+}
+.ppw-cinematic-dialog::backdrop { background:#000; }
+.ppw-cinematic-dialog:focus { outline:none; }
+.ppw-cinematic-title { margin:0 0 8px; color:#f4d28f; text-align:center; font:800 16px/1.35 system-ui,sans-serif; z-index:2; }
+.ppw-cinematic-dialog video { display:block; width:100%; height:100%; min-height:0; object-fit:contain; background:#000; }
+.ppw-cinematic-status { margin:4px 0; color:#c6d3df; min-height:1em; font:500 12px/1.4 system-ui,sans-serif; text-align:center; z-index:2; }
+.ppw-cinematic-controls { display:flex; justify-content:center; flex-wrap:wrap; gap:8px; z-index:2; }
 .ppw-cinematic-controls button,.ppw-cinematic-offer .ppw-cinematic-watch,#ppw-account-profile .ppw-cinematic-previews button {
  color:#f1f6ff; background:#172b3b; border:1px solid #63859b; border-radius:10px; padding:9px 11px;
  min-height:44px; font:750 13px/1.3 system-ui,sans-serif; cursor:pointer;
 }
+.ppw-cinematic-controls button:focus:not(:focus-visible) { outline:none; }
 .ppw-cinematic-offer { margin:8px 0; display:flex; flex-direction:column; align-items:flex-start; gap:4px; min-width:0; }
 .ppw-cinematic-offer .ppw-cinematic-watch { background:#e9c785; border-color:#f2d49c; color:#14202c; }
 .ppw-cinematic-note { font:600 12px/1.4 system-ui,sans-serif; color:inherit; }

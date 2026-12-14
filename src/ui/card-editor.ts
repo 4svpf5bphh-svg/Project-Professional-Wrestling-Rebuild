@@ -5,7 +5,7 @@ import {storyLabel,storySummary,type StoryClause} from "../domain/story-commitme
 import {shortBroadcastLoss} from "../domain/show-delivery.js";
 import type {readBookingSkeletons,changeBookingSkeleton} from "../db/booking-skeletons.js";
 import type {SkeletonSlot} from "../domain/booking-skeleton.js";
-import {appendRightHand} from "./right-hand.js";
+import {activeRightHandCharacter,appendRightHand,rightHandLabel} from "./right-hand.js";
 import {bookingPacingStyle,evaluateArchivedMatchPacing,type ShowFlowReasonCode}
  from "../simulation/legacy/show-pacing.js";
 import type {MatchIntent} from "../simulation/legacy/types.js";
@@ -348,11 +348,14 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   });
   if(!suggestion)return null;
   const colleague=view?.advisers?.find(p=>p.role===suggestion.role);
+  const rh=activeRightHandCharacter(view?.rightHand);
+  const sourceLabel=colleague?.name?
+   "from "+colleague.name+" ("+nice(suggestion.role)+")":
+   suggestion.role==="HOUSE"?"House safety":nice(suggestion.role);
   const panel=el("section","ppw-booking-choice-panel");
   panel.dataset.level=suggestion.level.toLowerCase();
   panel.append(el("span","ppw-booking-choice-role",
-   colleague?.name??(suggestion.role==="HOUSE"?"House safety":
-    nice(suggestion.role))),
+   rightHandLabel(rh,sourceLabel)),
    el("strong","",suggestion.title),
    el("p","",suggestion.message));
   panel.append(button(suggestion.actionLabel,()=>{
@@ -3017,21 +3020,22 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
       if(projected.overBy)airtime.dataset.level="watch";
       brief.append(airtime);
       const staff=slotNotes(slotId);
-      brief.append(el("h4","","Your staff's assessment"));
+      const rh=activeRightHandCharacter(view.rightHand);
+      brief.append(el("h4","",rightHandLabel(rh,"Booking brief")));
       if(staff.length){
        for(const finding of staff){
         const item=el("div","ppw-guide-review-note");
         item.dataset.level=finding.level.toLowerCase();
         const colleague=view.advisers?.find(x=>x.role===finding.role);
-        item.append(el("span","",finding.role==="HOUSE"?"House safety":
-         (colleague?.name?colleague.name+" · ":"")+
-          nice(finding.role)),
+        const source=finding.role==="HOUSE"?"House safety":
+         (colleague?.name?"from "+colleague.name+" ("+nice(finding.role)+")":nice(finding.role));
+        item.append(el("span","",rightHandLabel(rh,source)),
          el("strong","",finding.title),
          el("p","",finding.message));
         brief.append(item);
        }
       }else brief.append(el("p","ppw-guide-reviewed-clear",
-       "No specific staff concerns on this booking."));
+       "No specific booking concerns flagged on this slot."));
       // Keep the direct fix next to its staff diagnosis, above the statistics.
       const decision=bookingChoicePanel(slotId);
       if(decision)brief.append(decision);

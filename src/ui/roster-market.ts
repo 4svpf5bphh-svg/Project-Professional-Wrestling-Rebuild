@@ -19,6 +19,8 @@ import {recommendTalentOffer,type TalentOfferProfile} from "../domain/talent-off
 import {CONTRACT_TERM_PRESETS,applyContractTermPreset,selectedContractTermPreset}
  from "../domain/contract-term-presets.js";
 import type {StaffRole} from "../domain/world-staff.js";
+import type {RightHandCharacter} from "../domain/right-hand.js";
+import {activeRightHandCharacter,rightHandContractLead,rightHandLabel,rightHandName} from "./right-hand.js";
 export type WrestlerDirectoryData=Awaited<ReturnType<typeof readWrestlerDirectory>>;
 export interface RosterMarketPort{
  load(filter:DirectoryFilter):Promise<WrestlerDirectoryData>;
@@ -32,6 +34,7 @@ export interface RosterMarketPort{
  openIndustry?():void;
  backToBooking?():void;
  backToHome?():void;
+ rightHand?():RightHandCharacter|null|undefined;
 }
 const el=(tag:string,cls="",value="")=>{
  const x=document.createElement(tag);x.className=cls;x.textContent=value;return x;
@@ -109,14 +112,24 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
  // disclosure across server refreshes without storing private World data.
  let filtersExpanded=false,attributesExpanded=false;
  let cardLens:"AUDIENCE"|"ABILITY"|"CONTRACTS"="AUDIENCE";
+ let manualLens=false;
  let comparing=false,quickFiltersOpen=false;const compared=new Set<string>();
  const ready=(p:WrestlerDirectoryData["people"][number])=>p.medicalWeeksRemaining==null&&!(p.startsInWeeks&&p.startsInWeeks>0)&&(p.remainingDates===null||p.remainingDates>0);
  // Like the booking picker, these act on the loaded roster page only.
  // Server-backed division, role, search and sort remain comprehensive.
  const quickChips=new Set<"AVAILABLE"|"FACE"|"HEEL"|"POPULAR"|"DATES"|"CHAMPIONS">();
  let querySerial=0,restoreSortFocus=false;
+ const lensForSort=(sort:DirectoryFilter["sort"]):"AUDIENCE"|"CONTRACTS"|null=>
+  sort==="FEE_LOW"||sort==="FEE_HIGH"||sort==="PAY_LOW"||sort==="PAY_HIGH"||
+  sort==="DATES_LOW"||sort==="DATES_HIGH"||sort==="EXPIRY"?"CONTRACTS":
+  sort==="POPULARITY"||sort==="RECOGNITION"||sort==="MOMENTUM"||sort==="OVERNESS"?"AUDIENCE":null;
  function pick(next:Partial<DirectoryFilter>){
-  filter={...filter,...next,offset:0};void load();
+  filter={...filter,...next,offset:0};
+  if(filter.view==="ROSTER"&&next.sort!==undefined&&!manualLens){
+   const matched=lensForSort(next.sort);
+   if(matched)cardLens=matched;
+  }
+  void load();
  }
  async function load(){
   const current=++querySerial;compared.clear();loading=true;error="";render();
@@ -265,27 +278,29 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
    },sending));
    editor.append(notice);
   }
+  const rh=port.rightHand?.()??activeRightHandCharacter();
   if(proposed){
    const pitch=el("section","ppw-directory-manager-proposal");
    pitch.append(el("span","ppw-directory-manager-eyebrow",
-    proposed.managerName+" · TALENT MANAGER"),
-    el("h4","","My recommendation"),
+    rightHandLabel(rh,"OFFER BRIEF").toUpperCase()),
+    el("h4","","Suggested opening terms"),
     el("p","ppw-directory-manager-voice",proposed.voice),
-    el("small","",proposed.availability));
+    el("small","",
+     "Market estimate from "+proposed.managerName+" (Talent Manager) · "+proposed.availability));
    if(fromProposal){
     pitch.append(el("div","ppw-directory-manager-price",
-     money(proposed.projectedCommitment)+" potential full-term cost"),
+     money(proposed.projectedCommitment)+" maximum full-term cost"),
      el("small","",proposed.willingness));
     if(proposed.affordability)pitch.append(el("p","",proposed.affordability));
     if(proposed.bookingContext)pitch.append(el("small","",proposed.bookingContext));
-    const apply=btn("Use my recommendation",()=>{
+    const apply=btn("Apply Talent Manager terms",()=>{
      Object.assign(draft,fromProposal);
      render();
     });
     apply.className+=" ppw-directory-manager-apply";
     pitch.append(apply);
    }
-   editor.append(openAdvancedTerms.has(personId)?disclosure("Talent Manager recommendation",pitch):pitch);
+   editor.append(openAdvancedTerms.has(personId)?disclosure(rightHandLabel(rh,"Offer brief"),pitch):pitch);
   }
   const signingWindowNote=el("p","ppw-directory-offer-timing");
   const capacityNote=el("p","ppw-directory-offer-timing");
@@ -380,7 +395,7 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
    const quote=el("section","ppw-directory-contract-estimate");
    const affordability=el("section","ppw-directory-affordability");
    const adviser=el("section","ppw-directory-adviser");
-   const adviserHeading=el("h4","","Talent Manager · financial concerns");
+   const adviserHeading=el("h4","",rightHandLabel(rh,"Contract trade-offs"));
    adviser.append(adviserHeading);
    const adviserContents=el("div","ppw-directory-adviser-content");
    adviser.append(adviserContents);
@@ -392,28 +407,43 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
     const dates=draft.family==="ONE_OFF"?1:draft.family==="EXCLUSIVE"?0:draft.dates;
     const projection=forecastContractCost({weeks,dates,weeklyGuarantee:guarantee,
      appearanceFee:appearance,signingBonus:draft.bonus});
+    const fixedCommitment=projection.guaranteedWages+projection.oneTimeBonus;
+    const hasVariableDates=draft.family==="LIMITED_NON_EXCLUSIVE"&&dates>1&&appearance>0;
+    const plausibleDates=hasVariableDates?Math.min(dates,Math.max(1,Math.round(dates*0.6))):dates;
+    const plausibleCost=fixedCommitment+plausibleDates*appearance;
     quote.replaceChildren();
     const costHeading=el("div","ppw-directory-contract-estimate-top");
-    costHeading.append(el("span","","POTENTIAL FULL-TERM COST · ALL DATES USED"),
+    costHeading.append(el("span","",
+     hasVariableDates?"ALL-DATES MAXIMUM · 100% WORKED":
+     draft.family==="EXCLUSIVE"?"GUARANTEED FULL-TERM COST":"MAXIMUM OFFER COST"),
      el("strong","",money(projection.plannedFullTermCost)),
      el("small","ppw-directory-guaranteed",
-      "Guaranteed wages + signing bonus: "+
-      money(projection.guaranteedWages+projection.oneTimeBonus)));
+      "Guaranteed term cost (wages + bonus): "+money(fixedCommitment)+
+      (draft.family==="EXCLUSIVE"?" · $0 per appearance":
+       " · Per-date fee: "+money(appearance))));
     quote.append(costHeading);
     const breakdown=el("div","ppw-directory-contract-breakdown");
-    const costRow=(title:string,amount:number)=>{
+    const costRow=(title:string,amount:string)=>{
      const row=el("div","ppw-directory-contract-cost-row");
-     row.append(el("span","",title),el("strong","",money(amount)));
+     row.append(el("span","",title),el("strong","",amount));
      breakdown.append(row);
     };
-    costRow(weeks+" week"+(weeks===1?"":"s")+" × "+money(guarantee)+
-     " guaranteed wages",projection.guaranteedWages);
-    if(dates>0)costRow(dates+" date"+(dates===1?"":"s")+" × "+money(appearance)+
-     " appearance fee",projection.plannedAppearanceFees);
-    costRow("One-time signing bonus",projection.oneTimeBonus);
-    if(custom)quote.append(breakdown);
+    costRow("Guaranteed term ("+weeks+" wk"+(weeks===1?"":"s")+" × "+money(guarantee)+")",
+     money(projection.guaranteedWages));
+    if(draft.bonus>0||custom)costRow("Signing bonus (due on acceptance)",money(projection.oneTimeBonus));
+    if(hasVariableDates){
+     costRow(dates+" dates × "+money(appearance)+" conditional fees",money(projection.plannedAppearanceFees));
+     costRow("Plausible usage (~60% · "+plausibleDates+" of "+dates+" dates)",money(plausibleCost));
+     costRow("All-dates maximum (100% · all "+dates+" worked)",money(projection.plannedFullTermCost));
+    }else if(dates>0){
+     costRow(dates+" date"+(dates===1?"":"s")+" × "+money(appearance)+" per-date fee",
+      money(projection.plannedAppearanceFees));
+    }
+    quote.append(breakdown);
     quote.append(el("small","ppw-directory-contract-assumption",
-     "Includes wages, bonus and all planned appearances. Only worked dates incur appearance fees."));
+     hasVariableDates?
+      "Assumptions: guaranteed wages and signing bonus are fixed; per-date fees are conditional and paid only when booked. Plausible usage illustrates ~60% of dates worked; maximum assumes all "+dates+" dates are worked.":
+      "Fixed wages and signing bonus apply on acceptance. Appearance fees are conditional and only incurred on worked dates."));
     affordability.replaceChildren();
     const company=view?.offerBudget;
     if(company){
@@ -442,14 +472,16 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
      affordability.append(cashStress);
      const wageRoom=company.weeklyWageLimit===null?null:
       company.weeklyWageLimit-company.weeklyGuarantees-guarantee;
+     const reserveRoom=company.cashReserve===null?null:reservedCash-company.cashReserve;
      const baseline=company.weeklyIncome===null||company.weeklyOverhead===null?null:
       company.weeklyIncome-company.weeklyOverhead-
       company.weeklyGuarantees-company.weeklyStaffPayroll;
      const postMargin=baseline===null?null:baseline-guarantee;
-     // The full contract cost already sits immediately above this panel.
-     // Only show the four implications that change a managerial decision.
      const lines:[string,string][]=[
       ["Cash after signing bonus",money(reservedCash)],
+      ...(reserveRoom===null?[]:[["Cash reserve impact",
+       reserveRoom>=0?money(reserveRoom)+" above reserve":
+       money(-reserveRoom)+" below reserve"] as [string,string]]),
       ["Weekly wage room",wageRoom===null?
        "No spending plan":wageRoom>=0?money(wageRoom):money(-wageRoom)+" over limit"],
       ["Weekly operating room",postMargin===null?
@@ -459,41 +491,68 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
       row.append(el("span","",title),el("strong","",value));affordability.append(row);}
      const expectedVariableWeek=(projection.plannedAppearanceFees+
       projection.oneTimeBonus)/Math.max(1,weeks);
+     const plausibleVariableWeek=(plausibleDates*appearance+draft.bonus)/Math.max(1,weeks);
      const variablePressure=postMargin!==null&&
       expectedVariableWeek>postMargin;
+     const plausiblePressure=postMargin!==null&&plausibleVariableWeek>postMargin;
      const realRisk=wageRoom!==null&&wageRoom<0||
-      company.cashReserve!==null&&reservedCash<company.cashReserve||
+      reserveRoom!==null&&reserveRoom<0||
       postMargin!==null&&postMargin<0||variablePressure;
      affordability.dataset.risk=String(realRisk);
      if(realRisk)affordability.append(el("p","ppw-directory-affordability-warning",
       variablePressure?
-       "Working every purchased date would exceed the available recurring "+
-       "cashflow on average. Reconsider the dates, fees or deal length.":
+       "Working every purchased date would exceed available recurring cashflow on average"+
+       (hasVariableDates&&!plausiblePressure?", though ~60% usage fits within recurring margin.":". Reconsider the dates, fees or deal length."):
        "This offer exceeds your weekly wage room or planned cash reserve. "+
-       "You can still propose it, but review the terms first."));
+       "You can still propose it, or revise the terms below."));
      adviserContents.replaceChildren();
-     if(company.hasTalentManager){
-      const messages=contractStaffNotes({
-       weeklyGuarantee:guarantee,weeks,appearanceFee:appearance,dates,
-       signingBonus:draft.bonus,cash:company.cash,cashReserve:company.cashReserve,
-       weeklyGuarantees:company.weeklyGuarantees,
-       wageLimit:company.weeklyWageLimit,recurringMargin:baseline,
-       existingRosterExposure:includesRoster?existing:0
-      },new Set<StaffRole>(["TALENT_MANAGER"]));
-      const concerns=messages.filter(x=>x.level==="WATCH").length;
-      adviser.dataset.risk=concerns?"watch":"info";
-      adviser.hidden=concerns===0;
-      adviserHeading.textContent="Talent Manager · "+concerns+
-       " financial concern"+(concerns===1?"":"s");
-      for(const m of messages){
-       const item=el("div","ppw-directory-adviser-note");
-       item.dataset.level=m.level;
-       item.append(el("strong","",m.title),el("p","",m.message));
-       adviserContents.append(item);
-      }
-     }else{
-      adviser.hidden=true;
+     const messages=company.hasTalentManager?contractStaffNotes({
+      weeklyGuarantee:guarantee,weeks,appearanceFee:appearance,dates,
+      signingBonus:draft.bonus,cash:company.cash,cashReserve:company.cashReserve,
+      weeklyGuarantees:company.weeklyGuarantees,
+      wageLimit:company.weeklyWageLimit,recurringMargin:baseline,
+      existingRosterExposure:includesRoster?existing:0
+     },new Set<StaffRole>(["TALENT_MANAGER"])):[];
+     const concerns=messages.filter(x=>x.level==="WATCH").length;
+     const toneState:"POSITIVE"|"CAUTION"|"STRAIN"=
+      concerns>0||(wageRoom!==null&&wageRoom<0)||(reserveRoom!==null&&reserveRoom<0)||(postMargin!==null&&postMargin<0)?"STRAIN":
+      variablePressure?"CAUTION":"POSITIVE";
+     adviser.hidden=false;
+     adviser.dataset.risk=toneState==="STRAIN"?"watch":"info";
+     adviserHeading.textContent=rightHandLabel(rh,
+      concerns>0?concerns+" financial trade-off"+(concerns===1?"":"s"):
+      toneState==="CAUTION"?"Usage trade-off":"Deal check");
+     const leadNote=el("div","ppw-directory-adviser-note");
+     leadNote.dataset.level=toneState==="STRAIN"?"WATCH":"INFO";
+     leadNote.append(
+      el("strong","",rightHandName(rh)+"'s read"),
+      el("p","",rightHandContractLead(rh,toneState)+
+       (hasVariableDates?" At ~60% usage ("+plausibleDates+" dates) expect "+money(plausibleCost)+
+        " vs "+money(projection.plannedFullTermCost)+" if every date is worked.":"")));
+     adviserContents.append(leadNote);
+     for(const m of messages){
+      const item=el("div","ppw-directory-adviser-note");
+      item.dataset.level=m.level;
+      item.append(el("strong","",m.title),el("p","",m.message));
+      adviserContents.append(item);
      }
+     const tradeOffActions=el("div","ppw-directory-adviser-actions");
+     if(!custom){
+      tradeOffActions.append(btn("Revise terms",()=>{
+       openAdvancedTerms.add(personId);render();
+      }));
+     }
+     if(fromProposal){
+      tradeOffActions.append(btn("Use Talent Manager terms",()=>{
+       Object.assign(draft,fromProposal);render();
+      }));
+     }
+     if(port.openStaff&&company.hasTalentManager){
+      tradeOffActions.append(btn("Delegation settings",()=>port.openStaff?.()));
+     }
+     if(tradeOffActions.childElementCount)adviserContents.append(tradeOffActions);
+    }else{
+     adviser.hidden=true;
     }
    };
    updateQuote();
@@ -729,7 +788,7 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
     minPopularity:undefined,minOverness:undefined,
     minRecognition:undefined,minMomentum:undefined,
     minInRing:undefined,minCraft:undefined,minPresentation:undefined,offset:0};
-   quickChips.clear();
+   quickChips.clear();manualLens=false;cardLens="AUDIENCE";
    filtersExpanded=false;attributesExpanded=false;void load();
   });
   clear.className+=" ppw-directory-clear";
@@ -749,7 +808,7 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
    const lenses=el("nav","ppw-pulse-roster-lenses");
    lenses.setAttribute("aria-label","Roster card details");
    for(const [key,label] of [["AUDIENCE","Audience"],["ABILITY","Ability"],["CONTRACTS","Contracts"]] as const){
-    const b=btn(label,()=>{cardLens=key;render();
+    const b=btn(label,()=>{cardLens=key;manualLens=true;render();
      root.querySelector<HTMLElement>('.ppw-pulse-roster-lenses [aria-pressed="true"]')?.focus({preventScroll:true});});
     b.setAttribute("aria-pressed",String(cardLens===key));lenses.append(b);
    }
@@ -758,8 +817,11 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
   const listing=el("section","ppw-directory-list");
   listing.setAttribute("aria-label",filter.view==="ROSTER"?"My wrestlers":"Talent marketplace");
   const heading=el("div","ppw-directory-listheading");
+  const activeSortLabel=sortOptions.find(x=>x[0]===filter.sort)?.[1];
   heading.append(el("h2","",filter.view==="ROSTER"?"Your roster":"Available profiles"),
-   el("span","ppw-directory-muted","Page "+(Math.floor((filter.offset??0)/(filter.limit??25))+1)));
+   el("span","ppw-directory-muted",
+    (filter.view==="ROSTER"&&activeSortLabel&&filter.sort!=="NAME"?activeSortLabel+" · ":"")+
+    "Page "+(Math.floor((filter.offset??0)/(filter.limit??25))+1)));
   listing.append(heading);
   // Quick chips never imply that only the first 25 wrestlers exist.
   // Each result remains a full server-backed page; pagination is unchanged.
@@ -808,9 +870,10 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
     const state=el("span","ppw-v22-roster-status",comparing?(compared.has(p.personId)?"✓ Selected":"Select"):ready(p)?"● Ready":p.medicalWeeksRemaining!=null?"Injured":p.startsInWeeks?"Starts soon":"No dates");
     state.dataset.ready=String(ready(p));top?.append(state);
     const details=el("span","ppw-pulse-talent-detail");
-    const value=(label:string,n:number|null|undefined,display?:string,meter=false)=>{
+    const value=(label:string,n:number|null|undefined,display?:string,meter=false,sortActive=false)=>{
      const cell=el("span","ppw-pulse-talent-stat");
      cell.append(el("small","",label),el("strong","",display??(n==null?"—":String(Math.round(n)))));
+     if(sortActive)cell.dataset.sortMetric="true";
      if(label==="Momentum"&&n!=null){cell.dataset.form=n>=70?"strong":n<45?"cool":"steady";cell.title="Current form level, not a weekly change";}
      if(meter&&n!=null&&Number.isFinite(n)){
       const track=el("span","ppw-pulse-talent-track"),fill=el("span","ppw-pulse-talent-fill");
@@ -818,16 +881,53 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
      }
      details.append(cell);
     };
+    const activeSort=filter.sort??"NAME";
+    const feeDisplay=p.appearanceFee==null?"—":money(p.appearanceFee);
+    const wageDisplay=p.weeklyGuarantee==null?"—":money(p.weeklyGuarantee);
+    const datesDisplay=p.remainingDates===null?"Unlimited":String(p.remainingDates);
+    const weeksDisplay=p.weeksRemaining==null?"—":String(p.weeksRemaining);
+    const expiresDisplay=p.expiresWeekIndex==null?"—":"Y"+(Math.floor(p.expiresWeekIndex/52)+1)+" W"+(p.expiresWeekIndex%52+1);
+    const momentumDisplay=p.momentum==null?undefined:(p.momentum>=70?"▲ ":p.momentum<45?"▼ ":"")+Math.round(p.momentum);
+    const appendSortMetric=()=>{
+     if(activeSort==="FEE_LOW"||activeSort==="FEE_HIGH")value("Fee / appearance",p.appearanceFee,feeDisplay,false,true);
+     else if(activeSort==="PAY_LOW"||activeSort==="PAY_HIGH")value("Wage / wk",p.weeklyGuarantee,wageDisplay,false,true);
+     else if(activeSort==="EXPIRY")value("Expires",p.expiresWeekIndex,expiresDisplay,false,true);
+     else if(activeSort==="DATES_LOW"||activeSort==="DATES_HIGH")value("Dates left",p.remainingDates,datesDisplay,false,true);
+     else if(activeSort==="RECOGNITION")value("Recognition",p.recognition,undefined,true,true);
+     else if(activeSort==="POPULARITY")value("Popularity",p.popularity,undefined,true,true);
+     else if(activeSort==="MOMENTUM")value("Momentum",p.momentum,momentumDisplay,true,true);
+     else if(activeSort==="OVERNESS")value("Overness",p.overness,undefined,true,true);
+    };
     if(cardLens==="AUDIENCE"){
-     value("Overness",p.overness,undefined,true);value("Popularity",p.popularity,undefined,true);value("Momentum",p.momentum,p.momentum==null?undefined:(p.momentum>=70?"▲ ":p.momentum<45?"▼ ":"")+Math.round(p.momentum),true);
-     value("Dates left",p.remainingDates,p.remainingDates===null?"Unlimited":undefined);
+     if(activeSort==="RECOGNITION"){
+      value("Recognition",p.recognition,undefined,true,true);
+      value("Overness",p.overness,undefined,true);
+      value("Popularity",p.popularity,undefined,true);
+      value("Momentum",p.momentum,momentumDisplay,true);
+     }else{
+      value("Overness",p.overness,undefined,true,activeSort==="OVERNESS");
+      value("Popularity",p.popularity,undefined,true,activeSort==="POPULARITY");
+      value("Momentum",p.momentum,momentumDisplay,true,activeSort==="MOMENTUM");
+      if(activeSort==="FEE_LOW"||activeSort==="FEE_HIGH"||activeSort==="PAY_LOW"||activeSort==="PAY_HIGH"||activeSort==="EXPIRY")
+       appendSortMetric();
+      else value("Dates left",p.remainingDates,datesDisplay,false,activeSort==="DATES_LOW"||activeSort==="DATES_HIGH");
+     }
     }else if(cardLens==="ABILITY"){
      if(p.managerOnly)value("Managing",p.managerSkill,undefined,true);
      else{value("In-ring",p.inRingQuality,undefined,true);value("Match craft",p.matchCraft,undefined,true);}
      value("Presentation",p.presentation,undefined,true);
+     if(activeSort!=="NAME"&&activeSort!=="ROLE")appendSortMetric();
     }else{
-     value("Weeks left",p.weeksRemaining);value("Dates left",p.remainingDates,p.remainingDates===null?"Unlimited":undefined);
-     value("Wage / wk",p.weeklyGuarantee,p.weeklyGuarantee==null?"—":money(p.weeklyGuarantee));
+     value("Weeks left",p.weeksRemaining,weeksDisplay,false,activeSort==="EXPIRY");
+     value("Dates left",p.remainingDates,datesDisplay,false,activeSort==="DATES_LOW"||activeSort==="DATES_HIGH");
+     if(activeSort==="FEE_LOW"||activeSort==="FEE_HIGH")
+      value("Fee / appearance",p.appearanceFee,feeDisplay,false,true);
+     else if(activeSort==="EXPIRY")
+      value("Expires",p.expiresWeekIndex,expiresDisplay,false,true);
+     else
+      value("Wage / wk",p.weeklyGuarantee,wageDisplay,false,activeSort==="PAY_LOW"||activeSort==="PAY_HIGH");
+     if(activeSort==="POPULARITY"||activeSort==="RECOGNITION"||activeSort==="MOMENTUM"||activeSort==="OVERNESS")
+      appendSortMetric();
     }
     card.dataset.detailLens=cardLens;card.append(details);
     if(filter.sort==="ROLE"){
@@ -851,6 +951,13 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
     context:filter.view,label}));
    const terms=el("div","ppw-market-summary");
    terms.append(el("span","ppw-directory-interest","Interest · "+p.interest.replaceAll("_"," ").toLowerCase()));
+   const marketSort=filter.sort??"INTEREST";
+   const marketMetric=marketSort==="VALUE"?"Value · "+(p.estimatedWeeklyValue==null?"—":money(p.estimatedWeeklyValue)+"/wk"):
+    marketSort==="RECOGNITION"?"Recognition · "+(p.recognition==null?"—":Math.round(p.recognition)):
+    marketSort==="POPULARITY"?"Popularity · "+(p.popularity==null?"—":Math.round(p.popularity)):
+    marketSort==="MOMENTUM"?"Momentum · "+(p.momentum==null?"—":Math.round(p.momentum)):
+    marketSort==="OVERNESS"?"Overness · "+(p.overness==null?"—":Math.round(p.overness)):null;
+   if(marketMetric)terms.append(el("span","ppw-directory-sort-metric",marketMetric));
    title.append(terms);
    card.append(title);
    const detail=el("div","ppw-directory-detail");

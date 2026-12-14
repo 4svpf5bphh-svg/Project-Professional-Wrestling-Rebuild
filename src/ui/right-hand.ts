@@ -1,5 +1,7 @@
-import type {RightHandAdvice,RightHandBrief,RightHandCharacter,RightHandPreference} from "../domain/right-hand.js";
+import {rightHandContractLead,rightHandLabel,rightHandName,type RightHandAdvice,type RightHandBrief,type RightHandCharacter,type RightHandPreference} from "../domain/right-hand.js";
 import "./right-hand.css";
+
+export {rightHandContractLead,rightHandLabel,rightHandName};
 
 const characters={
  BRICK:{name:"Brick",role:"The traditionalist",bio:"48 · Former heavyweight main eventer. Direct, loyal and old-school.",
@@ -28,6 +30,17 @@ function portrait(character:RightHandCharacter,className:string){
 }
 
 const weekLabel=(weekIndex:number)=>"Y"+(Math.floor(weekIndex/52)+1)+" W"+(weekIndex%52+1);
+
+let sessionRightHand:RightHandCharacter|null=null;
+
+export function setActiveRightHand(character:RightHandCharacter|null|undefined){
+ sessionRightHand=character==="BRICK"||character==="SYBLE"?character:null;
+}
+
+export function activeRightHandCharacter(brief?:Pick<RightHandBrief,"character">|null):RightHandCharacter|null{
+ if(brief?.character==="BRICK"||brief?.character==="SYBLE")return brief.character;
+ return sessionRightHand;
+}
 
 
 export function rightHandHeading(character:RightHandCharacter,heading:string,weekIndex:number,briefing=false){

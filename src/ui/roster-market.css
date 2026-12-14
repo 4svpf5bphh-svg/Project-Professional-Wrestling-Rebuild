@@ -282,6 +282,8 @@
  border-color:#89abd0!important}
 .ppw-directory-adviser[hidden]{display:none!important}
 .ppw-directory-adviser h4{margin:0;padding:12px;color:#ffe2af;font-size:14px}
+.ppw-directory-adviser-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.ppw-directory-adviser-actions>.ppw-directory-button{min-height:40px;padding:8px 12px;font-size:12px;font-weight:800;flex:1 1 auto}
 .ppw-directory-advanced-terms h4{margin:0 0 7px;color:#fbe2a9;font-size:15px}
 .ppw-directory-advanced-terms .ppw-directory-field{min-width:0}
 .ppw-directory-advanced-terms select{max-width:100%}
@@ -357,3 +359,10 @@
 .ppw-directory-exclusive-minimum[data-shortfall="true"]{border-color:#edb659;background:#3c2c32}
 .ppw-directory-exclusive-minimum small{font-size:12px;line-height:1.45}
 .ppw-directory-exclusive-minimum button{justify-self:start;min-height:42px}
+.ppw-pulse-talent-stat[data-sort-metric="true"]{border-color:#74d8ff;background:rgba(36,102,134,.28)}
+.ppw-pulse-talent-stat[data-sort-metric="true"] small{color:#a8ecff}
+.ppw-market-summary{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ppw-directory-sort-metric{display:inline-flex;align-items:center;padding:4px 8px;border-radius:7px;
+ background:rgba(20,56,78,.85);border:1px solid #60bfe4;color:#d6f5ff;font-size:11px;font-weight:750;
+ font-variant-numeric:tabular-nums}
+

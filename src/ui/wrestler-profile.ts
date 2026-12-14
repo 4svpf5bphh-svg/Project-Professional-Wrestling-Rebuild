@@ -29,7 +29,7 @@ export interface WrestlerProfilePort{
  save(input:{personId:string;requestId:string;expectedRevision:number;
   primaryStyle:string|null;secondaryStyle:string|null;
   signatureMoves:string[];finishingMoves:string[]}):Promise<Save>;
- openBackstage?(personId:string,conversationId?:string):void;
+ openBackstage?(personId:string,conversationId?:string,topic?:"REST"|"GIMMICK"):void;
  openContracts?(personId:string):void;
  openPlanner?():void;
  openBooking?(personId:string,name:string):void;
@@ -424,7 +424,10 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
      "Agreed rest through Y"+(Math.floor(restThrough/52)+1)+" W"+(restThrough%52+1)));
    }
    const commitment=view.commitment;
-   if(!commitment&&port.openBackstage)backstage.append(button("Discuss direction or rest",()=>port.openBackstage?.(personId)));
+   const hasRest=view.backstageWork?.restThrough!=null;
+   if(!commitment&&port.openBackstage)backstage.append(button(
+    hasRest?"Open Backstage thread":"Discuss rest",
+    ()=>port.openBackstage?.(personId,undefined,hasRest?undefined:"REST")));
    if(commitment){
     backstage.append(el("h3","",commitment.headline),el("p","",commitment.detail));
     if(port.openBackstage)backstage.append(button("Review promise in Backstage",
@@ -443,7 +446,7 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
      view.gimmickReception>=45?"Still unproven":"Crowd not buying it")],
    ["Style",[view.persona.primaryStyle,view.persona.secondaryStyle].filter(Boolean).map(wrestlerLabel).join(" / ")||"Not documented"]));
   if(view.onYourRoster&&port.openBackstage)character.append(button(
-   "Discuss a gimmick change in Backstage",()=>port.openBackstage?.(personId)));
+   "Discuss a gimmick change in Backstage",()=>port.openBackstage?.(personId,undefined,"GIMMICK")));
   const repertoire=section("Repertoire & on-screen management");
   if(view.onYourRoster&&port.assignManager&&!view.managerOnly){
    const management=el("div","ppw-profile-info");

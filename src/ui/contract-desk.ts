@@ -1,5 +1,5 @@
 import {contractRoleLabel,contractRoleOptions} from "../domain/contract-roles.js";
-import {appendRightHand} from "./right-hand.js";
+import {activeRightHandCharacter,appendRightHand,rightHandLabel} from "./right-hand.js";
 import {legacyArtwork} from "./legacy-artwork.js";
 import {arenaPulseIcon} from "./arena-pulse-icons.js";
 import {type RenewalDelegation,type RenewalStrategy} from "../domain/delegated-renewal.js";
@@ -781,9 +781,10 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
       },new Set(["TALENT_MANAGER"]));
       const urgent=notes.find(n=>n.level==="WATCH");
       if(urgent){
+       const rh=activeRightHandCharacter(view.rightHand);
        managerNote.append(el("strong","",
-        (view.talentManager?.name??"Talent Manager")+" · "+urgent.title),
-        el("p","",urgent.message));
+        rightHandLabel(rh,urgent.title)),
+        el("p","",urgent.message+(view.talentManager?.name?" ("+view.talentManager.name+"’s Talent Manager numbers)":"")));
        managerNote.dataset.level="watch";
       }
      };
