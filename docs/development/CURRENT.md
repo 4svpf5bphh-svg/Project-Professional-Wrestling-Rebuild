@@ -1,4 +1,9 @@
-# Current PPW development state — MPR9 commissioned
+# Current PPW development state — MPR9.1 commissioned
+
+## 2026-12-14 — MPR9.1 commissioned (implementation not started)
+
+MPR9 ada0c9c0b6f26b7d6fd4d0690b0329e19ab9c3a3 passed exact-tip Verify rebuild 49280738796 and Genesis 49280739110, but independent review 23de17805b39aa527b0b24f6863b0f6ca93456dc blocks beta: 5 high, 6 medium, 1 low. Sole active assignment [MPR9.1](MPR9-1-SECURITY-INTEGRITY.md) on `multiplayer-readiness/mpr9-1-security-integrity` from UNRELEASED MPR9, not main. Owner clarified human-only talent sharing and bilateral joint Supershow are intentional: fix M4 lifecycle/partner selection, never remove features. Production remains MPR8.6. Preserve one World and 2–5 managers. No production, merge, release, live invitations, reset, paid calls or cron. MPR10 authenticity/portraits issue #204 deferred.
+
 
 ## 2026-12-14 · MPR9 · Hosted fixture reliability
 

@@ -41,13 +41,17 @@ See [MPR8.5](MPR8-5-CREATIVE-MANAGEMENT.md), confirmed owner playtest issue #200
 ## MPR8.6 — Player Experience Finalisation (released PR #203)
 See [MPR8.6](MPR8-6-PLAYER-EXPERIENCE-FINALISATION.md), review issue #201. Commercial progression, mobile friction, presentation, meaningful press responses and PPV-aware Head Booker. MPR9 retains scheduled off-week and concurrency issues.
 
-## MPR9 — Invited multiplayer expansion (active, commissioned)
-See [MPR9 checklist](MPR9-INVITED-MULTIPLAYER.md) for the sole active assignment.
+## MPR9 — Invited multiplayer expansion (implemented, release blocked)
+See [MPR9 checklist](MPR9-INVITED-MULTIPLAYER.md). Candidate ada0c9c0b6f26b7d6fd4d0690b0329e19ab9c3a3 passed both hosted workflows; independent review 23de17805b39aa527b0b24f6863b0f6ca93456dc blocks beta.
 [Issue #192](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/issues/192). Initially up to five managers joining same persistent World, subject to safe membership/consent/privacy and cost checks. No commercial platform or additional Worlds.
+## MPR9.1 — Security, handover and competitive integrity (active)
+See [MPR9.1 checklist](MPR9-1-SECURITY-INTEGRITY.md). All 12 findings; retain human-only talent sharing and bilateral joint Supershow with safe pair-specific authority. No release until verified and owner authorised.
+## MPR10 — Wrestling Universe and portrait completion (deferred)
+Issue #204; authentic show/event naming, promoter identities/dossiers, owner-approved portraits and subsequent independent game assessment. Do not begin during MPR9.1.
 ## Subsequent final acceptance and fresh World preparation (not authorised)
 Complete all prior checklists. One coordinated integration gate on final exact head; gameplay simulation calibration in MPR1 reused for purely visual phases. Verify two-manager signed journey, no shared/private leaks, affordable Neon workloads, existing KP purchases, all cosmetic/intro combinations, booking, news, notifications, progression and physical iPhone. No arbitrary rebalance. Prepare but DO NOT execute reset until owner separately agrees starting date, two account identities/ownership, original database, rosters, finances, Legends, achievements, KP wallet and cosmetic retention policy; secure fresh backup and rehearsed disposable Genesis. No auto-advance or cron without separate authorisation. Final owner review and release separately authorised.
 ## Cross-account working rules
 One writer. Use CODEX-START.md. At every complete checkpoint push code, tests, updated CURRENT.md, active checklist, DEVELOPMENT-LOG.md and relevant calibration evidence. Record branch, exact remote SHA, completed/remaining items, actual commands/results/skips, known defects, decisions, asset locations and next concrete action. Before usage switch verify local HEAD equals remote HEAD, leave worktree clean or explicitly document unsaved work; resume from remote not prior chat. Do not stop after routine failures or small commits; deliver end-to-end MPR assignment. Do not silently scope down approved items.
 
 
-MPR8 through MPR8.6 released. MPR9 is the sole active assignment. Release and final acceptance/fresh World preparation require separate owner direction.
+MPR8 through MPR8.6 released. MPR9.1 is the sole active assignment. Release and final acceptance/fresh World preparation require separate owner direction.
