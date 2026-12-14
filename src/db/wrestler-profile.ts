@@ -133,6 +133,7 @@ const personSql=(includeDossier=false)=>String.raw`
    ORDER BY recent.occurred_week_index DESC),'[]'::jsonb) AS motivation_memories
   FROM (SELECT kind,occurred_week_index FROM ppw_backstage_memories
    WHERE world_id=p.world_id AND promotion_id=$2 AND person_id=p.person_id
+    AND (NOT handover_private OR kind IN ('TITLE_WON','MEDICAL_ABSENCE'))
     AND occurred_week_index BETWEEN greatest(0,$4-26) AND $4
    ORDER BY occurred_week_index DESC,memory_id DESC LIMIT 12) recent
  ) remembered ON TRUE
@@ -159,6 +160,7 @@ const personSql=(includeDossier=false)=>String.raw`
       OR partner_deal.remaining_dates IS NULL
       OR partner_deal.remaining_dates>0))
   WHERE r.world_id=p.world_id AND r.promotion_id=$2 AND r.person_id=p.person_id
+   AND (NOT r.handover_private OR r.status='PROMISED')
    AND r.created_week_index BETWEEN greatest(0,$4-26) AND $4
    AND (r.status IN ('PENDING','PROMISED') OR
     (r.status='ANSWERED' AND r.follow_through_week_index IS NULL

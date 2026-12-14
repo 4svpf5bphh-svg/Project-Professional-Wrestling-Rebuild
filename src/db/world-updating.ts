@@ -1,3 +1,4 @@
+import {unsuspendedSql} from "./world-access-authorization.js";
 import {finalizeAtPublishedBoundary} from "./promotion-handover.js";
 import {randomUUID} from "node:crypto";
 import type {SqlRows} from "./world-operations.js";
@@ -53,10 +54,10 @@ export async function startWorldUpdating(tx:SqlRows,scope:Scope){
   JOIN ppw_memberships m ON m.world_id=c.world_id AND m.player_id=c.player_id AND m.status='ACTIVE'
   JOIN ppw_promotions promo ON promo.world_id=c.world_id AND promo.promotion_id=c.promotion_id
    AND promo.lifecycle='ACTIVE'
-  WHERE c.world_id=$1 AND c.active
+  WHERE c.world_id=$1 AND c.active AND ${unsuspendedSql("c.world_id","c.player_id")}
    AND EXISTS(
     SELECT 1 FROM ppw_backstage_requests r
-    WHERE r.world_id=$1 AND r.promotion_id=c.promotion_id AND r.personality_voice
+    WHERE r.world_id=$1 AND r.promotion_id=c.promotion_id AND r.personality_voice AND NOT r.handover_private
      AND (
       (r.created_week_index=$5 AND r.editorial_message_state IS NULL)
       OR (r.responded_week_index=$4 AND r.decision IS NOT NULL AND r.editorial_reply_state IS NULL)

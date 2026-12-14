@@ -1,3 +1,4 @@
+import {unsuspendedSql} from "./world-access-authorization.js";
 import {matchCastSql} from "./career-episodes.js";
 import {randomUUID} from "node:crypto";
 import {
@@ -297,6 +298,7 @@ export async function finishRightHandEditorial(pool:TransactionPool,scope:Week,j
       AND h.claim_token=$5 AND h.editorial_state='PROCESSING' AND h.claim_until>clock_timestamp()
       AND w.phase='UPDATING' AND (w.year-1)*52+w.week-1=$2
       AND f.editorial_opt_in AND c.active AND m.status='ACTIVE' AND p.lifecycle='ACTIVE'
+      AND ${unsuspendedSql("h.world_id","h.player_id")}
      ${lock?"FOR UPDATE OF h":""}`,params)).length===1,
     body:rightHandEditorialRequest(slots,job.continuity),
    });

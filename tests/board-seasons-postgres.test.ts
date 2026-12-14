@@ -96,6 +96,16 @@ test("Only an earned owner can accept an available career office and existing pr
   const command={...scope,acceptMove:true as const,expectedRevision:0,requestId:"accept",targetPromotionId:"next"};
   await assert.rejects(acceptCareerMove(pool.pool,{...command,playerId:rival}),/unavailable/);
   await assert.rejects(acceptCareerMove(pool.pool,{...command,targetPromotionId:"owned"}),/unavailable/);
+  await withWorldTransaction(pool.pool,tx=>tx.query(`
+   INSERT INTO ppw_booking_drafts(world_id,promotion_id,draft_id,year,week,status,booking_origin)
+   VALUES($1,'next','predecessor-draft',2,2,'DRAFT','PLAYER')`,[worldId]));
+  await assert.rejects(acceptCareerMove(pool.pool,command),/target office is not ready/);
+  assert.equal((await readBusinessWorkspace(pool.pool,scope)).cash,10000);
+  assert.deepEqual(await withWorldTransaction(pool.pool,tx=>tx.query(`
+   SELECT promotion_id FROM ppw_promotion_controls WHERE world_id=$1 AND player_id=$2 AND active`,
+   [worldId,playerId])),[{promotion_id:promotionId}]);
+  await withWorldTransaction(pool.pool,tx=>tx.query(`
+   UPDATE ppw_booking_drafts SET status='CANCELLED' WHERE world_id=$1 AND draft_id='predecessor-draft'`,[worldId]));
   const result=await acceptCareerMove(pool.pool,command);
   assert.equal(result.status,"APPLIED");
   assert.equal((await acceptCareerMove(pool.pool,command)).status,"REPLAYED");

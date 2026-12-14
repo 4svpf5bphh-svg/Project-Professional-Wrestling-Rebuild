@@ -1,5 +1,9 @@
 # Current PPW development state — MPR9.1 commissioned
 
+## 2026-12-14 · MPR9.1 · Private projection and budget checks
+
+The successor can see the outstanding promise and its deadline while the archived predecessor reply stays private. An unsafe career target leaves both offices in place. The clean disposable PostgreSQL suite passed 328 tests before the final projection checks. On the repeated matched workload, normal lock used 1,617 and 1,732 statements with the same request and write counts. Confirm the two hosted gates for this verified remote tip. [Evidence](mpr9-1/EVIDENCE.md)
+
 ## 2026-12-14 · MPR9.1 · Hosted budget follow-through
 
 Authentic Genesis passed on the first integrated candidate. The existing signed Business query budget exposed extra round trips on WebKit. The revised receipt now checks and locks the current authenticated account in its existing insert. Signed Business passed locally with the original assertion. The same checkpoint tightens suspended draft submission and electorate fencing. Verify both workflows on the new tip. [Evidence](mpr9-1/EVIDENCE.md)

@@ -26,7 +26,8 @@ export function careerEpisodesSql(person:string,now:string){
    ORDER BY sh.year DESC,sh.week DESC,day DESC,sh.show_id DESC LIMIT 24
   ), requests AS MATERIALIZED (
    SELECT r.* FROM ppw_backstage_requests r WHERE r.world_id=$1 AND r.promotion_id=$2
-    AND r.person_id=${person} AND r.created_week_index BETWEEN greatest(0,${now}-12) AND ${now}
+    AND r.person_id=${person} AND (NOT r.handover_private OR r.status='PROMISED')
+    AND r.created_week_index BETWEEN greatest(0,${now}-12) AND ${now}
    ORDER BY created_week_index DESC,request_id DESC LIMIT 2
   ), recent_matches AS (
    SELECT sh.idx AS week,2 AS seq,sh.day*1000+m.position AS pos,

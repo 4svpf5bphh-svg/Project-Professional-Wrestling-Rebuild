@@ -1155,7 +1155,7 @@ async function loadSession(){
  session=null;worldPosition=null;revisionProbe=null;shellWeekIndex=0;
  closeCinematic();closeAccountProfile();
  document.querySelector(".ppw-launch-splash")?.remove();
- document.querySelectorAll<HTMLDialogElement>(".ppw-right-hand-dialog[open]").forEach(dialog=>dialog.close());
+ document.querySelectorAll<HTMLDialogElement>("dialog[open]").forEach(dialog=>dialog.close());
  pendingBackstageThread=null;pendingLegends=null;
  suspendBooking();retainedVisits.clear();
  lastRenderedSection=null;backstageReturnSection="home";hostVisit=null;worldWorkspace=null;businessWorkspace=null;

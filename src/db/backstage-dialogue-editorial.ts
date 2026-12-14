@@ -1,3 +1,4 @@
+import {unsuspendedSql} from "./world-access-authorization.js";
 import {matchCastSql} from "./career-episodes.js";
 import {withSqlClient} from "./postgres.js";
 import type {TransactionPool} from "./transaction.js";
@@ -205,6 +206,7 @@ export async function processPromotionWeeklyCorrespondence(
   WHERE j.world_id=$1 AND j.year=$2 AND j.week=$3 AND j.promotion_id=$4
    AND j.player_id=$5 AND j.state='PROCESSING' AND j.claim_token=$6
    AND j.claim_until>clock_timestamp() AND r.state='ACTIVE'
+   AND ${unsuspendedSql("j.world_id","j.player_id")}
   ${lock?"FOR UPDATE OF j":""}`,[worldId,year,week,promotionId,playerId,updateToken])).length===1;
 
  // Atomically claim ONLY this promotion's eligible weekly incoming messages
@@ -217,10 +219,11 @@ export async function processPromotionWeeklyCorrespondence(
    WHERE j.world_id=$1 AND j.year=$3 AND j.week=$4 AND j.promotion_id=$2
     AND j.player_id=$5 AND j.state='PROCESSING' AND j.claim_token=$6
     AND j.claim_until>clock_timestamp() AND r.state='ACTIVE'
+   AND ${unsuspendedSql("j.world_id","j.player_id")}
   ), reply_targets AS (
    SELECT r.request_id FROM ppw_backstage_requests r
    WHERE EXISTS(SELECT 1 FROM active_job)
-    AND r.world_id=$1 AND r.promotion_id=$2 AND r.personality_voice
+    AND r.world_id=$1 AND r.promotion_id=$2 AND r.personality_voice AND NOT r.handover_private
     AND (
      (r.responded_week_index=$7 AND r.decision IS NOT NULL AND r.editorial_reply_state IS NULL)
      OR (r.settled_week_index=$7 AND r.status IN ('FULFILLED','BROKEN','EXCUSED')
@@ -237,7 +240,7 @@ export async function processPromotionWeeklyCorrespondence(
   ), incoming_targets AS (
    SELECT r.request_id FROM ppw_backstage_requests r
    WHERE EXISTS(SELECT 1 FROM active_job)
-    AND r.world_id=$1 AND r.promotion_id=$2 AND r.personality_voice
+    AND r.world_id=$1 AND r.promotion_id=$2 AND r.personality_voice AND NOT r.handover_private
     AND r.created_week_index=$8 AND r.editorial_message_state IS NULL
    ORDER BY r.request_id DESC
    LIMIT ${MAX_INCOMING_PER_PROMOTION}
@@ -287,7 +290,7 @@ export async function processPromotionWeeklyCorrespondence(
     FROM (SELECT r2.kind,r2.decision,r2.status,r2.created_week_index,r2.request_id
      FROM ppw_backstage_requests r2
      WHERE r2.world_id=$1 AND r2.promotion_id=$2 AND r2.person_id=c.person_id
-      AND r2.request_id<>c.request_id AND r2.created_week_index<=$7
+      AND r2.request_id<>c.request_id AND r2.created_week_index<=$7 AND NOT r2.handover_private
      ORDER BY r2.created_week_index DESC,r2.request_id DESC LIMIT 4) earlier),'[]'::jsonb) AS previous,
    coalesce((SELECT jsonb_agg(jsonb_build_object(
      'show_name',ws.show_name,'crowd_response',m.crowd_response,

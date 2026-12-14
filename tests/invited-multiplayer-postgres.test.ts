@@ -91,6 +91,22 @@ test("invited World preserves certified company assets, atomic seats and scoped 
   await withSqlClient(db.pool,tx=>tx.query(`
    INSERT INTO ppw_booking_drafts(world_id,promotion_id,draft_id,year,week,status,lock_ready_fingerprint,lock_ready_by_player_id)
    VALUES($1,$2,'handover-card',1,2,'DRAFT',repeat('a',64),$3)`,[worldId,company,winner.player_id]));
+  const {readPortablePersonaWorkspace}=await import("../src/db/portable-persona-workspace.js");
+  const [contact]=await withSqlClient(db.pool,tx=>tx.query<{person_id:string}>(`
+   SELECT c.person_id FROM ppw_contracts c JOIN ppw_people p USING(world_id,person_id)
+   WHERE c.world_id=$1 AND c.promotion_id=$2 AND c.status='SIGNED' AND p.status='ACTIVE'
+    AND 1 BETWEEN c.start_week_index AND c.expires_week_index ORDER BY c.person_id LIMIT 1`,[worldId,company]));
+  assert.ok(contact);
+  const formerReply="Private predecessor conversation fixture";
+  await withSqlClient(db.pool,tx=>tx.query(`
+   INSERT INTO ppw_backstage_requests(world_id,request_id,promotion_id,person_id,kind,created_week_index,
+    status,decision,responded_week_index,due_week_index,editorial_reply_text,editorial_reply_week_index)
+   VALUES($1,'private-predecessor-reply',$2,$3,'MORALE',0,'ANSWERED','TALK',1,NULL,$4,1),
+    ($1,'enduring-booking-promise',$2,$3,'MORALE',1,'PROMISED','PROMISE_APPEARANCE',1,3,NULL,NULL)`,
+   [worldId,company,contact.person_id,formerReply]));
+  const backstage=(playerId:string)=>readPortablePersonaWorkspace(db.pool,{worldId,promotionId:company,
+   playerId,personId:contact.person_id});
+  assert.ok(JSON.stringify(await backstage(winner.player_id)).includes(formerReply));
   const suspensionTarget={self:true as const,expectedGeneration:winner.generation};
   const suspended=await revokeWorldAccess(db.pool,await scope(winner.player_id),suspensionTarget);
   assert.equal(suspended.result.transferPending,true);
@@ -151,6 +167,13 @@ test("invited World preserves certified company assets, atomic seats and scoped 
   const record=register.invitations.find(invite=>invite.status==="REVOKED")!;
   assert.ok(record);
   await submitPromotionClaim(db.pool,{...await scope(waiting.player_id),promotionId:company});
+  const successorThread=JSON.stringify(await backstage(waiting.player_id));
+  assert.ok(!successorThread.includes(formerReply)&&!successorThread.includes("private-predecessor-reply"));
+  assert.ok(successorThread.includes("enduring-booking-promise"));
+  assert.deepEqual(await withSqlClient(db.pool,tx=>tx.query(`
+   SELECT decision,editorial_reply_text,handover_private FROM ppw_backstage_requests
+   WHERE world_id=$1 AND request_id='private-predecessor-reply'`,[worldId])),
+  [{decision:"TALK",editorial_reply_text:formerReply,handover_private:true}]);
   const reissue=await issueWorldInvitation(db.pool,await scope(owner),{id:record.id});
   assert.ok("activation" in reissue);
   const privateKey=key();

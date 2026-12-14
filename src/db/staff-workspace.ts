@@ -305,6 +305,7 @@ export async function readStaffWorkspace(pool:TransactionPool,input:{
       AND slot.payload->'participants' @> jsonb_build_array(jsonb_build_object('personId',r.person_id))
     ) form
     WHERE r.world_id=w.world_id AND r.promotion_id=$3 AND r.management_context IS NOT NULL
+     AND NOT r.handover_private
      AND r.created_week_index BETWEEN greatest(0,clock.week_index-6) AND clock.week_index
      AND r.status IN ('PENDING','ANSWERED','PROMISED') AND person.status='ACTIVE'
     ORDER BY priority,r.created_week_index DESC,r.request_id LIMIT 3

@@ -1138,4 +1138,4 @@ Matched original-main seed 20261213 certified 52 weeks on both builds. All 13 pr
 
 ## MPR9.1 authorization cost
 
-The authentic workload used seed 20261019 and 13 promotions. Normal lock at two and five managers used 1,640 and 1,755 SQL statements, changing 1,848 and 1,858 rows respectively. Each published 14 shows in one edition. Authorization adds bounded checks to signed operations. [Matched workload](../mpr9-1/EVIDENCE.md#matched-workload)
+The authentic workload used seed 20261019 and 13 promotions. Normal lock at two and five managers used 1,617 and 1,732 SQL statements, changing 1,848 and 1,858 rows respectively. Each published 14 shows in one edition. Authorization adds bounded checks to signed operations. [Matched workload](../mpr9-1/EVIDENCE.md#matched-workload)
