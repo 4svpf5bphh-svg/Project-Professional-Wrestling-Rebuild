@@ -911,7 +911,7 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
    if(currentSession.canLeaveWorld){
     const panel=el("section","ppw-pulse-panel");
     const leave=button("Leave World",async()=>{
-     if(!await confirmAction("Your promotion returns to AI. Signed deals, championships and certified results stay with the company. Rejoining requires a fresh invitation from the World owner.",
+     if(!await confirmAction("Your promotion returns to AI. Unconfirmed cards and unsigned bids are cleared. Signed deals, championships and certified results stay with the company. Rejoining requires a fresh invitation.",
       {title:"Leave the World?",confirm:"Leave World"}))return;
      leave.disabled=true;
      try{

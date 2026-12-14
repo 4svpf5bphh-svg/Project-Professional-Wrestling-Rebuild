@@ -30,7 +30,7 @@ const mime:Record<string,string>={
  ".woff2":"font/woff2",".mp4":"video/mp4"
 };
 
-export async function startMilestone8Host(root:string,rawUrl:string,worldId:string,operatorId=managerId,posterStorage?:PpvPosterStorage,secondPlayerId=rivalManagerId){
+export async function startMilestone8Host(root:string,rawUrl:string,worldId:string,operatorId=managerId,posterStorage?:PpvPosterStorage,secondPlayerId=rivalManagerId,invitationBeta=false){
  const postgres=disposableDatabaseUrl(rawUrl);
  const environment:Record<string,string|undefined>={
   PPW_POSTER_BLOB_STORE_ID:undefined,VERCEL_OIDC_TOKEN:undefined,
@@ -38,6 +38,7 @@ export async function startMilestone8Host(root:string,rawUrl:string,worldId:stri
   PPW_PLAYER_ACCESS_HASHES:JSON.stringify({[operatorId]:inviteHash,[secondPlayerId]:inviteHash}),
   VERCEL_ENV:"preview",VERCEL_GIT_COMMIT_REF:"main",PPW_MANUAL_ADVANCE_ENABLED:"YES",
   PPW_MAIN_WORLD_APPROVED:"YES",PPW_MAIN_WORLD_ID:worldId,PPW_MANUAL_OPERATOR_ID:operatorId,
+  PPW_MPR9_ENABLED:invitationBeta?"1":undefined,PPW_MPR9_OWNER_ID:invitationBeta?operatorId:undefined,
   PPW_MAIN_DB_HOST:postgres.hostname,PPW_MAIN_DB_NAME:postgres.pathname.slice(1),
  };
  for(const key of Object.keys(process.env))

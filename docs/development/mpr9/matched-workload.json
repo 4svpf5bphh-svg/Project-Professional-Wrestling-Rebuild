@@ -1,0 +1,184 @@
+{
+  "originalMain": "039a76481412df289704a5710d1622dc20f74fec",
+  "seed": 20261019,
+  "measurements": [
+    {
+      "population": 2,
+      "initialAdmission": {
+        "requests": 4,
+        "sql": 48,
+        "rows": 20,
+        "changed": 14,
+        "sqlBytes": 921,
+        "httpBytes": 238,
+        "requestMs": 63.8
+      },
+      "expansion": {
+        "requests": 0,
+        "sql": 0,
+        "rows": 0,
+        "changed": 0,
+        "sqlBytes": 0,
+        "httpBytes": 0,
+        "requestMs": 0
+      },
+      "privateReads": {
+        "requests": 2,
+        "sql": 12,
+        "rows": 42,
+        "changed": 0,
+        "sqlBytes": 24920,
+        "httpBytes": 40795,
+        "requestMs": 49.4
+      },
+      "publicReads": {
+        "requests": 2,
+        "sql": 12,
+        "rows": 116,
+        "changed": 0,
+        "sqlBytes": 67888,
+        "httpBytes": 64886,
+        "requestMs": 40.3
+      },
+      "homeReads": {
+        "requests": 2,
+        "sql": 6,
+        "rows": 4,
+        "changed": 0,
+        "sqlBytes": 7402,
+        "httpBytes": 7510,
+        "requestMs": 334.9
+      },
+      "concurrent": {
+        "requests": 4,
+        "sql": 43,
+        "rows": 56,
+        "changed": 20,
+        "sqlBytes": 5432,
+        "httpBytes": 3646,
+        "requestMs": 132
+      },
+      "normalLock": {
+        "requests": 6,
+        "sql": 1491,
+        "rows": 7420,
+        "changed": 1848,
+        "sqlBytes": 2049229,
+        "httpBytes": 1313,
+        "requestMs": 6557.2
+      },
+      "afterLock": {
+        "shows": 14,
+        "editions": 1,
+        "promotions": 13
+      },
+      "recovery": {
+        "requests": 5,
+        "sql": 707,
+        "rows": 4982,
+        "changed": 1103,
+        "sqlBytes": 1455869,
+        "httpBytes": 1107,
+        "requestMs": 5541
+      },
+      "storage": {
+        "access_bytes": 0,
+        "control_bytes": 186,
+        "consent_bytes": 365,
+        "public_news_bytes": 7113
+      },
+      "providerRequests": 0,
+      "overlappingSqlQueries": 0,
+      "staleCommands": 1
+    },
+    {
+      "population": 5,
+      "initialAdmission": {
+        "requests": 4,
+        "sql": 48,
+        "rows": 20,
+        "changed": 14,
+        "sqlBytes": 921,
+        "httpBytes": 238,
+        "requestMs": 56.4
+      },
+      "expansion": {
+        "requests": 16,
+        "sql": 121,
+        "rows": 59,
+        "changed": 36,
+        "sqlBytes": 5859,
+        "httpBytes": 2497,
+        "requestMs": 1010.9
+      },
+      "privateReads": {
+        "requests": 5,
+        "sql": 30,
+        "rows": 105,
+        "changed": 0,
+        "sqlBytes": 62228,
+        "httpBytes": 101972,
+        "requestMs": 233.9
+      },
+      "publicReads": {
+        "requests": 5,
+        "sql": 30,
+        "rows": 290,
+        "changed": 0,
+        "sqlBytes": 169720,
+        "httpBytes": 162215,
+        "requestMs": 242.5
+      },
+      "homeReads": {
+        "requests": 5,
+        "sql": 15,
+        "rows": 10,
+        "changed": 0,
+        "sqlBytes": 21616,
+        "httpBytes": 22015,
+        "requestMs": 1373.1
+      },
+      "concurrent": {
+        "requests": 4,
+        "sql": 43,
+        "rows": 56,
+        "changed": 20,
+        "sqlBytes": 5432,
+        "httpBytes": 3646,
+        "requestMs": 109.4
+      },
+      "normalLock": {
+        "requests": 9,
+        "sql": 1597,
+        "rows": 7450,
+        "changed": 1858,
+        "sqlBytes": 2078838,
+        "httpBytes": 1724,
+        "requestMs": 8829.7
+      },
+      "afterLock": {
+        "shows": 14,
+        "editions": 1,
+        "promotions": 13
+      },
+      "recovery": {
+        "requests": 8,
+        "sql": 761,
+        "rows": 5258,
+        "changed": 1121,
+        "sqlBytes": 1547367,
+        "httpBytes": 1434,
+        "requestMs": 5880.6
+      },
+      "storage": {
+        "access_bytes": 615,
+        "control_bytes": 552,
+        "consent_bytes": 995,
+        "public_news_bytes": 5861
+      },
+      "providerRequests": 0,
+      "overlappingSqlQueries": 0,
+      "staleCommands": 1
+    }
+  ]
+}

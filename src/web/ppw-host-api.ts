@@ -73,9 +73,12 @@ const json=(code:number,body:unknown,headers?:HeadersInit)=>{
  return new Response(JSON.stringify(body),{status:code,headers:h});
 };
 const denied=()=>json(401,{error:"Sign in required"});
-const betaInvitations=()=>process.env.PPW_MPR9_ENABLED==="1";
+// The access ledger stays authoritative once a World enables lifecycle
+// management. Close admissions independently when pausing new invitations.
+const betaAccessLedger=()=>process.env.PPW_MPR9_ENABLED==="1";
+const betaInvitations=()=>betaAccessLedger()&&process.env.PPW_MPR9_ADMISSION_OPEN!=="0";
 const invitationOwner=(cfg:InviteConfig,user:PlayerSession)=>
- betaInvitations()&&process.env.PPW_MPR9_OWNER_ID===user.playerId&&
+ betaAccessLedger()&&process.env.PPW_MPR9_OWNER_ID===user.playerId&&
  Object.hasOwn(cfg.accessHashes,user.playerId);
 const invitationId=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 function sameOrigin(req:Request){
@@ -147,7 +150,7 @@ export async function handlePpwHostApi(req:Request,posterStorage?:PpvPosterStora
     playerId=account.player_id;generation=account.generation;
    }else{
     if(typeof body.playerId!=="string"||!authenticateInvite(cfg,body.playerId,body.accessCode)||
-     !await verifyWorldAccess(pool,{worldId:cfg.worldId,playerId:body.playerId},0,true))
+     (betaAccessLedger()&&!await verifyWorldAccess(pool,{worldId:cfg.worldId,playerId:body.playerId},0,true)))
       return json(401,{error:"Invalid sign-in"});
     playerId=body.playerId;
    }
@@ -162,8 +165,9 @@ export async function handlePpwHostApi(req:Request,posterStorage?:PpvPosterStora
   return json(200,{ok:true},{"set-cookie":clearSessionCookie(cfg)});
  }
  try{
-  if(!await verifyWorldAccess(pool,{worldId:cfg.worldId,playerId:user.playerId},user.generation,
-   Object.hasOwn(cfg.accessHashes,user.playerId)))return denied();
+  if((betaAccessLedger()||user.generation>0)&&
+   !await verifyWorldAccess(pool,{worldId:cfg.worldId,playerId:user.playerId},user.generation,
+    Object.hasOwn(cfg.accessHashes,user.playerId)))return denied();
  }catch{return json(503,{error:"Session verification temporarily unavailable"});}
  const actor:WorldApiContext={pool,actor:{playerId:user.playerId}};
  if(path==="/api/media-scrum"){
@@ -715,7 +719,7 @@ export async function handlePpwHostApi(req:Request,posterStorage?:PpvPosterStora
    const unseenLegendReveal=(overview.promotion?.attention.unseenLegends??0)>0;
    return json(200,{worldId:cfg.worldId,playerId:user.playerId,
     ownerName,csrfToken:user.csrfToken,overview,availablePromotions:options,
-    ...(betaInvitations()?{canManageInvitations:invitationOwner(cfg,user),
+    ...(betaAccessLedger()?{canManageInvitations:invitationOwner(cfg,user),
      canLeaveWorld:!invitationOwner(cfg,user)}:{}),
     unseenLegendReveal,
     canManualAdvance:manualPlaytestEnabled(process.env,cfg.worldId,user.playerId),
@@ -724,7 +728,7 @@ export async function handlePpwHostApi(req:Request,posterStorage?:PpvPosterStora
   }catch{return json(503,{error:"World data unavailable"});}
  }
  if(path==="/api/join"&&routeUrl.searchParams.has("membership")){
-  if(!betaInvitations())return json(404,{error:"Invitation management is unavailable"});
+  if(!betaAccessLedger())return json(404,{error:"Invitation management is unavailable"});
   const mode=routeUrl.searchParams.get("membership");
   if(mode!=="manage"&&mode!=="leave")return json(404,{error:"Unknown membership action"});
   if(mode==="manage"&&!invitationOwner(cfg,user))return json(403,{error:"Owner access required"});
@@ -744,6 +748,8 @@ export async function handlePpwHostApi(req:Request,posterStorage?:PpvPosterStora
     const result=await revokeWorldAccess(pool,input,{self:true});
     return json(200,result,result.status!=="STALE"?{"set-cookie":clearSessionCookie(cfg)}:undefined);
    }
+   if(!betaInvitations()&&b.action!=="REVOKE")
+    return json(409,{error:"New admissions are paused. Existing managers can keep playing."});
    if(b.action==="CAPACITY")return json(200,await setWorldCapacity(pool,input,Number(b.capacity)));
    if(b.action==="INVITE"&&typeof b.label==="string")
     return json(200,await issueWorldInvitation(pool,input,{label:b.label}));
@@ -762,6 +768,8 @@ export async function handlePpwHostApi(req:Request,posterStorage?:PpvPosterStora
   }
  }
  if(path==="/api/join"||path==="/api/claim"){
+  if(user.generation>0&&betaAccessLedger()&&!betaInvitations())
+   return json(409,{error:"New admissions are paused. Check with the World owner."});
   if(!post)return json(405,{error:"Method not allowed"});
   if(!csrf(req,user))return json(403,{error:"Invalid session"});
   if(!allow("mutation:"+user.playerId,90,60_000))

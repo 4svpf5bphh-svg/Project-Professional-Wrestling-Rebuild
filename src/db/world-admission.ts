@@ -3,12 +3,13 @@ import {beforeWeekClearanceSql} from "./shared-dark-week.js";
 
 export class AdmissionError extends Error {}
 
-export async function assertSafeAdmission(tx:SqlRows,worldId:string){
+export async function assertSafeAdmission(tx:SqlRows,worldId:string,lockWorld=false){
  const [gate]=await tx.query<{safe:boolean;year:number;week:number}>(`
   SELECT w.year,w.week,(w.phase='OPEN' AND w.next_lock_at>clock_timestamp()
    AND ${beforeWeekClearanceSql("w.world_id","w.year","w.week")}) AS safe
-  FROM ppw_worlds w WHERE w.world_id=$1`,[worldId]);
- if(!gate?.safe)throw new AdmissionError("Membership changes are available during open booking, before World Lock.");
+  FROM ppw_worlds w WHERE w.world_id=$1${lockWorld?" FOR UPDATE":""}`,[worldId]);
+ if(!gate)throw new AdmissionError("The World is unavailable.");
+ if(!gate.safe)throw new AdmissionError("Membership changes are available during open booking, before World Lock.");
  return gate;
 }
 

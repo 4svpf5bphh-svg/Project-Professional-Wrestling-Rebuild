@@ -1,5 +1,9 @@
 # Current PPW development state — MPR9 commissioned
 
+## 2026-12-14 · MPR9 · Integrated admission and verification
+
+The branch has a real signed 2/3/5-manager Chromium journey, genuine Genesis progression and handover tests, a matched 13-promotion workload, and two identical populated migration rehearsals. The first hosted checkpoint exposed the original AI fallback flag and a default signed read budget. The candidate preserves both. See [MPR9 evidence](mpr9/EVIDENCE.md) for verified policies, exact-tip gate history and release review. No live enablement has been authorised.
+
 ## 2026-12-14 · MPR9 · Initial implementation and baseline replay
 
 The commissioned remote tip was verified against released MPR8.6. The repeated off-week advance failure and the Programme stale form from the pinned review are addressed. Fifteen targeted tests passed on disposable PostgreSQL. Invitation, safe claim and handover, and scalable consent are implemented with the private beta controls gated. Continue the signed manager journeys, migration rehearsal, matched workload and exact-tip hosted gates. [Evidence and policy](mpr9/EVIDENCE.md).

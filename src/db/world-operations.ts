@@ -25,11 +25,7 @@ export async function addPromotion(sql: SqlRows, worldId: string, promotion: Pro
 export async function claimPromotion(
   sql: SqlRows, worldId: string, playerId: string, promotionId: string,
 ): Promise<ClaimOutcome> {
-  const lock = await sql.query<{ world_id: string }>(
-    "SELECT world_id FROM ppw_worlds WHERE world_id=$1 FOR UPDATE", [worldId],
-  );
-  if (lock.length !== 1) throw new Error("World not found");
-  const {year,week}=await assertSafeAdmission(sql,worldId);
+  const {year,week}=await assertSafeAdmission(sql,worldId,true);
   const membership = await sql.query<{ player_id: string }>(
     "SELECT player_id FROM ppw_memberships WHERE world_id=$1 AND player_id=$2 AND status='ACTIVE'",
     [worldId,playerId],
@@ -57,9 +53,6 @@ export async function claimPromotion(
   await sql.query(`INSERT INTO ppw_promotion_controls(world_id,player_id,promotion_id)
     VALUES ($1,$2,$3) ON CONFLICT (world_id,player_id,promotion_id) DO UPDATE
     SET active=true,ai_head_booker=false,ai_head_booker_programmes=false`,[worldId,playerId,promotionId]);
-  if(eligibility.mode==="AI")await sql.query(
-   "UPDATE ppw_promotions SET management_mode='HUMAN' WHERE world_id=$1 AND promotion_id=$2",
-   [worldId,promotionId]);
   await invalidateMembershipVotes(sql,worldId,year,week);
   return { claimed:true };
 }

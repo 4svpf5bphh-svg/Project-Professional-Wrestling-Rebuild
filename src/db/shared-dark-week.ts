@@ -5,6 +5,8 @@ import {humanCalendarOffWeekSql,humanScheduledOffWeekSql} from "./premium-only-w
 import type {TransactionPool} from "./transaction.js";
 import type {SqlRows} from "./world-operations.js";
 
+export class RecoveryConsentChanged extends Error {}
+
 export type SharedWeekReadiness={
  promotionId:string;name:string;ready:boolean;submitted:boolean;
  available:boolean;approvedByYou:boolean;approvals:number;
@@ -197,7 +199,7 @@ export async function recoverSharedDarkWeek(pool:TransactionPool,input:{
    const dark=owners.filter(owner=>owner.matching===owners.length&&!owner.confirmed&&
     (owners.length===2||!owner.submitted)&&
     report.blockers.some(blocker=>blocker.promotionIds.includes(owner.promotionId)));
-   if(!dark.length)throw Error("Confirm a dark week for a promotion with a recorded booking blocker");
+   if(!dark.length)throw new RecoveryConsentChanged("Confirm a dark week for a promotion with a current booking blocker");
    await markDarkWeeks(tx,worldId,year,week,dark,"SHARED_DARK_WEEK_RECOVERY");
    const promotionIds=dark.map(row=>row.promotionId);
    const cancelled=await tx.query<{draft_id:string}>(`

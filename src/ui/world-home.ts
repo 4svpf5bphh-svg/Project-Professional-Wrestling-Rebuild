@@ -407,7 +407,7 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
    for(const manager of managers){
     const row=el("div","ppw-home-recovery-row");
     row.append(el("strong","",manager.name),el("p","ppw-home-small",
-     manager.scheduledOff?"Scheduled off-week":unanimous(manager)?"All managers approved a dark week":manager.ready?"Card confirmed":
+     manager.scheduledOff?"Scheduled off-week":unanimous(manager)?(managers.length===2?"Both managers approved a dark week":"All managers approved a dark week"):manager.ready?"Card confirmed":
      !manager.available?"Manager unavailable":"Card needs attention"));
     if(manager.approvedByYou||(!manager.scheduledOff&&!manager.confirmed&&
      managers.every(voter=>voter.available)&&

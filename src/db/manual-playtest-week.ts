@@ -1,4 +1,4 @@
-import {beforeWeekClearanceSql,recoverSharedDarkWeek,sharedWeekReadinessSql} from "./shared-dark-week.js";
+import {beforeWeekClearanceSql,recoverSharedDarkWeek,RecoveryConsentChanged,sharedWeekReadinessSql} from "./shared-dark-week.js";
 import type {TransactionPool} from "./transaction.js";
 import {withWorldTransaction} from "./transaction.js";
 import {lockWorldWeek} from "./world-lock.js";
@@ -44,9 +44,15 @@ export async function advancePlaytestWeek(pool:TransactionPool,worldId:string,
   if(lock.status==="STALE")throw new Error("Another manager changed the World. Refresh and review.");
  }
  if(gate.hasRecovery){
-  const recovery=await recoverSharedDarkWeek(pool,{worldId,year:expectedYear,week:expectedWeek,
-   requestId:resolutionId+":shared-dark:"+gate.revision,expectedRevision:gate.revision});
-  if(recovery.status==="STALE")throw Error("Shared World approvals changed. Refresh and compare the current week.");
+  try{
+   const recovery=await recoverSharedDarkWeek(pool,{worldId,year:expectedYear,week:expectedWeek,
+    requestId:resolutionId+":shared-dark:"+gate.revision,expectedRevision:gate.revision});
+   if(recovery.status==="STALE")throw Error("Shared World approvals changed. Refresh and compare the current week.");
+  }catch(error){
+   // A changed dispute can make the saved votes irrelevant. Recheck the
+   // canonical plan, which either reports the current blocker or continues.
+   if(!(error instanceof RecoveryConsentChanged))throw error;
+  }
  }
  const result=await driveWorldResolution(pool,{worldId,resolutionId,maxStages:6,manualRecovery:true,deferEditorial});
  return {status:result.status,steps:result.steps,blockers:result.blockers,

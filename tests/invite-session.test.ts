@@ -49,3 +49,11 @@ test("Session cookie is Secure, HttpOnly, SameSite and not JavaScript-readable",
  assert.equal(readSessionCookie(new Request("https://ppw.example")),null);
  assert.match(clearSessionCookie(config),/Max-Age=0/);
 });
+
+test("Invited session generations are signed for one World and cannot become configured sessions",()=>{
+ const now=Date.now();
+ const invited=signPlayerSession(config,"invited-identifier",now,3);
+ assert.equal(verifyPlayerSession(config,invited.token,now)?.generation,3);
+ assert.equal(verifyPlayerSession({...config,worldId:"other-world"},invited.token,now),null);
+ assert.throws(()=>signPlayerSession(config,"invited-identifier",now),/Unknown player session/);
+});

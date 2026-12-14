@@ -58,7 +58,9 @@ export function mountInvitationDesk(root:HTMLElement,send:(path:string,body:Reco
    if(!busy)pane.append(action("Load invitations",()=>void run(),true));
    return;
   }
-  pane.append(element("p",register.managers+" of "+register.capacity+" manager seats filled"));
+  const refresh=action("Refresh invitations",()=>void run(),true);
+  refresh.disabled=busy;
+  pane.append(element("p",register.managers+" of "+register.capacity+" manager seats filled"),refresh);
   if(activation){
    const copy=action("Copy invitation code",async()=>{
     try{
@@ -106,7 +108,7 @@ export function mountInvitationDesk(root:HTMLElement,send:(path:string,body:Reco
    }
    if(entry.status!=="REVOKED"){
     const revoke=action("Revoke access",async()=>{
-     if(await confirmAction("The manager will lose access. A controlled promotion returns to AI after a safe handover.",
+     if(await confirmAction("The manager will lose access. Their promotion returns to AI. Unconfirmed cards and unsigned bids are cleared. Confirmed cards must settle before handover.",
       {title:"Revoke "+entry.label+"?",confirm:"Revoke access"}))
       await run({action:"REVOKE",id:entry.id});
     },true);
