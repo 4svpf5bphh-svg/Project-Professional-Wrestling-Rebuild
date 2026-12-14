@@ -1,0 +1,17 @@
+// A synthetic earned career offer follows the board-seasons fixture, with unconfirmed work in each office.
+import {p,sql,login,join,claim,enroll,setCap,guest,card,rpc,code,status,log,finish} from './base.mjs'
+const a=await enroll(await login(0),0),b=await enroll(await login(1),1)
+await setCap(a,3)
+await sql("update ppw_worlds set year=2,week=1 where world_id=$1")
+await sql("update ppw_promotions set financial_distress='HEALTHY',ai_risk_tolerance=50,ai_match_quality_preference=60,ai_star_preference=55,tier=case when promotion_id=$2 then 'RISING' else tier end where world_id=$1",p[2])
+await sql("insert into ppw_board_seasons(world_id,promotion_id,year,objective,status,started_week,target_weeks,qualified_weeks,audience_floor,confidence,reviewed_week) values($1,$2,1,'AUDIENCE','ACHIEVED',1,35,46,65,90,52)",p[1])
+await sql("insert into ppw_booking_drafts(world_id,promotion_id,draft_id,year,week,status,booking_class,event_type,show_name) values($1,$2,'careerfuture',2,4,'DRAFT','PREMIUM','MAJOR','Fixture draft')",p[2])
+log('save',await status(rpc(b,1,'saveCreativeOutline',{notes:[{year:2,week:3,note:'Career marker'}]})))
+const c=await guest(a,'next')
+await join(c)
+log('direct claim target',(await claim(c,2)).data.result)
+const move=await rpc(b,1,'acceptCareerMove',{targetPromotionId:p[2],acceptMove:true})
+log('move',move.code,move.data.status, 'draft shown',JSON.stringify((await card(b,2,'planner')).data).includes('Fixture draft'))
+log('claim vacated',(await claim(c,1)).data.result)
+log('predecessor note',JSON.stringify((await card(c,1,'planner')).data).includes('Career marker'))
+await finish()
