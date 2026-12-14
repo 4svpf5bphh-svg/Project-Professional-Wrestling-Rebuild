@@ -32,6 +32,15 @@ RETURNS void LANGUAGE plpgsql AS $$
 BEGIN
  UPDATE ppw_promotions SET creative_outline='[]' WHERE world_id=wid AND promotion_id=pid AND creative_outline<>'[]';
  DELETE FROM ppw_promotion_spending_plans WHERE world_id=wid AND promotion_id=pid;
+ -- Unmaterialized poster artwork is private. Keep the confirmed calendar
+ -- and leave certified or still-reserved card assets attached.
+ WITH detached AS (
+  DELETE FROM ppw_annual_ppv_posters WHERE world_id=wid AND promotion_id=pid
+   RETURNING world_id,show_id,asset_id
+ )
+ UPDATE ppw_ppv_poster_assets asset SET state='QUEUED',cleanup_after=clock_timestamp()
+ FROM detached WHERE (asset.world_id,asset.show_id,asset.asset_id)=
+  (detached.world_id,detached.show_id,detached.asset_id) AND asset.state='ATTACHED';
  UPDATE ppw_persona_change_requests SET handover_private=true WHERE world_id=wid AND promotion_id=pid AND NOT handover_private;
  UPDATE ppw_backstage_requests SET handover_private=true,
   status=CASE WHEN status='PENDING' THEN 'EXCUSED' ELSE status END

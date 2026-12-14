@@ -49,7 +49,7 @@ export async function clearPromotionTenure(tx:SqlRows,worldId:string,promotionId
 
 /** Run after suspension commits, or when the existing publication opens a new
  * booking week. The World row is never waited on by a suspension request. */
-export async function finalizePendingHandovers(tx:SqlRows,worldId:string){
+export async function finalizePendingHandovers(tx:SqlRows,worldId:string,incrementRevision=true){
  const [clock]=await tx.query<{year:number;week:number}>(`
   SELECT w.year,w.week FROM ppw_worlds w WHERE w.world_id=$1
    AND w.phase='OPEN' AND w.next_lock_at>clock_timestamp()
@@ -76,8 +76,18 @@ export async function finalizePendingHandovers(tx:SqlRows,worldId:string){
    WHERE world_id=$1 AND player_id=$2`,[worldId,account.player_id]);
   transferred++;
  }
- if(transferred)await tx.query("UPDATE ppw_worlds SET revision=revision+1 WHERE world_id=$1",[worldId]);
+ if(transferred&&incrementRevision)await tx.query("UPDATE ppw_worlds SET revision=revision+1 WHERE world_id=$1",[worldId]);
  return transferred;
+}
+
+export async function finalizeAtPublishedBoundary(tx:SqlRows,worldId:string,incrementRevision=true){
+ await tx.query("SAVEPOINT pending_handover",[]);
+ try{await finalizePendingHandovers(tx,worldId,incrementRevision);}
+ catch{
+  await tx.query("ROLLBACK TO SAVEPOINT pending_handover",[]);
+  console.warn("PPW suspended account handover is pending");
+ }
+ await tx.query("RELEASE SAVEPOINT pending_handover",[]);
 }
 
 export const tryPendingHandovers=(pool:TransactionPool,worldId:string)=>

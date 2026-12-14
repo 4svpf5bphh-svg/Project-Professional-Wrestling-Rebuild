@@ -100,7 +100,7 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
    "FROM ppw_programmes programme",
    "LEFT JOIN LATERAL (SELECT d.choice,d.show_id,d.slot_id,d.chosen_week_index",
    "FROM ppw_programme_postshow_directions d",
-   "WHERE d.world_id=programme.world_id AND d.promotion_id=programme.promotion_id",
+   "WHERE d.world_id=programme.world_id AND d.promotion_id=programme.promotion_id AND NOT d.handover_private",
    "AND d.programme_id=programme.programme_id",
    "ORDER BY d.chosen_week_index DESC,d.chosen_at DESC LIMIT 1) direction ON TRUE",
    // Exact accepted two-person wrestler pitch; declined ideas or historical
@@ -117,7 +117,7 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
    "AND b.promotion_id=a.promotion_id AND b.programme_id=a.programme_id",
    "AND b.ref_kind='PERSON' AND b.ref_id=r.related_person_id AND b.side<>a.side",
    "WHERE r.world_id=programme.world_id AND r.promotion_id=programme.promotion_id",
-   "AND r.kind='RIVALRY_PITCH' AND r.decision='EXPLORE_RIVALRY'",
+   "AND NOT r.handover_private AND r.kind='RIVALRY_PITCH' AND r.decision='EXPLORE_RIVALRY'",
    "AND r.status='ANSWERED' AND r.responded_week_index IS NOT NULL",
    "AND programme.started_week_index BETWEEN r.responded_week_index",
    "AND r.responded_week_index+26",

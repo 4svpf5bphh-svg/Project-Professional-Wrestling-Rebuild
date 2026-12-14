@@ -1,5 +1,9 @@
 # Current PPW development state — MPR9.1 commissioned
 
+## 2026-12-14 · MPR9.1 · Integrated verification candidate
+
+The suspended manager’s two confirmed cards certified across an intervening off-week. Transfer followed the last publication. Signed Chromium followed the existing bilateral agreements across 2→3→5→2 managers. Two complete migration applications preserved 179 original projections. The matched 13-company workload measures the bounded authorization cost. Verify both hosted workflows on this exact tip before owner review. [Evidence](mpr9-1/EVIDENCE.md)
+
 ## 2026-12-14 · MPR9.1 · Lifecycle and partnership integration
 
 Suspension now commits before World transfer and protects reserved seats, confirmed cards and signed partnerships. Login, signed commands and private reads consult durable access state. Career moves use the shared handover boundary. Promoter Relations lists active human partners while keeping the existing one-pact and annual-event limits. Typecheck, 39 targeted PostgreSQL cases and the 320/390/430-pixel signed Chromium invitation journey passed. Continue targeted frozen-tenure coverage, measurement and hosted gates. [Evidence](mpr9-1/EVIDENCE.md)

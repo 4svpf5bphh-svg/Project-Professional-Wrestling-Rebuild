@@ -1,4 +1,4 @@
-import {finalizePendingHandovers} from "./promotion-handover.js";
+import {finalizeAtPublishedBoundary} from "./promotion-handover.js";
 import {randomUUID} from "node:crypto";
 import type {SqlRows} from "./world-operations.js";
 import {withWorldTransaction,type TransactionPool} from "./transaction.js";
@@ -290,15 +290,7 @@ export async function processWorldUpdate(pool:TransactionPool,requested:Scope,de
    RETURNING EXISTS(SELECT FROM ppw_account_suspensions s WHERE s.world_id=$1 AND s.transfer_pending) AS pending`,
    [scope.worldId]);
   if(!opened)throw Error("World update could not reopen booking");
-  if(opened.pending){
-   await tx.query("SAVEPOINT pending_handover",[]);
-   try{await finalizePendingHandovers(tx,scope.worldId);}
-   catch{
-    await tx.query("ROLLBACK TO SAVEPOINT pending_handover",[]);
-    console.warn("PPW suspended account handover is pending");
-   }
-   await tx.query("RELEASE SAVEPOINT pending_handover",[]);
-  }
+  if(opened.pending)await finalizeAtPublishedBoundary(tx,scope.worldId,false);
   return outcome("PUBLISHED","PUBLISH_WORLD_EDITION",[],{state:state==="READY"?"READY":"FALLBACK"});
  });
 }

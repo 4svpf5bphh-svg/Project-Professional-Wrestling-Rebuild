@@ -59,6 +59,7 @@ on:
       - "docs/development/mpr9/**"
       - "db/migrations/0245_invited_multiplayer.sql"
       - "db/migrations/0246_multiplayer_lifecycle.sql"
+      - "db/migrations/0247_private_control_tenure.sql"
       - "docs/development/mpr9-1/**"
       - "src/domain/ai-attractions.ts"
       - "src/domain/ai-world-card.ts"

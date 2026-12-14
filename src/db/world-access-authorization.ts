@@ -18,6 +18,11 @@ export const unsuspendedSql=(world:string,player:string)=>`NOT EXISTS (
  AND s.player_id=${player} AND s.transfer_pending
 )`;
 
+export const unreservedPromotionSql=(world:string,promotion:string)=>`NOT EXISTS (
+ SELECT FROM ppw_account_suspensions s WHERE s.world_id=${world}
+ AND s.reserved_promotion_id=${promotion} AND s.transfer_pending
+)`;
+
 /** Acquired after any business locks, immediately before a write commits.
  * Suspension needs only this lock, never the World or booking locks. */
 export async function lockAccessAccount(tx:SqlRows,account:AccessAccount){

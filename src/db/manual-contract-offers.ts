@@ -1,3 +1,4 @@
+import {unreservedPromotionSql} from "./world-access-authorization.js";
 import {type Philosophy} from "../domain/promotion-house-style.js";
 import type {SqlRows} from "./world-operations.js";
 import {marketOfferScore} from "../domain/market-offer-score.js";
@@ -227,6 +228,7 @@ async function resolvePersonOffers(tx:SqlRows,worldId:string,personId:string,bun
     annual.world_id=o.world_id AND annual.promotion_id=o.promotion_id
     AND annual.person_id=o.person_id
    WHERE o.world_id=$1 AND o.person_id=$2 AND o.status='PENDING'
+     AND ${unreservedPromotionSql("o.world_id","o.promotion_id")}
      AND coalesce(o.final_week_index,o.submitted_week_index)<=$3
      AND o.ai_bundle_id IS NOT DISTINCT FROM $4::text ORDER BY o.offer_id`,[worldId,personId,current,bundleId]);
   if(!bids.length)return {personId:personId,accepted:0,rejected:0};

@@ -8,9 +8,9 @@ import {driveWorldResolution} from "../../src/db/world-resolution-pipeline.js";
 import type {OriginalGenesisSource} from "../../src/domain/original-genesis-projection.js";
 import {originalGenesisFixture} from "./original-genesis.js";
 
-function sourceFor(worldId:string):OriginalGenesisSource{
+function sourceFor(worldId:string,synthetic=false):OriginalGenesisSource{
  const authentic=process.env.PPW_MPR9_GENESIS;
- if(authentic){
+ if(authentic&&!synthetic){
   const source=JSON.parse(readFileSync(authentic,"utf8"),(key,value)=>key==="worldId"?worldId:value) as OriginalGenesisSource;
   source.world.id=worldId;
   return source;
@@ -37,8 +37,8 @@ function sourceFor(worldId:string):OriginalGenesisSource{
  return source;
 }
 
-export async function seedInvitedWorld(pool:TransactionPool,worldId:string){
- const source=sourceFor(worldId);
+export async function seedInvitedWorld(pool:TransactionPool,worldId:string,options?:{synthetic:boolean}){
+ const source=sourceFor(worldId,options?.synthetic);
  assert.equal(source.promotions.length,13);
  const eligible=source.promotions.filter(promotion=>promotion.playerTakeoverEligibility==="STANDARD");
  assert.equal(eligible.length,5);

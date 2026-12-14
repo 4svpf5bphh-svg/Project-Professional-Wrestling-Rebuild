@@ -1,3 +1,4 @@
+import {unreservedPromotionSql} from "./world-access-authorization.js";
 /** End-of-week human negotiation answers, reusing existing trusted
  * single-person/offering commands and their idempotent receipts.
  * Only discovers pending IDs, never reads the entire World aggregate.
@@ -32,16 +33,16 @@ export async function settlePendingWorldContracts(pool:TransactionPool,input:Con
   const current=(input.year-1)*52+input.week-1;
   const bids=await tx.query<{id:string;bundle:boolean}>(`
    SELECT DISTINCT coalesce(ai_bundle_id,person_id) AS id,ai_bundle_id IS NOT NULL AS bundle
-   FROM ppw_contract_offers
-   WHERE world_id=$1 AND status='PENDING' AND coalesce(final_week_index,submitted_week_index)<=$2
+   FROM ppw_contract_offers bid
+   WHERE world_id=$1 AND status='PENDING' AND ${unreservedPromotionSql("bid.world_id","bid.promotion_id")} AND coalesce(final_week_index,submitted_week_index)<=$2
    ORDER BY bundle DESC,id LIMIT $3`,[input.worldId,current,batchSize]);
   const renewals=await tx.query<{proposal_id:string;promotion_id:string}>(`
-   SELECT proposal_id,promotion_id FROM ppw_contract_renewal_proposals
-   WHERE world_id=$1 AND status='PENDING' AND created_week_index<=$2
+   SELECT proposal_id,promotion_id FROM ppw_contract_renewal_proposals bid
+   WHERE world_id=$1 AND status='PENDING' AND ${unreservedPromotionSql("bid.world_id","bid.promotion_id")} AND created_week_index<=$2
    ORDER BY proposal_id LIMIT $3`,[input.worldId,current,batchSize]);
   const dates=await tx.query<{request_id:string;promotion_id:string}>(`
-   SELECT request_id,promotion_id FROM ppw_contract_date_requests
-   WHERE world_id=$1 AND status='PENDING' AND created_week_index<=$2
+   SELECT request_id,promotion_id FROM ppw_contract_date_requests bid
+   WHERE world_id=$1 AND status='PENDING' AND ${unreservedPromotionSql("bid.world_id","bid.promotion_id")} AND created_week_index<=$2
    ORDER BY request_id LIMIT $3`,[input.worldId,current,batchSize]);
   const revision=Number(world[0]!.revision);
   if(!Number.isSafeInteger(revision))throw new Error("Invalid World revision");
@@ -93,10 +94,13 @@ export async function settlePendingWorldContracts(pool:TransactionPool,input:Con
  if(!answered){
   const pending=await withWorldTransaction(pool,async tx=>{
    const results=await tx.query<{outstanding:boolean}>(`
-    SELECT (EXISTS(SELECT 1 FROM ppw_contract_offers WHERE world_id=$1 AND status='PENDING'
+    SELECT (EXISTS(SELECT 1 FROM ppw_contract_offers bid WHERE world_id=$1 AND status='PENDING'
+      AND ${unreservedPromotionSql("bid.world_id","bid.promotion_id")}
       AND coalesce(final_week_index,submitted_week_index)<=$2)
-     OR EXISTS(SELECT 1 FROM ppw_contract_renewal_proposals WHERE world_id=$1 AND status='PENDING')
-     OR EXISTS(SELECT 1 FROM ppw_contract_date_requests WHERE world_id=$1 AND status='PENDING')
+     OR EXISTS(SELECT 1 FROM ppw_contract_renewal_proposals bid WHERE world_id=$1 AND status='PENDING'
+      AND ${unreservedPromotionSql("bid.world_id","bid.promotion_id")})
+     OR EXISTS(SELECT 1 FROM ppw_contract_date_requests bid WHERE world_id=$1 AND status='PENDING'
+      AND ${unreservedPromotionSql("bid.world_id","bid.promotion_id")})
     ) AS outstanding`,[input.worldId,(input.year-1)*52+input.week-1]);
    return results[0]!.outstanding;
   });

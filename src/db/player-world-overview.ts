@@ -229,6 +229,7 @@ export async function readPlayerWorldOverview(
          ON a.world_id=r.world_id AND a.promotion_id=r.promotion_id
          AND a.person_id=r.person_id AND a.player_id=$2
         WHERE r.world_id=w.world_id AND r.promotion_id=owned.promotion_id
+         AND (NOT r.handover_private OR r.status='PROMISED')
          AND person.status IN ('ACTIVE','INJURED')
          AND EXISTS (
           SELECT 1 FROM ppw_contracts active
@@ -537,7 +538,7 @@ export async function readPlayerWorldOverview(
           request.responded_week_index,request.follow_through_week_index
          FROM ppw_backstage_requests request
          WHERE request.world_id=w.world_id AND request.promotion_id=owned.promotion_id
-          AND request.kind='PARTNERSHIP' AND request.decision='MEDIATE'
+          AND NOT request.handover_private AND request.kind='PARTNERSHIP' AND request.decision='MEDIATE'
           AND request.status='ANSWERED' AND request.related_person_id IS NOT NULL
           AND request.responded_week_index BETWEEN
            greatest(0,(w.year-1)*52+w.week-13) AND (w.year-1)*52+w.week-1
@@ -574,7 +575,7 @@ export async function readPlayerWorldOverview(
         FROM ppw_backstage_requests request
         WHERE request.world_id=w.world_id
          AND request.promotion_id=owned.promotion_id
-         AND request.kind='PARTNERSHIP' AND request.decision='MEDIATE'
+         AND NOT request.handover_private AND request.kind='PARTNERSHIP' AND request.decision='MEDIATE'
          AND request.follow_through_kind='MEDIATION_MATCH_COMPLETED'
          AND request.follow_through_week_index BETWEEN
           greatest(0,(w.year-1)*52+w.week-13) AND (w.year-1)*52+w.week-1
@@ -627,7 +628,7 @@ export async function readPlayerWorldOverview(
          o.counter_terms IS NOT NULL AS counteroffer
         FROM ppw_contract_offers o
         WHERE o.world_id=w.world_id AND o.promotion_id=owned.promotion_id
-         AND o.status IN ('ACCEPTED','REJECTED')
+         AND NOT o.handover_private AND o.status IN ('ACCEPTED','REJECTED')
          AND o.submitted_week_index BETWEEN greatest(0,(w.year-1)*52+w.week-4) AND (w.year-1)*52+w.week-1
         UNION ALL
         SELECT 'renewal-result:'||r.proposal_id,r.person_id,

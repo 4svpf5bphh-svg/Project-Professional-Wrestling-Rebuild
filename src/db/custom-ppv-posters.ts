@@ -1,9 +1,9 @@
 import {createHash,randomUUID} from "node:crypto";
 import type {AnnualPosterEdition,CustomPpvPoster,PpvPosterFit} from "../domain/custom-ppv-poster.js";
-import {withSqlClient} from "./postgres.js";
+import {withSqlClient,withSqlEffect} from "./postgres.js";
 import {publishedShowSql} from "./published-show-sql.js";
 import {withWorldTransaction,type TransactionPool} from "./transaction.js";
-import {applyWorldCommand,type CommandResult} from "./world-commands.js";
+import {applyWorldCommand,canonicalCommandFingerprint,type CommandResult} from "./world-commands.js";
 import type {SqlRows} from "./world-operations.js";
 
 export interface PosterScope {worldId:string;promotionId:string;playerId:string}
@@ -21,7 +21,7 @@ export const annualPosterAttachmentsSql=(year:string)=>`(
  WHERE e.world_id=w.world_id AND e.promotion_id=p.promotion_id AND e.year BETWEEN ${year} AND ${year}+1
   AND a.state='ATTACHED'
 )`;
-export interface PosterEdit extends PosterEvent {requestId:string;expectedRevision:number}
+export interface PosterEdit extends PosterEvent {requestId:string;expectedRevision:number;contentDigest?:string}
 type Receipt={showId:string;poster:CustomPpvPoster|null};
 type PendingPoster={id:string;fit:PpvPosterFit};
 type PosterMetadata={bytes:number;width:number;height:number};
@@ -82,12 +82,18 @@ export async function reservePpvPoster(pool:TransactionPool,s:PosterEdit,fit:Ppv
  return withWorldTransaction(pool,async tx=>{
   await tx.query("SELECT revision FROM ppw_worlds WHERE world_id=$1 FOR UPDATE",[s.worldId]);
   const event=await posterEvent(tx,s);
-  const [prior]=await tx.query<{player_id:string;command_type:string;committed_revision:string;result:Receipt}>(
-   `SELECT player_id,command_type,committed_revision,result FROM ppw_command_receipts
+  const [prior]=await tx.query<{player_id:string;command_type:string;committed_revision:string;result:Receipt;
+   actor_generation:number|null;actor_tenure:string|null;request_fingerprint:string|null}>(
+   `SELECT player_id,command_type,committed_revision,result,actor_generation,actor_tenure::text,request_fingerprint
+    FROM ppw_command_receipts
     WHERE world_id=$1 AND request_id=$2`,[s.worldId,s.requestId]);
   if(prior){
    if(prior.player_id!==s.playerId||prior.command_type!==UPLOAD||prior.result.showId!==s.showId)
     throw new PosterRejection(409,"This upload request no longer matches the event.");
+   const auth=pool.authorization;
+   if(auth&&(prior.actor_generation!==auth.session.generation||prior.actor_tenure!==auth.initial?.tenure_id||
+    prior.request_fingerprint!==posterFingerprint(s,fit)))
+    throw new PosterRejection(409,"This upload request no longer matches the current promotion or image.");
    return {result:{status:"REPLAYED",revision:Number(prior.committed_revision),result:prior.result}};
   }
   if(!event.open||!event.editable)throw new PosterRejection(409,"This event’s poster is locked.");
@@ -118,11 +124,17 @@ export async function reservePpvPoster(pool:TransactionPool,s:PosterEdit,fit:Ppv
  });
 }
 
+function posterFingerprint(s:PosterEdit,fit?:PpvPosterFit){
+ return canonicalCommandFingerprint({promotionId:s.promotionId,showId:s.showId,
+  edition:s.edition??null,fit:fit??null,contentDigest:s.contentDigest??null});
+}
+
 export async function savePpvPoster(pool:TransactionPool,s:PosterEdit,pending?:PendingPoster&PosterMetadata){
  // Check the current controller even when applyWorldCommand replays a receipt.
  await withSqlClient(pool,tx=>posterEvent(tx,s));
  const result=await applyWorldCommand<Receipt>(pool,{
   ...s,commandType:pending?UPLOAD:REMOVE,requiresOpenWeek:true,
+  requestFingerprint:posterFingerprint(s,pending?.fit),
   async execute(tx){
    const event=await posterEvent(tx,s);
    if(!event.editable)throw new PosterRejection(409,"This event’s poster is locked.");
@@ -193,7 +205,7 @@ export async function authorisedPpvPoster(pool:TransactionPool,s:PosterEvent,id:
 }
 
 export async function claimPpvPosterCleanup(pool:TransactionPool,s:PosterScope){
- return withSqlClient(pool,async tx=>{
+ return withSqlEffect(pool,async tx=>{
   const [result]=await tx.query<{permitted:boolean;ids:string[]}>(`
   WITH permitted AS (
    SELECT w.world_id FROM ppw_worlds w ${controllerSql} WHERE w.world_id=$1

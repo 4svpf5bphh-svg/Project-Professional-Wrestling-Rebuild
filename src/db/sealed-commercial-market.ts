@@ -1,3 +1,4 @@
+import {unsuspendedSql} from "./world-access-authorization.js";
 import {compareCommercialTie} from "../domain/commercial-ai-market.js";
 import {weekDateRangeSql} from "./week-date-sql.js";
 import type {CommercialKind} from "../domain/commercial-offers.js";
@@ -35,6 +36,7 @@ export async function settleSealedCommercialOffers(
   JOIN ppw_worlds w ON w.world_id=b.world_id
   LEFT JOIN ppw_promotions p ON p.world_id=b.world_id AND p.promotion_id=b.promotion_id
   WHERE b.world_id=$1 AND b.status='PENDING' AND b.week_index<=$2
+   AND ${unsuspendedSql("b.world_id","b.player_id")}
   ORDER BY b.offer_code,b.audience_fit DESC LIMIT 129`,[worldId,index]);
  if(!pending.length)return;
  if(pending.length>128)throw new Error("Commercial bid batch exceeded");
@@ -84,8 +86,9 @@ export async function settleSealedCommercialOffers(
    'income',agreed_income,'termWeeks',end_week_index-$4)
   FROM signed`,[worldId,year,week,index,JSON.stringify(awards)]);
  await tx.query(`
-  UPDATE ppw_sealed_commercial_offers SET status=CASE WHEN offer_id=ANY($3::text[]) THEN 'SIGNED'
+  UPDATE ppw_sealed_commercial_offers b SET status=CASE WHEN offer_id=ANY($3::text[]) THEN 'SIGNED'
    WHEN week_index<$2 THEN 'EXPIRED' ELSE 'UNAVAILABLE' END
-  WHERE world_id=$1 AND week_index<=$2 AND status='PENDING'`,
+  WHERE world_id=$1 AND week_index<=$2 AND status='PENDING'
+   AND ${unsuspendedSql("b.world_id","b.player_id")}`,
   [worldId,index,awards.map(offer=>offer.offer_id)]);
 }

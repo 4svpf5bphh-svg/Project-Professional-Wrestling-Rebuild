@@ -7,7 +7,7 @@ import {submitPromotionClaim} from "../src/db/promotion-commands.js";
 import {authenticateWorldAccess,issueWorldInvitation,readInvitationAdministration,redeemWorldInvitation,
  revokeWorldAccess,setWorldCapacity,verifyWorldAccess} from "../src/db/invited-access.js";
 import {prepareManualWeekContinuity,setSharedDarkWeekConsent,sharedWeekReadinessSql} from "../src/db/shared-dark-week.js";
-import {withWorldTransaction} from "../src/db/transaction.js";
+import {withWorldTransaction,type TransactionPool} from "../src/db/transaction.js";
 import {certifyAiWeeks,seedInvitedWorld} from "./fixtures/mpr9-world.js";
 
 test("invited World preserves certified company assets, atomic seats and scoped consent",{skip:!process.env.PPW_NEON_TEST_URL,timeout:120_000},async()=>{
@@ -107,6 +107,20 @@ test("invited World preserves certified company assets, atomic seats and scoped 
     1,'EXISTING_TERMS',10000,1000
    FROM ppw_contracts WHERE world_id=$1 AND promotion_id=$2 AND status='SIGNED'
    ORDER BY contract_id LIMIT 1`,[worldId,company,winner.player_id]));
+  const failingCleanup:TransactionPool={async connect(){
+   const connection=await db.pool.connect();
+   return {
+    release:()=>connection.release(),
+    async query<T extends Record<string,unknown>>(sql:string,params:readonly unknown[]){
+     if(sql.startsWith("DELETE FROM ppw_booking_drafts"))throw new Error("Disposable cleanup failure");
+     return connection.query<T>(sql,params);
+    },
+   };
+  }};
+  const deferred=await revokeWorldAccess(failingCleanup,await scope(winner.player_id),suspensionTarget);
+  assert.equal(deferred.result.transferPending,true);
+  assert.equal(await verifyWorldAccess(db.pool,entry(winner.player_id),winner.generation,false),false);
+  assert.equal((await readInvitationAdministration(db.pool,worldId,owner)).managers,5);
   const finalized=await revokeWorldAccess(db.pool,await scope(winner.player_id),suspensionTarget);
   assert.equal(finalized.status,"REPLAYED");
   assert.equal(finalized.result.transferPending,false);
@@ -167,5 +181,91 @@ test("invited World preserves certified company assets, atomic seats and scoped 
   await prepare();
   assert.deepEqual(await withSqlClient(db.pool,tx=>tx.query(
    "SELECT promotion_id FROM ppw_playtest_dark_weeks WHERE world_id=$1",[worldId])),[{promotion_id:target}]);
+ }finally{await db.close();}
+});
+
+test("a suspended manager's confirmed cards certify through an intervening off-week",{
+ skip:!process.env.PPW_NEON_TEST_URL,
+ timeout:120_000,
+},async()=>{
+ const database=new URL(process.env.PPW_NEON_TEST_URL!);
+ assert.ok(["postgres:","postgresql:"].includes(database.protocol)&&
+  ["127.0.0.1","[::1]"].includes(database.hostname)&&/^\/ppw_test(?:_[a-z0-9_]+)?$/.test(database.pathname)&&
+  !database.search&&!database.hash,"Use disposable loopback PostgreSQL");
+ const {dispatchCardRpc}=await import("../src/web/card-rpc.js");
+ const {driveWorldResolution}=await import("../src/db/world-resolution-pipeline.js");
+ const {lockWorldWeek}=await import("../src/db/world-lock.js");
+ const db=postgresPool(database.href,5);
+ const worldId="mpr91-frozen-"+randomUUID();
+ const owners=[worldId+"-operator",worldId+"-departing"];
+ const state=async()=>(await withSqlClient(db.pool,tx=>tx.query<{revision:string;week:number;phase:string}>(
+  "SELECT revision,week,phase FROM ppw_worlds WHERE world_id=$1",[worldId])))[0]!;
+ const command=async(playerId:string)=>({worldId,playerId,requestId:randomUUID(),
+  expectedRevision:Number((await state()).revision)});
+ const knownCards:string[]=[];
+ try{
+  const companies=await seedInvitedWorld(db.pool,worldId,{synthetic:true});
+  await certifyAiWeeks(db.pool,worldId);
+  for(const [i,playerId] of owners.entries()){
+   await joinWorld(db.pool,await command(playerId));
+   const promotionId=companies[i]!.id;
+   const claim=await submitPromotionClaim(db.pool,{...await command(playerId),promotionId});
+   assert.equal(claim.status,"APPLIED");
+   assert.equal(claim.result.claimed,true);
+   const card=(method:string,fields:Record<string,unknown>={})=>
+    dispatchCardRpc({pool:db.pool,actor:{playerId}},method,{worldId,promotionId,...fields});
+   const apply=async<T>(method:string,fields:Record<string,unknown>)=>{
+    const result=await card(method,{...await command(playerId),...fields}) as unknown as {status:string;result:T};
+    assert.equal(result.status,"APPLIED",method);
+    return result.result;
+   };
+   const planner=await card("planner") as {venues:{home:boolean;marketId:string;venueId:string}[];
+    weeks:{week:number;scheduled:{eventType:string;seriesId:string}[]}[]};
+   const venue=planner.venues.find(v=>v.home)??planner.venues[0]!;
+   for(const week of [3,5]){
+    const regular=planner.weeks.find(w=>w.week===week)?.scheduled.find(s=>s.eventType==="REGULAR");
+    assert.ok(regular,"Fixture has a regular booking in week "+week);
+    const {draftId}=await apply<{draftId:string}>("planShow",{year:1,week,day:i===0?2:4,
+     marketId:venue.marketId,venueId:venue.venueId,ticketStrategy:"STANDARD",eventType:"REGULAR",showSeriesId:regular.seriesId});
+    const talent=await card("talent",{showId:draftId}) as {talent:{available:boolean;guest?:boolean;
+     personId:string;contractId:string;division:string}[]};
+    const participants=talent.talent.filter(p=>p.available&&!p.guest&&p.division==="MEN").slice(0,2)
+     .map(({personId,contractId})=>({personId,contractId}));
+    assert.equal(participants.length,2);
+    await apply("save",{showId:draftId,runningOrder:["main"],segments:[],matches:[{slotId:"main",payload:{
+     matchType:"SINGLES",family:"INDIVIDUAL",participants,scriptedWinnerSide:"A",plannedFinish:"CLEAN_PIN",
+     sides:participants.map((p,k)=>({sideId:k?"B":"A",participants:[p]})),plannedLengthMinutes:14,
+    }}]});
+    await apply("ready",{showId:draftId,confirmReadyToRun:true});
+    if(i===1)knownCards.push(draftId);
+   }
+  }
+  const departing=owners[1]!,company=companies[1]!.id;
+  const suspended=await revokeWorldAccess(db.pool,{worldId,playerId:departing},{self:true,expectedGeneration:0});
+  assert.equal(suspended.result.transferPending,true);
+  assert.equal(await verifyWorldAccess(db.pool,{worldId,playerId:departing},0,true),false);
+  for(const week of [2,3,4,5]){
+   const lock=await lockWorldWeek(db.pool,{worldId,expectedRevision:Number((await state()).revision),
+    requestId:"frozen-lock-"+week,manualPreview:true,checkPlayerReadiness:true});
+   assert.equal(lock.status,"APPLIED");
+   let published=false;
+   for(let step=0;step<12;step++){
+    const run=await driveWorldResolution(db.pool,{worldId,resolutionId:"frozen-resolution-"+week,maxStages:6,manualRecovery:true});
+    assert.notEqual(run.status,"BLOCKED",run.blockers.join(","));
+    if(run.status==="PUBLISHED"){published=true;break;}
+   }
+   assert.ok(published);
+   const snapshot=await withSqlClient(db.pool,tx=>tx.query(`
+    SELECT s.transfer_pending, c.active FROM ppw_account_suspensions s JOIN ppw_promotion_controls c
+    USING(world_id,player_id) WHERE s.world_id=$1 AND s.player_id=$2 AND c.promotion_id=$3`,
+    [worldId,departing,company]));
+   assert.deepEqual(snapshot,[{transfer_pending:week<5,active:week<5}]);
+  }
+  const certified=await withSqlClient(db.pool,tx=>tx.query<{show_id:string;week:number}>(`
+   SELECT show_id,week FROM ppw_completed_shows WHERE world_id=$1 AND show_id=ANY($2::text[]) ORDER BY week`,
+   [worldId,knownCards]));
+  assert.deepEqual(certified,knownCards.map((show_id,i)=>({show_id,week:3+i*2})));
+  assert.equal((await state()).week,6);
+  assert.equal(await verifyWorldAccess(db.pool,{worldId,playerId:departing},0,true),false);
  }finally{await db.close();}
 });

@@ -55,12 +55,24 @@ test("signed managers expand the same progressed World at 320, 390 and 430 px",a
   expect(state.overview.promotion).toMatchObject({id:company.id,name:company.name});
   expect(state.overview.promotion.latestShows.length).toBeGreaterThan(0);
  };
+ const signedPost=async(p:Page,path:string,fields:Record<string,unknown>)=>{
+  const current=await session(p);
+  return p.request.post(host.origin+path,{headers:{origin:host.origin,"x-ppw-csrf":current.csrfToken},
+   data:{requestId:randomUUID(),expectedRevision:current.overview.world.revision,...fields}});
+ };
  const configured=async(p:Page,id:string,label:string,company:{id:string;name:string})=>{
   await goto(p,"home");
   await p.getByLabel("Player ID").fill(id);
   await p.getByLabel("Private access code").fill(accessCode);
   await button(p,"Sign in").click();
   await expect(button(p,"Join World").or(p.getByLabel("Your manager name"))).toBeVisible();
+  if(id===rivalManagerId){
+   delete process.env.PPW_MPR9_ADMISSION_OPEN;
+   try{
+    expect((await signedPost(p,"/api/join",{})).status()).toBe(409);
+    expect((await signedPost(p,"/api/claim",{promotionId:company.id})).status()).toBe(409);
+   }finally{process.env.PPW_MPR9_ADMISSION_OPEN="1";}
+  }
   await onboarding(p,label,company);
  };
  const invite=async(label:string)=>{
@@ -101,6 +113,37 @@ test("signed managers expand the same progressed World at 320, 390 and 430 px",a
   await configured(rival,rivalManagerId,"Original Rival",companies[1]!);
   await readiness(page,2);
   await readiness(rival,2);
+  const twoParty=await (await card(page,"talentSharing")).json();
+  expect(twoParty.partners.map((p:{id:string})=>p.id)).toEqual([companies[1]!.id]);
+  const partnership=async(p:Page,method:string,action:Record<string,unknown>)=>{
+   const current=await session(p);
+   const response=await card(p,method,{action,expectedRevision:current.overview.world.revision,requestId:randomUUID()});
+   expect(response.ok()).toBe(true);
+   const reply=await response.json();
+   expect(reply.status).toBe("APPLIED");
+   return reply.result;
+  };
+  const [loanTalent]=await withSqlClient(db.pool,tx=>tx.query<{person_id:string}>(`
+   SELECT c.person_id FROM ppw_contracts c JOIN ppw_people p USING(world_id,person_id)
+   WHERE c.world_id=$1 AND c.promotion_id=$2 AND c.status='SIGNED' AND p.status='ACTIVE'
+    AND c.start_week_index<=2 AND c.expires_week_index>=3 AND (c.family='EXCLUSIVE' OR c.remaining_dates>=2)
+    AND NOT EXISTS(SELECT FROM ppw_contracts rival WHERE rival.world_id=c.world_id
+     AND rival.person_id=c.person_id AND rival.promotion_id<>c.promotion_id AND rival.family='EXCLUSIVE'
+     AND rival.status='SIGNED' AND rival.start_week_index<=3 AND rival.expires_week_index>=2)
+   ORDER BY c.person_id LIMIT 1`,[worldId,companies[1]!.id]));
+  expect(loanTalent).toBeTruthy();
+  const proposal=await partnership(page,"talentPact",{kind:"PROPOSE",weeks:2,
+   terms:[{lender:companies[1]!.id,personId:loanTalent!.person_id,dates:2,fee:750}]});
+  await partnership(rival,"talentPact",{kind:"APPROVE",pactId:proposal.id,version:proposal.version});
+  const signedLoan=(await (await card(page,"talentSharing")).json()).pact;
+  expect(signedLoan).toMatchObject({status:"AGREED",terms:[{dates:2,fee:750,used:0}]});
+  const venues=await (await card(page,"sharedVenues",{search:""})).json();
+  expect(venues.length).toBeGreaterThan(0);
+  const joint=await partnership(page,"sharedSupershowAction",{kind:"PROPOSE",name:"Signed pair fixture",
+   year:1,week:3,day:7,venueId:venues[0].venueId,budget:Math.max(20000,Number(venues[0].cost)+10000),
+   ticketStrategy:"STANDARD"});
+  await partnership(rival,"sharedSupershowAction",{kind:"APPROVE_TERMS",showId:joint.showId,termsVersion:1});
+
   expect((await rival.request.get(host.origin+"/api/join?membership=manage")).status()).toBe(403);
 
   // A real write in the other signed browser invalidates the open form.
@@ -113,6 +156,7 @@ test("signed managers expand the same progressed World at 320, 390 and 430 px",a
    return desk.people.filter((person:{refId:string})=>!used.has(person.refId));
   };
   const create=page.locator(".ppw-programme-create-fold");
+  await expect(create.locator("summary")).toBeVisible();
   const initialCount=await page.locator(".ppw-programme-switch").count();
   await create.locator("summary").click();
   const selection=available(openDesk);
@@ -153,6 +197,14 @@ test("signed managers expand the same progressed World at 320, 390 and 430 px",a
    if(i===0)previousKey=secret;
    await onboarding(player,["Third Manager","Fourth Manager","Fifth Manager"][i]!,companies[i+2]!);
    await readiness(player,i+3);
+   const partnerView=await (await card(page,"talentSharing",{partnerPromotionId:companies[i+2]!.id})).json();
+   expect(partnerView.partners).toHaveLength(i+2);
+   expect(partnerView.partner.id).toBe(companies[i+2]!.id);
+   expect((await (await card(page,"talentSharing")).json()).pact).toEqual(signedLoan);
+   expect((await (await card(player,"talentSharing")).json()).pact).toBeNull();
+   expect((await (await card(page,"sharedSupershow")).json()).event)
+    .toMatchObject({id:joint.showId,approvedYou:true,approvedPartner:true});
+   expect((await (await card(player,"sharedSupershow")).json()).event).toBeNull();
    if(evidence)await player.screenshot({path:resolve(evidence,"world-readiness-"+width+".png")});
    invited.push(player);
   }
@@ -175,10 +227,21 @@ test("signed managers expand the same progressed World at 320, 390 and 430 px",a
   await expect(third.getByRole("heading",{name:"World invitations"})).toHaveCount(0);
   const oldSession=await managerPage(390);
   await oldSession.context().addCookies(await third.context().cookies(host.origin));
+  const otherTab=await third.context().newPage();
+  await goto(otherTab,"book");
+  await expect(otherTab.getByRole("heading",{name:"Show Planner",exact:true})).toBeVisible();
   await button(third,"Leave World").click();
   await third.getByRole("dialog",{name:"Leave the World?"}).getByRole("button",{name:"Leave World",exact:true}).click();
   await expect(button(third,"Sign in")).toBeVisible();
   expect((await oldSession.request.get(host.origin+"/api/session")).status()).toBe(401);
+  process.env.PPW_MPR9_ENABLED="0";
+  try{
+   expect((await oldSession.request.get(host.origin+"/api/session")).status()).toBe(401);
+   expect((await signedPost(page,"/api/join",{})).status()).toBe(409);
+   expect((await card(page,"talentSharing")).ok()).toBe(true);
+  }finally{process.env.PPW_MPR9_ENABLED="1";}
+  await otherTab.reload();
+  await expect(button(otherTab,"Sign in")).toBeVisible();
   expect((await oldSession.request.post(host.origin+"/api/auth",{headers:{origin:host.origin},
    data:{invited:true,accessCode:previousKey}})).status()).toBe(401);
 
@@ -195,6 +258,8 @@ test("signed managers expand the same progressed World at 320, 390 and 430 px",a
   await button(page,"Hide invitation code").click();
   await onboarding(third,"Third Manager",companies[2]!);
   const restored=await session(third);
+  expect(restored.controlTenure).not.toBe(owned.controlTenure);
+  expect((await oldSession.request.get(host.origin+"/api/session")).status()).toBe(401);
   expect(restored.overview.promotion.cash).toBe(owned.overview.promotion.cash);
   expect(restored.overview.promotion.latestShows.map((item:{showId:string})=>item.showId))
    .toEqual(owned.overview.promotion.latestShows.map((item:{showId:string})=>item.showId));
@@ -205,6 +270,22 @@ test("signed managers expand the same progressed World at 320, 390 and 430 px",a
    await panel.evaluate(node=>node.scrollIntoView({block:"center"}));
    if(evidence)await guest.screenshot({path:resolve(evidence,"five-managers-"+width+".png")});
   }
+  for(const guest of invited){
+   const response=await signedPost(guest,"/api/join?membership=leave",{confirm:true});
+   expect(response.ok()).toBe(true);
+   expect((await response.json()).result.transferPending).toBe(false);
+  }
+  await readiness(page,2);
+  expect((await (await card(page,"talentSharing")).json()).pact).toEqual(signedLoan);
+  expect((await (await card(page,"sharedSupershow")).json()).event)
+   .toMatchObject({id:joint.showId,approvedYou:true,approvedPartner:true});
+  const rivalState=await session(rival);
+  const loggedOut=await managerPage(320);
+  await loggedOut.context().addCookies(await rival.context().cookies(host.origin));
+  expect((await rival.request.delete(host.origin+"/api/auth",{
+   headers:{origin:host.origin,"x-ppw-csrf":rivalState.csrfToken}
+  })).ok()).toBe(true);
+  expect((await loggedOut.request.get(host.origin+"/api/session")).status()).toBe(401);
   const [clock]=await withSqlClient(db.pool,tx=>tx.query(
    "SELECT week,phase FROM ppw_worlds WHERE world_id=$1",[worldId]));
   expect(clock).toEqual({week:2,phase:"OPEN"});

@@ -26,6 +26,8 @@ CREATE TABLE IF NOT EXISTS ppw_account_suspensions (
 );
 CREATE INDEX IF NOT EXISTS ppw_pending_handover
  ON ppw_account_suspensions(world_id,player_id) WHERE transfer_pending;
+CREATE INDEX IF NOT EXISTS ppw_reserved_promotion_handover
+ ON ppw_account_suspensions(world_id,reserved_promotion_id) WHERE transfer_pending;
 
 ALTER TABLE ppw_promotion_controls ADD COLUMN IF NOT EXISTS tenure_id uuid NOT NULL DEFAULT gen_random_uuid();
 ALTER TABLE ppw_command_receipts ADD COLUMN IF NOT EXISTS actor_generation integer;
