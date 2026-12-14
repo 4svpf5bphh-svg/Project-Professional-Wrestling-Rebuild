@@ -48,6 +48,8 @@ BEGIN
  DELETE FROM ppw_contract_offers WHERE world_id=wid AND promotion_id=pid AND status='PENDING';
  DELETE FROM ppw_contract_date_requests WHERE world_id=wid AND promotion_id=pid AND status='PENDING';
  DELETE FROM ppw_contract_renewal_proposals WHERE world_id=wid AND promotion_id=pid AND status='PENDING';
+ UPDATE ppw_delegated_contract_renewals SET status='WITHDRAWN',processed_week_index=current_week
+  WHERE world_id=wid AND promotion_id=pid AND owner_player_id=owner_id AND status='QUEUED';
  DELETE FROM ppw_sealed_staff_offers WHERE world_id=wid AND promotion_id=pid AND status='PENDING';
  DELETE FROM ppw_sealed_commercial_offers WHERE world_id=wid AND promotion_id=pid AND status='PENDING';
 
@@ -72,9 +74,8 @@ BEGIN
  WHERE p.world_id=wid AND p.promotion_id=pid;
  UPDATE ppw_programmes SET status='INACTIVE',ended_week_index=greatest(current_week,started_week_index)
   WHERE world_id=wid AND promotion_id=pid AND handover_private AND status='ACTIVE';
- DELETE FROM ppw_programme_creative_agreements a USING ppw_programmes p
-  WHERE (a.world_id,a.promotion_id,a.programme_id)=(p.world_id,p.promotion_id,p.programme_id)
-   AND p.world_id=wid AND p.promotion_id=pid AND p.handover_private;
+ DELETE FROM ppw_programme_creative_agreements
+  WHERE world_id=wid AND promotion_id=pid AND expires_week_index>=current_week;
  DELETE FROM ppw_programme_side_refs a USING ppw_programmes p
   WHERE (a.world_id,a.promotion_id,a.programme_id)=(p.world_id,p.promotion_id,p.programme_id)
    AND p.world_id=wid AND p.promotion_id=pid AND p.handover_private;

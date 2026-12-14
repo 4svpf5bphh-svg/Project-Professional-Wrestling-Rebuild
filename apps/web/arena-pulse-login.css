@@ -161,7 +161,24 @@ html[data-ppw-screen="login"] #game .ppw-login .ppw-login-form input {
  margin-top: 12px;
 }
 .ppw-login-form [hidden] { display: none; }
-.ppw-login-access-options button { min-height: 44px; }
+#game .ppw-login-form .ppw-pulse-secondary,
+#game .ppw-invitation-desk .ppw-pulse-secondary {
+ min-height:44px;
+ padding:8px 12px;
+ border:1px solid #52738b;
+ border-radius:9px;
+ background:#182e42;
+ color:#e8f6ff;
+ font:700 13px/1.3 system-ui,sans-serif;
+}
+#game .ppw-invitation-desk .ppw-pulse-secondary[data-destructive] {
+ border-color:#b97573;
+ color:#ffd9d6;
+}
+#game .ppw-invitation-desk :is(button,input,select):focus-visible {
+ outline:2px solid #51d9f3;
+ outline-offset:2px;
+}
 .ppw-invitation-desk > div {
  display: grid;
  grid-template-columns: minmax(0,1fr);

@@ -100,8 +100,9 @@ export function mountInvitationDesk(root:HTMLElement,send:(path:string,body:Reco
   pane.append(capacityLabel,capacity,save,invite);
   for(const entry of register.invitations){
    const row=element("div");row.className="ppw-home-recovery-row";
+   const statusLabel={ACTIVE:"Active",INVITED:"Pending",EXPIRED:"Expired",REVOKED:"Revoked"}[entry.status];
    row.append(element("strong",entry.label),element("p",
-    (entry.promotion??"Invitation")+" · "+entry.status.toLowerCase()));
+    entry.promotion&&entry.promotion!==entry.label?entry.promotion+" · "+statusLabel:statusLabel));
    if(entry.status!=="ACTIVE"){
     const renew=action("Issue fresh code",()=>void run({action:"REISSUE",id:entry.id}),true);
     renew.disabled=busy;row.append(renew);
@@ -112,7 +113,7 @@ export function mountInvitationDesk(root:HTMLElement,send:(path:string,body:Reco
       {title:"Revoke "+entry.label+"?",confirm:"Revoke access"}))
       await run({action:"REVOKE",id:entry.id});
     },true);
-    revoke.disabled=busy;row.append(revoke);
+    revoke.disabled=busy;revoke.dataset.destructive="";row.append(revoke);
    }
    pane.append(row);
   }

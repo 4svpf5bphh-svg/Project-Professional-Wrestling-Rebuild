@@ -96,7 +96,18 @@ test("invited World preserves certified company assets, atomic seats and scoped 
   await withSqlClient(db.pool,tx=>tx.query(`
    UPDATE ppw_booking_drafts SET lock_ready_fingerprint=NULL,lock_ready_by_player_id=NULL
    WHERE world_id=$1 AND draft_id='handover-card'`,[worldId]));
+  await withSqlClient(db.pool,tx=>tx.query(`
+   INSERT INTO ppw_delegated_contract_renewals
+    (world_id,request_id,promotion_id,owner_player_id,contract_id,source_start_week_index,
+     created_week_index,strategy,max_weekly_guarantee,max_appearance_fee)
+   SELECT world_id,'pending-handover-renewal',promotion_id,$3,contract_id,start_week_index,
+    1,'EXISTING_TERMS',10000,1000
+   FROM ppw_contracts WHERE world_id=$1 AND promotion_id=$2 AND status='SIGNED'
+   ORDER BY contract_id LIMIT 1`,[worldId,company,winner.player_id]));
   await revokeWorldAccess(db.pool,await scope(winner.player_id),{self:true});
+  assert.deepEqual(await withSqlClient(db.pool,tx=>tx.query(
+   "SELECT status FROM ppw_delegated_contract_renewals WHERE world_id=$1 AND request_id='pending-handover-renewal'",
+   [worldId])),[{status:"WITHDRAWN"}],"A player who reclaims cannot revive a queued renewal from the prior tenure");
   assert.equal(await verifyWorldAccess(db.pool,entry(winner.player_id),winner.generation,false),false);
   assert.equal((await readInvitationAdministration(db.pool,worldId,owner)).managers,4);
   assert.equal((await withSqlClient(db.pool,tx=>tx.query<{mode:string;drafts:number}>(`

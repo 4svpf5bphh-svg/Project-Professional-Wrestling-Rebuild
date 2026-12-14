@@ -185,7 +185,7 @@ test("signed managers expand the same progressed World at 320, 390 and 430 px",a
   await readiness(page,4);
   await goto(page,"settings");
   const outgoing=page.locator(".ppw-invitation-desk .ppw-home-recovery-row").filter({hasText:"Invited manager 3"});
-  await expect(outgoing).toContainText("revoked");
+  await expect(outgoing).toContainText("Revoked");
   if(evidence)await page.locator(".ppw-invitation-desk").screenshot({
    path:resolve(evidence,"owner-invitations-390.png")});
   await outgoing.getByRole("button",{name:"Issue fresh code"}).click();
