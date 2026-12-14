@@ -1,7 +1,7 @@
 import {confirmAction} from "../../../src/ui/confirm-action.js";
 
 type Register={
- capacity:number;eligible:number;managers:number;revision:number;
+ capacity:number;eligible:number;managers:number;revision:number;admissionOpen?:boolean;
  invitations:{id:string;label:string;status:"ACTIVE"|"INVITED"|"EXPIRED"|"REVOKED"|"SUSPENDED";promotion:string|null;generation:number}[];
 };
 type Reply={status:string;activation?:string;result?:{transferPending?:boolean}};
@@ -85,16 +85,18 @@ export function mountInvitationDesk(root:HTMLElement,send:(path:string,body:Reco
    option.selected=n===register.capacity;option.disabled=n<register.managers;
    capacity.append(option);
   }
-  capacity.disabled=busy;
+  const paused=register.admissionOpen===false;
+  if(paused)pane.append(element("p","New admissions are paused."));
+  capacity.disabled=busy||paused;
   const capacityLabel=element("label","World capacity");capacityLabel.htmlFor=capacity.id;
   const save=action("Save capacity",()=>void run({action:"CAPACITY",capacity:Number(capacity.value)}));
-  save.disabled=busy||capacity.options.length===0;
+  save.disabled=busy||paused||capacity.options.length===0;
   const invite=element("form");invite.className="ppw-access-form";
   const label=element("label","Private invitation label");label.htmlFor="ppw-invitation-label";
   const name=element("input");name.id=label.htmlFor;name.maxLength=48;name.required=true;name.value=invitationLabel;
   name.oninput=()=>{invitationLabel=name.value;};
   const submit=element("button","Create invitation");submit.type="submit";submit.className="ppw-access-button";
-  name.disabled=submit.disabled=busy;
+  name.disabled=submit.disabled=busy||paused;
   invite.append(label,name,submit);
   invite.onsubmit=event=>{event.preventDefault();void run({action:"INVITE",label:invitationLabel});};
   pane.append(capacityLabel,capacity,save,invite);
@@ -105,7 +107,7 @@ export function mountInvitationDesk(root:HTMLElement,send:(path:string,body:Reco
     entry.promotion&&entry.promotion!==entry.label?entry.promotion+" · "+statusLabel:statusLabel));
    if(entry.status==="REVOKED"||entry.status==="INVITED"||entry.status==="EXPIRED"){
     const renew=action("Issue fresh code",()=>void run({action:"REISSUE",id:entry.id}),true);
-    renew.disabled=busy;row.append(renew);
+    renew.disabled=busy||paused;row.append(renew);
    }
    if(entry.status==="SUSPENDED"){
     const retry=action("Retry handover",()=>void run({action:"FINALIZE",id:entry.id,generation:Math.max(0,entry.generation-1)}),true);

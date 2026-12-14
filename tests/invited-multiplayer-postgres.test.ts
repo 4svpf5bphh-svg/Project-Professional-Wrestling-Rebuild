@@ -99,6 +99,16 @@ test("invited World preserves certified company assets, atomic seats and scoped 
   await withSqlClient(db.pool,tx=>tx.query(`
    UPDATE ppw_booking_drafts SET lock_ready_fingerprint=NULL,lock_ready_by_player_id=NULL
    WHERE world_id=$1 AND draft_id='handover-card'`,[worldId]));
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query(`INSERT INTO ppw_programmes(world_id,promotion_id,programme_id,status,repetition,started_week_index)
+    VALUES($1,$2,'handover-programme','ACTIVE',0,1)`,[worldId,company]);
+   await tx.query(`INSERT INTO ppw_card_slots(world_id,draft_id,slot_id,position,kind,payload)
+    VALUES($1,'handover-card','linked-match',0,'MATCH','{}'),
+     ($1,'handover-card','linked-segment',1,'SEGMENT','{}')`,[worldId]);
+   await tx.query(`INSERT INTO ppw_programme_match_activities(world_id,promotion_id,programme_id,draft_id,slot_id,kind)
+    VALUES($1,$2,'handover-programme','handover-card','linked-match','MATCH'),
+     ($1,$2,'handover-programme','handover-card','linked-segment','SEGMENT')`,[worldId,company]);
+  });
   await withSqlClient(db.pool,tx=>tx.query(`
    INSERT INTO ppw_delegated_contract_renewals
     (world_id,request_id,promotion_id,owner_player_id,contract_id,source_start_week_index,
@@ -124,6 +134,9 @@ test("invited World preserves certified company assets, atomic seats and scoped 
   const finalized=await revokeWorldAccess(db.pool,await scope(winner.player_id),suspensionTarget);
   assert.equal(finalized.status,"REPLAYED");
   assert.equal(finalized.result.transferPending,false);
+  assert.equal((await withSqlClient(db.pool,tx=>tx.query(`
+   SELECT slot_id FROM ppw_programme_match_activities WHERE world_id=$1 AND draft_id='handover-card'`,
+   [worldId]))).length,0);
   assert.deepEqual(await withSqlClient(db.pool,tx=>tx.query(
    "SELECT status FROM ppw_delegated_contract_renewals WHERE world_id=$1 AND request_id='pending-handover-renewal'",
    [worldId])),[{status:"WITHDRAWN"}],"A player who reclaims cannot revive a queued renewal from the prior tenure");
@@ -268,4 +281,54 @@ test("a suspended manager's confirmed cards certify through an intervening off-w
   assert.equal((await state()).week,6);
   assert.equal(await verifyWorldAccess(db.pool,{worldId,playerId:departing},0,true),false);
  }finally{await db.close();}
+});
+
+test("signed profile writes commit before suspension or roll back",{
+ skip:!process.env.PPW_NEON_TEST_URL,
+},async()=>{
+ const database=new URL(process.env.PPW_NEON_TEST_URL!);
+ assert.ok(["postgres:","postgresql:"].includes(database.protocol)&&
+  ["127.0.0.1","[::1]"].includes(database.hostname)&&/^\/ppw_test(?:_[a-z0-9_]+)?$/.test(database.pathname)&&
+  !database.search&&!database.hash,"Use disposable loopback PostgreSQL");
+ const {saveOwnerDisplayName,getOwnerDisplayName}=await import("../src/db/owner-identities.js");
+ const {createWorld}=await import("../src/db/world-operations.js");
+ const {AccessChanged,requireCurrentAccess,signedAccessPool}=await import("../src/db/world-access-authorization.js");
+ const db=postgresPool(database.href,4);
+ const worldId="mpr91-profile-"+randomUUID(),playerId=worldId+"-manager";
+ const actor={worldId,playerId,configured:true,generation:0};
+ let release=()=>{};
+ let waiting=()=>{};
+ const releasePromise=new Promise<void>(resolve=>{release=resolve;});
+ const waitingPromise=new Promise<void>(resolve=>{waiting=resolve;});
+ try{
+  await withWorldTransaction(db.pool,tx=>createWorld(tx,{id:worldId,name:"Profile commit fixture",seed:7,rulesetVersion:"test"}));
+  const initial=await withSqlClient(db.pool,tx=>requireCurrentAccess(tx,actor));
+  const current=signedAccessPool(db.pool,actor,initial);
+  await saveOwnerDisplayName(current,playerId,"Committed Manager");
+  const delayed:TransactionPool={async connect(){
+   const connection=await db.pool.connect();
+   return {
+    release:()=>connection.release(),
+    async query<T extends Record<string,unknown>>(sql:string,params:readonly unknown[]){
+     if(sql.includes("INSERT INTO ppw_player_profiles")){
+      waiting();
+      await releasePromise;
+     }
+     return connection.query<T>(sql,params);
+    },
+   };
+  }};
+  const write=assert.rejects(saveOwnerDisplayName(signedAccessPool(delayed,actor,initial),
+   playerId,"Pending Manager"),AccessChanged);
+  await waitingPromise;
+  const suspended=await revokeWorldAccess(db.pool,actor,{self:true,expectedGeneration:0});
+  assert.equal(suspended.status,"APPLIED");
+  assert.equal(await verifyWorldAccess(db.pool,actor,0,true),false);
+  release();
+  await write;
+  assert.equal(await getOwnerDisplayName(db.pool,playerId),"Committed Manager");
+ }finally{
+  release();
+  await db.close();
+ }
 });

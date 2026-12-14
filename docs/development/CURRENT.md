@@ -1,5 +1,9 @@
 # Current PPW development state — MPR9.1 commissioned
 
+## 2026-12-14 · MPR9.1 · Hosted budget follow-through
+
+Authentic Genesis passed on the first integrated candidate. The existing signed Business query budget exposed extra round trips on WebKit. The revised receipt now checks and locks the current authenticated account in its existing insert. Signed Business passed locally with the original assertion. The same checkpoint tightens suspended draft submission and electorate fencing. Verify both workflows on the new tip. [Evidence](mpr9-1/EVIDENCE.md)
+
 ## 2026-12-14 · MPR9.1 · Integrated verification candidate
 
 The suspended manager’s two confirmed cards certified across an intervening off-week. Transfer followed the last publication. Signed Chromium followed the existing bilateral agreements across 2→3→5→2 managers. Two complete migration applications preserved 179 original projections. The matched 13-company workload measures the bounded authorization cost. Verify both hosted workflows on this exact tip before owner review. [Evidence](mpr9-1/EVIDENCE.md)

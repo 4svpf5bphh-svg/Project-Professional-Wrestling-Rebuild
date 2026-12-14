@@ -210,6 +210,24 @@ test("signed managers expand the same progressed World at 320, 390 and 430 px",a
   }
   const owner=await session(page),third=invited[0]!;
   const owned=await session(third);
+  const privateNote="A private outline for this office";
+  const outline={requestId:randomUUID(),expectedRevision:owned.overview.world.revision,
+   notes:[{year:1,week:3,note:privateNote}]};
+  expect(await (await card(third,"saveCreativeOutline",outline)).json()).toMatchObject({status:"APPLIED"});
+  const [lockClock]=await withSqlClient(db.pool,tx=>tx.query<{next_lock_at:Date}>(
+   "SELECT next_lock_at FROM ppw_worlds WHERE world_id=$1",[worldId]));
+  await withSqlClient(db.pool,tx=>tx.query(
+   "UPDATE ppw_worlds SET next_lock_at=clock_timestamp()-interval '1 minute' WHERE world_id=$1",[worldId]));
+  try{
+   expect(await (await card(third,"saveCreativeOutline",outline)).json()).toMatchObject({status:"REPLAYED"});
+   const revision=(await session(third)).overview.world.revision;
+   expect((await card(third,"saveCreativeOutline",{...outline,requestId:randomUUID(),expectedRevision:revision})).ok()).toBe(false);
+  }finally{
+   await withSqlClient(db.pool,tx=>tx.query("UPDATE ppw_worlds SET next_lock_at=$2 WHERE world_id=$1",
+    [worldId,lockClock!.next_lock_at]));
+  }
+  expect((await card(third,"saveCreativeOutline",{...outline,notes:[{year:1,week:3,note:"Changed terms"}]})).ok()).toBe(false);
+  expect(await (await card(third,"planner")).text()).toContain(privateNote);
   const show=owned.overview.promotion.latestShows[0];
   const result=await card(third,"results",{showId:show.showId});
   expect(result.ok()).toBe(true);
@@ -259,6 +277,8 @@ test("signed managers expand the same progressed World at 320, 390 and 430 px",a
   await onboarding(third,"Third Manager",companies[2]!);
   const restored=await session(third);
   expect(restored.controlTenure).not.toBe(owned.controlTenure);
+  expect(await (await card(third,"planner")).text()).not.toContain(privateNote);
+  expect((await card(third,"saveCreativeOutline",outline)).ok()).toBe(false);
   expect((await oldSession.request.get(host.origin+"/api/session")).status()).toBe(401);
   expect(restored.overview.promotion.cash).toBe(owned.overview.promotion.cash);
   expect(restored.overview.promotion.latestShows.map((item:{showId:string})=>item.showId))
@@ -286,6 +306,17 @@ test("signed managers expand the same progressed World at 320, 390 and 430 px",a
    headers:{origin:host.origin,"x-ppw-csrf":rivalState.csrfToken}
   })).ok()).toBe(true);
   expect((await loggedOut.request.get(host.origin+"/api/session")).status()).toBe(401);
+  const suspended=await signedPost(page,"/api/join?membership=manage",{
+   action:"REVOKE",id:"account:"+rivalManagerId,generation:0,
+  });
+  expect((await suspended.json()).result.transferPending).toBe(true);
+  process.env.PPW_MPR9_ENABLED="0";
+  try{
+   expect((await rival.request.post(host.origin+"/api/auth",{headers:{origin:host.origin},
+    data:{playerId:rivalManagerId,accessCode}})).status()).toBe(401);
+   expect((await (await card(page,"talentSharing")).json()))
+    .toMatchObject({partnerAvailable:false,pact:signedLoan});
+  }finally{process.env.PPW_MPR9_ENABLED="1";}
   const [clock]=await withSqlClient(db.pool,tx=>tx.query(
    "SELECT week,phase FROM ppw_worlds WHERE world_id=$1",[worldId]));
   expect(clock).toEqual({week:2,phase:"OPEN"});

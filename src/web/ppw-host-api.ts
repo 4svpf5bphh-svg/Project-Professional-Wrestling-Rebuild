@@ -100,6 +100,10 @@ async function hostAccess(pool:TransactionPool,cfg:InviteConfig,actor:AccessSess
   return state;
  });
 }
+// These cold/default reads and commands already have stable round-trip budgets.
+const inlineReadMethods=new Set(["notebook","industryNews","business","planner","staff","ratingsChallenges","previewRestructure"]);
+const inlineCommandMethods=new Set(["confirmPromoterStatement","setSpendingPlan","setFeaturedAct","setSportingGoal",
+ "setBoardMandate","signCommercial","requestBroadcastDay","setHouseStyle"]);
 const invitationId=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 function sameOrigin(req:Request){
  const origin=req.headers.get("origin"),host=req.headers.get("host");
@@ -199,8 +203,8 @@ export async function handlePpwHostApi(req:Request,posterStorage?:PpvPosterStora
     if(Number.isSafeInteger(declared)&&declared<=131072){
      const command=await limitedBody(req.clone(),131072);
      const method=command?.method;
-     if(method==="notebook"||method==="industryNews"||method==="confirmPromoterStatement"){
-      const guarded=method==="confirmPromoterStatement"?signedAccessPool(pool,access,null,ownerId):
+     if(typeof method==="string"&&(inlineReadMethods.has(method)||inlineCommandMethods.has(method))){
+      const guarded=inlineCommandMethods.has(method)?signedAccessPool(pool,access,null,ownerId):
        signedReadPool(pool,access,ownerId);
       return await signedCardRequest(req,guarded,cfg,user,posterStorage);
      }
@@ -787,7 +791,10 @@ async function handleSignedHost(req:Request,pool:TransactionPool,basePool:Transa
   if(mode==="leave"&&user.playerId===initial.owner_id)return json(403,{error:"The World owner must retain access"});
   if(!allow("membership:"+user.playerId,30,60_000))return json(429,{error:"Too many membership requests"});
   try{
-   if(mode==="manage"&&get)return json(200,await readInvitationAdministration(pool,cfg.worldId,user.playerId,Object.keys(cfg.accessHashes)));
+   if(mode==="manage"&&get)return json(200,{
+    ...await readInvitationAdministration(pool,cfg.worldId,user.playerId,Object.keys(cfg.accessHashes)),
+    admissionOpen:betaInvitations(),
+   });
    if(!post)return json(405,{error:"POST required"});
    if(!csrf(req,user))return json(403,{error:"Invalid session"});
    const b=await limitedBody(req);

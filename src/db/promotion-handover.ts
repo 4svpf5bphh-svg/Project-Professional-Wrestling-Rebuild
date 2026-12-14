@@ -5,7 +5,7 @@ import {jointFinalConsentSql} from "./human-promotion-partners.js";
 import type {SqlRows} from "./world-operations.js";
 
 const removableDraft=`d.world_id=$1 AND d.promotion_id=$2
- AND d.status IN ('DRAFT','CANCELLED') AND d.lock_ready_fingerprint IS NULL
+ AND (d.status='CANCELLED' OR (d.status='DRAFT' AND d.lock_ready_fingerprint IS NULL))
  AND NOT EXISTS (SELECT FROM ppw_show_resolutions r WHERE (r.world_id,r.show_id)=(d.world_id,d.draft_id))
  AND NOT EXISTS (SELECT FROM ppw_completed_shows c WHERE (c.world_id,c.show_id)=(d.world_id,d.draft_id))`;
 

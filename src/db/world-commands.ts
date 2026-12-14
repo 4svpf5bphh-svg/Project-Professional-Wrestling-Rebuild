@@ -61,7 +61,11 @@ export async function applyWorldCommand<T>(pool: TransactionPool, command: World
   const fingerprint=command.requestFingerprint??authorization?.payloadFingerprint;
   if(authorization&&(authorization.session.worldId!==command.worldId||
    (command.playerId!=="system"&&authorization.session.playerId!==command.playerId)))throw new AccessChanged();
-  return withWorldTransaction(pool, async tx => {
+  // The receipt insertion performs the last access check and takes the
+  // account lock immediately before commit. The World lock still owns the
+  // entire business decision. A failed fence rolls back every business write.
+  const connectionPool=authorization?{connect:()=>pool.connect()}:pool;
+  return withWorldTransaction(connectionPool, async tx => {
     const worlds = await tx.query<{ revision: string | number }>(
       "SELECT revision FROM ppw_worlds WHERE world_id=$1 FOR UPDATE", [command.worldId],
     );
@@ -102,25 +106,33 @@ export async function applyWorldCommand<T>(pool: TransactionPool, command: World
       if(authorization&&command.playerId!=="system"&&(prior.actor_generation!==authorization.session.generation||
        prior.actor_tenure!==prior.current_tenure||(fingerprint!==undefined&&prior.request_fingerprint===null)))
         throw new Error("This receipt belongs to a different session or promotion tenure");
+      await authorization?.beforeCommit(tx);
       return {status:"REPLAYED",revision:Number(prior.committed_revision),result:prior.result as T};
     }
     // Replays are safe after lock: only NEW writes are blocked.
     if (command.requiresOpenWeek && prior.booking_open!==true) throw new Error("World booking deadline passed");
     const sameBookingWeek=command.rebaseInBookingWeek!==undefined&&prior.booking_week===command.rebaseInBookingWeek;
     if (command.rebaseInBookingWeek!==undefined&&!sameBookingWeek||
-      revision!==command.expectedRevision&&(!sameBookingWeek||revision<command.expectedRevision))
+      revision!==command.expectedRevision&&(!sameBookingWeek||revision<command.expectedRevision)){
+      await authorization?.beforeCommit(tx);
       return { status: "STALE", revision };
+    }
     const result = await command.execute(tx, revision);
     const next = revision + 1;
     if (!Number.isSafeInteger(next)) throw new Error("World revision overflow");
     await tx.query("UPDATE ppw_worlds SET revision=$2 WHERE world_id=$1", [command.worldId,next]);
     const receipt=[command.worldId,command.requestId,command.playerId,command.commandType,JSON.stringify(result),next];
-    if(authorization&&command.playerId!=="system"){
-      await tx.query(`INSERT INTO ppw_command_receipts
+    if(authorization){
+      const {session,ownerId}=authorization;
+      const inserted=await tx.query(`INSERT INTO ppw_command_receipts
        (world_id,request_id,player_id,command_type,result,committed_revision,request_fingerprint,actor_generation,actor_tenure)
-       VALUES($1,$2,$3,$4,$5::jsonb,$6,$7,$8,(
-        SELECT tenure_id FROM ppw_promotion_controls WHERE world_id=$1 AND player_id=$9 AND active
-       ))`,[...receipt,fingerprint??null,authorization.session.generation,authorization.session.playerId]);
+       SELECT $1,$2,$3,$4,$5::jsonb,$6,$7,
+        CASE WHEN $3='system' THEN NULL ELSE $8::integer END,
+        CASE WHEN $3='system' THEN NULL ELSE access.tenure_id END
+       FROM ppw_host_access($1,$9,$8,$10,$11,true) access
+       WHERE access.valid AND (NOT access.managed OR access.owner_id=$12)
+       RETURNING request_id`,[...receipt,fingerprint??null,session.generation,session.playerId,session.configured,session.sessionId??null,ownerId??null]);
+      if(!inserted.length)throw new AccessChanged();
     }else if(fingerprint!==undefined){
       await tx.query(
         "INSERT INTO ppw_command_receipts(world_id,request_id,player_id,command_type,result,committed_revision,request_fingerprint) VALUES ($1,$2,$3,$4,$5::jsonb,$6,$7)",

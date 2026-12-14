@@ -165,6 +165,7 @@ export async function prepareManualWeekContinuity(tx:SqlRows,worldId:string,year
   throw Error("A manager has an unfinished current-week show. Review the card, staff cover or dark week approvals before advancing.");
  }
  if(!dark.length)return;
+ await lockCurrentElectorate(tx,worldId,owners.map(owner=>owner.player_id));
  return markDarkWeeks(tx,worldId,year,week,dark,shared?"SHARED_DARK_WEEK":"SOLO_PLAYTEST_DARK_WEEK");
 }
 
@@ -202,6 +203,7 @@ export async function recoverSharedDarkWeek(pool:TransactionPool,input:{
     (owners.length===2||!owner.submitted)&&
     report.blockers.some(blocker=>blocker.promotionIds.includes(owner.promotionId)));
    if(!dark.length)throw new RecoveryConsentChanged("Confirm a dark week for a promotion with a current booking blocker");
+   await lockCurrentElectorate(tx,worldId,owners.map(owner=>owner.player_id));
    await markDarkWeeks(tx,worldId,year,week,dark,"SHARED_DARK_WEEK_RECOVERY");
    const promotionIds=dark.map(row=>row.promotionId);
    const cancelled=await tx.query<{draft_id:string}>(`
@@ -216,6 +218,19 @@ export async function recoverSharedDarkWeek(pool:TransactionPool,input:{
    return {year,week,promotionIds,cancelledShowIds:cancelled.map(row=>row.draft_id).sort()};
   }
  });
+}
+
+/** A suspension concurrent with an exceptional cancellation either commits
+ * first and invalidates consent, or waits for this short authorized write. */
+async function lockCurrentElectorate(tx:SqlRows,worldId:string,players:string[]){
+ await tx.query(`SELECT pg_advisory_xact_lock(hashtextextended(
+  'ppw-world-access:'||jsonb_build_array($1::text,ordered.player_id)::text,0))
+  FROM (SELECT player_id FROM unnest($2::text[]) voter(player_id) ORDER BY player_id) ordered`,
+  [worldId,players]);
+ const [state]=await tx.query<{available:boolean}>(`
+  SELECT NOT EXISTS(SELECT FROM ppw_account_suspensions
+   WHERE world_id=$1 AND player_id=ANY($2::text[]) AND transfer_pending) AS available`,[worldId,players]);
+ if(!state?.available)throw new RecoveryConsentChanged("The current electorate changed. Review the affected promotion.");
 }
 
 async function markDarkWeeks(tx:SqlRows,worldId:string,year:number,week:number,
