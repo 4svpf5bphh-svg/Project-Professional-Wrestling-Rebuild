@@ -1,4 +1,9 @@
-# Current PPW development state — MPR8.6 in verification
+# Current PPW development state — MPR9 commissioned
+
+## 2026-12-14 — MPR9 commissioned
+
+MPR8.6 released via PR #203 at dc252966b1c1796d3411eb5da4e3931e4bf9cd1d, Vercel READY; verified candidate 478fc1ac5d0f4a87cd18e27c98f589d7f534a58e, hosted checks 49172321012/49172321020. Recovery branch br-restless-tree-zahn8b6g READY without compute; migration 0244 preserves ten existing table projections, Y2 W2 OPEN rev1675. MPR9 sole active assignment on `multiplayer-readiness/mpr9-invited-multiplayer` from released main; issue #192 and [MPR9 checklist](MPR9-INVITED-MULTIPLAYER.md). Implementation not started. No production, release, paid calls, cron, reset or world advancement; preserve two-player defaults and gate new policy for owner approval.
+
 
 
 ## 2026-12-13 · MPR8.6 · Compact Almanac and signed iPhone verification
