@@ -1,5 +1,9 @@
 # Current PPW development state — MPR9.1 commissioned
 
+## 2026-12-14 · MPR9.1 · Hosted verification time budget
+
+Verify rebuild completed signed Chromium, WebKit, iPhone emulation and PostgreSQL on the preceding candidate. The main job reached its 28-minute limit during Programme acceptance before the annual gates. Its 40-minute job limit gives the existing signed and database checks time to finish. The independent annual command deadlines still apply. Verify both workflows on this tip. [Evidence](mpr9-1/EVIDENCE.md)
+
 ## 2026-12-14 · MPR9.1 · Solo Promoter Relations
 
 The signed gameplay suite passed on the preceding candidate. The last signed iPhone case exposed an extra Supershow request in a truly solo World. Promoter Relations now uses its existing controller read to keep the solo tab local. A suspended partner with retained control can still have a confirmed event. Verify both hosted workflows on this tip. [Evidence](mpr9-1/EVIDENCE.md)

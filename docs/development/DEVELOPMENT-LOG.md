@@ -1,3 +1,7 @@
+## 2026-12-14 · MPR9.1 · Hosted verification time budget
+
+Authentic Genesis 49363892033 passed. Verify rebuild 49363891910 passed signed gameplay, iPhone emulation, WebKit and PostgreSQL handover. GitHub cancelled the main job at its 28-minute deadline during Programme acceptance. The subsequent 52-week and matched TV checks were skipped. The main job now has 40 minutes, with each existing test and annual command bound in force. [Evidence](mpr9-1/EVIDENCE.md)
+
 ## 2026-12-14 · MPR9.1 · Solo Promoter Relations
 
 Authentic Genesis 49358426746 passed. Verify rebuild 49358426748 passed signed WebKit and Chromium gameplay, including locked-capacity recovery. Its final signed iPhone case caught a request that was unnecessary for a truly solo World. The existing counterpart projection now identifies retained human control so the solo desk can skip the read without hiding a reserved partner’s event. [Evidence](mpr9-1/EVIDENCE.md)
