@@ -1,4 +1,9 @@
-# Current PPW development state — MPR9.1 commissioned
+# Current PPW development state — MPR10 commissioned
+
+## 2026-12-14 — MPR10 commissioned
+
+MPR9+9.1 released PR #206 at a320093b718228e50935066ad2d26913b3f74b59, Vercel READY with production alias, exact candidate 0a57a9a43cc47856f9540574eb9ea0dc131fdad4 passed 49369973878/49369973907. Recovery branch br-restless-bird-zarq6qv6; 179 original projections and 31,969 rows preserved at migration, Y2 W3 OPEN rev1696. Managed invitations and cron remain disabled. Owner approved exceptional recovery consent and preserved obligations/fresh rejoin policies. MPR10 sole active assignment on `multiplayer-readiness/mpr10-wrestling-universe` from released main, issues #204/#205. [Full checklist](MPR10-WRESTLING-UNIVERSE.md). Antigravity first writer, no production or paid calls. Content/economy changes and owner assets gated; continue all independent implementation.
+
 
 ## 2026-12-14 · MPR9.1 · Hosted verification time budget
 
