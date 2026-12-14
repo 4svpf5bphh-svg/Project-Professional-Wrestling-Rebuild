@@ -1,5 +1,9 @@
 # Current PPW development state — MPR10 recovery and continuation
 
+## 2026-12-14 · MPR10 · integrated verification candidate
+
+All three 26-week authentic finance cases certified. Morgan Hartley used the actual delegated queue for 12 activated renewals. All 39 company balances reconcile. The matched 13-company benchmark preserves the release’s SQL and request counts. Signed player checks and original cinematic and portrait findings are in [evidence](mpr10/EVIDENCE.md). Verify rebuild and authentic Genesis must finish at the same exact remote tip. Owner choices remain gated.
+
 ## 2026-12-14 · MPR10 · player experience and asset audit
 
 Rest requests fence replays and respect the real contract window. Rival dossiers use published evidence and existing identities. The Wire checks near-fall paraphrases together with material falsehoods. The portrait inventory now uses actual Genesis and Legend IDs and includes approved bundle frames. Next, record the matched 26-week financial assessment, complete signed playback and run both hosted gates on the integrated tip. [Evidence](mpr10/EVIDENCE.md)

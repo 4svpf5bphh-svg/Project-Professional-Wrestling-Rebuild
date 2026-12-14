@@ -544,7 +544,7 @@ test("signed Legends Vault stays identical across a hidden threshold until certi
  }finally{await db.close();}
 });
 
-test("signed show results reveal one timeline and gate the recap, archive and Media",async({page,context,browser})=>{
+test("signed show results reveal one timeline and gate the recap, archive and Media",async({page,context,browser,browserName})=>{
  const database=disposableDatabaseUrl(process.env.PPW_M8_DATABASE_URL).href;
  const world="d1-results-"+randomUUID();
  const db=postgresPool(database);
@@ -676,13 +676,13 @@ test("signed show results reveal one timeline and gate the recap, archive and Me
    await expect(report.locator(".ppw-ringside-masthead")).toHaveCount(0);
    const evidence=process.env.PPW_M8_EVIDENCE;
    if(evidence)await mkdir(evidence,{recursive:true});
-   const cdp=await context.newCDPSession(page);
+   const cdp=browserName==="chromium"?await context.newCDPSession(page):null;
    async function capture(name:string,target:Locator){
     for(const width of [320,390,430,1280]){
      const mobile=width<600,height=mobile?844:900;
      await page.setViewportSize({width,height});
-     await cdp.send("Emulation.setDeviceMetricsOverride",{mobile,width,height,deviceScaleFactor:1});
-     await cdp.send("Emulation.setSafeAreaInsetsOverride",{insets:mobile?{top:47,bottom:34}:{top:0,bottom:0}});
+     await cdp?.send("Emulation.setDeviceMetricsOverride",{mobile,width,height,deviceScaleFactor:1});
+     await cdp?.send("Emulation.setSafeAreaInsetsOverride",{insets:mobile?{top:47,bottom:34}:{top:0,bottom:0}});
      await target.evaluate(node=>node.scrollIntoView({block:"center"}));
      expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
      if(evidence)await page.screenshot({path:join(evidence,`d1-results-${name}-${width}.png`),animations:"disabled"});
@@ -822,17 +822,26 @@ test("signed show results reveal one timeline and gate the recap, archive and Me
    await expect(posters.getByText("The intro could not play.")).toBeVisible();
    expect(host.samples).toHaveLength(beforePreview);
    playPremium=true;
+   await preview.focus();
    await preview.click();
    const premium=page.locator('dialog[data-broadcast-intro="premium-live"]');
    const film=premium.locator("video");
    await expect(premium).toBeVisible();
    await expect.poll(()=>film.evaluate(video=>(video as HTMLVideoElement).currentTime)).toBeGreaterThan(0);
-   await film.evaluate(node=>{
+   await film.evaluate(node=>new Promise<void>(resolve=>{
     const video=node as HTMLVideoElement;
-    video.pause();
-    video.currentTime=video.duration-2;
-   });
+    function onTime(){
+     if(!Number.isFinite(video.duration)||video.currentTime<video.duration-3)return;
+     video.removeEventListener("timeupdate",onTime);
+     video.pause();
+     resolve();
+    }
+    video.addEventListener("timeupdate",onTime);
+    onTime();
+   }));
    await expect(premium.locator(".ppw-broadcast-intro-names")).toBeVisible();
+   await expect(premium.locator(".ppw-broadcast-intro-promotion")).toHaveText("Crown Wrestling");
+   await expect(premium.locator(".ppw-broadcast-intro-show")).toHaveText(/\S/);
    await expect(film).toHaveJSProperty("videoWidth",540);
    await expect(film).toHaveJSProperty("videoHeight",960);
    for(const width of [320,390,430]){
@@ -841,6 +850,7 @@ test("signed show results reveal one timeline and gate the recap, archive and Me
     expect(bounds!.x).toBeGreaterThanOrEqual(0);
     expect(bounds!.x+bounds!.width).toBeLessThanOrEqual(width);
     expect(bounds!.y+bounds!.height).toBeLessThanOrEqual(844);
+    if(evidence)await premium.screenshot({path:join(evidence,`mpr10-premium-live-${width}.png`)});
    }
    await page.setViewportSize({width:390,height:844});
    await premium.getByRole("button",{name:"Sound off"}).click();

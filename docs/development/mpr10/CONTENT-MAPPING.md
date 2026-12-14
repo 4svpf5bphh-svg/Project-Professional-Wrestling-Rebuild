@@ -82,3 +82,17 @@ Changing an existing save's PPV count from 5/year to 10/year alters AEW's annual
 The safe rename path requires a canonical company name, a known default series ID and its matching generic name. It skips human-controlled and renamed companies, inactive rows, and real promotion major series that recur more than once a year. **Revolution**, **Dominion**, **Halloween Havoc**, **Slammiversary**, **Homenaje a Dos Leyendas**, **Final Battle** and **All Star Grand Queendom** are examples for owner review on specific annual slots. They are not blanket replacements for each appearance of a recurring generic series. For a legacy save, keep the existing generic row pending an approved rotation at the existing dates, or consider the separately costed calendar change. Fresh defaults come from the original-derived cadence multiplied by the existing engine interval and the current built-in profiles. An event slot alone does not grant a broadcaster or change premium eligibility.
 
 All promoter names, roles, company ownership notes and portrait filenames above are proposals. The recovered research does not establish the role or legal entity at the simulated start for every promotion. The shipped dossier uses the existing in-game name and public house style, with a generic promoter role and approved crest or initials. Canonical creative leadership and legal ownership need era-specific confirmation before adopting the pack.
+
+## Verified default slots in seed 20261019
+
+Calculated Year 1 slots with the genuine factory’s per-company cadence and major interval 13 using `defaults` and `seriesDue`. These are calendar opportunities. Existing delivery and premium eligibility rules determine which cards are booked.
+
+| Promotion IDs | Regular pattern | Major week numbers |
+| --- | --- | --- |
+| 001 WWE | Raw and SmackDown alternate | 5, 9, 16, 19, 22, 26, 31, 41, 45, 48, 50 |
+| 002 AEW | Dynamite and Collision alternate | 11, 15, 21, 26, 30, 35, 39, 42, 46, 51 |
+| 003 NJPW | Weekly Road Series | 4, 17, 30, 43 generic and 14 Wrestle Kingdom |
+| 004–008 NXT, TNA, CMLL, ROH, STARDOM | Each fortnightly | 7 and 33 generic and 14 marquee |
+| 009–013 Northstar Pro, Crown Pro, RCW, NCW, Apex Alliance | Each fortnightly | 25 and 51 generic |
+
+Imported Genesis stores no customized series rows. The default projections above are active when no override exists. Existing custom or inactive rows and booked/confirmed cards remain intact. The real companies’ current brands should be reviewed against the projected game era and verified sources before adding further names.
