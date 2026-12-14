@@ -64,18 +64,18 @@ test("signed MPR10 films play Premium Live and the borderless milestone preview"
   expect(await film.evaluate(node=>new URL((node as HTMLVideoElement).currentSrc).search)).toBe("?v=2");
   await expect(film).toHaveJSProperty("videoWidth",540);
   await expect(film).toHaveJSProperty("videoHeight",960);
-  await film.evaluate(node=>new Promise<void>(resolve=>{
+  const seekFromEnd=async(offset:number)=>film.evaluate(async(node,seconds)=>{
    const video=node as HTMLVideoElement;
-   function pauseAfterTitles(){
-    if(video.currentTime<video.duration-3)return;
-    video.removeEventListener("timeupdate",pauseAfterTitles);
-    video.pause();
-    resolve();
-   }
-   video.addEventListener("timeupdate",pauseAfterTitles);
-   pauseAfterTitles();
-  }));
-  await expect(intro.locator(".ppw-broadcast-intro-names")).toBeVisible();
+   video.pause();
+   const seeked=new Promise<void>(resolve=>video.addEventListener("seeked",()=>resolve(),{once:true}));
+   video.currentTime=video.duration-seconds;
+   await seeked;
+  },offset);
+  const names=intro.locator(".ppw-broadcast-intro-names");
+  await seekFromEnd(3.15);
+  await expect(names).toBeHidden();
+  await seekFromEnd(2.2);
+  await expect(names).toBeVisible();
   await expect(intro.locator(".ppw-broadcast-intro-promotion")).toHaveText("Crown Wrestling");
   await expect(intro.locator(".ppw-broadcast-intro-show")).toHaveText("Thunder Strike");
   await capture(intro,"premium-live");

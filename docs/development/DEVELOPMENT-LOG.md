@@ -2,7 +2,7 @@
 
 ## 2026-12-14 · MPR10 · native signed film verification
 
-A signed playback fixture now measures actual media progress and title timing in both engines. It verifies unchanged signed request counts, accepts native byte-range media reads, and checks the premium and milestone controls at 320, 390 and 430 px. The existing Chromium request-race assertions remain. Local signed Chromium and all 330 PostgreSQL cases passed. Finish both hosted workflows at the verified tip. [Evidence](mpr10/EVIDENCE.md)
+A signed playback fixture now measures actual media progress and the timed title boundary in both engines. It verifies unchanged signed request counts, accepts native byte-range media reads, and checks the premium and milestone controls at 320, 390 and 430 px. The existing Chromium request-race assertions remain. Local signed Chromium and all 330 PostgreSQL cases passed. Finish both hosted workflows at the verified tip. [Evidence](mpr10/EVIDENCE.md)
 
 ## 2026-12-14 · MPR10 · final adviser routing
 
