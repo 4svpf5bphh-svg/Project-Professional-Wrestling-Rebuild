@@ -372,6 +372,74 @@ test("AI programmes develop and settle through the real World pipeline", {
  }
 });
 
+test("Head Booker holds a hot owner rivalry for its confirmed PPV in preview and certified weekly play",{
+ skip:!url?"Disposable PostgreSQL required":false,timeout:120_000,
+},async()=>{
+ const {randomUUID}=await import("node:crypto");
+ const {seedMilestone8World,managerId,promotionId}=await import("./fixtures/milestone8-local-world.js");
+ const {setStaffContinuity}=await import("../src/db/staff-continuity.js");
+ const {previewHeadBooker}=await import("../src/db/head-booker.js");
+ const db=postgresPool(url!,4),worldId="ppv-build-"+randomUUID();
+ const scope={worldId,playerId:managerId,promotionId};
+ const q=<T extends Record<string,unknown>>(sql:string,...args:unknown[])=>
+  withWorldTransaction(db.pool,tx=>tx.query<T>(sql,[worldId,...args]));
+ const revision=async()=>Number((await q<{revision:string}>("SELECT revision FROM ppw_worlds WHERE world_id=$1"))[0]!.revision);
+ const hasRivals=(people:{personId:string}[])=>["samoa-joe","will-ospreay"]
+  .every(id=>people.some(person=>person.personId===id));
+ try{
+  await seedMilestone8World(db.pool,worldId,{commercial:true});
+  await q("UPDATE ppw_worlds SET week=2 WHERE world_id=$1");
+  await q("UPDATE ppw_booking_drafts SET week=4 WHERE world_id=$1 AND draft_id='the-lottery'");
+  await q("UPDATE ppw_backstage_requests SET status='FULFILLED',settled_week_index=0 WHERE world_id=$1");
+  const [story]=await q<{programme_id:string}>(
+   "UPDATE ppw_programmes SET heat=86 WHERE world_id=$1 RETURNING programme_id");
+  const preview=async()=>previewHeadBooker(db.pool,{...scope,showId:"tv-2",
+   requestId:"preview-"+randomUUID(),expectedRevision:await revision()});
+  const protectedCard=await preview();
+  assert.ok(protectedCard.matches?.length);
+  assert.ok(!protectedCard.matches.some(match=>match.payload.family!=="TEAMS"&&hasRivals(match.payload.participants)));
+  assert.ok(protectedCard.segments?.some(segment=>segment.programmeId===story?.programme_id));
+  assert.equal((await q("SELECT 1 FROM ppw_card_slots WHERE world_id=$1 AND draft_id='tv-2'")).length,0);
+  assert.equal((await q("SELECT 1 FROM ppw_programme_resolved_activities WHERE world_id=$1")).length,0);
+  const rested=await q<{person_id:string}>(`UPDATE ppw_people SET status='RETIRED'
+   WHERE world_id=$1 AND status='ACTIVE' AND person_id NOT IN ('samoa-joe','will-ospreay') RETURNING person_id`);
+  const shortCard=await preview();
+  assert.equal(shortCard.matches?.length,1);
+  assert.ok(hasRivals(shortCard.matches![0]!.payload.participants));
+  assert.equal(shortCard.matches![0]!.payload.plannedFinish,"TIME_LIMIT_DRAW");
+  assert.equal(shortCard.matches![0]!.payload.scriptedWinnerSide,null);
+  await q("UPDATE ppw_people SET status='ACTIVE' WHERE world_id=$1 AND person_id=ANY($2::text[])",rested.map(p=>p.person_id));
+  await q("UPDATE ppw_programmes SET heat=60 WHERE world_id=$1");
+  const cold=await preview();
+  assert.ok(cold.matches?.some(match=>hasRivals(match.payload.participants)));
+  await q("UPDATE ppw_programmes SET heat=86 WHERE world_id=$1");
+  await q("UPDATE ppw_booking_drafts SET status='CANCELLED' WHERE world_id=$1 AND draft_id='the-lottery'");
+  assert.ok((await preview()).matches?.some(match=>hasRivals(match.payload.participants)));
+  await q("UPDATE ppw_booking_drafts SET status='DRAFT' WHERE world_id=$1 AND draft_id='the-lottery'");
+  assert.equal((await setStaffContinuity(db.pool,{...scope,requestId:"delegate",expectedRevision:await revision(),
+   aiHeadBooker:true,aiHeadBookerProgrammes:false,allowUnfinishedFallback:false})).status,"APPLIED");
+  for(const week of [2,3,4]){
+   await q("UPDATE ppw_worlds SET next_lock_at=now()-interval '1 second' WHERE world_id=$1");
+   assert.equal((await lockWorldWeek(db.pool,{worldId,requestId:"lock-"+week,expectedRevision:await revision()})).status,"APPLIED");
+   let outcome;
+   for(let step=0;step<12;step++){
+    outcome=await driveWorldResolution(db.pool,{worldId,resolutionId:"ppv-build-"+week,maxStages:16,deferEditorial:true});
+    if(outcome.status!=="LIMIT_REACHED")break;
+   }
+   assert.equal(outcome?.status,"PUBLISHED",JSON.stringify(outcome));
+  }
+  const chapters=await q<{week:number;booking_class:string;kind:string;finish:string|null}>(`
+   SELECT d.week,d.booking_class,a.kind,m.actual_finish AS finish
+   FROM ppw_programme_resolved_activities a JOIN ppw_booking_drafts d ON d.world_id=a.world_id AND d.draft_id=a.show_id
+   LEFT JOIN ppw_completed_show_matches m ON m.world_id=a.world_id AND m.show_id=a.show_id AND m.match_id=a.slot_id
+   WHERE a.world_id=$1 AND a.programme_id=$2 ORDER BY d.week,a.slot_id`,story!.programme_id);
+  assert.ok(chapters.some(chapter=>chapter.week===2&&chapter.kind==="SEGMENT"));
+  assert.ok(chapters.some(chapter=>chapter.week===4&&chapter.booking_class==="PREMIUM"&&chapter.kind==="MATCH"&&
+   ["CLEAN_PIN","SUBMISSION"].includes(chapter.finish??"")));
+  assert.ok(!chapters.some(chapter=>chapter.week<4&&chapter.kind==="MATCH"&&chapter.booking_class==="REGULAR"));
+ }finally{await db.close();}
+});
+
 test("Delegated Head Booker builds programmes across TV and PPV with owner consent and revocation",{
  skip:!url?"Disposable PostgreSQL required":false,timeout:120_000,
 },async t=>{

@@ -329,7 +329,23 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   calendar.append(v22Icon("calendar"),document.createTextNode("Calendar"));
   strip.append(calendar);hero.append(strip);root.append(hero);
   if(promotion&&port.chooseAssistant){
-   const assistant=rightHandPanel(promotion.rightHand,{
+   const existing=promotion.rightHand;
+   const firstNight=existing&&bookingOpen&&!existing.items.length&&!existing.continuity&&
+    !promotion.latestShow&&!promotion.latestShows?.length&&!(focus?.ready||focus?.status==="SUBMITTED");
+   const advice=firstNight?{
+    ...existing,items:[{
+     category:focus?.hasVenue?"BOOK" as const:"VENUE" as const,id:focus?.showId??promotion.id,
+     title:focus?.hasVenue?"Build the first card":"Size up your first venue",
+     copy:existing.character==="BRICK"?
+      focus?.hasVenue?"Pick the match you’d put on the poster. Check who has dates, then give the opener a job of its own.":
+       "Book a room you can fill. Check what the building costs before spending your gate on the card.":
+      focus?.hasVenue?"Choose one match to sell the show, then check appearance fees before adding more names.":
+       "Compare the gate forecast and hire cost for two venues before putting tickets on sale.",
+     detail:focus?focus.showName+(focus.hasVenue?" has a venue.":" still needs a venue."):
+      promotion.homeMarketName?"Start with the available venues in "+promotion.homeMarketName+".":"Planner shows your available venues and estimated gate."
+    }]
+   }:existing;
+   const assistant=rightHandPanel(advice,{
     compact:true,preferences:port.chooseAssistant,history:promotion.rightHand?port.openAssistantHistory:undefined,
     open:item=>{
      switch(item.category){

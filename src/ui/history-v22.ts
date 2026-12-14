@@ -25,10 +25,11 @@ export function historyHero(kind:keyof typeof art,compact=false){
  copy.append(el("small","",eyebrow),h,el("p","",desc));
  hero.append(graphic,copy,el("span","hi-fixture",kind==="wallet"?"ACCOUNT-OWNED REWARDS":"CERTIFIED WORLD ARCHIVE"));return hero;
 }
-export function historyBar(back:()=>void,balance?:number,legacy=false){
+export function historyBar(back:()=>void,balance?:number,legacy=false,action?:HTMLButtonElement){
  const bar=el("div","hi-subbar");const b=el("button","hi-back","‹") as HTMLButtonElement;b.type="button";b.setAttribute("aria-label","Back");b.onclick=back;
  const link=el("a","hi-kp",typeof balance==="number"?balance.toLocaleString("en-GB")+" KP":"KP Wallet") as HTMLAnchorElement;link.href="#/wallet";
- bar.append(b,el("span","",legacy?"PPW / LEGACY & REWARDS":"PPW / HISTORY & REWARDS"));
+ if(action)action.classList.add("hi-history-action");
+ bar.append(b,action??el("span","",legacy?"PPW / LEGACY & REWARDS":"PPW / HISTORY & REWARDS"));
  // The rewards rail already contains the Wallet; show the balance without a second link.
  if(legacy||location.hash==="#/wallet"){const amount=el("span","hi-kp",typeof balance==="number"?balance.toLocaleString("en-GB")+" KP":"");bar.append(amount);}else bar.append(link);
  return bar;

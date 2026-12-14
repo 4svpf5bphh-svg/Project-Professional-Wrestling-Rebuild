@@ -28,7 +28,7 @@ import {HOT_TAG_NAME,HOT_TAG_TAGLINE,projectHotTagBroadcasterPost,dirtSheetBylin
 import {hotTagReactionKey} from "../domain/hot-tag-news.js";
 import {weeklyHotTagThread,weeklyEditorialAnchors,weeklyStoryPriority,weeklyHeadlinePriority,weeklyDisplayHeadline} from "../domain/weekly-world-editorial.js";
 import {backToTop} from "./back-to-top.js";
-import {projectHotTagNewsWrestlerPost} from "../domain/hot-tag-wrestler-voice.js";
+import {hotTagDisplayHandle,projectHotTagNewsWrestlerPost} from "../domain/hot-tag-wrestler-voice.js";
 import {drawLegendsVault,type LegendsVaultView,type LegendsVaultPreferences} from "./legends-vault.js";
 import {createWrestlerCard} from "./wrestler-card.js";
 import {promotionBrand} from "./broadcast-identity.js";
@@ -568,7 +568,18 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
   if(active==="BROADCASTS"&&view){const status=el("span","ppw-v22-world-week","W"+view.week);status.dataset.phase=String(view.phase??"").toLowerCase();head.append(status);}
   if(active==="STANDINGS"){const art=arenaPulseArt("world","ppw-pulse-world-art");art.alt="PPW World — PPW Media Desk";head.prepend(art);}
 
-  if(history){root.append(historyBar(()=>port.back?.(),view?.kpBalance),historyHero(active==="RECORDS"?"records":heritageTab==="HALL"?"hall":heritageTab==="MOMENTS"?"moments":"awards",true),historyTabs(active==="RECORDS"?"records":heritageTab==="HALL"?"hall-of-fame":heritageTab==="MOMENTS"?"world-moments":"annual-awards"));}
+  const relationsAction=(label:string,media=false)=>{
+   const action=btn(label,()=>{void import("./promoter-relations.js").then(module=>
+    module.openPromoterRelations(port.promoterRelations!,action,media?"MEDIA":undefined));});
+   action.dataset.newsFocus=media?"media-play":"promoter-relations";
+   return action;
+  };
+  if(history){
+   const relation=port.promoterRelations?relationsAction("Promoter Relations"):undefined;
+   root.append(historyBar(()=>port.back?.(),view?.kpBalance,false,relation),
+    historyHero(active==="RECORDS"?"records":heritageTab==="HALL"?"hall":heritageTab==="MOMENTS"?"moments":"awards",true),
+    historyTabs(active==="RECORDS"?"records":heritageTab==="HALL"?"hall-of-fame":heritageTab==="MOMENTS"?"world-moments":"annual-awards"));
+  }
   else if(active==="LEGENDS"){root.append(historyBar(()=>port.back?.(),legends?.balance??view?.kpBalance,true));if(!legends)root.append(head);}else root.append(head);
   if(error)root.append(el("p","ppw-alert ppw-error",error));
   if(active==="LEGENDS"){
@@ -594,17 +605,11 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
    root.append(section);
    return;
   }
-  if(!view){if(!loading)root.append(btn("Retry",()=>void load()));return;}
-   const relationsAction=(label:string,media=false)=>{
-   const action=btn(label,()=>{void import("./promoter-relations.js").then(module=>
-    module.openPromoterRelations(port.promoterRelations!,action,media?"MEDIA":undefined));});
-   action.dataset.newsFocus=media?"media-play":"promoter-relations";
-   return action;
-  };
   if(newsLayout||active==="STANDINGS"||active==="BROADCASTS"){
    root.append(worldWorkspaceTabs(newsLayout?"news":active==="BROADCASTS"?"broadcasts":"industry",
-    port.promoterRelations?relationsAction(newsLayout?"Make a media play":"Promoter Relations",newsLayout):undefined));
+    port.promoterRelations?relationsAction("Promoter Relations"):undefined));
   }
+  if(!view){if(!loading)root.append(btn("Retry",()=>void load()));return;}
     if(newsLayout){
     const nav=el("nav","ppw-industry-nav ppw-v22-media-tabs");
    nav.setAttribute("aria-label","News desks");
@@ -614,6 +619,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
     b.setAttribute("aria-current",active===key?"page":"false");
     nav.append(b);
    }
+   if(port.promoterRelations)nav.append(relationsAction("Make a media play",true));
    root.append(nav);
   }
   if(active==="STANDINGS"){
@@ -1217,6 +1223,11 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
     const key=story.year+":"+story.week;const items=editions.get(key)??[];items.push(story);editions.set(key,items);
    }
    const recentFallback:string[][]=[];
+   const wrestlerPosts=new Map(published.flatMap(story=>{
+    const post=projectHotTagNewsWrestlerPost(story,edition?.awards??[]);
+    return post?[[story.id,post] as const]:[];
+   }));
+   const wrestlerFeed=[...wrestlerPosts.values()];
    for(const stories of [...editions.values()].reverse()){
     const fallbackThisEdition:string[]=[];
     const usedFanText=new Set<string>();
@@ -1232,7 +1243,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
     const lead=ordered[0]?.id;let digest:HTMLElement|null=null;
     for(const story of ordered){
      const isFeature=isFeatured(story);
-     const wrestler=projectHotTagNewsWrestlerPost(story,edition?.awards??[]);
+     const wrestler=wrestlerPosts.get(story.id);
      const broadcaster=projectHotTagBroadcasterPost(story);
      const promoterKey=[story.year,story.week,story.id].join("/");
      const promoterEntries=statementCards.get(promoterKey)??[];
@@ -1342,7 +1353,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
      card.append(avatar);
      const copy=el("div","ppw-hot-tag-news-copy");
      copy.append(el("strong","",post.displayName),
-      el("small","",post.handle+
+      el("small","",(personId&&verified?hotTagDisplayHandle(verified,wrestlerFeed):post.handle)+
        (wrestler?" · Wrestler":network?" · Verified network":" · Fan reaction")));
      if("replyTo" in post&&typeof post.replyTo==="string")
       copy.append(el("small","ppw-hot-tag-reply-to","↳ Replying to "+post.replyTo));

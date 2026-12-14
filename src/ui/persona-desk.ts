@@ -119,7 +119,7 @@ export function mountPersonaDesk(root:HTMLElement,
   requestId:string;expectedRevision:number}|null=null;
  let inboxFilter:"ALL"|"UNREAD"|"ACTIVE"|"HISTORY"|"ARCHIVED"|
   "STAFF"|"NETWORK"|"SCOUT"|"FREE_AGENT"|"WRESTLERS"|"DISAGREEMENTS"|"LOCKER_ROOM"|"STORIES"|"WORLD"=initialInboxFilter;
- let inboxFiltersOpen=initialInboxFilter==="UNREAD";
+ let inboxFiltersOpen=false;
  let inboxSearch="",peopleSearch="";
  let peopleLimit=24;
  let peopleKind:"ALL"|"ROSTER"|"STAFF"="ALL";
@@ -1121,14 +1121,17 @@ export function mountPersonaDesk(root:HTMLElement,
    const secondary=document.createElement("details");
    secondary.className="ppw-backstage-secondary";
    secondary.open=inboxFiltersOpen;
+   const channels=[["UNREAD","Unread"],["WORLD","World Mail"],
+    ["WRESTLERS","Wrestlers"],["STAFF","Staff"],["NETWORK","Networks"],
+    ["SCOUT","Scouting"],["FREE_AGENT","Free agents"],["STORIES","Storylines"],
+    ["DISAGREEMENTS","Staff disagreements"],["LOCKER_ROOM","Locker room mail"],["HISTORY","History"]] as const;
    const filterSummary=el("summary","","Message filters");
+   const activeChannel=channels.find(([filter])=>filter===inboxFilter);
+   if(activeChannel)filterSummary.append(el("span","ppw-muted"," · "+activeChannel[1]));
    filterSummary.onclick=()=>{inboxFiltersOpen=!secondary.open;};
    secondary.append(filterSummary);
    const filters=el("div","ppw-backstage-secondary-options");
-   for(const [filter,label] of [["UNREAD","Unread"],["WORLD","World Mail"],
-    ["WRESTLERS","Wrestlers"],["STAFF","Staff"],["NETWORK","Networks"],
-    ["SCOUT","Scouting"],["FREE_AGENT","Free agents"],["STORIES","Storylines"],
-    ["DISAGREEMENTS","Staff disagreements"],["LOCKER_ROOM","Locker room mail"],["HISTORY","History"]] as const)
+   for(const [filter,label] of channels)
     filters.append(filterButton(filter,label));
    secondary.append(filters);
    const contacts=el("div","ppw-backstage-secondary-row");

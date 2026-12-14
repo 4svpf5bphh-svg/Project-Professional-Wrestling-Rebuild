@@ -145,6 +145,25 @@ test("singles titles trump programmes on a major show only when the champion and
    championshipId:"belt",holderId:"talent-02",heat:50}]}),/Invalid canonical/);
 });
 
+test("delegated TV uses a proxy team and the PPV prefers the exact owner rivalry pairing",()=>{
+ const establishedTeams=[
+  {teamId:"first",aId:"talent-01",bId:"talent-02"},
+  {teamId:"proxy",aId:"talent-04",bId:"talent-05"},
+  {teamId:"rivals",aId:"talent-07",bId:"talent-08"},
+ ];
+ const payoff={a:["talent-08","talent-07"],b:["talent-02","talent-01"]};
+ const input={...base,delegated:true,establishedTeams};
+ const tag=(card:ReturnType<typeof chooseAiWorldCard>)=>card.status==="READY"?
+  card.matches.find(match=>match.matchType==="TAG")?.participants.map(person=>person.personId).sort():undefined;
+ assert.deepEqual(tag(chooseAiWorldCard({...input,reservedPayoffs:[payoff]})),
+  ["talent-01","talent-02","talent-04","talent-05"]);
+ assert.deepEqual(tag(chooseAiWorldCard({...input,eventType:"MAJOR",premiumPayoffs:[payoff]})),
+  ["talent-01","talent-02","talent-07","talent-08"]);
+ assert.deepEqual(tag(chooseAiWorldCard({...input,eventType:"MAJOR",premiumPayoffs:[payoff],
+  roster:roster.filter(person=>person.personId!=="talent-08")})),
+  ["talent-01","talent-02","talent-04","talent-05"]);
+});
+
 test("AI books two verified established teams together, without wrestler reuse or fabricated tag titles",()=>{
  const teams=[
   {teamId:"young-lions",aId:"talent-01",bId:"talent-02"},

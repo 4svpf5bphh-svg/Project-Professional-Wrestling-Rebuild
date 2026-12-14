@@ -109,7 +109,7 @@ for(const width of [320,390]){
   await dialog.locator(".ppw-angle-sequence").screenshot({
    path:"test-results/ppw-integrated-creative-editor-"+width+".png",
    animations:"disabled"});
-  await dialog.getByRole("button",{name:"Next · Staff briefing"}).click();
+  await dialog.getByRole("button",{name:/^(Review booking|Next · Staff briefing)$/}).click();
   await expect(dialog.locator(".ppw-angle-sequence-review"))
    .toContainText("Alice spoke");
   await expect(dialog.locator(".ppw-angle-sequence-review"))

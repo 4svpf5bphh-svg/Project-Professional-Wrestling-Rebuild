@@ -57,6 +57,7 @@ test("iPhone can read another human's completed results without viewing any unbo
  // The separate Broadcasts destination reuses the same certified result projection.
  await page.getByRole("button",{name:"More",exact:true}).click();
  const drawer=page.getByRole("dialog",{name:"More"});
+ await drawer.getByRole("button",{name:/^The industry,/}).click();
  await drawer.getByRole("link",{name:/Recent Broadcasts/}).click();
  await expect(page).toHaveURL(/#\/broadcasts$/);
  await expect(page.getByRole("heading",{name:"Broadcasts",exact:true})).toBeVisible();

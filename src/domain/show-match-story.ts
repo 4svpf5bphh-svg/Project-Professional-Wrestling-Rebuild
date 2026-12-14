@@ -35,6 +35,7 @@ export function contradictsNoWinner(prose:string):boolean{
 export function describeMatchFinish(input:{
  actualFinish:string;actualWinnerSide:string|null;
  winnerNames:readonly string[];participants:readonly string[];
+ winningTeam?:string|null;
  ironMan?:boolean;finishProp?:FinishProp;refereeSpot?:RefereeSpot;
 }):{headline:string;summary:string}{
  const winners=input.winnerNames;
@@ -43,7 +44,8 @@ export function describeMatchFinish(input:{
   headline:MATCH_FINISH_LABELS[finish]!,
   summary:describeNoWinnerFinish(finish,input.ironMan)!,
  };
- const headline=winners.length?winners.join(" & ")+" victorious":
+ const winner=input.winningTeam??winners.join(" & ");
+ const headline=winners.length?winner+" victorious":
   input.participants.length?input.participants.join(" vs "):"The contest";
  const descriptions:Record<string,string>={
   CLEAN_PIN:"The referee counted three. A clean pinfall settled the contest.",
@@ -72,5 +74,23 @@ export function describeMatchFinish(input:{
  if(finish==="INJURY_STOPPAGE")return {headline,summary:input.actualWinnerSide===null?
   describeNoWinnerFinish(finish)!:base};
  if(!winners.length)return {headline,summary:base};
- return {headline,summary:base+" "+winners.join(" & ")+" took the decision."};
+ return {headline,summary:base+" "+winner+" took the decision."};
+}
+
+type MatchBilling={sides:readonly (readonly string[])[];winnerNames:readonly string[];
+ teamNames?:readonly (string|null)[]};
+export function certifiedTeamNames(value:unknown,sides:readonly (readonly unknown[])[]){
+ if(!Array.isArray(value)||value.length!==sides.length)return undefined;
+ const names=value.map((name,i)=>sides[i]!.length===2&&typeof name==="string"&&
+  name.trim()&&name.length<=160?name:null);
+ return names.some(Boolean)?names:undefined;
+}
+export function matchSideBillings(match:MatchBilling){
+ return match.sides.map((side,index)=>match.teamNames?.[index]??side.join(" & "));
+}
+export function matchWinnerBilling(match:MatchBilling|undefined){
+ if(!match?.winnerNames.length)return "";
+ const side=match.sides.findIndex(names=>names.length===match.winnerNames.length&&
+  names.every((name,i)=>name===match.winnerNames[i]));
+ return match.teamNames?.[side]??match.winnerNames.join(" & ");
 }

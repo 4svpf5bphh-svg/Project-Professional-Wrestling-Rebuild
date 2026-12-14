@@ -3,6 +3,7 @@
  * Player chooses one of three authored statements; there is no AI expense.
  */
 import {finishPropLabel} from "./bookable-match.js";
+import {matchSideBillings,matchWinnerBilling} from "./show-match-story.js";
 import type {CompletedShowView} from "../db/show-results-view.js";
 export type ScrumQuestionId="MAIN_EVENT"|"BIG_PICTURE"|"NEXT_CHAPTER";
 export interface ScrumQuestion{
@@ -90,6 +91,40 @@ export function pressDemandReaction(show:CompletedShowView,id:ScrumQuestionId,in
  }
  if(id==="BIG_PICTURE")return index===0?1:index===2?-1:0;
  return index===1?1:0;
+}
+
+export type PressChoice={text:string;effect:"PROMOTE"|"PRAISE"|"COMMENT";people?:string[]};
+/** One public promotional hook or credit for one certified side. Players
+ * can still comment on the performance without committing to a future card. */
+export function pressChoices(show:CompletedShowView,id:ScrumQuestionId):PressChoice[]{
+ const matches=show.entries.filter(e=>e.type==="MATCH");
+ const main=matches.at(-1);
+ const other=matches.find(m=>m!==main&&m.fallout?.title?.changed)??matches.find(m=>m!==main);
+ const retained=matches.find(m=>m!==main&&m!==other&&m.fallout?.title?.priorHolderName&&
+  !m.fallout.title.changed&&m.fallout.title.winnerName===m.fallout.title.priorHolderName);
+ const subject=id==="MAIN_EVENT"?main:id==="BIG_PICTURE"?other??main:retained??other??main;
+ const context=subject?.matchContext;
+ const sides=context?matchSideBillings(context):[];
+ const wanted=matchWinnerBilling(context);
+ const winner=context?.sides.findIndex(side=>side.length===context.winnerNames.length&&
+  side.every((name,i)=>name===context.winnerNames[i]))??-1;
+ const praise=(side:number):PressChoice|undefined=>{
+  const cast=context?.sideParticipants?.[side];
+  const name=sides[side];
+  if(!cast?.length||!name)return undefined;
+  return {text:"Give "+name+" the credit. They earned their share of the spotlight.",
+   effect:"PRAISE",people:cast.map(person=>person.personId)};
+ };
+ const promote:PressChoice={effect:"PROMOTE",text:id==="MAIN_EVENT"&&main?
+  "The finish gave people something to talk about. Follow the fallout on our next broadcast.":
+  id==="BIG_PICTURE"?"If tonight caught your eye, come see what this roster can do on our next regular show.":
+  "Keep an eye on the next show. There's more to see from this division."};
+ const lead=winner<0?0:winner;
+ const choices=[promote,...[praise(lead),praise(lead===0?1:0)].filter((choice):choice is PressChoice=>!!choice)];
+ if(choices.length<3)choices.push({effect:"COMMENT",text:wanted&&id==="MAIN_EVENT"?
+  "The decision stands. We'll let the result speak for itself.":
+  "Tonight belongs to the wrestlers who made it happen. No announcements at this table."});
+ return choices;
 }
 
 export type TerraPressQuestionTails=Partial<Record<ScrumQuestionId,string>>;

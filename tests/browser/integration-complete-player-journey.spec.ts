@@ -112,6 +112,7 @@ for(const width of [320,390]){
    .toHaveAttribute("data-broadcast-package","luchafiesta");
   await page.getByRole("button",{name:"More",exact:true}).click();
   const drawer=page.getByRole("dialog",{name:"More"});
+  await drawer.getByRole("button",{name:/^Show production,/}).click();
   await drawer.getByRole("link",{name:/Calendar/}).click();
   await expect(page).toHaveURL(/#\/calendar$/);
 
@@ -143,7 +144,7 @@ for(const width of [320,390]){
   await dialog.getByLabel("Moment 3 action").selectOption("ATTACK");
   await dialog.getByLabel("Moment 3 target").selectOption("riddle");
   await expect(dialog.locator(".ppw-angle-sequence-step")).toHaveCount(3);
-  await dialog.getByRole("button",{name:"Next · Staff briefing"}).click();
+  await dialog.getByRole("button",{name:/^(Review booking|Next · Staff briefing)$/}).click();
   await expect(dialog.locator(".ppw-angle-sequence-review")).toContainText(
    "Matt Riddle answered Samoa Joe");
   await dialog.getByRole("button",{name:"Complete angle"}).click();

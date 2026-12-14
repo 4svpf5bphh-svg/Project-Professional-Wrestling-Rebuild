@@ -14,6 +14,7 @@ export interface RecordedMatchReportFact{
  linkedProgrammes:number|null;programmeSignal:string|null;
  /** Resolution-time talent identities; not persisted or inferred from news. */
  personIds?:string[];participantNames?:string[];
+ sides?:{people:string[];teamName:string|null}[];
  /** Pre-match workload from the already calculated career effects. */
  workload?:{personId:string;fatigue:number;wear:number;momentum:number}[];
  injuries:{personId:string;severity:string;weeksOut:number}[];
@@ -71,7 +72,12 @@ export function deriveCompletedMatchReportFacts(
   const recordedCheater=["DISQUALIFICATION","FOREIGN_OBJECT"].includes(actualFinish)?
    p.finishCheaterId:null;
   const career=p.multi?.result.members??p.tag?.result.members??p.consequencesPreview?.performers??[];
-  return {matchId:p.slotId,personIds:[...participantIds],ratingStars:ratings?.get(p.slotId)??score.criticalRatingStars,
+  const teamNames=projection.teamNamesByMatch?.get(p.slotId);
+  const sides=p.tag?.layout?.sides?.map((side,i)=>({
+   people:side.participants.map(person=>person.personId),teamName:teamNames?.[i]??null
+  }));
+  return {matchId:p.slotId,personIds:[...participantIds],...(sides?{sides}:{}),
+   ratingStars:ratings?.get(p.slotId)??score.criticalRatingStars,
    executionQuality:score.executionQuality,
    chemistryModifier:p.chemistryModifier,
    finishCheaterPersonId:recordedCheater,

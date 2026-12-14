@@ -163,7 +163,7 @@ test("a signed new manager compares promotions, books, confirms and reads certif
    await capture("angle-editor");
    await angle.getByRole("button",{name:"Select wrestler",exact:true}).click();
    await picker.locator(".ppw-wrestler-card").filter({hasText:"Alex Shelley"}).first().click();
-   await angle.getByRole("button",{name:"Add to card",exact:true}).click();
+   await angle.getByRole("button",{name:/^(Review booking|Next · Staff briefing)$/}).click();
    await angle.getByRole("button",{name:"Complete angle",exact:true}).click();
    const rail=page.getByRole("group",{name:"Save and confirm show"});
    if(!baseline){

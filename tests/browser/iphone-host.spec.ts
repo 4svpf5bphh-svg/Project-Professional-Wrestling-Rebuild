@@ -204,11 +204,13 @@ test("iPhone signs in and opens every department through a single drawer",async(
  await menu.click();
  await expect(nav.locator(".ppw-v22-hub-tiles")).toBeVisible();
  expect(methods.length,"The promotion drawer never reads Neon").toBe(before);
+ await nav.getByRole("button",{name:/^Talent & titles,/}).click();
  await nav.getByRole("link",{name:"Talent Market"}).click();
  await expect(page).toHaveURL(/#\/market$/);
  await expect(nav).toBeHidden();
  await expect(menu).toHaveAttribute("aria-expanded","false");
  await page.getByRole("button",{name:"More",exact:true}).click();
+ await nav.getByRole("button",{name:/^Talent & titles,/}).click();
  await nav.getByRole("link",{name:"Contract Desk"}).click();
  await expect(page).toHaveURL(/#\/contracts$/);
  await page.getByRole("link",{name:"Book",exact:true}).click();
@@ -952,23 +954,28 @@ test("small iPhones have four direct links and More at the bottom",async({page})
  await expect(nav).toBeVisible();
  await expect(nav.locator(".ppw-tab")).toHaveCount(0);
  await expect(page.locator(".ppw-bottom-navigation .ppw-bottom-tab span:last-child")).toHaveText(["Home","Book","Roster","World","More"]);
- for(const label of ["Finances","Deals & Markets","Ratings War","Staff Office"]){
+ const search=nav.getByRole("searchbox",{name:"Search management destinations"});
+ for(const label of ["Finances","Ratings War","Staff Office","Deals & Markets"]){
+  await search.fill(label);
   await expect(nav.getByRole("link",{name:new RegExp(label)})).toBeVisible();
  }
  await nav.getByRole("link",{name:"Deals & Markets"}).click();
  await expect(page).toHaveURL(/#\/commercials$/);
  await expect(page.getByRole("heading",{name:"Commercials",level:1})).toBeVisible();
  await page.getByRole("button",{name:"More",exact:true}).click();
+ await nav.getByRole("button",{name:/^Business,/}).click();
  await nav.getByRole("link",{name:/Finances/}).click();
  await expect(page).toHaveURL(/#\/finances$/);
  await expect(page.getByRole("heading",{name:"Finances"})).toBeVisible();
  await page.getByRole("button",{name:"More",exact:true}).click();
  expect(await overflow()).toBeLessThanOrEqual(1);
+ await nav.getByRole("button",{name:/^Talent & titles,/}).click();
  await nav.getByRole("link",{name:"Contract Desk"}).click();
  await expect(page).toHaveURL(/#\/contracts$/);
  await expect(nav).toBeHidden();
  await page.setViewportSize({width:390,height:844});
  await page.getByRole("button",{name:"More",exact:true}).click();
+ await nav.getByRole("button",{name:/^The industry,/}).click();
  await page.getByRole("link",{name:"PPW Wire & Dirt Sheets"}).click();
  await expect(page).toHaveURL(/#\/news$/);
  await expect(nav).toBeHidden();
@@ -1048,6 +1055,7 @@ test("slow abandoned results cannot overwrite the next mobile workspace",async({
  await requested;
  const nav=page.getByRole("dialog",{name:"More"});
  await page.getByRole("button",{name:"More",exact:true}).click();
+ await nav.getByRole("button",{name:/^The industry,/}).click();
  await page.getByRole("link",{name:"PPW Wire & Dirt Sheets"}).click();
  await expect(page).toHaveURL(/#\/news$/);
  releaseShow();
@@ -2343,6 +2351,7 @@ for(const width of [320,390]){
   await expect(workspace).toHaveAttribute("aria-label","Wrestling World");
   await expect(workspace).toBeFocused();
   await page.getByRole("button",{name:"More",exact:true}).click();
+  await nav.getByRole("searchbox",{name:"Search management destinations"}).fill("Dirt Sheets");
   await nav.getByRole("link",{name:"PPW Wire & Dirt Sheets"}).focus();
   await page.keyboard.press("Enter");
   await expect(workspace).toHaveAttribute("aria-label","News");

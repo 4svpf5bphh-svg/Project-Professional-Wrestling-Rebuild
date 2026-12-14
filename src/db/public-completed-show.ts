@@ -10,6 +10,7 @@ import type {TransactionPool} from "./transaction.js";
 import {withSqlClient} from "./postgres.js";
 import {readCardParticipants} from "../domain/card-participants.js";
 import {readCanonicalMatchLayout,requireSupportedScoringLayout} from "../domain/match-sides.js";
+import {certifiedTeamNames,matchSideBillings,matchWinnerBilling} from "../domain/show-match-story.js";
 import {validateCompletedShowReceipt,type CompletedShowReceipt}
  from "../domain/completed-show-receipt.js";
 export interface PublicShowEntry{
@@ -65,9 +66,11 @@ export async function readPublicCompletedShow(pool:TransactionPool,input:{
    result.showId!==input.showId||result.year!==show.year||result.week!==show.week)
    throw new Error("Completed World receipt does not match the selected show");
   const slots=await tx.query<{slot_id:string;kind:string;position:number;
-   payload:unknown;rating_stars:number|string|null;story_json:unknown|null;blueprint_id:string|null;payoff:string|null}>([
+   payload:unknown;rating_stars:number|string|null;story_json:unknown|null;blueprint_id:string|null;payoff:string|null;team_names:unknown}>([
    "SELECT slot.slot_id,slot.kind,slot.position,slot.payload,",
-   "facts.rating_stars,angle.story_json,story.blueprint_id,story.payoff FROM ppw_card_slots slot",
+   "facts.rating_stars,angle.story_json,story.blueprint_id,story.payoff,evidence.evidence_json->'teamNames' AS team_names FROM ppw_card_slots slot",
+   "LEFT JOIN ppw_completed_match_evidence evidence ON (evidence.world_id,evidence.show_id,evidence.match_id)=",
+   "(slot.world_id,slot.draft_id,slot.slot_id)",
    "LEFT JOIN LATERAL (SELECT p.creative_intent->>'blueprintId' AS blueprint_id,f.payoff",
    "FROM ppw_programme_match_activities l JOIN ppw_programmes p",
    "ON (p.world_id,p.promotion_id,p.programme_id)=(l.world_id,l.promotion_id,l.programme_id)",
@@ -114,12 +117,14 @@ export async function readPublicCompletedShow(pool:TransactionPool,input:{
     stipulation!=="STANDARD"?stipulationLabel(stipulation)+" · ":layout.ruleset==="ELIMINATION"?"Elimination · ":"";
    const sides=layout.sides.map(side=>side.participants.map(p=>name(p.personId)));
    const winningSide=layout.sides.find(side=>side.sideId===match.actualWinnerSide);
-   const winner=winningSide?.participants.map(p=>name(p.personId)).join(" & ")||null;
+   const teams=layout.family==="TEAMS"?certifiedTeamNames(slot.team_names,sides):undefined;
+   const billingContext={sides,winnerNames:winningSide?.participants.map(p=>name(p.personId))??[],teamNames:teams};
+   const winner=matchWinnerBilling(billingContext)||null;
    const rating=slot.rating_stars===null?null:Number(slot.rating_stars);
    if(rating!==null&&(!Number.isFinite(rating)||rating<0||rating>5))
     throw new Error("Invalid public match rating");
    entries.push({slotId:match.matchId,position:match.position,type:"MATCH",
-    headline:billing+sides.map(side=>side.join(" & ")).join(" vs "),outcome:match.actualFinish,
+    headline:billing+matchSideBillings(billingContext).join(" vs "),outcome:match.actualFinish,
     winner,ratingStars:rating,crowdResponse:match.crowdResponse,...chapter(slot)});
   }
   for(const angle of result.segments){

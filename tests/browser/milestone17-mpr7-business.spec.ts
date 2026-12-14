@@ -79,6 +79,7 @@ test("two signed managers see their own commercial decisions at phone and deskto
    await signIn(page,managerId);
    await signIn(rivalPage,rivalManagerId);
    await page.getByRole("button",{name:"More",exact:true}).click();
+   await page.getByRole("dialog",{name:"More"}).getByRole("button",{name:/^Business,/}).click();
    await page.getByRole("link",{name:"Business overview",exact:true}).click();
    await expect(page).toHaveURL(/#\/business$/);
    await expect(page.getByRole("heading",{name:"Business Office",exact:true})).toBeVisible();

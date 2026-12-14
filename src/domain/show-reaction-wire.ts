@@ -4,6 +4,7 @@
  * No extra reads, paid models, writeback or current-World lookups.
  */
 import type {CompletedShowView,ShowResultEntry} from "../db/show-results-view.js";
+import {matchSideBillings,matchWinnerBilling} from "./show-match-story.js";
 
 export type ReactionVoice="THE FRONT ROW"|"THE SKEPTICAL SMARK"|"THE TAPE TRADER"|
  "THE DIEHARD"|"THE HEEL DEFENDER"|"THE CONCERNED FAN"|"THE RIVALRY ADDICT"|"THE BACK ROW";
@@ -20,14 +21,11 @@ function pick(lines:readonly string[],key:string,salt:number):string{
  for(const c of key){hash^=c.charCodeAt(0);hash=Math.imul(hash,16777619);}
  return lines[(hash>>>0)%lines.length]!;
 }
-const label=(names:readonly string[])=>names.join(" & ");
 function officialWinner(entry:ShowResultEntry):string|null{
- const names=entry.matchContext?.winnerNames??[];
- return names.length?label(names):null;
+ return matchWinnerBilling(entry.matchContext)||null;
 }
 function contender(entry:ShowResultEntry):string{
- const sides=entry.matchContext?.sides??[];
- return sides.map(s=>label(s)).join(" vs ")||
+ return (entry.matchContext?matchSideBillings(entry.matchContext).join(" vs "):"")||
   (entry.type==="SEGMENT"?entry.headline:"this contest");
 }
 function candidate(entry:ShowResultEntry,showId:string):Candidate|null{
@@ -36,11 +34,13 @@ function candidate(entry:ShowResultEntry,showId:string):Candidate|null{
  const f=entry.fallout, winner=officialWinner(entry),bout=contender(entry);
  if(entry.type==="MATCH"){
   if(f?.title?.changed){
+   const plural=f.title.division==="TAG";
    return {...base,voice:"THE FRONT ROW",mood:"BUZZ",source:"TITLE",priority:130,
     text:pick([
-     f.title.winnerName+" is the new "+f.title.name+" champion. My voice is gone, and I'm sending them the bill for it.",
+     f.title.winnerName+(plural?" are the new champions. ":" is the new champion. ")+
+      "The "+f.title.name+" division needed that shake-up.",
      f.title.winnerName+" with the "+f.title.name+"? The division suddenly looks a whole lot more interesting.",
-     "That belt really has changed hands. "+f.title.winnerName+" takes the "+f.title.name+" — and everybody else has homework.",
+     "That belt really has changed hands. "+f.title.winnerName+(plural?" take ":" takes ")+"the "+f.title.name+" — and everybody else has homework.",
     ],key,1),
     reply:{voice:"THE SKEPTICAL SMARK",
      text:"Good moment for "+f.title.winnerName+". Let's see what that reign looks like once the celebrating stops."}};
@@ -254,7 +254,16 @@ export function showReactionWire(
    if(replacement){
     // The same generic text assigned to five unrelated voices is robotic.
     // Rephrase only when the certified evidence supports that voice.
-    if(reaction.source==="MATCH"||reaction.source==="RIVALRY"){
+    if(reaction.source==="TITLE"){
+     const title=show.entries.find(entry=>entry.slotId===reaction.slotId)?.fallout?.title;
+     if(title?.changed){
+      reaction.voice=replacement;
+      reaction.text=title.division==="TAG"?
+       "Time to see which team can take the "+title.name+" off "+title.winnerName+".":
+       "I got my title change. Now I want to see who steps up to "+title.winnerName+".";
+      reaction.reply={voice:"THE RIVALRY ADDICT",text:"That "+title.name+" win gives the whole division something to chase."};
+     }
+    }else if(reaction.source==="MATCH"||reaction.source==="RIVALRY"){
      const entry=show.entries.find(e=>e.slotId===reaction.slotId);
      const copy=entry&&(reaction.source==="RIVALRY"?
       fanVoiceForRivalry(replacement,entry):

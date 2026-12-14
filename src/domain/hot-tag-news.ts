@@ -583,7 +583,7 @@ export function projectUniqueHotTagNewsThread(story:HotTagNewsStory,excluded:Rea
    "A locker-room quiz would expose every self-proclaimed wrestling historian in seconds.",
    "If there's a quiz trophy, I want a ridiculously dramatic presentation ceremony."
   ]:[]:[];
- const belt=story.title.match(/^(.+?) captures (.+?) at (.+)$/);
+ const belt=story.title.match(/^(.+?) captures? (.+?) at (.+)$/);
  const main=story.title.match(/^(.+?) closes with (.+)$/);
  const signing=story.title.match(/^(.+?) signs with (.+)$/);
  const pairingName=main?.[2]??pairing;

@@ -7,6 +7,17 @@ const settled={
  tier:"LOCAL",mediaReach:100,weeklyMediaIncome:10000,
  weeklySponsorIncome:2000,completedShows:3,averageCrowd:62
 };
+test("six certified regional shows unlock competing offers above existing weekly media rights",()=>{
+ const regional={tier:"INDEPENDENT",mediaReach:25,weeklyMediaIncome:79014,
+  weeklySponsorIncome:48571,completedShows:6,averageCrowd:75,recentTvEpisodes:5,averageTvRating:.09};
+ const partners=["BROADCAST_CIRCUIT_ONE","BROADCAST_PULSE_STREAM"];
+ const offers=commercialOffers(regional).filter(offer=>partners.includes(offer.code));
+ assert.deepEqual(offers.map(o=>[o.code,o.weeklyIncome,o.reachIncrease,o.termWeeks,o.mandateTarget]),[
+  ["BROADCAST_CIRCUIT_ONE",90076,4,26,.08],["BROADCAST_PULSE_STREAM",83755,2,13,.07]
+ ]);
+ assert.ok(!commercialOffers({...regional,completedShows:5}).some(o=>partners.includes(o.code)));
+ assert.equal(regional.weeklyMediaIncome,79014);
+});
 test("commercial deals require evidence and never materialise from missing Genesis terms",()=>{
  assert.deepEqual(commercialOffers({...settled,completedShows:2}),[]);
  assert.deepEqual(commercialOffers({...settled,averageCrowd:47}),[]);

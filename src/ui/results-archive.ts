@@ -12,6 +12,7 @@ import {eventArtworkSource} from "./event-artwork.js";
 import {backToTop} from "./back-to-top.js";
 export interface ArchivePort{
  load(cursor:ShowArchiveCursor|null):Promise<ShowArchivePage>;
+ onPage?(shows:ShowArchivePage["items"]):void;
  open(showId:string):void;
  back?():void;
  posterScope?:CinematicScope;
@@ -42,6 +43,7 @@ export async function mountResultsArchive(root:HTMLElement,port:ArchivePort){
   status.textContent="Getting the next stack of tapes…";
   try{
    const page=await port.load(cursor);
+   if(root.isConnected)port.onPage?.(page.items);
    for(const show of page.items){
     const card=el("button","ppw-archive-show") as HTMLButtonElement;
     card.type="button";

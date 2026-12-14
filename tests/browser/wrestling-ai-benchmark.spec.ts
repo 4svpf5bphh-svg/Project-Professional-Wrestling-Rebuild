@@ -77,6 +77,7 @@ test("owner runs a controlled wrestling benchmark and sees actual usage without 
  });
  await page.goto("/#/home");
  await page.getByRole("button",{name:"More",exact:true}).click();
+ await page.getByRole("dialog",{name:"More"}).getByRole("button",{name:/^Administration,/}).click();
  await page.getByRole("dialog",{name:"More"}).getByRole(
   "link",{name:/Admin/}).click();
  await page.getByRole("button",{name:"AI Testing Lab"}).click();

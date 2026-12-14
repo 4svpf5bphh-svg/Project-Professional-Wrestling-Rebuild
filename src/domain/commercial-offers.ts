@@ -218,6 +218,16 @@ export function commercialOffers(e:CommercialEvidence):CommercialOffer[]{
     awareness:65,liveStrength:60,loyalty:55,wrestlingInterest:65,
     expectedDemand:0,averageMatchRating:3.5}).householdRating??.04
   ).toFixed(2)):undefined;
+  const renewalAdjustment=confidence==="STRONG"?.02:confidence==="LOW"?-.02:0;
+  const marketIncome=Math.round(term(base,percent)*(1+tierBand+earnedPremium*
+   (kind==="BROADCAST"?1:.4)+
+   (kind==="SPONSOR"?verifiedPpvLift+circuitLift:0)+renewalAdjustment));
+  // Regional offers replace an existing weekly package. A small household
+  // rating does not erase the value of the rights already earning that
+  // guarantee. Keep each network's distinct premium and any higher quote.
+  const inherited=e.weeklyMediaIncome??0;
+  const regionalReplacement=kind==="BROADCAST"&&(tier==="LOCAL"||tier==="INDEPENDENT")&&inherited>0?
+   term(inherited,percent+renewalAdjustment):0;
   offers.push({code,kind,name:company.name,
    description:kind==="SPONSOR"?
     description+(verifiedPpvLift>0?
@@ -225,10 +235,7 @@ export function commercialOffers(e:CommercialEvidence):CommercialOffer[]{
     (circuitLift>0?" Outdrawing your rival improves our offer.":
      circuitLift<0?" Your rival's stronger gate limits the terms.":""):
     description,
-   weeklyIncome:Math.max(0,Math.round(term(base,percent)*(1+tierBand+earnedPremium*
-    (kind==="BROADCAST"?1:.4)+
-    (kind==="SPONSOR"?verifiedPpvLift+circuitLift:0)+
-    (confidence==="STRONG"?.02:confidence==="LOW"?-.02:0)))),
+   weeklyIncome:Math.max(regionalReplacement,marketIncome),
    // Reach is a percentage-sized, 0–100 audience index. New TV terms
    // may improve distribution but never put the World above its valid cap.
    reachIncrease,termWeeks,obligation,...(mandateTarget&&{mandateTarget}),

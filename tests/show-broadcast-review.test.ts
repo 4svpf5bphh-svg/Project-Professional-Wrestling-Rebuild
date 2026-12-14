@@ -1,10 +1,18 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {broadcastTone,reviewCompletedEntry,broadcastShowPulse,certifiedAudienceFeedback}
+import {broadcastTone,reviewCompletedEntry,broadcastShowPulse,certifiedAudienceFeedback,formatTitle}
  from "../src/domain/show-broadcast-review.js";
 import type {ShowResultEntry} from "../src/db/show-results-view.js";
 import {reactToShowCard} from "../src/domain/audience-reaction.js";
 const basic={slotId:"one",position:0,crowdResponse:89,actorIds:[],targetIds:[]};
+test("stipulations never turn singles or individual fields into a tag match",()=>{
+ assert.equal(formatTitle("Steel Cage · SINGLES"),"Steel Cage · Singles match");
+ assert.equal(formatTitle("Ladder · 4-WAY"),"Ladder · 4-way match");
+ assert.equal(formatTitle("3-WAY"),"3-way match");
+ assert.equal(formatTitle("2v2"),"2v2 tag match");
+ assert.equal(formatTitle("3-team 2v2"),"3-team 2v2 tag match");
+ assert.equal(formatTitle("BATTLE ROYAL"),"Battle royal");
+});
 
 test("certified feedback distinguishes angle purpose from the market's technical taste",()=>{
  const profile={interest:70,loyalty:50,home:true,risk:30,workrate:95,stars:50};

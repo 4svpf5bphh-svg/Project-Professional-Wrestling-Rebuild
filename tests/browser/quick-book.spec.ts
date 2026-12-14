@@ -135,9 +135,8 @@ test("Quick Book completes a team match and a tag-team turn using the ordinary s
  await expect(dialog.locator(".ppw-winner-choice")).toHaveCount(2);
  await dialog.locator(".ppw-winner-choice").nth(1).click();
  await dialog.getByLabel("Duration (minutes)").fill("22");
- await dialog.getByLabel("Duration (minutes)").press("Tab");
  await expect(dialog.locator(".ppw-guide-direction-tile")).toHaveCount(8);
- await dialog.getByRole("button",{name:"Epic",exact:true}).click();
+ await dialog.getByRole("button",{name:"Epic",exact:true}).tap();
  await expect(dialog.getByRole("button",{name:"Epic",exact:true}))
   .toHaveAttribute("aria-pressed","true");
  await expect(dialog.getByLabel("Intent")).toHaveCount(0);
@@ -145,6 +144,9 @@ test("Quick Book completes a team match and a tag-team turn using the ordinary s
  await expect(dialog.getByText("STEP 3 OF 3 · PSYCHOLOGY")).toBeVisible();
  await dialog.getByRole("button",{name:"Complete match"}).click();
 
+ await page.getByRole("button",{name:"+ Add match"}).tap();
+ await expect(dialog.getByRole("button",{name:/^Match format · Singles/})).toBeVisible();
+ await dialog.getByRole("button",{name:"Cancel",exact:true}).tap();
  await page.getByRole("button",{name:"+ Add angle"}).click();
  dialog=page.getByRole("dialog",{name:"Edit angle"});
  await dialog.locator(".ppw-angle-category-tiles")
@@ -154,7 +156,7 @@ test("Quick Book completes a team match and a tag-team turn using the ordinary s
  await dialog.getByRole("button",{name:"Next · Script outcome"}).click();
  await expect(dialog.getByRole("group",{name:"New alignment choices"})).toBeVisible();
  await dialog.locator('.ppw-guide-script-choice[data-field="New alignment"] .ppw-guide-script-tile[data-value="FACE"]').click();
- await dialog.getByRole("button",{name:"Next · Staff briefing"}).click();
+ await expect(dialog.getByRole("button",{name:"Next · Staff briefing"})).toHaveCount(0);
  await dialog.getByRole("button",{name:"Complete angle"}).click();
  await page.getByRole("button",{name:"Save changes"}).click();
  await expect(page.getByText("Show card saved")).toBeVisible();
@@ -255,7 +257,7 @@ test("book an actual retaliation scene from Programme Desk with signed participa
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth))
   .toBeLessThanOrEqual(1);
  let dialog=page.getByRole("dialog",{name:"Edit angle"});
- await expect(dialog.getByText("STEP 2 OF 4 · CAST")).toBeVisible();
+ await expect(dialog.getByText("STEP 2 OF 3 · CAST")).toBeVisible();
  await expect(dialog.locator(".ppw-guide-angle-context")).toContainText("Attack");
  await dialog.getByRole("button",{name:"← Match or scene type"}).click();
  await expect(dialog.locator(".ppw-angle-type-tiles")
@@ -365,7 +367,7 @@ test("an explicit programme creative choice opens an unsaved, editable matching 
  await page.getByRole("button",{name:"Plan",exact:true}).click();
  await page.getByRole("button",{name:"Strike back"}).click();
  const dialog=page.getByRole("dialog",{name:"Edit angle"});
- await expect(dialog.getByText("STEP 2 OF 4 · CAST")).toBeVisible();
+ await expect(dialog.getByText("STEP 2 OF 3 · CAST")).toBeVisible();
  await expect(dialog.locator(".ppw-guide-angle-context")).toContainText("Attack");
  await dialog.getByRole("button",{name:"← Match or scene type"}).click();
  await expect(dialog.locator(".ppw-angle-type-tiles")

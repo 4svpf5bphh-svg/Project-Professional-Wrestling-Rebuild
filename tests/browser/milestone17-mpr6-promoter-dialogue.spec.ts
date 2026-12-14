@@ -74,7 +74,7 @@ test("signed owners choose exact public words and see the same certified promote
   await news(page);
   await news(guest);
   await expect(worldMenu.locator(":scope > *")).toHaveCount(6);
-  await expect(worldMenu.getByRole("button",{name:"Make a media play",exact:true})).toBeVisible();
+  await expect(worldMenu.getByRole("button",{name:"Promoter Relations",exact:true})).toBeVisible();
   await expect(page.getByRole("button",{name:"Make a media play",exact:true})).toHaveCount(1);
   const counts=()=>host.samples.filter(sample=>sample.path==="/api/card").length;
   const before=counts();

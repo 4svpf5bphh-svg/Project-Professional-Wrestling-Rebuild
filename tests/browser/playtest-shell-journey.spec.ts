@@ -77,6 +77,7 @@ test("bottom Business navigation enters the correct desk and Back restores the p
  await expect(page.getByText("The Big Event")).toBeVisible();
  await expect(page.locator(".ppw-management-menu")).toHaveCount(0);
  await page.getByRole("button",{name:"More",exact:true}).click();
+ await page.getByRole("dialog",{name:"More"}).getByRole("button",{name:/^Business,/}).click();
  await page.getByRole("dialog",{name:"More"})
   .getByRole("link",{name:/Finances/}).click();
  await expect(page).toHaveURL(/#\/finances$/);
@@ -180,6 +181,8 @@ test("iPhone standalone keeps the five-tab dock and More reachable",async({page}
  expect(drawerBox!.x).toBeGreaterThanOrEqual(0);
  expect(drawerBox!.x+drawerBox!.width).toBeLessThanOrEqual(390);
  await expect(drawer.locator(".ppw-tab")).toHaveCount(0);
+ await expect(drawer.getByRole("link",{name:"Backstage",exact:true})).toBeHidden();
+ await drawer.getByRole("button",{name:/^Backstage,/}).click();
  await expect(drawer.getByRole("link",{name:"Backstage",exact:true})).toBeVisible();
  await expect(drawer.getByRole("link",{name:/Staff/})).toBeVisible();
  await page.keyboard.press("Escape");

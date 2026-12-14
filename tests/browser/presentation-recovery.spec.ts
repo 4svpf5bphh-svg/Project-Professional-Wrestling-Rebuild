@@ -110,6 +110,7 @@ test("Backstage keeps the directory dock and hides it in conversation, with a di
  await page.goto("/#/roster");
  await expect(page.getByRole("heading",{name:"My Roster"})).toBeVisible();
  await page.getByRole("button",{name:"More",exact:true}).click();
+ await page.getByRole("dialog",{name:"More"}).getByRole("button",{name:/^Backstage,/}).click();
  await expect(page.getByRole("dialog",{name:"More"})
   .getByRole("link",{name:"Backstage",exact:true})).toBeVisible();
  // Backstage must remember the previous desk when leaving on mobile.

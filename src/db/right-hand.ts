@@ -42,7 +42,7 @@ export async function saveRightHandPreference(pool:TransactionPool,scope:Scope,p
 
 export function rightHandBrief(row:RightHandRow,archived=false):RightHandBrief{
  return {character:row.character,editorialOptIn:row.editorial_opt_in,weekIndex:row.week_index,
-  items:rightHandAdvice(row.evidence??{},row.character,row.week_index,row.alternate_categories??[]).map(item=>{
+  items:rightHandAdvice(row.evidence??{},row.character,row.week_index,row.alternate_categories??[],archived).map(item=>{
    const key=item.category==="RESULTS"?"RESULTS:"+item.id:item.category;
    const copy=row.editorial_copy?.[key];
    return typeof copy==="string"&&copy?{...item,copy}:item;

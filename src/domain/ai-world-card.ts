@@ -43,6 +43,9 @@ export interface AiCardInput{
  certifiedLineups?:readonly AiCertifiedLineup[];
  protectedProgrammePair?:readonly [string,string];
  protectedProgrammePairs?:readonly (readonly [string,string])[];
+ /** Exact opposing sides reserved for a confirmed premium payoff. */
+ reservedPayoffs?:readonly {a:readonly string[];b:readonly string[]}[];
+ premiumPayoffs?:readonly {a:readonly string[];b:readonly string[]}[];
  creative?:AiProgrammeBeat|null;
  incident?:{kind:BackstageCurveballKind;personId:string|null;partnerId:string|null}|null;
  // A delegated card can book owner-established teams and use compact
@@ -318,8 +321,17 @@ function buildAiCard(input:AiCardInput,schedule:StaffScheduleChoice,
  if(featured.length!==(input.featuredPairs?.length??0))
   throw new Error("Invalid canonical featured programme or title");
  const byId=new Map(available.map(p=>[p.personId,p]));
+ const matchesPayoff=(a:readonly string[],b:readonly string[],
+  payoffs:AiCardInput["reservedPayoffs"])=>
+  (payoffs??[]).some(payoff=>{
+   const exact=(side:readonly string[],reserved:readonly string[])=>
+    side.length===reserved.length&&side.every(id=>reserved.includes(id));
+   return exact(a,payoff.a)&&exact(b,payoff.b)||exact(a,payoff.b)&&exact(b,payoff.a);
+  });
+ const protectsPayoff=(a:readonly string[],b:readonly string[])=>matchesPayoff(a,b,input.reservedPayoffs);
  const priority=[...featured].filter(f=>
    byId.has(f.aId)&&byId.has(f.bId)&&
+   !protectsPayoff([f.aId],[f.bId])&&
    byId.get(f.aId)!.bookingDivision===byId.get(f.bId)!.bookingDivision)
   .sort((a,b)=>
    Number(b.championshipContest==="UNIFICATION")-Number(a.championshipContest==="UNIFICATION")||
@@ -334,14 +346,17 @@ function buildAiCard(input:AiCardInput,schedule:StaffScheduleChoice,
     Math.abs(push(lead)-push(a))-Math.abs(push(lead)-push(b))||best(a,b))[0]);
  const creativePair:NonNullable<AiCardInput["featuredPairs"]>[number]|null=beat&&lead&&opponent&&!beat.tagPartnerId&&
   lead.bookingDivision===opponent.bookingDivision&&
+  !protectsPayoff([lead.personId],[opponent.personId])&&
   (beat.payoff||!priority[0])?
   {aId:lead.personId,bId:opponent.personId,kind:"PROGRAMME" as const,
    programmeId:beat.programme.programmeId,championshipId:beat.programme.championshipId??undefined,
    heat:0}:null;
  const reserve=creativePair??priority[0]??null;
  const protectedPairs=input.protectedProgrammePairs??(input.protectedProgrammePair?[input.protectedProgrammePair]:[]);
- const canMeet=(a:AiRosterCandidate,b:AiRosterCandidate)=>a.bookingDivision===b.bookingDivision&&
+ const compatibleOpponents=(a:AiRosterCandidate,b:AiRosterCandidate)=>a.bookingDivision===b.bookingDivision&&
   !protectedPairs.some(pair=>pair.includes(a.personId)&&pair.includes(b.personId));
+ const canMeet=(a:AiRosterCandidate,b:AiRosterCandidate)=>compatibleOpponents(a,b)&&
+  !protectsPayoff([a.personId],[b.personId]);
  const canTeam=(a:string,b:string)=>!input.separatedTagPairs?.has(aiTagPairKey(a,b));
  const establishedTagCandidates:(readonly {
   teamId:string;aId:string;bId:string;a:AiRosterCandidate|undefined;
@@ -403,8 +418,9 @@ function buildAiCard(input:AiCardInput,schedule:StaffScheduleChoice,
    (!title.bookingDivision||team.a!.bookingDivision===title.bookingDivision)&&
    !title.excludedPeople?.some(id=>id===team.aId||id===team.bId));
   type Team=typeof tagCandidates[number];
-  const compatible=(first:Team,second:Team)=>first.teamId!==second.teamId&&
-   [first.a!,first.b!].every(a=>[second.a!,second.b!].every(b=>a.personId!==b.personId&&canMeet(a,b)));
+ const compatible=(first:Team,second:Team)=>first.teamId!==second.teamId&&
+   !protectsPayoff([first.aId,first.bId],[second.aId,second.bId])&&
+   [first.a!,first.b!].every(a=>[second.a!,second.b!].every(b=>a.personId!==b.personId&&compatibleOpponents(a,b)));
   const canAffordTag=(first:Team,second:Team)=>
    [first.a!,first.b!,second.a!,second.b!,...(reserve?[byId.get(reserve.aId)!,byId.get(reserve.bId)!]:[])]
     .reduce((cost,person)=>cost+(person.appearanceFee??0),0)<=(input.appearanceRoom??Infinity);
@@ -438,17 +454,29 @@ function buildAiCard(input:AiCardInput,schedule:StaffScheduleChoice,
    return Number(bScore!==undefined)-Number(aScore!==undefined)||
     (bScore??0)-(aScore??0);
   });
-  const firstTeam=eligibleTagTitle?.holderTeamId?
+  const teamByPair=new Map(orderedTeams.filter(team=>!team.provisional)
+   .map(team=>[aiTagPairKey(team.aId,team.bId),team]));
+  const premiumPair=input.premiumPayoffs?.flatMap(payoff=>{
+   if(payoff.a.length!==2||payoff.b.length!==2)return [];
+   let first=teamByPair.get(aiTagPairKey(payoff.a[0]!,payoff.a[1]!));
+   let second=teamByPair.get(aiTagPairKey(payoff.b[0]!,payoff.b[1]!));
+   const holder=eligibleTagTitle?.holderTeamId;
+   const opponent=eligibleTagTitle?.unificationOpponentTeamId;
+   if(holder&&second?.teamId===holder)[first,second]=[second,first];
+   return first&&second&&(!holder||first.teamId===holder)&&(!opponent||second.teamId===opponent)&&
+    legalOpponent(first,second)?[[first,second] as const]:[];
+  })[0];
+  const firstTeam=premiumPair?.[0]??(eligibleTagTitle?.holderTeamId?
    orderedTeams.find(t=>t.teamId===eligibleTagTitle.holderTeamId):
-   input.delegated?orderedTeams.find(t=>orderedTeams.some(other=>legalOpponent(t,other))):orderedTeams[0];
-  const secondTeam=firstTeam?orderedTeams.find(t=>t.teamId!==firstTeam.teamId&&
+   input.delegated?orderedTeams.find(t=>orderedTeams.some(other=>legalOpponent(t,other))):orderedTeams[0]);
+  const secondTeam=premiumPair?.[1]??(firstTeam?orderedTeams.find(t=>t.teamId!==firstTeam.teamId&&
   (!eligibleTagTitle?.unificationOpponentTeamId||t.teamId===eligibleTagTitle.unificationOpponentTeamId)&&
   t.a!.bookingDivision===firstTeam.a!.bookingDivision &&
   ![firstTeam.aId,firstTeam.bId].includes(t.aId)&&
   ![firstTeam.aId,firstTeam.bId].includes(t.bId)&&
-  (!input.delegated||legalOpponent(firstTeam,t))):undefined;
+  (!input.delegated||legalOpponent(firstTeam,t))):undefined);
  let rotatingTag:[typeof orderedTeams[number],typeof orderedTeams[number]]|null=null;
- if(!eligibleTagTitle&&firstTeam&&secondTeam&&input.certifiedLineups?.length){
+ if(!premiumPair&&!eligibleTagTitle&&firstTeam&&secondTeam&&input.certifiedLineups?.length){
   const ids=(team:typeof firstTeam)=>[team.aId,team.bId];
   const cost=(team:typeof firstTeam)=>(team.a!.appearanceFee??0)+(team.b!.appearanceFee??0);
   const score=(a:typeof firstTeam,b:typeof firstTeam)=>push(a.a!)+push(a.b!)+push(b.a!)+push(b.b!)-
@@ -531,7 +559,7 @@ function buildAiCard(input:AiCardInput,schedule:StaffScheduleChoice,
    .sort((a,b)=>fee(a)-fee(b)).slice(0,3);
   return affordable.some((a,i)=>affordable.slice(i+1).some(b=>canMeet(a,b)&&fee(a)+fee(b)<=undercardRoom));
  }));
- const tagChoice=tag&&(!input.programme||tag.titleId||creativeTag&&beat?.payoff||
+ const tagChoice=tag&&(!input.programme||tag.titleId||creativeTag&&beat?.payoff||premiumPair&&tagFee<=remainingRoom||
   (tagFee<=remainingRoom&&tagSupport))?tag:null;
  const tagIds=new Set(tagChoice?[tagChoice.first.aId,tagChoice.first.bId,
   tagChoice.second.aId,tagChoice.second.bId]:[]);
@@ -658,8 +686,8 @@ function buildAiCard(input:AiCardInput,schedule:StaffScheduleChoice,
   const head=pool.shift()!;
   const sameDivision=pool.filter(p=>p.bookingDivision===head.bookingDivision);
   const candidates=sameDivision.filter(p=>canMeet(head,p));
-  if(!candidates.length&&!cards.length&&!tagChoice&&sameDivision.length&&pool.length===1)
-   candidates.push(...sameDivision);
+  if(!candidates.length&&!cards.length&&!tagChoice&&pool.length===1)
+   candidates.push(...sameDivision.filter(p=>!protectsPayoff([head.personId],[p.personId])));
   if(!candidates.length)continue;
   candidates.sort((a,b)=>{
    const ar=singlesRepeat(head.personId,a.personId);

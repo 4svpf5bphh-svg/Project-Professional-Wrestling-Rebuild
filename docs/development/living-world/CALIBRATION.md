@@ -1,5 +1,10 @@
 # Living World — reusable calibration evidence
 
+
+## 2026-12-13 · MPR8.6 · Regional TV and matched annual economics
+
+Two authentic 52-week replays from original-main seed 20261213 kept all 13 companies active, healthy and debt-free. Year-end cash was $234,894,568 on both, with 7 Independent, 3 Rising, 2 National and 1 Global promotion. The signed-deal PostgreSQL case separately confirms that the new quote replaces inherited media income and keeps the existing sponsor payment. The signed comparison showed CircuitOne at a 0.15 weekly review target and a 0.08 mandate, and PulseStream at 0.09 and 0.07. These obligations match both builds. The ordinary matched weekly lock retained four requests, 587 statements, 634 result rows and 223 changed rows. Encoded result bytes grew from 129,335 to 129,446. The return-match precedence fix uses the commitments already in the same booking read. The compact Almanac Relations control opens the existing desk on demand. Provider requests remained at zero. [Evidence](../mpr8-6/EVIDENCE.md).
+
 ## 2026-12-13 · MPR8.5 · Full AI season
 
 The existing 52-week World Lock regression passed on disposable PostgreSQL 16 with the CI statement timeout. All eight AI companies survived annual recalibration, with 471 completed shows across the season. [Evidence](../mpr8-5/EVIDENCE.md#signed-results-return-and-52-week-verification).
@@ -1125,3 +1130,8 @@ C and D implemented, including additive 0240 after pending 0239. Three signed ca
 ### MPR8.3 · Signed promotion choice, career follow-up and editorial verification
 
 Recovered the existing work on 291d376e. Fixed the signed premium comparison label and partial commercial state. The original premium journey plus four career journeys pass in Chromium. Passed typecheck, release build, two-manager readiness, 322 PostgreSQL and 189 targeted tests, with the matched weekly SQL count unchanged at 515. Check both push workflows for this revision before acceptance, including WebKit and first-show coverage. Repeat only failed paths and preserve the MPR8.2 calibration. [Measurements](../mpr8-3/EVIDENCE.md).
+
+
+### MPR8.6 · Regional TV replacement and signed decisions
+
+Matched original-main seed 20261213 certified 52 weeks on both builds. All 13 promotions remained healthy and debt-free, with $234,894,568 aggregate cash on each. The separate same-input regional signature lifted certified weekly television income from $79,014 to $83,755, with unchanged sponsorship. The first week used 1,514 statements and 486 write statements on both runs. [Detailed figures and scope](../mpr8-6/EVIDENCE.md#commercial-replay).

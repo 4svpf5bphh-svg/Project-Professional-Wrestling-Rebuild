@@ -483,10 +483,11 @@ export function businessPaneForHash(hash:string){
   "#/business-events":"EVENTS","#/business-territories":"TERRITORIES"};
  return businessPanes[hash]??"OVERVIEW";
 }
-export function mountBusinessPage(root:HTMLElement,scope:Scope,onBack?:()=>void){
+export function mountBusinessPage(root:HTMLElement,scope:Scope,onBack?:()=>void,openResults?:(showId:string)=>void){
  const call=createCardClient(scope);
  const startingPane=businessPaneForHash(window.location.hash);
  const port=businessPort(root,scope,call,onBack);
+ if(openResults)port.openResults=openResults;
  port.openPane=pane=>{window.location.hash=hostSectionHash(businessRoutes[pane]);};
  return mountBusinessDesk(root,port,startingPane);
 }
@@ -627,10 +628,11 @@ export function mountTagTeamsPage(root:HTMLElement,scope:Scope){
 
 /** A history route independent of particular rivalries or show cards. */
 export async function mountResultsArchivePage(root:HTMLElement,scope:Scope,onBack?:()=>void,
- openShow?:(showId:string)=>void){
+ openShow?:(showId:string)=>void,onPage?:import("../ui/results-archive.js").ArchivePort["onPage"]){
  const call=createCardClient(scope);
  return mountResultsArchive(root,{
   load:(cursor)=>call("resultsArchive",cursor?{cursor}:{}),
+  onPage,
   open:openShow??(showId=>{void mountResultsPage(root,{...scope,showId},
    ()=>{void mountResultsArchivePage(root,scope,onBack);},"results archive");}),
   back:onBack,posterScope:cinematicScope(scope),
@@ -652,7 +654,7 @@ async function scrumRequest(scope:Scope,fields:Record<string,unknown>){
 }
 /** Host may open the resolved-show broadcast without any write capability. */
 export async function mountResultsPage(root:HTMLElement,scope:Scope,onBack?:()=>void,
- backLabel="programmes",navigation?:ResultsNavigation,onRead?:()=>void){
+ backLabel="programmes",navigation?:ResultsNavigation,onRead?:(show:CompletedShowView)=>void){
  let openingPress=false;
  const pressPort={
   read:()=>scrumRequest(scope,{action:"READ"}) as Promise<PremiumPressView>,

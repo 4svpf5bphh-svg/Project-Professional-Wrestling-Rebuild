@@ -92,6 +92,9 @@ test("iPhone selects complete teams for a tag match and turns both partners with
  await expect(briefing).toContainText("Partnership developing");
  await expect(briefing).toContainText("Alex Shelley and Chris Sabin");
  await dialog.getByRole("button",{name:"Complete match"}).click();
+ const matchup=page.locator(".ppw-card-matchup").filter({hasText:"The Rivals"});
+ await expect(matchup).toContainText("Machine Guns");
+ await expect(page.getByText("Planned winner · The Rivals",{exact:true})).toBeVisible();
  await page.getByRole("button",{name:"+ Add angle"}).click();
  dialog=page.getByRole("dialog",{name:"Edit angle"});
  await dialog.locator(".ppw-angle-category-tiles")
@@ -101,7 +104,7 @@ test("iPhone selects complete teams for a tag match and turns both partners with
  await expect(dialog).toContainText("Samoa Joe");
  await expect(dialog).toContainText("Matt Riddle");
  await dialog.getByRole("button",{name:"Next · Script outcome"}).click();
- await dialog.getByRole("button",{name:"Next · Staff briefing"}).click();
+ await expect(dialog.getByRole("button",{name:"Next · Staff briefing"})).toHaveCount(0);
  await dialog.getByRole("button",{name:"Complete angle"}).click();
  await expect(page.locator(".ppw-match-broadcast")).toHaveCount(0);
  await page.getByRole("button",{name:"Save changes"}).click();

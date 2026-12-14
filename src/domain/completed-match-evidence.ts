@@ -7,7 +7,11 @@ import {verifyResolvedTeamEvidence,type BookedTeamOutcome,
  type ResolvedTeamEvidence} from "./verified-team-evidence.js";
 import {verifyMultiIndividualEvidence,type BookedMultiIndividualOutcome,
  type ResolvedMultiIndividualEvidence} from "./verified-multi-individual.js";
-export type CompletedMatchEvidence = {narration?:CertifiedMatchBeats;afterBell?:CertifiedAfterBell} & (
+export type CompletedMatchEvidence = {
+ narration?:CertifiedMatchBeats;afterBell?:CertifiedAfterBell;
+ /** Names verified against exact active sides when the event was certified. */
+ teamNames?:readonly (string|null)[];
+} & (
  |{matchId:string;booking:BookedSinglesOutcome;resolution:ResolvedSinglesEvidence}
  |{matchId:string;booking:BookedTeamOutcome;resolution:ResolvedTeamEvidence}
  |{matchId:string;booking:BookedMultiIndividualOutcome;resolution:ResolvedMultiIndividualEvidence});
@@ -30,6 +34,11 @@ export function validateCompletedMatchEvidence(
   if(match.actualWinnerSide!==verified.actualWinnerSide||
    match.actualFinish!==verified.actualFinish)
    throw new Error("Completed match contradicts resolution evidence");
+  if(item.teamNames&&(!("family" in item.booking)||item.booking.family!=="TEAMS"||
+   item.teamNames.length!==item.booking.sides.length||item.teamNames.some((name,i)=>
+    name!==null&&(item.booking as BookedTeamOutcome).sides[i]?.participants.length!==2||
+    name!==null&&(typeof name!=="string"||!name.trim()||name.length>160))))
+   throw new Error("Invalid certified tag billing");
   const beat=item.afterBell;
   if(beat&&(!Object.hasOwn(AFTER_BELL,beat.beat)||typeof beat.held!=="boolean"||
    beat.minutes!==(beat.held?0:AFTER_BELL[beat.beat].minutes)||

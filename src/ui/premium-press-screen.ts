@@ -2,10 +2,10 @@ import "./premium-press-screen.css";
 /** A certified PPV press event, always one question at a time.
  * No AI calls. Server decides persisted answers; history is immutable.
  */
-import type {ScrumQuestionId} from "../domain/premium-media-scrum.js";
+import type {PressChoice,ScrumQuestionId} from "../domain/premium-media-scrum.js";
 export type PremiumPressView={showId:string;showName?:string|null;dismissed:boolean;
  questions:{id:ScrumQuestionId;journalist:string;question:string;
-  answers:readonly [string,string,string];answerIndex:number|null;demandChoices?:readonly number[]}[]};
+  answers:readonly string[];answerIndex:number|null;choiceEffects?:readonly PressChoice["effect"][]}[]};
 export interface PremiumPressPort{
  read():Promise<PremiumPressView>;
  answer(id:ScrumQuestionId,index:number):Promise<{answerIndex:number;demandEffect?:number}>;
@@ -80,9 +80,10 @@ export function mountPremiumPressScrum(root:HTMLElement,port:PremiumPressPort,
     select.disabled=busy;
     select.setAttribute("aria-pressed",String(pending===option));
     choices.append(select);
-    const effect=q.demandChoices?.[option]??0;
-    if(effect){
-     const hint=el("small","ppw-muted",effect>0?"+1% demand for a timely reply":"−1% demand for a timely reply");
+    const effect=q.choiceEffects?.[option];
+    if(effect&&effect!=="COMMENT"){
+     const hint=el("small","ppw-muted",effect==="PROMOTE"?
+      "Build interest if a regular show airs this week":"Public credit can lift the wrestlers’ morale");
      hint.id="press-reply-effect-"+option;
      select.setAttribute("aria-describedby",hint.id);
      choices.append(hint);

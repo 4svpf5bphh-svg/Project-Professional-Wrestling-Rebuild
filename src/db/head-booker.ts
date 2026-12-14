@@ -18,7 +18,7 @@ import {advertisedAttraction} from "../domain/ai-attractions.js";
 import {aiTagPairKey,planAiProgrammeBeat,startAiProgramme,type AiProgramme,type AiProgrammeBeat} from "../domain/ai-programmes.js";
 import {aiPromotionStrategy} from "../domain/ai-promotion-strategy.js";
 import {inauguralPair,chooseAiWorldCard,chooseAiTelevisionCard,chooseAiTitleChallenger,fitAiTelevisionSlot,programmeAiCard,
- type AiRosterCandidate,type AiCardInput} from "../domain/ai-world-card.js";
+ type AiRosterCandidate,type AiCardInput,type AiCardMatch} from "../domain/ai-world-card.js";
 import {normalizeBookableMatch} from "../domain/bookable-match.js";
 import {buildBookedSegmentPayload} from "../domain/segment-booking.js";
 import {originalTravelCost,originalTicketYield,type TicketStrategy,type ShowTier} from "../domain/legacy-show-economics.js";
@@ -33,12 +33,14 @@ type Venue={id:string;market:string;capacity:number;hire:number;spending:number}
 type Plan={id:string;pricing:TicketStrategy;name:string;series:string|null;premium:boolean;day:number|null;venue:string|null;
  level:ProductionLevel;empty:boolean;importance:number;people:string[];titles:string[];stories:string[]};
 type PromiseTerm={contract?:string;role?:string;manager?:string;id:string;kind:string;title:string|null;due:number};
+type PayoffRivalry={id:string;a:string[];b:string[];heat:number;lastAngle:number|null;title:string|null};
 type Office=Controller&{cadence:number;major:number;start_year:number;
  year:number;week:number;idx:number;revision:string;seed:string;name:string;tier:ShowTier;
  risk:number;quality:number;stars:number;cash:number;support:number;fee_limit:number|null;
  offer:string|null;airing:number|null;legacy:boolean;home:string;roster:Talent[];venues:Venue[];
  series:ShowSeries[];annual:AnnualPremiumEvent[]|null;plans:Plan[];terms:PromiseTerm[];
  managers:BookableCharacterManager[]|null;directions:{id:string;choice:string}[];protectedTitles:string[];last_nights:Record<string,number>|null;
+ payoff_rivalries:PayoffRivalry[];
 };
 const canBook=(message:string)=>new Error("Head Booker · "+message);
 
@@ -59,12 +61,38 @@ async function office(tx:SqlRows,owner:Controller,selected?:string,manageProgram
    OR ($4 IS NULL AND w.phase='RESOLVING' AND EXISTS(SELECT FROM ppw_week_continuity_assessments a
     WHERE (a.world_id,a.promotion_id,a.year,a.week)=(w.world_id,$2,w.year,w.week)
      AND a.controller_player_id=$3 AND a.ai_head_booker)))
+ ), upcoming_premium AS (
+  SELECT 1 FROM scope o JOIN ppw_annual_premium_plans a ON a.world_id=o.world_id
+   AND a.promotion_id=$2 AND a.year BETWEEN o.year AND o.year+1
+  CROSS JOIN LATERAL jsonb_array_elements(a.events) event
+  WHERE (a.year-1)*52+(event->>'week')::integer-1 BETWEEN o.idx AND o.idx+3
+  UNION ALL
+  SELECT 1 FROM scope o JOIN ppw_booking_drafts d ON d.world_id=o.world_id
+   AND d.promotion_id=$2 AND (d.year,d.week) BETWEEN (o.year,o.week) AND ((o.idx+3)/52+1,(o.idx+3)%52+1)
+  WHERE d.booking_class='PREMIUM' AND d.status IN ('DRAFT','SUBMITTED')
  )
  SELECT o.*,p.event_cadence_weeks cadence,p.name,p.tier,p.home_market_id home,p.ai_risk_tolerance risk,p.ai_match_quality_preference quality,
   p.ai_star_preference stars,(p.cash-coalesce(plan.cash_reserve,0))::float8 cash,plan.show_talent_limit::float8 fee_limit,
   (coalesce(p.weekly_media_income,0)+coalesce(p.weekly_sponsor_income,0))::float8 support,
   coalesce(p.weekly_media_income,0)>0 legacy,network.offer_code offer,network.airing_day airing,
   (SELECT events FROM ppw_annual_premium_plans WHERE world_id=$1 AND promotion_id=$2 AND year=o.year) annual,
+  ARRAY(SELECT jsonb_build_object('id',story.programme_id,'a',side_members.a,'b',side_members.b,
+   'heat',story.heat,'title',story.championship_id,'lastAngle',(
+    SELECT max(activity.week_index) FROM ppw_programme_resolved_activities activity
+    WHERE (activity.world_id,activity.promotion_id,activity.programme_id)=
+     (story.world_id,story.promotion_id,story.programme_id)
+     AND activity.kind='SEGMENT' AND activity.week_index BETWEEN o.idx-3 AND o.idx-1))
+   FROM ppw_programmes story
+   CROSS JOIN LATERAL (SELECT array_agg(person_id ORDER BY person_id) FILTER(WHERE side='A') a,
+    array_agg(person_id ORDER BY person_id) FILTER(WHERE side='B') b
+    FROM ppw_programme_participants member
+    WHERE (member.world_id,member.promotion_id,member.programme_id)=
+     (story.world_id,story.promotion_id,story.programme_id)) side_members
+   WHERE EXISTS(SELECT 1 FROM upcoming_premium) AND story.world_id=o.world_id AND story.promotion_id=$2
+    AND story.status='ACTIVE' AND NOT story.ai_authored AND story.programme_format='RIVALRY'
+    AND story.heat>=70 AND cardinality(side_members.a)=cardinality(side_members.b)
+    AND cardinality(side_members.a) BETWEEN 1 AND 2
+   ORDER BY story.heat DESC,story.programme_id LIMIT 12) payoff_rivalries,
   (SELECT jsonb_object_agg(series,day) FROM (
    SELECT DISTINCT ON (show_series_id) coalesce(show_series_id,'') series,show_day AS day FROM ppw_booking_drafts
    WHERE world_id=$1 AND promotion_id=$2 AND status='SUBMITTED' AND booking_class='REGULAR'
@@ -212,12 +240,21 @@ function suggestion(o:Office,plan:Plan,r:Resources,automatic:boolean,creative?:C
  const promises=terms.filter(t=>t.kind.startsWith("PROMISE_")||t.kind==="RETURN_MATCH").sort((a,b)=>a.due-b.due);
  const direction=(id:string)=>o.directions.find(d=>d.id===id)?.choice;
  const stories=context.programmes.get(promotionId)??[];
+ const reservedPayoffs=plan.premium?[]:o.payoff_rivalries.filter(story=>
+  direction(story.id)!=="PURSUE_REMATCH"&&
+  !promises.some(term=>term.title&&term.title===story.title&&
+   (term.kind==="RETURN_MATCH"||term.due<=idx)));
+ const reservedSingles=reservedPayoffs.flatMap(story=>story.a.length===1?
+  [[story.a[0]!,story.b[0]!] as const]:[]);
+ const reserveSingles=(a:string,b:string)=>reservedSingles.some(pair=>pair.includes(a)&&pair.includes(b));
  const series=o.series.find(s=>s.seriesId===plan.series);
  const episode=series?Math.floor((idx-series.anchorWeek)/series.cadenceWeeks):Math.floor(idx/(o.cadence||1));
- const rematch=stories.some(s=>direction(s.programmeId)==="PURSUE_REMATCH"&&
+ const rematch=stories.some(s=>direction(s.programmeId)==="PURSUE_REMATCH"&&!reserveSingles(s.aId,s.bId)&&
   available.some(p=>p.personId===s.aId)&&available.some(p=>p.personId===s.bId));
  const reservedTitles=new Set(other.flatMap(x=>x.titles));
  const titlePool=(context.championships.get(promotionId)??[]).filter(t=>!reservedTitles.has(t.championshipId));
+ const ppvFeature=plan.premium?o.payoff_rivalries.find(story=>story.a.length===1&&
+  [story.a[0],story.b[0]].every(id=>available.some(person=>person.personId===id))):undefined;
  const room=Math.min(o.fee_limit??Infinity,o.cash-venues[0]!.hire);
  const strategy=aiPromotionStrategy(profile);
  const programmePair=(story:AiProgramme):[string,string][]=>story.format==="RIVALRY"&&
@@ -226,27 +263,31 @@ function suggestion(o:Office,plan:Plan,r:Resources,automatic:boolean,creative?:C
  const premiumBeat=!plan.premium&&creative?.nextPremium===idx?
   programmeForCard(o,{...plan,premium:true},r,available,titlePool,strategy,creative):null;
  const premiumCast=premiumBeat?.payoff?storyCast(premiumBeat.programme):[];
- const book=(cast:AiRosterCandidate[])=>{
+ const book=(cast:AiRosterCandidate[],protectPayoffs=true)=>{
   const featured:NonNullable<AiCardInput["featuredPairs"]>[number][]=[];
   const title=titlePool.find(t=>promises.some(p=>p.title===t.championshipId))??
-   (rematch?undefined:plan.premium||episode%4===3?titlePool[0]:episode%4===0?titlePool.find(t=>!t.holderId):undefined);
+   (ppvFeature?titlePool.find(t=>t.championshipId===ppvFeature.title):
+    rematch?undefined:plan.premium||episode%4===3?titlePool[0]:episode%4===0?titlePool.find(t=>!t.holderId):undefined);
   if(title&&!title.holderId){
    const pair=inauguralPair(cast,title.bookingDivision);
-   if(pair)featured.push({...pair,kind:"VACANT_SINGLES_TITLE",championshipId:title.championshipId,heat:title.heat});
+   if(pair&&!reserveSingles(pair.aId,pair.bId))featured.push({...pair,kind:"VACANT_SINGLES_TITLE",championshipId:title.championshipId,heat:title.heat});
   }
   if(title?.holderId){
    const holderId=title.holderId;
-   const eligible=cast.filter(p=>!stories.some(s=>["PLAN_RETALIATION","LET_STAND"].includes(direction(s.programmeId)??"")&&
+   const eligible=cast.filter(p=>!reserveSingles(holderId,p.personId)&&!stories.some(s=>["PLAN_RETALIATION","LET_STAND"].includes(direction(s.programmeId)??"")&&
     [s.aId,s.bId].includes(holderId)&&[s.aId,s.bId].includes(p.personId)&&p.personId!==holderId)&&!o.terms.some(t=>t.kind==="LAST_CHANCE"&&t.title===title.championshipId&&t.id===p.personId));
    const owed=promises.find(t=>t.title===title.championshipId);
-   const challenger=owed?eligible.find(p=>p.personId===owed.id):chooseAiTitleChallenger({...profile,
+   const payoffPair=ppvFeature?.title===title.championshipId?[...ppvFeature.a,...ppvFeature.b]:[];
+   const challenger=owed?eligible.find(p=>p.personId===owed.id):
+    (payoffPair.includes(holderId)?eligible.find(p=>p.personId!==holderId&&payoffPair.includes(p.personId)):undefined)??chooseAiTitleChallenger({...profile,
     roster:eligible,holderId,championshipId:title.championshipId,certifiedLineups,recentResults});
    if(challenger&&challenger.personId!==holderId)featured.push({kind:"SINGLES_TITLE",aId:holderId,bId:challenger.personId,
     holderId,championshipId:title.championshipId,heat:title.heat});
   }
   for(const story of stories){
    const choice=direction(story.programmeId);
-   if((!choice&&episode%2===1&&!rematch)||choice==="PURSUE_REMATCH")
+   const ppvPayoff=plan.premium&&o.payoff_rivalries.some(payoff=>payoff.id===story.programmeId);
+   if(!reserveSingles(story.aId,story.bId)&&((!choice&&(ppvPayoff||episode%2===1&&!rematch))||choice==="PURSUE_REMATCH"))
     featured.push({...story,heat:choice?100:story.heat});
   }
   const ids=new Set(cast.map(p=>p.personId));
@@ -261,6 +302,8 @@ function suggestion(o:Office,plan:Plan,r:Resources,automatic:boolean,creative?:C
      .map(s=>[s.aId,s.bId] as const),
     ...creative?.stories.flatMap(programmePair)??[],
    ],
+   reservedPayoffs:protectPayoffs?reservedPayoffs:undefined,
+   premiumPayoffs:plan.premium?o.payoff_rivalries:undefined,
    establishedTeams:context.teams.filter(t=>ids.has(t.aId)&&ids.has(t.bId)),separatedTagPairs:r.separated,
    establishedPartners:[...ids].flatMap(aId=>(context.partners.get(aId)??[]).filter(bId=>ids.has(bId)&&aId<bId).map(bId=>({aId,bId}))),
    tagTitles:context.tagChampionships.get(promotionId)?.filter(t=>!reservedTitles.has(t.championshipId)&&
@@ -269,17 +312,41 @@ function suggestion(o:Office,plan:Plan,r:Resources,automatic:boolean,creative?:C
     ]})),
    attraction:plan.premium?advertisedAttraction(o.name,plan.series??"",plan.name):undefined});
  };
- const card=plan.premium?book(available):chooseAiTelevisionCard(available,
+ let card=plan.premium?book(available):chooseAiTelevisionCard(available,
   new Set([...premiumCast,...other.filter(p=>p.premium).flatMap(p=>p.people)]),book,programme);
+ const holdsSingles=(match:AiCardMatch)=>match.participants.length===2&&
+  reserveSingles(match.participants[0]!.personId,match.participants[1]!.personId);
+ let fallbackDraw=false;
+ if(card.status==="UNFILLED"&&!plan.premium&&reservedSingles.length){
+  // A thin roster can leave only the two rivals eligible to work TV.
+  // Preserve the date with an unresolved standard bout if the normal
+  // selector cannot find another card, without rewriting any title finish.
+  const fallback=book(available,false);
+  if(fallback.status==="READY"&&fallback.matches.every(match=>!holdsSingles(match)||
+   !match.championshipId&&!match.stipulation&&!reservedPayoffs.some(story=>
+    ["LET_STAND","PLAN_RETALIATION"].includes(direction(story.id)??"")&&
+    match.participants.every(person=>[...story.a,...story.b].includes(person.personId))))){
+   card=fallback;
+   fallbackDraw=true;
+  }
+ }
  if(card.status!=="READY")throw canBook(card.reason==="NO_VENUE_OR_DAY"?"No free venue on the scheduled day.":"No eligible pair with available dates.");
  const cast=new Map(available.filter(p=>!booked.some(b=>b.day===card.schedule.day&&b.personIds.includes(p.personId))&&
   booked.filter(b=>b.personIds.includes(p.personId)).length<p.weeklyCapacity).map(p=>[p.personId,p]));
  const people=(id:string)=>({personId:id,contractId:cast.get(id)!.contractId});
  const promisedSpeaker=promises.find(t=>t.kind==="PROMISE_SEGMENT"&&cast.has(t.id));
+ const worked=new Set(card.matches.flatMap(match=>match.participants.map(person=>person.personId)));
+ const build=reservedPayoffs.find(story=>story.lastAngle===null&&
+  [...story.a,...story.b].some(id=>worked.has(id))&&
+  [...story.a,...story.b].every(id=>cast.has(id)));
  const story=stories.find(s=>direction(s.programmeId)==="PLAN_RETALIATION"&&cast.has(s.aId)&&cast.has(s.bId));
- const speaker=promisedSpeaker?.id??story?.aId;
+ const buildSpeaker=build&&!card.angle?[...build.a,...build.b].find(id=>worked.has(id)):undefined;
+ const buildTarget=buildSpeaker&&build?(build.a.includes(buildSpeaker)?build.b:build.a).find(id=>worked.has(id)):undefined;
+ const speaker=promisedSpeaker?.id??story?.aId??buildSpeaker;
+ const target=speaker===buildSpeaker?buildTarget:undefined;
  const primary=speaker?buildBookedSegmentPayload({slotId:"booker-promo",position:0,kind:"PROMO",
-  actorIds:[speaker],targetIds:[],outcome:"HAPPENS",durationMinutes:5},[people(speaker)]):card.angle?.payload;
+  actorIds:[speaker],targetIds:target?[target]:[],targetPresence:"MENTIONED",
+  outcome:"HAPPENS",durationMinutes:5},[people(speaker),...target?[people(target)]:[]]):card.angle?.payload;
  const bouts=[...fitAiTelevisionSlot(card.matches,programme,primary)];
  // A promised headline spot follows the actual last match in running order.
  const feature=promises.find(t=>t.kind==="PROMISE_FEATURED"&&t.role==="MAIN_EVENT");
@@ -306,7 +373,9 @@ function suggestion(o:Office,plan:Plan,r:Resources,automatic:boolean,creative?:C
  });
  const matches=bouts.map((m,i)=>{
   const rule=m.championshipId?context.titleRules.get(promotionId)?.get(m.championshipId):null;
+  const draw=fallbackDraw&&holdsSingles(m);
   const match=normalizeBookableMatch({...m,matchType:m.matchType??"SINGLES",
+   ...(draw?{scriptedWinner:null,scriptedWinnerSide:null,plannedFinish:"TIME_LIMIT_DRAW"}:{}),
    ...(rule==="HARDCORE"?{stipulation:"HARDCORE"}:{}),
    ...(rule==="TIMED_PURE"?{plannedLengthMinutes:Math.min(20,m.plannedLengthMinutes),plannedFinish:"CLEAN_PIN"}:{})});
   const protect=automatic&&["CLEAN_PIN","SUBMISSION"].includes(match.plannedFinish)&&
@@ -317,11 +386,12 @@ function suggestion(o:Office,plan:Plan,r:Resources,automatic:boolean,creative?:C
   const explicitStory=creative?.stories.find(p=>p.programmeId===m.programmeId&&p.format!=="RIVALRY");
   return {slotId:"booker-match-"+i,payload,programmeId:explicitStory?.programmeId,
    linkedProgrammeId:m.programmeId,
-   payoff:protect?undefined:m.creativePayoff,supportingProgrammeId:m.supportingProgrammeId};
+   payoff:protect||draw?undefined:m.creativePayoff,supportingProgrammeId:m.supportingProgrammeId};
  });
  const segments=angles.map(payload=>({slotId:payload.slotId,payload,
   programmeId:payload.slotId===card.angle?.payload.slotId&&primary===card.angle?.payload?card.angle.programmeId:
-   payload.slotId===primary?.slotId&&story&&speaker===story.aId?story.programmeId:null,
+   payload.slotId===primary?.slotId&&story&&speaker===story.aId?story.programmeId:
+   payload.slotId===primary?.slotId&&build&&speaker===buildSpeaker?build.id:null,
   payoff:payload.slotId===card.angle?.payload.slotId&&primary===card.angle?.payload?card.angle.payoff:undefined}));
  const runningOrder=[...matches.flatMap((m,i)=>[...segments.filter(x=>x.payload.position===i).map(s=>s.slotId),m.slotId]),
   ...segments.filter(x=>x.payload.position>=matches.length).map(s=>s.slotId)];

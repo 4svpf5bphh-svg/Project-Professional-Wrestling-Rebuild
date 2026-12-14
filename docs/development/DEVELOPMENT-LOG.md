@@ -1,3 +1,31 @@
+## 2026-12-13 · MPR8.6 · Compact Almanac and signed iPhone verification
+
+Hosted iPhone verification on `26f27a69` caught a second navigation row moving Almanac records below the approved initial phone layout. Promoter Relations now sits in the existing Almanac header, with its original archive tabs and keyboard focus behavior. The signed December journey confirms record position, filter hit areas, privacy and routes. Check Verify rebuild and authentic Genesis on the same remote tip. [Evidence](mpr8-6/EVIDENCE.md).
+
+## 2026-12-13 · MPR8.6 · Existing return-match commitments
+
+The hosted signed WebKit journey on `68859545` found that a PPV hold could remove a promised title rematch from the normal preview before its deadline. Existing return-match commitments now take priority. Review the signed journey with the dedicated PPV protection case and use GitHub Actions for verification of the exact tip. [Evidence](mpr8-6/EVIDENCE.md).
+
+## 2026-12-13 · MPR8.6 · Signed commercial and tag billing comparison
+
+Compared both starter contracts and the same tag ticket on released MPR8.5 and the candidate at 320, 390 and 430 px. Offer cards distinguish the weekly review target from the 13-week delivery mandate. The running order and planned winner now use the verified team name. The commissioned artwork is retained after the build's local regeneration. Use the exact branch workflow history for hosted gate status. [Evidence](mpr8-6/EVIDENCE.md).
+
+## 2026-12-13 · MPR8.6 · Integrated release-review checkpoint
+
+A–E are complete on `multiplayer-readiness/mpr8-6-player-experience`. Signed Chromium, the matched authentic 52-week Worlds, certified tag and PPV story checks, and the two populated 0244 rehearsals passed locally. The clear-angle path dropped from seven taps to six. Ordinary two-company weekly lock remains at 587 SQL statements and 223 changed rows. F requires Verify rebuild, including signed WebKit and the annual gate, and authentic original-main Genesis on the same remote tip. See the evidence and workflow history before release review. [Evidence](mpr8-6/EVIDENCE.md).
+
+## 2026-12-13 · MPR8.6 · Player experience implementation checkpoint
+
+Rechecked the pinned MPR8.4 review against released MPR8.5. Implemented regional TV replacement quotes, shorter booking flows, department-first navigation, wrestling billing, press tradeoffs and Head Booker PPV build. The 34 targeted commercial, press and broadcast cases passed. Both matched authentic 52-week Worlds certified and all 13 companies survived. The prior 12-week programme lifecycle and revocation passed. Continue integrated mobile, billing and TV-to-PPV evidence from the verified assignment branch. [Evidence](mpr8-6/EVIDENCE.md).
+
+## 2026-12-13 — MPR8.6 Player Experience Finalisation — commissioned, not started
+
+Branch `multiplayer-readiness/mpr8-6-player-experience` from released bd74ab4a8e510a6c5b8066980a660df8db9e76ed. Complete [MPR8.6](MPR8-6-PLAYER-EXPERIENCE-FINALISATION.md) A–F from independent review issue #201, recheck against MPR8.5. No additional feature systems. MPR9 #192 retains scheduled off-week and concurrency corrections and up to five human managers. No production, release, paid calls, cron, reset or MPR9. Documentation-only commission.
+
+## 2026-12-13 — MPR8.5 released
+
+PR #202 at bd74ab4a8e510a6c5b8066980a660df8db9e76ed, exact candidate eab9f4c9c2b93ce8cfeb0606e83d737f73028aa4. Verify rebuild 49155571417 (242 main,16 WebKit) and Genesis 49155571371 (23) passed; 52-week AI World 471 shows, all eight AI promotions survived. Backup br-winter-violet-zaook4cb ready without compute. Migrations 0242/0243 applied in one guarded transaction; nine existing table projections identical, 605 shows/drafts, 514 contracts, 60 programmes, Y2 W2 OPEN rev1675 preserved. Production READY; public app 200, unauthenticated session expected 401. No cron or provider changes. Programme authority defaults off. Physical iPhone and genuine provider acceptance pending. Year 1 gap remains truthfully disclosed.
+
 ## 2026-12-13 · MPR8.5 · Signed Results return and annual World gate
 
 Parent `2e2f89c5f7a2018a4e001051620d145a9961ef3c`. WebKit’s second archive lookup relied on a same-URL navigation that could preserve the open report. The test now uses the Tape Library control and retains both adviser passes at 320, 390 and 430 px. The cancelled 52-week gate passed locally with 471 completed shows and eight surviving AI promotions. [Evidence](mpr8-5/EVIDENCE.md#signed-results-return-and-52-week-verification).

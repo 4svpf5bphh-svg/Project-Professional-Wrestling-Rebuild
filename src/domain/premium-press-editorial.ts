@@ -29,15 +29,16 @@ export function pressReplyMode(questionId:ScrumQuestionId,index:number):
 export function publishablePressEditorial(
  show:CompletedShowView,managerName:string,
  responses:ReadonlyMap<ScrumQuestionId,number>,
- options:{sessionEnded?:boolean}={},
+ options:{sessionEnded?:boolean;statements?:ReadonlyMap<ScrumQuestionId,string>}={},
 ):PressEditorialStory[]{
  if(show.bookingClass!=="PREMIUM")return [];
  const questions=premiumScrumQuestions(show);
  const spoken=questions.flatMap(q=>{
   const index=responses.get(q.id);
-  const mode=index===undefined?null:pressReplyMode(q.id,index);
+  const statement=options.statements?.get(q.id);
+  const mode=statement?"DIRECT":index===undefined?null:pressReplyMode(q.id,index);
   return mode===null||index===undefined||!q.answers[index]?[]:[{
-   answer:q.answers[index]!,questionId:q.id,mode,
+   answer:statement??q.answers[index]!,questionId:q.id,mode,
    journalist:q.journalist.split(" · ")[0]!
   }];
  });

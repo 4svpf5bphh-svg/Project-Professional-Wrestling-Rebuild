@@ -1114,6 +1114,8 @@ jobs:
           psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0242_contract_expiry_instructions.sql
           psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0243_head_booker_programmes.sql
           psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0243_head_booker_programmes.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0244_press_answer_receipts.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0244_press_answer_receipts.sql
       - name: Play the signed business and multiplayer journeys against disposable PostgreSQL
         env:
           PGPASSWORD: ppw_test
@@ -1139,6 +1141,7 @@ jobs:
           for scenario in classic lottery archive week51 triple; do
             PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-player-experience/mpr841" node scripts/ppw.mjs playtest "milestone17-mpr841-$scenario.spec.ts"
           done
+          PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-player-experience/mpr86" node scripts/ppw.mjs playtest milestone17-mpr86-player.spec.ts
           PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-dynasty" node scripts/ppw.mjs playtest milestone17-dynasty.spec.ts
           PPW_M8_BROWSER_WORLD=verify-solo-playtest PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-decisions" node scripts/ppw.mjs playtest milestone8-authenticated.spec.ts
           PPW_M8_EXISTING_WORLD=verify-solo-playtest PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-cosmetics" node scripts/ppw.mjs playtest milestone8-visual.spec.ts
@@ -1361,6 +1364,7 @@ jobs:
           for journey in "Contract Desk" "After the Bell" Almanac; do
             PPW_M8_EVIDENCE=test-results/mpr85 signed_webkit milestone17-mpr85-creative-management.spec.ts --grep "signed $journey"
           done
+          PPW_M8_EVIDENCE=test-results/mpr86 signed_webkit milestone17-mpr86-player.spec.ts
       - name: Retain WebKit broadcast frames
         if: always()
         uses: actions/upload-artifact@v4
@@ -1370,4 +1374,5 @@ jobs:
             test-results/**/*.png
             test-results/mpr841/*.jpg
             test-results/mpr841/*.comparison.json
+            test-results/mpr86/*.png
           if-no-files-found: ignore
