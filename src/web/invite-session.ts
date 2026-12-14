@@ -4,7 +4,7 @@
  */
 import {createHash,createHmac,randomBytes,timingSafeEqual} from "node:crypto";
 export interface PlayerSession{
- playerId:string;csrfToken:string;expiresAt:number;
+ playerId:string;csrfToken:string;expiresAt:number;generation:number;worldId:string;
 }
 export interface InviteConfig{
  secret:string;accessHashes:Record<string,string>;
@@ -43,10 +43,10 @@ export function authenticateInvite(config:InviteConfig,playerId:string,
  return safeEqual(expected,actual)&&Object.hasOwn(config.accessHashes,playerId);
 }
 export function signPlayerSession(config:InviteConfig,playerId:string,
- now=Date.now()):{token:string;session:PlayerSession}{
- if(!Object.hasOwn(config.accessHashes,playerId))
+ now=Date.now(),generation=0):{token:string;session:PlayerSession}{
+ if(generation===0&&!Object.hasOwn(config.accessHashes,playerId))
   throw new Error("Unknown player session");
- const session={playerId,csrfToken:enc(randomBytes(24)),
+ const session={playerId,generation,worldId:config.worldId,csrfToken:enc(randomBytes(24)),
   expiresAt:now+7*86400000};
  const payload=enc(JSON.stringify(session));
  const signature=enc(createHmac("sha256",config.secret).update(payload).digest());
@@ -65,11 +65,13 @@ export function verifyPlayerSession(config:InviteConfig,token:string,
   if(!x||typeof x!=="object"||Array.isArray(x))return null;
   const s=x as Record<string,unknown>;
   if(typeof s.playerId!=="string"||
-   !Object.hasOwn(config.accessHashes,s.playerId)||
+   s.worldId!==config.worldId||typeof s.generation!=="number"||
+   !Number.isSafeInteger(s.generation)||s.generation<0||
+   (s.generation===0&&!Object.hasOwn(config.accessHashes,s.playerId))||
    typeof s.csrfToken!=="string"||s.csrfToken.length<20||
    typeof s.expiresAt!=="number"||
    s.expiresAt<=now||s.expiresAt>now+7*86400000)return null;
-  return {playerId:s.playerId,csrfToken:s.csrfToken,expiresAt:s.expiresAt};
+  return {playerId:s.playerId,worldId:s.worldId,generation:s.generation,csrfToken:s.csrfToken,expiresAt:s.expiresAt};
  }catch{return null;}
 }
 export function sessionCookie(token:string,config:InviteConfig){

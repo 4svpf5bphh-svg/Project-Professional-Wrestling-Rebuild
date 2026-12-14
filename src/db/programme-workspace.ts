@@ -5,7 +5,7 @@ import {weekDateRangeSql} from "./week-date-sql.js";
 /** Canonical programme lifecycle from the original PPW, adapted to row-scoped
  * Neon access. A programme belongs to one promotion, not the whole roster.
  */
-import {randomUUID} from "node:crypto";
+import {createHash,randomUUID} from "node:crypto";
 import {applyWorldCommand} from "./world-commands.js";
 import {withSqlClient} from "./postgres.js";
 import type {TransactionPool} from "./transaction.js";
@@ -137,7 +137,7 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
    "AND a.programme_id=programme.programme_id",
    "AND a.week_index>direction.chosen_week_index AND a.week_index<=$3",
    ") follow_up ON direction.choice IS NOT NULL",
-   "WHERE programme.world_id=$1 AND programme.promotion_id=$2",
+   "WHERE programme.world_id=$1 AND programme.promotion_id=$2 AND NOT programme.handover_private",
    "ORDER BY CASE WHEN programme.status='ACTIVE' THEN 0 ELSE 1 END,",
    "programme.started_week_index DESC NULLS LAST,programme.programme_id LIMIT 101"
   ].join(" "),[scope.worldId,scope.promotionId,currentWeek]);
@@ -510,6 +510,10 @@ export async function startProgramme(pool:TransactionPool,input:StartProgrammeIn
  return applyWorldCommand(pool,{
   worldId:input.worldId,playerId:input.playerId,requestId:input.requestId,
   expectedRevision:input.expectedRevision,commandType:"START_PROGRAMME",
+  requestFingerprint:createHash("sha256").update(JSON.stringify({
+   promotionId:input.promotionId,identity,sides,championshipId:input.championshipId??null,
+   factionStableId:input.factionStableId??null,civilWar:input.civilWar===true
+  })).digest("hex"),
   requiresOpenWeek:true,
   execute:async tx=>{
    const auth=await assertPromotion(tx,input);

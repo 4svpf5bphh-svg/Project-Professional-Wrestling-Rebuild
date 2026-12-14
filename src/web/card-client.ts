@@ -25,7 +25,7 @@ function worldPosition(method:string,response:Record<string,unknown>):WorldPosit
  if(typeof revision==="number"&&Number.isSafeInteger(revision)&&
   typeof year==="number"&&typeof week==="number")return {revision,year,week};
 }
-const worldReads=new Set(["overview","business","wrestlerDirectory","backstage","industry"]);
+const worldReads=new Set(["overview","business","wrestlerDirectory","backstage","industry","programmes"]);
 
 export function createCardClient(scope:CardSessionScope,
  transport:typeof fetch=fetch){

@@ -1,40 +1,62 @@
+import {createHash} from "node:crypto";
 import {inspectWeekConflicts} from "./week-conflicts.js";
 import {applyWorldCommand} from "./world-commands.js";
-import {premiumOnlyWeekSql} from "./premium-only-week.js";
+import {humanCalendarOffWeekSql,humanScheduledOffWeekSql} from "./premium-only-week.js";
 import type {TransactionPool} from "./transaction.js";
 import type {SqlRows} from "./world-operations.js";
 
 export type SharedWeekReadiness={
  promotionId:string;name:string;ready:boolean;submitted:boolean;
  available:boolean;approvedByYou:boolean;approvals:number;
+ scheduledOff?:boolean;confirmed?:boolean;
 };
 
-export function sharedWeekReadinessSql(world:string,year:string,week:string,player:string,recovery="false"){
+function consentEvidenceSql(year:string,week:string){
+ return `md5(jsonb_build_array(
+  (SELECT jsonb_agg(jsonb_build_array(d.draft_id,d.revision,d.status,d.lock_ready_fingerprint)
+    ORDER BY d.draft_id) FROM ppw_booking_drafts d WHERE d.world_id=p.world_id
+    AND d.promotion_id=p.promotion_id AND d.year=${year} AND d.week=${week}
+    AND d.status IN ('DRAFT','SUBMITTED')),
+  (SELECT jsonb_agg(jsonb_build_array(c.promotion_id,c.player_id,m.status) ORDER BY c.promotion_id)
+   FROM ppw_promotion_controls c JOIN ppw_memberships m USING(world_id,player_id)
+   JOIN ppw_promotions active ON (active.world_id,active.promotion_id)=(c.world_id,c.promotion_id)
+   WHERE c.world_id=p.world_id AND c.active AND active.lifecycle='ACTIVE')
+ )::text)`;
+}
+
+export function sharedWeekReadinessSql(world:string,year:string,week:string,player:string,recovery="false",serverEvidence=false){
  return `
   SELECT p.promotion_id AS "promotionId", p.name, m.status='ACTIVE' AS available,
    EXISTS(SELECT FROM ppw_booking_drafts d WHERE d.world_id=p.world_id
     AND d.promotion_id=p.promotion_id AND d.year=${year} AND d.week=${week}
-    AND (d.booking_class='REGULAR' OR (d.booking_class='PREMIUM' AND ${premiumOnlyWeekSql("p",year,week)}))
+    AND (d.booking_class='REGULAR' OR (d.booking_class='PREMIUM' AND ${humanCalendarOffWeekSql(year,week)}))
     AND (d.status='SUBMITTED' OR (d.status='DRAFT' AND d.lock_ready_fingerprint IS NOT NULL))) AS ready,
    EXISTS(SELECT FROM ppw_booking_drafts d WHERE d.world_id=p.world_id
     AND d.promotion_id=p.promotion_id AND d.year=${year} AND d.week=${week}
     AND d.status='SUBMITTED') AS submitted,
-   EXISTS(SELECT FROM ppw_shared_dark_week_consents a WHERE a.world_id=p.world_id
-    AND a.promotion_id=p.promotion_id AND a.year=${year} AND a.week=${week}
-    AND a.player_id=${player} AND a.recover_after_lock=(${recovery})) AS "approvedByYou",
-   (SELECT count(DISTINCT a.player_id)::integer FROM ppw_shared_dark_week_consents a
-    JOIN ppw_promotion_controls voter ON voter.world_id=a.world_id AND voter.player_id=a.player_id
-     AND voter.active
-    JOIN ppw_promotions controlled ON controlled.world_id=voter.world_id
-     AND controlled.promotion_id=voter.promotion_id AND controlled.lifecycle='ACTIVE'
-    JOIN ppw_memberships member ON member.world_id=a.world_id AND member.player_id=a.player_id
-     AND member.status='ACTIVE'
-    WHERE a.world_id=p.world_id AND a.promotion_id=p.promotion_id
-     AND a.year=${year} AND a.week=${week} AND a.recover_after_lock=(${recovery})) AS approvals
+   EXISTS(SELECT FROM ppw_booking_drafts d WHERE d.world_id=p.world_id
+    AND d.promotion_id=p.promotion_id AND d.year=${year} AND d.week=${week}
+    AND d.status IN ('DRAFT','SUBMITTED') AND d.lock_ready_fingerprint IS NOT NULL) AS confirmed,
+   COALESCE(votes.mine,false) AS "approvedByYou",votes.approvals,
+   (${humanScheduledOffWeekSql(year,week)} AND NOT EXISTS(
+    SELECT FROM ppw_booking_drafts d WHERE d.world_id=p.world_id AND d.promotion_id=p.promotion_id
+     AND d.year=${year} AND d.week=${week} AND d.status='SUBMITTED')) AS "scheduledOff"
+   ${serverEvidence?",state.evidence":""}
   FROM ppw_promotion_controls c
   JOIN ppw_promotions p ON p.world_id=c.world_id AND p.promotion_id=c.promotion_id AND p.lifecycle='ACTIVE'
   JOIN ppw_memberships m ON m.world_id=c.world_id AND m.player_id=c.player_id
-  WHERE c.world_id=${world} AND c.active ORDER BY p.promotion_id LIMIT 3`;
+  CROSS JOIN LATERAL (SELECT ${consentEvidenceSql(year,week)} AS evidence) state
+  CROSS JOIN LATERAL (
+   SELECT bool_or(a.player_id=${player}) AS mine,count(DISTINCT a.player_id)::integer AS approvals
+   FROM ppw_shared_dark_week_consents a
+   JOIN ppw_promotion_controls voter ON voter.world_id=a.world_id AND voter.player_id=a.player_id AND voter.active
+   JOIN ppw_promotions controlled ON (controlled.world_id,controlled.promotion_id)=(voter.world_id,voter.promotion_id)
+    AND controlled.lifecycle='ACTIVE'
+   JOIN ppw_memberships member ON (member.world_id,member.player_id)=(a.world_id,a.player_id) AND member.status='ACTIVE'
+   WHERE a.world_id=p.world_id AND a.promotion_id=p.promotion_id AND a.year=${year} AND a.week=${week}
+    AND a.recover_after_lock=(${recovery}) AND a.evidence=state.evidence
+  ) votes
+  WHERE c.world_id=${world} AND c.active ORDER BY p.promotion_id LIMIT 6`;
 }
 
 export function beforeWeekClearanceSql(world:string,year:string,week:string){
@@ -54,6 +76,7 @@ export async function setSharedDarkWeekConsent(pool:TransactionPool,input:{
 }){
  const {worldId,promotionId,playerId,targetPromotionId,approve}=input;
  return applyWorldCommand(pool,{...input,commandType:"SET_SHARED_DARK_WEEK_CONSENT",
+  requestFingerprint:createHash("sha256").update(JSON.stringify({promotionId,targetPromotionId,approve})).digest("hex"),
   execute:async(tx,revision)=>{
    const [world]=await tx.query<{year:number;week:number;open:boolean;recovery:boolean;authorized:boolean}>(`
     SELECT w.year,w.week,w.phase='OPEN' AND w.next_lock_at>clock_timestamp() AS open,
@@ -68,21 +91,29 @@ export async function setSharedDarkWeekConsent(pool:TransactionPool,input:{
    if(!world?.authorized)throw Error("Only your active promotion can approve a dark week");
    const {year,week,recovery}=world;
    if(!world.open&&!recovery)throw Error("Dark week approval has closed for this week");
-   const managers=await tx.query<SharedWeekReadiness>(
-    sharedWeekReadinessSql("$1","$2","$3","$4","$5::boolean"),[worldId,year,week,playerId,recovery]);
+   const managers=await tx.query<SharedWeekReadiness&{evidence:string}>(
+    sharedWeekReadinessSql("$1","$2","$3","$4","$5::boolean",true),[worldId,year,week,playerId,recovery]);
    const target=managers.find(p=>p.promotionId===targetPromotionId);
-   if(managers.length!==2||!target)throw Error("Dark weeks require two human-managed promotions");
+   if(managers.length<2||managers.length>5||!target)
+    throw Error("Exceptional cancellation requires the current World managers");
+   if(approve&&!managers.every(manager=>manager.available))
+    throw Error("An unavailable manager cannot approve exceptional cancellation");
    const report=recovery?await inspectWeekConflicts(tx,worldId):null;
    if(approve){
+    if(target.confirmed||(!recovery||managers.length>2)&&target.submitted)
+     throw Error("A confirmed show must be kept");
     if(report){
      if(!report.blockers.some(blocker=>blocker.promotionIds.includes(target.promotionId)))
       throw Error("Dark week recovery requires a current booking blocker");
-    }else if(target.ready||target.submitted)throw Error("A confirmed show must be kept");
+    }else if(target.scheduledOff)throw Error("The calendar already has this promotion off this week");
+    else if(target.ready)throw Error("A confirmed show must be kept");
     await tx.query(`
-     INSERT INTO ppw_shared_dark_week_consents(world_id,year,week,promotion_id,player_id,recover_after_lock)
-     VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT(world_id,year,week,promotion_id,player_id)
-     DO UPDATE SET recover_after_lock=EXCLUDED.recover_after_lock`,
-     [worldId,year,week,targetPromotionId,playerId,recovery]);
+     INSERT INTO ppw_shared_dark_week_consents
+      (world_id,year,week,promotion_id,player_id,recover_after_lock,evidence,recovery_evidence)
+     VALUES($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT(world_id,year,week,promotion_id,player_id)
+     DO UPDATE SET recover_after_lock=excluded.recover_after_lock,evidence=excluded.evidence,
+      recovery_evidence=excluded.recovery_evidence`,
+     [worldId,year,week,targetPromotionId,playerId,recovery,target.evidence,report?.stateFingerprint??null]);
    }else{
     await tx.query(`
      DELETE FROM ppw_shared_dark_week_consents
@@ -121,10 +152,11 @@ export async function prepareManualWeekContinuity(tx:SqlRows,worldId:string,year
   [worldId,year,week]);
  if(!owners.length||!owners.some(owner=>owner.available))
   throw Error("The World needs an active human controller to advance");
- const shared=owners.length===2&&owners[0]!.player_id!==owners[1]!.player_id;
- const dark=owners.filter(owner=>!owner.ready&&!owner.submitted&&(
-  shared?owner.approvals===2:owners.length===1&&owner.available&&!owner.has_draft&&!owner.booker));
- if(owners.some(owner=>!owner.ready&&!dark.includes(owner)&&
+ const shared=owners.length>=2&&owners.length<=5&&owners.every(owner=>owner.available)&&
+  new Set(owners.map(owner=>owner.player_id)).size===owners.length;
+ const dark=owners.filter(owner=>!owner.scheduledOff&&!owner.ready&&!owner.submitted&&(
+  shared?owner.approvals===owners.length&&!owner.confirmed:owners.length===1&&owner.available&&!owner.has_draft&&!owner.booker));
+ if(owners.some(owner=>!owner.scheduledOff&&!owner.ready&&!dark.includes(owner)&&
   !(owner.available&&(owner.booker||owner.delegated&&!owner.has_draft)))){
   throw Error("A manager has an unfinished current-week show. Review the card, staff cover or dark week approvals before advancing.");
  }
@@ -132,7 +164,7 @@ export async function prepareManualWeekContinuity(tx:SqlRows,worldId:string,year
  return markDarkWeeks(tx,worldId,year,week,dark,shared?"SHARED_DARK_WEEK":"SOLO_PLAYTEST_DARK_WEEK");
 }
 
-/** Explicit operator retry with two approvals after a genuine blocker.
+/** Explicit operator retry with the current electorate's approval after a genuine blocker.
  * Frozen shows stay in the audit record. A week that has cleared resources or
  * charged any appearance is already past the recovery boundary. */
 export async function recoverSharedDarkWeek(pool:TransactionPool,input:{
@@ -147,14 +179,23 @@ export async function recoverSharedDarkWeek(pool:TransactionPool,input:{
     FROM ppw_worlds w WHERE w.world_id=$1`,[worldId,year,week]);
    if(!gate?.eligible)throw Error("The World has passed the dark week recovery boundary");
    const report=await inspectWeekConflicts(tx,worldId);
-   const owners=await tx.query<SharedWeekReadiness&{player_id:string}>(`
-    SELECT manager.*,c.player_id
-    FROM (${sharedWeekReadinessSql("$1","$2","$3","NULL::text","true")}) manager
+   const owners=await tx.query<SharedWeekReadiness&{player_id:string;matching:number}>(`
+    SELECT manager.*,c.player_id,
+     (SELECT count(*)::integer FROM ppw_shared_dark_week_consents a
+      JOIN ppw_promotion_controls voter USING(world_id,player_id)
+      JOIN ppw_memberships member USING(world_id,player_id)
+      JOIN ppw_promotions p ON (p.world_id,p.promotion_id)=(voter.world_id,voter.promotion_id)
+      WHERE a.world_id=$1 AND a.year=$2 AND a.week=$3 AND a.promotion_id=manager."promotionId"
+       AND a.recover_after_lock AND a.evidence=manager.evidence AND a.recovery_evidence=$4
+       AND voter.active AND p.lifecycle='ACTIVE' AND member.status='ACTIVE') AS matching
+    FROM (${sharedWeekReadinessSql("$1","$2","$3","NULL::text","true",true)}) manager
     JOIN ppw_promotion_controls c ON c.world_id=$1 AND c.promotion_id=manager."promotionId" AND c.active
-   `,[worldId,year,week]);
-   if(owners.length!==2||!owners.every(owner=>owner.available)||owners[0]!.player_id===owners[1]!.player_id)
-    throw Error("Both current managers must approve a dark week");
-   const dark=owners.filter(owner=>owner.approvals===2&&
+   `,[worldId,year,week,report.stateFingerprint]);
+   if(owners.length<2||owners.length>5||!owners.every(owner=>owner.available)||
+    new Set(owners.map(owner=>owner.player_id)).size!==owners.length)
+    throw Error("All current managers must approve a dark week");
+   const dark=owners.filter(owner=>owner.matching===owners.length&&!owner.confirmed&&
+    (owners.length===2||!owner.submitted)&&
     report.blockers.some(blocker=>blocker.promotionIds.includes(owner.promotionId)));
    if(!dark.length)throw Error("Confirm a dark week for a promotion with a recorded booking blocker");
    await markDarkWeeks(tx,worldId,year,week,dark,"SHARED_DARK_WEEK_RECOVERY");

@@ -19,6 +19,7 @@ test("a ready premium-only week publishes through the same certified World Lock"
  const uid=randomUUID(),world="premium-only-"+uid,player="owner-"+uid,
   home="home-"+uid,ai="ai-"+uid,venue="venue-"+uid,
   ppv="armageddon-"+uid,aiShow="ai-tv-"+uid,future="next-tv-"+uid;
+ const offPlayer="off-player-"+uid,off="off-promotion-"+uid;
  const people=[0,1,2,3].map(n=>"person-"+n+"-"+uid);
  const contracts=people.map((_,n)=>"contract-"+n+"-"+uid);
  const db=postgresPool(url!,4);
@@ -27,11 +28,15 @@ test("a ready premium-only week publishes through the same certified World Lock"
  try{
   await withWorldTransaction(db.pool,async tx=>{
    await createWorld(tx,{id:world,name:"Premium Only",seed:914,rulesetVersion:"test"});
-   for(const id of [home,ai])await addPromotion(tx,world,{id,name:id,tier:"LOCAL"});
+   for(const id of [home,off,ai])await addPromotion(tx,world,{id,name:id,tier:"LOCAL"});
    await tx.query("UPDATE ppw_worlds SET week=2,injury_rate_multiplier=0 WHERE world_id=$1",[world]);
    await tx.query("INSERT INTO ppw_players(player_id) VALUES($1)",[player]);
    await tx.query("INSERT INTO ppw_memberships(world_id,player_id,status) VALUES($1,$2,'ACTIVE')",[world,player]);
    await tx.query("INSERT INTO ppw_promotion_controls(world_id,player_id,promotion_id,active) VALUES($1,$2,$3,true)",[world,player,home]);
+   await tx.query("INSERT INTO ppw_players(player_id) VALUES($1)",[offPlayer]);
+   await tx.query("INSERT INTO ppw_memberships(world_id,player_id,status) VALUES($1,$2,'ACTIVE')",[world,offPlayer]);
+   await tx.query("INSERT INTO ppw_promotion_controls(world_id,player_id,promotion_id) VALUES($1,$2,$3)",[world,offPlayer,off]);
+   await tx.query("UPDATE ppw_promotions SET event_cadence_weeks=2 WHERE world_id=$1 AND promotion_id=$2",[world,off]);
    await tx.query("INSERT INTO ppw_venues(world_id,venue_id,name) VALUES($1,$2,'Main Arena')",[world,venue]);
    // Index 0 was a flagship week; index 1 is an off-week with a named PPV.
    await tx.query(`INSERT INTO ppw_show_series(world_id,promotion_id,series_id,
@@ -78,6 +83,8 @@ test("a ready premium-only week publishes through the same certified World Lock"
   assert.equal(await policy(1,1),false,
    "The regular show is due in Week 1 and cannot be skipped with a PPV");
   assert.equal(await policy(1,2),true,"Week 2 is legitimately premium-only");
+  await assert.rejects(advancePlaytestWeek(db.pool,world,1,2),/unfinished current-week show/,
+   "The unconfirmed premium card still needs its manager while the other promotion has a scheduled off-week");
   const marked=await markPreparedShowReady(db.pool,{worldId:world,
    promotionId:home,showId:ppv,playerId:player,
    requestId:"confirm-ppv",expectedRevision:0,confirmReadyToRun:true});
@@ -117,7 +124,7 @@ test("a ready premium-only week publishes through the same certified World Lock"
     "ppw_people","ppw_venues","ppw_promotion_controls","ppw_memberships",
     "ppw_promotions"])
     await tx.query("DELETE FROM "+table+" WHERE world_id=$1",[world]);
-   await tx.query("DELETE FROM ppw_players WHERE player_id=$1",[player]);
+   await tx.query("DELETE FROM ppw_players WHERE player_id=ANY($1::text[])",[[player,offPlayer]]);
    await tx.query("DELETE FROM ppw_worlds WHERE world_id=$1",[world]);
   }).finally(()=>db.close());
  }

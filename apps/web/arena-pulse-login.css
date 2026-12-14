@@ -153,3 +153,19 @@ html[data-ppw-screen="login"] #game .ppw-login .ppw-login-form input {
   box-shadow: none;
  }
 }
+
+.ppw-login-access-options {
+ display: flex;
+ flex-wrap: wrap;
+ gap: 8px;
+ margin-top: 12px;
+}
+.ppw-login-form [hidden] { display: none; }
+.ppw-login-access-options button { min-height: 44px; }
+.ppw-invitation-desk > div {
+ display: grid;
+ grid-template-columns: minmax(0,1fr);
+ gap: 10px;
+}
+.ppw-invitation-desk :is(input,select) { width: 100%; min-width: 0; }
+.ppw-invitation-desk .ppw-home-recovery-row { overflow-wrap: anywhere; }

@@ -1,4 +1,4 @@
-import {premiumOnlyWeekSql} from "./premium-only-week.js";
+import {humanCalendarOffWeekSql,humanScheduledOffWeekSql,premiumOnlyWeekSql} from "./premium-only-week.js";
 import type {TransactionPool} from "./transaction.js";
 import type {SqlRows} from "./world-operations.js";
 import {applyWorldCommand} from "./world-commands.js";
@@ -16,7 +16,7 @@ type Candidate={
   promotion_id:string;management_mode:string;controller_player_id:string|null;
   delegated_player_id:string|null;allow_unfinished_fallback:boolean|null;
   draft_id:string|null;status:string|null;show_day:number|null;venue_id:string|null;
-  slots:number|null;
+  slots:number|null;scheduled_off:boolean;
 };
 
 /** Trusted week-scoped inspection during LOCKED or RESOLVING. Read-only and
@@ -31,7 +31,7 @@ export async function inspectWeekContinuity(tx:SqlRows,worldId:string){
   const {year,week}=world[0]!;
   const rows=await tx.query<Candidate>(
     `SELECT p.promotion_id,p.management_mode,
-         m.player_id AS controller_player_id,
+         m.player_id AS controller_player_id,(m.player_id IS NOT NULL AND ${humanScheduledOffWeekSql()}) AS scheduled_off,
          x.owner_player_id AS delegated_player_id,x.allow_unfinished_fallback,
          d.draft_id,d.status,d.show_day,d.venue_id,
          (SELECT count(*)::integer FROM ppw_card_slots s
@@ -49,7 +49,8 @@ export async function inspectWeekContinuity(tx:SqlRows,worldId:string){
            WHERE world_id=p.world_id AND promotion_id=p.promotion_id
              AND year=$2 AND week=$3 AND status IN ('SUBMITTED','DRAFT')
              AND (booking_class='REGULAR' OR
-              (booking_class='PREMIUM' AND ${premiumOnlyWeekSql("p")}))
+              (booking_class='PREMIUM' AND (${premiumOnlyWeekSql("p")}
+               OR (m.player_id IS NOT NULL AND ${humanCalendarOffWeekSql()}))))
            ORDER BY (booking_class='REGULAR') DESC,
              (status='SUBMITTED') DESC,revision DESC,draft_id ASC
            LIMIT 1
@@ -69,7 +70,7 @@ export async function inspectWeekContinuity(tx:SqlRows,worldId:string){
     let status:ContinuityStatus;
     if(r.status==="SUBMITTED") status=scheduleOk&&hasCard?"SUBMITTED_READY":"SUBMITTED_REVIEW";
     else if(r.status==="DRAFT"&&scheduleOk&&hasCard)status="PREPARED_DRAFT";
-    else if(r.controller_player_id!==null &&
+    else if(!r.scheduled_off&&r.controller_player_id!==null &&
       r.delegated_player_id===r.controller_player_id && r.allow_unfinished_fallback===true)
       status="STAFF_FALLBACK_ELIGIBLE";
     else if(r.controller_player_id!==null)status="PLAYER_ACTION_REQUIRED";

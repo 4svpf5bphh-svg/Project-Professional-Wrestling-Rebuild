@@ -149,7 +149,7 @@ export async function readPlayerWorldOverview(
       'sharedWeekReadiness',CASE WHEN m.status='ACTIVE' AND owned.promotion_id IS NOT NULL THEN (
        SELECT jsonb_agg(to_jsonb(recovery_row)) FROM (
         ${sharedWeekReadinessSql("w.world_id","w.year","w.week","$2","w.phase='RESOLVING'")}
-       ) recovery_row HAVING count(*)=2
+       ) recovery_row HAVING count(*) BETWEEN 2 AND 5
       ) END,
       'sharedDarkRecovery',CASE WHEN owned.promotion_id IS NOT NULL AND w.phase='RESOLVING' AND
        ${beforeWeekClearanceSql("w.world_id","w.year","w.week")} THEN true END,

@@ -43,6 +43,9 @@ import {getOwnerDisplayName,saveOwnerDisplayName,renameOwnedPromotion}
 import {readPremiumScrum,answerPremiumScrum,dismissPremiumScrum} from "../db/premium-media-scrum.js";
 import {availablePromotionsAsActor,claimPromotionAsActor,joinWorldAsActor,
  overviewAsActor} from "../api/world-service.js";
+import {authenticateWorldAccess,issueWorldInvitation,readInvitationAdministration,redeemWorldInvitation,
+ revokeWorldAccess,setWorldCapacity,verifyWorldAccess} from "../db/invited-access.js";
+import {AdmissionError} from "../db/world-admission.js";
 import type {PpvPosterStorage} from "./ppv-poster-storage.js";
 import {handleCardHttp} from "./card-http.js";
 import {authenticateInvite,clearSessionCookie,readSessionCookie,
@@ -70,6 +73,11 @@ const json=(code:number,body:unknown,headers?:HeadersInit)=>{
  return new Response(JSON.stringify(body),{status:code,headers:h});
 };
 const denied=()=>json(401,{error:"Sign in required"});
+const betaInvitations=()=>process.env.PPW_MPR9_ENABLED==="1";
+const invitationOwner=(cfg:InviteConfig,user:PlayerSession)=>
+ betaInvitations()&&process.env.PPW_MPR9_OWNER_ID===user.playerId&&
+ Object.hasOwn(cfg.accessHashes,user.playerId);
+const invitationId=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 function sameOrigin(req:Request){
  const origin=req.headers.get("origin"),host=req.headers.get("host");
  if(!origin||!host)return false;
@@ -128,12 +136,24 @@ export async function handlePpwHostApi(req:Request,posterStorage?:PpvPosterStora
   if(!allow("login:"+address,8,15*60_000))
    return json(429,{error:"Too many sign-in attempts"});
   const body=await limitedBody(req);
-  if(!body||typeof body.playerId!=="string"||typeof body.accessCode!=="string")
-   return json(400,{error:"Invalid sign-in"});
-  if(!authenticateInvite(cfg,body.playerId,body.accessCode))
-   return json(401,{error:"Invalid sign-in"});
-  const signed=signPlayerSession(cfg,body.playerId);
-  return json(200,{ok:true},{ "set-cookie":sessionCookie(signed.token,cfg)});
+  if(!body||typeof body.accessCode!=="string")return json(400,{error:"Invalid sign-in"});
+  try{
+   let playerId:string,generation=0;
+   if(typeof body.activationCode==="string"||body.invited===true){
+    const account=typeof body.activationCode==="string"
+     ?betaInvitations()&&await redeemWorldInvitation(pool,cfg.worldId,body.activationCode,body.accessCode)
+     :await authenticateWorldAccess(pool,cfg.worldId,body.accessCode);
+    if(!account)return json(401,{error:"Invalid or expired invitation or access key"});
+    playerId=account.player_id;generation=account.generation;
+   }else{
+    if(typeof body.playerId!=="string"||!authenticateInvite(cfg,body.playerId,body.accessCode)||
+     !await verifyWorldAccess(pool,{worldId:cfg.worldId,playerId:body.playerId},0,true))
+      return json(401,{error:"Invalid sign-in"});
+    playerId=body.playerId;
+   }
+   const signed=signPlayerSession(cfg,playerId,Date.now(),generation);
+   return json(200,{ok:true},{"set-cookie":sessionCookie(signed.token,cfg)});
+  }catch{return json(503,{error:"Sign-in temporarily unavailable"});}
  }
  const user=session(req,cfg);
  if(!user)return denied();
@@ -141,6 +161,10 @@ export async function handlePpwHostApi(req:Request,posterStorage?:PpvPosterStora
   if(!csrf(req,user))return json(403,{error:"Invalid session"});
   return json(200,{ok:true},{"set-cookie":clearSessionCookie(cfg)});
  }
+ try{
+  if(!await verifyWorldAccess(pool,{worldId:cfg.worldId,playerId:user.playerId},user.generation,
+   Object.hasOwn(cfg.accessHashes,user.playerId)))return denied();
+ }catch{return json(503,{error:"Session verification temporarily unavailable"});}
  const actor:WorldApiContext={pool,actor:{playerId:user.playerId}};
  if(path==="/api/media-scrum"){
   if(!post)return json(405,{error:"POST required"});
@@ -691,11 +715,51 @@ export async function handlePpwHostApi(req:Request,posterStorage?:PpvPosterStora
    const unseenLegendReveal=(overview.promotion?.attention.unseenLegends??0)>0;
    return json(200,{worldId:cfg.worldId,playerId:user.playerId,
     ownerName,csrfToken:user.csrfToken,overview,availablePromotions:options,
+    ...(betaInvitations()?{canManageInvitations:invitationOwner(cfg,user),
+     canLeaveWorld:!invitationOwner(cfg,user)}:{}),
     unseenLegendReveal,
     canManualAdvance:manualPlaytestEnabled(process.env,cfg.worldId,user.playerId),
     canAiBenchmark:aiBenchmarkPreviewOperatorEnabled(process.env,
      cfg.worldId,user.playerId)});
   }catch{return json(503,{error:"World data unavailable"});}
+ }
+ if(path==="/api/join"&&routeUrl.searchParams.has("membership")){
+  if(!betaInvitations())return json(404,{error:"Invitation management is unavailable"});
+  const mode=routeUrl.searchParams.get("membership");
+  if(mode!=="manage"&&mode!=="leave")return json(404,{error:"Unknown membership action"});
+  if(mode==="manage"&&!invitationOwner(cfg,user))return json(403,{error:"Owner access required"});
+  if(mode==="leave"&&invitationOwner(cfg,user))return json(403,{error:"The World owner must retain access"});
+  if(!allow("membership:"+user.playerId,30,60_000))return json(429,{error:"Too many membership requests"});
+  try{
+   if(mode==="manage"&&get)return json(200,await readInvitationAdministration(pool,cfg.worldId,user.playerId));
+   if(!post)return json(405,{error:"POST required"});
+   if(!csrf(req,user))return json(403,{error:"Invalid session"});
+   const b=await limitedBody(req);
+   if(!b||typeof b.requestId!=="string"||!b.requestId||b.requestId.length>200||
+     !Number.isSafeInteger(b.expectedRevision)||Number(b.expectedRevision)<0)
+    return json(400,{error:"Invalid membership command"});
+   const input={worldId:cfg.worldId,playerId:user.playerId,requestId:b.requestId,expectedRevision:Number(b.expectedRevision)};
+   if(mode==="leave"){
+    if(b.confirm!==true)return json(400,{error:"Confirm the handover before leaving"});
+    const result=await revokeWorldAccess(pool,input,{self:true});
+    return json(200,result,result.status!=="STALE"?{"set-cookie":clearSessionCookie(cfg)}:undefined);
+   }
+   if(b.action==="CAPACITY")return json(200,await setWorldCapacity(pool,input,Number(b.capacity)));
+   if(b.action==="INVITE"&&typeof b.label==="string")
+    return json(200,await issueWorldInvitation(pool,input,{label:b.label}));
+   if(typeof b.id==="string"){
+    if(invitationId.test(b.id)){
+     if(b.action==="REISSUE")return json(200,await issueWorldInvitation(pool,input,{id:b.id}));
+     if(b.action==="REVOKE")return json(200,await revokeWorldAccess(pool,input,{id:b.id}));
+    }
+    if(b.action==="REVOKE"&&b.id.startsWith("promotion:")&&b.id.length<=210)
+     return json(200,await revokeWorldAccess(pool,input,{promotionId:b.id.slice(10)}));
+   }
+   return json(400,{error:"Invalid membership action"});
+  }catch(e){
+   return e instanceof AdmissionError?json(409,{error:e.message}):
+    json(409,{error:"Membership action unavailable. Refresh the World and try again."});
+  }
  }
  if(path==="/api/join"||path==="/api/claim"){
   if(!post)return json(405,{error:"Method not allowed"});
@@ -718,6 +782,7 @@ export async function handlePpwHostApi(req:Request,posterStorage?:PpvPosterStora
     expectedRevision:b.expectedRevision as number}));
   }catch(e){
    const message=e instanceof Error?e.message:"";
+   if(e instanceof AdmissionError)return json(409,{error:message});
    return json(/revision|conflict|stale/i.test(message)?409:400,
     {error:"World changed or action unavailable. Refresh and review."});
   }

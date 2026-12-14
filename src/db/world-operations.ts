@@ -1,10 +1,12 @@
+import {activeManagerCountSql,assertSafeAdmission,AdmissionError,invalidateMembershipVotes,worldCapacitySql} from "./world-admission.js";
+
 /** Minimal persistence surface: no aggregate loading and no hidden reads. */
 export interface SqlRows {
   query<T extends Record<string, unknown>>(sql: string, params: readonly unknown[]): Promise<readonly T[]>;
 }
 export interface WorldInput { id: string; name: string; seed: number; rulesetVersion: string }
 export interface PromotionInput { id: string; name: string; tier: string }
-export interface ClaimOutcome { claimed: boolean; reason?: "PLAYER_HAS_PROMOTION" | "PROMOTION_TAKEN" | "NOT_MEMBER" }
+export interface ClaimOutcome { claimed: boolean; reason?: "PLAYER_HAS_PROMOTION" | "PROMOTION_TAKEN" | "NOT_MEMBER" | "WORLD_FULL" | "HANDOVER_PENDING" }
 
 export async function createWorld(sql: SqlRows, world: WorldInput): Promise<void> {
   if (!world.id || !world.name || !Number.isSafeInteger(world.seed)) throw new Error("invalid World");
@@ -27,6 +29,7 @@ export async function claimPromotion(
     "SELECT world_id FROM ppw_worlds WHERE world_id=$1 FOR UPDATE", [worldId],
   );
   if (lock.length !== 1) throw new Error("World not found");
+  const {year,week}=await assertSafeAdmission(sql,worldId);
   const membership = await sql.query<{ player_id: string }>(
     "SELECT player_id FROM ppw_memberships WHERE world_id=$1 AND player_id=$2 AND status='ACTIVE'",
     [worldId,playerId],
@@ -38,10 +41,25 @@ export async function claimPromotion(
   );
   if (existing.some(row => row.player_id === playerId)) return { claimed:false, reason:"PLAYER_HAS_PROMOTION" };
   if (existing.length) return { claimed:false, reason:"PROMOTION_TAKEN" };
-  const result = await sql.query<{ promotion_id: string }>(
-    "INSERT INTO ppw_promotion_controls(world_id,player_id,promotion_id) SELECT $1,$2,promotion_id FROM ppw_promotions WHERE world_id=$1 AND promotion_id=$3 AND takeover_eligibility='STANDARD' AND lifecycle='ACTIVE' RETURNING promotion_id",
-    [worldId,playerId,promotionId],
-  );
-  if (!result.length) throw new Error("Promotion not found");
+  const [eligibility]=await sql.query<{mode:string;full:boolean;unsafe:boolean}>(`
+    SELECT p.management_mode AS mode,${activeManagerCountSql("$1")}>=${worldCapacitySql("$1")} AS full,
+     EXISTS(SELECT FROM ppw_booking_drafts d WHERE d.world_id=p.world_id AND d.promotion_id=p.promotion_id
+      AND (d.year,d.week)>=($3,$4) AND (d.status='SUBMITTED' OR
+      (d.status='DRAFT' AND (d.lock_ready_fingerprint IS NOT NULL OR d.booking_origin<>'AI')))) AS unsafe
+    FROM ppw_promotions p WHERE p.world_id=$1 AND p.promotion_id=$2
+     AND p.takeover_eligibility='STANDARD' AND p.lifecycle='ACTIVE'`,
+    [worldId,promotionId,year,week]);
+  if(!eligibility)throw new AdmissionError("This promotion is unavailable for takeover.");
+  if(eligibility.full)return {claimed:false,reason:"WORLD_FULL"};
+  // A first-time independent can have a seeded blank draft. A running AI
+  // company with a private or confirmed card switches after that card settles.
+  if(eligibility.mode==="AI"&&eligibility.unsafe)return {claimed:false,reason:"HANDOVER_PENDING"};
+  await sql.query(`INSERT INTO ppw_promotion_controls(world_id,player_id,promotion_id)
+    VALUES ($1,$2,$3) ON CONFLICT (world_id,player_id,promotion_id) DO UPDATE
+    SET active=true,ai_head_booker=false,ai_head_booker_programmes=false`,[worldId,playerId,promotionId]);
+  if(eligibility.mode==="AI")await sql.query(
+   "UPDATE ppw_promotions SET management_mode='HUMAN' WHERE world_id=$1 AND promotion_id=$2",
+   [worldId,promotionId]);
+  await invalidateMembershipVotes(sql,worldId,year,week);
   return { claimed:true };
 }

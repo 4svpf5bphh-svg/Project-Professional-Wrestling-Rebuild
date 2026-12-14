@@ -8,6 +8,7 @@ export interface WorldCommand<T> {
   commandType: string;
   expectedRevision: number;
   requiresOpenWeek?: boolean;
+  requestFingerprint?: string;
   /** Optional for commands that revalidate their whole choice under the lock
    * and can commute with unrelated commands in the same booking week. */
   rebaseInBookingWeek?: number;
@@ -57,10 +58,11 @@ export async function applyWorldCommand<T>(pool: TransactionPool, command: World
     // could incorrectly accept a command queued behind a lock at the cutoff.
     const receipts = await tx.query<{
       booking_open:boolean; booking_week?:number; player_id:string|null; command_type:string|null;
-      committed_revision:string|number|null; result:T|null;
+      committed_revision:string|number|null; result:T|null; request_fingerprint?:string|null;
     }>(
       `SELECT (w.phase${updatingDraftCommands.has(command.commandType)?" IN ('OPEN','UPDATING')":"='OPEN'"} AND w.next_lock_at>clock_timestamp()) AS booking_open,
               r.player_id,r.command_type,r.committed_revision,r.result
+              ${command.requestFingerprint===undefined?"":",r.request_fingerprint"}
               ${command.rebaseInBookingWeek===undefined?"":",(w.year-1)*52+w.week-1 AS booking_week"}
          FROM ppw_worlds w LEFT JOIN ppw_command_receipts r
            ON r.world_id=w.world_id AND r.request_id=$2
@@ -71,6 +73,8 @@ export async function applyWorldCommand<T>(pool: TransactionPool, command: World
     const prior=receipts[0]!;
     if (prior.player_id!==null) {
       if (prior.player_id!==command.playerId || prior.command_type!==command.commandType) throw new Error("Request ID collision");
+      if(prior.request_fingerprint!=null&&prior.request_fingerprint!==command.requestFingerprint)
+        throw new Error("Request ID collision");
       return {status:"REPLAYED",revision:Number(prior.committed_revision),result:prior.result as T};
     }
     // Replays are safe after lock: only NEW writes are blocked.
@@ -83,10 +87,16 @@ export async function applyWorldCommand<T>(pool: TransactionPool, command: World
     const next = revision + 1;
     if (!Number.isSafeInteger(next)) throw new Error("World revision overflow");
     await tx.query("UPDATE ppw_worlds SET revision=$2 WHERE world_id=$1", [command.worldId,next]);
-    await tx.query(
-      "INSERT INTO ppw_command_receipts(world_id,request_id,player_id,command_type,result,committed_revision) VALUES ($1,$2,$3,$4,$5::jsonb,$6)",
-      [command.worldId,command.requestId,command.playerId,command.commandType,JSON.stringify(result),next],
-    );
+    const receipt=[command.worldId,command.requestId,command.playerId,command.commandType,JSON.stringify(result),next];
+    if(command.requestFingerprint!==undefined){
+      await tx.query(
+        "INSERT INTO ppw_command_receipts(world_id,request_id,player_id,command_type,result,committed_revision,request_fingerprint) VALUES ($1,$2,$3,$4,$5::jsonb,$6,$7)",
+        [...receipt,command.requestFingerprint]);
+    }else{
+      await tx.query(
+        "INSERT INTO ppw_command_receipts(world_id,request_id,player_id,command_type,result,committed_revision) VALUES ($1,$2,$3,$4,$5::jsonb,$6)",
+        receipt);
+    }
     return { status: "APPLIED", revision: next, result };
   });
 }
