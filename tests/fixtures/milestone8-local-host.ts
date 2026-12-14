@@ -124,6 +124,18 @@ export async function startMilestone8Host(root:string,rawUrl:string,worldId:stri
     /\bgzip\b/.test(req.headers["accept-encoding"]??"");
    const body=compressed?gzipSync(content):content;
    res.setHeader("content-type",mime[extension]??"application/octet-stream");
+   if(extension===".mp4"){
+    res.setHeader("accept-ranges","bytes");
+    const range=req.headers.range?.match(/^bytes=(\d+)-(\d*)$/);
+    if(range){
+     const start=Number(range[1]),end=Math.min(range[2]?Number(range[2]):body.length-1,body.length-1);
+     if(start>end){res.writeHead(416,{"content-range":"bytes */"+body.length}).end();return;}
+     const slice=body.subarray(start,end+1);
+     res.writeHead(206,{"content-range":`bytes ${start}-${end}/${body.length}`,"content-length":slice.length});
+     res.end(slice);
+     return;
+    }
+   }
    res.setHeader("content-length",body.byteLength);
    res.setHeader("cache-control",path.startsWith("/assets/")?"public, max-age=31536000, immutable":"no-cache");
    if(compressed)res.setHeader("content-encoding","gzip");
