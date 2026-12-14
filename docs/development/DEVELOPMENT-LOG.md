@@ -2,7 +2,7 @@
 
 ## 2026-12-14 · MPR10 · final adviser routing
 
-Recruitment, renewal and post-show advice now use the active Right Hand throughout. The Contract Desk exposes fixed wages, per-date fees and a clearly labelled usage example while preserving the specialist’s estimates and delegation. Signed playback, exact financial evidence and the final hosted gates are tracked in [evidence](mpr10/EVIDENCE.md).
+Recruitment, renewal and post-show advice now use the active Right Hand throughout. The Contract Desk exposes fixed wages, per-date fees and a clearly labelled usage example while preserving the specialist’s estimates and delegation. The signed rest fixture has its own host process to isolate the cached World configuration across journeys. Signed playback, exact financial evidence and the final hosted gates are tracked in [evidence](mpr10/EVIDENCE.md).
 
 ## 2026-12-14 · MPR10 · integrated verification candidate
 
