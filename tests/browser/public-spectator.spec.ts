@@ -23,7 +23,7 @@ test("iPhone can read another human's completed results without viewing any unbo
     managementMode:"HUMAN",isYours:false}],
    broadcasts:[{showId:"finished",promotionId:"rival",promotionName:"Rival Promotion",
     showName:"Saturday Slam",bookingClass:"REGULAR",year:1,week:4,
-    crowdResponse:80,day:4,isYours:false,humanManaged:true}]
+    crowdResponse:80,day:4,isYours:false,humanManaged:true,publicResults:true}]
   }});
   if(method==="industryFeatured")return route.fulfill({json:{people:[],moreThanEight:false}});
   if(method==="publicResults"){

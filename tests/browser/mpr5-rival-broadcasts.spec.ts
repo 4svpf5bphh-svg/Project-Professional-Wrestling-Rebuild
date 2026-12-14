@@ -19,7 +19,7 @@ const promotions=[
 
 const broadcasts=[
  {showId:"stardom-ppv",promotionId:"stardom",promotionName:"STARDOM",showName:"STARDOM Dream Queendom International Showcase",bookingClass:"PREMIUM",year:1,week:11,day:7,crowdResponse:88,audienceFormat:"PPV",householdRating:null,ppvBuys:64200,isYours:false,humanManaged:false,publicResults:true},
- {showId:"atlas-ppv-zero",promotionId:"atlas",promotionName:"Atlas Wrestling",showName:"Atlas Zero Hour",bookingClass:"PREMIUM",year:1,week:11,day:6,crowdResponse:70,audienceFormat:"PPV",householdRating:null,ppvBuys:0,isYours:false,humanManaged:true},
+ {showId:"atlas-ppv-zero",promotionId:"atlas",promotionName:"Atlas Wrestling",showName:"Atlas Zero Hour",bookingClass:"PREMIUM",year:1,week:11,day:6,crowdResponse:70,audienceFormat:"PPV",householdRating:null,ppvBuys:0,isYours:false,humanManaged:true,publicResults:true},
  {showId:"long-ppv-missing",promotionId:"longpromo",promotionName:"International Championship Wrestling Federation",showName:"Legacy Title Night",bookingClass:"PREMIUM",year:1,week:11,day:5,crowdResponse:77,audienceFormat:"PPV",householdRating:null,ppvBuys:null,isYours:false,humanManaged:false,publicResults:true},
  {showId:"stardom-tv",promotionId:"stardom",promotionName:"STARDOM",showName:"STARDOM Live",bookingClass:"REGULAR",year:1,week:11,day:3,crowdResponse:83,audienceFormat:"TV",householdRating:0.42,ppvBuys:null,isYours:false,humanManaged:false,publicResults:true},
  {showId:"own-tv",promotionId:"crown",promotionName:"Crown Wrestling",showName:"Ascension",bookingClass:"REGULAR",year:1,week:11,day:2,crowdResponse:85,audienceFormat:"TV",householdRating:0.35,ppvBuys:null,isYours:true,humanManaged:true}
