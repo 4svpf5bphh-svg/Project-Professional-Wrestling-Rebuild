@@ -1,5 +1,9 @@
 # Current PPW development state — MPR10 recovery and continuation
 
+## 2026-12-14 · MPR10 · hosted runner scope
+
+The prior tip passed authentic Genesis, the Chromium smoke suite and signed WebKit. Removed the misplaced WebKit-helper invocation from the Chromium shell. The same cases remain wired to both engines through their respective helpers. Recheck both mandatory workflows on this tip. [Evidence](mpr10/EVIDENCE.md)
+
 ## 2026-12-14 · MPR10 · native signed film verification
 
 A signed playback fixture now measures actual media progress and the timed title boundary in both engines. It verifies unchanged signed request counts, accepts native byte-range media reads, and checks the premium and milestone controls at 320, 390 and 430 px. The existing Chromium request-race assertions remain. Local signed Chromium and all 330 PostgreSQL cases passed. Finish both hosted workflows at the verified tip. [Evidence](mpr10/EVIDENCE.md)
