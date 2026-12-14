@@ -143,7 +143,8 @@ export function playLegendDiscovery(scope:CinematicScope|undefined,
 
 export function playBroadcastIntro(branding:BroadcastBranding,onFinish?:(fallback:boolean)=>void){
  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return false;
- return playFilm("Broadcast introduction","/cinematics/broadcast-v1/intro-"+branding.id+".mp4",
+ const version=branding.id==="premium-live"?"?v=2":"";
+ return playFilm("Broadcast introduction","/cinematics/broadcast-v1/intro-"+branding.id+".mp4"+version,
   onFinish,undefined,branding);
 }
 

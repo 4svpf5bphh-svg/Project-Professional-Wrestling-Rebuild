@@ -621,7 +621,7 @@ test("signed show results reveal one timeline and gate the recap, archive and Me
   let playVegas=false;
   let releaseMedia=()=>{};
   const heldMedia=new Promise<void>(resolve=>{releaseMedia=resolve;});
-  await context.route("**/cinematics/broadcast-v1/*.mp4",async route=>{
+  await context.route(url=>url.pathname.startsWith("/cinematics/broadcast-v1/")&&url.pathname.endsWith(".mp4"),async route=>{
    mediaRequests.push(new URL(route.request().url()).pathname);
    if(playVegas&&mediaRequests.at(-1)?.endsWith("/intro-vegas-lights.mp4"))return route.continue();
    if(mediaRequests.length===1)await heldMedia;

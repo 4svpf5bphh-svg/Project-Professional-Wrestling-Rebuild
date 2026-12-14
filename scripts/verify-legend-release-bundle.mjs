@@ -95,7 +95,7 @@ for(const {path,width,height,sha256,bytes} of heenan.assets){
  }
 }
 const sw=readFileSync("dist/web/sw.js","utf8");
-assert.match(sw,/ppw-static-shell-v11/);
+assert.match(sw,/ppw-static-shell-v12/);
 const install=JSON.parse(readFileSync("dist/web/manifest.webmanifest","utf8"));
 assert.equal(install.start_url,"/");
 assert.equal(install.scope,"/");

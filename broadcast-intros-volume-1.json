@@ -38,13 +38,13 @@
       "ssim": 0.98626
     },
     "premium-live": {
-      "sourceSha256": "a39a3f064ecbd356613e7110dd1d9a1b2cf6d371755f3ddc048495266eb9c3e8",
-      "sha256": "153889db29995d8b912876bc8c146fb0de37cc302ab926f029efb6675830696c",
-      "bytes": 2370564,
+      "sourceSha256": "0d883910c59402bfabb9fa9e2ff8fd5ed1d734ad612c24e6a3a71cfb851a3f2b",
+      "sha256": "0d883910c59402bfabb9fa9e2ff8fd5ed1d734ad612c24e6a3a71cfb851a3f2b",
+      "bytes": 2309652,
       "width": 540,
       "height": 960,
       "durationSeconds": 8.042,
-      "ssim": 0.987775
+      "ssim": 1
     },
     "prime-time-combat": {
       "sourceSha256": "e5408687ebfbf8c9821a2b0401e97507d966017e74166b0a6e521ae80972a0b7",
