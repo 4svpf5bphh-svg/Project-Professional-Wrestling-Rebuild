@@ -47,7 +47,7 @@ export async function standingCoveredConcerns(tx:SqlRows,worldId:string,
   "JOIN ppw_programme_creative_agreements consent",
   "ON consent.world_id=link.world_id",
   "AND consent.promotion_id=link.promotion_id",
-  "AND consent.programme_id=link.programme_id AND consent.approved",
+  "AND consent.programme_id=link.programme_id AND consent.approved AND NOT consent.handover_private",
   "WHERE link.world_id=$1 AND link.draft_id=ANY($2::text[])",
   "AND link.kind='MATCH' AND link.promotion_id=ANY($3::text[])",
   "ORDER BY link.draft_id,link.slot_id,consent.person_id LIMIT 3001"

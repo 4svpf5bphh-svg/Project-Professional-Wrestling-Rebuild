@@ -89,10 +89,10 @@ export async function requestStandingCreativeAgreement(pool:TransactionPool,
     throw new Error("This wrestler has no standing match-approval right");
    const previous=await tx.query<{
     contract_id:string;decided_week_index:number;expires_week_index:number;
-    match_type:string;permitted_outcome:string;approved:boolean;score:number;
+    match_type:string;permitted_outcome:string;approved:boolean;score:number;handover_private:boolean;
    }>([
     "SELECT contract_id,decided_week_index,expires_week_index,",
-    "match_type,permitted_outcome,approved,score",
+    "match_type,permitted_outcome,approved,score,handover_private",
     "FROM ppw_programme_creative_agreements",
     "WHERE world_id=$1 AND promotion_id=$2 AND programme_id=$3",
     "AND person_id=$4 AND contract_id=$5 LIMIT 1"
@@ -100,6 +100,7 @@ export async function requestStandingCreativeAgreement(pool:TransactionPool,
     input.personId,c.contract_id]);
    if(previous.length){
     const old=previous[0]!;
+    if(old.handover_private)throw new Error("A previous tenure has already requested terms for this rivalry");
     if(old.match_type!==input.matchType||
      old.permitted_outcome!==input.permittedOutcome||
      old.expires_week_index-old.decided_week_index!==input.termWeeks)

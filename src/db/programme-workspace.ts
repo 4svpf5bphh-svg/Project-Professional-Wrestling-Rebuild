@@ -266,7 +266,7 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
    "SELECT programme_id,person_id,approved,score,decided_week_index,",
    "expires_week_index,match_type,permitted_outcome",
    "FROM ppw_programme_creative_agreements",
-   "WHERE world_id=$1 AND promotion_id=$2 AND programme_id=ANY($3::text[])",
+   "WHERE NOT handover_private AND world_id=$1 AND promotion_id=$2 AND programme_id=ANY($3::text[])",
    "ORDER BY programme_id,person_id LIMIT 301) term",
    "UNION ALL",
    "SELECT 'PLANNED'::text AS source,to_jsonb(upcoming) AS details FROM (",

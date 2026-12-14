@@ -2,9 +2,9 @@ import {confirmAction} from "../../../src/ui/confirm-action.js";
 
 type Register={
  capacity:number;eligible:number;managers:number;revision:number;
- invitations:{id:string;label:string;status:"ACTIVE"|"INVITED"|"EXPIRED"|"REVOKED";promotion:string|null}[];
+ invitations:{id:string;label:string;status:"ACTIVE"|"INVITED"|"EXPIRED"|"REVOKED"|"SUSPENDED";promotion:string|null;generation:number}[];
 };
-type Reply={status:string;activation?:string};
+type Reply={status:string;activation?:string;result?:{transferPending?:boolean}};
 const endpoint="/api/join?membership=manage";
 
 function element<K extends keyof HTMLElementTagNameMap>(tag:K,text=""){
@@ -42,7 +42,7 @@ export function mountInvitationDesk(root:HTMLElement,send:(path:string,body:Reco
     }else{
      message=fields.action==="INVITE"||fields.action==="REISSUE"?
       "The invitation was recorded. Issue a fresh code if you did not receive the first one.":
-      "Membership settings saved.";
+      result.result?.transferPending?"Access suspended. Handover is pending.":"Membership settings saved.";
     }
    }
    await read();
@@ -100,18 +100,22 @@ export function mountInvitationDesk(root:HTMLElement,send:(path:string,body:Reco
   pane.append(capacityLabel,capacity,save,invite);
   for(const entry of register.invitations){
    const row=element("div");row.className="ppw-home-recovery-row";
-   const statusLabel={ACTIVE:"Active",INVITED:"Pending",EXPIRED:"Expired",REVOKED:"Revoked"}[entry.status];
+   const statusLabel={ACTIVE:"Active",INVITED:"Pending",EXPIRED:"Expired",REVOKED:"Revoked",SUSPENDED:"Access suspended · transfer pending"}[entry.status];
    row.append(element("strong",entry.label),element("p",
     entry.promotion&&entry.promotion!==entry.label?entry.promotion+" · "+statusLabel:statusLabel));
-   if(entry.status!=="ACTIVE"){
+   if(entry.status==="REVOKED"||entry.status==="INVITED"||entry.status==="EXPIRED"){
     const renew=action("Issue fresh code",()=>void run({action:"REISSUE",id:entry.id}),true);
     renew.disabled=busy;row.append(renew);
    }
-   if(entry.status!=="REVOKED"){
+   if(entry.status==="SUSPENDED"){
+    const retry=action("Retry handover",()=>void run({action:"FINALIZE",id:entry.id,generation:Math.max(0,entry.generation-1)}),true);
+    retry.disabled=busy;row.append(retry);
+   }
+   if(entry.status!=="REVOKED"&&entry.status!=="SUSPENDED"){
     const revoke=action("Revoke access",async()=>{
-     if(await confirmAction("The manager will lose access. Their promotion returns to AI. Unconfirmed cards and unsigned bids are cleared. Confirmed cards must settle before handover.",
+     if(await confirmAction("The manager loses access immediately. The promotion stays reserved until confirmed cards and signed partnerships can settle.",
       {title:"Revoke "+entry.label+"?",confirm:"Revoke access"}))
-      await run({action:"REVOKE",id:entry.id});
+      await run({action:"REVOKE",id:entry.id,generation:entry.generation});
     },true);
     revoke.disabled=busy;revoke.dataset.destructive="";row.append(revoke);
    }

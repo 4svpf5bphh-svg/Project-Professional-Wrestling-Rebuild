@@ -8,7 +8,7 @@ import {
 import type {OpenAiIncentive} from "../domain/openai-incentive-policy.js";
 import {rightHandEditorialSlots,rightHandEditorialRequest,validateRightHandEditorial,type RightHandEditorialCopy} from "../domain/right-hand-editorial.js";
 import {requestOpenAiIncentiveEditorial} from "./openai-incentive-editorial.js";
-import {withSqlClient} from "./postgres.js";
+import {withSqlClient,withSqlEffect} from "./postgres.js";
 import type {TransactionPool} from "./transaction.js";
 import type {SqlRows} from "./world-operations.js";
 
@@ -22,7 +22,7 @@ export type RightHandRow=PreferenceRow&{
 };
 
 export async function saveRightHandPreference(pool:TransactionPool,scope:Scope,preference:RightHandPreference){
- return withSqlClient(pool,async tx=>{
+ return withSqlEffect(pool,async tx=>{
   const [saved]=await tx.query<PreferenceRow>(`
    INSERT INTO ppw_right_hand_preferences(world_id,promotion_id,player_id,character,editorial_opt_in)
    SELECT $1,$2,$3,$4,$5
@@ -66,7 +66,7 @@ export const currentRightHandSql=(world:string,promotion:string,player:string,ca
   ) END AS editorial_copy
  FROM ppw_right_hand_preferences option
  CROSS JOIN LATERAL (SELECT (${world}.year-1)*52+${world}.week-1 AS idx) clock
- LEFT JOIN ppw_right_hand_packets packet ON packet.world_id=option.world_id
+ LEFT JOIN ppw_right_hand_packets packet ON NOT packet.handover_private AND packet.world_id=option.world_id
   AND packet.promotion_id=option.promotion_id AND packet.player_id=option.player_id
   AND packet.week_index=clock.idx AND ${world}.phase='OPEN'
   AND packet.editorial_state IN ('READY','FALLBACK')
@@ -105,7 +105,7 @@ export function readRightHandHistory(pool:TransactionPool,scope:Scope){
    ${scopeSql}
    JOIN ppw_right_hand_preferences option ON option.world_id=c.world_id
     AND option.promotion_id=c.promotion_id AND option.player_id=c.player_id
-   JOIN ppw_right_hand_packets packet ON packet.world_id=c.world_id
+   JOIN ppw_right_hand_packets packet ON NOT packet.handover_private AND packet.world_id=c.world_id
     AND packet.promotion_id=c.promotion_id AND packet.player_id=c.player_id
    WHERE w.world_id=$1 AND packet.week_index<(w.year-1)*52+w.week-1
     AND packet.editorial_state IN ('READY','FALLBACK') AND packet.evidence-'RESULTS'<>'{}'
@@ -119,7 +119,7 @@ export function hasRightHandResultsSql(show:string,player:string,promotion:strin
  return `CASE WHEN ${show}.promotion_id=${promotion} THEN EXISTS(
   SELECT 1 FROM ppw_right_hand_packets packet
   JOIN ppw_worlds w ON w.world_id=packet.world_id
-  WHERE packet.world_id=${show}.world_id AND packet.promotion_id=${promotion}
+  WHERE NOT packet.handover_private AND packet.world_id=${show}.world_id AND packet.promotion_id=${promotion}
    AND packet.player_id=${player} AND packet.week_index=(${show}.year-1)*52+${show}.week
    AND packet.evidence->'RESULTS' ? ${show}.show_id AND packet.editorial_state IN ('READY','FALLBACK')
    AND (packet.week_index<(w.year-1)*52+w.week-1 OR
@@ -139,7 +139,7 @@ export function readRightHandResults(pool:TransactionPool,scope:Scope,showId:str
    JOIN ppw_right_hand_preferences option ON option.world_id=c.world_id
     AND option.promotion_id=c.promotion_id AND option.player_id=c.player_id
    JOIN ppw_completed_shows s ON s.world_id=c.world_id AND s.promotion_id=c.promotion_id AND s.show_id=$4
-   JOIN ppw_right_hand_packets packet ON packet.world_id=c.world_id AND packet.promotion_id=c.promotion_id
+   JOIN ppw_right_hand_packets packet ON NOT packet.handover_private AND packet.world_id=c.world_id AND packet.promotion_id=c.promotion_id
     AND packet.player_id=c.player_id AND packet.week_index=(s.year-1)*52+s.week
    WHERE w.world_id=$1 AND packet.evidence->'RESULTS' ? $4 AND (
     packet.week_index<(w.year-1)*52+w.week-1 OR
@@ -218,7 +218,7 @@ export const rightHandRolloverSql=`
     AND (r.responded_week_index=o.idx-1 OR r.settled_week_index=o.idx-1 OR result.verdict IS NOT NULL)
    ORDER BY r.responded_week_index DESC,r.request_id LIMIT 1
   ) follow ON TRUE
-  LEFT JOIN ppw_right_hand_packets prior ON prior.world_id=o.world_id AND prior.promotion_id=o.promotion_id
+  LEFT JOIN ppw_right_hand_packets prior ON NOT prior.handover_private AND prior.world_id=o.world_id AND prior.promotion_id=o.promotion_id
    AND prior.player_id=o.player_id AND prior.week_index=o.idx-1
   WHERE o.evidence<>'{}'
   ON CONFLICT DO NOTHING
@@ -310,7 +310,7 @@ export async function finishRightHandEditorial(pool:TransactionPool,scope:Week,j
   }catch{/* The deterministic packet is already durable. */}
  }
  const state=Object.keys(editorial).length?"READY":"FALLBACK";
- const saved=await withSqlClient(pool,db=>db.query(`
+ const saved=await withSqlEffect(pool,db=>db.query(`
   UPDATE ppw_right_hand_packets SET editorial_state=$6,editorial_copy=$7::jsonb,alternate_categories='{}',
    claim_token=NULL,claim_until=NULL
   WHERE world_id=$1 AND week_index=$2 AND promotion_id=$3 AND player_id=$4 AND claim_token=$5

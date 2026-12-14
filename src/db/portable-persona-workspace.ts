@@ -84,6 +84,7 @@ export async function readPortablePersonaWorkspace(pool:TransactionPool,s:Person
    "SELECT r.person_id,max(r.created_week_index) AS last_contact",
    "FROM ppw_backstage_requests r",
    "WHERE r.world_id=$1 AND r.promotion_id=$2",
+   "AND (NOT r.handover_private OR r.status='PROMISED')",
    "AND NOT EXISTS(SELECT 1 FROM current_roster live",
    "WHERE live.person_id=r.person_id)",
    "GROUP BY r.person_id ORDER BY last_contact DESC,r.person_id LIMIT 51",
@@ -104,7 +105,7 @@ export async function readPortablePersonaWorkspace(pool:TransactionPool,s:Person
    "SELECT DISTINCT ON (r.person_id) r.person_id,r.requested_gimmick_id,",
    "r.status,r.reason,r.submitted_week_index",
    "FROM ppw_persona_change_requests r",
-   "WHERE r.world_id=$1 AND r.promotion_id=$2",
+   "WHERE r.world_id=$1 AND r.promotion_id=$2 AND NOT r.handover_private",
    "AND r.person_id=ANY($3::text[])",
    "ORDER BY r.person_id,r.submitted_week_index DESC,r.request_id DESC",
    "LIMIT 551"
@@ -133,6 +134,7 @@ export async function readPortablePersonaWorkspace(pool:TransactionPool,s:Person
    "ON a.world_id=r.world_id AND a.promotion_id=r.promotion_id",
    "AND a.person_id=r.person_id AND a.player_id=$4",
    "WHERE r.world_id=$1 AND r.promotion_id=$2",
+   "AND (NOT r.handover_private OR r.status='PROMISED')",
    "AND r.person_id=ANY($3::text[])",
    "AND (NOT $5::boolean OR r.created_week_index<$6)",
    "ORDER BY r.person_id,last_activity_week_index DESC,r.created_week_index DESC,r.request_id DESC LIMIT 551"
@@ -269,11 +271,12 @@ export async function readPortablePersonaWorkspace(pool:TransactionPool,s:Person
    "rival_verified_matches,rival_professional_trust,",
    "follow_through_week_index,follow_through_kind,",
    "observed_absent_weeks,observed_losses,relevant_title,career_stage_at_request,r.personality_voice,",
-   "r.settled_week_index,r.management_context,r.editorial_reply_tone,",
-   "CASE WHEN NOT $5::boolean OR r.created_week_index<$4 THEN r.editorial_message_text END AS editorial_message_text,",
-   "CASE WHEN NOT $5::boolean OR r.editorial_reply_week_index IS NULL OR r.editorial_reply_week_index<$4 THEN r.editorial_reply_text END AS editorial_reply_text,",
-   "CASE WHEN NOT $5::boolean OR r.editorial_reply_week_index IS NULL OR r.editorial_reply_week_index<$4 THEN r.editorial_reply_week_index END AS editorial_reply_week_index,",
-   `CASE WHEN r.management_context IS NOT NULL THEN
+   "r.settled_week_index,CASE WHEN NOT r.handover_private THEN r.management_context END AS management_context,",
+   "CASE WHEN NOT r.handover_private THEN r.editorial_reply_tone END AS editorial_reply_tone,",
+   "CASE WHEN NOT r.handover_private AND (NOT $5::boolean OR r.created_week_index<$4) THEN r.editorial_message_text END AS editorial_message_text,",
+   "CASE WHEN NOT r.handover_private AND (NOT $5::boolean OR r.editorial_reply_week_index IS NULL OR r.editorial_reply_week_index<$4) THEN r.editorial_reply_text END AS editorial_reply_text,",
+   "CASE WHEN NOT r.handover_private AND (NOT $5::boolean OR r.editorial_reply_week_index IS NULL OR r.editorial_reply_week_index<$4) THEN r.editorial_reply_week_index END AS editorial_reply_week_index,",
+   `CASE WHEN r.management_context IS NOT NULL AND NOT r.handover_private THEN
     (SELECT live.programme_id FROM (${managementProgrammeSql("r.world_id","r.promotion_id","r.person_id","$4")}) live)
     END AS active_programme_id,`,
    "CASE WHEN r.status='PENDING' THEN (SELECT max(deal.expires_week_index)",
@@ -303,6 +306,7 @@ export async function readPortablePersonaWorkspace(pool:TransactionPool,s:Person
    // query per contact. A draft card never counts as a kept promise.
    `LEFT JOIN LATERAL (${plannedPromiseBookingSql("r","$4")}) booked ON TRUE`,
    "WHERE r.world_id=$1 AND r.promotion_id=$2",
+   "AND (NOT r.handover_private OR r.status='PROMISED')",
    "AND r.person_id=$3 AND (NOT $5::boolean OR r.created_week_index<$4)",
    "ORDER BY r.created_week_index DESC,r.request_id DESC LIMIT 30"
   ].join(" "),[s.worldId,s.promotionId,selected,now,updating]);
@@ -319,7 +323,7 @@ export async function readPortablePersonaWorkspace(pool:TransactionPool,s:Person
    "NULL::text AS related_name,NULL::text AS own_side,",
    "NULL::text AS winner_side FROM (",
    "SELECT kind,source_id,occurred_week_index,importance,memory_id",
-   "FROM ppw_backstage_memories WHERE world_id=$1 AND promotion_id=$2",
+   "FROM ppw_backstage_memories WHERE world_id=$1 AND promotion_id=$2 AND NOT handover_private",
    "AND person_id=$3 AND occurred_week_index>=greatest(0,$4-104)",
    "ORDER BY importance DESC,occurred_week_index DESC,memory_id DESC LIMIT 9",
    ") old",

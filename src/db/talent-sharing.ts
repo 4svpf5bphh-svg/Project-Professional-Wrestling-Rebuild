@@ -4,14 +4,15 @@ import {withSqlClient} from "./postgres.js";
 import type {TransactionPool} from "./transaction.js";
 import {applyWorldCommand} from "./world-commands.js";
 import type {SqlRows} from "./world-operations.js";
-import {exactHumanPartnershipSql,readHumanPartners,type PartnerScope} from "./human-promotion-partners.js";
+import {exactHumanPartnershipSql,lockActivePartner,partnerLabel,partnershipActorSql,readHumanPartners,type PartnerScope} from "./human-promotion-partners.js";
 
 const activeStatuses="'PROPOSED','AGREED','ACTIVE'";
 type Programme="EXCHANGE"|"EXCURSION"|"INVASION";
 const livePactSql=`SELECT pact_id,version,promotion_a,promotion_b,manager_a,manager_b,status,
  approved_a,approved_b,cancellation_by,decision_week,starts_week,ends_week,programme
  FROM ppw_talent_pacts p WHERE world_id=$1 AND status IN (${activeStatuses})
- AND ${exactHumanPartnershipSql("p")}`;
+ AND ${exactHumanPartnershipSql("p","p.status='PROPOSED'")}
+ AND ${partnershipActorSql("p","$2","$3")}`;
 type Pact={pact_id:string;version:number;promotion_a:string;promotion_b:string;manager_a:string;
  manager_b:string;status:"PROPOSED"|"AGREED"|"ACTIVE";approved_a:boolean;approved_b:boolean;
  cancellation_by:"A"|"B"|"BOTH"|null;decision_week:number;starts_week:number;ends_week:number;programme:Programme};
@@ -52,17 +53,19 @@ export function parseTalentPactAction(input:unknown):PactAction{
 
 export async function readTalentSharing(pool:TransactionPool,scope:PartnerScope){
  return withSqlClient(pool,async tx=>{
-  const {own,partner}=await readHumanPartners(tx,scope);
-  const [programme]=partner?await tx.query<{pact:Pact|null;shows:{id:string;name:string;week:number}[]}>(`
-   SELECT (SELECT to_jsonb(pact) FROM (${livePactSql}) pact) AS pact,
+  const {own,partner:selected,partners,others}=await readHumanPartners(tx,scope);
+  const [programme]=await tx.query<{pact:Pact|null;shows:{id:string;name:string;week:number}[]}>(`
+   SELECT (SELECT to_jsonb(pact) FROM (${livePactSql}) pact
+     WHERE $5::text IS NULL OR $5 IN (pact.promotion_a,pact.promotion_b)) AS pact,
     coalesce((SELECT jsonb_agg(to_jsonb(show)) FROM (
      SELECT d.draft_id AS id,coalesce(d.show_name,'Weekly TV') AS name,(d.year-1)*52+d.week-1 AS week
      FROM ppw_booking_drafts d WHERE d.world_id=$1 AND d.promotion_id=$2
       AND d.booking_class='REGULAR' AND d.status IN ('DRAFT','SUBMITTED')
-      AND (d.year,d.week) BETWEEN (($3+1)/52+1,mod($3+1,52)+1) AND (($3+2)/52+1,mod($3+2,52)+1)
+      AND (d.year,d.week) BETWEEN (($4+1)/52+1,mod($4+1,52)+1) AND (($4+2)/52+1,mod($4+2,52)+1)
      ORDER BY d.year,d.week,d.draft_id LIMIT 4) show),'[]') AS shows
-  `,[scope.worldId,scope.promotionId,own.week_index]):[];
+  `,[scope.worldId,scope.promotionId,scope.playerId,own.week_index,scope.partnerPromotionId??null]);
   const pact=programme?.pact;
+  const partner=pact?others.find(r=>r.promotion_id===(pact.promotion_a===own.promotion_id?pact.promotion_b:pact.promotion_a)):selected;
   const terms=pact?await tx.query<{lender:string;personId:string;name:string;dates:number;
    used:number;fee:number;appearanceFee:number;available:boolean;invitedShowId:string|null;invitedShowName:string|null}>(`
    SELECT t.lender,t.person_id AS "personId",s.name,t.appearance_limit AS dates,t.used,
@@ -78,7 +81,8 @@ export async function readTalentSharing(pool:TransactionPool,scope:PartnerScope)
    WHERE t.world_id=$1 AND t.pact_id=$2 AND t.version=$3 ORDER BY t.lender`,
    [scope.worldId,pact.pact_id,pact.version,own.week_index]):[];
   return {revision:own.revision,weekIndex:own.week_index,open:own.open,
-   own:{id:own.promotion_id,name:own.name},partner:partner?{id:partner.promotion_id,name:partner.name}:null,
+   own:partnerLabel(own),partner:partner?partnerLabel(partner):null,partners:partners.map(partnerLabel),
+   partnerAvailable:partner?.available===true,
    invasionShows:programme?.shows??[],pact:pact?{id:pact.pact_id,version:pact.version,status:pact.status,programme:pact.programme,
     approvedYou:pact.promotion_a===own.promotion_id?pact.approved_a:pact.approved_b,
     approvedPartner:pact.promotion_a===own.promotion_id?pact.approved_b:pact.approved_a,
@@ -112,10 +116,14 @@ export async function changeTalentPact(pool:TransactionPool,scope:PartnerScope&{
  const action=parseTalentPactAction(scope.action);
  return applyWorldCommand(pool,{...scope,requiresOpenWeek:true,commandType:"CHANGE_TALENT_PACT",
   execute:async tx=>{
-   const {own,partner}=await readHumanPartners(tx,scope);
-   if(!partner)throw Error("Talent sharing requires two active human managers");
+   const {own,partner:selected,partners}=await readHumanPartners(tx,scope);
    const world=scope.worldId,week=own.week_index;
-   const [pact]=await tx.query<Pact>(livePactSql,[world]);
+   const [pact]=await tx.query<Pact>(livePactSql,[world,scope.promotionId,scope.playerId]);
+   const partner=action.kind==="PROPOSE"?selected:
+    partners.find(p=>pact&&p.promotion_id===(pact.promotion_a===own.promotion_id?pact.promotion_b:pact.promotion_a));
+   if(!partner||(scope.partnerPromotionId&&partner.promotion_id!==scope.partnerPromotionId))
+    throw Error("Choose an active human partner");
+   await lockActivePartner(tx,scope,partner);
    if(action.kind!=="PROPOSE"&&(!pact||pact.pact_id!==action.pactId||pact.version!==action.version))
     throw Error("The agreement revision has changed. Reopen Promoter Relations");
    if(action.kind==="PROPOSE"||action.kind==="COUNTER"){
@@ -153,19 +161,22 @@ export async function changeTalentPact(pool:TransactionPool,scope:PartnerScope&{
     const id=pact?.pact_id??randomUUID(),version=(pact?.version??0)+1;
     if(pact)await tx.query(`UPDATE ppw_talent_pacts SET status='REPLACED'
      WHERE world_id=$1 AND pact_id=$2 AND version=$3`,[world,id,pact.version]);
-    await tx.query(`WITH pact AS (
+    const inserted=await tx.query(`WITH pact AS (
       INSERT INTO ppw_talent_pacts(world_id,pact_id,version,promotion_a,promotion_b,manager_a,
        manager_b,approved_a,approved_b,status,decision_week,starts_week,ends_week,programme)
-      VALUES($1,$2,$3,$4,$5,$6,$7,$8,NOT $8,'PROPOSED',$9,$9+1,$9+$10,$12) RETURNING world_id
+      VALUES($1,$2,$3,$4,$5,$6,$7,$8,NOT $8,'PROPOSED',$9,$9+1,$9+$10,$12)
+      ON CONFLICT DO NOTHING RETURNING world_id
      )
      INSERT INTO ppw_talent_pact_terms(world_id,pact_id,version,lender,borrower,person_id,contract_id,
       appearance_limit,appearance_fee,loan_fee,invited_show_id)
      SELECT pact.world_id,$2,$3,t.lender,CASE WHEN t.lender=$4 THEN $5 ELSE $4 END,
       t.person_id,t.contract_id,t.dates,t.appearance_fee,t.fee,t.invited_show_id
      FROM pact CROSS JOIN jsonb_to_recordset($11::jsonb)
-      t(lender text,person_id text,contract_id text,dates smallint,appearance_fee bigint,fee bigint,invited_show_id text)`,
+      t(lender text,person_id text,contract_id text,dates smallint,appearance_fee bigint,fee bigint,invited_show_id text)
+      RETURNING pact_id`,
      [world,id,version,a.promotion_id,b.promotion_id,a.player_id,b.player_id,aFirst,week,action.weeks,
       JSON.stringify(terms),programme]);
+    if(!inserted.length)throw Error("The World already has a current talent agreement");
     return {id,version,status:"PROPOSED"};
    }
    if(!pact)throw Error("No current pact");
@@ -202,13 +213,13 @@ export async function changeTalentPact(pool:TransactionPool,scope:PartnerScope&{
 
 export async function advanceTalentPactAtLock(tx:SqlRows,worldId:string,week:number){
  await tx.query(`UPDATE ppw_talent_pacts p SET status=CASE
-   WHEN NOT (${exactHumanPartnershipSql("p")}) THEN 'INVALID'
+   WHEN NOT (${exactHumanPartnershipSql("p","p.status='PROPOSED'")}) THEN 'INVALID'
    WHEN cancellation_by='BOTH' AND status='AGREED' THEN 'CANCELLED'
    WHEN status='PROPOSED' OR ends_week<$2 THEN 'EXPIRED'
    WHEN status='AGREED' AND approved_a AND approved_b AND starts_week=$2+1 THEN 'ACTIVE'
    ELSE status END
  WHERE world_id=$1 AND status IN (${activeStatuses}) AND
-  (status<>'ACTIVE' OR ends_week<$2 OR NOT (${exactHumanPartnershipSql("p")}))`,[worldId,week]);
+  (status<>'ACTIVE' OR ends_week<$2 OR NOT (${exactHumanPartnershipSql("p","p.status='PROPOSED'")}))`,[worldId,week]);
 }
 
 /** Current-week rights survive Lock and are closed after certification. */

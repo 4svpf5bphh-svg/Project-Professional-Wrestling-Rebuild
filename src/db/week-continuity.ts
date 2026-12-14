@@ -1,3 +1,4 @@
+import {unsuspendedSql} from "./world-access-authorization.js";
 import {humanCalendarOffWeekSql,humanScheduledOffWeekSql,premiumOnlyWeekSql} from "./premium-only-week.js";
 import type {TransactionPool} from "./transaction.js";
 import type {SqlRows} from "./world-operations.js";
@@ -42,7 +43,7 @@ export async function inspectWeekContinuity(tx:SqlRows,worldId:string){
        LEFT JOIN ppw_memberships m ON m.world_id=c.world_id
          AND m.player_id=c.player_id AND m.status='ACTIVE'
        LEFT JOIN ppw_staff_continuity_settings x ON x.world_id=p.world_id
-         AND x.promotion_id=p.promotion_id
+         AND x.promotion_id=p.promotion_id AND ${unsuspendedSql("m.world_id","m.player_id")}
        LEFT JOIN LATERAL (
           SELECT draft_id,world_id,status,show_day,venue_id
             FROM ppw_booking_drafts
@@ -110,7 +111,8 @@ export async function recordWeekContinuity(pool:TransactionPool,input:RecordWeek
          FROM unnest($4::text[],$5::text[],$6::text[],$7::text[])
           AS proposed(promotion_id,status,show_id,controller_player_id)
          LEFT JOIN ppw_promotion_controls control ON control.world_id=$1 AND control.active
-          AND control.promotion_id=proposed.promotion_id AND control.player_id=proposed.controller_player_id`,
+          AND control.promotion_id=proposed.promotion_id AND control.player_id=proposed.controller_player_id
+          AND ${unsuspendedSql("control.world_id","control.player_id")}`,
         [input.worldId,state.year,state.week,
          state.assessment.map(x=>x.promotionId),
          state.assessment.map(x=>x.status),

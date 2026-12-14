@@ -1,10 +1,11 @@
 import {createHash,randomBytes,randomUUID} from "node:crypto";
 import {withSqlClient} from "./postgres.js";
-import {activeManagerCountSql,AdmissionError,assertSafeAdmission,invalidateMembershipVotes,worldCapacitySql}
+import {activeManagerCountSql,AdmissionError,assertSafeAdmission,worldCapacitySql}
  from "./world-admission.js";
 import {applyWorldCommand} from "./world-commands.js";
-import type {TransactionPool} from "./transaction.js";
-import type {SqlRows} from "./world-operations.js";
+import {withWorldTransaction,type TransactionPool} from "./transaction.js";
+import {lockAccessAccount,readAccessState,requireCurrentAccess,type AccessSession} from "./world-access-authorization.js";
+import {tryPendingHandovers} from "./promotion-handover.js";
 
 type Identity={player_id:string;generation:number};
 type Scope={worldId:string;playerId:string};
@@ -18,12 +19,21 @@ export function redeemWorldInvitation(pool:TransactionPool,worldId:string,activa
  // A single conditional UPDATE consumes the invitation across all workers.
  // Activation signs in but does not reserve a manager seat.
  if(!validAccessKey(activation)||!validAccessKey(accessKey)||activation===accessKey)return Promise.resolve(null);
- return withSqlClient(pool,async tx=>{
+ return withWorldTransaction(pool,async tx=>{
+  const activationHash=digest(activation);
+  const [invitation]=await tx.query<Identity>(`
+   SELECT player_id,generation FROM ppw_world_access
+   WHERE world_id=$1 AND activation_hash=$2 AND status='INVITED'`,[worldId,activationHash]);
+  if(!invitation)return null;
+  await lockAccessAccount(tx,{worldId,playerId:invitation.player_id});
   const [access]=await tx.query<Identity>(`
    UPDATE ppw_world_access SET status='ACTIVE',activation_hash=NULL,activation_expires_at=NULL,access_hash=$3
-   WHERE world_id=$1 AND activation_hash=$2 AND status='INVITED'
+   WHERE world_id=$1 AND activation_hash=$2 AND status='INVITED' AND generation=$4
     AND activation_expires_at>clock_timestamp()
-   RETURNING player_id,generation`,[worldId,digest(activation),digest(accessKey)]);
+    AND NOT EXISTS(SELECT FROM ppw_account_suspensions suspended
+     WHERE (suspended.world_id,suspended.player_id)=(ppw_world_access.world_id,ppw_world_access.player_id)
+      AND suspended.transfer_pending)
+   RETURNING player_id,generation`,[worldId,activationHash,digest(accessKey),invitation.generation]);
   return access??null;
  });
 }
@@ -39,19 +49,10 @@ export function authenticateWorldAccess(pool:TransactionPool,worldId:string,acce
 }
 
 export function verifyWorldAccess(pool:TransactionPool,scope:Scope,generation:number,configured:boolean){
- return withSqlClient(pool,async tx=>{
-  const [access]=await tx.query<{valid:boolean}>(`
-   SELECT CASE WHEN $3=0 AND $4::boolean THEN a.status IS NULL AND m.status IS DISTINCT FROM 'INACTIVE'
-    ELSE a.status='ACTIVE' AND a.generation=$3 END AS valid
-   FROM (VALUES($1::text,$2::text)) actor(world_id,player_id)
-   LEFT JOIN ppw_world_access a USING(world_id,player_id)
-   LEFT JOIN ppw_memberships m USING(world_id,player_id)`,
-   [scope.worldId,scope.playerId,generation,configured]);
-  return access?.valid===true;
- });
+ return withSqlClient(pool,async tx=>(await readAccessState(tx,{...scope,generation,configured}))?.valid===true);
 }
 
-export function readInvitationAdministration(pool:TransactionPool,worldId:string,ownerId:string){
+export function readInvitationAdministration(pool:TransactionPool,worldId:string,ownerId:string,configuredIds:readonly string[]=[]){
  return withSqlClient(pool,async tx=>{
   const [position]=await tx.query<{revision:string;capacity:number;managers:number;eligible:number}>(`
    SELECT revision,${worldCapacitySql("$1")} AS capacity,${activeManagerCountSql("$1")} AS managers,
@@ -59,20 +60,28 @@ export function readInvitationAdministration(pool:TransactionPool,worldId:string
      AND takeover_eligibility='STANDARD') AS eligible
    FROM ppw_worlds WHERE world_id=$1`,[worldId]);
   if(!position)throw new AdmissionError("The World is unavailable.");
-  const entries=await tx.query<{id:string;label:string;status:string;promotion:string|null}>(`
-   SELECT a.access_id::text AS id,a.label,CASE WHEN a.status='INVITED' AND a.activation_expires_at<=clock_timestamp()
-    THEN 'EXPIRED' ELSE a.status END AS status,p.name AS promotion
-   FROM ppw_world_access a
-   LEFT JOIN ppw_promotion_controls c ON (c.world_id,c.player_id)=(a.world_id,a.player_id) AND c.active
+  const entries=await tx.query<{id:string;label:string;status:string;promotion:string|null;generation:number}>(`
+   WITH accounts AS (
+    SELECT a.player_id,a.access_id::text AS id,a.label,a.generation,
+     CASE WHEN a.status='INVITED' AND a.activation_expires_at<=clock_timestamp()
+      THEN 'EXPIRED' ELSE a.status END AS status
+    FROM ppw_world_access a WHERE a.world_id=$1
+    UNION ALL
+    SELECT configured.player_id,'account:'||configured.player_id,
+     coalesce(profile.display_name,p.name,'Configured manager'),0,'ACTIVE'
+    FROM unnest($3::text[]) configured(player_id)
+    LEFT JOIN ppw_player_profiles profile USING(player_id)
+    LEFT JOIN ppw_promotion_controls control ON control.world_id=$1 AND control.player_id=configured.player_id AND control.active
+    LEFT JOIN ppw_promotions p ON (p.world_id,p.promotion_id)=(control.world_id,control.promotion_id)
+    WHERE NOT EXISTS(SELECT FROM ppw_world_access a WHERE a.world_id=$1 AND a.player_id=configured.player_id)
+   )
+   SELECT account.id,account.label,account.generation,
+    CASE WHEN coalesce(s.transfer_pending,false) THEN 'SUSPENDED' ELSE account.status END AS status,p.name AS promotion
+   FROM accounts account
+   LEFT JOIN ppw_account_suspensions s ON s.world_id=$1 AND s.player_id=account.player_id
+   LEFT JOIN ppw_promotion_controls c ON c.world_id=$1 AND c.player_id=account.player_id AND c.active
    LEFT JOIN ppw_promotions p ON (p.world_id,p.promotion_id)=(c.world_id,c.promotion_id)
-   WHERE a.world_id=$1 AND a.player_id<>$2
-   UNION ALL
-   SELECT 'promotion:'||c.promotion_id,p.name,'ACTIVE',p.name
-   FROM ppw_promotion_controls c JOIN ppw_promotions p USING(world_id,promotion_id)
-   JOIN ppw_memberships m ON (m.world_id,m.player_id)=(c.world_id,c.player_id) AND m.status='ACTIVE'
-   WHERE c.world_id=$1 AND c.active AND c.player_id<>$2 AND NOT EXISTS(
-    SELECT FROM ppw_world_access a WHERE (a.world_id,a.player_id)=(c.world_id,c.player_id))
-   ORDER BY label,id LIMIT 70`,[worldId,ownerId]);
+   WHERE account.player_id<>$2 ORDER BY label,id`,[worldId,ownerId,configuredIds]);
   return {...position,revision:Number(position.revision),invitations:entries};
  });
 }
@@ -106,10 +115,15 @@ export async function issueWorldInvitation(pool:TransactionPool,input:Mutation,r
   execute:async tx=>{
    await assertSafeAdmission(tx,input.worldId);
    if("id" in recipient){
-    const changed=await tx.query(`UPDATE ppw_world_access SET status='INVITED',generation=generation+1,
+    const [account]=await tx.query<Identity>("SELECT player_id,generation FROM ppw_world_access WHERE world_id=$1 AND access_id=$2",[input.worldId,recipient.id]);
+    if(!account)throw new AdmissionError("The invitation is unavailable.");
+    await lockAccessAccount(tx,{worldId:input.worldId,playerId:account.player_id});
+    const changed=await tx.query(`UPDATE ppw_world_access a SET status='INVITED',generation=generation+1,
      activation_hash=$3,activation_expires_at=clock_timestamp()+interval '24 hours',access_hash=NULL
-     WHERE world_id=$1 AND access_id=$2 AND (status IN ('INVITED','REVOKED'))
-     RETURNING access_id`,[input.worldId,recipient.id,digest(activation)]);
+     WHERE world_id=$1 AND access_id=$2 AND generation=$4 AND status IN ('INVITED','REVOKED')
+      AND NOT EXISTS(SELECT FROM ppw_account_suspensions s
+       WHERE (s.world_id,s.player_id)=(a.world_id,a.player_id) AND s.transfer_pending)
+     RETURNING access_id`,[input.worldId,recipient.id,digest(activation),account.generation]);
     if(!changed.length)throw new AdmissionError("Only a pending or revoked account can receive a fresh invitation.");
    }else{
     const created=await tx.query(`INSERT INTO ppw_world_access(world_id,player_id,label,status,activation_hash,activation_expires_at)
@@ -126,56 +140,56 @@ export async function issueWorldInvitation(pool:TransactionPool,input:Mutation,r
  return result.status==="APPLIED"?{...result,activation}:result;
 }
 
-async function returnPromotionToAi(tx:SqlRows,input:Scope,promotionId:string,year:number,week:number){
- const {worldId,playerId}=input;
- const [obligations]=await tx.query<{confirmed:boolean}>(`
-   SELECT EXISTS(SELECT FROM ppw_booking_drafts
-    WHERE world_id=$1 AND promotion_id=$2 AND (year,week)>=($3,$4)
-     AND (status='SUBMITTED' OR (status='DRAFT' AND lock_ready_fingerprint IS NOT NULL))) AS confirmed`,
-   [worldId,promotionId,year,week]);
- if(obligations?.confirmed)throw new AdmissionError("A confirmed card is due. Complete it before handing over the promotion.");
- // The successor inherits signed obligations and certified facts. The draft
- // IDs and private content disappear together, including draft poster keys
- // (the existing draft trigger queues their removal).
- await tx.query(`DELETE FROM ppw_booking_drafts WHERE world_id=$1 AND promotion_id=$2
-  AND status IN ('DRAFT','CANCELLED')
-  AND NOT EXISTS (SELECT FROM ppw_show_resolutions r
-   WHERE r.world_id=ppw_booking_drafts.world_id AND r.show_id=ppw_booking_drafts.draft_id)
-  AND NOT EXISTS (SELECT FROM ppw_completed_shows s
-   WHERE s.world_id=ppw_booking_drafts.world_id AND s.show_id=ppw_booking_drafts.draft_id)`,[worldId,promotionId]);
- // Company obligations that are already signed or agreed survive. Open
- // discretionary bids are never inherited or executed by the successor.
- await tx.query("SELECT ppw_clear_handover_workspace($1,$2,$3,$4)",[worldId,promotionId,playerId,(year-1)*52+week-1]);
- await tx.query(`UPDATE ppw_promotion_controls SET active=false,ai_head_booker=false,ai_head_booker_programmes=false
-  WHERE world_id=$1 AND promotion_id=$2 AND player_id=$3 AND active`,[worldId,promotionId,playerId]);
- await tx.query(`UPDATE ppw_promotions SET management_mode='AI'
-  WHERE world_id=$1 AND promotion_id=$2`,[worldId,promotionId]);
- await invalidateMembershipVotes(tx,worldId,year,week);
-}
+type SuspensionTarget=({id:string}|{accountId:string}|{self:true})&{expectedGeneration:number};
 
-export function revokeWorldAccess(pool:TransactionPool,input:Mutation,target:{id:string}|{promotionId:string}|{self:true}){
- return applyWorldCommand(pool,{...input,commandType:"REVOKE_WORLD_ACCESS",requiresOpenWeek:true,
-  requestFingerprint:JSON.stringify(target),
-  execute:async tx=>{
-   const {worldId}=input;
-   const {year,week}=await assertSafeAdmission(tx,worldId);
-   const lookup="id" in target?{query:"SELECT player_id FROM ppw_world_access WHERE world_id=$1 AND access_id=$2",key:target.id}:
-    "promotionId" in target?{query:"SELECT player_id FROM ppw_promotion_controls WHERE world_id=$1 AND promotion_id=$2 AND active",key:target.promotionId}:
-     {query:"SELECT $2::text AS player_id",key:input.playerId};
-   const [account]=await tx.query<{player_id:string;promotion_id:string|null}>(`
-    SELECT actor.player_id,c.promotion_id FROM (${lookup.query}) actor
-    LEFT JOIN ppw_promotion_controls c ON c.world_id=$1 AND c.player_id=actor.player_id AND c.active`,
-    [worldId,lookup.key]);
-   if(account?.player_id===input.playerId&&!("self" in target))throw new AdmissionError("Use your own account settings to leave.");
-   if(!account)throw new AdmissionError("This manager invitation is unavailable.");
-   const playerId=account.player_id;
-   if(account.promotion_id)await returnPromotionToAi(tx,{worldId,playerId},account.promotion_id,year,week);
-   await tx.query(`UPDATE ppw_memberships SET status='INACTIVE' WHERE world_id=$1 AND player_id=$2`,[worldId,playerId]);
-   await tx.query(`INSERT INTO ppw_world_access(world_id,player_id,label,status)
-    VALUES($1,$2,coalesce((SELECT left(display_name,48) FROM ppw_player_profiles WHERE player_id=$2),'Former manager'),'REVOKED')
-    ON CONFLICT (world_id,player_id) DO UPDATE SET status='REVOKED',generation=ppw_world_access.generation+1,
-     activation_hash=NULL,activation_expires_at=NULL,access_hash=NULL`,[worldId,playerId]);
-   return {revoked:true};
-  }
+export async function revokeWorldAccess(pool:TransactionPool,input:Scope,target:SuspensionTarget,actor?:AccessSession){
+ const {worldId}=input;
+ const account=await withWorldTransaction(pool,async tx=>{
+  const [world]=await tx.query<{revision:string;owner_id:string|null}>(`
+   SELECT w.revision,policy.owner_id FROM ppw_worlds w LEFT JOIN ppw_world_lifecycle policy USING(world_id)
+   WHERE w.world_id=$1`,[worldId]);
+  if(!world)throw new AdmissionError("The World is unavailable.");
+  if(actor&&(!world.owner_id||(!("self" in target)&&world.owner_id!==actor.playerId)))
+   throw new AdmissionError("Owner access required");
+  const [entry]="id" in target?await tx.query<Identity>(
+   "SELECT player_id,generation FROM ppw_world_access WHERE world_id=$1 AND access_id=$2",[worldId,target.id]
+  ):[{player_id:"self" in target?input.playerId:target.accountId}];
+  if(!entry||entry.player_id===world.owner_id)
+   throw new AdmissionError("This account cannot be suspended.");
+  const playerId=entry.player_id;
+  await lockAccessAccount(tx,{worldId,playerId});
+  const [current]=await tx.query<{generation:number;status:string;prior:number|null;promotion_id:string|null}>(`
+   SELECT coalesce(a.generation,0) AS generation,coalesce(a.status,'ACTIVE') AS status,
+    s.suspended_generation AS prior,c.promotion_id
+   FROM ppw_worlds w
+   LEFT JOIN ppw_world_access a ON a.world_id=w.world_id AND a.player_id=$2
+   LEFT JOIN ppw_account_suspensions s ON s.world_id=w.world_id AND s.player_id=$2
+   LEFT JOIN ppw_promotion_controls c ON c.world_id=w.world_id AND c.player_id=$2 AND c.active
+   WHERE w.world_id=$1`,[worldId,playerId]);
+  if(!current)throw new AdmissionError("The account is unavailable.");
+  if(current.prior===target.expectedGeneration&&(current.status==="REVOKED"||current.generation===0))
+   return {playerId,revision:Number(world.revision),status:"REPLAYED" as const};
+  if(actor)await requireCurrentAccess(tx,actor);
+  if(current.generation!==target.expectedGeneration||current.status==="REVOKED")
+   throw new AdmissionError("The account changed. Refresh the invitation register.");
+  await tx.query(`INSERT INTO ppw_account_suspensions
+   (world_id,player_id,suspended_generation,reserved_promotion_id)
+   VALUES($1,$2,$3,$4) ON CONFLICT(world_id,player_id) DO UPDATE
+   SET suspended_generation=excluded.suspended_generation,reserved_promotion_id=excluded.reserved_promotion_id,
+    suspended_at=clock_timestamp(),transfer_pending=true`,[worldId,playerId,current.generation,current.promotion_id]);
+  await tx.query(`UPDATE ppw_world_access SET status='REVOKED',generation=generation+1,
+   activation_hash=NULL,activation_expires_at=NULL,access_hash=NULL
+   WHERE world_id=$1 AND player_id=$2`,[worldId,playerId]);
+  return {playerId,revision:Number(world.revision),status:"APPLIED" as const};
  });
+ // The denial is already durable. A blocked or failed cleanup remains
+ // visible as a reservation and can be retried without restoring access.
+ try{await tryPendingHandovers(pool,worldId);}catch{
+  console.warn("PPW suspended account handover is pending");
+ }
+ const [state]=await withSqlClient(pool,tx=>tx.query<{transfer_pending:boolean;revision:string}>(`
+  SELECT s.transfer_pending,w.revision FROM ppw_account_suspensions s JOIN ppw_worlds w USING(world_id)
+  WHERE s.world_id=$1 AND s.player_id=$2`,[worldId,account.playerId]));
+ return {status:account.status,revision:Number(state?.revision??account.revision),
+  result:{revoked:true,transferPending:state?.transfer_pending??true}};
 }

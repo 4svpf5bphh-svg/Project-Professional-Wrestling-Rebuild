@@ -52,7 +52,7 @@ export async function claimPromotion(
   if(eligibility.mode==="AI"&&eligibility.unsafe)return {claimed:false,reason:"HANDOVER_PENDING"};
   await sql.query(`INSERT INTO ppw_promotion_controls(world_id,player_id,promotion_id)
     VALUES ($1,$2,$3) ON CONFLICT (world_id,player_id,promotion_id) DO UPDATE
-    SET active=true,ai_head_booker=false,ai_head_booker_programmes=false`,[worldId,playerId,promotionId]);
+    SET active=true,tenure_id=gen_random_uuid(),ai_head_booker=false,ai_head_booker_programmes=false`,[worldId,playerId,promotionId]);
   await invalidateMembershipVotes(sql,worldId,year,week);
   return { claimed:true };
 }

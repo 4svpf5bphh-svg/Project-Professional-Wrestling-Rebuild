@@ -398,7 +398,7 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
    const unanimous=(manager:typeof managers[number])=>
     manager.approvals===managers.length&&managers.every(voter=>voter.available);
    const readyCount=managers.filter(manager=>
-    manager.scheduledOff||manager.ready||manager.submitted||(!overview.sharedDarkRecovery&&unanimous(manager))).length;
+    manager.scheduledOff||manager.ready||manager.submitted||(!overview?.sharedDarkRecovery&&unanimous(manager))).length;
    const summary=el("summary","ppw-home-recovery-summary");
    summary.append(el("strong","","Shared World readiness"),
     el("small","",readyCount+" of "+overview.sharedWeekReadiness.length+" promotions ready"));

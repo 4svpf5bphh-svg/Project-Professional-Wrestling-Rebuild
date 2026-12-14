@@ -3,6 +3,7 @@ import {inspectWeekConflicts} from "./week-conflicts.js";
 import {applyWorldCommand} from "./world-commands.js";
 import {humanCalendarOffWeekSql,humanScheduledOffWeekSql} from "./premium-only-week.js";
 import type {TransactionPool} from "./transaction.js";
+import {unsuspendedSql} from "./world-access-authorization.js";
 import type {SqlRows} from "./world-operations.js";
 
 export class RecoveryConsentChanged extends Error {}
@@ -19,7 +20,7 @@ function consentEvidenceSql(year:string,week:string){
     ORDER BY d.draft_id) FROM ppw_booking_drafts d WHERE d.world_id=p.world_id
     AND d.promotion_id=p.promotion_id AND d.year=${year} AND d.week=${week}
     AND d.status IN ('DRAFT','SUBMITTED')),
-  (SELECT jsonb_agg(jsonb_build_array(c.promotion_id,c.player_id,m.status) ORDER BY c.promotion_id)
+  (SELECT jsonb_agg(jsonb_build_array(c.promotion_id,c.player_id,m.status,${unsuspendedSql("c.world_id","c.player_id")}) ORDER BY c.promotion_id)
    FROM ppw_promotion_controls c JOIN ppw_memberships m USING(world_id,player_id)
    JOIN ppw_promotions active ON (active.world_id,active.promotion_id)=(c.world_id,c.promotion_id)
    WHERE c.world_id=p.world_id AND c.active AND active.lifecycle='ACTIVE')
@@ -28,7 +29,7 @@ function consentEvidenceSql(year:string,week:string){
 
 export function sharedWeekReadinessSql(world:string,year:string,week:string,player:string,recovery="false",serverEvidence=false){
  return `
-  SELECT p.promotion_id AS "promotionId", p.name, m.status='ACTIVE' AS available,
+  SELECT p.promotion_id AS "promotionId", p.name, (m.status='ACTIVE' AND ${unsuspendedSql("c.world_id","c.player_id")}) AS available,
    EXISTS(SELECT FROM ppw_booking_drafts d WHERE d.world_id=p.world_id
     AND d.promotion_id=p.promotion_id AND d.year=${year} AND d.week=${week}
     AND (d.booking_class='REGULAR' OR (d.booking_class='PREMIUM' AND ${humanCalendarOffWeekSql(year,week)}))
@@ -56,6 +57,7 @@ export function sharedWeekReadinessSql(world:string,year:string,week:string,play
     AND controlled.lifecycle='ACTIVE'
    JOIN ppw_memberships member ON (member.world_id,member.player_id)=(a.world_id,a.player_id) AND member.status='ACTIVE'
    WHERE a.world_id=p.world_id AND a.promotion_id=p.promotion_id AND a.year=${year} AND a.week=${week}
+    AND ${unsuspendedSql("a.world_id","a.player_id")}
     AND a.recover_after_lock=(${recovery}) AND a.evidence=state.evidence
   ) votes
   WHERE c.world_id=${world} AND c.active ORDER BY p.promotion_id LIMIT 6`;
@@ -88,7 +90,7 @@ export async function setSharedDarkWeekConsent(pool:TransactionPool,input:{
       ON m.world_id=c.world_id AND m.player_id=c.player_id AND m.status='ACTIVE'
      JOIN ppw_promotions p ON p.world_id=c.world_id AND p.promotion_id=c.promotion_id
       AND p.lifecycle='ACTIVE'
-     WHERE c.world_id=w.world_id AND c.promotion_id=$2 AND c.player_id=$3 AND c.active
+     WHERE c.world_id=w.world_id AND c.promotion_id=$2 AND c.player_id=$3 AND c.active AND ${unsuspendedSql("c.world_id","c.player_id")}
     ) AS authorized FROM ppw_worlds w WHERE w.world_id=$1`,[worldId,promotionId,playerId]);
    if(!world?.authorized)throw Error("Only your active promotion can approve a dark week");
    const {year,week,recovery}=world;
@@ -189,7 +191,7 @@ export async function recoverSharedDarkWeek(pool:TransactionPool,input:{
       JOIN ppw_promotions p ON (p.world_id,p.promotion_id)=(voter.world_id,voter.promotion_id)
       WHERE a.world_id=$1 AND a.year=$2 AND a.week=$3 AND a.promotion_id=manager."promotionId"
        AND a.recover_after_lock AND a.evidence=manager.evidence AND a.recovery_evidence=$4
-       AND voter.active AND p.lifecycle='ACTIVE' AND member.status='ACTIVE') AS matching
+       AND voter.active AND ${unsuspendedSql("a.world_id","a.player_id")} AND p.lifecycle='ACTIVE' AND member.status='ACTIVE') AS matching
     FROM (${sharedWeekReadinessSql("$1","$2","$3","NULL::text","true",true)}) manager
     JOIN ppw_promotion_controls c ON c.world_id=$1 AND c.promotion_id=manager."promotionId" AND c.active
    `,[worldId,year,week,report.stateFingerprint]);

@@ -348,7 +348,7 @@ export async function readStaffWorkspace(pool:TransactionPool,input:{
    ) last_match ON TRUE
    LEFT JOIN LATERAL (
     SELECT d.choice,d.chosen_week_index FROM ppw_programme_postshow_directions d
-    WHERE d.world_id=w.world_id AND d.promotion_id=$3
+    WHERE NOT d.handover_private AND d.world_id=w.world_id AND d.promotion_id=$3
      AND d.programme_id=spotlight.programme_id
     ORDER BY d.chosen_week_index DESC,d.chosen_at DESC LIMIT 1
    ) direction ON TRUE

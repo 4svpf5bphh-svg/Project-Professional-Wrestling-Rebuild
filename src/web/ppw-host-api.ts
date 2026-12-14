@@ -44,11 +44,13 @@ import {readPremiumScrum,answerPremiumScrum,dismissPremiumScrum} from "../db/pre
 import {availablePromotionsAsActor,claimPromotionAsActor,joinWorldAsActor,
  overviewAsActor} from "../api/world-service.js";
 import {authenticateWorldAccess,issueWorldInvitation,readInvitationAdministration,redeemWorldInvitation,
- revokeWorldAccess,setWorldCapacity,verifyWorldAccess} from "../db/invited-access.js";
+ revokeWorldAccess,setWorldCapacity} from "../db/invited-access.js";
+import {AccessChanged,readAccessState,retireHostSession,signedAccessPool,signedReadPool,type AccessSession,type AccessState}
+ from "../db/world-access-authorization.js";
 import {AdmissionError} from "../db/world-admission.js";
 import type {PpvPosterStorage} from "./ppv-poster-storage.js";
 import {handleCardHttp} from "./card-http.js";
-import {authenticateInvite,clearSessionCookie,readSessionCookie,
+import {authenticateInvite,inviteDigest,clearSessionCookie,readSessionCookie,
  requireInviteConfig,sessionCookie,signPlayerSession,verifyPlayerSession,
  type InviteConfig,type PlayerSession} from "./invite-session.js";
 import type {WorldApiContext} from "../api/world-service.js";
@@ -73,13 +75,31 @@ const json=(code:number,body:unknown,headers?:HeadersInit)=>{
  return new Response(JSON.stringify(body),{status:code,headers:h});
 };
 const denied=()=>json(401,{error:"Sign in required"});
-// The access ledger stays authoritative once a World enables lifecycle
-// management. Close admissions independently when pausing new invitations.
 const betaAccessLedger=()=>process.env.PPW_MPR9_ENABLED==="1";
-const betaInvitations=()=>betaAccessLedger()&&process.env.PPW_MPR9_ADMISSION_OPEN!=="0";
-const invitationOwner=(cfg:InviteConfig,user:PlayerSession)=>
- betaAccessLedger()&&process.env.PPW_MPR9_OWNER_ID===user.playerId&&
- Object.hasOwn(cfg.accessHashes,user.playerId);
+const betaInvitations=()=>betaAccessLedger()&&process.env.PPW_MPR9_ADMISSION_OPEN==="1";
+const configuredOwner=(cfg:InviteConfig)=>{
+ const id=process.env.PPW_MPR9_OWNER_ID;
+ return id&&Object.hasOwn(cfg.accessHashes,id)?id:null;
+};
+function accessSession(cfg:InviteConfig,playerId:string,generation:number):AccessSession{
+ return {worldId:cfg.worldId,playerId,generation,configured:Object.hasOwn(cfg.accessHashes,playerId)};
+}
+async function hostAccess(pool:TransactionPool,cfg:InviteConfig,actor:AccessSession){
+ const owner=configuredOwner(cfg);
+ if(betaAccessLedger()&&!owner)throw new Error("Invitation owner is unavailable");
+ return withSqlClient(pool,async tx=>{
+  let state=await readAccessState(tx,actor);
+  if(betaAccessLedger()&&owner&&state&&(!state.managed||!state.owner_id)){
+   await tx.query(`INSERT INTO ppw_world_lifecycle(world_id,owner_id) VALUES($1,$2)
+    ON CONFLICT (world_id) DO UPDATE SET owner_id=excluded.owner_id WHERE ppw_world_lifecycle.owner_id IS NULL`,
+    [actor.worldId,owner]);
+   state=await readAccessState(tx,actor);
+  }
+  if(state?.managed&&(!state.owner_id||state.owner_id!==owner))
+   throw new Error("Invitation owner configuration changed");
+  return state;
+ });
+}
 const invitationId=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 function sameOrigin(req:Request){
  const origin=req.headers.get("origin"),host=req.headers.get("host");
@@ -144,31 +164,78 @@ export async function handlePpwHostApi(req:Request,posterStorage?:PpvPosterStora
    let playerId:string,generation=0;
    if(typeof body.activationCode==="string"||body.invited===true){
     const account=typeof body.activationCode==="string"
-     ?betaInvitations()&&await redeemWorldInvitation(pool,cfg.worldId,body.activationCode,body.accessCode)
+     ?betaInvitations()&&(await hostAccess(pool,cfg,accessSession(cfg,configuredOwner(cfg)??"",0)))?.valid&&await redeemWorldInvitation(pool,cfg.worldId,body.activationCode,body.accessCode)
      :await authenticateWorldAccess(pool,cfg.worldId,body.accessCode);
     if(!account)return json(401,{error:"Invalid or expired invitation or access key"});
     playerId=account.player_id;generation=account.generation;
    }else{
-    if(typeof body.playerId!=="string"||!authenticateInvite(cfg,body.playerId,body.accessCode)||
-     (betaAccessLedger()&&!await verifyWorldAccess(pool,{worldId:cfg.worldId,playerId:body.playerId},0,true)))
+    if(typeof body.playerId!=="string"||!authenticateInvite(cfg,body.playerId,body.accessCode))
       return json(401,{error:"Invalid sign-in"});
     playerId=body.playerId;
    }
+   if(!(await hostAccess(pool,cfg,accessSession(cfg,playerId,generation)))?.valid)
+    return json(401,{error:"Invalid sign-in"});
    const signed=signPlayerSession(cfg,playerId,Date.now(),generation);
    return json(200,{ok:true},{"set-cookie":sessionCookie(signed.token,cfg)});
   }catch{return json(503,{error:"Sign-in temporarily unavailable"});}
  }
  const user=session(req,cfg);
  if(!user)return denied();
+ const access={...accessSession(cfg,user.playerId,user.generation),sessionId:inviteDigest(user.csrfToken)};
  if(path==="/api/auth"&&req.method==="DELETE"){
   if(!csrf(req,user))return json(403,{error:"Invalid session"});
-  return json(200,{ok:true},{"set-cookie":clearSessionCookie(cfg)});
+  try{
+   await retireHostSession(pool,access,user.expiresAt);
+   return json(200,{ok:true},{"set-cookie":clearSessionCookie(cfg)});
+  }catch{return json(503,{error:"Sign-out temporarily unavailable"});}
  }
  try{
-  if((betaAccessLedger()||user.generation>0)&&
-   !await verifyWorldAccess(pool,{worldId:cfg.worldId,playerId:user.playerId},user.generation,
-    Object.hasOwn(cfg.accessHashes,user.playerId)))return denied();
- }catch{return json(503,{error:"Session verification temporarily unavailable"});}
+  if(!betaAccessLedger()){
+   const ownerId=configuredOwner(cfg);
+   if(path==="/api/results-commentary")
+    return await signedResultsCommentary(req,signedReadPool(pool,access,ownerId),cfg,user,post);
+   if(path==="/api/card"&&post&&!routeUrl.searchParams.has("poster")){
+    const declared=Number(req.headers.get("content-length")??"0");
+    if(Number.isSafeInteger(declared)&&declared<=131072){
+     const command=await limitedBody(req.clone(),131072);
+     const method=command?.method;
+     if(method==="notebook"||method==="industryNews"||method==="confirmPromoterStatement"){
+      const guarded=method==="confirmPromoterStatement"?signedAccessPool(pool,access,null,ownerId):
+       signedReadPool(pool,access,ownerId);
+      return await signedCardRequest(req,guarded,cfg,user,posterStorage);
+     }
+    }
+   }
+  }
+  const initial=await hostAccess(pool,cfg,access);
+  if(!initial?.valid)return denied();
+  const cardRequest=path==="/api/card"?req.clone():null;
+  const result=await handleSignedHost(req,signedAccessPool(pool,access,initial,configuredOwner(cfg)),pool,
+   cfg,user,access,initial,routeUrl,path,get,post,posterStorage);
+  // Successful departures have already denied the leaving account. The
+  // response contains only the acknowledgement and cookie deletion.
+  if(path==="/api/join"&&routeUrl.searchParams.get("membership")==="leave")return result;
+  if(result.ok){
+   const latest=await withSqlClient(pool,tx=>readAccessState(tx,access));
+   if(!latest?.valid)return denied();
+   // A successful claim or career move changes the requesting tenure itself.
+   // Those routes return a command acknowledgement with promotion IDs only.
+   if(initial.tenure_id!==latest.tenure_id&&path!=="/api/claim"){
+    if(path!=="/api/card")return denied();
+    const command=await cardRequest?.json().catch(()=>null) as {method?:string}|null;
+    if(command?.method!=="acceptCareerMove")return denied();
+   }
+  }
+  return result;
+ }catch(e){
+  return e instanceof AccessChanged?denied():json(503,{error:"Session verification temporarily unavailable"});
+ }
+}
+
+async function handleSignedHost(req:Request,pool:TransactionPool,basePool:TransactionPool,cfg:InviteConfig,
+ user:PlayerSession,access:AccessSession,initial:AccessState,routeUrl:URL,path:string,
+ get:boolean,post:boolean,posterStorage?:PpvPosterStorage):Promise<Response>{
+ const invitationOwner=initial.managed&&initial.owner_id===user.playerId&&access.configured&&user.generation===0;
  const actor:WorldApiContext={pool,actor:{playerId:user.playerId}};
  if(path==="/api/media-scrum"){
   if(!post)return json(405,{error:"POST required"});
@@ -655,23 +722,7 @@ export async function handlePpwHostApi(req:Request,posterStorage?:PpvPosterStora
     (message?"Resolution halted: "+message.slice(0,220):"Unable to continue the World. Review Admin diagnostics.")});
   }
  }
- if(path==="/api/results-commentary"){
-  if(!post)return json(405,{error:"POST required"});
-  if(!csrf(req,user))return json(403,{error:"Invalid session"});
-  if(!allow("ringside:"+user.playerId,10,60*60_000))
-   return json(429,{error:"Ringside quota reached"});
-  const body=await limitedBody(req);
-  if(!body||body.worldId!==cfg.worldId||
-   typeof body.promotionId!=="string"||!body.promotionId||
-   body.promotionId.length>200||typeof body.showId!=="string"||
-   !body.showId||body.showId.length>200)return json(400,{error:"Invalid show scope"});
-  try{
-   const result=await loadRingsideCommentary(pool,{
-    worldId:cfg.worldId,playerId:user.playerId,
-    promotionId:body.promotionId,showId:body.showId},undefined);
-   return json(result.status==="pending"?202:200,result);
-  }catch{return json(404,{error:"No completed show available"});}
- }
+ if(path==="/api/results-commentary")return signedResultsCommentary(req,pool,cfg,user,post);
  if(path==="/api/card"){
   const storeId=process.env.PPW_POSTER_BLOB_STORE_ID?.trim();
   const posterAction=routeUrl.searchParams.get("poster");
@@ -685,9 +736,8 @@ export async function handlePpwHostApi(req:Request,posterStorage?:PpvPosterStora
     return await handlePpvPoster(req,pool,{worldId:cfg.worldId,playerId:user.playerId},routeUrl.searchParams,storage);
    }catch{return json(503,{error:"Poster storage is unavailable. Try again."});}
   }
-  return handleCardHttp(req,{customPosterUploads:!!(storeId||posterStorage),expectedWorldId:cfg.worldId,authenticate:async()=>({
-   context:actor,csrfToken:user.csrfToken
-  }),allowRequest:async()=>allow("card:"+user.playerId,180,60_000)});
+  return signedCardRequest(req,pool,cfg,user,posterStorage);
+
  }
  if(path==="/api/session"&&get){
   if(!allow("session:"+user.playerId,45,60_000))
@@ -706,7 +756,8 @@ export async function handlePpwHostApi(req:Request,posterStorage?:PpvPosterStora
     if(!position)return json(503,{error:"Configured World is unavailable"});
     if(!position.promotion_id)return json(403,{error:"Active promotion required"});
     return json(200,{worldId:cfg.worldId,playerId:user.playerId,promotionId:position.promotion_id,
-     year:position.year,week:position.week,revision:Number(position.revision)});
+     year:position.year,week:position.week,revision:Number(position.revision),
+     accessGeneration:user.generation,controlTenure:initial.tenure_id});
    }
    const [overview,ownerName]=await Promise.all([
     overviewAsActor(actor,cfg.worldId),
@@ -719,8 +770,9 @@ export async function handlePpwHostApi(req:Request,posterStorage?:PpvPosterStora
    const unseenLegendReveal=(overview.promotion?.attention.unseenLegends??0)>0;
    return json(200,{worldId:cfg.worldId,playerId:user.playerId,
     ownerName,csrfToken:user.csrfToken,overview,availablePromotions:options,
-    ...(betaAccessLedger()?{canManageInvitations:invitationOwner(cfg,user),
-     canLeaveWorld:!invitationOwner(cfg,user)}:{}),
+    accessGeneration:user.generation,controlTenure:initial.tenure_id,
+    ...(initial.managed?{canManageInvitations:invitationOwner,
+     canLeaveWorld:user.playerId!==initial.owner_id}:{}),
     unseenLegendReveal,
     canManualAdvance:manualPlaytestEnabled(process.env,cfg.worldId,user.playerId),
     canAiBenchmark:aiBenchmarkPreviewOperatorEnabled(process.env,
@@ -728,39 +780,43 @@ export async function handlePpwHostApi(req:Request,posterStorage?:PpvPosterStora
   }catch{return json(503,{error:"World data unavailable"});}
  }
  if(path==="/api/join"&&routeUrl.searchParams.has("membership")){
-  if(!betaAccessLedger())return json(404,{error:"Invitation management is unavailable"});
+  if(!initial.managed)return json(404,{error:"Invitation management is unavailable"});
   const mode=routeUrl.searchParams.get("membership");
   if(mode!=="manage"&&mode!=="leave")return json(404,{error:"Unknown membership action"});
-  if(mode==="manage"&&!invitationOwner(cfg,user))return json(403,{error:"Owner access required"});
-  if(mode==="leave"&&invitationOwner(cfg,user))return json(403,{error:"The World owner must retain access"});
+  if(mode==="manage"&&!invitationOwner)return json(403,{error:"Owner access required"});
+  if(mode==="leave"&&user.playerId===initial.owner_id)return json(403,{error:"The World owner must retain access"});
   if(!allow("membership:"+user.playerId,30,60_000))return json(429,{error:"Too many membership requests"});
   try{
-   if(mode==="manage"&&get)return json(200,await readInvitationAdministration(pool,cfg.worldId,user.playerId));
+   if(mode==="manage"&&get)return json(200,await readInvitationAdministration(pool,cfg.worldId,user.playerId,Object.keys(cfg.accessHashes)));
    if(!post)return json(405,{error:"POST required"});
    if(!csrf(req,user))return json(403,{error:"Invalid session"});
    const b=await limitedBody(req);
-   if(!b||typeof b.requestId!=="string"||!b.requestId||b.requestId.length>200||
+   if(!b)return json(400,{error:"Invalid membership command"});
+   if(mode==="leave"){
+    if(b.confirm!==true)return json(400,{error:"Confirm before leaving the World"});
+    const result=await revokeWorldAccess(basePool,access,{self:true,expectedGeneration:user.generation},access);
+    return json(200,result,{"set-cookie":clearSessionCookie(cfg)});
+   }
+   if((b.action==="REVOKE"||b.action==="FINALIZE")&&typeof b.id==="string"&&
+     Number.isSafeInteger(b.generation)&&Number(b.generation)>=0){
+    const expectedGeneration=Number(b.generation);
+    if(invitationId.test(b.id))
+     return json(200,await revokeWorldAccess(basePool,access,{id:b.id,expectedGeneration},access));
+    const accountId=b.id.startsWith("account:")?b.id.slice(8):"";
+    if(accountId&&Object.hasOwn(cfg.accessHashes,accountId))
+     return json(200,await revokeWorldAccess(basePool,access,{accountId,expectedGeneration},access));
+   }
+   if(!betaInvitations())
+    return json(409,{error:"New admissions are paused. Existing managers can keep playing."});
+   if(typeof b.requestId!=="string"||!b.requestId||b.requestId.length>200||
      !Number.isSafeInteger(b.expectedRevision)||Number(b.expectedRevision)<0)
     return json(400,{error:"Invalid membership command"});
    const input={worldId:cfg.worldId,playerId:user.playerId,requestId:b.requestId,expectedRevision:Number(b.expectedRevision)};
-   if(mode==="leave"){
-    if(b.confirm!==true)return json(400,{error:"Confirm the handover before leaving"});
-    const result=await revokeWorldAccess(pool,input,{self:true});
-    return json(200,result,result.status!=="STALE"?{"set-cookie":clearSessionCookie(cfg)}:undefined);
-   }
-   if(!betaInvitations()&&b.action!=="REVOKE")
-    return json(409,{error:"New admissions are paused. Existing managers can keep playing."});
    if(b.action==="CAPACITY")return json(200,await setWorldCapacity(pool,input,Number(b.capacity)));
    if(b.action==="INVITE"&&typeof b.label==="string")
     return json(200,await issueWorldInvitation(pool,input,{label:b.label}));
-   if(typeof b.id==="string"){
-    if(invitationId.test(b.id)){
-     if(b.action==="REISSUE")return json(200,await issueWorldInvitation(pool,input,{id:b.id}));
-     if(b.action==="REVOKE")return json(200,await revokeWorldAccess(pool,input,{id:b.id}));
-    }
-    if(b.action==="REVOKE"&&b.id.startsWith("promotion:")&&b.id.length<=210)
-     return json(200,await revokeWorldAccess(pool,input,{promotionId:b.id.slice(10)}));
-   }
+   if(b.action==="REISSUE"&&typeof b.id==="string"&&invitationId.test(b.id))
+    return json(200,await issueWorldInvitation(pool,input,{id:b.id}));
    return json(400,{error:"Invalid membership action"});
   }catch(e){
    return e instanceof AdmissionError?json(409,{error:e.message}):
@@ -768,7 +824,7 @@ export async function handlePpwHostApi(req:Request,posterStorage?:PpvPosterStora
   }
  }
  if(path==="/api/join"||path==="/api/claim"){
-  if(user.generation>0&&betaAccessLedger()&&!betaInvitations())
+  if(initial.managed&&!betaInvitations())
    return json(409,{error:"New admissions are paused. Check with the World owner."});
   if(!post)return json(405,{error:"Method not allowed"});
   if(!csrf(req,user))return json(403,{error:"Invalid session"});
@@ -796,4 +852,33 @@ export async function handlePpwHostApi(req:Request,posterStorage?:PpvPosterStora
   }
  }
  return json(405,{error:"Method not allowed"});
+}
+
+
+async function signedResultsCommentary(req:Request,pool:TransactionPool,cfg:InviteConfig,user:PlayerSession,post:boolean){
+  if(!post)return json(405,{error:"POST required"});
+  if(!csrf(req,user))return json(403,{error:"Invalid session"});
+  if(!allow("ringside:"+user.playerId,10,60*60_000))
+   return json(429,{error:"Ringside quota reached"});
+  const body=await limitedBody(req);
+  if(!body||body.worldId!==cfg.worldId||
+   typeof body.promotionId!=="string"||!body.promotionId||
+   body.promotionId.length>200||typeof body.showId!=="string"||
+   !body.showId||body.showId.length>200)return json(400,{error:"Invalid show scope"});
+  try{
+   const result=await loadRingsideCommentary(pool,{
+    worldId:cfg.worldId,playerId:user.playerId,
+    promotionId:body.promotionId,showId:body.showId},undefined);
+   return json(result.status==="pending"?202:200,result);
+  }catch(error){
+   return error instanceof AccessChanged?denied():json(404,{error:"No completed show available"});
+  }
+
+}
+
+function signedCardRequest(req:Request,pool:TransactionPool,cfg:InviteConfig,user:PlayerSession,storage?:PpvPosterStorage){
+ return handleCardHttp(req,{customPosterUploads:!!(process.env.PPW_POSTER_BLOB_STORE_ID?.trim()||storage),
+  expectedWorldId:cfg.worldId,authenticate:async()=>({
+   context:{pool,actor:{playerId:user.playerId}},csrfToken:user.csrfToken
+  }),allowRequest:async()=>allow("card:"+user.playerId,180,60_000)});
 }

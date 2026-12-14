@@ -130,7 +130,7 @@ async function office(tx:SqlRows,owner:Controller,selected?:string,manageProgram
    AND world_id=$1 AND promotion_id=$2 AND status='ACTIVE' AND NOT ai_authored AND championship_id IS NOT NULL) AS "protectedTitles",
   ARRAY(SELECT jsonb_build_object('id',d.programme_id,'choice',d.choice) FROM (
    SELECT DISTINCT ON(programme_id) programme_id,choice,chosen_week_index FROM ppw_programme_postshow_directions
-    WHERE world_id=$1 AND promotion_id=$2 ORDER BY programme_id,chosen_week_index DESC,chosen_at DESC
+    WHERE world_id=$1 AND promotion_id=$2 AND NOT handover_private ORDER BY programme_id,chosen_week_index DESC,chosen_at DESC
    ) d WHERE NOT EXISTS(SELECT FROM ppw_programme_resolved_activities a WHERE a.world_id=$1 AND a.promotion_id=$2
     AND a.programme_id=d.programme_id AND a.week_index>d.chosen_week_index) LIMIT 100) directions
  FROM scope o JOIN ppw_promotions p ON p.world_id=o.world_id AND p.promotion_id=$2 AND p.lifecycle='ACTIVE'

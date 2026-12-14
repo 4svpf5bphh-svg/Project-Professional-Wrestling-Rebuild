@@ -4,7 +4,7 @@ import {withSqlClient} from "./postgres.js";
 import type {TransactionPool} from "./transaction.js";
 import {applyWorldCommand} from "./world-commands.js";
 import type {SqlRows} from "./world-operations.js";
-import {exactHumanPartnershipSql,readHumanPartners,type PartnerScope} from "./human-promotion-partners.js";
+import {exactHumanPartnershipSql,jointFinalConsentSql,lockActivePartner,partnerLabel,partnershipActorSql,readHumanPartners,type PartnerScope} from "./human-promotion-partners.js";
 import {championshipRuleError,type HeritageRule} from "../domain/championship-heritage-rule.js";
 import {normalizeBookableMatch,type BookableMatch} from "../domain/bookable-match.js";
 import {buildCreativeConcerns,creativeDecisionScore,type CreativeContract,type MatchCreativeReceipt} from "../domain/match-creative-consent.js";
@@ -60,16 +60,20 @@ async function jointSlots(tx:SqlRows,world:string,show:string,side?:Side){
 
 export async function readSharedSupershow(pool:TransactionPool,scope:PartnerScope){
  return withSqlClient(pool,async tx=>{
-  const {own,partner}=await readHumanPartners(tx,scope);
-  const result={revision:own.revision,weekIndex:own.week_index,open:own.open,
-   own:{id:own.promotion_id,name:own.name},partner:partner?{id:partner.promotion_id,name:partner.name}:null};
-  if(!partner)return {...result,event:null};
+  const {own,partner:selected,partners,others}=await readHumanPartners(tx,scope);
   const [j]=await tx.query<Joint&{venue_name:string}>(`
    SELECT ${jointColumns},v.name AS venue_name FROM ppw_shared_supershows j
    JOIN ppw_venues v ON v.world_id=j.world_id AND v.venue_id=j.venue_id
-   WHERE j.world_id=$1 AND j.year BETWEEN $2 AND $2+1 AND ${exactHumanPartnershipSql("j")}
+   WHERE j.world_id=$1 AND j.year BETWEEN $2 AND $2+1
+    AND ${partnershipActorSql("j","$3","$4")}
+    AND ($5::text IS NULL OR $5 IN (j.promotion_a,j.promotion_b))
+    AND ${exactHumanPartnershipSql("j",`j.status='NEGOTIATING' AND NOT ${jointFinalConsentSql("j")}`)}
    ORDER BY (j.status<>'CANCELLED') DESC,j.year DESC,j.week DESC LIMIT 1`,
-   [scope.worldId,Math.floor(own.week_index/52)+1]);
+   [scope.worldId,Math.floor(own.week_index/52)+1,scope.promotionId,scope.playerId,scope.partnerPromotionId??null]);
+  const partner=j?others.find(r=>r.promotion_id===(j.promotion_a===own.promotion_id?j.promotion_b:j.promotion_a)):selected;
+  const result={revision:own.revision,weekIndex:own.week_index,open:own.open,
+   own:partnerLabel(own),partner:partner?partnerLabel(partner):null,partners:partners.map(partnerLabel),
+   partnerAvailable:partner?.available===true};
   if(!j)return {...result,event:null};
   const side=sideOf(j,scope.promotionId);
   const slots=await jointSlots(tx,scope.worldId,j.show_id,side);
@@ -237,8 +241,16 @@ export async function changeSharedSupershow(pool:TransactionPool,scope:PartnerSc
  const x=scope.action as Record<string,unknown>,world=scope.worldId;
  return applyWorldCommand(pool,{...scope,requiresOpenWeek:true,commandType:"CHANGE_SHARED_SUPERSHOW",
   execute:async tx=>{
-   const {own,partner}=await readHumanPartners(tx,scope);
-   if(!partner)throw Error("A supershow requires two active human managers");
+   const {own,partner:selected,partners}=await readHumanPartners(tx,scope);
+   const [existing]=x.kind==="PROPOSE"?[]:await tx.query<Joint>(`
+    SELECT ${jointColumns} FROM ppw_shared_supershows j WHERE j.world_id=$1 AND j.show_id=$2 AND j.terms_version=$3
+     AND j.status='NEGOTIATING' AND ${partnershipActorSql("j","$4","$5")}`,
+    [world,x.showId,x.termsVersion,scope.promotionId,scope.playerId]);
+   const partner=x.kind==="PROPOSE"?selected:
+    partners.find(p=>existing&&p.promotion_id===(existing.promotion_a===own.promotion_id?existing.promotion_b:existing.promotion_a));
+   if(!partner||(scope.partnerPromotionId&&partner.promotion_id!==scope.partnerPromotionId))
+    throw Error("Choose an active human partner");
+   await lockActivePartner(tx,scope,partner);
    const aFirst=own.promotion_id<partner.promotion_id;
    const [a,b]=aFirst?[own,partner]:[partner,own];
    const side=aFirst?"A":"B";
@@ -272,9 +284,7 @@ export async function changeSharedSupershow(pool:TransactionPool,scope:PartnerSc
     if(!edited.length)throw Error("Terms changed or the proposed date is outside this supershow year");
     return {showId:x.showId};
    }
-   const [j]=await tx.query<Joint>(`
-    SELECT ${jointColumns} FROM ppw_shared_supershows j WHERE world_id=$1 AND show_id=$2 AND terms_version=$3
-     AND status='NEGOTIATING' AND ${exactHumanPartnershipSql("j")}`,[world,x.showId,x.termsVersion]);
+   const j=existing;
    if(!j||weekIndex(j.year,j.week)<own.week_index)throw Error("The supershow terms or deadline changed");
    const key=[world,j.show_id];
    if(x.kind==="CANCEL"){

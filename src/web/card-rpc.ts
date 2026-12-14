@@ -93,7 +93,8 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
   return readStaffConsultation(context.pool,{worldId,promotionId,playerId:context.actor.playerId});
  }
  if(method==="gorillaWorkspace")return gorillaWorkspaceAsActor(context,worldId,promotionId);
- const partnerScope={worldId,promotionId,playerId:context.actor.playerId};
+ const partnerScope={worldId,promotionId,playerId:context.actor.playerId,
+  partnerPromotionId:p.partnerPromotionId===undefined?undefined:id("partnerPromotionId")};
  if(method==="setRightHand"){
   if(!isRightHandCharacter(p.character)||typeof p.editorialOptIn!=="boolean")
    throw Error("Invalid assistant preference");

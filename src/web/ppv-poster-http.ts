@@ -1,3 +1,4 @@
+import {requireSignedEffect} from "../db/world-access-authorization.js";
 import {MAX_POSTER_INPUT_BYTES,type PpvPosterFit} from "../domain/custom-ppv-poster.js";
 import {annualPosterShowId,abandonPpvPoster,authorisedPpvPoster,claimPpvPosterCleanup,completePpvPosterCleanup,
  PosterRejection,reservePpvPoster,savePpvPoster,type PosterScope} from "../db/custom-ppv-posters.js";
@@ -20,6 +21,7 @@ export async function handlePpvPoster(req:Request,pool:TransactionPool,session:{
  try{
   if(action==="cleanup"&&req.method==="POST"){
    const assets=await claimPpvPosterCleanup(pool,scope);
+   if(assets.length)await requireSignedEffect(pool);
    const removed=await Promise.all(assets.map(async id=>{
     try{await storage.delete(id);return id;}
     catch{return null;}
@@ -43,6 +45,7 @@ export async function handlePpvPoster(req:Request,pool:TransactionPool,session:{
    if(!uuid.test(id))return json(404,{error:"Poster unavailable."});
    const bytes=await authorisedPpvPoster(pool,event,id);
    if(!bytes)return json(404,{error:"Poster unavailable."});
+   await requireSignedEffect(pool);
    const content=await storage.get(id,bytes);
    return content?new Response(content,{headers:{...headers,"content-type":"image/webp","content-length":String(bytes)}}):
     json(404,{error:"Poster unavailable."});
@@ -66,6 +69,7 @@ export async function handlePpvPoster(req:Request,pool:TransactionPool,session:{
    const raw=Buffer.from(await req.arrayBuffer());
    const type=req.headers.get("content-type")?.toLowerCase()??"application/octet-stream";
    const image=await optimisePpvPoster(raw,type);
+   await requireSignedEffect(pool);
    mayHaveObject=true;
    await storage.put(pending.id,image.data);
    const result=await savePpvPoster(pool,edit,{...pending,bytes:image.data.length,width:image.width,height:image.height});

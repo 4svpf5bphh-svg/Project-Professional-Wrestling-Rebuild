@@ -1,3 +1,4 @@
+import {finalizePendingHandovers} from "./promotion-handover.js";
 import {randomUUID} from "node:crypto";
 import type {SqlRows} from "./world-operations.js";
 import {withWorldTransaction,type TransactionPool} from "./transaction.js";
@@ -284,8 +285,20 @@ export async function processWorldUpdate(pool:TransactionPool,requested:Scope,de
   await tx.query(`UPDATE ppw_backstage_requests SET read_week_index=NULL
    WHERE world_id=$1 AND personality_voice AND responded_week_index=$2
     AND decision IS NOT NULL AND read_week_index IS NOT NULL`,[scope.worldId,completedWeek]);
-  const opened=await tx.query("UPDATE ppw_worlds SET phase='OPEN',revision=revision+1 WHERE world_id=$1 AND phase='UPDATING' RETURNING world_id",[scope.worldId]);
-  if(opened.length!==1)throw Error("World update could not reopen booking");
+  const [opened]=await tx.query<{pending:boolean}>(`
+   UPDATE ppw_worlds SET phase='OPEN',revision=revision+1 WHERE world_id=$1 AND phase='UPDATING'
+   RETURNING EXISTS(SELECT FROM ppw_account_suspensions s WHERE s.world_id=$1 AND s.transfer_pending) AS pending`,
+   [scope.worldId]);
+  if(!opened)throw Error("World update could not reopen booking");
+  if(opened.pending){
+   await tx.query("SAVEPOINT pending_handover",[]);
+   try{await finalizePendingHandovers(tx,scope.worldId);}
+   catch{
+    await tx.query("ROLLBACK TO SAVEPOINT pending_handover",[]);
+    console.warn("PPW suspended account handover is pending");
+   }
+   await tx.query("RELEASE SAVEPOINT pending_handover",[]);
+  }
   return outcome("PUBLISHED","PUBLISH_WORLD_EDITION",[],{state:state==="READY"?"READY":"FALLBACK"});
  });
 }

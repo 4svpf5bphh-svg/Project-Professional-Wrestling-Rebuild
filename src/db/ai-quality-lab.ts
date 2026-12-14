@@ -2,7 +2,7 @@
  * prompts are persisted. Saved comparison text is bounded and owner-scoped.
  */
 import {randomUUID} from "node:crypto";
-import {withSqlClient} from "./postgres.js";
+import {withSqlClient,withSqlEffect} from "./postgres.js";
 import type {TransactionPool} from "./transaction.js";
 import type {RingsideCopy} from "../domain/ringside-editorial.js";
 import {validateCachedRingsideCopy} from "../domain/ringside-editorial.js";
@@ -57,7 +57,7 @@ function validateRunMetrics(input:Omit<AiLabPreviewInput,"review">,failed=false)
 async function pruneAiLabHistory(pool:TransactionPool,world:string,player:string){
  // At most 40 operator-triggered samples, successful OR failed, without
  // touching the shared World or other players' records.
- await withSqlClient(pool,db=>db.query(`
+ await withSqlEffect(pool,db=>db.query(`
   DELETE FROM ppw_ai_lab_runs WHERE world_id=$1 AND player_id=$2
    AND run_id NOT IN(
     SELECT run_id FROM ppw_ai_lab_runs WHERE world_id=$1 AND player_id=$2
@@ -72,7 +72,7 @@ export async function saveAiLabPreview(pool:TransactionPool,input:AiLabPreviewIn
   validateTerraDiagnostics(input.terraEditorial,review.slots.map(s=>s.slotId)):null;
  if(editorial&&input.provider!=="OPENAI")throw new Error("Terra metadata requires Terra provider");
  const runId=randomUUID();
- await withSqlClient(pool,db=>db.query(`
+ await withSqlEffect(pool,db=>db.query(`
   INSERT INTO ppw_ai_lab_runs(run_id,world_id,player_id,show_id,show_name,
    provider,model,duration_ms,provider_calls,input_tokens,output_tokens,review_json,editorial_json,editorial_assisted)
   VALUES($1::uuid,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12::jsonb,$13::jsonb,$14)`,[
@@ -91,7 +91,7 @@ export async function saveAiLabFailure(pool:TransactionPool,
  if(!(AI_LAB_ERROR_CODES as readonly string[]).includes(input.errorCode))
   throw new Error("Unknown AI failure code");
  const runId=randomUUID();
- await withSqlClient(pool,db=>db.query(`
+ await withSqlEffect(pool,db=>db.query(`
   INSERT INTO ppw_ai_lab_runs(run_id,world_id,player_id,show_id,show_name,
    provider,model,duration_ms,provider_calls,input_tokens,output_tokens,
    status,error_code)
@@ -186,7 +186,7 @@ export async function saveAiLabFeedback(pool:TransactionPool,
  assertScope(worldId,playerId);
  if(!uuid.test(runId))throw new Error("Invalid lab sample");
  const feedback=validateLabFeedback(input);
- const rows=await withSqlClient(pool,db=>db.query<{run_id:string}>(`
+ const rows=await withSqlEffect(pool,db=>db.query<{run_id:string}>(`
   UPDATE ppw_ai_lab_runs SET rating=$4,flags=$5::text[],notes=$6
   WHERE world_id=$1 AND player_id=$2 AND run_id=$3::uuid
    AND status='READY'

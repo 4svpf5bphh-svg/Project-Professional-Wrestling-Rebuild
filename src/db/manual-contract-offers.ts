@@ -3,7 +3,7 @@ import type {SqlRows} from "./world-operations.js";
 import {marketOfferScore} from "../domain/market-offer-score.js";
 import {seededPromotionRank} from "../domain/resource-arbitration.js";
 import type {TransactionPool} from "./transaction.js";
-import {applyWorldCommand} from "./world-commands.js";
+import {applyWorldCommand,canonicalCommandFingerprint} from "./world-commands.js";
 import {withSqlClient} from "./postgres.js";
 import {canAcceptTerms,expiringExclusiveStart,requireEconomics,validateOfferTerms,
  type OfferTerms,type PersonEconomics,type ExistingCommitment} from "../domain/contract-economics.js";
@@ -66,6 +66,8 @@ export async function submitManualContractOffer(pool:TransactionPool,input:Manua
   throw new Error("Invalid offer identity");
  return applyWorldCommand(pool,{worldId:input.worldId,playerId:input.playerId,requestId:input.requestId,
  expectedRevision:input.expectedRevision,commandType:"SUBMIT_CONTRACT_OFFER",requiresOpenWeek:true,
+ requestFingerprint:canonicalCommandFingerprint({promotionId:input.promotionId,personId:input.personId,
+  finalOfferId:input.finalOfferId??null,sourceContractId:input.sourceContractId??null,terms:input.terms}),
  execute:async tx=>{
   const owner=await tx.query<{promotion_id:string;administration_since_week:number|null}>(controllerSql,[input.worldId,input.playerId,input.promotionId]);
   if(owner.length!==1)throw new Error("Promotion access denied");
@@ -147,6 +149,7 @@ export async function withdrawManualContractOffer(pool:TransactionPool,input:{
  if(!input.promotionId||!input.offerId)throw new Error("Invalid offer withdrawal");
  return applyWorldCommand(pool,{worldId:input.worldId,playerId:input.playerId,requestId:input.requestId,
  expectedRevision:input.expectedRevision,commandType:"WITHDRAW_CONTRACT_OFFER",requiresOpenWeek:true,
+ requestFingerprint:canonicalCommandFingerprint({promotionId:input.promotionId,offerId:input.offerId}),
  execute:async tx=>{
   const owner=await tx.query<{promotion_id:string}>(controllerSql,[input.worldId,input.playerId,input.promotionId]);
   if(owner.length!==1)throw new Error("Promotion access denied");

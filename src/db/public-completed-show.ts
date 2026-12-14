@@ -67,7 +67,7 @@ export async function readPublicCompletedShow(pool:TransactionPool,input:{
    "facts.rating_stars,angle.story_json,story.blueprint_id,story.payoff,evidence.evidence_json->'teamNames' AS team_names FROM ppw_card_slots slot",
    "LEFT JOIN ppw_completed_match_evidence evidence ON (evidence.world_id,evidence.show_id,evidence.match_id)=",
    "(slot.world_id,slot.draft_id,slot.slot_id)",
-   "LEFT JOIN LATERAL (SELECT p.creative_intent->>'blueprintId' AS blueprint_id,f.payoff",
+   "LEFT JOIN LATERAL (SELECT coalesce(p.certified_blueprint_id,p.creative_intent->>'blueprintId') AS blueprint_id,f.payoff",
    "FROM ppw_programme_match_activities l JOIN ppw_programmes p",
    "ON (p.world_id,p.promotion_id,p.programme_id)=(l.world_id,l.promotion_id,l.programme_id)",
    "AND p.ai_authored JOIN ppw_programme_resolved_activities a",

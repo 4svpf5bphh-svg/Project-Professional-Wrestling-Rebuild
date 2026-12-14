@@ -3,7 +3,7 @@ import {publishedShowSql} from "./published-show-sql.js";
  * claim; no AI request is ever permitted in the World Lock transaction.
  */
 import {createHash,randomUUID} from "node:crypto";
-import {withSqlClient} from "./postgres.js";
+import {withSqlClient,withSqlEffect} from "./postgres.js";
 import {EditorialClaimLost,type EditorialDispatchFence} from "./editorial-dispatch-fence.js";
 import {requestGroqEditorial} from "./groq-ai-director.js";
 import {requestOpenAiEditorialPreview,buildTerraEditorialRequest,OPENAI_PREVIEW_MODEL} from "./openai-editorial-preview.js";
@@ -994,7 +994,7 @@ export async function loadRingsideCommentary(pool:TransactionPool,scope:Scope,
  const diagnostics=(d:LiveEditorialDiagnostic)=>JSON.stringify([...history,d]);
  const token=randomUUID(),lease=Date.now()+(provider==="OPENAI"?
   TERRA_PREVIEW_TIMEOUT_MS+30_000:45_000);
- const claimed=await withSqlClient(pool,async db=>db.query<{claim_token:string}>(`
+ const claimed=await withSqlEffect(pool,async db=>db.query<{claim_token:string}>(`
   INSERT INTO ppw_ringside_reports (world_id,promotion_id,show_id,prompt_version,
    receipt_digest,model,state,attempts,claim_token,claim_until)
   SELECT $1,$2,$3,$4,$5,$6,'PENDING',1,$7,to_timestamp($8/1000.0)
@@ -1047,7 +1047,7 @@ export async function loadRingsideCommentary(pool:TransactionPool,scope:Scope,
    review=await generateGeminiRingsideReview(show,fallback,pool,telemetry.transport,settings,memory,fence,telemetry);
    finalModel=GEMINI_EDITORIAL_MODEL;
   }
-  const write=await withSqlClient(pool,async db=>db.query<{state:string}>(`
+  const write=await withSqlEffect(pool,async db=>db.query<{state:string}>(`
    UPDATE ppw_ringside_reports SET state='READY',report_json=$6::jsonb,model=$8,
     editorial_diagnostics=(CASE WHEN jsonb_array_length(editorial_diagnostics)+jsonb_array_length($7::jsonb)>5 THEN editorial_diagnostics-0-0 WHEN jsonb_array_length(editorial_diagnostics)+jsonb_array_length($7::jsonb)>4 THEN editorial_diagnostics-0 ELSE editorial_diagnostics END)||$7::jsonb,updated_at=now() WHERE world_id=$1 AND promotion_id=$2
     AND show_id=$3 AND prompt_version=$4 AND claim_token=$5

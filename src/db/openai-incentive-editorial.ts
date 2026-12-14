@@ -1,3 +1,4 @@
+import {requireSignedEffect} from "./world-access-authorization.js";
 import {withSqlClient} from "./postgres.js";
 import {checkEditorialDispatch,reserveEditorialAllowance,type EditorialDispatchFence} from "./editorial-dispatch-fence.js";
 import type {TransactionPool} from "./transaction.js";
@@ -78,6 +79,7 @@ export async function requestOpenAiIncentiveEditorial(input:{
  }catch(error){await settle(0);throw error;}
  // A failed socket or deadline can be ambiguous. Leave the reservation
  // intact and allow the caller's existing deterministic copy to take over.
+ await requireSignedEffect(input.pool);
  const response=await input.transport(OPENAI_EDITORIAL_URL,{
   method:"POST",signal,redirect:"error",headers:{authorization:"Bearer "+config.key,"content-type":"application/json"},body});
  let parsed:unknown;

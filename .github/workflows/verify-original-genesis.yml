@@ -58,6 +58,8 @@ on:
       - "docs/development/mpr8-6/**"
       - "docs/development/mpr9/**"
       - "db/migrations/0245_invited_multiplayer.sql"
+      - "db/migrations/0246_multiplayer_lifecycle.sql"
+      - "docs/development/mpr9-1/**"
       - "src/domain/ai-attractions.ts"
       - "src/domain/ai-world-card.ts"
       - "src/db/head-booker.ts"

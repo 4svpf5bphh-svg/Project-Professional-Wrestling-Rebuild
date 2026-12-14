@@ -54,6 +54,7 @@ import {formatDollars} from "../../../src/ui/money-format.js";
 import {confirmAction} from "../../../src/ui/confirm-action.js";
 
 type SessionView={
+ accessGeneration?:number;controlTenure?:string|null;
  worldId:string;playerId:string;ownerName?:string|null;csrfToken:string;
  overview:PlayerWorldOverview;
  canManualAdvance?:boolean;canAiBenchmark?:boolean;
@@ -112,7 +113,8 @@ function restoreHostScroll(root:HTMLElement,top:number){
 }
 function markHostVisit(){
  if(!session?.overview.promotion)return;
- const scope=JSON.stringify([session.worldId,session.playerId,session.overview.promotion.id]);
+ const scope=JSON.stringify([session.worldId,session.playerId,session.overview.promotion.id,
+  session.accessGeneration,session.controlTenure]);
  const state=history.state??{};
  const saved=state.ppwHostVisit;
  if(saved?.scope===scope&&Number.isSafeInteger(saved.depth)&&saved.depth>=0&&
@@ -188,11 +190,12 @@ function checkWorldRevision(current:SessionView,foreground=false){
    if(response.status===401||response.status===403){void loadSession();return false;}
    if(!response.ok)throw new Error("World freshness is unavailable");
    const position=await response.json() as WorldPosition&{
-    worldId:string;playerId:string;promotionId:string|null
+    worldId:string;playerId:string;promotionId:string|null;accessGeneration?:number;controlTenure?:string|null
    };
    if(!active())return false;
    if(position.worldId!==current.worldId||position.playerId!==current.playerId||
-    position.promotionId!==current.overview.promotion?.id){
+    position.promotionId!==current.overview.promotion?.id||
+    position.accessGeneration!==current.accessGeneration||position.controlTenure!==current.controlTenure){
     void loadSession();return false;
    }
    if(!Number.isSafeInteger(position.revision)||position.revision<0||
@@ -1148,6 +1151,7 @@ window.addEventListener("ppw:open-backstage",event=>{
 
 async function loadSession(){
  const sequence=++sessionReadSequence;
+ const previous=session;
  session=null;worldPosition=null;revisionProbe=null;shellWeekIndex=0;
  closeCinematic();closeAccountProfile();
  document.querySelector(".ppw-launch-splash")?.remove();
@@ -1168,10 +1172,18 @@ async function loadSession(){
   const r=await fetch("/api/session",{credentials:"same-origin",
    cache:"no-store"});
   if(sequence!==sessionReadSequence)return;
-  if(r.status===401){session=null;confirmedOwnerName=null;suspendedBookings.clear();showLogin();return;}
+  if(r.status===401){
+   for(const workspace of suspendedBookings.values())workspace.controller?.destroy();
+   session=null;confirmedOwnerName=null;suspendedBookings.clear();showLogin();return;
+  }
   if(!r.ok)throw new Error("Your promotion is unavailable. Check your connection.");
   const incoming=await r.json() as SessionView;
   if(sequence!==sessionReadSequence)return;
+  if(previous&&(previous.worldId!==incoming.worldId||previous.playerId!==incoming.playerId||
+   previous.accessGeneration!==incoming.accessGeneration||previous.controlTenure!==incoming.controlTenure)){
+   for(const workspace of suspendedBookings.values())workspace.controller?.destroy();
+   suspendedBookings.clear();confirmedOwnerName=null;
+  }
   if(incoming.ownerName==null&&confirmedOwnerName?.playerId===incoming.playerId)
    incoming.ownerName=confirmedOwnerName.displayName;
   if(incoming.ownerName)confirmedOwnerName={

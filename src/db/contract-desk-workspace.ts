@@ -177,7 +177,7 @@ export async function readContractDesk(
    FROM ppw_contract_offers o JOIN ppw_people p
     ON p.world_id=o.world_id AND p.person_id=o.person_id
    LEFT JOIN ppw_delegated_contract_renewals q ON q.world_id=o.world_id AND q.request_id=o.offer_id
-   WHERE o.world_id=$1 AND o.promotion_id=$2
+   WHERE o.world_id=$1 AND o.promotion_id=$2 AND NOT o.handover_private
     AND (o.status='PENDING' OR
      (o.status IN ('ACCEPTED','REJECTED') AND coalesce(o.final_week_index,o.submitted_week_index)
        BETWEEN greatest(0,$3::integer-3) AND $3::integer))
