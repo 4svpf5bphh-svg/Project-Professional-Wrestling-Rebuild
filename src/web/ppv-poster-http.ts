@@ -1,5 +1,5 @@
 import {createHash} from "node:crypto";
-import {requireSignedEffect} from "../db/world-access-authorization.js";
+import {AccessChanged,requireSignedEffect} from "../db/world-access-authorization.js";
 import {MAX_POSTER_INPUT_BYTES,type PpvPosterFit} from "../domain/custom-ppv-poster.js";
 import {annualPosterShowId,abandonPpvPoster,authorisedPpvPoster,claimPpvPosterCleanup,completePpvPosterCleanup,
  PosterRejection,reservePpvPoster,savePpvPoster,type PosterScope} from "../db/custom-ppv-posters.js";
@@ -83,6 +83,7 @@ export async function handlePpvPoster(req:Request,pool:TransactionPool,session:{
    if(!attached)await abandonPpvPoster(pool,event,pending.id,mayHaveObject).catch(()=>{});
   }
  }catch(error){
+  if(error instanceof AccessChanged)return json(401,{error:"Sign in required"});
   if(error instanceof PosterRejection)return json(error.status,{error:error.message});
   if(error instanceof InvalidPpvPoster)return json(422,{error:error.message});
   if(error instanceof Error&&error.message==="World booking deadline passed")

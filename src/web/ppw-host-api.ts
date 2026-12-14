@@ -196,8 +196,22 @@ export async function handlePpwHostApi(req:Request,posterStorage?:PpvPosterStora
  try{
   if(!betaAccessLedger()){
    const ownerId=configuredOwner(cfg);
+   if(path==="/api/session"&&get&&routeUrl.searchParams.get("view")==="revision"){
+    if(!allow("session:"+user.playerId,45,60_000))return json(429,{error:"Too many requests"});
+    return await signedWorldRevision(signedReadPool(pool,access,ownerId),cfg,user);
+   }
    if(path==="/api/results-commentary")
     return await signedResultsCommentary(req,signedReadPool(pool,access,ownerId),cfg,user,post);
+   if(path==="/api/card"&&get&&routeUrl.searchParams.get("poster")==="image"){
+    let readAccess:{managed:boolean;tenure:string|null}|undefined;
+    const guarded=signedReadPool(pool,access,ownerId,state=>{readAccess=state;});
+    const response=await signedPosterRequest(req,guarded,cfg,user,routeUrl,posterStorage);
+    if(readAccess?.managed&&response.ok){
+     const latest=await withSqlClient(pool,tx=>readAccessState(tx,access));
+     if(!latest?.valid||latest.tenure_id!==readAccess.tenure)return denied();
+    }
+    return response;
+   }
    if(path==="/api/card"&&post&&!routeUrl.searchParams.has("poster")){
     const declared=Number(req.headers.get("content-length")??"0");
     if(Number.isSafeInteger(declared)&&declared<=131072){
@@ -728,41 +742,14 @@ async function handleSignedHost(req:Request,pool:TransactionPool,basePool:Transa
  }
  if(path==="/api/results-commentary")return signedResultsCommentary(req,pool,cfg,user,post);
  if(path==="/api/card"){
-  const storeId=process.env.PPW_POSTER_BLOB_STORE_ID?.trim();
-  const posterAction=routeUrl.searchParams.get("poster");
-  if(posterAction!==null){
-   if(post&&!csrf(req,user))return json(403,{error:"Invalid session"});
-   if(!allow("poster:"+user.playerId,40,60_000))return json(429,{error:"Too many poster requests."});
-   try{
-    const {handlePpvPoster}=await import("./ppv-poster-http.js");
-    const storage=posterStorage??(storeId?
-     await (await import("./ppv-poster-storage.js")).vercelPpvPosterStorage(storeId):undefined);
-    return await handlePpvPoster(req,pool,{worldId:cfg.worldId,playerId:user.playerId},routeUrl.searchParams,storage);
-   }catch{return json(503,{error:"Poster storage is unavailable. Try again."});}
-  }
+  if(routeUrl.searchParams.has("poster"))return signedPosterRequest(req,pool,cfg,user,routeUrl,posterStorage);
   return signedCardRequest(req,pool,cfg,user,posterStorage);
-
  }
  if(path==="/api/session"&&get){
   if(!allow("session:"+user.playerId,45,60_000))
    return json(429,{error:"Too many requests"});
   try{
-   if(routeUrl.searchParams.get("view")==="revision"){
-    const [position]=await withSqlClient(pool,tx=>tx.query<{
-     year:number;week:number;revision:string|number;promotion_id:string|null
-    }>(`SELECT w.year,w.week,w.revision,p.promotion_id
-     FROM ppw_worlds w
-     LEFT JOIN ppw_memberships m ON m.world_id=w.world_id AND m.player_id=$2 AND m.status='ACTIVE'
-     LEFT JOIN ppw_promotion_controls c ON c.world_id=m.world_id AND c.player_id=m.player_id AND c.active
-     LEFT JOIN ppw_promotions p ON p.world_id=w.world_id AND p.promotion_id=c.promotion_id
-      AND p.lifecycle='ACTIVE'
-     WHERE w.world_id=$1`,[cfg.worldId,user.playerId]));
-    if(!position)return json(503,{error:"Configured World is unavailable"});
-    if(!position.promotion_id)return json(403,{error:"Active promotion required"});
-    return json(200,{worldId:cfg.worldId,playerId:user.playerId,promotionId:position.promotion_id,
-     year:position.year,week:position.week,revision:Number(position.revision),
-     accessGeneration:user.generation,controlTenure:initial.tenure_id});
-   }
+   if(routeUrl.searchParams.get("view")==="revision")return await signedWorldRevision(pool,cfg,user);
    const [overview,ownerName]=await Promise.all([
     overviewAsActor(actor,cfg.worldId),
     getOwnerDisplayName(pool,user.playerId)
@@ -861,6 +848,37 @@ async function handleSignedHost(req:Request,pool:TransactionPool,basePool:Transa
  return json(405,{error:"Method not allowed"});
 }
 
+
+async function signedPosterRequest(req:Request,pool:TransactionPool,cfg:InviteConfig,user:PlayerSession,
+ routeUrl:URL,posterStorage?:PpvPosterStorage){
+ if(req.method==="POST"&&!csrf(req,user))return json(403,{error:"Invalid session"});
+ if(!allow("poster:"+user.playerId,40,60_000))return json(429,{error:"Too many poster requests."});
+ try{
+  const {handlePpvPoster}=await import("./ppv-poster-http.js");
+  const storeId=process.env.PPW_POSTER_BLOB_STORE_ID?.trim();
+  const storage=posterStorage??(storeId?
+   await (await import("./ppv-poster-storage.js")).vercelPpvPosterStorage(storeId):undefined);
+  return await handlePpvPoster(req,pool,{worldId:cfg.worldId,playerId:user.playerId},routeUrl.searchParams,storage);
+ }catch(error){
+  return error instanceof AccessChanged?denied():json(503,{error:"Poster storage is unavailable. Try again."});
+ }
+}
+
+async function signedWorldRevision(pool:TransactionPool,cfg:InviteConfig,user:PlayerSession){
+ const [position]=await withSqlClient(pool,tx=>tx.query<{
+  year:number;week:number;revision:string|number;promotion_id:string|null;tenure_id:string|null;
+ }>(`SELECT w.year,w.week,w.revision,p.promotion_id,c.tenure_id::text
+  FROM ppw_worlds w
+  LEFT JOIN ppw_memberships m ON m.world_id=w.world_id AND m.player_id=$2 AND m.status='ACTIVE'
+  LEFT JOIN ppw_promotion_controls c ON c.world_id=m.world_id AND c.player_id=m.player_id AND c.active
+  LEFT JOIN ppw_promotions p ON p.world_id=c.world_id AND p.promotion_id=c.promotion_id AND p.lifecycle='ACTIVE'
+  WHERE w.world_id=$1`,[cfg.worldId,user.playerId]));
+ if(!position)return json(503,{error:"Configured World is unavailable"});
+ if(!position.promotion_id)return json(403,{error:"Active promotion required"});
+ return json(200,{worldId:cfg.worldId,playerId:user.playerId,promotionId:position.promotion_id,
+  year:position.year,week:position.week,revision:Number(position.revision),
+  accessGeneration:user.generation,controlTenure:position.tenure_id});
+}
 
 async function signedResultsCommentary(req:Request,pool:TransactionPool,cfg:InviteConfig,user:PlayerSession,post:boolean){
   if(!post)return json(405,{error:"POST required"});

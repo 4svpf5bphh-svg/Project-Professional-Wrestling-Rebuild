@@ -89,7 +89,8 @@ export async function requireSignedEffect(pool:TransactionPool){
 /** The selected projections only execute bounded SELECTs. Materialize the
  * projection before rechecking the session, then release its rows together
  * with the result of that check. Empty projections still verify the account. */
-export function signedReadPool(pool:TransactionPool,session:AccessSession,ownerId:string|null):TransactionPool {
+export function signedReadPool(pool:TransactionPool,session:AccessSession,ownerId:string|null,
+ observe?:(state:{managed:boolean;tenure:string|null})=>void):TransactionPool {
  let tenure:string|null|undefined;
  return {
   async connect(){
@@ -99,12 +100,12 @@ export function signedReadPool(pool:TransactionPool,session:AccessSession,ownerI
     async query<T extends Record<string,unknown>>(sql:string,params:readonly unknown[]){
      if(!/^(SELECT|WITH)\b/i.test(sql.trim()))throw new AccessChanged();
      const slot=(n:number)=>"$"+(params.length+n);
-     const rows=await db.query<T&{ppw_host_valid:boolean;ppw_host_row:boolean|null;ppw_host_tenure:string|null}>(`
+     const rows=await db.query<T&{ppw_host_valid:boolean;ppw_host_row:boolean|null;ppw_host_managed:boolean;ppw_host_tenure:string|null}>(`
       WITH payload AS MATERIALIZED (
        SELECT source.*,true AS ppw_host_row FROM (${sql}) source
       ), access AS MATERIALIZED (
        SELECT coalesce(v.valid AND (NOT v.managed OR v.owner_id=${slot(6)}::text),false) AS ppw_host_valid,
-        v.tenure_id::text AS ppw_host_tenure
+        coalesce(v.managed,false) AS ppw_host_managed,v.tenure_id::text AS ppw_host_tenure
        FROM (SELECT count(*) AS rows FROM payload) loaded
        LEFT JOIN LATERAL ppw_host_access(${slot(1)},${slot(2)},${slot(3)},${slot(4)},
         CASE WHEN loaded.rows>=0 THEN ${slot(5)}::text END) v ON true
@@ -115,7 +116,10 @@ export function signedReadPool(pool:TransactionPool,session:AccessSession,ownerI
      if(!checked?.ppw_host_valid||(tenure!==undefined&&tenure!==checked.ppw_host_tenure))
       throw new AccessChanged();
      tenure=checked.ppw_host_tenure;
-     return rows.filter(row=>row.ppw_host_row).map(({ppw_host_valid,ppw_host_row,ppw_host_tenure,...row})=>row as unknown as T);
+     observe?.({managed:checked.ppw_host_managed,tenure});
+     return rows.filter(row=>row.ppw_host_row).map(({
+      ppw_host_valid,ppw_host_row,ppw_host_managed,ppw_host_tenure,...row
+     })=>row as unknown as T);
     },
    };
   },
