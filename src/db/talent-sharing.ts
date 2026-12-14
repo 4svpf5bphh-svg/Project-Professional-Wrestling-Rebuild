@@ -82,6 +82,7 @@ export async function readTalentSharing(pool:TransactionPool,scope:PartnerScope)
    [scope.worldId,pact.pact_id,pact.version,own.week_index]):[];
   return {revision:own.revision,weekIndex:own.week_index,open:own.open,
    own:partnerLabel(own),partner:partner?partnerLabel(partner):null,partners:partners.map(partnerLabel),
+   hasOtherHumanController:others.length>0,
    partnerAvailable:partner?.available===true,
    invasionShows:programme?.shows??[],pact:pact?{id:pact.pact_id,version:pact.version,status:pact.status,programme:pact.programme,
     approvedYou:pact.promotion_a===own.promotion_id?pact.approved_a:pact.approved_b,

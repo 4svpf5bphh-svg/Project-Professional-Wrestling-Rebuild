@@ -1,3 +1,7 @@
+## 2026-12-14 · MPR9.1 · Solo Promoter Relations
+
+Authentic Genesis 49358426746 passed. Verify rebuild 49358426748 passed signed WebKit and Chromium gameplay, including locked-capacity recovery. Its final signed iPhone case caught a request that was unnecessary for a truly solo World. The existing counterpart projection now identifies retained human control so the solo desk can skip the read without hiding a reserved partner’s event. [Evidence](mpr9-1/EVIDENCE.md)
+
 ## 2026-12-14 · MPR9.1 · Locked recovery test
 
 Authentic Genesis 49354906174 and the signed WebKit job passed on `f10fe2e4`. Hosted Chromium passed the revision and poster limits, then the locked-capacity test encountered the corrected L1 notice. The regression now checks that saved votes leave the World resolving and contract dates untouched until authorized recovery certifies the unaffected show. [Evidence](mpr9-1/EVIDENCE.md)

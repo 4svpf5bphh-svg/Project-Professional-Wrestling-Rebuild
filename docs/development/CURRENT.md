@@ -1,5 +1,9 @@
 # Current PPW development state — MPR9.1 commissioned
 
+## 2026-12-14 · MPR9.1 · Solo Promoter Relations
+
+The signed gameplay suite passed on the preceding candidate. The last signed iPhone case exposed an extra Supershow request in a truly solo World. Promoter Relations now uses its existing controller read to keep the solo tab local. A suspended partner with retained control can still have a confirmed event. Verify both hosted workflows on this tip. [Evidence](mpr9-1/EVIDENCE.md)
+
 ## 2026-12-14 · MPR9.1 · Locked recovery test
 
 Verify rebuild reached the signed locked-capacity test after passing the freshness and poster budgets. The test now checks the provisional recovery message, the unchanged World phase and contract dates before the operator acts, and actual certification after recovery. The existing pre-lock consent test still expects unanimous approval. Verify both workflows on this tip. [Evidence](mpr9-1/EVIDENCE.md)

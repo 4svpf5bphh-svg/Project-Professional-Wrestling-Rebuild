@@ -262,6 +262,8 @@ export function openPromoterRelations(port:PromoterRelationsPort,trigger:HTMLEle
   if(tab==="SHARED"){
    body.append(element("h3","Annual supershow"),element("p",
     "Two human promotions can co-promote one premium event per year. Agree the date, venue and budget, then both approve the card. Split the gate and shared costs. Each promotion covers its own wrestler fees."));
+   // A suspended controller can still be a party to a confirmed Supershow.
+   if(view.hasOtherHumanController===false){showNoPartner();return;}
    body.append(sharedBody);
    if(!sharedMounted){
     sharedMounted=true;

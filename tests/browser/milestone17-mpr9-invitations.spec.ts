@@ -315,7 +315,7 @@ test("signed managers expand the same progressed World at 320, 390 and 430 px",a
    expect((await rival.request.post(host.origin+"/api/auth",{headers:{origin:host.origin},
     data:{playerId:rivalManagerId,accessCode}})).status()).toBe(401);
    expect((await (await card(page,"talentSharing")).json()))
-    .toMatchObject({partnerAvailable:false,pact:signedLoan});
+    .toMatchObject({hasOtherHumanController:true,partnerAvailable:false,partners:[],pact:signedLoan});
   }finally{process.env.PPW_MPR9_ENABLED="1";}
   const [clock]=await withSqlClient(db.pool,tx=>tx.query(
    "SELECT week,phase FROM ppw_worlds WHERE world_id=$1",[worldId]));
