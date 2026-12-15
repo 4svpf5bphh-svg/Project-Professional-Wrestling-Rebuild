@@ -1,3 +1,7 @@
+## 2026-12-15 — MPR10.1-A Batch 7: P3 Market 2/3 (40 identities)
+
+Completed Batch 7 (P3 Market 2/3, 40 identities): 29 `ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL`, 1 `AMBIGUOUS_IDENTITY`, 10 `NO_ASSET`. Cumulative missing track (269/304): 185 `ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL`, 2 `CANDIDATE_LINK_ONLY`, 3 `FICTIONAL_CUSTOM`, 3 `AMBIGUOUS_IDENTITY`, 76 `NO_ASSET`, 35 missing pending; 344 external pending; 11 Legend restorations pending. See [progress ledger](mpr10-1/portraits/PROGRESS.md). Next: P3 Market batch 3/3 (35).
+
 ## 2026-12-15 — MPR10.1-A Batch 6: P3 Market 1/3 (40 identities)
 
 Completed Batch 6 (P3 Market 1/3, 40 identities): 29 `ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL`, 1 `CANDIDATE_LINK_ONLY`, 1 `AMBIGUOUS_IDENTITY`, 9 `NO_ASSET`. Cumulative missing track (229/304): 156 `ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL`, 2 `CANDIDATE_LINK_ONLY`, 3 `FICTIONAL_CUSTOM`, 2 `AMBIGUOUS_IDENTITY`, 66 `NO_ASSET`, 75 missing pending; 344 external pending; 11 Legend restorations pending. See [progress ledger](mpr10-1/portraits/PROGRESS.md). Next: P3 Market batch 2/3 (40).

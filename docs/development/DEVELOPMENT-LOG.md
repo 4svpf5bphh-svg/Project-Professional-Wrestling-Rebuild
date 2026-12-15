@@ -1,3 +1,7 @@
+## 2026-12-15 — MPR10.1-A Batch 7: P3 Market 2/3 (40 identities)
+
+Collected P3 Market 2/3 (40 identities): 29 staged eligible, 1 `AMBIGUOUS_IDENTITY`, 10 `NO_ASSET`. Cumulative: 185 staged eligible, 2 candidate-only, 3 `FICTIONAL_CUSTOM`, 3 `AMBIGUOUS_IDENTITY`, 76 `NO_ASSET`, 35 missing pending. Next: P3 Market 3/3 (35).
+
 ## 2026-12-15 — MPR10.1-A Batch 6: P3 Market 1/3 (40 identities)
 
 Collected P3 Market 1/3 (40 identities): 29 staged eligible, 1 `CANDIDATE_LINK_ONLY`, 1 `AMBIGUOUS_IDENTITY`, 9 `NO_ASSET`. Cumulative: 156 staged eligible, 2 candidate-only, 3 `FICTIONAL_CUSTOM`, 2 `AMBIGUOUS_IDENTITY`, 66 `NO_ASSET`, 75 missing pending. Next: P3 Market 2/3 (40).

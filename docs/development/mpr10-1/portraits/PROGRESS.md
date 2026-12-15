@@ -34,6 +34,9 @@
 6. **Batch 6 — P3 Market 1/3 (40 identities)**:
    - Collected 29 `ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL`, 1 `CANDIDATE_LINK_ONLY`, 1 `AMBIGUOUS_IDENTITY`, 9 `NO_ASSET`.
    - Cumulative missing track (229/304): 156 `ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL`, 2 `CANDIDATE_LINK_ONLY`, 3 `FICTIONAL_CUSTOM`, 2 `AMBIGUOUS_IDENTITY`, 66 `NO_ASSET`, 75 `PENDING`.
+7. **Batch 7 — P3 Market 2/3 (40 identities)**:
+   - Collected 29 `ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL`, 1 `AMBIGUOUS_IDENTITY`, 10 `NO_ASSET`.
+   - Cumulative missing track (269/304): 185 `ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL`, 2 `CANDIDATE_LINK_ONLY`, 3 `FICTIONAL_CUSTOM`, 3 `AMBIGUOUS_IDENTITY`, 76 `NO_ASSET`, 35 `PENDING`.
 
 ## Next Unfinished Batch
-- P3 Market remaining (75 identities: batch 2/3 of 40, batch 3/3 of 35), then External Verification (344), then Legend Restorations (11).
+- P3 Market 3/3 (35 identities), then External Verification (344 in 7 batches of 50), then Legend Restorations (11).
