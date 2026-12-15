@@ -1,3 +1,7 @@
+## 2026-12-15 — MPR10.1-A Batch 9: External Verification 1/7 (50/344 verified)
+
+Verified 50/50 existing external Commons portraits (`VERIFIED_EXISTING`: metadata, licence, author, actual image decode, dimensions, SHA256, blur score). Cumulative: Missing 304/304 (210 eligible local, 2 candidate-only, 3 fictional/custom, 3 ambiguous, 86 no-asset); External 50/344 verified (294 pending); Legend restorations 11 pending. See [progress ledger](mpr10-1/portraits/PROGRESS.md). Next: External Verification 2/7 (50).
+
 ## 2026-12-15 — MPR10.1-A Batch 8: P3 Market 3/3 (35 identities) — all 304 missing portraits processed
 
 Completed Batch 8 (P3 Market 3/3, 35 identities): 25 `ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL`, 10 `NO_ASSET`. Missing track complete (304/304): **210 `ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL`** staged outside live bundle, 2 `CANDIDATE_LINK_ONLY`, 3 `FICTIONAL_CUSTOM`, 3 `AMBIGUOUS_IDENTITY`, 86 `NO_ASSET`. Pending: 344 external portrait verifications, 11 Legend restorations, contact sheets. See [progress ledger](mpr10-1/portraits/PROGRESS.md). Next: External Verification batch 1/7 (50).

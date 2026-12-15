@@ -1,3 +1,7 @@
+## 2026-12-15 — MPR10.1-A Batch 9: External Verification 1/7 (50/344)
+
+Verified 50/50 existing external Commons portraits (`VERIFIED_EXISTING`). Remaining: 294 external verifications, 11 Legend restorations. Next: External Verification 2/7 (50).
+
 ## 2026-12-15 — MPR10.1-A Batch 8: P3 Market 3/3 (all 304 missing portraits processed)
 
 Completed final P3 Market batch (35 identities): 25 staged eligible, 10 `NO_ASSET`. All 304 missing portraits processed: 210 freely licensed Commons portraits staged as `480x624` WebP pending owner approval, 2 `CANDIDATE_LINK_ONLY`, 3 `FICTIONAL_CUSTOM`, 3 `AMBIGUOUS_IDENTITY`, 86 `NO_ASSET`. Next: verify all 344 existing external portraits in batches of 50.
