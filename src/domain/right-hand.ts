@@ -186,3 +186,29 @@ export function rightHandContinuityCopy(continuity:RightHandContinuity|undefined
    "The renewal from last week's briefing is still open. Keep the next card flexible while you review it.";
  }
 }
+
+export function rightHandName(character?:RightHandCharacter|null):string{
+ return character==="BRICK"?"Brick":character==="SYBLE"?"Syble":"Your Right Hand";
+}
+
+export function rightHandLabel(character?:RightHandCharacter|null,topic?:string):string{
+ const speaker=rightHandName(character);
+ return topic?speaker+" · "+topic:speaker;
+}
+
+export function rightHandContractLead(character:RightHandCharacter|null,state:"POSITIVE"|"CAUTION"|"STRAIN"):string{
+ if(character==="BRICK"){
+  if(state==="STRAIN")return "Slow down, boss — look at the guaranteed bill and cash reserve before you put this on paper.";
+  if(state==="CAUTION")return "Workable deal if you watch how often you book them. Keep an eye on the per-date cost.";
+  return "Clean numbers, boss. This fits the books without boxing you in on future cards.";
+ }
+ if(character==="SYBLE"){
+  if(state==="STRAIN")return "Pause before signing, darling — the fixed commitment and reserve hit are tight for your current books.";
+  if(state==="CAUTION")return "Manageable on paper if you pace their dates. Compare likely usage against the full-dates ceiling.";
+  return "Well-structured terms, darling. Your reserve and weekly room stay comfortable on these numbers.";
+ }
+ if(state==="STRAIN")return "Review the fixed guarantee, bonus and cash reserve impact before sending this offer.";
+ if(state==="CAUTION")return "Manageable if appearances are paced; weigh likely usage against the full-dates maximum.";
+ return "These terms fit your current weekly room and cash reserve.";
+}
+

@@ -1,3 +1,7 @@
-# PPW start/resume — MPR9.1 Security and Integrity
+# PPW start/resume — MPR10 The Wrestling Universe
 
-Fetch `multiplayer-readiness/mpr9-1-security-integrity` from origin, verify local HEAD equals remote tip and worktree clean. Based on UNRELEASED MPR9 `ada0c9c0b6f26b7d6fd4d0690b0329e19ab9c3a3`, not main. Read AGENTS, current log entries and [MPR9.1 checklist](MPR9-1-SECURITY-INTEGRITY.md). Fetch pinned independent review `23de17805b39aa527b0b24f6863b0f6ca93456dc` without merging it. Complete all 12 fixes and integrated evidence, including owner clarification: human-to-human talent sharing and bilateral joint Supershow are intentional; repair M4, do not remove. Preserve coherent tested remote checkpoints, single writer and cross-account handover. No production, merge, deployment, live invites, reset, cron, paid calls or MPR10.
+Fetch `multiplayer-readiness/mpr10-wrestling-universe` from origin, verify local HEAD equals remote tip and worktree clean. Based on released a320093b718228e50935066ad2d26913b3f74b59. Read AGENTS.md, top of CURRENT.md and DEVELOPMENT-LOG.md, [MPR10 checklist](MPR10-WRESTLING-UNIVERSE.md), issues #204 and #205. Complete all independent A–F work; gate only material content, balancing and unavailable owner assets. Keep single writer and coherent pushed handover across Antigravity/Codex. Approved film supplied separately; verify hash. No production, deployment, merge, live invites, reset, paid calls or cron. Do not commission independent assessment yet.
+
+## Current handover: Antigravity recovery
+
+Resume from remote MPR10 tip, not commissioning SHA. Recovery implementation 31593e82dcdc9bbc56139220177f77081aba6287. Read [CODEX-CONTINUATION.md](mpr10/CODEX-CONTINUATION.md) before work; its prioritized corrections supplement the full MPR10 checklist. Personal Codex sole writer. Approved PPV MP4 attached separately. Do not redo recovered code.

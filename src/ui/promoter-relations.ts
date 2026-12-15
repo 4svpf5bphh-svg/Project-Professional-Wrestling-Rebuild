@@ -4,7 +4,17 @@ import type {readTalentSharing} from "../db/talent-sharing.js";
 import {createChoiceDialog} from "./choice-dialog.js";
 import {isTelevisionGambit,televisionGambits,televisionGambitCost} from "../domain/television-gambits.js";
 import {arenaPulseIcon} from "./arena-pulse-icons.js";
+import {openPromoterDossier,type PromoterDossierBroadcast} from "./promoter-dossier.js";
+import type {PublicPromoterDossierInput} from "../domain/universe-content-mapping.js";
+import type {PromoterStatement} from "../domain/promoter-dialogue.js";
 import "./promoter-relations.css";
+
+export interface PromoterRelationsDirectory{
+ promotions:readonly PublicPromoterDossierInput[];
+ broadcasts:readonly PromoterDossierBroadcast[];
+ statements?:readonly PromoterStatement[];
+ openResult?:(promotionId:string,showId:string,isYours:boolean)=>void;
+}
 
 type Relations=Awaited<ReturnType<typeof readTalentSharing>>;
 type TalentChoice={personId:string;name:string};
@@ -26,7 +36,12 @@ function element<K extends keyof HTMLElementTagNameMap>(tag:K,text=""){
  return result;
 }
 
-export function openPromoterRelations(port:PromoterRelationsPort,trigger:HTMLElement,initial:"TALENT"|"SHARED"|"MEDIA"="TALENT"){
+export function openPromoterRelations(
+ port:PromoterRelationsPort,
+ trigger:HTMLElement,
+ initial:"TALENT"|"SHARED"|"MEDIA"|"PROMOTERS"="TALENT",
+ directory?:PromoterRelationsDirectory
+){
  if(!trigger.isConnected)return;
  const panel=element("dialog");
  panel.className="ppw-choice-dialog ppw-relations";
@@ -114,7 +129,7 @@ export function openPromoterRelations(port:PromoterRelationsPort,trigger:HTMLEle
   line.append(search,find);
   return [line,matches];
  }
- let tab:"TALENT"|"MEDIA"|"SHARED"=initial;
+ let tab:"TALENT"|"MEDIA"|"SHARED"|"PROMOTERS"=initial;
  const sharedBody=element("div");
  sharedBody.className="ppw-supershow-body";
  let sharedMounted=false;
@@ -251,14 +266,49 @@ export function openPromoterRelations(port:PromoterRelationsPort,trigger:HTMLEle
   mediaTab.setAttribute("aria-pressed",String(tab==="MEDIA"));
   const sharedTab=button("Annual supershow",()=>select("SHARED"));
   sharedTab.setAttribute("aria-pressed",String(tab==="SHARED"));
+  const rivals=directory?.promotions.filter(p=>!p.isYours)??[];
+  const promotersTab=rivals.length?button("Promoters",()=>select("PROMOTERS")):null;
+  if(promotersTab)promotersTab.setAttribute("aria-pressed",String(tab==="PROMOTERS"));
   for(const [control,desk,icon] of [
-   [talentTab,"TALENT","briefcase"],[sharedTab,"SHARED","crown"],[mediaTab,"MEDIA","tv"]
+   [talentTab,"TALENT","briefcase"],[sharedTab,"SHARED","crown"],[mediaTab,"MEDIA","tv"],
+   ...(promotersTab?[[promotersTab,"PROMOTERS","chat"] as const]:[])
   ] as const){
    control.dataset.relationsTab=desk;
    if(desk===tab)control.disabled=false;
    control.prepend(arenaPulseIcon(icon));
   }
-  tabs.append(talentTab,sharedTab,mediaTab);body.append(tabs);
+  tabs.append(talentTab,sharedTab,mediaTab,...(promotersTab?[promotersTab]:[]));body.append(tabs);
+  if(tab==="PROMOTERS"){
+   body.append(element("h3","Rival promoters"),element("p",
+    "Public creative leadership, voice traits and 12-week form for active World promotions. Contracts and private talks stay confidential."));
+   const list=element("div");list.className="ppw-relations-promoters";
+   for(const promo of rivals){
+    const row=element("article");row.className="ppw-relations-promoter-row";
+    const info=element("div");info.className="ppw-relations-promoter-info";
+    info.append(
+     element("strong",promo.ownerName+" · "+promo.promotionName),
+     element("small",promo.tier+" · #"+promo.rank+" reach"+
+      (promo.publicIdentity?" · "+promo.publicIdentity:"")+
+      (promo.recentAverageCrowd!==null?" · Form "+promo.recentAverageCrowd.toFixed(1)+"/100":""))
+    );
+    const open=button("Dossier",()=>{
+     openPromoterDossier({
+      promotion:promo,
+      broadcasts:directory?.broadcasts??[],
+      statements:directory?.statements,
+      trigger:open,
+      openResult:directory?.openResult?(promotionId,showId,isYours)=>{
+       panel.close();directory.openResult?.(promotionId,showId,isYours);
+      }:undefined
+     });
+    });
+    row.append(info,open);
+    list.append(row);
+   }
+   if(!rivals.length)list.append(element("p","No rival promotions listed yet."));
+   body.append(list);
+   return;
+  }
   if(tab==="SHARED"){
    body.append(element("h3","Annual supershow"),element("p",
     "Two human promotions can co-promote one premium event per year. Agree the date, venue and budget, then both approve the card. Split the gate and shared costs. Each promotion covers its own wrestler fees."));

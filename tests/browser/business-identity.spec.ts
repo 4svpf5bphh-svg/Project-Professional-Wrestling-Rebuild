@@ -143,7 +143,7 @@ test("iPhone owner adjusts allocation without spending bank cash or inventing a 
  await expect(page.getByRole("heading",{name:"Set your spending limits"})).toBeHidden();
  await page.getByRole("tab",{name:"Spending"}).click();
  await expect(page.getByRole("heading",{name:"Set your spending limits"})).toBeVisible();
- const options=page.getByRole("group",{name:"Talent Manager budget options"});
+ const options=page.getByRole("group",{name:/(?:Brick|Syble|Your Right Hand) · budget options/});
  await expect(options.locator(".ppw-business-budget-preset")).toHaveCount(3);
  const wages=page.getByRole("spinbutton",{name:"Weekly wrestler wages"});
  const reserves=page.getByRole("spinbutton",{name:"Cash reserve"});

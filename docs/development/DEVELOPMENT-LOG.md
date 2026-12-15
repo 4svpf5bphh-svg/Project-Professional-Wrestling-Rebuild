@@ -1,3 +1,35 @@
+## 2026-12-14 — MPR10 Antigravity recovery / Codex continuation
+
+## 2026-12-14 · MPR10 · hosted runner scope
+
+The prior tip passed authentic Genesis, the Chromium smoke suite and signed WebKit. Removed the misplaced WebKit-helper invocation from the Chromium shell. The same cases remain wired to both engines through their respective helpers. Recheck both mandatory workflows on this tip. [Evidence](mpr10/EVIDENCE.md)
+
+## 2026-12-14 · MPR10 · native signed film verification
+
+A signed playback fixture now measures actual media progress and the timed title boundary in both engines. It verifies unchanged signed request counts, accepts native byte-range media reads, and checks the premium and milestone controls at 320, 390 and 430 px. The existing Chromium request-race assertions remain. Local signed Chromium and all 330 PostgreSQL cases passed. Finish both hosted workflows at the verified tip. [Evidence](mpr10/EVIDENCE.md)
+
+## 2026-12-14 · MPR10 · final adviser routing
+
+Recruitment, renewal and post-show advice now use the active Right Hand throughout. The Contract Desk exposes fixed wages, per-date fees and a clearly labelled usage example while preserving the specialist’s estimates and delegation. The signed rest fixture has its own host process to isolate the cached World configuration across journeys. Signed playback, exact financial evidence and the final hosted gates are tracked in [evidence](mpr10/EVIDENCE.md).
+
+## 2026-12-14 · MPR10 · integrated verification candidate
+
+All three 26-week authentic finance cases certified. Morgan Hartley used the actual delegated queue for 12 activated renewals. All 39 company balances reconcile. The matched 13-company benchmark preserves the release’s SQL and request counts. Signed player checks and original cinematic and portrait findings are in [evidence](mpr10/EVIDENCE.md). Verify rebuild and authentic Genesis must finish at the same exact remote tip. Owner choices remain gated.
+
+## 2026-12-14 · MPR10 · player experience and asset audit
+
+Rest requests fence replays and respect the real contract window. Rival dossiers use published evidence and existing identities. The Wire checks near-fall paraphrases together with material falsehoods. The portrait inventory now uses actual Genesis and Legend IDs and includes approved bundle frames. Next, record the matched 26-week financial assessment, complete signed playback and run both hosted gates on the integrated tip. [Evidence](mpr10/EVIDENCE.md)
+
+## 2026-12-14 · MPR10 · approved Premium Live
+
+The approved mobile film replaces the default Premium Live clip. Source verification passed for all 12 films. The six original milestone and opening films were sampled and two owner replacement files identified. The recovery workflows were cancelled, and the continuation checkpoint exposed a stale Chromium contract-label assertion. See [evidence](mpr10/EVIDENCE.md). Next, finish signed playback, rest and dossier regressions, and the matched financial assessment.
+
+Sonnet rescued unfinished implementation at 31593e82dcdc9bbc56139220177f77081aba6287 (60 files, one commit). A–D reported implemented and targeted tests passed individually; not release-certified. B local portrait inventory/contact sheets, 344 remote images uninspected, cinematic logo audit/approved film integration pending; E raw 26-week runs invalid as three-way comparison (all disciplined/delegated offers rejected; recommendation submitted manually, recurring ledger misreads wages/staff); F evidence and full integrated verification pending. Hosted runs 49408086753 / 49408087020 launched on recovery. See [continuation](mpr10/CODEX-CONTINUATION.md) and [recovery note](mpr10/RECOVERY-CHECKPOINT.md). Personal Codex sole writer; owner-approved PPV attachment verified separately, no unapproved content/finance changes. No production or cron.
+
+## 2026-12-14 — MPR10 commissioned
+
+MPR9+9.1 released PR #206 at a320093b718228e50935066ad2d26913b3f74b59, Vercel READY with production alias, exact candidate 0a57a9a43cc47856f9540574eb9ea0dc131fdad4 passed 49369973878/49369973907. Recovery branch br-restless-bird-zarq6qv6; 179 original projections and 31,969 rows preserved at migration, Y2 W3 OPEN rev1696. Managed invitations and cron remain disabled. Owner approved exceptional recovery consent and preserved obligations/fresh rejoin policies. MPR10 sole active assignment on `multiplayer-readiness/mpr10-wrestling-universe` from released main, issues #204/#205. [Full checklist](MPR10-WRESTLING-UNIVERSE.md). Antigravity first writer, no production or paid calls. Content/economy changes and owner assets gated; continue all independent implementation.
+
 ## 2026-12-14 · MPR9.1 · Hosted verification time budget
 
 Authentic Genesis 49363892033 passed. Verify rebuild 49363891910 passed signed gameplay, iPhone emulation, WebKit and PostgreSQL handover. GitHub cancelled the main job at its 28-minute deadline during Programme acceptance. The subsequent 52-week and matched TV checks were skipped. The main job now has 40 minutes, with each existing test and annual command bound in force. [Evidence](mpr9-1/EVIDENCE.md)

@@ -1139,3 +1139,7 @@ Matched original-main seed 20261213 certified 52 weeks on both builds. All 13 pr
 ## MPR9.1 authorization cost
 
 The authentic workload used seed 20261019 and 13 promotions. Normal lock at two and five managers used 1,617 and 1,732 SQL statements, changing 1,848 and 1,858 rows respectively. Each published 14 shows in one edition. Authorization adds bounded checks to signed operations. [Matched workload](../mpr9-1/EVIDENCE.md#matched-workload)
+
+## MPR10 recruitment and delegation pilot
+
+Three matched 26-week original-main fixtures used Northstar Pro and a fixed 13-show venue calendar. Cash reconciled across 39 promotions. The disciplined policy signed three new talents and retained 11 incumbents. The parallel Talent Manager policy signed the same three talents and activated all 12 renewals through the existing staff queue. The star roster used 29 purchased dates and earned a higher mean match rating with lower closing cash. The calendar reached the end of both originally imported contract cohorts. Annual standing and longer-term roster continuity are outside the pilot. The measured figures, terms and reproducible command are in the [assessment](../mpr10/FINANCIAL-ASSESSMENT.md).

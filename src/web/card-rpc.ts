@@ -36,7 +36,7 @@ import {calendarAsActor,upsertCalendarAsActor,archiveCalendarAsActor,
  staffWorkspaceAsActor,promotionRecordBookAsActor,setStaffContinuityAsActor,setGorillaPolicyAsActor,gorillaWorkspaceAsActor,saveGorillaShowAsActor,hireTalentManagerAsActor,releaseTalentManagerAsActor,hireStaffAsActor,releaseStaffAsActor,renewStaffAsActor,industryWorldAsActor,industryFeaturedAsActor,industryNewsAsActor,worldHeritageAsActor,legendsVaultAsActor,legendRevealSeenAsActor,olderWorldMomentsAsActor,kayfabeWorkspaceAsActor,achievementsWorkspaceAsActor,claimKayfabeWeekAsActor,kayfabeActionAsActor,worldTalentRankingsAsActor,worldCareerSearchAsActor,
  submitContractOfferAsActor,requestAdditionalDatesAsActor,cancelDateRequestAsActor,
  proposeRenewalAsActor,setContractExpiryInstructionAsActor,withdrawRenewalAsActor,withdrawContractOfferAsActor,
- backstagePromisesAsActor,portablePersonaAsActor,requestPersonaAsActor,backstageDecisionAsActor,markBackstageReadAsActor,markBackstageWorldMailReadAsActor,chooseBackstageStoryFollowUpAsActor,replyToBroadcasterAsActor,respondBackstageStaffAsActor,respondStaffDisagreementAsActor,respondBackstageFreeAgentAsActor,respondPartnerMediationAsActor,backstageArchiveAsActor,
+ backstagePromisesAsActor,portablePersonaAsActor,requestPersonaAsActor,backstageDecisionAsActor,proposeBackstageRestAsActor,markBackstageReadAsActor,markBackstageWorldMailReadAsActor,chooseBackstageStoryFollowUpAsActor,replyToBroadcasterAsActor,respondBackstageStaffAsActor,respondStaffDisagreementAsActor,respondBackstageFreeAgentAsActor,respondPartnerMediationAsActor,backstageArchiveAsActor,
  tagTeamWorkspaceAsActor,createTagTeamAsActor,disbandTagTeamAsActor,nameTagTeamAsActor,createTrioAsActor,
  workingConnectionsAsActor,stableChoicesAsActor,stableWorkspaceAsActor,createStableAsActor,addStableMemberAsActor,
  removeStableMemberAsActor,disbandStableAsActor,
@@ -581,6 +581,11 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
    throw new Error("Invalid Backstage decision");
   return backstageDecisionAsActor(context,{worldId,promotionId,requestId,
    expectedRevision,conversationId:id("conversationId"),decision:p.decision as BackstageDecision});
+ }
+ if(method==="backstageRest"){
+  if(p.weeks!==1&&p.weeks!==2)throw new Error("Invalid rest duration");
+  return proposeBackstageRestAsActor(context,{worldId,promotionId,requestId,
+   expectedRevision,personId:id("personId"),weeks:p.weeks});
  }
  if(method==="requestPersona")return requestPersonaAsActor(context,{
   worldId,promotionId,requestId,expectedRevision,

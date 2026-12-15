@@ -1,4 +1,4 @@
-import {chooseRightHand,showRightHandHistory} from "../../../src/ui/right-hand.js";
+import {chooseRightHand,setActiveRightHand,showRightHandHistory} from "../../../src/ui/right-hand.js";
 import type {RightHandBrief,RightHandPreference} from "../../../src/domain/right-hand.js";
 import {mountWorldHomePage} from "../../../src/web/home-browser.js";
 import "./workspace-styles.js";
@@ -42,6 +42,7 @@ import "../arena-pulse-management-v22.css";
 import "../arena-pulse-login.css";
 import "../../../src/ui/choice-dialog.css";
 import "../../../src/ui/legacy-artwork.css";
+import "../../../src/ui/promoter-dossier.css";
 import {managementArtwork} from "../../../src/ui/v22-management-art.js";
 import {closeCinematic,cinematicPreferences,cinematicsEnabled,playCinematic} from "../../../src/ui/cinematic-player.js";
 import {guideStep,qualifiesForFirstShow,renderFirstShowGuide,type FirstShowProgress,type FirstShowStep} from "./first-show-guide.js";
@@ -80,7 +81,7 @@ const revisionCheckInterval=1500;
 let drawerExpanded=false;
 
 // Private one-shot navigation target; no wrestler IDs in URLs or storage.
-let pendingBackstageThread:{personId:string;conversationId?:string}|null=null;
+let pendingBackstageThread:{personId:string;conversationId?:string;topic?:"REST"|"GIMMICK"}|null=null;
 let backstageReturnSection:HostSection="home";
 // Annotate only authenticated, same-promotion host entries. Preserve private
 // booking/results state and never navigate back out of PPW on a direct link.
@@ -274,14 +275,14 @@ function commandAccepted(result:unknown){
   ["APPLIED","REPLAYED"].includes(String((result as {status?:unknown}).status));
 }
 /** Mobile shell is independent of the workspace root and remains accessible. */
-function openSection(section:HostSection,focus?:HomeAttentionFocus,personId?:string,conversationId?:string){
+function openSection(section:HostSection,focus?:HomeAttentionFocus,personId?:string,conversationId?:string,topic?:"REST"|"GIMMICK"){
  const wasDrawerOpen=drawerExpanded;
  drawerExpanded=false;
  if(section==="backstage"){
    const previous=readHostSection(location.hash);
    if(previous!=="backstage")backstageReturnSection=previous;
   }
-  pendingBackstageThread=section==="backstage"&&personId?{personId,conversationId}:null;
+  pendingBackstageThread=section==="backstage"&&personId?{personId,conversationId,topic}:null;
  const target=section==="contracts"&&(focus==="EXPIRING"||focus==="PENDING")?
   contractAttentionHash(focus):
   section==="planner"&&focus==="CARD"?plannerCardHash:
@@ -383,10 +384,12 @@ function chooseAssistant(){
   const saved=await call("setRightHand",preference) as RightHandPreference;
   if(session!==current)return;
   promotion.rightHand={...saved,items:[],weekIndex:(current.overview.world.year-1)*52+current.overview.world.week-1};
+  setActiveRightHand(saved.character);
   const updated=await call("overview").catch(()=>null) as PlayerWorldOverview|null;
   if(session!==current)return;
   if(updated?.promotion?.id===promotion.id&&observeWorld(updated.world)){
    current.overview=updated;
+   setActiveRightHand(updated.promotion.rightHand?.character??saved.character);
    updateShellUnread(updated);
   }
   if(["home","settings"].includes(readHostSection(location.hash)))
@@ -851,7 +854,8 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
    }
   });
  };
- restoreHostScroll(view,priorScroll);
+ if(!backstageThread)restoreHostScroll(view,priorScroll);
+ else{cancelScrollRestore();window.scrollTo(0,0);}
  if(moveFocus)view.focus({preventScroll:true});
  switch(section){
   case "home":{
@@ -1036,7 +1040,7 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
      const count=attention?.backstageUnreadCount??0;
      if(attention&&count>0&&count<99)attention.backstageUnreadCount=count-1;
      updateShellUnread(currentSession.overview);
-    },showId=>openBooking(showId)).then(mounted=>{
+    },showId=>openBooking(showId),backstageThread?.topic).then(mounted=>{
      if(mounted&&view.isConnected&&hostVisit?.id===visit)retainWorkspace(view,section);
     });
     break;
@@ -1144,15 +1148,16 @@ window.addEventListener("beforeunload",event=>{
 });
 window.addEventListener("ppw:session-lost",()=>{void loadSession();});
 window.addEventListener("ppw:open-backstage",event=>{
- const {personId,conversationId}=(event as CustomEvent<{personId?:unknown;conversationId?:unknown}>).detail??{};
+ const {personId,conversationId,topic}=(event as CustomEvent<{personId?:unknown;conversationId?:unknown;topic?:unknown}>).detail??{};
+ const validTopic=topic==="REST"||topic==="GIMMICK"?topic:undefined;
  if(typeof personId==="string"&&personId.length>0&&personId.length<=128)
-  openSection("backstage",undefined,personId,typeof conversationId==="string"?conversationId:undefined);
+  openSection("backstage",undefined,personId,typeof conversationId==="string"?conversationId:undefined,validTopic);
 });
 
 async function loadSession(){
  const sequence=++sessionReadSequence;
  const previous=session;
- session=null;worldPosition=null;revisionProbe=null;shellWeekIndex=0;
+ session=null;worldPosition=null;revisionProbe=null;shellWeekIndex=0;setActiveRightHand(null);
  closeCinematic();closeAccountProfile();
  document.querySelector(".ppw-launch-splash")?.remove();
  document.querySelectorAll<HTMLDialogElement>("dialog[open]").forEach(dialog=>dialog.close());
@@ -1174,7 +1179,7 @@ async function loadSession(){
   if(sequence!==sessionReadSequence)return;
   if(r.status===401){
    for(const workspace of suspendedBookings.values())workspace.controller?.destroy();
-   session=null;confirmedOwnerName=null;suspendedBookings.clear();showLogin();return;
+   session=null;confirmedOwnerName=null;suspendedBookings.clear();setActiveRightHand(null);showLogin();return;
   }
   if(!r.ok)throw new Error("Your promotion is unavailable. Check your connection.");
   const incoming=await r.json() as SessionView;
@@ -1192,6 +1197,7 @@ async function loadSession(){
   session=incoming;
   if(!session||!session.csrfToken||!session.worldId||!session.overview)
    throw new Error("Incomplete game session");
+  setActiveRightHand(session.overview.promotion?.rightHand?.character??null);
   worldPosition=session.overview.world;
   shellWeekIndex=(worldPosition.year-1)*52+worldPosition.week;
   lastRevisionCheck=performance.now();

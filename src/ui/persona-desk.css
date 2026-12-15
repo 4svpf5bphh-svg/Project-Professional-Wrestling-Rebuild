@@ -245,7 +245,14 @@
  * and read receipts remain legible without fixed toolbars or another fetch. */
 .ppw-messenger-thread .ppw-persona-chat{height:min(82dvh,830px);min-height:420px;
  max-height:calc(100dvh - 110px);overflow-y:auto;overscroll-behavior-y:contain;
- scroll-padding-top:75px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+ scroll-padding-top:75px;scroll-padding-bottom:96px;padding-bottom:calc(18px + env(safe-area-inset-bottom));
+ scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.ppw-messenger-thread .ppw-persona-bubble,.ppw-messenger-thread .ppw-backstage-composer{
+ scroll-margin-top:76px;scroll-margin-bottom:96px}
+.ppw-backstage-rest-composer{display:grid;gap:8px}
+.ppw-backstage-rest-meta{margin:0;font-size:12px;line-height:1.45;color:#b8d0e2}
+.ppw-backstage-rest-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(max-width:360px){.ppw-backstage-rest-actions{grid-template-columns:1fr}}
 .ppw-messenger-thread .ppw-backstage-phone-header{position:sticky;top:0;
  z-index:3;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 .ppw-messenger .ppw-backstage-sent-stamp{align-self:flex-end;color:#84b9ea;

@@ -143,7 +143,8 @@ export function playLegendDiscovery(scope:CinematicScope|undefined,
 
 export function playBroadcastIntro(branding:BroadcastBranding,onFinish?:(fallback:boolean)=>void){
  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return false;
- return playFilm("Broadcast introduction","/cinematics/broadcast-v1/intro-"+branding.id+".mp4",
+ const version=branding.id==="premium-live"?"?v=2":"";
+ return playFilm("Broadcast introduction","/cinematics/broadcast-v1/intro-"+branding.id+".mp4"+version,
   onFinish,undefined,branding);
 }
 
@@ -220,9 +221,10 @@ function playFilm(title:string,source:string,onFinish?:((fallback:boolean)=>void
  });
  video.addEventListener("ended",()=>finish(false));
  video.addEventListener("error",()=>finish(true));
+ dialog.tabIndex=-1;
  document.body.append(dialog);
  try{dialog.showModal();}catch{finish(true);return true;}
- skip.focus();
+ (branding?skip:dialog).focus({preventScroll:true});
  // Standalone MP4s are outside the PWA shell and /assets caches.
  timeOut(branding||legendDiscovery?5000:25000);
  video.src=source;

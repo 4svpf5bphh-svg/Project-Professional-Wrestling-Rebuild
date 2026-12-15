@@ -65,6 +65,8 @@ export interface PersonaDeskPort{
  archiveThread(personId:string,archived:boolean):Promise<unknown>;
  decide(input:{conversationId:string;decision:BackstageDecision;
   requestId:string;expectedRevision:number}):Promise<unknown>;
+ proposeRest?(input:{personId:string;weeks:1|2;
+  requestId:string;expectedRevision:number}):Promise<unknown>;
  request(input:{personId:string;gimmickId:string;
   requestId:string;expectedRevision:number}):Promise<unknown>;
  openWrestler?(personId:string):void;
@@ -81,7 +83,8 @@ const button=(title:string,action:()=>void,disabled=false)=>{
 export function mountPersonaDesk(root:HTMLElement,
  port:PersonaDeskPort,onBack?:()=>void,
  onOpenProgrammes?:(personId:string,opponentId:string)=>void,
- initialInboxFilter:"ALL"|"UNREAD"="ALL",initialPersonId?:string,initialConversationId?:string){
+ initialInboxFilter:"ALL"|"UNREAD"="ALL",initialPersonId?:string,initialConversationId?:string,
+ initialTopic?:"REST"|"GIMMICK"){
  // Keep the company inbox in memory while the manager opens a wrestler thread.
  let inboxWorldMessages:WorldMail[]|null=null;
  let inboxWorldRevision:number|null=null;
@@ -89,7 +92,8 @@ export function mountPersonaDesk(root:HTMLElement,
  let companyInboxPreviouslyLoaded=false;
  let view:View|null=null,loading=false,error="",chosen:string|null=null,
  search="",answer:string|null=null,personId:string|undefined;
- let pane:"INBOX"|"THREAD"|"PROFILE"|"PEOPLE"|"STAFF_CONTACT"|"WORLD_THREAD"|"PROMISES"|"LOCKER_ROOM"=initialPersonId?"THREAD":"INBOX";
+ let pane:"INBOX"|"THREAD"|"PROFILE"|"PEOPLE"|"STAFF_CONTACT"|"WORLD_THREAD"|"PROMISES"|"LOCKER_ROOM"=
+  initialPersonId?(initialTopic==="GIMMICK"?"PROFILE":"THREAD"):"INBOX";
  let promiseView:PromiseBookView="OUTSTANDING";
  let promiseBook:Awaited<ReturnType<typeof readBackstagePromiseBook>>|null=null;
  let promiseBusy=false,promiseError="";
@@ -137,11 +141,13 @@ export function mountPersonaDesk(root:HTMLElement,
  };
  let directoryStaffId:string|undefined;
  let lastInboxScroll=0;
- let scrollToLatest=false;
+ let scrollToLatest=Boolean(initialPersonId&&!initialConversationId&&initialTopic!=="GIMMICK");
+ let restTopicActive=initialTopic==="REST";
  let conversationToFocus=initialConversationId;
  let pendingDecision:{conversationId:string;decision:BackstageDecision;revision:number;requestId:string}|null=null;
+ let pendingRest:{personId:string;weeks:1|2;revision:number;requestId:string}|null=null;
  let pendingPitch:{personId:string;gimmickId:string;revision:number;requestId:string}|null=null;
- let gimmickExpanded=false,showAllGimmicks=false;
+ let gimmickExpanded=initialTopic==="GIMMICK",showAllGimmicks=false;
  // Private read/archive receipts change presentation, not the wrestler's
  // simulation. Keep the current bounded inbox rather than loading it twice.
  function updateIncoming(person:string,
@@ -201,7 +207,7 @@ export function mountPersonaDesk(root:HTMLElement,
    detail:contact.latestIncoming?.archived?"Archived conversation":
     contact.latestIncoming||contact.lastMessage?"Conversation":"No messages yet",
    open:()=>{
-    peopleFocus=contact.personId;threadFromPeople=true;pane="THREAD";void load(contact.personId);
+    peopleFocus=contact.personId;threadFromPeople=true;restTopicActive=false;scrollToLatest=true;pane="THREAD";void load(contact.personId);
    }
   }));
   const staff=inboxStaff.map(contact=>({
@@ -269,6 +275,7 @@ export function mountPersonaDesk(root:HTMLElement,
  async function load(id?:string){
   personId=id;loading=true;render();
   if(pendingDecision&&id!==view?.personId)pendingDecision=null;
+  if(pendingRest&&id!==view?.personId)pendingRest=null;
   if(pendingPitch&&id!==view?.personId)pendingPitch=null;
   try{
    view=withInboxWorldMessages(await port.load(id),id);
@@ -326,6 +333,30 @@ export function mountPersonaDesk(root:HTMLElement,
   }catch(e){
    const reason=e instanceof Error?e.message:"Unable to send reply";
    error=(pendingDecision?"Your reply was not confirmed. Retrying sends the same message. ":"")+reason;
+  }
+  finally{loading=false;render();}
+ }
+ async function proposeRest(weeks:1|2){
+  if(loading||!view?.personId||!view.canEdit||!port.proposeRest)return;
+  const selected=view.personId,revision=view.worldRevision;
+  if(!pendingRest||pendingRest.personId!==selected||
+   pendingRest.weeks!==weeks||pendingRest.revision!==revision)
+   pendingRest={personId:selected,weeks,revision,requestId:crypto.randomUUID()};
+  const requestId=pendingRest.requestId;
+  loading=true;error="";answer=null;render();
+  try{
+   const response=await port.proposeRest({personId:selected,weeks,requestId,
+    expectedRevision:revision}) as {status?:string};
+   if(response?.status==="STALE"){pendingRest=null;
+    throw Error("The World changed. Refresh the conversation before proposing rest.");
+   }
+   if(response?.status!=="APPLIED"&&response?.status!=="REPLAYED")
+    throw Error("Rest discussion not confirmed. Retrying will reuse your original offer.");
+   view=withInboxWorldMessages(await port.load(selected),selected);
+   pendingRest=null;restTopicActive=false;scrollToLatest=true;answer=null;
+  }catch(e){
+   const reason=e instanceof Error?e.message:"Unable to discuss rest";
+   error=(pendingRest?"Rest discussion not confirmed. Retrying sends the same offer. ":"")+reason;
   }
   finally{loading=false;render();}
  }
@@ -1230,6 +1261,7 @@ export function mountPersonaDesk(root:HTMLElement,
     const stamp=incoming?" · "+managementWeek(incoming.last_activity_week_index??incoming.created_week_index):"";
      const item=button("",()=>{
       lastInboxScroll=entries.scrollTop;
+      restTopicActive=false;scrollToLatest=true;
       pane="THREAD";if(active&&unread)void load(wrestler.personId);
        else if(active)render();else void load(wrestler.personId);
     });
@@ -1602,8 +1634,11 @@ export function mountPersonaDesk(root:HTMLElement,
     prior.respondedWeekIndex!==null&&prior.respondedWeekIndex<item.createdWeekIndex&&
     (prior.decision==="TALK"||prior.settledWeekIndex!==null&&prior.settledWeekIndex<item.createdWeekIndex));
    const stamp=managementWeek(item.createdWeekIndex);
-   chat.append(el("small","ppw-backstage-date",stamp),
-    el("div","ppw-persona-bubble ppw-persona-in",backstageMessage(item.kind,{observedMatchShows:item.observedMatchShows,
+   const managerInitiatedRest=item.kind==="REST_REQUEST"&&
+    (item.assessmentReason==="MANAGER_INITIATED_REST"||item.assessmentReason==="MANAGER_INITIATED_REST_DECLINED");
+   chat.append(el("small","ppw-backstage-date",stamp));
+   if(!managerInitiatedRest){
+    chat.append(el("div","ppw-persona-bubble ppw-persona-in",backstageMessage(item.kind,{observedMatchShows:item.observedMatchShows,
      averageCrowd:item.averageCrowd,
      partnerName:view.roster.find(x=>x.personId===item.relatedPersonId)?.name,
      verifiedSinglesShows:item.verifiedSinglesShows,
@@ -1619,9 +1654,10 @@ export function mountPersonaDesk(root:HTMLElement,
      careerStage:item.careerStageAtRequest as
       "PROSPECT"|"PRIME"|"VETERAN"|"SPECIAL_ATTRACTION"|null,
      createdWeekIndex:item.createdWeekIndex,personality:item.personality,priorConversation},item.conversationId,speaker,item.editorialMessage)));
-   if(item.conversationId===conversationToFocus){
-    focusedMessage=chat.lastElementChild as HTMLElement;
-    focusedMessage.tabIndex=-1;
+    if(item.conversationId===conversationToFocus){
+     focusedMessage=chat.lastElementChild as HTMLElement;
+     focusedMessage.tabIndex=-1;
+    }
    }
    if(item.followThroughWeekIndex!==null)
     chat.append(el("small","ppw-backstage-promise",
@@ -1640,8 +1676,14 @@ export function mountPersonaDesk(root:HTMLElement,
      " · "+item.observedMatchShows+" matches together; "+
      item.observedFeaturedShows+" featured"));
    if(item.decision){
-    chat.append(el("div","ppw-persona-bubble ppw-persona-out",
-     backstageManagerReply(item.decision,item.kind,item.dueWeekIndex)));
+    const managerLine=item.assessmentReason==="MANAGER_INITIATED_REST_DECLINED"?
+     "Let’s discuss a short break from our cards to manage your workload.":
+     backstageManagerReply(item.decision,item.kind,item.dueWeekIndex);
+    chat.append(el("div","ppw-persona-bubble ppw-persona-out",managerLine));
+    if(managerInitiatedRest&&item.conversationId===conversationToFocus){
+     focusedMessage=chat.lastElementChild as HTMLElement;
+     focusedMessage.tabIndex=-1;
+    }
     if(item.respondedWeekIndex!==null)
      chat.append(el("small","ppw-backstage-sent-stamp","Sent · Y"+
       (Math.floor(item.respondedWeekIndex/52)+1)+" W"+
@@ -1656,11 +1698,17 @@ export function mountPersonaDesk(root:HTMLElement,
      item.editorialReplyWeekIndex>item.respondedWeekIndex)
      chat.append(el("small","ppw-backstage-sent-stamp",
       "Reply · "+managementWeek(item.editorialReplyWeekIndex)));
-    chat.append(el("div","ppw-persona-bubble ppw-persona-in",settled
-     ?"I'll look for it on the card by "+managementWeek(item.dueWeekIndex!)+"."
-     :item.status==="PROMISED"
-      ?(item.editorialReply??("I'll look for it on the card by "+managementWeek(item.dueWeekIndex!)+"."))
-      :backstageReply(item.decision,item.status,item.kind,speaker,item.editorialTone,item.editorialReply)));
+    const agreedRest=item.decision==="AGREE_REST";
+    const initialReply=item.assessmentReason==="MANAGER_INITIATED_REST_DECLINED"?
+     "I’m fresh and ready to work right now. Keep me in the mix for the cards instead.":
+     agreedRest?
+      (settled?"Good. Let’s check in once I’ve had a chance to recover.":
+       backstageReply(item.decision,item.status,item.kind,speaker,item.editorialTone,item.editorialReply)):
+     settled?"I'll look for it on the card by "+managementWeek(item.dueWeekIndex!)+".":
+     item.status==="PROMISED"?
+      (item.editorialReply??("I'll look for it on the card by "+managementWeek(item.dueWeekIndex!)+".")):
+      backstageReply(item.decision,item.status,item.kind,speaker,item.editorialTone,item.editorialReply);
+    chat.append(el("div","ppw-persona-bubble ppw-persona-in",initialReply));
     if(settled){
      if(item.settledWeekIndex!=null)chat.append(el("small","ppw-backstage-sent-stamp",
       "Follow-up · "+managementWeek(item.settledWeekIndex)));
@@ -1783,6 +1831,36 @@ export function mountPersonaDesk(root:HTMLElement,
      "I'd rather keep the character that I've built.");
    chat.append(out,response);
   }
+  const currentWeekIndex=(view.worldYear-1)*52+view.worldWeek-1;
+  const activeRest=view.conversations.find(c=>
+   c.decision==="AGREE_REST"&&c.status==="PROMISED"&&c.dueWeekIndex!==null&&c.dueWeekIndex>=currentWeekIndex);
+  const pendingRestRequest=view.conversations.find(c=>c.kind==="REST_REQUEST"&&c.status==="PENDING");
+  const recentRestDiscussion=view.conversations.some(c=>
+   c.kind==="REST_REQUEST"&&c.createdWeekIndex>=currentWeekIndex-3);
+  let restComposer:HTMLElement|undefined;
+  if(wrestler?.isCurrent!==false&&wrestler?.status==="ACTIVE"&&port.proposeRest){
+   if(activeRest){
+    const activeNote=el("div","ppw-backstage-chapter");
+    activeNote.dataset.commitmentStage="PLANNED";
+    activeNote.append(el("strong","","Agreed rest in place"),
+     el("span","","Off your cards through "+managementWeek(activeRest.dueWeekIndex!)+". Head Booker will skip them and omission penalties are suspended."));
+    chat.append(activeNote);
+   }else if(!pendingRestRequest&&!recentRestDiscussion&&view.canEdit){
+    const composer=el("section","ppw-backstage-composer ppw-backstage-rest-composer");
+    composer.setAttribute("aria-label","Discuss rest");
+    composer.append(el("span","ppw-backstage-composer-caption","DISCUSS REST · WORKLOAD & RECOVERY"));
+    const fatigueText=wrestler.fatigue!=null?"Current fatigue "+Math.round(wrestler.fatigue)+"/100. ":"";
+    composer.append(el("p","ppw-backstage-rest-meta",
+     fatigueText+"Agreeing a short rest keeps them off your cards through the agreed week, protects morale/omission standing and lets them recover naturally. Fresh wrestlers may decline."));
+    const restActions=el("div","ppw-backstage-rest-actions");
+    const oneWeek=button("Agree 1-week rest",()=>void proposeRest(1),loading);
+    const twoWeeks=button("Agree 2-week rest",()=>void proposeRest(2),loading);
+    restActions.append(oneWeek,twoWeeks);
+    composer.append(restActions);
+    chat.append(composer);
+    restComposer=composer;
+   }
+  }
   if(answer){const reply=el("div","ppw-persona-bubble ppw-persona-in",answer);
    reply.setAttribute("role","status");chat.append(reply);}
   if(chat.querySelectorAll(".ppw-persona-bubble, .ppw-backstage-chapter").length>=4)
@@ -1799,14 +1877,25 @@ export function mountPersonaDesk(root:HTMLElement,
      return;
     }
    }
+   const isSameThread=preservedThreadPerson===view?.personId;
+   const shouldScrollLatest=scrollToLatest||!isSameThread;
+   const latestTarget=restTopicActive&&restComposer?restComposer:
+    chat.querySelector<HTMLElement>(".ppw-backstage-composer:last-of-type")??
+    chat.querySelector<HTMLElement>(".ppw-persona-bubble:last-of-type")??
+    (chat.lastElementChild as HTMLElement|null);
    // iPhone: the document owns the only vertical scroll. The old nested flex
    // scroller could trap touch gestures before later messages were reachable.
    // Keep the independent pane for larger screens.
    if(getComputedStyle(chat).overflowY==="visible"){
-    if(scrollToLatest)chat.lastElementChild?.scrollIntoView({block:"end"});
-    else if(previousScroll!==null)window.scrollTo(0,previousDocumentScroll);
-   }else chat.scrollTop=scrollToLatest?chat.scrollHeight:
-    previousScroll??chat.scrollHeight;
+    if(shouldScrollLatest){
+     latestTarget?.scrollIntoView({block:"end"});
+     if(restTopicActive&&restComposer)restComposer.querySelector<HTMLButtonElement>("button")?.focus({preventScroll:true});
+    }else if(previousScroll!==null)window.scrollTo(0,previousDocumentScroll);
+   }else{
+    chat.scrollTop=shouldScrollLatest?chat.scrollHeight:previousScroll??chat.scrollHeight;
+    if(shouldScrollLatest&&restTopicActive&&restComposer)
+     restComposer.querySelector<HTMLButtonElement>("button")?.focus({preventScroll:true});
+   }
    scrollToLatest=false;
   });
  }

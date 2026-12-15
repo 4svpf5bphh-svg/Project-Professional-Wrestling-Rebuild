@@ -1,0 +1,2768 @@
+[
+  {
+    "scenario": "SPLURGE",
+    "weeks": 26,
+    "unavailableTargets": [
+      "PAC",
+      "The Undertaker",
+      "Undertaker"
+    ],
+    "offersSubmitted": 10,
+    "offerLog": [
+      {
+        "week": 1,
+        "personId": "person-0210",
+        "name": "Místico",
+        "family": "LIMITED_NON_EXCLUSIVE",
+        "weekly": 3050,
+        "fee": 11650,
+        "dates": 40,
+        "weeks": 52,
+        "bonus": 4050,
+        "submitted": true
+      },
+      {
+        "week": 1,
+        "personId": "person-0300",
+        "name": "KENTA",
+        "family": "LIMITED_NON_EXCLUSIVE",
+        "weekly": 3150,
+        "fee": 12000,
+        "dates": 40,
+        "weeks": 52,
+        "bonus": 4150,
+        "submitted": true
+      },
+      {
+        "week": 2,
+        "personId": "person-0283",
+        "name": "Matt Hardy",
+        "family": "LIMITED_NON_EXCLUSIVE",
+        "weekly": 3650,
+        "fee": 12000,
+        "dates": 40,
+        "weeks": 52,
+        "bonus": 4900,
+        "submitted": true
+      },
+      {
+        "week": 2,
+        "personId": "person-0287",
+        "name": "Nic Nemeth",
+        "family": "LIMITED_NON_EXCLUSIVE",
+        "weekly": 3050,
+        "fee": 11650,
+        "dates": 40,
+        "weeks": 52,
+        "bonus": 4050,
+        "submitted": true
+      },
+      {
+        "week": 3,
+        "personId": "person-0224",
+        "name": "El Desperado",
+        "family": "LIMITED_NON_EXCLUSIVE",
+        "weekly": 2850,
+        "fee": 10850,
+        "dates": 40,
+        "weeks": 52,
+        "bonus": 3800,
+        "submitted": true
+      },
+      {
+        "week": 3,
+        "personId": "person-0177",
+        "name": "Josh Alexander",
+        "family": "LIMITED_NON_EXCLUSIVE",
+        "weekly": 2850,
+        "fee": 10950,
+        "dates": 40,
+        "weeks": 52,
+        "bonus": 3800,
+        "submitted": true
+      },
+      {
+        "week": 4,
+        "personId": "person-0284",
+        "name": "Moose",
+        "family": "LIMITED_NON_EXCLUSIVE",
+        "weekly": 2750,
+        "fee": 10550,
+        "dates": 40,
+        "weeks": 52,
+        "bonus": 3650,
+        "submitted": true
+      },
+      {
+        "week": 4,
+        "personId": "person-0158",
+        "name": "Gabe Kidd",
+        "family": "LIMITED_NON_EXCLUSIVE",
+        "weekly": 2700,
+        "fee": 10350,
+        "dates": 40,
+        "weeks": 52,
+        "bonus": 3600,
+        "submitted": true
+      },
+      {
+        "week": 5,
+        "personId": "person-0566",
+        "name": "Syuri",
+        "family": "LIMITED_NON_EXCLUSIVE",
+        "weekly": 3100,
+        "fee": 11950,
+        "dates": 40,
+        "weeks": 52,
+        "bonus": 4150,
+        "submitted": true
+      },
+      {
+        "week": 6,
+        "personId": "person-0634",
+        "name": "Tessa Blanchard",
+        "family": "LIMITED_NON_EXCLUSIVE",
+        "weekly": 2650,
+        "fee": 10200,
+        "dates": 40,
+        "weeks": 52,
+        "bonus": 3550,
+        "submitted": true
+      }
+    ],
+    "summary": {
+      "promos": [
+        {
+          "promotion_id": "promotion-001",
+          "name": "WWE",
+          "tier": "GLOBAL",
+          "management_mode": "AI",
+          "cash": "86088273",
+          "debt": "0",
+          "media_reach": 100,
+          "weekly_media_income": "700981",
+          "weekly_sponsor_income": "564264",
+          "weekly_fixed_overhead": "897570",
+          "last_weekly_net": "-332800",
+          "financial_distress": "HEALTHY",
+          "lifecycle": "ACTIVE"
+        },
+        {
+          "promotion_id": "promotion-002",
+          "name": "AEW",
+          "tier": "NATIONAL",
+          "management_mode": "AI",
+          "cash": "27822477",
+          "debt": "0",
+          "media_reach": 76,
+          "weekly_media_income": "244303",
+          "weekly_sponsor_income": "187137",
+          "weekly_fixed_overhead": "515324",
+          "last_weekly_net": "-416517",
+          "financial_distress": "HEALTHY",
+          "lifecycle": "ACTIVE"
+        },
+        {
+          "promotion_id": "promotion-003",
+          "name": "NJPW",
+          "tier": "NATIONAL",
+          "management_mode": "AI",
+          "cash": "30816725",
+          "debt": "0",
+          "media_reach": 84,
+          "weekly_media_income": "233611",
+          "weekly_sponsor_income": "309997",
+          "weekly_fixed_overhead": "457137",
+          "last_weekly_net": "124392",
+          "financial_distress": "HEALTHY",
+          "lifecycle": "ACTIVE"
+        },
+        {
+          "promotion_id": "promotion-004",
+          "name": "NXT",
+          "tier": "RISING",
+          "management_mode": "AI",
+          "cash": "19100922",
+          "debt": "0",
+          "media_reach": 49,
+          "weekly_media_income": "207143",
+          "weekly_sponsor_income": "60329",
+          "weekly_fixed_overhead": "217958",
+          "last_weekly_net": "38482",
+          "financial_distress": "HEALTHY",
+          "lifecycle": "ACTIVE"
+        },
+        {
+          "promotion_id": "promotion-005",
+          "name": "TNA Wrestling",
+          "tier": "RISING",
+          "management_mode": "AI",
+          "cash": "8940050",
+          "debt": "0",
+          "media_reach": 43,
+          "weekly_media_income": "241382",
+          "weekly_sponsor_income": "92144",
+          "weekly_fixed_overhead": "274493",
+          "last_weekly_net": "-429",
+          "financial_distress": "HEALTHY",
+          "lifecycle": "ACTIVE"
+        },
+        {
+          "promotion_id": "promotion-006",
+          "name": "CMLL",
+          "tier": "INDEPENDENT",
+          "management_mode": "AI",
+          "cash": "4984249",
+          "debt": "0",
+          "media_reach": 13,
+          "weekly_media_income": "52281",
+          "weekly_sponsor_income": "27206",
+          "weekly_fixed_overhead": "76668",
+          "last_weekly_net": "-28907",
+          "financial_distress": "HEALTHY",
+          "lifecycle": "ACTIVE"
+        },
+        {
+          "promotion_id": "promotion-007",
+          "name": "ROH",
+          "tier": "INDEPENDENT",
+          "management_mode": "AI",
+          "cash": "4610070",
+          "debt": "0",
+          "media_reach": 21,
+          "weekly_media_income": "70033",
+          "weekly_sponsor_income": "49835",
+          "weekly_fixed_overhead": "78030",
+          "last_weekly_net": "32929",
+          "financial_distress": "HEALTHY",
+          "lifecycle": "ACTIVE"
+        },
+        {
+          "promotion_id": "promotion-008",
+          "name": "STARDOM",
+          "tier": "RISING",
+          "management_mode": "AI",
+          "cash": "16310093",
+          "debt": "0",
+          "media_reach": 49,
+          "weekly_media_income": "207143",
+          "weekly_sponsor_income": "60329",
+          "weekly_fixed_overhead": "217958",
+          "last_weekly_net": "9248",
+          "financial_distress": "HEALTHY",
+          "lifecycle": "ACTIVE"
+        },
+        {
+          "promotion_id": "promotion-009",
+          "name": "Northstar Pro",
+          "tier": "INDEPENDENT",
+          "management_mode": "HUMAN",
+          "cash": "3946168",
+          "debt": "0",
+          "media_reach": 22,
+          "weekly_media_income": "72612",
+          "weekly_sponsor_income": "23245",
+          "weekly_fixed_overhead": "129912",
+          "last_weekly_net": "-74881",
+          "financial_distress": "HEALTHY",
+          "lifecycle": "ACTIVE"
+        },
+        {
+          "promotion_id": "promotion-010",
+          "name": "Crown Pro",
+          "tier": "INDEPENDENT",
+          "management_mode": "AI",
+          "cash": "6786278",
+          "debt": "0",
+          "media_reach": 36,
+          "weekly_media_income": "78446",
+          "weekly_sponsor_income": "57520",
+          "weekly_fixed_overhead": "92286",
+          "last_weekly_net": "8366",
+          "financial_distress": "HEALTHY",
+          "lifecycle": "ACTIVE"
+        },
+        {
+          "promotion_id": "promotion-011",
+          "name": "Revolution Championship Wrestling",
+          "tier": "INDEPENDENT",
+          "management_mode": "AI",
+          "cash": "6114670",
+          "debt": "0",
+          "media_reach": 20,
+          "weekly_media_income": "87360",
+          "weekly_sponsor_income": "45964",
+          "weekly_fixed_overhead": "109791",
+          "last_weekly_net": "-2468",
+          "financial_distress": "HEALTHY",
+          "lifecycle": "ACTIVE"
+        },
+        {
+          "promotion_id": "promotion-012",
+          "name": "Northstar Championship Wrestling",
+          "tier": "INDEPENDENT",
+          "management_mode": "AI",
+          "cash": "5619078",
+          "debt": "0",
+          "media_reach": 37,
+          "weekly_media_income": "49345",
+          "weekly_sponsor_income": "52508",
+          "weekly_fixed_overhead": "88588",
+          "last_weekly_net": "-15660",
+          "financial_distress": "HEALTHY",
+          "lifecycle": "ACTIVE"
+        },
+        {
+          "promotion_id": "promotion-013",
+          "name": "Apex Alliance",
+          "tier": "INDEPENDENT",
+          "management_mode": "AI",
+          "cash": "4506421",
+          "debt": "0",
+          "media_reach": 33,
+          "weekly_media_income": "60910",
+          "weekly_sponsor_income": "29763",
+          "weekly_fixed_overhead": "125939",
+          "last_weekly_net": "-63604",
+          "financial_distress": "HEALTHY",
+          "lifecycle": "ACTIVE"
+        }
+      ],
+      "standing": [
+        {
+          "promotion_id": "promotion-001",
+          "prestige": 82,
+          "fan_reputation": 78,
+          "business_reputation": 82
+        },
+        {
+          "promotion_id": "promotion-002",
+          "prestige": 67,
+          "fan_reputation": 65,
+          "business_reputation": 70
+        },
+        {
+          "promotion_id": "promotion-003",
+          "prestige": 67,
+          "fan_reputation": 65,
+          "business_reputation": 70
+        },
+        {
+          "promotion_id": "promotion-004",
+          "prestige": 50,
+          "fan_reputation": 52,
+          "business_reputation": 56
+        },
+        {
+          "promotion_id": "promotion-005",
+          "prestige": 50,
+          "fan_reputation": 52,
+          "business_reputation": 56
+        },
+        {
+          "promotion_id": "promotion-006",
+          "prestige": 36,
+          "fan_reputation": 40,
+          "business_reputation": 44
+        },
+        {
+          "promotion_id": "promotion-007",
+          "prestige": 36,
+          "fan_reputation": 40,
+          "business_reputation": 44
+        },
+        {
+          "promotion_id": "promotion-008",
+          "prestige": 50,
+          "fan_reputation": 52,
+          "business_reputation": 56
+        },
+        {
+          "promotion_id": "promotion-009",
+          "prestige": 36,
+          "fan_reputation": 40,
+          "business_reputation": 44
+        },
+        {
+          "promotion_id": "promotion-010",
+          "prestige": 36,
+          "fan_reputation": 40,
+          "business_reputation": 44
+        },
+        {
+          "promotion_id": "promotion-011",
+          "prestige": 36,
+          "fan_reputation": 40,
+          "business_reputation": 44
+        },
+        {
+          "promotion_id": "promotion-012",
+          "prestige": 36,
+          "fan_reputation": 40,
+          "business_reputation": 44
+        },
+        {
+          "promotion_id": "promotion-013",
+          "prestige": 36,
+          "fan_reputation": 40,
+          "business_reputation": 44
+        }
+      ],
+      "contracts": [
+        {
+          "promotion_id": "promotion-013",
+          "cnt": 18,
+          "weekly_guarantees": "27657",
+          "avg_fee": "8278",
+          "max_fee": "10617",
+          "remaining_optional": "2068097",
+          "exclusive_cnt": 0,
+          "non_ex_cnt": 18
+        },
+        {
+          "promotion_id": "promotion-009",
+          "cnt": 10,
+          "weekly_guarantees": "29800",
+          "avg_fee": "11215",
+          "max_fee": "12000",
+          "remaining_optional": "3860050",
+          "exclusive_cnt": 0,
+          "non_ex_cnt": 10
+        },
+        {
+          "promotion_id": "promotion-004",
+          "cnt": 4,
+          "weekly_guarantees": "8760",
+          "avg_fee": "6613",
+          "max_fee": "8744",
+          "remaining_optional": "102897",
+          "exclusive_cnt": 0,
+          "non_ex_cnt": 4
+        },
+        {
+          "promotion_id": "promotion-011",
+          "cnt": 18,
+          "weekly_guarantees": "25972",
+          "avg_fee": "8139",
+          "max_fee": "12203",
+          "remaining_optional": "1723423",
+          "exclusive_cnt": 0,
+          "non_ex_cnt": 18
+        },
+        {
+          "promotion_id": "promotion-002",
+          "cnt": 56,
+          "weekly_guarantees": "470860",
+          "avg_fee": "8498",
+          "max_fee": "11625",
+          "remaining_optional": "1519950",
+          "exclusive_cnt": 47,
+          "non_ex_cnt": 9
+        },
+        {
+          "promotion_id": "promotion-005",
+          "cnt": 39,
+          "weekly_guarantees": "56746",
+          "avg_fee": "7129",
+          "max_fee": "11765",
+          "remaining_optional": "2850267",
+          "exclusive_cnt": 0,
+          "non_ex_cnt": 39
+        },
+        {
+          "promotion_id": "promotion-006",
+          "cnt": 21,
+          "weekly_guarantees": "31548",
+          "avg_fee": "7288",
+          "max_fee": "11131",
+          "remaining_optional": "1755627",
+          "exclusive_cnt": 0,
+          "non_ex_cnt": 21
+        },
+        {
+          "promotion_id": "promotion-012",
+          "cnt": 18,
+          "weekly_guarantees": "28788",
+          "avg_fee": "7581",
+          "max_fee": "9847",
+          "remaining_optional": "1753190",
+          "exclusive_cnt": 0,
+          "non_ex_cnt": 18
+        },
+        {
+          "promotion_id": "promotion-008",
+          "cnt": 16,
+          "weekly_guarantees": "27253",
+          "avg_fee": "8960",
+          "max_fee": "11028",
+          "remaining_optional": "1580111",
+          "exclusive_cnt": 0,
+          "non_ex_cnt": 16
+        },
+        {
+          "promotion_id": "promotion-001",
+          "cnt": 110,
+          "weekly_guarantees": "861375",
+          "avg_fee": "0",
+          "max_fee": "0",
+          "remaining_optional": "0",
+          "exclusive_cnt": 110,
+          "non_ex_cnt": 0
+        },
+        {
+          "promotion_id": "promotion-007",
+          "cnt": 5,
+          "weekly_guarantees": "12472",
+          "avg_fee": "7766",
+          "max_fee": "11663",
+          "remaining_optional": "316703",
+          "exclusive_cnt": 0,
+          "non_ex_cnt": 5
+        },
+        {
+          "promotion_id": "promotion-010",
+          "cnt": 18,
+          "weekly_guarantees": "34666",
+          "avg_fee": "9154",
+          "max_fee": "14702",
+          "remaining_optional": "1927838",
+          "exclusive_cnt": 0,
+          "non_ex_cnt": 18
+        },
+        {
+          "promotion_id": "promotion-003",
+          "cnt": 32,
+          "weekly_guarantees": "54489",
+          "avg_fee": "7737",
+          "max_fee": "11342",
+          "remaining_optional": "4376638",
+          "exclusive_cnt": 1,
+          "non_ex_cnt": 31
+        }
+      ],
+      "econ": [
+        {
+          "promotion_id": "promotion-013",
+          "shows": 15,
+          "avg_attendance": "1810",
+          "gate_total": "1631335",
+          "merch_gross": "54354",
+          "merch_cost": "29892",
+          "ppv_rev": "9468",
+          "venue_total": "134865",
+          "prod_total": "502018",
+          "travel_total": "0",
+          "fees_total": "858521",
+          "event_net_total": "169861",
+          "avg_stars": "3.82"
+        },
+        {
+          "promotion_id": "promotion-009",
+          "shows": 13,
+          "avg_attendance": "2356",
+          "gate_total": "1534816",
+          "merch_gross": "64037",
+          "merch_cost": "35116",
+          "ppv_rev": "0",
+          "venue_total": "141583",
+          "prod_total": "465296",
+          "travel_total": "0",
+          "fees_total": "857746",
+          "event_net_total": "99112",
+          "avg_stars": "3.96"
+        },
+        {
+          "promotion_id": "promotion-004",
+          "shows": 16,
+          "avg_attendance": "1608",
+          "gate_total": "2470889",
+          "merch_gross": "46223",
+          "merch_cost": "25505",
+          "ppv_rev": "49742",
+          "venue_total": "168708",
+          "prod_total": "986097",
+          "travel_total": "87000",
+          "fees_total": "188053",
+          "event_net_total": "1111491",
+          "avg_stars": "3.42"
+        },
+        {
+          "promotion_id": "promotion-011",
+          "shows": 15,
+          "avg_attendance": "2489",
+          "gate_total": "1803179",
+          "merch_gross": "72150",
+          "merch_cost": "39597",
+          "ppv_rev": "7513",
+          "venue_total": "189315",
+          "prod_total": "599344",
+          "travel_total": "0",
+          "fees_total": "829900",
+          "event_net_total": "224686",
+          "avg_stars": "3.73"
+        },
+        {
+          "promotion_id": "promotion-002",
+          "shows": 30,
+          "avg_attendance": "2056",
+          "gate_total": "5149790",
+          "merch_gross": "164618",
+          "merch_cost": "90050",
+          "ppv_rev": "528813",
+          "venue_total": "345120",
+          "prod_total": "3523252",
+          "travel_total": "0",
+          "fees_total": "459355",
+          "event_net_total": "1425444",
+          "avg_stars": "3.92"
+        },
+        {
+          "promotion_id": "promotion-006",
+          "shows": 15,
+          "avg_attendance": "1748",
+          "gate_total": "1433980",
+          "merch_gross": "48903",
+          "merch_cost": "26941",
+          "ppv_rev": "6763",
+          "venue_total": "136950",
+          "prod_total": "489967",
+          "travel_total": "0",
+          "fees_total": "728372",
+          "event_net_total": "107416",
+          "avg_stars": "3.87"
+        },
+        {
+          "promotion_id": "promotion-005",
+          "shows": 16,
+          "avg_attendance": "1903",
+          "gate_total": "2514624",
+          "merch_gross": "64160",
+          "merch_cost": "35237",
+          "ppv_rev": "67488",
+          "venue_total": "164784",
+          "prod_total": "1017854",
+          "travel_total": "0",
+          "fees_total": "1395572",
+          "event_net_total": "32825",
+          "avg_stars": "3.53"
+        },
+        {
+          "promotion_id": "promotion-012",
+          "shows": 15,
+          "avg_attendance": "1902",
+          "gate_total": "1387124",
+          "merch_gross": "58110",
+          "merch_cost": "31936",
+          "ppv_rev": "6442",
+          "venue_total": "149105",
+          "prod_total": "496027",
+          "travel_total": "31000",
+          "fees_total": "711950",
+          "event_net_total": "31658",
+          "avg_stars": "3.64"
+        },
+        {
+          "promotion_id": "promotion-008",
+          "shows": 16,
+          "avg_attendance": "1357",
+          "gate_total": "2005748",
+          "merch_gross": "47138",
+          "merch_cost": "25954",
+          "ppv_rev": "71581",
+          "venue_total": "122448",
+          "prod_total": "930750",
+          "travel_total": "0",
+          "fees_total": "1519996",
+          "event_net_total": "-474681",
+          "avg_stars": "3.72"
+        },
+        {
+          "promotion_id": "promotion-001",
+          "shows": 32,
+          "avg_attendance": "5292",
+          "gate_total": "12828775",
+          "merch_gross": "491696",
+          "merch_cost": "267493",
+          "ppv_rev": "2512418",
+          "venue_total": "1019995",
+          "prod_total": "8000272",
+          "travel_total": "391000",
+          "fees_total": "0",
+          "event_net_total": "6154129",
+          "avg_stars": "3.99"
+        },
+        {
+          "promotion_id": "promotion-010",
+          "shows": 15,
+          "avg_attendance": "2311",
+          "gate_total": "2523032",
+          "merch_gross": "71622",
+          "merch_cost": "39290",
+          "ppv_rev": "8620",
+          "venue_total": "159270",
+          "prod_total": "663428",
+          "travel_total": "0",
+          "fees_total": "1054100",
+          "event_net_total": "687186",
+          "avg_stars": "3.73"
+        },
+        {
+          "promotion_id": "promotion-007",
+          "shows": 15,
+          "avg_attendance": "1337",
+          "gate_total": "2219491",
+          "merch_gross": "32494",
+          "merch_cost": "18011",
+          "ppv_rev": "5330",
+          "venue_total": "126869",
+          "prod_total": "494108",
+          "travel_total": "41000",
+          "fees_total": "202083",
+          "event_net_total": "1375244",
+          "avg_stars": "3.81"
+        },
+        {
+          "promotion_id": "promotion-003",
+          "shows": 31,
+          "avg_attendance": "3070",
+          "gate_total": "9500743",
+          "merch_gross": "231286",
+          "merch_cost": "126304",
+          "ppv_rev": "576432",
+          "venue_total": "492724",
+          "prod_total": "4009332",
+          "travel_total": "0",
+          "fees_total": "2482549",
+          "event_net_total": "3197552",
+          "avg_stars": "3.64"
+        }
+      ],
+      "crowd": [
+        {
+          "promotion_id": "promotion-013",
+          "avg_crowd": "75.5"
+        },
+        {
+          "promotion_id": "promotion-009",
+          "avg_crowd": "81.1"
+        },
+        {
+          "promotion_id": "promotion-004",
+          "avg_crowd": "66.2"
+        },
+        {
+          "promotion_id": "promotion-011",
+          "avg_crowd": "75.2"
+        },
+        {
+          "promotion_id": "promotion-002",
+          "avg_crowd": "82.7"
+        },
+        {
+          "promotion_id": "promotion-006",
+          "avg_crowd": "76.3"
+        },
+        {
+          "promotion_id": "promotion-005",
+          "avg_crowd": "70.7"
+        },
+        {
+          "promotion_id": "promotion-012",
+          "avg_crowd": "75.3"
+        },
+        {
+          "promotion_id": "promotion-008",
+          "avg_crowd": "71.4"
+        },
+        {
+          "promotion_id": "promotion-001",
+          "avg_crowd": "84.9"
+        },
+        {
+          "promotion_id": "promotion-010",
+          "avg_crowd": "74.0"
+        },
+        {
+          "promotion_id": "promotion-007",
+          "avg_crowd": "78.1"
+        },
+        {
+          "promotion_id": "promotion-003",
+          "avg_crowd": "73.0"
+        }
+      ],
+      "humanOffers": [
+        {
+          "status": "ACCEPTED",
+          "cnt": 10
+        }
+      ],
+      "humanSignedNew": [
+        {
+          "name": "Matt Hardy",
+          "family": "LIMITED_NON_EXCLUSIVE",
+          "weekly_guarantee": "3650",
+          "appearance_fee": "12000",
+          "date_entitlement": 40,
+          "remaining_dates": 33,
+          "signing_bonus": "4900"
+        },
+        {
+          "name": "KENTA",
+          "family": "LIMITED_NON_EXCLUSIVE",
+          "weekly_guarantee": "3150",
+          "appearance_fee": "12000",
+          "date_entitlement": 40,
+          "remaining_dates": 30,
+          "signing_bonus": "4150"
+        },
+        {
+          "name": "Syuri",
+          "family": "LIMITED_NON_EXCLUSIVE",
+          "weekly_guarantee": "3100",
+          "appearance_fee": "11950",
+          "date_entitlement": 40,
+          "remaining_dates": 36,
+          "signing_bonus": "4150"
+        },
+        {
+          "name": "Nic Nemeth",
+          "family": "LIMITED_NON_EXCLUSIVE",
+          "weekly_guarantee": "3050",
+          "appearance_fee": "11650",
+          "date_entitlement": 40,
+          "remaining_dates": 36,
+          "signing_bonus": "4050"
+        },
+        {
+          "name": "Místico",
+          "family": "LIMITED_NON_EXCLUSIVE",
+          "weekly_guarantee": "3050",
+          "appearance_fee": "11650",
+          "date_entitlement": 40,
+          "remaining_dates": 32,
+          "signing_bonus": "4050"
+        },
+        {
+          "name": "Josh Alexander",
+          "family": "LIMITED_NON_EXCLUSIVE",
+          "weekly_guarantee": "2850",
+          "appearance_fee": "10950",
+          "date_entitlement": 40,
+          "remaining_dates": 36,
+          "signing_bonus": "3800"
+        },
+        {
+          "name": "El Desperado",
+          "family": "LIMITED_NON_EXCLUSIVE",
+          "weekly_guarantee": "2850",
+          "appearance_fee": "10850",
+          "date_entitlement": 40,
+          "remaining_dates": 31,
+          "signing_bonus": "3800"
+        },
+        {
+          "name": "Moose",
+          "family": "LIMITED_NON_EXCLUSIVE",
+          "weekly_guarantee": "2750",
+          "appearance_fee": "10550",
+          "date_entitlement": 40,
+          "remaining_dates": 39,
+          "signing_bonus": "3650"
+        },
+        {
+          "name": "Gabe Kidd",
+          "family": "LIMITED_NON_EXCLUSIVE",
+          "weekly_guarantee": "2700",
+          "appearance_fee": "10350",
+          "date_entitlement": 40,
+          "remaining_dates": 35,
+          "signing_bonus": "3600"
+        },
+        {
+          "name": "Tessa Blanchard",
+          "family": "LIMITED_NON_EXCLUSIVE",
+          "weekly_guarantee": "2650",
+          "appearance_fee": "10200",
+          "date_entitlement": 40,
+          "remaining_dates": 37,
+          "signing_bonus": "3550"
+        }
+      ],
+      "recurringLedger": [
+        {
+          "promotion_id": "promotion-009",
+          "weeks": 26,
+          "media": "1887912",
+          "sponsor": "604370",
+          "overhead": "3377712",
+          "guarantees": "0",
+          "staff": "0",
+          "net": "-882019"
+        },
+        {
+          "promotion_id": "promotion-005",
+          "weeks": 26,
+          "media": "6275932",
+          "sponsor": "2121919",
+          "overhead": "7136818",
+          "guarantees": "0",
+          "staff": "0",
+          "net": "1212220"
+        },
+        {
+          "promotion_id": "promotion-004",
+          "weeks": 26,
+          "media": "5385718",
+          "sponsor": "1568554",
+          "overhead": "5666908",
+          "guarantees": "0",
+          "staff": "0",
+          "net": "1236694"
+        },
+        {
+          "promotion_id": "promotion-001",
+          "weeks": 26,
+          "media": "21372104",
+          "sponsor": "12669266",
+          "overhead": "23336820",
+          "guarantees": "0",
+          "staff": "0",
+          "net": "10569304"
+        },
+        {
+          "promotion_id": "promotion-007",
+          "weeks": 26,
+          "media": "1820858",
+          "sponsor": "1356030",
+          "overhead": "2028780",
+          "guarantees": "0",
+          "staff": "0",
+          "net": "1149571"
+        },
+        {
+          "promotion_id": "promotion-013",
+          "weeks": 26,
+          "media": "1583660",
+          "sponsor": "773838",
+          "overhead": "3274414",
+          "guarantees": "0",
+          "staff": "0",
+          "net": "-914081"
+        },
+        {
+          "promotion_id": "promotion-006",
+          "weeks": 26,
+          "media": "1359306",
+          "sponsor": "707356",
+          "overhead": "1993368",
+          "guarantees": "0",
+          "staff": "0",
+          "net": "75697"
+        },
+        {
+          "promotion_id": "promotion-008",
+          "weeks": 26,
+          "media": "5385718",
+          "sponsor": "1568554",
+          "overhead": "5666908",
+          "guarantees": "0",
+          "staff": "0",
+          "net": "1230532"
+        },
+        {
+          "promotion_id": "promotion-003",
+          "weeks": 26,
+          "media": "6924548",
+          "sponsor": "7845127",
+          "overhead": "11885562",
+          "guarantees": "0",
+          "staff": "0",
+          "net": "2782528"
+        },
+        {
+          "promotion_id": "promotion-002",
+          "weeks": 26,
+          "media": "7736674",
+          "sponsor": "4807296",
+          "overhead": "13398424",
+          "guarantees": "0",
+          "staff": "0",
+          "net": "-945529"
+        },
+        {
+          "promotion_id": "promotion-010",
+          "weeks": 26,
+          "media": "2039596",
+          "sponsor": "1393286",
+          "overhead": "2399436",
+          "guarantees": "0",
+          "staff": "0",
+          "net": "1037289"
+        },
+        {
+          "promotion_id": "promotion-011",
+          "weeks": 26,
+          "media": "2271360",
+          "sponsor": "1147400",
+          "overhead": "2854566",
+          "guarantees": "0",
+          "staff": "0",
+          "net": "567999"
+        },
+        {
+          "promotion_id": "promotion-012",
+          "weeks": 26,
+          "media": "1282970",
+          "sponsor": "1365208",
+          "overhead": "2303288",
+          "guarantees": "0",
+          "staff": "0",
+          "net": "347946"
+        }
+      ]
+    }
+  },
+  {
+    "scenario": "DISCIPLINED",
+    "weeks": 26,
+    "unavailableTargets": [],
+    "offersSubmitted": 4,
+    "offerLog": [
+      {
+        "week": 1,
+        "personId": "person-0613",
+        "name": "Tetsu Akira",
+        "family": "LIMITED_NON_EXCLUSIVE",
+        "weekly": 650,
+        "fee": 2650,
+        "dates": 14,
+        "weeks": 26,
+        "bonus": 0,
+        "submitted": true
+      },
+      {
+        "week": 1,
+        "personId": "person-0436",
+        "name": "Elijah Blum",
+        "family": "LIMITED_NON_EXCLUSIVE",
+        "weekly": 650,
+        "fee": 2600,
+        "dates": 14,
+        "weeks": 26,
+        "bonus": 0,
+        "submitted": true
+      },
+      {
+        "week": 2,
+        "personId": "person-0613",
+        "name": "Tetsu Akira",
+        "family": "LIMITED_NON_EXCLUSIVE",
+        "weekly": 650,
+        "fee": 2650,
+        "dates": 14,
+        "weeks": 26,
+        "bonus": 0,
+        "submitted": true
+      },
+      {
+        "week": 2,
+        "personId": "person-0436",
+        "name": "Elijah Blum",
+        "family": "LIMITED_NON_EXCLUSIVE",
+        "weekly": 650,
+        "fee": 2600,
+        "dates": 14,
+        "weeks": 26,
+        "bonus": 0,
+        "submitted": true
+      }
+    ],
+    "summary": {
+      "promos": [
+        {
+          "promotion_id": "promotion-001",
+          "name": "WWE",
+          "tier": "GLOBAL",
+          "management_mode": "AI",
+          "cash": "85743271",
+          "debt": "0",
+          "media_reach": 100,
+          "weekly_media_income": "694461",
+          "weekly_sponsor_income": "564456",
+          "weekly_fixed_overhead": "897570",
+          "last_weekly_net": "-364993",
+          "financial_distress": "HEALTHY",
+          "lifecycle": "ACTIVE"
+        },
+        {
+          "promotion_id": "promotion-002",
+          "name": "AEW",
+          "tier": "NATIONAL",
+          "management_mode": "AI",
+          "cash": "27939166",
+          "debt": "0",
+          "media_reach": 76,
+          "weekly_media_income": "245760",
+          "weekly_sponsor_income": "187444",
+          "weekly_fixed_overhead": "515324",
+          "last_weekly_net": "-411299",
+          "financial_distress": "HEALTHY",
+          "lifecycle": "ACTIVE"
+        },
+        {
+          "promotion_id": "promotion-003",
+          "name": "NJPW",
+          "tier": "NATIONAL",
+          "management_mode": "AI",
+          "cash": "30958004",
+          "debt": "0",
+          "media_reach": 84,
+          "weekly_media_income": "233611",
+          "weekly_sponsor_income": "313211",
+          "weekly_fixed_overhead": "457137",
+          "last_weekly_net": "122648",
+          "financial_distress": "HEALTHY",
+          "lifecycle": "ACTIVE"
+        },
+        {
+          "promotion_id": "promotion-004",
+          "name": "NXT",
+          "tier": "RISING",
+          "management_mode": "AI",
+          "cash": "19085110",
+          "debt": "0",
+          "media_reach": 49,
+          "weekly_media_income": "207143",
+          "weekly_sponsor_income": "60329",
+          "weekly_fixed_overhead": "217958",
+          "last_weekly_net": "35360",
+          "financial_distress": "HEALTHY",
+          "lifecycle": "ACTIVE"
+        },
+        {
+          "promotion_id": "promotion-005",
+          "name": "TNA Wrestling",
+          "tier": "RISING",
+          "management_mode": "AI",
+          "cash": "8894829",
+          "debt": "0",
+          "media_reach": 43,
+          "weekly_media_income": "241382",
+          "weekly_sponsor_income": "92164",
+          "weekly_fixed_overhead": "274493",
+          "last_weekly_net": "-501",
+          "financial_distress": "HEALTHY",
+          "lifecycle": "ACTIVE"
+        },
+        {
+          "promotion_id": "promotion-006",
+          "name": "CMLL",
+          "tier": "INDEPENDENT",
+          "management_mode": "AI",
+          "cash": "4984096",
+          "debt": "0",
+          "media_reach": 13,
+          "weekly_media_income": "52281",
+          "weekly_sponsor_income": "27206",
+          "weekly_fixed_overhead": "76668",
+          "last_weekly_net": "-28914",
+          "financial_distress": "HEALTHY",
+          "lifecycle": "ACTIVE"
+        },
+        {
+          "promotion_id": "promotion-007",
+          "name": "ROH",
+          "tier": "INDEPENDENT",
+          "management_mode": "AI",
+          "cash": "4575109",
+          "debt": "0",
+          "media_reach": 21,
+          "weekly_media_income": "70033",
+          "weekly_sponsor_income": "49835",
+          "weekly_fixed_overhead": "78030",
+          "last_weekly_net": "26680",
+          "financial_distress": "HEALTHY",
+          "lifecycle": "ACTIVE"
+        },
+        {
+          "promotion_id": "promotion-008",
+          "name": "STARDOM",
+          "tier": "RISING",
+          "management_mode": "AI",
+          "cash": "16291324",
+          "debt": "0",
+          "media_reach": 49,
+          "weekly_media_income": "207143",
+          "weekly_sponsor_income": "60329",
+          "weekly_fixed_overhead": "217958",
+          "last_weekly_net": "9343",
+          "financial_distress": "HEALTHY",
+          "lifecycle": "ACTIVE"
+        },
+        {
+          "promotion_id": "promotion-009",
+          "name": "Northstar Pro",
+          "tier": "INDEPENDENT",
+          "management_mode": "HUMAN",
+          "cash": "4925344",
+          "debt": "0",
+          "media_reach": 22,
+          "weekly_media_income": "72612",
+          "weekly_sponsor_income": "23245",
+          "weekly_fixed_overhead": "129912",
+          "last_weekly_net": "-45106",
+          "financial_distress": "HEALTHY",
+          "lifecycle": "ACTIVE"
+        },
+        {
+          "promotion_id": "promotion-010",
+          "name": "Crown Pro",
+          "tier": "INDEPENDENT",
+          "management_mode": "AI",
+          "cash": "6789226",
+          "debt": "0",
+          "media_reach": 36,
+          "weekly_media_income": "78446",
+          "weekly_sponsor_income": "58031",
+          "weekly_fixed_overhead": "92286",
+          "last_weekly_net": "8877",
+          "financial_distress": "HEALTHY",
+          "lifecycle": "ACTIVE"
+        },
+        {
+          "promotion_id": "promotion-011",
+          "name": "Revolution Championship Wrestling",
+          "tier": "INDEPENDENT",
+          "management_mode": "AI",
+          "cash": "6141313",
+          "debt": "0",
+          "media_reach": 20,
+          "weekly_media_income": "87360",
+          "weekly_sponsor_income": "46145",
+          "weekly_fixed_overhead": "109791",
+          "last_weekly_net": "-2288",
+          "financial_distress": "HEALTHY",
+          "lifecycle": "ACTIVE"
+        },
+        {
+          "promotion_id": "promotion-012",
+          "name": "Northstar Championship Wrestling",
+          "tier": "INDEPENDENT",
+          "management_mode": "AI",
+          "cash": "5643720",
+          "debt": "0",
+          "media_reach": 37,
+          "weekly_media_income": "49345",
+          "weekly_sponsor_income": "52508",
+          "weekly_fixed_overhead": "88588",
+          "last_weekly_net": "-15660",
+          "financial_distress": "HEALTHY",
+          "lifecycle": "ACTIVE"
+        },
+        {
+          "promotion_id": "promotion-013",
+          "name": "Apex Alliance",
+          "tier": "INDEPENDENT",
+          "management_mode": "AI",
+          "cash": "4507426",
+          "debt": "0",
+          "media_reach": 33,
+          "weekly_media_income": "60910",
+          "weekly_sponsor_income": "29763",
+          "weekly_fixed_overhead": "125939",
+          "last_weekly_net": "-63605",
+          "financial_distress": "HEALTHY",
+          "lifecycle": "ACTIVE"
+        }
+      ],
+      "standing": [
+        {
+          "promotion_id": "promotion-001",
+          "prestige": 82,
+          "fan_reputation": 78,
+          "business_reputation": 82
+        },
+        {
+          "promotion_id": "promotion-002",
+          "prestige": 67,
+          "fan_reputation": 65,
+          "business_reputation": 70
+        },
+        {
+          "promotion_id": "promotion-003",
+          "prestige": 67,
+          "fan_reputation": 65,
+          "business_reputation": 70
+        },
+        {
+          "promotion_id": "promotion-004",
+          "prestige": 50,
+          "fan_reputation": 52,
+          "business_reputation": 56
+        },
+        {
+          "promotion_id": "promotion-005",
+          "prestige": 50,
+          "fan_reputation": 52,
+          "business_reputation": 56
+        },
+        {
+          "promotion_id": "promotion-006",
+          "prestige": 36,
+          "fan_reputation": 40,
+          "business_reputation": 44
+        },
+        {
+          "promotion_id": "promotion-007",
+          "prestige": 36,
+          "fan_reputation": 40,
+          "business_reputation": 44
+        },
+        {
+          "promotion_id": "promotion-008",
+          "prestige": 50,
+          "fan_reputation": 52,
+          "business_reputation": 56
+        },
+        {
+          "promotion_id": "promotion-009",
+          "prestige": 36,
+          "fan_reputation": 40,
+          "business_reputation": 44
+        },
+        {
+          "promotion_id": "promotion-010",
+          "prestige": 36,
+          "fan_reputation": 40,
+          "business_reputation": 44
+        },
+        {
+          "promotion_id": "promotion-011",
+          "prestige": 36,
+          "fan_reputation": 40,
+          "business_reputation": 44
+        },
+        {
+          "promotion_id": "promotion-012",
+          "prestige": 36,
+          "fan_reputation": 40,
+          "business_reputation": 44
+        },
+        {
+          "promotion_id": "promotion-013",
+          "prestige": 36,
+          "fan_reputation": 40,
+          "business_reputation": 44
+        }
+      ],
+      "contracts": [
+        {
+          "promotion_id": "promotion-004",
+          "cnt": 5,
+          "weekly_guarantees": "11831",
+          "avg_fee": "7352",
+          "max_fee": "10309",
+          "remaining_optional": "214838",
+          "exclusive_cnt": 0,
+          "non_ex_cnt": 5
+        },
+        {
+          "promotion_id": "promotion-011",
+          "cnt": 18,
+          "weekly_guarantees": "25971",
+          "avg_fee": "8139",
+          "max_fee": "12203",
+          "remaining_optional": "1808791",
+          "exclusive_cnt": 0,
+          "non_ex_cnt": 18
+        },
+        {
+          "promotion_id": "promotion-002",
+          "cnt": 56,
+          "weekly_guarantees": "470611",
+          "avg_fee": "8382",
+          "max_fee": "10579",
+          "remaining_optional": "1675511",
+          "exclusive_cnt": 47,
+          "non_ex_cnt": 9
+        },
+        {
+          "promotion_id": "promotion-005",
+          "cnt": 39,
+          "weekly_guarantees": "56745",
+          "avg_fee": "7129",
+          "max_fee": "11765",
+          "remaining_optional": "3006785",
+          "exclusive_cnt": 0,
+          "non_ex_cnt": 39
+        },
+        {
+          "promotion_id": "promotion-006",
+          "cnt": 21,
+          "weekly_guarantees": "31548",
+          "avg_fee": "7288",
+          "max_fee": "11131",
+          "remaining_optional": "1755612",
+          "exclusive_cnt": 0,
+          "non_ex_cnt": 21
+        },
+        {
+          "promotion_id": "promotion-008",
+          "cnt": 16,
+          "weekly_guarantees": "27253",
+          "avg_fee": "8960",
+          "max_fee": "11025",
+          "remaining_optional": "1544416",
+          "exclusive_cnt": 0,
+          "non_ex_cnt": 16
+        },
+        {
+          "promotion_id": "promotion-012",
+          "cnt": 18,
+          "weekly_guarantees": "28788",
+          "avg_fee": "7581",
+          "max_fee": "9847",
+          "remaining_optional": "1753190",
+          "exclusive_cnt": 0,
+          "non_ex_cnt": 18
+        },
+        {
+          "promotion_id": "promotion-001",
+          "cnt": 111,
+          "weekly_guarantees": "873737",
+          "avg_fee": "0",
+          "max_fee": "0",
+          "remaining_optional": "0",
+          "exclusive_cnt": 111,
+          "non_ex_cnt": 0
+        },
+        {
+          "promotion_id": "promotion-010",
+          "cnt": 18,
+          "weekly_guarantees": "34666",
+          "avg_fee": "9154",
+          "max_fee": "14702",
+          "remaining_optional": "1927838",
+          "exclusive_cnt": 0,
+          "non_ex_cnt": 18
+        },
+        {
+          "promotion_id": "promotion-007",
+          "cnt": 6,
+          "weekly_guarantees": "15251",
+          "avg_fee": "7896",
+          "max_fee": "10309",
+          "remaining_optional": "374198",
+          "exclusive_cnt": 0,
+          "non_ex_cnt": 6
+        },
+        {
+          "promotion_id": "promotion-003",
+          "cnt": 32,
+          "weekly_guarantees": "54488",
+          "avg_fee": "7737",
+          "max_fee": "11342",
+          "remaining_optional": "4370197",
+          "exclusive_cnt": 1,
+          "non_ex_cnt": 31
+        },
+        {
+          "promotion_id": "promotion-013",
+          "cnt": 18,
+          "weekly_guarantees": "27656",
+          "avg_fee": "8278",
+          "max_fee": "10613",
+          "remaining_optional": "2068024",
+          "exclusive_cnt": 0,
+          "non_ex_cnt": 18
+        }
+      ],
+      "econ": [
+        {
+          "promotion_id": "promotion-013",
+          "shows": 15,
+          "avg_attendance": "1811",
+          "gate_total": "1632123",
+          "merch_gross": "54549",
+          "merch_cost": "29997",
+          "ppv_rev": "9468",
+          "venue_total": "134865",
+          "prod_total": "502018",
+          "travel_total": "0",
+          "fees_total": "858395",
+          "event_net_total": "170865",
+          "avg_stars": "3.81"
+        },
+        {
+          "promotion_id": "promotion-009",
+          "shows": 13,
+          "avg_attendance": "2306",
+          "gate_total": "1502246",
+          "merch_gross": "57259",
+          "merch_cost": "31450",
+          "ppv_rev": "0",
+          "venue_total": "141583",
+          "prod_total": "465296",
+          "travel_total": "0",
+          "fees_total": "567124",
+          "event_net_total": "354052",
+          "avg_stars": "3.61"
+        },
+        {
+          "promotion_id": "promotion-004",
+          "shows": 16,
+          "avg_attendance": "1609",
+          "gate_total": "2474706",
+          "merch_gross": "45151",
+          "merch_cost": "24928",
+          "ppv_rev": "49212",
+          "venue_total": "168708",
+          "prod_total": "986097",
+          "travel_total": "87000",
+          "fees_total": "189511",
+          "event_net_total": "1112825",
+          "avg_stars": "3.42"
+        },
+        {
+          "promotion_id": "promotion-011",
+          "shows": 15,
+          "avg_attendance": "2494",
+          "gate_total": "1808073",
+          "merch_gross": "72437",
+          "merch_cost": "39753",
+          "ppv_rev": "7752",
+          "venue_total": "189315",
+          "prod_total": "608722",
+          "travel_total": "0",
+          "fees_total": "800577",
+          "event_net_total": "249895",
+          "avg_stars": "3.70"
+        },
+        {
+          "promotion_id": "promotion-002",
+          "shows": 30,
+          "avg_attendance": "2059",
+          "gate_total": "5158116",
+          "merch_gross": "165532",
+          "merch_cost": "90542",
+          "ppv_rev": "518896",
+          "venue_total": "345120",
+          "prod_total": "3422852",
+          "travel_total": "0",
+          "fees_total": "459717",
+          "event_net_total": "1524313",
+          "avg_stars": "3.93"
+        },
+        {
+          "promotion_id": "promotion-006",
+          "shows": 15,
+          "avg_attendance": "1748",
+          "gate_total": "1433980",
+          "merch_gross": "48689",
+          "merch_cost": "26824",
+          "ppv_rev": "6748",
+          "venue_total": "136950",
+          "prod_total": "489967",
+          "travel_total": "0",
+          "fees_total": "728372",
+          "event_net_total": "107304",
+          "avg_stars": "3.86"
+        },
+        {
+          "promotion_id": "promotion-005",
+          "shows": 16,
+          "avg_attendance": "1893",
+          "gate_total": "2497421",
+          "merch_gross": "64085",
+          "merch_cost": "35196",
+          "ppv_rev": "71379",
+          "venue_total": "164784",
+          "prod_total": "1017854",
+          "travel_total": "0",
+          "fees_total": "1425453",
+          "event_net_total": "-10402",
+          "avg_stars": "3.52"
+        },
+        {
+          "promotion_id": "promotion-012",
+          "shows": 15,
+          "avg_attendance": "1814",
+          "gate_total": "1389335",
+          "merch_gross": "55456",
+          "merch_cost": "30489",
+          "ppv_rev": "7442",
+          "venue_total": "142725",
+          "prod_total": "495648",
+          "travel_total": "15000",
+          "fees_total": "711950",
+          "event_net_total": "56421",
+          "avg_stars": "3.64"
+        },
+        {
+          "promotion_id": "promotion-008",
+          "shows": 16,
+          "avg_attendance": "1357",
+          "gate_total": "2007259",
+          "merch_gross": "47497",
+          "merch_cost": "26148",
+          "ppv_rev": "71924",
+          "venue_total": "122448",
+          "prod_total": "930750",
+          "travel_total": "0",
+          "fees_total": "1542786",
+          "event_net_total": "-495452",
+          "avg_stars": "3.74"
+        },
+        {
+          "promotion_id": "promotion-001",
+          "shows": 32,
+          "avg_attendance": "5298",
+          "gate_total": "12838730",
+          "merch_gross": "489665",
+          "merch_cost": "266396",
+          "ppv_rev": "2502342",
+          "venue_total": "1019995",
+          "prod_total": "8117330",
+          "travel_total": "393000",
+          "fees_total": "0",
+          "event_net_total": "6034016",
+          "avg_stars": "3.97"
+        },
+        {
+          "promotion_id": "promotion-010",
+          "shows": 15,
+          "avg_attendance": "2312",
+          "gate_total": "2523958",
+          "merch_gross": "71525",
+          "merch_cost": "39237",
+          "ppv_rev": "8620",
+          "venue_total": "159270",
+          "prod_total": "663428",
+          "travel_total": "0",
+          "fees_total": "1054100",
+          "event_net_total": "688068",
+          "avg_stars": "3.72"
+        },
+        {
+          "promotion_id": "promotion-007",
+          "shows": 15,
+          "avg_attendance": "1521",
+          "gate_total": "2281169",
+          "merch_gross": "37092",
+          "merch_cost": "20513",
+          "ppv_rev": "6501",
+          "venue_total": "145634",
+          "prod_total": "535912",
+          "travel_total": "36000",
+          "fees_total": "230473",
+          "event_net_total": "1356230",
+          "avg_stars": "3.79"
+        },
+        {
+          "promotion_id": "promotion-003",
+          "shows": 31,
+          "avg_attendance": "3073",
+          "gate_total": "9515195",
+          "merch_gross": "231997",
+          "merch_cost": "126688",
+          "ppv_rev": "577717",
+          "venue_total": "492724",
+          "prod_total": "4036651",
+          "travel_total": "0",
+          "fees_total": "2488990",
+          "event_net_total": "3179856",
+          "avg_stars": "3.65"
+        }
+      ],
+      "crowd": [
+        {
+          "promotion_id": "promotion-001",
+          "avg_crowd": "83.9"
+        },
+        {
+          "promotion_id": "promotion-002",
+          "avg_crowd": "83.1"
+        },
+        {
+          "promotion_id": "promotion-003",
+          "avg_crowd": "72.8"
+        },
+        {
+          "promotion_id": "promotion-004",
+          "avg_crowd": "66.4"
+        },
+        {
+          "promotion_id": "promotion-005",
+          "avg_crowd": "71.4"
+        },
+        {
+          "promotion_id": "promotion-006",
+          "avg_crowd": "76.2"
+        },
+        {
+          "promotion_id": "promotion-007",
+          "avg_crowd": "77.7"
+        },
+        {
+          "promotion_id": "promotion-008",
+          "avg_crowd": "72.0"
+        },
+        {
+          "promotion_id": "promotion-009",
+          "avg_crowd": "72.9"
+        },
+        {
+          "promotion_id": "promotion-010",
+          "avg_crowd": "74.0"
+        },
+        {
+          "promotion_id": "promotion-011",
+          "avg_crowd": "75.4"
+        },
+        {
+          "promotion_id": "promotion-012",
+          "avg_crowd": "75.3"
+        },
+        {
+          "promotion_id": "promotion-013",
+          "avg_crowd": "75.5"
+        }
+      ],
+      "humanOffers": [
+        {
+          "status": "REJECTED",
+          "cnt": 4
+        }
+      ],
+      "humanSignedNew": [],
+      "recurringLedger": [
+        {
+          "promotion_id": "promotion-001",
+          "weeks": 26,
+          "media": "21222144",
+          "sponsor": "12644058",
+          "overhead": "23336820",
+          "guarantees": "0",
+          "staff": "0",
+          "net": "10412991"
+        },
+        {
+          "promotion_id": "promotion-002",
+          "weeks": 26,
+          "media": "7768728",
+          "sponsor": "4814357",
+          "overhead": "13398424",
+          "guarantees": "0",
+          "staff": "0",
+          "net": "-924721"
+        },
+        {
+          "promotion_id": "promotion-003",
+          "weeks": 26,
+          "media": "6990094",
+          "sponsor": "7912621",
+          "overhead": "11885562",
+          "guarantees": "0",
+          "staff": "0",
+          "net": "2936103"
+        },
+        {
+          "promotion_id": "promotion-004",
+          "weeks": 26,
+          "media": "5385718",
+          "sponsor": "1568554",
+          "overhead": "5666908",
+          "guarantees": "0",
+          "staff": "0",
+          "net": "1234903"
+        },
+        {
+          "promotion_id": "promotion-005",
+          "weeks": 26,
+          "media": "6275932",
+          "sponsor": "2122139",
+          "overhead": "7136818",
+          "guarantees": "0",
+          "staff": "0",
+          "net": "1210226"
+        },
+        {
+          "promotion_id": "promotion-006",
+          "weeks": 26,
+          "media": "1359306",
+          "sponsor": "707356",
+          "overhead": "1993368",
+          "guarantees": "0",
+          "staff": "0",
+          "net": "75656"
+        },
+        {
+          "promotion_id": "promotion-007",
+          "weeks": 26,
+          "media": "1820858",
+          "sponsor": "1356030",
+          "overhead": "2028780",
+          "guarantees": "0",
+          "staff": "0",
+          "net": "1149982"
+        },
+        {
+          "promotion_id": "promotion-008",
+          "weeks": 26,
+          "media": "5385718",
+          "sponsor": "1568554",
+          "overhead": "5666908",
+          "guarantees": "0",
+          "staff": "0",
+          "net": "1232521"
+        },
+        {
+          "promotion_id": "promotion-009",
+          "weeks": 26,
+          "media": "1887912",
+          "sponsor": "604370",
+          "overhead": "3377712",
+          "guarantees": "0",
+          "staff": "0",
+          "net": "-882383"
+        },
+        {
+          "promotion_id": "promotion-010",
+          "weeks": 26,
+          "media": "2039596",
+          "sponsor": "1395330",
+          "overhead": "2399436",
+          "guarantees": "0",
+          "staff": "0",
+          "net": "1039335"
+        },
+        {
+          "promotion_id": "promotion-011",
+          "weeks": 26,
+          "media": "2271360",
+          "sponsor": "1148848",
+          "overhead": "2854566",
+          "guarantees": "0",
+          "staff": "0",
+          "net": "569433"
+        },
+        {
+          "promotion_id": "promotion-012",
+          "weeks": 26,
+          "media": "1282970",
+          "sponsor": "1365208",
+          "overhead": "2303288",
+          "guarantees": "0",
+          "staff": "0",
+          "net": "347825"
+        },
+        {
+          "promotion_id": "promotion-013",
+          "weeks": 26,
+          "media": "1583660",
+          "sponsor": "773838",
+          "overhead": "3274414",
+          "guarantees": "0",
+          "staff": "0",
+          "net": "-914080"
+        }
+      ]
+    }
+  },
+  {
+    "scenario": "TALENT_MANAGER",
+    "weeks": 26,
+    "unavailableTargets": [],
+    "offersSubmitted": 8,
+    "offerLog": [
+      {
+        "week": 1,
+        "personId": "person-0440",
+        "name": "Xelhua",
+        "family": "LIMITED_NON_EXCLUSIVE",
+        "weekly": 700,
+        "fee": 2400,
+        "dates": 9,
+        "weeks": 12,
+        "bonus": 0,
+        "submitted": true
+      },
+      {
+        "week": 1,
+        "personId": "person-0414",
+        "name": "Zane Jay",
+        "family": "LIMITED_NON_EXCLUSIVE",
+        "weekly": 750,
+        "fee": 2650,
+        "dates": 9,
+        "weeks": 12,
+        "bonus": 0,
+        "submitted": true
+      },
+      {
+        "week": 2,
+        "personId": "person-0440",
+        "name": "Xelhua",
+        "family": "LIMITED_NON_EXCLUSIVE",
+        "weekly": 700,
+        "fee": 2400,
+        "dates": 9,
+        "weeks": 12,
+        "bonus": 0,
+        "submitted": true
+      },
+      {
+        "week": 2,
+        "personId": "person-0010",
+        "name": "Blake Howard",
+        "family": "LIMITED_NON_EXCLUSIVE",
+        "weekly": 900,
+        "fee": 3150,
+        "dates": 9,
+        "weeks": 12,
+        "bonus": 0,
+        "submitted": true
+      },
+      {
+        "week": 3,
+        "personId": "person-0440",
+        "name": "Xelhua",
+        "family": "LIMITED_NON_EXCLUSIVE",
+        "weekly": 700,
+        "fee": 2400,
+        "dates": 9,
+        "weeks": 12,
+        "bonus": 0,
+        "submitted": true
+      },
+      {
+        "week": 3,
+        "personId": "person-0010",
+        "name": "Blake Howard",
+        "family": "LIMITED_NON_EXCLUSIVE",
+        "weekly": 900,
+        "fee": 3150,
+        "dates": 9,
+        "weeks": 12,
+        "bonus": 0,
+        "submitted": true
+      },
+      {
+        "week": 4,
+        "personId": "person-0440",
+        "name": "Xelhua",
+        "family": "LIMITED_NON_EXCLUSIVE",
+        "weekly": 700,
+        "fee": 2400,
+        "dates": 9,
+        "weeks": 12,
+        "bonus": 0,
+        "submitted": true
+      },
+      {
+        "week": 4,
+        "personId": "person-0010",
+        "name": "Blake Howard",
+        "family": "LIMITED_NON_EXCLUSIVE",
+        "weekly": 900,
+        "fee": 3150,
+        "dates": 9,
+        "weeks": 12,
+        "bonus": 0,
+        "submitted": true
+      }
+    ],
+    "summary": {
+      "promos": [
+        {
+          "promotion_id": "promotion-001",
+          "name": "WWE",
+          "tier": "GLOBAL",
+          "management_mode": "AI",
+          "cash": "84640845",
+          "debt": "0",
+          "media_reach": 100,
+          "weekly_media_income": "693995",
+          "weekly_sponsor_income": "459208",
+          "weekly_fixed_overhead": "897570",
+          "last_weekly_net": "-501075",
+          "financial_distress": "HEALTHY",
+          "lifecycle": "ACTIVE"
+        },
+        {
+          "promotion_id": "promotion-002",
+          "name": "AEW",
+          "tier": "NATIONAL",
+          "management_mode": "AI",
+          "cash": "28159512",
+          "debt": "0",
+          "media_reach": 76,
+          "weekly_media_income": "244011",
+          "weekly_sponsor_income": "210004",
+          "weekly_fixed_overhead": "515324",
+          "last_weekly_net": "-389816",
+          "financial_distress": "HEALTHY",
+          "lifecycle": "ACTIVE"
+        },
+        {
+          "promotion_id": "promotion-003",
+          "name": "NJPW",
+          "tier": "NATIONAL",
+          "management_mode": "AI",
+          "cash": "31070083",
+          "debt": "0",
+          "media_reach": 84,
+          "weekly_media_income": "233611",
+          "weekly_sponsor_income": "313586",
+          "weekly_fixed_overhead": "457137",
+          "last_weekly_net": "131465",
+          "financial_distress": "HEALTHY",
+          "lifecycle": "ACTIVE"
+        },
+        {
+          "promotion_id": "promotion-004",
+          "name": "NXT",
+          "tier": "RISING",
+          "management_mode": "AI",
+          "cash": "19079534",
+          "debt": "0",
+          "media_reach": 49,
+          "weekly_media_income": "207143",
+          "weekly_sponsor_income": "60329",
+          "weekly_fixed_overhead": "217958",
+          "last_weekly_net": "36177",
+          "financial_distress": "HEALTHY",
+          "lifecycle": "ACTIVE"
+        },
+        {
+          "promotion_id": "promotion-005",
+          "name": "TNA Wrestling",
+          "tier": "RISING",
+          "management_mode": "AI",
+          "cash": "8880593",
+          "debt": "0",
+          "media_reach": 43,
+          "weekly_media_income": "241382",
+          "weekly_sponsor_income": "90518",
+          "weekly_fixed_overhead": "274493",
+          "last_weekly_net": "-1966",
+          "financial_distress": "HEALTHY",
+          "lifecycle": "ACTIVE"
+        },
+        {
+          "promotion_id": "promotion-006",
+          "name": "CMLL",
+          "tier": "INDEPENDENT",
+          "management_mode": "AI",
+          "cash": "4990343",
+          "debt": "0",
+          "media_reach": 13,
+          "weekly_media_income": "52281",
+          "weekly_sponsor_income": "27206",
+          "weekly_fixed_overhead": "76668",
+          "last_weekly_net": "-28922",
+          "financial_distress": "HEALTHY",
+          "lifecycle": "ACTIVE"
+        },
+        {
+          "promotion_id": "promotion-007",
+          "name": "ROH",
+          "tier": "INDEPENDENT",
+          "management_mode": "AI",
+          "cash": "4588871",
+          "debt": "0",
+          "media_reach": 21,
+          "weekly_media_income": "70033",
+          "weekly_sponsor_income": "52243",
+          "weekly_fixed_overhead": "78030",
+          "last_weekly_net": "32277",
+          "financial_distress": "HEALTHY",
+          "lifecycle": "ACTIVE"
+        },
+        {
+          "promotion_id": "promotion-008",
+          "name": "STARDOM",
+          "tier": "RISING",
+          "management_mode": "AI",
+          "cash": "16285143",
+          "debt": "0",
+          "media_reach": 49,
+          "weekly_media_income": "207143",
+          "weekly_sponsor_income": "60329",
+          "weekly_fixed_overhead": "217958",
+          "last_weekly_net": "9233",
+          "financial_distress": "HEALTHY",
+          "lifecycle": "ACTIVE"
+        },
+        {
+          "promotion_id": "promotion-009",
+          "name": "Northstar Pro",
+          "tier": "INDEPENDENT",
+          "management_mode": "HUMAN",
+          "cash": "4834702",
+          "debt": "0",
+          "media_reach": 22,
+          "weekly_media_income": "72612",
+          "weekly_sponsor_income": "23245",
+          "weekly_fixed_overhead": "129912",
+          "last_weekly_net": "-48606",
+          "financial_distress": "HEALTHY",
+          "lifecycle": "ACTIVE"
+        },
+        {
+          "promotion_id": "promotion-010",
+          "name": "Crown Pro",
+          "tier": "INDEPENDENT",
+          "management_mode": "AI",
+          "cash": "6776409",
+          "debt": "0",
+          "media_reach": 36,
+          "weekly_media_income": "78446",
+          "weekly_sponsor_income": "52873",
+          "weekly_fixed_overhead": "92286",
+          "last_weekly_net": "3720",
+          "financial_distress": "HEALTHY",
+          "lifecycle": "ACTIVE"
+        },
+        {
+          "promotion_id": "promotion-011",
+          "name": "Revolution Championship Wrestling",
+          "tier": "INDEPENDENT",
+          "management_mode": "AI",
+          "cash": "6132507",
+          "debt": "0",
+          "media_reach": 20,
+          "weekly_media_income": "87360",
+          "weekly_sponsor_income": "46090",
+          "weekly_fixed_overhead": "109791",
+          "last_weekly_net": "-1936",
+          "financial_distress": "HEALTHY",
+          "lifecycle": "ACTIVE"
+        },
+        {
+          "promotion_id": "promotion-012",
+          "name": "Northstar Championship Wrestling",
+          "tier": "INDEPENDENT",
+          "management_mode": "AI",
+          "cash": "5656265",
+          "debt": "0",
+          "media_reach": 37,
+          "weekly_media_income": "49345",
+          "weekly_sponsor_income": "52508",
+          "weekly_fixed_overhead": "88588",
+          "last_weekly_net": "-15660",
+          "financial_distress": "HEALTHY",
+          "lifecycle": "ACTIVE"
+        },
+        {
+          "promotion_id": "promotion-013",
+          "name": "Apex Alliance",
+          "tier": "INDEPENDENT",
+          "management_mode": "AI",
+          "cash": "4506396",
+          "debt": "0",
+          "media_reach": 33,
+          "weekly_media_income": "60910",
+          "weekly_sponsor_income": "29763",
+          "weekly_fixed_overhead": "125939",
+          "last_weekly_net": "-63605",
+          "financial_distress": "HEALTHY",
+          "lifecycle": "ACTIVE"
+        }
+      ],
+      "standing": [
+        {
+          "promotion_id": "promotion-001",
+          "prestige": 82,
+          "fan_reputation": 78,
+          "business_reputation": 82
+        },
+        {
+          "promotion_id": "promotion-002",
+          "prestige": 67,
+          "fan_reputation": 65,
+          "business_reputation": 70
+        },
+        {
+          "promotion_id": "promotion-003",
+          "prestige": 67,
+          "fan_reputation": 65,
+          "business_reputation": 70
+        },
+        {
+          "promotion_id": "promotion-004",
+          "prestige": 50,
+          "fan_reputation": 52,
+          "business_reputation": 56
+        },
+        {
+          "promotion_id": "promotion-005",
+          "prestige": 50,
+          "fan_reputation": 52,
+          "business_reputation": 56
+        },
+        {
+          "promotion_id": "promotion-006",
+          "prestige": 36,
+          "fan_reputation": 40,
+          "business_reputation": 44
+        },
+        {
+          "promotion_id": "promotion-007",
+          "prestige": 36,
+          "fan_reputation": 40,
+          "business_reputation": 44
+        },
+        {
+          "promotion_id": "promotion-008",
+          "prestige": 50,
+          "fan_reputation": 52,
+          "business_reputation": 56
+        },
+        {
+          "promotion_id": "promotion-009",
+          "prestige": 36,
+          "fan_reputation": 40,
+          "business_reputation": 44
+        },
+        {
+          "promotion_id": "promotion-010",
+          "prestige": 36,
+          "fan_reputation": 40,
+          "business_reputation": 44
+        },
+        {
+          "promotion_id": "promotion-011",
+          "prestige": 36,
+          "fan_reputation": 40,
+          "business_reputation": 44
+        },
+        {
+          "promotion_id": "promotion-012",
+          "prestige": 36,
+          "fan_reputation": 40,
+          "business_reputation": 44
+        },
+        {
+          "promotion_id": "promotion-013",
+          "prestige": 36,
+          "fan_reputation": 40,
+          "business_reputation": 44
+        }
+      ],
+      "contracts": [
+        {
+          "promotion_id": "promotion-004",
+          "cnt": 6,
+          "weekly_guarantees": "22219",
+          "avg_fee": "6745",
+          "max_fee": "8744",
+          "remaining_optional": "172354",
+          "exclusive_cnt": 1,
+          "non_ex_cnt": 5
+        },
+        {
+          "promotion_id": "promotion-011",
+          "cnt": 18,
+          "weekly_guarantees": "25552",
+          "avg_fee": "8000",
+          "max_fee": "10704",
+          "remaining_optional": "1773485",
+          "exclusive_cnt": 0,
+          "non_ex_cnt": 18
+        },
+        {
+          "promotion_id": "promotion-002",
+          "cnt": 56,
+          "weekly_guarantees": "470611",
+          "avg_fee": "8382",
+          "max_fee": "10579",
+          "remaining_optional": "1659868",
+          "exclusive_cnt": 47,
+          "non_ex_cnt": 9
+        },
+        {
+          "promotion_id": "promotion-005",
+          "cnt": 39,
+          "weekly_guarantees": "56744",
+          "avg_fee": "7129",
+          "max_fee": "11765",
+          "remaining_optional": "3006770",
+          "exclusive_cnt": 0,
+          "non_ex_cnt": 39
+        },
+        {
+          "promotion_id": "promotion-006",
+          "cnt": 21,
+          "weekly_guarantees": "31548",
+          "avg_fee": "7288",
+          "max_fee": "11131",
+          "remaining_optional": "1821653",
+          "exclusive_cnt": 0,
+          "non_ex_cnt": 21
+        },
+        {
+          "promotion_id": "promotion-012",
+          "cnt": 18,
+          "weekly_guarantees": "28788",
+          "avg_fee": "7581",
+          "max_fee": "9847",
+          "remaining_optional": "1753205",
+          "exclusive_cnt": 0,
+          "non_ex_cnt": 18
+        },
+        {
+          "promotion_id": "promotion-008",
+          "cnt": 16,
+          "weekly_guarantees": "27252",
+          "avg_fee": "8960",
+          "max_fee": "11025",
+          "remaining_optional": "1548134",
+          "exclusive_cnt": 0,
+          "non_ex_cnt": 16
+        },
+        {
+          "promotion_id": "promotion-001",
+          "cnt": 110,
+          "weekly_guarantees": "861375",
+          "avg_fee": "0",
+          "max_fee": "0",
+          "remaining_optional": "0",
+          "exclusive_cnt": 110,
+          "non_ex_cnt": 0
+        },
+        {
+          "promotion_id": "promotion-007",
+          "cnt": 5,
+          "weekly_guarantees": "12068",
+          "avg_fee": "7495",
+          "max_fee": "10306",
+          "remaining_optional": "247399",
+          "exclusive_cnt": 0,
+          "non_ex_cnt": 5
+        },
+        {
+          "promotion_id": "promotion-010",
+          "cnt": 18,
+          "weekly_guarantees": "34666",
+          "avg_fee": "9154",
+          "max_fee": "14700",
+          "remaining_optional": "1936039",
+          "exclusive_cnt": 0,
+          "non_ex_cnt": 18
+        },
+        {
+          "promotion_id": "promotion-003",
+          "cnt": 32,
+          "weekly_guarantees": "54488",
+          "avg_fee": "7737",
+          "max_fee": "11342",
+          "remaining_optional": "4383730",
+          "exclusive_cnt": 1,
+          "non_ex_cnt": 31
+        },
+        {
+          "promotion_id": "promotion-013",
+          "cnt": 18,
+          "weekly_guarantees": "27656",
+          "avg_fee": "8278",
+          "max_fee": "10613",
+          "remaining_optional": "2068037",
+          "exclusive_cnt": 0,
+          "non_ex_cnt": 18
+        }
+      ],
+      "econ": [
+        {
+          "promotion_id": "promotion-013",
+          "shows": 15,
+          "avg_attendance": "1810",
+          "gate_total": "1631335",
+          "merch_gross": "54308",
+          "merch_cost": "29866",
+          "ppv_rev": "9468",
+          "venue_total": "134865",
+          "prod_total": "502018",
+          "travel_total": "0",
+          "fees_total": "858521",
+          "event_net_total": "169841",
+          "avg_stars": "3.82"
+        },
+        {
+          "promotion_id": "promotion-009",
+          "shows": 13,
+          "avg_attendance": "2318",
+          "gate_total": "1510013",
+          "merch_gross": "57644",
+          "merch_cost": "31660",
+          "ppv_rev": "0",
+          "venue_total": "141583",
+          "prod_total": "465296",
+          "travel_total": "0",
+          "fees_total": "574725",
+          "event_net_total": "354393",
+          "avg_stars": "3.59"
+        },
+        {
+          "promotion_id": "promotion-004",
+          "shows": 16,
+          "avg_attendance": "1610",
+          "gate_total": "2474457",
+          "merch_gross": "46767",
+          "merch_cost": "25800",
+          "ppv_rev": "49619",
+          "venue_total": "168708",
+          "prod_total": "986097",
+          "travel_total": "87000",
+          "fees_total": "198599",
+          "event_net_total": "1104639",
+          "avg_stars": "3.46"
+        },
+        {
+          "promotion_id": "promotion-011",
+          "shows": 15,
+          "avg_attendance": "2494",
+          "gate_total": "1808073",
+          "merch_gross": "72465",
+          "merch_cost": "39767",
+          "ppv_rev": "7781",
+          "venue_total": "189315",
+          "prod_total": "608722",
+          "travel_total": "0",
+          "fees_total": "814422",
+          "event_net_total": "236093",
+          "avg_stars": "3.77"
+        },
+        {
+          "promotion_id": "promotion-002",
+          "shows": 30,
+          "avg_attendance": "2059",
+          "gate_total": "5158665",
+          "merch_gross": "165270",
+          "merch_cost": "90398",
+          "ppv_rev": "525855",
+          "venue_total": "345120",
+          "prod_total": "3396552",
+          "travel_total": "0",
+          "fees_total": "494750",
+          "event_net_total": "1522970",
+          "avg_stars": "3.95"
+        },
+        {
+          "promotion_id": "promotion-006",
+          "shows": 15,
+          "avg_attendance": "1755",
+          "gate_total": "1441337",
+          "merch_gross": "49041",
+          "merch_cost": "27015",
+          "ppv_rev": "6449",
+          "venue_total": "136950",
+          "prod_total": "489967",
+          "travel_total": "0",
+          "fees_total": "729387",
+          "event_net_total": "113508",
+          "avg_stars": "3.83"
+        },
+        {
+          "promotion_id": "promotion-005",
+          "shows": 16,
+          "avg_attendance": "1892",
+          "gate_total": "2497319",
+          "merch_gross": "64104",
+          "merch_cost": "35206",
+          "ppv_rev": "71379",
+          "venue_total": "164784",
+          "prod_total": "1017854",
+          "travel_total": "0",
+          "fees_total": "1425453",
+          "event_net_total": "-10495",
+          "avg_stars": "3.52"
+        },
+        {
+          "promotion_id": "promotion-012",
+          "shows": 15,
+          "avg_attendance": "1824",
+          "gate_total": "1401734",
+          "merch_gross": "55757",
+          "merch_cost": "30655",
+          "ppv_rev": "7442",
+          "venue_total": "142725",
+          "prod_total": "495648",
+          "travel_total": "15000",
+          "fees_total": "711950",
+          "event_net_total": "68955",
+          "avg_stars": "3.64"
+        },
+        {
+          "promotion_id": "promotion-008",
+          "shows": 16,
+          "avg_attendance": "1357",
+          "gate_total": "2007375",
+          "merch_gross": "47407",
+          "merch_cost": "26100",
+          "ppv_rev": "71840",
+          "venue_total": "122448",
+          "prod_total": "930750",
+          "travel_total": "0",
+          "fees_total": "1546551",
+          "event_net_total": "-499227",
+          "avg_stars": "3.73"
+        },
+        {
+          "promotion_id": "promotion-001",
+          "shows": 32,
+          "avg_attendance": "5297",
+          "gate_total": "12837481",
+          "merch_gross": "491214",
+          "merch_cost": "267234",
+          "ppv_rev": "2498354",
+          "venue_total": "1019995",
+          "prod_total": "7989628",
+          "travel_total": "393000",
+          "fees_total": "0",
+          "event_net_total": "6157192",
+          "avg_stars": "3.99"
+        },
+        {
+          "promotion_id": "promotion-010",
+          "shows": 15,
+          "avg_attendance": "2310",
+          "gate_total": "2522338",
+          "merch_gross": "71503",
+          "merch_cost": "39227",
+          "ppv_rev": "8620",
+          "venue_total": "159270",
+          "prod_total": "663428",
+          "travel_total": "0",
+          "fees_total": "1042309",
+          "event_net_total": "698227",
+          "avg_stars": "3.71"
+        },
+        {
+          "promotion_id": "promotion-007",
+          "shows": 15,
+          "avg_attendance": "1351",
+          "gate_total": "2248016",
+          "merch_gross": "33935",
+          "merch_cost": "18790",
+          "ppv_rev": "5530",
+          "venue_total": "126875",
+          "prod_total": "495832",
+          "travel_total": "40000",
+          "fees_total": "256449",
+          "event_net_total": "1349535",
+          "avg_stars": "3.88"
+        },
+        {
+          "promotion_id": "promotion-003",
+          "shows": 31,
+          "avg_attendance": "3072",
+          "gate_total": "9507979",
+          "merch_gross": "231184",
+          "merch_cost": "126249",
+          "ppv_rev": "576964",
+          "venue_total": "492724",
+          "prod_total": "3977033",
+          "travel_total": "0",
+          "fees_total": "2474929",
+          "event_net_total": "3245192",
+          "avg_stars": "3.65"
+        }
+      ],
+      "crowd": [
+        {
+          "promotion_id": "promotion-001",
+          "avg_crowd": "83.5"
+        },
+        {
+          "promotion_id": "promotion-002",
+          "avg_crowd": "82.9"
+        },
+        {
+          "promotion_id": "promotion-003",
+          "avg_crowd": "73.1"
+        },
+        {
+          "promotion_id": "promotion-004",
+          "avg_crowd": "67.6"
+        },
+        {
+          "promotion_id": "promotion-005",
+          "avg_crowd": "70.9"
+        },
+        {
+          "promotion_id": "promotion-006",
+          "avg_crowd": "75.8"
+        },
+        {
+          "promotion_id": "promotion-007",
+          "avg_crowd": "79.4"
+        },
+        {
+          "promotion_id": "promotion-008",
+          "avg_crowd": "71.7"
+        },
+        {
+          "promotion_id": "promotion-009",
+          "avg_crowd": "73.6"
+        },
+        {
+          "promotion_id": "promotion-010",
+          "avg_crowd": "74.0"
+        },
+        {
+          "promotion_id": "promotion-011",
+          "avg_crowd": "75.2"
+        },
+        {
+          "promotion_id": "promotion-012",
+          "avg_crowd": "75.2"
+        },
+        {
+          "promotion_id": "promotion-013",
+          "avg_crowd": "75.5"
+        }
+      ],
+      "humanOffers": [
+        {
+          "status": "REJECTED",
+          "cnt": 8
+        }
+      ],
+      "humanSignedNew": [],
+      "recurringLedger": [
+        {
+          "promotion_id": "promotion-009",
+          "weeks": 26,
+          "media": "1887912",
+          "sponsor": "604370",
+          "overhead": "3377712",
+          "guarantees": "0",
+          "staff": "0",
+          "net": "-973366"
+        },
+        {
+          "promotion_id": "promotion-007",
+          "weeks": 26,
+          "media": "1820858",
+          "sponsor": "1365662",
+          "overhead": "2028780",
+          "guarantees": "0",
+          "staff": "0",
+          "net": "1159322"
+        },
+        {
+          "promotion_id": "promotion-013",
+          "weeks": 26,
+          "media": "1583660",
+          "sponsor": "773838",
+          "overhead": "3274414",
+          "guarantees": "0",
+          "staff": "0",
+          "net": "-914086"
+        },
+        {
+          "promotion_id": "promotion-006",
+          "weeks": 26,
+          "media": "1359306",
+          "sponsor": "707356",
+          "overhead": "1993368",
+          "guarantees": "0",
+          "staff": "0",
+          "net": "75686"
+        },
+        {
+          "promotion_id": "promotion-003",
+          "weeks": 26,
+          "media": "6997738",
+          "sponsor": "7920496",
+          "overhead": "11885562",
+          "guarantees": "0",
+          "staff": "0",
+          "net": "2930132"
+        },
+        {
+          "promotion_id": "promotion-002",
+          "weeks": 26,
+          "media": "7730250",
+          "sponsor": "4966611",
+          "overhead": "13398424",
+          "guarantees": "0",
+          "staff": "0",
+          "net": "-803248"
+        },
+        {
+          "promotion_id": "promotion-010",
+          "weeks": 26,
+          "media": "2039596",
+          "sponsor": "1374698",
+          "overhead": "2399436",
+          "guarantees": "0",
+          "staff": "0",
+          "net": "1018680"
+        },
+        {
+          "promotion_id": "promotion-011",
+          "weeks": 26,
+          "media": "2271360",
+          "sponsor": "1148408",
+          "overhead": "2854566",
+          "guarantees": "0",
+          "staff": "0",
+          "net": "568969"
+        },
+        {
+          "promotion_id": "promotion-012",
+          "weeks": 26,
+          "media": "1282970",
+          "sponsor": "1365208",
+          "overhead": "2303288",
+          "guarantees": "0",
+          "staff": "0",
+          "net": "347836"
+        },
+        {
+          "promotion_id": "promotion-005",
+          "weeks": 26,
+          "media": "6275932",
+          "sponsor": "2104033",
+          "overhead": "7136818",
+          "guarantees": "0",
+          "staff": "0",
+          "net": "1196083"
+        },
+        {
+          "promotion_id": "promotion-004",
+          "weeks": 26,
+          "media": "5385718",
+          "sponsor": "1568554",
+          "overhead": "5666908",
+          "guarantees": "0",
+          "staff": "0",
+          "net": "1232988"
+        },
+        {
+          "promotion_id": "promotion-001",
+          "weeks": 26,
+          "media": "21211426",
+          "sponsor": "11781944",
+          "overhead": "23336820",
+          "guarantees": "0",
+          "staff": "0",
+          "net": "9552984"
+        },
+        {
+          "promotion_id": "promotion-008",
+          "weeks": 26,
+          "media": "5385718",
+          "sponsor": "1568554",
+          "overhead": "5666908",
+          "guarantees": "0",
+          "staff": "0",
+          "net": "1230102"
+        }
+      ]
+    }
+  }
+]

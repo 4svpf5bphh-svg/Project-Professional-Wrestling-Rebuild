@@ -51,7 +51,7 @@ test("Creative's contextual angle advice appears in PPW's real mobile editor",as
  await mkdir(folder,{recursive:true});
  await page.screenshot({path:folder+"/phase23-creative-storyline-advice-390.png"});
 });
-test("Talent Manager advice is part of the live contract-offer UI and uses real budget math",async({page})=>{
+test("Right Hand contract advice uses real budget math with specialist support",async({page})=>{
  await page.setViewportSize({width:390,height:844});
  await page.route("**/api/session",r=>r.fulfill({json:session}));
  await page.route("**/api/card",r=>{
@@ -73,7 +73,7 @@ test("Talent Manager advice is part of the live contract-offer UI and uses real 
  await page.locator(".ppw-directory-card > summary").first().click();
  await page.getByRole("button",{name:"Make contract offer"}).click();
  await expect(page.locator(".ppw-directory-affordability")).toContainText("What this does to your company");
- await expect(page.locator(".ppw-directory-contract-estimate")).toContainText("POTENTIAL FULL-TERM COST");
+ await expect(page.locator(".ppw-directory-contract-estimate")).toContainText("ALL-DATES MAXIMUM");
  await page.getByRole("button",{name:"Customise this offer"}).click();
  const input=page.getByLabel("Weekly guarantee ($)");
  await input.fill("18000");
@@ -85,6 +85,8 @@ test("Talent Manager advice is part of the live contract-offer UI and uses real 
  await page.getByLabel("Signing bonus ($)").fill("3000");
  await expect(page.locator(".ppw-directory-contract-estimate")).toContainText("45,000");
  await expect(page.locator(".ppw-directory-contract-estimate")).toContainText("228,000");
+ await expect(page.locator(".ppw-directory-contract-estimate")).toContainText("Plausible usage (~60% · 3 of 5 dates)");
+ await expect(page.locator(".ppw-directory-contract-estimate")).toContainText("210,000");
  await mkdir(folder,{recursive:true});
  await page.locator(".ppw-directory-contract-estimate").scrollIntoViewIfNeeded();
  await page.screenshot({path:folder+"/phase23-contract-full-term-390.png"});

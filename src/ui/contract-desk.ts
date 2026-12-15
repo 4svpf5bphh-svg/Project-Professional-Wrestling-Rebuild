@@ -1,5 +1,5 @@
 import {contractRoleLabel,contractRoleOptions} from "../domain/contract-roles.js";
-import {appendRightHand} from "./right-hand.js";
+import {activeRightHandCharacter,appendRightHand,rightHandContractLead,rightHandLabel} from "./right-hand.js";
 import {legacyArtwork} from "./legacy-artwork.js";
 import {arenaPulseIcon} from "./arena-pulse-icons.js";
 import {type RenewalDelegation,type RenewalStrategy} from "../domain/delegated-renewal.js";
@@ -52,9 +52,15 @@ function packageQuote(target:HTMLElement,terms:{termWeeks:number;dateEntitlement
    el("small","ppw-contract-quote-guaranteed",
     "Guaranteed wages + bonus: "+money(cost.guaranteedWages+cost.oneTimeBonus)));
   const parts=el("div","ppw-contract-quote-breakdown");
+  const exampleDates=Math.round(cost.dates*.6);
+  const exampleCost=cost.guaranteedWages+cost.oneTimeBonus+exampleDates*terms.appearanceFee;
   for(const [name,value] of [
    ["Guaranteed wages",cost.guaranteedWages],
-   ["Appearance fees · "+cost.dates+" dates",cost.plannedAppearanceFees],
+   ...(cost.dates>0?[
+    ["Fee per worked date",terms.appearanceFee],
+    ["Appearance fees · "+cost.dates+" dates",cost.plannedAppearanceFees],
+    ["Example term cost · "+exampleDates+" of "+cost.dates+" dates",exampleCost]
+   ] as const:[]),
    ["Signing bonus",cost.oneTimeBonus],
    ["Average if all dates used",cost.averageWeeklyCost]
   ] as const){
@@ -64,7 +70,7 @@ function packageQuote(target:HTMLElement,terms:{termWeeks:number;dateEntitlement
    parts.append(row);
   }
   target.append(parts,el("small","ppw-contract-quote-context",
-   "Appearance fees depend on dates actually worked. This is not an upfront charge."));
+   "Appearance fees depend on dates actually worked. The example assumes about 60% usage."));
  }catch{target.append(el("small","ppw-contract-quote-context",
   "Enter valid term, dates and payment amounts to calculate the package."));}
 }
@@ -693,9 +699,15 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
      const fixed=family==="EXCLUSIVE"||family==="ONE_OFF";
      if(suggestion){
       const opinion=el("div","ppw-contract-manager-recommendation");
-      opinion.append(el("small","ppw-contract-manager-tag",
-       suggestion.managerName+" · TALENT MANAGER"),
-       el("p","",suggestion.voice),
+      const assistant=activeRightHandCharacter(view?.rightHand);
+      opinion.append(el("small","ppw-contract-manager-tag",rightHandLabel(assistant,"Renewal brief")));
+      if(recommended){
+       const term=recommended.termWeeks+" weeks"+
+        (recommended.family==="EXCLUSIVE"?" exclusive":", "+recommended.dateEntitlement+" dates");
+       opinion.append(el("p","",rightHandContractLead(assistant,suggestion.affordability?"STRAIN":"CAUTION")),
+        el("strong","",term));
+      }
+      opinion.append(el("small","","Market estimate from "+suggestion.managerName+" (Talent Manager)"),
        el("small","",suggestion.availability));
       if(recommended)opinion.append(el("small","",suggestion.willingness));
       if(suggestion.affordability)opinion.append(el("p","",suggestion.affordability));
@@ -781,9 +793,10 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
       },new Set(["TALENT_MANAGER"]));
       const urgent=notes.find(n=>n.level==="WATCH");
       if(urgent){
+       const rh=activeRightHandCharacter(view.rightHand);
        managerNote.append(el("strong","",
-        (view.talentManager?.name??"Talent Manager")+" · "+urgent.title),
-        el("p","",urgent.message));
+        rightHandLabel(rh,urgent.title)),
+        el("p","",urgent.message+(view.talentManager?.name?" ("+view.talentManager.name+"’s Talent Manager numbers)":"")));
        managerNote.dataset.level="watch";
       }
      };

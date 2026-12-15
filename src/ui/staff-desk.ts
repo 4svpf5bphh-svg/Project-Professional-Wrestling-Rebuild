@@ -1,5 +1,5 @@
 import {producerSavingRate} from "../domain/staff-production.js";
-import {appendRightHand} from "./right-hand.js";
+import {activeRightHandCharacter,appendRightHand,rightHandLabel} from "./right-hand.js";
 /** Staff Office — mobile-first private promotion dashboard.
  * No extra bottom navigation. Only the controlling player can sign staff.
  */
@@ -549,7 +549,7 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort,initialPane:Staff
   if(office.financialAdvice){
    const finance=rowFor("finances");
    const shortfall=office.financialAdvice.operatingRoom<0;
-   finance.append(el("summary","","Financial adviser · Spending room"),
+   finance.append(el("summary","",rightHandLabel(activeRightHandCharacter(view?.rightHand),"Spending room")),
     el("p","",office.financialAdvice.summary));
    if(port.openBusiness)finance.append(button("Review spending policy",()=>port.openBusiness?.()));
    urgent ||= shortfall;

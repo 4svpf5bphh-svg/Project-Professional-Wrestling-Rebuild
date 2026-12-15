@@ -7,7 +7,7 @@ import {crowdFollowingSql,sustainedFollowing} from "./crowd-following.js";
 /** Private wrestler correspondence, generated only at World publication. */
 import type {SqlRows} from "./world-operations.js";
 import type {TransactionPool} from "./transaction.js";
-import {applyWorldCommand} from "./world-commands.js";
+import {applyWorldCommand,canonicalCommandFingerprint} from "./world-commands.js";
 import {withSqlClient,withSqlEffect} from "./postgres.js";
 import {backstageDecisionEffect,type BackstageKind,type BackstageDecision}
  from "../domain/backstage-conversations.js";
@@ -130,6 +130,93 @@ export async function decideBackstageRequest(pool:TransactionPool,i:BackstageDec
     status:effect.status,decision:i.decision,
     dueWeekIndex:effect.promise?deadline:null,
     moraleDelta:0};
+  }});
+}
+export interface BackstageRestProposalInput {
+ worldId:string;promotionId:string;playerId:string;personId:string;
+ requestId:string;expectedRevision:number;weeks:1|2;
+}
+/** Manager-initiated rest discussion reusing the authoritative AGREE_REST
+ * promise, Head Booker exclusion, morale/omission protection and World Lock
+ * settlement. No invented injury or morale arithmetic. */
+export async function proposeBackstageRest(pool:TransactionPool,i:BackstageRestProposalInput){
+ if(![i.worldId,i.promotionId,i.playerId,i.personId,i.requestId]
+  .every(x=>typeof x==="string"&&x.length>0&&x.length<=200)||
+  (i.weeks!==1&&i.weeks!==2))
+  throw new Error("Invalid Backstage rest proposal");
+ return applyWorldCommand(pool,{worldId:i.worldId,playerId:i.playerId,
+  requestId:i.requestId,expectedRevision:i.expectedRevision,
+  commandType:"BACKSTAGE_REST_PROPOSAL",requiresOpenWeek:true,
+  requestFingerprint:canonicalCommandFingerprint({promotionId:i.promotionId,personId:i.personId,weeks:i.weeks}),
+  execute:async tx=>{
+   const found=await tx.query<{year:number;week:number;contract_id:string;
+    expires_week_index:number;fatigue:number|null;
+    career_stage:string|null;injured:boolean;active_rest_due:number|null;
+    pending_rest:boolean;recent_rest_discussion:boolean}>([
+    "SELECT w.year,w.week,deal.contract_id,deal.expires_week_index,",
+    "p.fatigue,p.career_stage,",
+    "EXISTS(SELECT 1 FROM ppw_medical_absences med WHERE med.world_id=w.world_id",
+    "AND med.person_id=p.person_id AND med.status='ACTIVE'",
+    "AND med.cleared_week_index>(w.year-1)*52+w.week-1) AS injured,",
+    "(SELECT max(rest.due_week_index) FROM ppw_backstage_requests rest",
+    "WHERE rest.world_id=w.world_id AND rest.promotion_id=promo.promotion_id",
+    "AND rest.person_id=p.person_id AND rest.decision='AGREE_REST'",
+    "AND rest.status='PROMISED' AND rest.due_week_index>=(w.year-1)*52+w.week-1) AS active_rest_due,",
+    "EXISTS(SELECT 1 FROM ppw_backstage_requests pend WHERE pend.world_id=w.world_id",
+    "AND pend.promotion_id=promo.promotion_id AND pend.person_id=p.person_id",
+    "AND pend.kind='REST_REQUEST' AND pend.status='PENDING') AS pending_rest,",
+    "EXISTS(SELECT 1 FROM ppw_backstage_requests prev WHERE prev.world_id=w.world_id",
+    "AND prev.promotion_id=promo.promotion_id AND prev.person_id=p.person_id",
+    "AND prev.kind='REST_REQUEST' AND NOT prev.handover_private",
+    "AND prev.created_week_index>=(w.year-1)*52+w.week-9) AS recent_rest_discussion",
+    "FROM ppw_worlds w JOIN ppw_promotion_controls c ON c.world_id=w.world_id",
+    "AND c.promotion_id=$2 AND c.player_id=$3 AND c.active",
+    "JOIN ppw_memberships m ON m.world_id=c.world_id AND m.player_id=c.player_id AND m.status='ACTIVE'",
+    "JOIN ppw_promotions promo ON promo.world_id=w.world_id AND promo.promotion_id=$2 AND promo.lifecycle='ACTIVE'",
+    "JOIN ppw_people p ON p.world_id=w.world_id AND p.person_id=$4 AND p.status='ACTIVE'",
+    "JOIN LATERAL (SELECT contract_id,expires_week_index FROM ppw_contracts",
+    "WHERE world_id=w.world_id AND promotion_id=promo.promotion_id AND person_id=p.person_id",
+    "AND status='SIGNED' AND start_week_index<=(w.year-1)*52+w.week-1",
+    "AND expires_week_index>(w.year-1)*52+w.week-1",
+    "AND (family='EXCLUSIVE' OR remaining_dates>0)",
+    "ORDER BY expires_week_index DESC,contract_id LIMIT 1) deal ON true",
+    "WHERE w.world_id=$1"
+   ].join(" "),[i.worldId,i.promotionId,i.playerId,i.personId]);
+   if(found.length!==1)
+    throw new Error("Rest discussions require an active contracted wrestler with a continuing deal");
+   const r=found[0]!;
+   const weekIndex=(r.year-1)*52+r.week-1;
+   if(r.injured)throw new Error("This wrestler is already sidelined on medical clearance");
+   if(r.active_rest_due!==null)throw new Error("An agreed rest period is already active for this wrestler");
+   if(r.pending_rest)throw new Error("Reply to the wrestler's open rest request in this thread");
+   if(r.recent_rest_discussion)throw new Error("You have already discussed rest with this wrestler recently");
+   const veteran=r.career_stage==="VETERAN"||r.career_stage==="SPECIAL_ATTRACTION";
+   // Match the workload thresholds used for wrestler-initiated rest.
+   const declined=(r.fatigue??0)<(veteran?48:65);
+   const endWeek=weekIndex+i.weeks;
+   if(endWeek>r.expires_week_index)throw new Error("The contract ends before this rest period. Choose a shorter break.");
+   const dueWeekIndex=declined?null:endWeek;
+   const status=declined?"DECLINED" as const:"PROMISED" as const;
+   const decision=declined?"DECLINE" as const:"AGREE_REST" as const;
+   const reason=declined?"MANAGER_INITIATED_REST_DECLINED":"MANAGER_INITIATED_REST";
+   const stage=r.career_stage&&["PROSPECT","PRIME","VETERAN","SPECIAL_ATTRACTION"].includes(r.career_stage)?r.career_stage:null;
+   await tx.query([
+    "INSERT INTO ppw_backstage_requests(",
+    "world_id,request_id,promotion_id,person_id,kind,created_week_index,",
+    "status,decision,responded_week_index,due_week_index,source_contract_id,",
+    "assessment_reason,trust_delta,read_week_index,career_stage_at_request,personality_voice)",
+    "VALUES($1,$2,$3,$4,'REST_REQUEST',$5,$6,$7,$5,$8,$9,$10,0,$5,$11,false)"
+   ].join(" "),[i.worldId,i.requestId,i.promotionId,i.personId,weekIndex,
+    status,decision,dueWeekIndex,r.contract_id,reason,stage]);
+   await tx.query([
+    "INSERT INTO ppw_ledger_events(world_id,year,week,event_type,payload)",
+    "VALUES($1,$2,$3,'BACKSTAGE_REST_PROPOSAL',",
+    "jsonb_build_object('promotionId',$4::text,'personId',$5::text,",
+    "'conversationId',$6::text,'decision',$7::text,'status',$8::text,'dueWeekIndex',$9::integer))"
+   ].join(" "),[i.worldId,r.year,r.week,i.promotionId,i.personId,
+    i.requestId,decision,status,dueWeekIndex]);
+   return {conversationId:i.requestId,personId:i.personId,status,decision,
+    dueWeekIndex,agreed:!declined,moraleDelta:0};
   }});
 }
 /** Match/promo commitments only resolve against authoritative completed

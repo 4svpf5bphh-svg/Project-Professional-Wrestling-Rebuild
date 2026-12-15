@@ -1,0 +1,787 @@
+stable_id,name,persona,lookup_name,category,division,promotion_or_status,runtime_asset,width,height,bytes,sha256,collectible_asset,status,proposed_filename
+person-0001,Aaron Rourke,Aaron Rourke,Aaron Rourke,GENESIS,MEN,NXT,https://commons.wikimedia.org/wiki/Special:FilePath/Aaron%20Rourke%20posing%2012162019.jpg?width=220,,,,,,COMMONS_UNASSESSED,aaron-rourke-portrait.webp
+person-0002,Akira Tozawa,Akira Tozawa,Akira Tozawa,GENESIS,MEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Akira%20Tozawa%20YLC.jpg?width=220,,,,,,COMMONS_UNASSESSED,akira-tozawa-portrait.webp
+person-0003,Angel,Angel,Angel,GENESIS,MEN,WWE,FALLBACK_INITIALS,,,,,,MISSING,angel-portrait.webp
+person-0004,Angelo Dawkins,Angelo Dawkins,Angelo Dawkins,GENESIS,MEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Angelo%20Dawkins%2C%20WrestleMania%20XL.jpg?width=220,,,,,,COMMONS_UNASSESSED,angelo-dawkins-portrait.webp
+person-0005,Austin Theory,Austin Theory,Austin Theory,GENESIS,MEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Austin%20Theory%20WM39.jpg?width=220,,,,,,COMMONS_UNASSESSED,austin-theory-portrait.webp
+person-0006,Axiom,Axiom,Axiom,GENESIS,MEN,WWE,FALLBACK_INITIALS,,,,,,MISSING,axiom-portrait.webp
+person-0007,Baron Corbin,Baron Corbin,Baron Corbin,GENESIS,MEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Baron%20Corbin%20WrestleMania%2032%20Axxess.jpg?width=220,,,,,,COMMONS_UNASSESSED,baron-corbin-portrait.webp
+person-0008,Berto,Berto,Berto,GENESIS,MEN,WWE,FALLBACK_INITIALS,,,,,,MISSING,berto-portrait.webp
+person-0009,Big Cass,Big Cass,Big Cass,GENESIS,MEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Big%20Cass%20May%202018.jpg?width=220,,,,,,COMMONS_UNASSESSED,big-cass-portrait.webp
+person-0010,Blake Howard,Blake Howard,Blake Howard,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,blake-howard-portrait.webp
+person-0011,Brad Baylor,Brad Baylor,Brad Baylor,GENESIS,MEN,NXT,https://commons.wikimedia.org/wiki/Special:FilePath/Paparazzo%20Photography%20Brad%20Baylor.jpg?width=220,,,,,,COMMONS_UNASSESSED,brad-baylor-portrait.webp
+person-0012,Bravo Americano,Bravo Americano,Bravo Americano,GENESIS,MEN,WWE,FALLBACK_INITIALS,,,,,,MISSING,bravo-americano-portrait.webp
+person-0013,Bron Breakker,Bron Breakker,Bron Breakker,GENESIS,MEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Bron%20Breakker%202026%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,bron-breakker-portrait.webp
+person-0014,Bronco Nima,Bronco Nima,Bronco Nima,GENESIS,MEN,NXT,FALLBACK_INITIALS,,,,,,MISSING,bronco-nima-portrait.webp
+person-0015,Bronson Reed,Bronson Reed,Bronson Reed,GENESIS,MEN,WWE,FALLBACK_INITIALS,,,,,,MISSING,bronson-reed-portrait.webp
+person-0016,Brutus Creed,Brutus Creed,Brutus Creed,GENESIS,MEN,WWE,FALLBACK_INITIALS,,,,,,MISSING,brutus-creed-portrait.webp
+person-0017,Carmelo Hayes,Carmelo Hayes,Carmelo Hayes,GENESIS,MEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Carmelo%20Hayes%20RR25.jpg?width=220,,,,,,COMMONS_UNASSESSED,carmelo-hayes-portrait.webp
+person-0018,Chad Gable,Chad Gable,Chad Gable,GENESIS,MEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Chad%20Gable%20NXT%20Takeover%20Dallas%202016.jpg?width=220,,,,,,COMMONS_UNASSESSED,chad-gable-portrait.webp
+person-0019,"Channing ""Stacks"" Lorenzo","Channing ""Stacks"" Lorenzo","Channing ""Stacks"" Lorenzo",GENESIS,MEN,NXT,FALLBACK_INITIALS,,,,,,MISSING,channing-stacks-lorenzo-portrait.webp
+person-0020,Charlie Dempsey,Charlie Dempsey,Charlie Dempsey,GENESIS,MEN,NXT,https://commons.wikimedia.org/wiki/Special:FilePath/Charlie%20Dempsey%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,charlie-dempsey-portrait.webp
+person-0021,CM Punk,CM Punk,CM Punk,GENESIS,MEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/CM%20Punk%202022-03-23%20(headshot).jpg?width=220,,,,,,COMMONS_UNASSESSED,cm-punk-portrait.webp
+person-0022,Cody Rhodes,Cody Rhodes,Cody Rhodes,GENESIS,MEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Cody%20Rhodes%20RR25.jpg?width=220,,,,,,COMMONS_UNASSESSED,cody-rhodes-portrait.webp
+person-0023,Cruz Del Toro,Cruz Del Toro,Cruz Del Toro,GENESIS,MEN,WWE,FALLBACK_INITIALS,,,,,,MISSING,cruz-del-toro-portrait.webp
+person-0024,Cruz Montana,Cruz Montana,Cruz Montana,GENESIS,MEN,NXT,FALLBACK_INITIALS,,,,,,MISSING,cruz-montana-portrait.webp
+person-0025,Cutler James,Cutler James,Cutler James,GENESIS,MEN,NXT,FALLBACK_INITIALS,,,,,,MISSING,cutler-james-portrait.webp
+person-0026,Damian Priest,Damian Priest,Damian Priest,GENESIS,MEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Damian%20Priest%2C%20WrestleMania%20XL%20(2).jpg?width=220,,,,,,COMMONS_UNASSESSED,damian-priest-portrait.webp
+person-0027,Danhausen,Danhausen,Danhausen,GENESIS,MEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Danhausen%2C%20November%202019%20(headshot).jpg?width=220,,,,,,COMMONS_UNASSESSED,danhausen-portrait.webp
+person-0028,Dion Lennox,Dion Lennox,Dion Lennox,GENESIS,MEN,NXT,FALLBACK_INITIALS,,,,,,MISSING,dion-lennox-portrait.webp
+person-0029,Dominik Mysterio,Dominik Mysterio,Dominik Mysterio,GENESIS,MEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Dominik%20Mysterio%20RR25.jpg?width=220,,,,,,COMMONS_UNASSESSED,dominik-mysterio-portrait.webp
+person-0030,Dorian Van Dux,Dorian Van Dux,Dorian Van Dux,GENESIS,MEN,NXT,FALLBACK_INITIALS,,,,,,MISSING,dorian-van-dux-portrait.webp
+person-0031,Dragon Lee,Dragon Lee,Dragon Lee,GENESIS,MEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Dragon%20Lee%2C%20April%202019%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,dragon-lee-portrait.webp
+person-0032,Drew McIntyre,Drew McIntyre,Drew McIntyre,GENESIS,MEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Drew%20McIntyre%20RR25.jpg?width=220,,,,,,COMMONS_UNASSESSED,drew-mcintyre-portrait.webp
+person-0033,EK Prosper,EK Prosper,EK Prosper,GENESIS,MEN,NXT,FALLBACK_INITIALS,,,,,,MISSING,ek-prosper-portrait.webp
+person-0034,El Grande Americano,El Grande Americano,El Grande Americano,GENESIS,MEN,WWE,FALLBACK_INITIALS,,,,,,MISSING,el-grande-americano-portrait.webp
+person-0035,Elio LeFleur,Elio LeFleur,Elio LeFleur,GENESIS,MEN,WWE,FALLBACK_INITIALS,,,,,,MISSING,elio-lefleur-portrait.webp
+person-0036,Elton Prince,Elton Prince,Elton Prince,GENESIS,MEN,WWE,FALLBACK_INITIALS,,,,,,MISSING,elton-prince-portrait.webp
+person-0037,Erik,Erik,Erik,GENESIS,MEN,WWE,FALLBACK_INITIALS,,,,,,MISSING,erik-portrait.webp
+person-0038,Ethan Page,Ethan Page,Ethan Page,GENESIS,MEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Ethan%20Page%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,ethan-page-portrait.webp
+person-0039,Finn Bálor,Finn Bálor,Finn Bálor,GENESIS,MEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Finn%20B%C3%A1lor%20RR25.jpg?width=220,,,,,,COMMONS_UNASSESSED,finn-balor-portrait.webp
+person-0040,Grayson Waller,Grayson Waller,Grayson Waller,GENESIS,MEN,NXT,https://commons.wikimedia.org/wiki/Special:FilePath/Grayson%20Waller%20-%202023%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,grayson-waller-portrait.webp
+person-0041,Gunther,Gunther,Gunther,GENESIS,MEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Gunther%20August%202024%20(headshot).jpg?width=220,,,,,,COMMONS_UNASSESSED,gunther-portrait.webp
+person-0042,Hank Walker,Hank Walker,Hank Walker,GENESIS,MEN,NXT,FALLBACK_INITIALS,,,,,,MISSING,hank-walker-portrait.webp
+person-0043,Ilja Dragunov,Ilja Dragunov,Ilja Dragunov,GENESIS,MEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Ilja%20Dragunov%202019.jpg?width=220,,,,,,COMMONS_UNASSESSED,ilja-dragunov-portrait.webp
+person-0044,Ivar,Ivar,Ivar,GENESIS,MEN,WWE,FALLBACK_INITIALS,,,,,,MISSING,ivar-portrait.webp
+person-0045,Jackson Drake,Jackson Drake,Jackson Drake,GENESIS,MEN,NXT,FALLBACK_INITIALS,,,,,,MISSING,jackson-drake-portrait.webp
+person-0046,Jacob Fatu,Jacob Fatu,Jacob Fatu,GENESIS,MEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Jacob%20Fatu%20RR25.jpg?width=220,,,,,,COMMONS_UNASSESSED,jacob-fatu-portrait.webp
+person-0047,Jasper Troy,Jasper Troy,Jasper Troy,GENESIS,MEN,NXT,FALLBACK_INITIALS,,,,,,MISSING,jasper-troy-portrait.webp
+person-0048,JD McDonagh,JD McDonagh,JD McDonagh,GENESIS,MEN,WWE,FALLBACK_INITIALS,,,,,,MISSING,jd-mcdonagh-portrait.webp
+person-0049,Je'Von Evans,Je'Von Evans,Je'Von Evans,GENESIS,MEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Je'Von%20Evans%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,je-von-evans-portrait.webp
+person-0050,Jey Uso,Jey Uso,Jey Uso,GENESIS,MEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Jey%20Uso%20RR25%20(1).jpg?width=220,,,,,,COMMONS_UNASSESSED,jey-uso-portrait.webp
+person-0051,Jimmy Uso,Jimmy Uso,Jimmy Uso,GENESIS,MEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Jimmy%20Uso%20RR25.jpg?width=220,,,,,,COMMONS_UNASSESSED,jimmy-uso-portrait.webp
+person-0052,Joaquin Wilde,Joaquin Wilde,Joaquin Wilde,GENESIS,MEN,WWE,FALLBACK_INITIALS,,,,,,MISSING,joaquin-wilde-portrait.webp
+person-0053,Joe Hendry,Joe Hendry,Joe Hendry,GENESIS,MEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Joe%20Hendry%20RR25.jpg?width=220,,,,,,COMMONS_UNASSESSED,joe-hendry-portrait.webp
+person-0054,Johnny Gargano,Johnny Gargano,Johnny Gargano,GENESIS,MEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Johnny%20Gargano%20YLC%202008%207.jpg?width=220,,,,,,COMMONS_UNASSESSED,johnny-gargano-portrait.webp
+person-0055,Josh Briggs,Josh Briggs,Josh Briggs,GENESIS,MEN,NXT,https://commons.wikimedia.org/wiki/Special:FilePath/Josh%20Briggs%2C%20July%202019%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,josh-briggs-portrait.webp
+person-0056,Julius Creed,Julius Creed,Julius Creed,GENESIS,MEN,WWE,FALLBACK_INITIALS,,,,,,MISSING,julius-creed-portrait.webp
+person-0057,Kam Hendrix,Kam Hendrix,Kam Hendrix,GENESIS,MEN,NXT,FALLBACK_INITIALS,,,,,,MISSING,kam-hendrix-portrait.webp
+person-0058,Keanu Carver,Keanu Carver,Keanu Carver,GENESIS,MEN,NXT,FALLBACK_INITIALS,,,,,,MISSING,keanu-carver-portrait.webp
+person-0059,Kevin Owens,Kevin Owens,Kevin Owens,GENESIS,MEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Kevin%20Owens%20RR25.jpg?width=220,,,,,,COMMONS_UNASSESSED,kevin-owens-portrait.webp
+person-0060,Kit Wilson,Kit Wilson,Kit Wilson,GENESIS,MEN,WWE,FALLBACK_INITIALS,,,,,,MISSING,kit-wilson-portrait.webp
+person-0061,LA Knight,LA Knight,LA Knight,GENESIS,MEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/LA%20Knight%20RR25.jpg?width=220,,,,,,COMMONS_UNASSESSED,la-knight-portrait.webp
+person-0062,Lexis King,Lexis King,Lexis King,GENESIS,MEN,NXT,FALLBACK_INITIALS,,,,,,MISSING,lexis-king-portrait.webp
+person-0063,Logan Paul,Logan Paul,Logan Paul,GENESIS,MEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Logan%20Paul%20RR25.jpg?width=220,,,,,,COMMONS_UNASSESSED,logan-paul-portrait.webp
+person-0064,Lucien Price,Lucien Price,Lucien Price,GENESIS,MEN,NXT,FALLBACK_INITIALS,,,,,,MISSING,lucien-price-portrait.webp
+person-0065,Mark Nash,Mark Nash,Mark Nash,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,mark-nash-portrait.webp
+person-0066,Mason Rook,Mason Rook,Mason Rook,GENESIS,MEN,NXT,FALLBACK_INITIALS,,,,,,MISSING,mason-rook-portrait.webp
+person-0067,Matt Cardona,Matt Cardona,Matt Cardona,GENESIS,MEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Matt%20Cardona%20at%20World%20Series%20Wrestling.jpg?width=220,,,,,,COMMONS_UNASSESSED,matt-cardona-portrait.webp
+person-0068,The Miz,The Miz,The Miz,GENESIS,MEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/The%20Miz%20(29036397881).jpg?width=220,,,,,,COMMONS_UNASSESSED,the-miz-portrait.webp
+person-0069,Montez Ford,Montez Ford,Montez Ford,GENESIS,MEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Montez%20Ford%2C%20WrestleMania%20XL.jpg?width=220,,,,,,COMMONS_UNASSESSED,montez-ford-portrait.webp
+person-0070,Myles Borne,Myles Borne,Myles Borne,GENESIS,MEN,NXT,FALLBACK_INITIALS,,,,,,MISSING,myles-borne-portrait.webp
+person-0071,Nathan Frazer,Nathan Frazer,Nathan Frazer,GENESIS,MEN,WWE,FALLBACK_INITIALS,,,,,,MISSING,nathan-frazer-portrait.webp
+person-0072,Niko Vance,Niko Vance,Niko Vance,GENESIS,MEN,NXT,FALLBACK_INITIALS,,,,,,MISSING,niko-vance-portrait.webp
+person-0073,Noam Dar,Noam Dar,Noam Dar,GENESIS,MEN,NXT,https://commons.wikimedia.org/wiki/Special:FilePath/Noam%20Dar%20041419%20cropped.jpg?width=220,,,,,,COMMONS_UNASSESSED,noam-dar-portrait.webp
+person-0074,Oba Femi,Oba Femi,Oba Femi,GENESIS,MEN,WWE,FALLBACK_INITIALS,,,,,,MISSING,oba-femi-portrait.webp
+person-0075,Omos,Omos,Omos,GENESIS,MEN,WWE,FALLBACK_INITIALS,,,,,,MISSING,omos-portrait.webp
+person-0076,Osiris Griffin,Osiris Griffin,Osiris Griffin,GENESIS,MEN,NXT,FALLBACK_INITIALS,,,,,,MISSING,osiris-griffin-portrait.webp
+person-0077,Otis,Otis,Otis,GENESIS,MEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Otis%20Dozovic%202018.jpg?width=220,,,,,,COMMONS_UNASSESSED,otis-portrait.webp
+person-0078,Penta,Penta,Penta,GENESIS,MEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Penta%20RR25.jpg?width=220,,,,,,COMMONS_UNASSESSED,penta-portrait.webp
+person-0079,R-Truth,R-Truth,R-Truth,GENESIS,MEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/R-Truth%20RR24%20(2).jpg?width=220,,,,,,COMMONS_UNASSESSED,r-truth-portrait.webp
+person-0080,Randy Orton,Randy Orton,Randy Orton,GENESIS,MEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Randy%20Orton%20RR24.jpg?width=220,,,,,,COMMONS_UNASSESSED,randy-orton-portrait.webp
+person-0081,Rayo Americano,Rayo Americano,Rayo Americano,GENESIS,MEN,WWE,FALLBACK_INITIALS,,,,,,MISSING,rayo-americano-portrait.webp
+person-0082,Rey Fenix,Rey Fenix,Rey Fenix,GENESIS,MEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Rey%20Fenix.jpg?width=220,,,,,,COMMONS_UNASSESSED,rey-fenix-portrait.webp
+person-0083,Rey Mysterio,Rey Mysterio,Rey Mysterio,GENESIS,MEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Rey%20Mysterio%20RR25.jpg?width=220,,,,,,COMMONS_UNASSESSED,rey-mysterio-portrait.webp
+person-0084,Ricky Saints,Ricky Saints,Ricky Saints,GENESIS,MEN,WWE,FALLBACK_INITIALS,,,,,,MISSING,ricky-saints-portrait.webp
+person-0085,Ricky Smokes,Ricky Smokes,Ricky Smokes,GENESIS,MEN,NXT,FALLBACK_INITIALS,,,,,,MISSING,ricky-smokes-portrait.webp
+person-0086,Roman Reigns,Roman Reigns,Roman Reigns,GENESIS,MEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Roman%20Reigns%20RR25%20(1)%20(headshot).jpg?width=220,,,,,,COMMONS_UNASSESSED,roman-reigns-portrait.webp
+person-0087,Romeo Moreno,Romeo Moreno,Romeo Moreno,GENESIS,MEN,NXT,https://commons.wikimedia.org/wiki/Special:FilePath/Romeo%20Moreno.jpg?width=220,,,,,,COMMONS_UNASSESSED,romeo-moreno-portrait.webp
+person-0088,Royce Keys,Royce Keys,Royce Keys,GENESIS,MEN,WWE,FALLBACK_INITIALS,,,,,,MISSING,royce-keys-portrait.webp
+person-0089,Rusev,Rusev,Rusev,GENESIS,MEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Rusev%20US%20Champ.png?width=220,,,,,,COMMONS_UNASSESSED,rusev-portrait.webp
+person-0090,Sami Zayn,Sami Zayn,Sami Zayn,GENESIS,MEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Sami%20Zayn%2C%20April%202024.jpg?width=220,,,,,,COMMONS_UNASSESSED,sami-zayn-portrait.webp
+person-0091,Saquon Shugars,Saquon Shugars,Saquon Shugars,GENESIS,MEN,NXT,FALLBACK_INITIALS,,,,,,MISSING,saquon-shugars-portrait.webp
+person-0092,Sean Legacy,Sean Legacy,Sean Legacy,GENESIS,MEN,NXT,FALLBACK_INITIALS,,,,,,MISSING,sean-legacy-portrait.webp
+person-0093,Seth Rollins,Seth Rollins,Seth Rollins,GENESIS,MEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Seth%20Rollins%20RR25.jpg?width=220,,,,,,COMMONS_UNASSESSED,seth-rollins-portrait.webp
+person-0094,Shawn Spears,Shawn Spears,Shawn Spears,GENESIS,MEN,NXT,https://commons.wikimedia.org/wiki/Special:FilePath/Shawn%20Spears%20headshot%20promo.jpg?width=220,,,,,,COMMONS_UNASSESSED,shawn-spears-portrait.webp
+person-0095,Shiloh Hill,Shiloh Hill,Shiloh Hill,GENESIS,MEN,NXT,FALLBACK_INITIALS,,,,,,MISSING,shiloh-hill-portrait.webp
+person-0096,Shinsuke Nakamura,Shinsuke Nakamura,Shinsuke Nakamura,GENESIS,MEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Shinsuke%20Nakamura%202024%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,shinsuke-nakamura-portrait.webp
+person-0097,Solo Sikoa,Solo Sikoa,Solo Sikoa,GENESIS,MEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Solo%20Sikoa%2C%20October%202024%20(1).jpg?width=220,,,,,,COMMONS_UNASSESSED,solo-sikoa-portrait.webp
+person-0098,Talla Tonga,Talla Tonga,Talla Tonga,GENESIS,MEN,WWE,FALLBACK_INITIALS,,,,,,MISSING,talla-tonga-portrait.webp
+person-0099,Tama Tonga,Tama Tonga,Tama Tonga,GENESIS,MEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Tama%20Tonga%20IWGP%20Tag%20Team%20Champion.jpg?width=220,,,,,,COMMONS_UNASSESSED,tama-tonga-portrait.webp
+person-0100,Tank Ledger,Tank Ledger,Tank Ledger,GENESIS,MEN,NXT,FALLBACK_INITIALS,,,,,,MISSING,tank-ledger-portrait.webp
+person-0101,Tate Wilder,Tate Wilder,Tate Wilder,GENESIS,MEN,NXT,FALLBACK_INITIALS,,,,,,MISSING,tate-wilder-portrait.webp
+person-0102,Tavion Heights,Tavion Heights,Tavion Heights,GENESIS,MEN,NXT,FALLBACK_INITIALS,,,,,,MISSING,tavion-heights-portrait.webp
+person-0103,Tony D'Angelo,Tony D'Angelo,Tony D'Angelo,GENESIS,MEN,NXT,https://commons.wikimedia.org/wiki/Special:FilePath/Tony%20D%E2%80%99Angelo%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,tony-d-angelo-portrait.webp
+person-0104,Trick Williams,Trick Williams,Trick Williams,GENESIS,MEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Trick%20Williams%20FOS%202026%20version%203%20(cropped).png?width=220,,,,,,COMMONS_UNASSESSED,trick-williams-portrait.webp
+person-0105,Tristan Angels,Tristan Angels,Tristan Angels,GENESIS,MEN,NXT,FALLBACK_INITIALS,,,,,,MISSING,tristan-angels-portrait.webp
+person-0106,Aaron Solo,Aaron Solo,Aaron Solo,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,aaron-solo-portrait.webp
+person-0107,Ace Austin,Ace Austin,Ace Austin,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Ace%20Austin%20Alpha%201.jpg?width=220,,,,,,COMMONS_UNASSESSED,ace-austin-portrait.webp
+person-0108,Action Andretti,Action Andretti,Action Andretti,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,action-andretti-portrait.webp
+person-0109,Adam Cole,Adam Cole,Adam Cole,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Adam%20Cole%2C%20June%202022%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,adam-cole-portrait.webp
+person-0110,Adam Copeland,Adam Copeland,Adam Copeland,GENESIS,MEN,AEW,https://commons.wikimedia.org/wiki/Special:FilePath/Adam%20Copeland%20by%20Gage%20Skidmore.jpg?width=220,,,,,,COMMONS_UNASSESSED,adam-copeland-portrait.webp
+person-0111,Adam Priest,Adam Priest,Adam Priest,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Adam%20Priest%20in%20April%202025.jpg?width=220,,,,,,COMMONS_UNASSESSED,adam-priest-portrait.webp
+person-0112,Alec Price,Alec Price,Alec Price,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Alec%20Price%20in%20March%202025%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,alec-price-portrait.webp
+person-0113,Alex Reynolds,Alex Reynolds,Alex Reynolds,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Alex%20Reynolds%20September%202018%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,alex-reynolds-portrait.webp
+person-0114,Alex Shelley,Alex Shelley,Alex Shelley,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Alex%20Shelley%20February%202016.png?width=220,,,,,,COMMONS_UNASSESSED,alex-shelley-portrait.webp
+person-0115,Andrade El Ídolo,Andrade El Ídolo,Andrade El Ídolo,GENESIS,MEN,AEW,https://commons.wikimedia.org/wiki/Special:FilePath/Andrade%20El%20Idolo%20AEW%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,andrade-el-idolo-portrait.webp
+person-0116,Angelo Parker,Angelo Parker,Angelo Parker,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Angelo%20Parker%2C%20June%202022%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,angelo-parker-portrait.webp
+person-0117,Angélico,Angélico,Angélico,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Ang%C3%A9lico%20at%20Smash%20Nov%202015%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,angelico-portrait.webp
+person-0118,Anthony Bowens,Anthony Bowens,Anthony Bowens,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Anthony%20Bowens%20March%202020.jpg?width=220,,,,,,COMMONS_UNASSESSED,anthony-bowens-portrait.webp
+person-0119,Anthony Henry,Anthony Henry,Anthony Henry,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Anthony%20Henry%20August%202018.jpg?width=220,,,,,,COMMONS_UNASSESSED,anthony-henry-portrait.webp
+person-0120,Anthony Ogogo,Anthony Ogogo,Anthony Ogogo,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,anthony-ogogo-portrait.webp
+person-0121,AR Fox,AR Fox,AR Fox,GENESIS,MEN,ROH,https://commons.wikimedia.org/wiki/Special:FilePath/AR%20Fox%2C%20May%202018%2002%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,ar-fox-portrait.webp
+person-0122,Ariya Daivari,Ariya Daivari,Ariya Daivari,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Ariya%20Daivari%20in%202025%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,ariya-daivari-portrait.webp
+person-0123,Austin Gunn,Austin Gunn,Austin Gunn,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Austin%20Gunn%2C%20June%202022.jpg?width=220,,,,,,COMMONS_UNASSESSED,austin-gunn-portrait.webp
+person-0124,Bandido,Bandido,Bandido,GENESIS,MEN,ROH,https://commons.wikimedia.org/wiki/Special:FilePath/Bandido%20ROH.jpg?width=220,,,,,,COMMONS_UNASSESSED,bandido-portrait.webp
+person-0125,The Beast Mortos,The Beast Mortos,The Beast Mortos,GENESIS,MEN,ROH,FALLBACK_INITIALS,,,,,,MISSING,the-beast-mortos-portrait.webp
+person-0126,"""Big Boom!"" A.J.","""Big Boom!"" A.J.","""Big Boom!"" A.J.",GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,big-boom-a-j-portrait.webp
+person-0127,Billy Gunn,Billy Gunn,Billy Gunn,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Billy%20Gunn%202012.png?width=220,,,,,,COMMONS_UNASSESSED,billy-gunn-portrait.webp
+person-0128,Bishop Kaun,Bishop Kaun,Bishop Kaun,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,bishop-kaun-portrait.webp
+person-0129,Blake Christian,Blake Christian,Blake Christian,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Blake%20Christian%20in%20June%202024%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,blake-christian-portrait.webp
+person-0130,Bobby Lashley,Bobby Lashley,Bobby Lashley,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Bobby%20Lashley%20March%202023%20(headshot).jpg?width=220,,,,,,COMMONS_UNASSESSED,bobby-lashley-portrait.webp
+person-0131,Brandon Cutler,Brandon Cutler,Brandon Cutler,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Brandon%20Cutler%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,brandon-cutler-portrait.webp
+person-0132,Brian Cage,Brian Cage,Brian Cage,GENESIS,MEN,ROH,https://commons.wikimedia.org/wiki/Special:FilePath/Brian%20Cage%202017%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,brian-cage-portrait.webp
+person-0133,Brody King,Brody King,Brody King,GENESIS,MEN,AEW,https://commons.wikimedia.org/wiki/Special:FilePath/Brody%20King%2C%202022%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,brody-king-portrait.webp
+person-0134,Bryan Keith,Bryan Keith,Bryan Keith,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Big%20Bill%20and%20Bryan%20Keith%20(cropped%202).jpg?width=220,,,,,,COMMONS_UNASSESSED,bryan-keith-portrait.webp
+person-0135,Buddy Matthews,Buddy Matthews,Buddy Matthews,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,buddy-matthews-portrait.webp
+person-0136,Carlie Bravo,Carlie Bravo,Carlie Bravo,GENESIS,MEN,ROH,https://commons.wikimedia.org/wiki/Special:FilePath/Carlie%20Bravo.jpg?width=220,,,,,,COMMONS_UNASSESSED,carlie-bravo-portrait.webp
+person-0137,Cash Wheeler,Cash Wheeler,Cash Wheeler,GENESIS,MEN,AEW,https://commons.wikimedia.org/wiki/Special:FilePath/Cash%20Wheeler%2C%20June%202022%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,cash-wheeler-portrait.webp
+person-0138,Chris Sabin,Chris Sabin,Chris Sabin,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Chris%20Sabin%20January%202010.jpg?width=220,,,,,,COMMONS_UNASSESSED,chris-sabin-portrait.webp
+person-0139,Christian Cage,Christian Cage,Christian Cage,GENESIS,MEN,AEW,https://commons.wikimedia.org/wiki/Special:FilePath/ChristianCage1.JPG?width=220,,,,,,COMMONS_UNASSESSED,christian-cage-portrait.webp
+person-0140,Clark Connors,Clark Connors,Clark Connors,GENESIS,MEN,NJPW,FALLBACK_INITIALS,,,,,,MISSING,clark-connors-portrait.webp
+person-0141,Claudio Castagnoli,Claudio Castagnoli,Claudio Castagnoli,GENESIS,MEN,AEW,https://commons.wikimedia.org/wiki/Special:FilePath/Claudio%20Castagnoli%2C%20June%202022%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,claudio-castagnoli-portrait.webp
+person-0142,Cole Karter,Cole Karter,Cole Karter,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Cole%20Karter.jpg?width=220,,,,,,COMMONS_UNASSESSED,cole-karter-portrait.webp
+person-0143,Colt Cabana,Colt Cabana,Colt Cabana,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Colt%20Cabana.jpg?width=220,,,,,,COMMONS_UNASSESSED,colt-cabana-portrait.webp
+person-0144,Colten Gunn,Colten Gunn,Colten Gunn,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Colten%20Gunn%2C%20June%202022.png?width=220,,,,,,COMMONS_UNASSESSED,colten-gunn-portrait.webp
+person-0145,Dalton Castle,Dalton Castle,Dalton Castle,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Dalton%20Castle%20in-ring.jpg?width=220,,,,,,COMMONS_UNASSESSED,dalton-castle-portrait.webp
+person-0146,Daniel Garcia,Daniel Garcia,Daniel Garcia,GENESIS,MEN,AEW,https://commons.wikimedia.org/wiki/Special:FilePath/Daniel%20Garcia%20Dec%202019%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,daniel-garcia-portrait.webp
+person-0147,Dante Martin,Dante Martin,Dante Martin,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Dante%20Martin%2C%20December%202022%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,dante-martin-portrait.webp
+person-0148,Darby Allin,Darby Allin,Darby Allin,GENESIS,MEN,AEW,https://commons.wikimedia.org/wiki/Special:FilePath/Darby%20Allin%2C%20June%202022%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,darby-allin-portrait.webp
+person-0149,Darius Martin,Darius Martin,Darius Martin,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Darius%20Martin%2C%20December%202022%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,darius-martin-portrait.webp
+person-0150,David Finlay,David Finlay,David Finlay,GENESIS,MEN,NJPW,FALLBACK_INITIALS,,,,,,MISSING,david-finlay-portrait.webp
+person-0151,Dax Harwood,Dax Harwood,Dax Harwood,GENESIS,MEN,AEW,https://commons.wikimedia.org/wiki/Special:FilePath/Dax%20Harwood%2C%20June%202022%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,dax-harwood-portrait.webp
+person-0152,Dezmond Xavier,Dezmond Xavier,Dezmond Xavier,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Dezmond%20Xavier%202019.jpg?width=220,,,,,,COMMONS_UNASSESSED,dezmond-xavier-portrait.webp
+person-0153,Dralístico,Dralístico,Dralístico,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,dralistico-portrait.webp
+person-0154,Dustin Rhodes,Dustin Rhodes,Dustin Rhodes,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Dustin%20Rhodes%2C%20October%202019%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,dustin-rhodes-portrait.webp
+person-0155,Eddie Kingston,Eddie Kingston,Eddie Kingston,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Eddie%20Kingston%20Worlds%20End%202023%2012%2030%20004%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,eddie-kingston-portrait.webp
+person-0156,El Clon,El Clon,El Clon,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,el-clon-portrait.webp
+person-0157,Evil Uno,Evil Uno,Evil Uno,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Evil%20Uno%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,evil-uno-portrait.webp
+person-0158,Gabe Kidd,Gabe Kidd,Gabe Kidd,GENESIS,MEN,NJPW,FALLBACK_INITIALS,,,,,,MISSING,gabe-kidd-portrait.webp
+person-0159,Griff Garrison,Griff Garrison,Griff Garrison,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,griff-garrison-portrait.webp
+person-0160,"""Hangman"" Adam Page","""Hangman"" Adam Page","""Hangman"" Adam Page",GENESIS,MEN,AEW,https://commons.wikimedia.org/wiki/Special:FilePath/Hangman%20Adam%20Page%20Oct%202019%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,hangman-adam-page-portrait.webp
+person-0161,Hechicero,Hechicero,Hechicero,GENESIS,MEN,CMLL,https://commons.wikimedia.org/wiki/Special:FilePath/Hechicero%20at%20ROH%20Death%20Before%20Dishonor%20-%20August%2029%202025.jpg?width=220,,,,,,COMMONS_UNASSESSED,hechicero-portrait.webp
+person-0162,Hologram,Hologram,Hologram,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,hologram-portrait.webp
+person-0163,Hook,Hook,Hook,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,hook-portrait.webp
+person-0164,Isiah Kassidy,Isiah Kassidy,Isiah Kassidy,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,isiah-kassidy-portrait.webp
+person-0165,Jacked Jameson,Jacked Jameson,Jacked Jameson,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,jacked-jameson-portrait.webp
+person-0166,Jake Doyle,Jake Doyle,Jake Doyle,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,jake-doyle-portrait.webp
+person-0167,James Drake,James Drake,James Drake,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/James%20Drake%20April%202019.jpg?width=220,,,,,,COMMONS_UNASSESSED,james-drake-portrait.webp
+person-0168,Jay Lethal,Jay Lethal,Jay Lethal,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Jay%20Lethal%20July%202010%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,jay-lethal-portrait.webp
+person-0169,Jay White,Jay White,Jay White,GENESIS,MEN,AEW,https://commons.wikimedia.org/wiki/Special:FilePath/Jay%20White%20-%20AEW%20Dynamite%20-%202023-04-26050%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,jay-white-portrait.webp
+person-0170,JD Drake,JD Drake,JD Drake,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/JD%20Drake%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,jd-drake-portrait.webp
+person-0171,Jeff Jarrett,Jeff Jarrett,Jeff Jarrett,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Jeff%20Jarrett%20All%20In%202023.jpg?width=220,,,,,,COMMONS_UNASSESSED,jeff-jarrett-portrait.webp
+person-0172,Chris Jericho,Chris Jericho,Chris Jericho,GENESIS,MEN,AEW,https://commons.wikimedia.org/wiki/Special:FilePath/Chris%20Jericho%20as%20FTW%20Champion%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,chris-jericho-portrait.webp
+person-0173,John Silver,John Silver,John Silver,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,john-silver-portrait.webp
+person-0174,Johnny TV,Johnny TV,Johnny TV,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,johnny-tv-portrait.webp
+person-0175,Jon Moxley,Jon Moxley,Jon Moxley,GENESIS,MEN,AEW,https://commons.wikimedia.org/wiki/Special:FilePath/Jon%20Moxley%20Oct%202021%20(headshot).jpg?width=220,,,,,,COMMONS_UNASSESSED,jon-moxley-portrait.webp
+person-0176,Jordan Oliver,Jordan Oliver,Jordan Oliver,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,jordan-oliver-portrait.webp
+person-0177,Josh Alexander,Josh Alexander,Josh Alexander,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Josh%20Alexander%20SCW%202012.jpg?width=220,,,,,,COMMONS_UNASSESSED,josh-alexander-portrait.webp
+person-0178,Josh Woods,Josh Woods,Josh Woods,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Josh%20Woods%202025%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,josh-woods-portrait.webp
+person-0179,Juice Robinson,Juice Robinson,Juice Robinson,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Juice%20Robinson%20DYNAMITE%202024%2006%2012%20020%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,juice-robinson-portrait.webp
+person-0180,Jack Perry,Jack Perry,Jack Perry,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Jack%20Perry%20as%20AEW%20TNT%20Champion%20(cropped2).jpg?width=220,,,,,,COMMONS_UNASSESSED,jack-perry-portrait.webp
+person-0181,Katsuyori Shibata,Katsuyori Shibata,Katsuyori Shibata,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Katsuyori%20Shibata%20November%202016.png?width=220,,,,,,COMMONS_UNASSESSED,katsuyori-shibata-portrait.webp
+person-0182,Kazuchika Okada,Kazuchika Okada,Kazuchika Okada,GENESIS,MEN,AEW,https://commons.wikimedia.org/wiki/Special:FilePath/Kazuchika%20Okada%20-%2003-07-2024%20EDIT-12.jpg?width=220,,,,,,COMMONS_UNASSESSED,kazuchika-okada-portrait.webp
+person-0183,Kenny Omega,Kenny Omega,Kenny Omega,GENESIS,MEN,AEW,https://commons.wikimedia.org/wiki/Special:FilePath/Kenny%20Omega%20October%202019.jpg?width=220,,,,,,COMMONS_UNASSESSED,kenny-omega-portrait.webp
+person-0184,Kevin Knight,Kevin Knight,Kevin Knight,GENESIS,MEN,AEW,https://commons.wikimedia.org/wiki/Special:FilePath/Kevin%20Knight%20at%20AEW%20Dynamite%20-%20August%2027%202025%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,kevin-knight-portrait.webp
+person-0185,Kip Sabian,Kip Sabian,Kip Sabian,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Kip%20Sabian%20in%20September%202024%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,kip-sabian-portrait.webp
+person-0186,Komander,Komander,Komander,GENESIS,MEN,ROH,https://commons.wikimedia.org/wiki/Special:FilePath/Komander%20Luchador%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,komander-portrait.webp
+person-0187,Konosuke Takeshita,Konosuke Takeshita,Konosuke Takeshita,GENESIS,MEN,AEW,https://commons.wikimedia.org/wiki/Special:FilePath/Konosuke%20Takeshita%20Forbidden%20Door%202024%2006%2030%20008%20(headshot).jpg?width=220,,,,,,COMMONS_UNASSESSED,konosuke-takeshita-portrait.webp
+person-0188,Kota Ibushi,Kota Ibushi,Kota Ibushi,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Kota%20Ibushi%202023%2007%2019-0001%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,kota-ibushi-portrait.webp
+person-0189,Kyle Fletcher,Kyle Fletcher,Kyle Fletcher,GENESIS,MEN,AEW,https://commons.wikimedia.org/wiki/Special:FilePath/Kyle%20Fletcher%20-%2007-03-2024%20EDIT-7%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,kyle-fletcher-portrait.webp
+person-0190,Kyle O'Reilly,Kyle O'Reilly,Kyle O'Reilly,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Kyle%20O'Reilly.jpg?width=220,,,,,,COMMONS_UNASSESSED,kyle-o-reilly-portrait.webp
+person-0191,Lance Archer,Lance Archer,Lance Archer,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,lance-archer-portrait.webp
+person-0192,Lee Johnson,Lee Johnson,Lee Johnson,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Lee%20Johnson%20wrestler%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,lee-johnson-portrait.webp
+person-0193,Lee Moriarty,Lee Moriarty,Lee Moriarty,GENESIS,MEN,ROH,https://commons.wikimedia.org/wiki/Special:FilePath/Lee%20Moriarty%20in%20February%202024.jpg?width=220,,,,,,COMMONS_UNASSESSED,lee-moriarty-portrait.webp
+person-0194,Lio Rush,Lio Rush,Lio Rush,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Lio%20Rush%20in%20February%202024.jpg?width=220,,,,,,COMMONS_UNASSESSED,lio-rush-portrait.webp
+person-0195,Luchasaurus,Luchasaurus,Luchasaurus,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Luchasaurus%20in%20January%202022%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,luchasaurus-portrait.webp
+person-0196,Mansoor,Mansoor,Mansoor,GENESIS,MEN,ROH,https://commons.wikimedia.org/wiki/Special:FilePath/Mansoor%20Al-Shehail%2C%20January%202024%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,mansoor-portrait.webp
+person-0197,Mark Briscoe,Mark Briscoe,Mark Briscoe,GENESIS,MEN,ROH,https://commons.wikimedia.org/wiki/Special:FilePath/Mark%20Briscoe%20prays.jpg?width=220,,,,,,COMMONS_UNASSESSED,mark-briscoe-portrait.webp
+person-0198,Mark Davis,Mark Davis,Mark Davis,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Mark%20Davis%20April%202019%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,mark-davis-portrait.webp
+person-0199,Marq Quen,Marq Quen,Marq Quen,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,marq-quen-portrait.webp
+person-0200,Matthew Jackson,Matthew Jackson,Matthew Jackson,GENESIS,MEN,AEW,FALLBACK_INITIALS,,,,,,MISSING,matthew-jackson-portrait.webp
+person-0201,Mason Madden,Mason Madden,Mason Madden,GENESIS,MEN,ROH,https://commons.wikimedia.org/wiki/Special:FilePath/Mason%20Madden%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,mason-madden-portrait.webp
+person-0202,Matt Menard,Matt Menard,Matt Menard,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Matt%20Menard%2C%20June%202022%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,matt-menard-portrait.webp
+person-0203,Matt Sydal,Matt Sydal,Matt Sydal,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Matt%20Sydal%20-%20Evan%20Bourne.jpg?width=220,,,,,,COMMONS_UNASSESSED,matt-sydal-portrait.webp
+person-0204,Max Caster,Max Caster,Max Caster,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Max%20Caster%20Nov%202019%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,max-caster-portrait.webp
+person-0205,Mike Bennett,Mike Bennett,Mike Bennett,GENESIS,MEN,ROH,https://commons.wikimedia.org/wiki/Special:FilePath/Mike%20Bennett%2C%20February%202010%2002.jpg?width=220,,,,,,COMMONS_UNASSESSED,mike-bennett-portrait.webp
+person-0206,MJF,MJF,MJF,GENESIS,MEN,AEW,https://commons.wikimedia.org/wiki/Special:FilePath/MJF%20in%20August%202024%20as%20AEW%20American%20Champion.jpg?width=220,,,,,,COMMONS_UNASSESSED,mjf-portrait.webp
+person-0207,MVP,MVP,MVP,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,mvp-portrait.webp
+person-0208,Myron Reed,Myron Reed,Myron Reed,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Myron%20Reed%202025.png?width=220,,,,,,COMMONS_UNASSESSED,myron-reed-portrait.webp
+person-0209,Máscara Dorada,Máscara Dorada,Máscara Dorada,GENESIS,MEN,CMLL,https://commons.wikimedia.org/wiki/Special:FilePath/Mascara%20Dorada%202025%20Arena%20Pubela.jpg?width=220,,,,,,COMMONS_UNASSESSED,mascara-dorada-portrait.webp
+person-0210,Místico,Místico,Místico,GENESIS,MEN,CMLL,https://commons.wikimedia.org/wiki/Special:FilePath/Mistico%20posing%20BW%20crop.jpg?width=220,,,,,,COMMONS_UNASSESSED,mistico-portrait.webp
+person-0211,Aaron Wolf,Aaron Wolf,Aaron Wolf,GENESIS,MEN,NJPW,FALLBACK_INITIALS,,,,,,MISSING,aaron-wolf-portrait.webp
+person-0212,Alex Zayne,Alex Zayne,Alex Zayne,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Alex%20Zayne%20on%20GCW%202023.jpg?width=220,,,,,,COMMONS_UNASSESSED,alex-zayne-portrait.webp
+person-0213,Atlantis Jr.,Atlantis Jr.,Atlantis Jr.,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,atlantis-jr-portrait.webp
+person-0214,Bad Dude Tito,Bad Dude Tito,Bad Dude Tito,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,bad-dude-tito-portrait.webp
+person-0215,Boltin Oleg,Boltin Oleg,Boltin Oleg,GENESIS,MEN,NJPW,FALLBACK_INITIALS,,,,,,MISSING,boltin-oleg-portrait.webp
+person-0216,Callum Newman,Callum Newman,Callum Newman,GENESIS,MEN,NJPW,FALLBACK_INITIALS,,,,,,MISSING,callum-newman-portrait.webp
+person-0217,Chase Owens,Chase Owens,Chase Owens,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,chase-owens-portrait.webp
+person-0218,Daiki Nagai,Daiki Nagai,Daiki Nagai,GENESIS,MEN,NJPW,FALLBACK_INITIALS,,,,,,MISSING,daiki-nagai-portrait.webp
+person-0219,Dick Togo,Dick Togo,Dick Togo,GENESIS,MEN,NJPW,https://commons.wikimedia.org/wiki/Special:FilePath/Dick%20Togo%20Chikara.jpg?width=220,,,,,,COMMONS_UNASSESSED,dick-togo-portrait.webp
+person-0220,The DKC,The DKC,The DKC,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/The%20D.K.C.%20in%20January%202024.jpg?width=220,,,,,,COMMONS_UNASSESSED,the-dkc-portrait.webp
+person-0221,Don Fale,Don Fale,Don Fale,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,don-fale-portrait.webp
+person-0222,DOUKI,DOUKI,DOUKI,GENESIS,MEN,NJPW,FALLBACK_INITIALS,,,,,,MISSING,douki-portrait.webp
+person-0223,Drilla Moloney,Drilla Moloney,Drilla Moloney,GENESIS,MEN,NJPW,FALLBACK_INITIALS,,,,,,MISSING,drilla-moloney-portrait.webp
+person-0224,El Desperado,El Desperado,El Desperado,GENESIS,MEN,NJPW,FALLBACK_INITIALS,,,,,,MISSING,el-desperado-portrait.webp
+person-0225,El Phantasmo,El Phantasmo,El Phantasmo,GENESIS,MEN,NJPW,https://commons.wikimedia.org/wiki/Special:FilePath/El%20Phantasmo%20at%20ASW.jpg?width=220,,,,,,COMMONS_UNASSESSED,el-phantasmo-portrait.webp
+person-0226,Francesco Akira,Francesco Akira,Francesco Akira,GENESIS,MEN,NJPW,FALLBACK_INITIALS,,,,,,MISSING,francesco-akira-portrait.webp
+person-0227,Fred Rosser,Fred Rosser,Fred Rosser,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,fred-rosser-portrait.webp
+person-0228,Gedo,Gedo,Gedo,GENESIS,MEN,NJPW,FALLBACK_INITIALS,,,,,,MISSING,gedo-portrait.webp
+person-0229,Great-O-Khan,Great-O-Khan,Great-O-Khan,GENESIS,MEN,NJPW,https://commons.wikimedia.org/wiki/Special:FilePath/Great-O-Khan%202025.jpg?width=220,,,,,,COMMONS_UNASSESSED,great-o-khan-portrait.webp
+person-0230,Hartley Jackson,Hartley Jackson,Hartley Jackson,GENESIS,MEN,NJPW,FALLBACK_INITIALS,,,,,,MISSING,hartley-jackson-portrait.webp
+person-0231,HENARE,HENARE,HENARE,GENESIS,MEN,NJPW,FALLBACK_INITIALS,,,,,,MISSING,henare-portrait.webp
+person-0232,Hirooki Goto,Hirooki Goto,Hirooki Goto,GENESIS,MEN,NJPW,https://commons.wikimedia.org/wiki/Special:FilePath/Hirooki%20Goto.jpg?width=220,,,,,,COMMONS_UNASSESSED,hirooki-goto-portrait.webp
+person-0233,Hiroyoshi Tenzan,Hiroyoshi Tenzan,Hiroyoshi Tenzan,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Hiroyoshi%20Tenzan.jpg?width=220,,,,,,COMMONS_UNASSESSED,hiroyoshi-tenzan-portrait.webp
+person-0234,Jado,Jado,Jado,GENESIS,MEN,NJPW,FALLBACK_INITIALS,,,,,,MISSING,jado-portrait.webp
+person-0235,Jake Lee,Jake Lee,Jake Lee,GENESIS,MEN,NJPW,FALLBACK_INITIALS,,,,,,MISSING,jake-lee-portrait.webp
+person-0236,Jakob Austin Young,Jakob Austin Young,Jakob Austin Young,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,jakob-austin-young-portrait.webp
+person-0237,Jorel Nelson,Jorel Nelson,Jorel Nelson,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,jorel-nelson-portrait.webp
+person-0238,Katsuya Murashima,Katsuya Murashima,Katsuya Murashima,GENESIS,MEN,NJPW,FALLBACK_INITIALS,,,,,,MISSING,katsuya-murashima-portrait.webp
+person-0239,Kosei Fujita,Kosei Fujita,Kosei Fujita,GENESIS,MEN,NJPW,FALLBACK_INITIALS,,,,,,MISSING,kosei-fujita-portrait.webp
+person-0240,Kushida,Kushida,Kushida,GENESIS,MEN,NJPW,https://commons.wikimedia.org/wiki/Special:FilePath/KUSHIDA%20at%20BCW%20East%20meets%20West%202.jpg?width=220,,,,,,COMMONS_UNASSESSED,kushida-portrait.webp
+person-0241,Masatora Yasuda,Masatora Yasuda,Masatora Yasuda,GENESIS,MEN,NJPW,FALLBACK_INITIALS,,,,,,MISSING,masatora-yasuda-portrait.webp
+person-0242,Master Wato,Master Wato,Master Wato,GENESIS,MEN,NJPW,https://commons.wikimedia.org/wiki/Special:FilePath/Master%20Wato.jpg?width=220,,,,,,COMMONS_UNASSESSED,master-wato-portrait.webp
+person-0243,Matt Vandagriff,Matt Vandagriff,Matt Vandagriff,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Matt%20Vandagriff.jpg?width=220,,,,,,COMMONS_UNASSESSED,matt-vandagriff-portrait.webp
+person-0244,Mikey Nicholls,Mikey Nicholls,Mikey Nicholls,GENESIS,MEN,NJPW,FALLBACK_INITIALS,,,,,,MISSING,mikey-nicholls-portrait.webp
+person-0245,OSKAR,OSKAR,OSKAR,GENESIS,MEN,NJPW,FALLBACK_INITIALS,,,,,,MISSING,oskar-portrait.webp
+person-0246,Ren Narita,Ren Narita,Ren Narita,GENESIS,MEN,NJPW,FALLBACK_INITIALS,,,,,,MISSING,ren-narita-portrait.webp
+person-0247,Robbie Eagles,Robbie Eagles,Robbie Eagles,GENESIS,MEN,NJPW,FALLBACK_INITIALS,,,,,,MISSING,robbie-eagles-portrait.webp
+person-0248,Robbie X,Robbie X,Robbie X,GENESIS,MEN,NJPW,FALLBACK_INITIALS,,,,,,MISSING,robbie-x-portrait.webp
+person-0249,Rocky Romero,Rocky Romero,Rocky Romero,GENESIS,MEN,NJPW,https://commons.wikimedia.org/wiki/Special:FilePath/Rocky%20Romero%20in%20April%202025.jpg?width=220,,,,,,COMMONS_UNASSESSED,rocky-romero-portrait.webp
+person-0250,Royce Isaacs,Royce Isaacs,Royce Isaacs,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Royce%20Isaacs%2020241214.jpg?width=220,,,,,,COMMONS_UNASSESSED,royce-isaacs-portrait.webp
+person-0251,Ryohei Oiwa,Ryohei Oiwa,Ryohei Oiwa,GENESIS,MEN,NJPW,FALLBACK_INITIALS,,,,,,MISSING,ryohei-oiwa-portrait.webp
+person-0252,Ryusuke Taguchi,Ryusuke Taguchi,Ryusuke Taguchi,GENESIS,MEN,NJPW,https://commons.wikimedia.org/wiki/Special:FilePath/Ryusuke%20Taguchi.jpg?width=220,,,,,,COMMONS_UNASSESSED,ryusuke-taguchi-portrait.webp
+person-0253,SANADA,SANADA,SANADA,GENESIS,MEN,NJPW,FALLBACK_INITIALS,,,,,,MISSING,sanada-portrait.webp
+person-0254,Satoshi Kojima,Satoshi Kojima,Satoshi Kojima,GENESIS,MEN,NJPW,https://commons.wikimedia.org/wiki/Special:FilePath/Satoshi%20Kojima.jpg?width=220,,,,,,COMMONS_UNASSESSED,satoshi-kojima-portrait.webp
+person-0255,Shane Haste,Shane Haste,Shane Haste,GENESIS,MEN,NJPW,https://commons.wikimedia.org/wiki/Special:FilePath/Shane%20Haste%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,shane-haste-portrait.webp
+person-0256,Shingo Takagi,Shingo Takagi,Shingo Takagi,GENESIS,MEN,NJPW,FALLBACK_INITIALS,,,,,,MISSING,shingo-takagi-portrait.webp
+person-0257,SHO,SHO,SHO,GENESIS,MEN,NJPW,FALLBACK_INITIALS,,,,,,MISSING,sho-portrait.webp
+person-0258,Shoma Kato,Shoma Kato,Shoma Kato,GENESIS,MEN,NJPW,FALLBACK_INITIALS,,,,,,MISSING,shoma-kato-portrait.webp
+person-0259,Shota Umino,Shota Umino,Shota Umino,GENESIS,MEN,NJPW,FALLBACK_INITIALS,,,,,,MISSING,shota-umino-portrait.webp
+person-0260,Taichi,Taichi,Taichi,GENESIS,MEN,NJPW,FALLBACK_INITIALS,,,,,,MISSING,taichi-portrait.webp
+person-0261,Taiji Ishimori,Taiji Ishimori,Taiji Ishimori,GENESIS,MEN,NJPW,https://commons.wikimedia.org/wiki/Special:FilePath/Taiji%20Ishimori%2022%20Sep%202015.jpg?width=220,,,,,,COMMONS_UNASSESSED,taiji-ishimori-portrait.webp
+person-0262,Taisei Nakahara,Taisei Nakahara,Taisei Nakahara,GENESIS,MEN,NJPW,FALLBACK_INITIALS,,,,,,MISSING,taisei-nakahara-portrait.webp
+person-0263,TAKA Michinoku,TAKA Michinoku,TAKA Michinoku,GENESIS,MEN,NJPW,https://commons.wikimedia.org/wiki/Special:FilePath/Taka%20Michinoku.jpg?width=220,,,,,,COMMONS_UNASSESSED,taka-michinoku-portrait.webp
+person-0264,Tatsuya Matsumoto,Tatsuya Matsumoto,Tatsuya Matsumoto,GENESIS,MEN,NJPW,FALLBACK_INITIALS,,,,,,MISSING,tatsuya-matsumoto-portrait.webp
+person-0265,Templario,Templario,Templario,GENESIS,MEN,CMLL,FALLBACK_INITIALS,,,,,,MISSING,templario-portrait.webp
+person-0266,AJ Francis,AJ Francis,AJ Francis,GENESIS,MEN,TNA Wrestling,FALLBACK_INITIALS,,,,,,MISSING,aj-francis-portrait.webp
+person-0267,BDE,BDE,BDE,GENESIS,MEN,TNA Wrestling,FALLBACK_INITIALS,,,,,,MISSING,bde-portrait.webp
+person-0268,Bear Bronson,Bear Bronson,Bear Bronson,GENESIS,MEN,TNA Wrestling,https://commons.wikimedia.org/wiki/Special:FilePath/Bear%20Bronson%202023.jpg?width=220,,,,,,COMMONS_UNASSESSED,bear-bronson-portrait.webp
+person-0269,Brian Myers,Brian Myers,Brian Myers,GENESIS,MEN,TNA Wrestling,FALLBACK_INITIALS,,,,,,MISSING,brian-myers-portrait.webp
+person-0270,Cedric Alexander,Cedric Alexander,Cedric Alexander,GENESIS,MEN,TNA Wrestling,https://commons.wikimedia.org/wiki/Special:FilePath/Cedric%20Alexander%202026.png?width=220,,,,,,COMMONS_UNASSESSED,cedric-alexander-portrait.webp
+person-0271,Chris Bey,Chris Bey,Chris Bey,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Chris%20Bey%20in%20February%202024%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,chris-bey-portrait.webp
+person-0272,Dutch,Dutch,Dutch,GENESIS,MEN,TNA Wrestling,FALLBACK_INITIALS,,,,,,MISSING,dutch-portrait.webp
+person-0273,Eddie Edwards,Eddie Edwards,Eddie Edwards,GENESIS,MEN,TNA Wrestling,https://commons.wikimedia.org/wiki/Special:FilePath/Eddie%20Edwards%20(wrestler)%20in%20July%202008%20cropped.jpg?width=220,,,,,,COMMONS_UNASSESSED,eddie-edwards-portrait.webp
+person-0274,Elijah,Elijah,Elijah,GENESIS,MEN,TNA Wrestling,FALLBACK_INITIALS,,,,,,MISSING,elijah-portrait.webp
+person-0275,Fabian Aichner,Fabian Aichner,Fabian Aichner,GENESIS,MEN,TNA Wrestling,FALLBACK_INITIALS,,,,,,MISSING,fabian-aichner-portrait.webp
+person-0276,Frankie Kazarian,Frankie Kazarian,Frankie Kazarian,GENESIS,MEN,TNA Wrestling,https://commons.wikimedia.org/wiki/Special:FilePath/Frankie%20Kazarian.jpg?width=220,,,,,,COMMONS_UNASSESSED,frankie-kazarian-portrait.webp
+person-0277,The Home Town Man,The Home Town Man,The Home Town Man,GENESIS,MEN,TNA Wrestling,FALLBACK_INITIALS,,,,,,MISSING,the-home-town-man-portrait.webp
+person-0278,Jason Hotch,Jason Hotch,Jason Hotch,GENESIS,MEN,TNA Wrestling,FALLBACK_INITIALS,,,,,,MISSING,jason-hotch-portrait.webp
+person-0279,Jeff Hardy,Jeff Hardy,Jeff Hardy,GENESIS,MEN,TNA Wrestling,https://commons.wikimedia.org/wiki/Special:FilePath/Jeff%20Hardy.jpg?width=220,,,,,,COMMONS_UNASSESSED,jeff-hardy-portrait.webp
+person-0280,John Skyler,John Skyler,John Skyler,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/John%20Skyler.jpg?width=220,,,,,,COMMONS_UNASSESSED,john-skyler-portrait.webp
+person-0281,KC Navarro,KC Navarro,KC Navarro,GENESIS,MEN,TNA Wrestling,FALLBACK_INITIALS,,,,,,MISSING,kc-navarro-portrait.webp
+person-0282,Leon Slater,Leon Slater,Leon Slater,GENESIS,MEN,TNA Wrestling,https://commons.wikimedia.org/wiki/Special:FilePath/Leon%20Slater%20(SovPro)%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,leon-slater-portrait.webp
+person-0283,Matt Hardy,Matt Hardy,Matt Hardy,GENESIS,MEN,TNA Wrestling,https://commons.wikimedia.org/wiki/Special:FilePath/Matt%20Hardy.jpg?width=220,,,,,,COMMONS_UNASSESSED,matt-hardy-portrait.webp
+person-0284,Moose,Moose,Moose,GENESIS,MEN,TNA Wrestling,FALLBACK_INITIALS,,,,,,MISSING,moose-portrait.webp
+person-0285,Mr. Elegance,Mr. Elegance,Mr. Elegance,GENESIS,MEN,TNA Wrestling,FALLBACK_INITIALS,,,,,,MISSING,mr-elegance-portrait.webp
+person-0286,Mustafa Ali,Mustafa Ali,Mustafa Ali,GENESIS,MEN,TNA Wrestling,https://commons.wikimedia.org/wiki/Special:FilePath/Mustafa%20Ali%20Wm34%20crop.jpg?width=220,,,,,,COMMONS_UNASSESSED,mustafa-ali-portrait.webp
+person-0287,Nic Nemeth,Nic Nemeth,Nic Nemeth,GENESIS,MEN,TNA Wrestling,https://commons.wikimedia.org/wiki/Special:FilePath/Nic%20Nemeth%202023.jpg?width=220,,,,,,COMMONS_UNASSESSED,nic-nemeth-portrait.webp
+person-0288,Rich Swann,Rich Swann,Rich Swann,GENESIS,MEN,TNA Wrestling,https://commons.wikimedia.org/wiki/Special:FilePath/Rich%20Swann%202019-07-05%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,rich-swann-portrait.webp
+person-0289,Ricky Sosa,Ricky Sosa,Ricky Sosa,GENESIS,MEN,TNA Wrestling,https://commons.wikimedia.org/wiki/Special:FilePath/Ricky%20Sosa%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,ricky-sosa-portrait.webp
+person-0290,Ryan Nemeth,Ryan Nemeth,Ryan Nemeth,GENESIS,MEN,TNA Wrestling,FALLBACK_INITIALS,,,,,,MISSING,ryan-nemeth-portrait.webp
+person-0291,AMAKUSA,AMAKUSA,AMAKUSA,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,amakusa-portrait.webp
+person-0292,Atsushi Kotoge,Atsushi Kotoge,Atsushi Kotoge,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Atsushi%20Kotoge.jpg?width=220,,,,,,COMMONS_UNASSESSED,atsushi-kotoge-portrait.webp
+person-0293,BUSHI,BUSHI,BUSHI,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/BUSHI.jpg?width=220,,,,,,COMMONS_UNASSESSED,bushi-portrait.webp
+person-0294,Doc Gallows,Doc Gallows,Doc Gallows,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,doc-gallows-portrait.webp
+person-0295,Hi69,Hi69,Hi69,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,hi69-portrait.webp
+person-0296,Kaito Kiyomiya,Kaito Kiyomiya,Kaito Kiyomiya,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Kaito%20Kiyomiya%20in%202017%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,kaito-kiyomiya-portrait.webp
+person-0297,Karl Anderson,Karl Anderson,Karl Anderson,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,karl-anderson-portrait.webp
+person-0298,Kazuyuki Fujita,Kazuyuki Fujita,Kazuyuki Fujita,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,kazuyuki-fujita-portrait.webp
+person-0299,Kenoh,Kenoh,Kenoh,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,kenoh-portrait.webp
+person-0300,KENTA,KENTA,KENTA,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,kenta-portrait.webp
+person-0301,Masato Tanaka,Masato Tanaka,Masato Tanaka,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Masato%20Tanaka.jpg?width=220,,,,,,COMMONS_UNASSESSED,masato-tanaka-portrait.webp
+person-0302,Muhammad Yone,Muhammad Yone,Muhammad Yone,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,muhammad-yone-portrait.webp
+person-0303,Naomichi Marufuji,Naomichi Marufuji,Naomichi Marufuji,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,naomichi-marufuji-portrait.webp
+person-0304,OZAWA,OZAWA,OZAWA,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,ozawa-portrait.webp
+person-0305,Saxon Huxley,Saxon Huxley,Saxon Huxley,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Saxon%20Huxley%20Day%202%20UK%20Tournament.jpg?width=220,,,,,,COMMONS_UNASSESSED,saxon-huxley-portrait.webp
+person-0306,Shuhei Taniguchi,Shuhei Taniguchi,Shuhei Taniguchi,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Shuhei%20Taniguchi.JPG?width=220,,,,,,COMMONS_UNASSESSED,shuhei-taniguchi-portrait.webp
+person-0307,Shuji Kondo,Shuji Kondo,Shuji Kondo,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Shuji%20Kondo.jpg?width=220,,,,,,COMMONS_UNASSESSED,shuji-kondo-portrait.webp
+person-0308,Super Crazy,Super Crazy,Super Crazy,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,super-crazy-portrait.webp
+person-0309,Flip Gordon,Flip Gordon,Flip Gordon,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Flip%20Gordon.jpg?width=220,,,,,,COMMONS_UNASSESSED,flip-gordon-portrait.webp
+person-0310,La Parkita,La Parkita,La Parkita,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,la-parkita-portrait.webp
+person-0311,Titán,Titán,Titán,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,titan-portrait.webp
+person-0312,Volador Jr.,Volador Jr.,Volador Jr.,GENESIS,MEN,CMLL,FALLBACK_INITIALS,,,,,,MISSING,volador-jr-portrait.webp
+person-0313,El Hijo de Dr. Wagner Jr.,El Hijo de Dr. Wagner Jr.,El Hijo de Dr. Wagner Jr.,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,el-hijo-de-dr-wagner-jr-portrait.webp
+person-0314,Hijo del Vikingo,Hijo del Vikingo,Hijo del Vikingo,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,hijo-del-vikingo-portrait.webp
+person-0315,La Parka,La Parka,La Parka,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/La%20Parka%2C%20Campeonato%20XX%20del%20Vive%20Latino.jpg?width=220,,,,,,COMMONS_UNASSESSED,la-parka-portrait.webp
+person-0316,Laredo Kid,Laredo Kid,Laredo Kid,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Laredo%20Kid%202.jpg?width=220,,,,,,COMMONS_UNASSESSED,laredo-kid-portrait.webp
+person-0317,Mr. Iguana,Mr. Iguana,Mr. Iguana,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Mr%20Iguana%20at%20San%20Diego%20Comic%20Con%202026.jpg?width=220,,,,,,COMMONS_UNASSESSED,mr-iguana-portrait.webp
+person-0318,Murder Clown,Murder Clown,Murder Clown,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,murder-clown-portrait.webp
+person-0319,Octagón Jr.,Octagón Jr.,Octagón Jr.,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,octagon-jr-portrait.webp
+person-0320,Pagano,Pagano,Pagano,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,pagano-portrait.webp
+person-0321,Psycho Clown,Psycho Clown,Psycho Clown,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Psycho%20Clown%202024%2008%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,psycho-clown-portrait.webp
+person-0322,Aero Star,Aero Star,Aero Star,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,aero-star-portrait.webp
+person-0323,Abismo Negro Jr.,Abismo Negro Jr.,Abismo Negro Jr.,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,abismo-negro-jr-portrait.webp
+person-0324,Alan Angels,Alan Angels,Alan Angels,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Alan%20Angels%20in%20April%202025%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,alan-angels-portrait.webp
+person-0325,Alex Hammerstone,Alex Hammerstone,Alex Hammerstone,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Alexander%20Hammerstone%20in%20February%202024.jpg?width=220,,,,,,COMMONS_UNASSESSED,alex-hammerstone-portrait.webp
+person-0326,Andrew Everett,Andrew Everett,Andrew Everett,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,andrew-everett-portrait.webp
+person-0327,Austin Aries,Austin Aries,Austin Aries,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Austin%20Aries%202013%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,austin-aries-portrait.webp
+person-0328,Big Damo,Big Damo,Big Damo,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,big-damo-portrait.webp
+person-0329,Donovan Dijak,Donovan Dijak,Donovan Dijak,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,donovan-dijak-portrait.webp
+person-0330,Jesús Rodríguez,Jesús Rodríguez,Jesús Rodríguez,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,jesus-rodriguez-portrait.webp
+person-0331,Joe Coffey,Joe Coffey,Joe Coffey,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Joe%20Coffey%20April%202019.jpg?width=220,,,,,,COMMONS_UNASSESSED,joe-coffey-portrait.webp
+person-0332,Killer Kross,Killer Kross,Killer Kross,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Karrion%20Kross%2C%20WrestleMania%20XL%20(2).jpg?width=220,,,,,,COMMONS_UNASSESSED,killer-kross-portrait.webp
+person-0333,Mark Coffey,Mark Coffey,Mark Coffey,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Mark%20Coffey%20April%202019.jpg?width=220,,,,,,COMMONS_UNASSESSED,mark-coffey-portrait.webp
+person-0334,Matt Riddle,Matt Riddle,Matt Riddle,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Matt%20Riddle%20as%20EVOLVE%20Champion%2C%20June%202018%2002.jpg?width=220,,,,,,COMMONS_UNASSESSED,matt-riddle-portrait.webp
+person-0335,Tom Lawlor,Tom Lawlor,Tom Lawlor,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Tom%20Lawlor%20june%202019.jpg?width=220,,,,,,COMMONS_UNASSESSED,tom-lawlor-portrait.webp
+person-0336,Will Ospreay,Will Ospreay,Will Ospreay,GENESIS,MEN,AEW,https://commons.wikimedia.org/wiki/Special:FilePath/Will%20Ospreay%20at%20All%20In%202024.jpg?width=220,,,,,,COMMONS_UNASSESSED,will-ospreay-portrait.webp
+person-0337,Swerve Strickland,Swerve Strickland,Swerve Strickland,GENESIS,MEN,AEW,https://commons.wikimedia.org/wiki/Special:FilePath/Swerve%20Strickland%20as%20AEW%20World%20Champion%2C%20August%202024.jpg?width=220,,,,,,COMMONS_UNASSESSED,swerve-strickland-portrait.webp
+person-0338,Colin Delaney,Colin Delaney,Colin Delaney,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Colin%20Delaney%2C%20February%202010%2002.jpg?width=220,,,,,,COMMONS_UNASSESSED,colin-delaney-portrait.webp
+person-0339,Gringo Loco,Gringo Loco,Gringo Loco,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Gringo%20Loco%20in%20April%202024.jpg?width=220,,,,,,COMMONS_UNASSESSED,gringo-loco-portrait.webp
+person-0340,Gurv Sihra,Gurv Sihra,Gurv Sihra,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,gurv-sihra-portrait.webp
+person-0341,Harv Sihra,Harv Sihra,Harv Sihra,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,harv-sihra-portrait.webp
+person-0342,Jack Cartwheel,Jack Cartwheel,Jack Cartwheel,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Jack%20Cartwheel%20in%20June%202024.jpg?width=220,,,,,,COMMONS_UNASSESSED,jack-cartwheel-portrait.webp
+person-0343,Joey Janela,Joey Janela,Joey Janela,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Joey%20Janela%20Oct%202019%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,joey-janela-portrait.webp
+person-0344,Joseph Sawyer,Joseph Sawyer,Joseph Sawyer,GENESIS,MEN,TNA Wrestling,FALLBACK_INITIALS,,,,,,MISSING,joseph-sawyer-portrait.webp
+person-0345,Josh Barnett,Josh Barnett,Josh Barnett,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,josh-barnett-portrait.webp
+person-0346,Kerry Morton,Kerry Morton,Kerry Morton,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Kerry%20Morton%20in%20February%202024.jpg?width=220,,,,,,COMMONS_UNASSESSED,kerry-morton-portrait.webp
+person-0347,Orange Cassidy,Orange Cassidy,Orange Cassidy,GENESIS,MEN,AEW,https://commons.wikimedia.org/wiki/Special:FilePath/Orange%20Cassidy%20(53197325636).jpg?width=220,,,,,,COMMONS_UNASSESSED,orange-cassidy-portrait.webp
+person-0348,AJ Cazana,AJ Cazana,AJ Cazana,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,aj-cazana-portrait.webp
+person-0349,Ricochet,Ricochet,Ricochet,GENESIS,MEN,AEW,https://commons.wikimedia.org/wiki/Special:FilePath/Ricochet%20ALL%20IN%202024%2008%2025%20127%20(headshot).jpg?width=220,,,,,,COMMONS_UNASSESSED,ricochet-portrait.webp
+person-0350,Alex Taylor,Alex Taylor,Alex Taylor,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,alex-taylor-portrait.webp
+person-0351,Aron Stevens,Aron Stevens,Aron Stevens,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,aron-stevens-portrait.webp
+person-0352,Bryan Idol,Bryan Idol,Bryan Idol,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Bryan%20idol%20holding%20the%20NWA%20Television%20Title.jpg?width=220,,,,,,COMMONS_UNASSESSED,bryan-idol-portrait.webp
+person-0353,Samoa Joe,Samoa Joe,Samoa Joe,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Samoa%20Joe%2C%202022%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,samoa-joe-portrait.webp
+person-0354,Carson Bartholomew Drake,Carson Bartholomew Drake,Carson Bartholomew Drake,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,carson-bartholomew-drake-portrait.webp
+person-0355,Nicholas Jackson,Nicholas Jackson,Nicholas Jackson,GENESIS,MEN,AEW,FALLBACK_INITIALS,,,,,,MISSING,nicholas-jackson-portrait.webp
+person-0356,Rush,Rush,Rush,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,rush-portrait.webp
+person-0357,Sammy Guevara,Sammy Guevara,Sammy Guevara,GENESIS,MEN,ROH,https://commons.wikimedia.org/wiki/Special:FilePath/Sammy%20Guevara%20(2021-07-14)%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,sammy-guevara-portrait.webp
+person-0358,Shelton Benjamin,Shelton Benjamin,Shelton Benjamin,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Shelton%20Benjamin%20ROH%20Cropped%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,shelton-benjamin-portrait.webp
+person-0359,Wheeler Yuta,Wheeler Yuta,Wheeler Yuta,GENESIS,MEN,AEW,https://commons.wikimedia.org/wiki/Special:FilePath/Wheeler%20Yuta%20(2021-07-14)%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,wheeler-yuta-portrait.webp
+person-0360,Toa Liona,Toa Liona,Toa Liona,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Toa%20Liona%20at%20All%20In%202024%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,toa-liona-portrait.webp
+person-0361,Tony Nese,Tony Nese,Tony Nese,GENESIS,MEN,ROH,https://commons.wikimedia.org/wiki/Special:FilePath/Tony%20Nese.jpg?width=220,,,,,,COMMONS_UNASSESSED,tony-nese-portrait.webp
+person-0362,Preston Vance,Preston Vance,Preston Vance,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,preston-vance-portrait.webp
+person-0363,Turbo Floyd,Turbo Floyd,Turbo Floyd,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,turbo-floyd-portrait.webp
+person-0364,Joe Cazana,Joe Cazana,Joe Cazana,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,joe-cazana-portrait.webp
+person-0365,Zack Gibson,Zack Gibson,Zack Gibson,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,zack-gibson-portrait.webp
+person-0366,Kratos,Kratos,Kratos,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,kratos-portrait.webp
+person-0367,Shane Taylor,Shane Taylor,Shane Taylor,GENESIS,MEN,ROH,https://commons.wikimedia.org/wiki/Special:FilePath/Shane%20Taylor%20in%20November%202014%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,shane-taylor-portrait.webp
+person-0368,Mike Knox,Mike Knox,Mike Knox,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Mike%20Knox%20at%20WrestleMania%20Axxess%202009.jpg?width=220,,,,,,COMMONS_UNASSESSED,mike-knox-portrait.webp
+person-0369,Mike Mondo,Mike Mondo,Mike Mondo,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,mike-mondo-portrait.webp
+person-0370,Ortiz,Ortiz,Ortiz,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,ortiz-portrait.webp
+person-0371,Odinson,Odinson,Odinson,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,odinson-portrait.webp
+person-0372,Ricky Morton,Ricky Morton,Ricky Morton,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,ricky-morton-portrait.webp
+person-0373,Flash Morgan Webster,Flash Morgan Webster,Flash Morgan Webster,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,flash-morgan-webster-portrait.webp
+person-0374,Luke Jacobs,Luke Jacobs,Luke Jacobs,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Luke%20Jacobs%20in%20April%202025.jpg?width=220,,,,,,COMMONS_UNASSESSED,luke-jacobs-portrait.webp
+person-0375,Mark Andrews,Mark Andrews,Mark Andrews,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Mark%20Andrews%20at%20Smash%20Nov%202015.jpg?width=220,,,,,,COMMONS_UNASSESSED,mark-andrews-portrait.webp
+person-0376,Michael Oku,Michael Oku,Michael Oku,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Michael%20Oku%20wXw%2016%20Carat%20Gold%202024.jpg?width=220,,,,,,COMMONS_UNASSESSED,michael-oku-portrait.webp
+person-0377,Sha Samuels,Sha Samuels,Sha Samuels,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Sha%20Samuels%20at%20Night%201%20of%20CHIKARA's%20King%20of%20Trios%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,sha-samuels-portrait.webp
+person-0378,Zak Knight,Zak Knight,Zak Knight,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,zak-knight-portrait.webp
+person-0379,Keith Lee,Keith Lee,Keith Lee,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Keith%20Lee%2C%20May%202018%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,keith-lee-portrait.webp
+person-0380,Leyton Buzzard,Leyton Buzzard,Leyton Buzzard,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,leyton-buzzard-portrait.webp
+person-0381,Axel Tischer,Axel Tischer,Axel Tischer,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Axel%20Tischer%2C%20June%202022%2017%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,axel-tischer-portrait.webp
+person-0382,Mark Haskins,Mark Haskins,Mark Haskins,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Mark%20Haskins%20with%20Smash%20belt.jpg?width=220,,,,,,COMMONS_UNASSESSED,mark-haskins-portrait.webp
+person-0383,Satnam Singh,Satnam Singh,Satnam Singh,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Satnam%20Singh%20FULL%20GEAR%202023%2011%2018%20005%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,satnam-singh-portrait.webp
+person-0384,Tommy End,Tommy End,Tommy End,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Wrestler%20TOMMY%20END%20cr.jpg?width=220,,,,,,COMMONS_UNASSESSED,tommy-end-portrait.webp
+person-0385,Cara Noir,Cara Noir,Cara Noir,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,cara-noir-portrait.webp
+person-0386,Tommaso Ciampa,Tommaso Ciampa,Tommaso Ciampa,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Tommaso%20Ciampa%201.jpg?width=220,,,,,,COMMONS_UNASSESSED,tommaso-ciampa-portrait.webp
+person-0387,Michael Nakazawa,Michael Nakazawa,Michael Nakazawa,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Michael%20Nakazawa.JPG?width=220,,,,,,COMMONS_UNASSESSED,michael-nakazawa-portrait.webp
+person-0388,Tyler Breeze,Tyler Breeze,Tyler Breeze,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,tyler-breeze-portrait.webp
+person-0389,Uriah Connors,Uriah Connors,Uriah Connors,GENESIS,MEN,NXT,FALLBACK_INITIALS,,,,,,MISSING,uriah-connors-portrait.webp
+person-0390,Braxton Cole,Braxton Cole,Braxton Cole,GENESIS,MEN,NXT,FALLBACK_INITIALS,,,,,,MISSING,braxton-cole-portrait.webp
+person-0391,Harley Riggins,Harley Riggins,Harley Riggins,GENESIS,MEN,NXT,FALLBACK_INITIALS,,,,,,MISSING,harley-riggins-portrait.webp
+person-0392,Jax Presley,Jax Presley,Jax Presley,GENESIS,MEN,NXT,FALLBACK_INITIALS,,,,,,MISSING,jax-presley-portrait.webp
+person-0393,Nick Comoroto,Nick Comoroto,Nick Comoroto,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,nick-comoroto-portrait.webp
+person-0394,Shido Ash,Shido Ash,Shido Ash,GENESIS,MEN,NXT,FALLBACK_INITIALS,,,,,,MISSING,shido-ash-portrait.webp
+person-0395,Cappuccino Jones,Cappuccino Jones,Cappuccino Jones,GENESIS,MEN,NXT,FALLBACK_INITIALS,,,,,,MISSING,cappuccino-jones-portrait.webp
+person-0396,"Chazz ""Starboy"" Hall","Chazz ""Starboy"" Hall","Chazz ""Starboy"" Hall",GENESIS,MEN,NXT,FALLBACK_INITIALS,,,,,,MISSING,chazz-starboy-hall-portrait.webp
+person-0397,CJ Valor,CJ Valor,CJ Valor,GENESIS,MEN,NXT,FALLBACK_INITIALS,,,,,,MISSING,cj-valor-portrait.webp
+person-0398,Elijah Holyfield,Elijah Holyfield,Elijah Holyfield,GENESIS,MEN,NXT,FALLBACK_INITIALS,,,,,,MISSING,elijah-holyfield-portrait.webp
+person-0399,Harlem Lewis,Harlem Lewis,Harlem Lewis,GENESIS,MEN,NXT,FALLBACK_INITIALS,,,,,,MISSING,harlem-lewis-portrait.webp
+person-0400,Zack Sabre Jr.,Zack Sabre Jr.,Zack Sabre Jr.,GENESIS,MEN,NJPW,https://commons.wikimedia.org/wiki/Special:FilePath/Zack%20Sabre%20Jr%2C%20June%202022.jpg?width=220,,,,,,COMMONS_UNASSESSED,zack-sabre-jr-portrait.webp
+person-0401,Togi Makabe,Togi Makabe,Togi Makabe,GENESIS,MEN,NJPW,https://commons.wikimedia.org/wiki/Special:FilePath/Togi%20Makabe.jpg?width=220,,,,,,COMMONS_UNASSESSED,togi-makabe-portrait.webp
+person-0402,Tomoaki Honma,Tomoaki Honma,Tomoaki Honma,GENESIS,MEN,NJPW,https://commons.wikimedia.org/wiki/Special:FilePath/Tomoaki%20Honma.jpg?width=220,,,,,,COMMONS_UNASSESSED,tomoaki-honma-portrait.webp
+person-0403,Tomohiro Ishii,Tomohiro Ishii,Tomohiro Ishii,GENESIS,MEN,NJPW,https://commons.wikimedia.org/wiki/Special:FilePath/Tomohiro%20Ishii%20in%202025.jpg?width=220,,,,,,COMMONS_UNASSESSED,tomohiro-ishii-portrait.webp
+person-0404,Toru Yano,Toru Yano,Toru Yano,GENESIS,MEN,NJPW,FALLBACK_INITIALS,,,,,,MISSING,toru-yano-portrait.webp
+person-0405,YOH,YOH,YOH,GENESIS,MEN,NJPW,FALLBACK_INITIALS,,,,,,MISSING,yoh-portrait.webp
+person-0406,YOSHI-HASHI,YOSHI-HASHI,YOSHI-HASHI,GENESIS,MEN,NJPW,https://commons.wikimedia.org/wiki/Special:FilePath/YOSHI-HASHI%202023.jpg?width=220,,,,,,COMMONS_UNASSESSED,yoshi-hashi-portrait.webp
+person-0407,Yoshinobu Kanemaru,Yoshinobu Kanemaru,Yoshinobu Kanemaru,GENESIS,MEN,NJPW,FALLBACK_INITIALS,,,,,,MISSING,yoshinobu-kanemaru-portrait.webp
+person-0408,Yota Tsuji,Yota Tsuji,Yota Tsuji,GENESIS,MEN,NJPW,FALLBACK_INITIALS,,,,,,MISSING,yota-tsuji-portrait.webp
+person-0409,Yuji Nagata,Yuji Nagata,Yuji Nagata,GENESIS,MEN,NJPW,https://commons.wikimedia.org/wiki/Special:FilePath/Yuji%20Nagata.jpg?width=220,,,,,,COMMONS_UNASSESSED,yuji-nagata-portrait.webp
+person-0410,Yujiro Takahashi,Yujiro Takahashi,Yujiro Takahashi,GENESIS,MEN,NJPW,FALLBACK_INITIALS,,,,,,MISSING,yujiro-takahashi-portrait.webp
+person-0411,Yushin Hatazawa,Yushin Hatazawa,Yushin Hatazawa,GENESIS,MEN,NJPW,FALLBACK_INITIALS,,,,,,MISSING,yushin-hatazawa-portrait.webp
+person-0412,Yuto-Ice,Yuto-Ice,Yuto-Ice,GENESIS,MEN,NJPW,FALLBACK_INITIALS,,,,,,MISSING,yuto-ice-portrait.webp
+person-0413,Yuya Uemura,Yuya Uemura,Yuya Uemura,GENESIS,MEN,NJPW,FALLBACK_INITIALS,,,,,,MISSING,yuya-uemura-portrait.webp
+person-0414,Zane Jay,Zane Jay,Zane Jay,GENESIS,MEN,NJPW,FALLBACK_INITIALS,,,,,,MISSING,zane-jay-portrait.webp
+person-0415,Tetsuya Naito,Tetsuya Naito,Tetsuya Naito,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Tetsuya%20Naito%20november%202018.jpg?width=220,,,,,,COMMONS_UNASSESSED,tetsuya-naito-portrait.webp
+person-0416,Yoshiki Inamura,Yoshiki Inamura,Yoshiki Inamura,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Yoshiki%20inamura%20October%202025.jpg?width=220,,,,,,COMMONS_UNASSESSED,yoshiki-inamura-portrait.webp
+person-0417,Silas Mason,Silas Mason,Silas Mason,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Silas%20Mason.jpg?width=220,,,,,,COMMONS_UNASSESSED,silas-mason-portrait.webp
+person-0418,Kento Miyahara,Kento Miyahara,Kento Miyahara,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,kento-miyahara-portrait.webp
+person-0419,Atticus Cogar,Atticus Cogar,Atticus Cogar,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,atticus-cogar-portrait.webp
+person-0420,Mance Warner,Mance Warner,Mance Warner,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Mance%20Warner%20in%20February%202024.jpg?width=220,,,,,,COMMONS_UNASSESSED,mance-warner-portrait.webp
+person-0421,Man Like DeReiss,Man Like DeReiss,Man Like DeReiss,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Man%20Like%20DeReiss%20in%20April%202024.jpg?width=220,,,,,,COMMONS_UNASSESSED,man-like-dereiss-portrait.webp
+person-0422,Charles Mason,Charles Mason,Charles Mason,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Charles%20Mason%20in%20April%202025%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,charles-mason-portrait.webp
+person-0423,EFFY,EFFY,EFFY,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Effy%20in%20March%202025.jpg?width=220,,,,,,COMMONS_UNASSESSED,effy-portrait.webp
+person-0424,Madoka Kikuta,Madoka Kikuta,Madoka Kikuta,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,madoka-kikuta-portrait.webp
+person-0425,Neón,Neón,Neón,GENESIS,MEN,CMLL,FALLBACK_INITIALS,,,,,,MISSING,neon-portrait.webp
+person-0426,Yuki Ueno,Yuki Ueno,Yuki Ueno,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,yuki-ueno-portrait.webp
+person-0427,Mike Bailey,Mike Bailey,Mike Bailey,GENESIS,MEN,AEW,https://commons.wikimedia.org/wiki/Special:FilePath/Mike%20Bailey%20in%20February%202024.jpg?width=220,,,,,,COMMONS_UNASSESSED,mike-bailey-portrait.webp
+person-0428,Soberano Jr.,Soberano Jr.,Soberano Jr.,GENESIS,MEN,CMLL,FALLBACK_INITIALS,,,,,,MISSING,soberano-jr-portrait.webp
+person-0429,Steve Maclin,Steve Maclin,Steve Maclin,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Steve%20Maclin%202026.png?width=220,,,,,,COMMONS_UNASSESSED,steve-maclin-portrait.webp
+person-0430,Nigel McGuinness,Nigel McGuinness,Nigel McGuinness,GENESIS,MEN,ROH,https://commons.wikimedia.org/wiki/Special:FilePath/Nigel%20McGuinness%20in%20April%202009%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,nigel-mcguinness-portrait.webp
+person-0431,Esfinge,Esfinge,Esfinge,GENESIS,MEN,CMLL,https://commons.wikimedia.org/wiki/Special:FilePath/Esfinge%20in%20April%202025%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,esfinge-portrait.webp
+person-0432,Bárbaro Cavernario,Bárbaro Cavernario,Bárbaro Cavernario,GENESIS,MEN,CMLL,https://commons.wikimedia.org/wiki/Special:FilePath/B%C3%A1rbaro%20Cavernario%20I.jpg?width=220,,,,,,COMMONS_UNASSESSED,barbaro-cavernario-portrait.webp
+person-0433,KZY,KZY,KZY,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Kzy%20in%20April%202025%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,kzy-portrait.webp
+person-0434,Ryoya Tanaka,Ryoya Tanaka,Ryoya Tanaka,GENESIS,MEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,ryoya-tanaka-portrait.webp
+person-0435,Masaaki Mochizuki,Masaaki Mochizuki,Masaaki Mochizuki,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Masaaki%20Mochizuki%202012.jpg?width=220,,,,,,COMMONS_UNASSESSED,masaaki-mochizuki-portrait.webp
+person-0436,Elijah Blum,Elijah Blum,Elijah Blum,GENESIS,MEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Elijah%20Blum%2020260406.jpg?width=220,,,,,,COMMONS_UNASSESSED,elijah-blum-portrait.webp
+person-0437,Averno,Averno,Averno,GENESIS,MEN,CMLL,FALLBACK_INITIALS,,,,,,MISSING,averno-portrait.webp
+person-0438,Stuka Jr.,Stuka Jr.,Stuka Jr.,GENESIS,MEN,CMLL,FALLBACK_INITIALS,,,,,,MISSING,stuka-jr-portrait.webp
+person-0439,Gran Guerrero,Gran Guerrero,Gran Guerrero,GENESIS,MEN,CMLL,FALLBACK_INITIALS,,,,,,MISSING,gran-guerrero-portrait.webp
+person-0440,Xelhua,Xelhua,Xelhua,GENESIS,MEN,CMLL,https://commons.wikimedia.org/wiki/Special:FilePath/Xelhua%20conectando%20con%20la%20audiencia%20en%20la%20Arena%20Puebla.jpg?width=220,,,,,,COMMONS_UNASSESSED,xelhua-portrait.webp
+person-0441,AJ Lee,AJ Lee,AJ Lee,GENESIS,WOMEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/AJ%20Lee.jpg?width=220,,,,,,COMMONS_UNASSESSED,aj-lee-portrait.webp
+person-0442,Alexa Bliss,Alexa Bliss,Alexa Bliss,GENESIS,WOMEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Alexa%20Bliss%20RR25%20(1).jpg?width=220,,,,,,COMMONS_UNASSESSED,alexa-bliss-portrait.webp
+person-0443,Arianna Grace,Arianna Grace,Arianna Grace,GENESIS,WOMEN,NXT,FALLBACK_INITIALS,,,,,,MISSING,arianna-grace-portrait.webp
+person-0444,Asuka,Asuka,Asuka,GENESIS,WOMEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Asuka%2C%20WrestleMania%20XL.jpg?width=220,,,,,,COMMONS_UNASSESSED,asuka-portrait.webp
+person-0445,B-Fab,B-Fab,B-Fab,GENESIS,WOMEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/B-Fab%2C%20WrestleMania%20XL%202024%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,b-fab-portrait.webp
+person-0446,Bayley,Bayley,Bayley,GENESIS,WOMEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Bayley%20RR25%20(1).jpg?width=220,,,,,,COMMONS_UNASSESSED,bayley-portrait.webp
+person-0447,Becky Lynch,Becky Lynch,Becky Lynch,GENESIS,WOMEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Becky%20Lynch%202024%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,becky-lynch-portrait.webp
+person-0448,Bianca Belair,Bianca Belair,Bianca Belair,GENESIS,WOMEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Bianca%20Belair%20RR25.jpg?width=220,,,,,,COMMONS_UNASSESSED,bianca-belair-portrait.webp
+person-0449,Blake Monroe,Blake Monroe,Blake Monroe,GENESIS,WOMEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Mariah%20May%20in%20August%202024%2005.jpg?width=220,,,,,,COMMONS_UNASSESSED,blake-monroe-portrait.webp
+person-0450,Brie Bella,Brie Bella,Brie Bella,GENESIS,WOMEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Brie%20Bella%20October%202016.jpg?width=220,,,,,,COMMONS_UNASSESSED,brie-bella-portrait.webp
+person-0451,Candice LeRae,Candice LeRae,Candice LeRae,GENESIS,WOMEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Candice%20LeRae%20RR25.jpg?width=220,,,,,,COMMONS_UNASSESSED,candice-lerae-portrait.webp
+person-0452,Charlotte Flair,Charlotte Flair,Charlotte Flair,GENESIS,WOMEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Charlotte%20Flair%20RR25.jpg?width=220,,,,,,COMMONS_UNASSESSED,charlotte-flair-portrait.webp
+person-0453,Chelsea Green,Chelsea Green,Chelsea Green,GENESIS,WOMEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Chelsea%20Green%20RR25%20(1).jpg?width=220,,,,,,COMMONS_UNASSESSED,chelsea-green-portrait.webp
+person-0454,Fallon Henley,Fallon Henley,Fallon Henley,GENESIS,WOMEN,WWE,FALLBACK_INITIALS,,,,,,MISSING,fallon-henley-portrait.webp
+person-0455,Giulia,Giulia,Giulia,GENESIS,WOMEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Giulia%20RR25.jpg?width=220,,,,,,COMMONS_UNASSESSED,giulia-portrait.webp
+person-0456,IYO SKY,IYO SKY,IYO SKY,GENESIS,WOMEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Iyo%20Sky%20RR25.jpg?width=220,,,,,,COMMONS_UNASSESSED,iyo-sky-portrait.webp
+person-0457,Ivy Nile,Ivy Nile,Ivy Nile,GENESIS,WOMEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Ivy%20Nile%20RR25.jpg?width=220,,,,,,COMMONS_UNASSESSED,ivy-nile-portrait.webp
+person-0458,Jacy Jayne,Jacy Jayne,Jacy Jayne,GENESIS,WOMEN,WWE,FALLBACK_INITIALS,,,,,,MISSING,jacy-jayne-portrait.webp
+person-0459,Jade Cargill,Jade Cargill,Jade Cargill,GENESIS,WOMEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/All%20Elite%20Wrestling%20TBS%20Champion%20-%20Jade%20Cargill%20(headshot).jpg?width=220,,,,,,COMMONS_UNASSESSED,jade-cargill-portrait.webp
+person-0460,Jaida Parker,Jaida Parker,Jaida Parker,GENESIS,WOMEN,NXT,https://commons.wikimedia.org/wiki/Special:FilePath/Jaida%20Parker%20RR25.jpg?width=220,,,,,,COMMONS_UNASSESSED,jaida-parker-portrait.webp
+person-0461,Jordynne Grace,Jordynne Grace,Jordynne Grace,GENESIS,WOMEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Jordynne%20Grace%20at%20Smash%20Canusa%202018.jpg?width=220,,,,,,COMMONS_UNASSESSED,jordynne-grace-portrait.webp
+person-0462,Kairi Sane,Kairi Sane,Kairi Sane,GENESIS,WOMEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Kairi%20Sane%2C%20WrestleMania%20XL%202024%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,kairi-sane-portrait.webp
+person-0463,Kelani Jordan,Kelani Jordan,Kelani Jordan,GENESIS,WOMEN,NXT,FALLBACK_INITIALS,,,,,,MISSING,kelani-jordan-portrait.webp
+person-0464,Kendal Grey,Kendal Grey,Kendal Grey,GENESIS,WOMEN,NXT,FALLBACK_INITIALS,,,,,,MISSING,kendal-grey-portrait.webp
+person-0465,Kiana James,Kiana James,Kiana James,GENESIS,WOMEN,WWE,FALLBACK_INITIALS,,,,,,MISSING,kiana-james-portrait.webp
+person-0466,Lash Legend,Lash Legend,Lash Legend,GENESIS,WOMEN,WWE,FALLBACK_INITIALS,,,,,,MISSING,lash-legend-portrait.webp
+person-0467,Liv Morgan,Liv Morgan,Liv Morgan,GENESIS,WOMEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Liv%20Morgan%20RR25%20(1).jpg?width=220,,,,,,COMMONS_UNASSESSED,liv-morgan-portrait.webp
+person-0468,Lola Vice,Lola Vice,Lola Vice,GENESIS,WOMEN,NXT,https://commons.wikimedia.org/wiki/Special:FilePath/Lola%20Vice%202026.jpg?width=220,,,,,,COMMONS_UNASSESSED,lola-vice-portrait.webp
+person-0469,Lyra Valkyria,Lyra Valkyria,Lyra Valkyria,GENESIS,WOMEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Lyra%20Valkyria%20RR25.jpg?width=220,,,,,,COMMONS_UNASSESSED,lyra-valkyria-portrait.webp
+person-0470,Maxxine Dupri,Maxxine Dupri,Maxxine Dupri,GENESIS,WOMEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Maxxine%20dupri%20main%20event%2012%20january%202026%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,maxxine-dupri-portrait.webp
+person-0471,Nattie,Nattie,Nattie,GENESIS,WOMEN,NXT,https://commons.wikimedia.org/wiki/Special:FilePath/Natalya%20March%202015.jpg?width=220,,,,,,COMMONS_UNASSESSED,nattie-portrait.webp
+person-0472,Nia Jax,Nia Jax,Nia Jax,GENESIS,WOMEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Nia%20Jax%20RR25.jpg?width=220,,,,,,COMMONS_UNASSESSED,nia-jax-portrait.webp
+person-0473,Nikki Bella,Nikki Bella,Nikki Bella,GENESIS,WOMEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Nikki%20Bella%20RR25%20(1).jpg?width=220,,,,,,COMMONS_UNASSESSED,nikki-bella-portrait.webp
+person-0474,Nikkita Lyons,Nikkita Lyons,Nikkita Lyons,GENESIS,WOMEN,NXT,https://commons.wikimedia.org/wiki/Special:FilePath/Nikkita%20Lyons%20Powerful%20Look%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,nikkita-lyons-portrait.webp
+person-0475,Paige,Paige,Paige,GENESIS,WOMEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Saraya%20Bevis%2C%20September%202022%20(headshot).jpg?width=220,,,,,,COMMONS_UNASSESSED,paige-portrait.webp
+person-0476,Raquel Rodriguez,Raquel Rodriguez,Raquel Rodriguez,GENESIS,WOMEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Raquel%20Rodriguez%20RR25.jpg?width=220,,,,,,COMMONS_UNASSESSED,raquel-rodriguez-portrait.webp
+person-0477,Rhea Ripley,Rhea Ripley,Rhea Ripley,GENESIS,WOMEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Rhea%20Ripley%2C%20April%202024%20(cropped)%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,rhea-ripley-portrait.webp
+person-0478,Roxanne Perez,Roxanne Perez,Roxanne Perez,GENESIS,WOMEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Roxanne%20Perez%20RR25.jpg?width=220,,,,,,COMMONS_UNASSESSED,roxanne-perez-portrait.webp
+person-0479,Sol Ruca,Sol Ruca,Sol Ruca,GENESIS,WOMEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Sol%20Ruca%20as%20women's%20IC%20Champion%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,sol-ruca-portrait.webp
+person-0480,Stephanie Vaquer,Stephanie Vaquer,Stephanie Vaquer,GENESIS,WOMEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Stephanie%20Vaquer%20RR25.jpg?width=220,,,,,,COMMONS_UNASSESSED,stephanie-vaquer-portrait.webp
+person-0481,Thea Hail,Thea Hail,Thea Hail,GENESIS,WOMEN,NXT,FALLBACK_INITIALS,,,,,,MISSING,thea-hail-portrait.webp
+person-0482,Tiffany Stratton,Tiffany Stratton,Tiffany Stratton,GENESIS,WOMEN,WWE,https://commons.wikimedia.org/wiki/Special:FilePath/Tiffany%20Stratton%20August%202024%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,tiffany-stratton-portrait.webp
+person-0483,Wren Sinclair,Wren Sinclair,Wren Sinclair,GENESIS,WOMEN,NXT,FALLBACK_INITIALS,,,,,,MISSING,wren-sinclair-portrait.webp
+person-0484,Zaria,Zaria,Zaria,GENESIS,WOMEN,NXT,FALLBACK_INITIALS,,,,,,MISSING,zaria-portrait.webp
+person-0485,Zelina,Zelina,Zelina,GENESIS,WOMEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Zelina%20Vega%202018-04-07%2020-50-02%20ILCE-6500%20DSC06809%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,zelina-portrait.webp
+person-0486,Alex Windsor,Alex Windsor,Alex Windsor,GENESIS,WOMEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,alex-windsor-portrait.webp
+person-0487,Deonna Purrazzo,Deonna Purrazzo,Deonna Purrazzo,GENESIS,WOMEN,ROH,https://commons.wikimedia.org/wiki/Special:FilePath/Deonna%20Purrazzo%2C%20May%202018%2004%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,deonna-purrazzo-portrait.webp
+person-0488,Hyan,Hyan,Hyan,GENESIS,WOMEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,hyan-portrait.webp
+person-0489,Kris Statlander,Kris Statlander,Kris Statlander,GENESIS,WOMEN,AEW,https://commons.wikimedia.org/wiki/Special:FilePath/Kris%20Statlander%20-%20Independent%20Wrestling%20Champion%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,kris-statlander-portrait.webp
+person-0490,Maya World,Maya World,Maya World,GENESIS,WOMEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,maya-world-portrait.webp
+person-0491,Nyla Rose,Nyla Rose,Nyla Rose,GENESIS,WOMEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Nyla%20Rose%20(2020-02-12)%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,nyla-rose-portrait.webp
+person-0492,Red Velvet,Red Velvet,Red Velvet,GENESIS,WOMEN,ROH,https://commons.wikimedia.org/wiki/Special:FilePath/Red%20Velvet%2C%202024%202%2007.jpg?width=220,,,,,,COMMONS_UNASSESSED,red-velvet-portrait.webp
+person-0493,Tay Melo,Tay Melo,Tay Melo,GENESIS,WOMEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,tay-melo-portrait.webp
+person-0494,Willow Nightingale,Willow Nightingale,Willow Nightingale,GENESIS,WOMEN,AEW,https://commons.wikimedia.org/wiki/Special:FilePath/Willow%20Nightingale%202018%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,willow-nightingale-portrait.webp
+person-0495,Anna Jay,Anna Jay,Anna Jay,GENESIS,WOMEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,anna-jay-portrait.webp
+person-0496,Diamante,Diamante,Diamante,GENESIS,WOMEN,ROH,FALLBACK_INITIALS,,,,,,MISSING,diamante-portrait.webp
+person-0497,Jamie Hayter,Jamie Hayter,Jamie Hayter,GENESIS,WOMEN,AEW,https://commons.wikimedia.org/wiki/Special:FilePath/Jamie%20Hayter%2C%20March%202023%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,jamie-hayter-portrait.webp
+person-0498,Leila Grey,Leila Grey,Leila Grey,GENESIS,WOMEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Leila%20Grey%20-%20DYNAMITE%20-%202023-05-17%20011%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,leila-grey-portrait.webp
+person-0499,Megan Bayne,Megan Bayne,Megan Bayne,GENESIS,WOMEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Megan%20Bayne%20in%20April%202024%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,megan-bayne-portrait.webp
+person-0500,Penelope Ford,Penelope Ford,Penelope Ford,GENESIS,WOMEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Penelope%20Ford%2C%205%20August%202018%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,penelope-ford-portrait.webp
+person-0501,Riho,Riho,Riho,GENESIS,WOMEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Riho%2C%202021%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,riho-portrait.webp
+person-0502,Taya Valkyrie,Taya Valkyrie,Taya Valkyrie,GENESIS,WOMEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Taya%20Valkyrie%2C%20April%202016%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,taya-valkyrie-portrait.webp
+person-0503,Yuka Sakazaki,Yuka Sakazaki,Yuka Sakazaki,GENESIS,WOMEN,AEW,https://commons.wikimedia.org/wiki/Special:FilePath/Yuka%20Sakazaki%20Dynamite%202023%2012%2027%20008.jpg?width=220,,,,,,COMMONS_UNASSESSED,yuka-sakazaki-portrait.webp
+person-0504,Athena,Athena,Athena,GENESIS,WOMEN,ROH,https://commons.wikimedia.org/wiki/Special:FilePath/Athena%20-%20August%2029%202025.jpg?width=220,,,,,,COMMONS_UNASSESSED,athena-portrait.webp
+person-0505,Emi Sakura,Emi Sakura,Emi Sakura,GENESIS,WOMEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Emi%20Sakura.JPG?width=220,,,,,,COMMONS_UNASSESSED,emi-sakura-portrait.webp
+person-0506,Kamille,Kamille,Kamille,GENESIS,WOMEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,kamille-portrait.webp
+person-0507,Madison Rayne,Madison Rayne,Madison Rayne,GENESIS,WOMEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Madison%20Rayne%20October%202010.jpg?width=220,,,,,,COMMONS_UNASSESSED,madison-rayne-portrait.webp
+person-0508,Mina Shirakawa,Mina Shirakawa,Mina Shirakawa,GENESIS,WOMEN,ROH,https://commons.wikimedia.org/wiki/Special:FilePath/Mina%20Shirakawa%20in%20April%202024%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,mina-shirakawa-portrait.webp
+person-0509,Queen Aminata,Queen Aminata,Queen Aminata,GENESIS,WOMEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Queen%20Aminata%20in%20April%202025%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,queen-aminata-portrait.webp
+person-0510,Serena Deeb,Serena Deeb,Serena Deeb,GENESIS,WOMEN,AEW,https://commons.wikimedia.org/wiki/Special:FilePath/Serena%20Deeb%20DYNAMITE%202024%2006%2012%20017%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,serena-deeb-portrait.webp
+person-0511,Thunder Rosa,Thunder Rosa,Thunder Rosa,GENESIS,WOMEN,AEW,https://commons.wikimedia.org/wiki/Special:FilePath/All%20Elite%20Wrestling%20Women's%20World%20Champion%20-%20Thunder%20Rosa%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,thunder-rosa-portrait.webp
+person-0512,Dani Luna,Dani Luna,Dani Luna,GENESIS,WOMEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Dani%20Luna%20in%20April%202025%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,dani-luna-portrait.webp
+person-0513,Hikaru Shida,Hikaru Shida,Hikaru Shida,GENESIS,WOMEN,AEW,https://commons.wikimedia.org/wiki/Special:FilePath/20220717shida1.jpg?width=220,,,,,,COMMONS_UNASSESSED,hikaru-shida-portrait.webp
+person-0514,Marina Shafir,Marina Shafir,Marina Shafir,GENESIS,WOMEN,AEW,https://commons.wikimedia.org/wiki/Special:FilePath/Marina%20Shafir%202022%2011%2018%20Rampage-31%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,marina-shafir-portrait.webp
+person-0515,Skye Blue,Skye Blue,Skye Blue,GENESIS,WOMEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Skye%20Blue%2C%20August%202022.jpg?width=220,,,,,,COMMONS_UNASSESSED,skye-blue-portrait.webp
+person-0516,Toni Storm,Toni Storm,Toni Storm,GENESIS,WOMEN,AEW,https://commons.wikimedia.org/wiki/Special:FilePath/Toni%20Storm%2C%20September%202023.jpg?width=220,,,,,,COMMONS_UNASSESSED,toni-storm-portrait.webp
+person-0517,Mercedes Moné,Mercedes Moné,Mercedes Moné,GENESIS,WOMEN,AEW,https://commons.wikimedia.org/wiki/Special:FilePath/Mercedes%20Mon%C3%A9%20DYNAMITE%202024%2007%2017%20038.jpg?width=220,,,,,,COMMONS_UNASSESSED,mercedes-mone-portrait.webp
+person-0518,Persephone,Persephone,Persephone,GENESIS,WOMEN,AEW,FALLBACK_INITIALS,,,,,,MISSING,persephone-portrait.webp
+person-0519,Thekla,Thekla,Thekla,GENESIS,WOMEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Thekla%20in%20April%202025.jpg?width=220,,,,,,COMMONS_UNASSESSED,thekla-portrait.webp
+person-0520,Zayda Steel,Zayda Steel,Zayda Steel,GENESIS,WOMEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Zayda%20Steel%20in%20March%202025%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,zayda-steel-portrait.webp
+person-0521,Britt Baker D.M.D.,Britt Baker D.M.D.,Britt Baker D.M.D.,GENESIS,WOMEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Britt%20Baker%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,britt-baker-d-m-d-portrait.webp
+person-0522,Harley Cameron,Harley Cameron,Harley Cameron,GENESIS,WOMEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Harley%20Cameron%20DYNAMITE%202024%2001%2003%20043%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,harley-cameron-portrait.webp
+person-0523,Julia Hart,Julia Hart,Julia Hart,GENESIS,WOMEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Julia%20Hart%2C%20December%202022%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,julia-hart-portrait.webp
+person-0524,Lena Kross,Lena Kross,Lena Kross,GENESIS,WOMEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Lena%20Kross%20in%20April%202025%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,lena-kross-portrait.webp
+person-0525,Ruby Soho,Ruby Soho,Ruby Soho,GENESIS,WOMEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Ruby%20Soho%2C%20March%202022-2.jpg?width=220,,,,,,COMMONS_UNASSESSED,ruby-soho-portrait.webp
+person-0526,Alisha Edwards,Alisha Edwards,Alisha Edwards,GENESIS,WOMEN,TNA Wrestling,https://commons.wikimedia.org/wiki/Special:FilePath/Alisha%20Edwards%20taunts%20the%20crowd.jpg?width=220,,,,,,COMMONS_UNASSESSED,alisha-edwards-portrait.webp
+person-0527,Allie,Allie,Allie,GENESIS,WOMEN,TNA Wrestling,FALLBACK_INITIALS,,,,,,MISSING,allie-portrait.webp
+person-0528,Ash By Elegance,Ash By Elegance,Ash By Elegance,GENESIS,WOMEN,TNA Wrestling,FALLBACK_INITIALS,,,,,,MISSING,ash-by-elegance-portrait.webp
+person-0529,Xia Brookside,Xia Brookside,Xia Brookside,GENESIS,WOMEN,TNA Wrestling,https://commons.wikimedia.org/wiki/Special:FilePath/Xia%20Brookside%20in%20April%202024%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,xia-brookside-portrait.webp
+person-0530,Kiera Hogan,Kiera Hogan,Kiera Hogan,GENESIS,WOMEN,TNA Wrestling,https://commons.wikimedia.org/wiki/Special:FilePath/Kiera%20Hogan%2C%20September%202021%20(cropped%20headshot).jpg?width=220,,,,,,COMMONS_UNASSESSED,kiera-hogan-portrait.webp
+person-0531,M By Elegance,M By Elegance,M By Elegance,GENESIS,WOMEN,TNA Wrestling,FALLBACK_INITIALS,,,,,,MISSING,m-by-elegance-portrait.webp
+person-0532,Elayna Black,Elayna Black,Elayna Black,GENESIS,WOMEN,TNA Wrestling,FALLBACK_INITIALS,,,,,,MISSING,elayna-black-portrait.webp
+person-0533,Rosemary,Rosemary,Rosemary,GENESIS,WOMEN,TNA Wrestling,FALLBACK_INITIALS,,,,,,MISSING,rosemary-portrait.webp
+person-0534,Heather By Elegance,Heather By Elegance,Heather By Elegance,GENESIS,WOMEN,TNA Wrestling,FALLBACK_INITIALS,,,,,,MISSING,heather-by-elegance-portrait.webp
+person-0535,Masha Slamovich,Masha Slamovich,Masha Slamovich,GENESIS,WOMEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Masha%20Slamovich%20in%20April%202025%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,masha-slamovich-portrait.webp
+person-0536,Indi Hartwell,Indi Hartwell,Indi Hartwell,GENESIS,WOMEN,TNA Wrestling,https://commons.wikimedia.org/wiki/Special:FilePath/Indi%20Hartwell%20in%20April%202025%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,indi-hartwell-portrait.webp
+person-0537,Jody Threat,Jody Threat,Jody Threat,GENESIS,WOMEN,TNA Wrestling,https://commons.wikimedia.org/wiki/Special:FilePath/Jody%20Threat%20in%20April%202025.jpg?width=220,,,,,,COMMONS_UNASSESSED,jody-threat-portrait.webp
+person-0538,Tasha Steelz,Tasha Steelz,Tasha Steelz,GENESIS,WOMEN,TNA Wrestling,https://commons.wikimedia.org/wiki/Special:FilePath/Tasha%20Steelz%2C%20April%202018%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,tasha-steelz-portrait.webp
+person-0539,Léi Yǐng Lee,Léi Yǐng Lee,Léi Yǐng Lee,GENESIS,WOMEN,TNA Wrestling,FALLBACK_INITIALS,,,,,,MISSING,lei-ying-lee-portrait.webp
+person-0540,Zoey Serrano,Zoey Serrano,Zoey Serrano,GENESIS,WOMEN,TNA Wrestling,FALLBACK_INITIALS,,,,,,MISSING,zoey-serrano-portrait.webp
+person-0541,Mara Sadé,Mara Sadé,Mara Sadé,GENESIS,WOMEN,TNA Wrestling,https://commons.wikimedia.org/wiki/Special:FilePath/Mara%20Sad%C3%A8%202026.jpg?width=220,,,,,,COMMONS_UNASSESSED,mara-sade-portrait.webp
+person-0542,Jada Stone,Jada Stone,Jada Stone,GENESIS,WOMEN,TNA Wrestling,FALLBACK_INITIALS,,,,,,MISSING,jada-stone-portrait.webp
+person-0543,Olympia,Olympia,Olympia,GENESIS,WOMEN,CMLL,FALLBACK_INITIALS,,,,,,MISSING,olympia-portrait.webp
+person-0544,Zeuxis,Zeuxis,Zeuxis,GENESIS,WOMEN,CMLL,FALLBACK_INITIALS,,,,,,MISSING,zeuxis-portrait.webp
+person-0545,Dark Silueta,Dark Silueta,Dark Silueta,GENESIS,WOMEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,dark-silueta-portrait.webp
+person-0546,Reyna Isis,Reyna Isis,Reyna Isis,GENESIS,WOMEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,reyna-isis-portrait.webp
+person-0547,Keyra,Keyra,Keyra,GENESIS,WOMEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,keyra-portrait.webp
+person-0548,Hera,Hera,Hera,GENESIS,WOMEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,hera-portrait.webp
+person-0549,Sanely,Sanely,Sanely,GENESIS,WOMEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,sanely-portrait.webp
+person-0550,Candela,Candela,Candela,GENESIS,WOMEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,candela-portrait.webp
+person-0551,Princesa Sugehit,Princesa Sugehit,Princesa Sugehit,GENESIS,WOMEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,princesa-sugehit-portrait.webp
+person-0552,Tabata,Tabata,Tabata,GENESIS,WOMEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,tabata-portrait.webp
+person-0553,Nexy,Nexy,Nexy,GENESIS,WOMEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,nexy-portrait.webp
+person-0554,Metálica,Metálica,Metálica,GENESIS,WOMEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,metalica-portrait.webp
+person-0555,Valkyria,Valkyria,Valkyria,GENESIS,WOMEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,valkyria-portrait.webp
+person-0556,Alexius,Alexius,Alexius,GENESIS,WOMEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,alexius-portrait.webp
+person-0557,Feroz,Feroz,Feroz,GENESIS,WOMEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,feroz-portrait.webp
+person-0558,Lluvia,Lluvia,Lluvia,GENESIS,WOMEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,lluvia-portrait.webp
+person-0559,Hécate,Hécate,Hécate,GENESIS,WOMEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,hecate-portrait.webp
+person-0560,India Sioux,India Sioux,India Sioux,GENESIS,WOMEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/India%20Sioux.jpg?width=220,,,,,,COMMONS_UNASSESSED,india-sioux-portrait.webp
+person-0561,La Catalina,La Catalina,La Catalina,GENESIS,WOMEN,CMLL,FALLBACK_INITIALS,,,,,,MISSING,la-catalina-portrait.webp
+person-0562,Lady Shani,Lady Shani,Lady Shani,GENESIS,WOMEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Lady%20Shani%20Ecatepec.jpg?width=220,,,,,,COMMONS_UNASSESSED,lady-shani-portrait.webp
+person-0563,Flammer,Flammer,Flammer,GENESIS,WOMEN,CMLL,FALLBACK_INITIALS,,,,,,MISSING,flammer-portrait.webp
+person-0564,La Hiedra,La Hiedra,La Hiedra,GENESIS,WOMEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,la-hiedra-portrait.webp
+person-0565,Adelicious,Adelicious,Adelicious,GENESIS,WOMEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,adelicious-portrait.webp
+person-0566,Syuri,Syuri,Syuri,GENESIS,WOMEN,STARDOM,https://commons.wikimedia.org/wiki/Special:FilePath/Syuri%20in%20April%202025%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,syuri-portrait.webp
+person-0567,Ami Sohrei,Ami Sohrei,Ami Sohrei,GENESIS,WOMEN,STARDOM,FALLBACK_INITIALS,,,,,,MISSING,ami-sohrei-portrait.webp
+person-0568,Ranna Yagami,Ranna Yagami,Ranna Yagami,GENESIS,WOMEN,STARDOM,FALLBACK_INITIALS,,,,,,MISSING,ranna-yagami-portrait.webp
+person-0569,Hina,Hina,Hina,GENESIS,WOMEN,STARDOM,FALLBACK_INITIALS,,,,,,MISSING,hina-portrait.webp
+person-0570,Lady C,Lady C,Lady C,GENESIS,WOMEN,STARDOM,FALLBACK_INITIALS,,,,,,MISSING,lady-c-portrait.webp
+person-0571,Tomoka Inaba,Tomoka Inaba,Tomoka Inaba,GENESIS,WOMEN,STARDOM,FALLBACK_INITIALS,,,,,,MISSING,tomoka-inaba-portrait.webp
+person-0572,Kiyoka Kotatsu,Kiyoka Kotatsu,Kiyoka Kotatsu,GENESIS,WOMEN,STARDOM,FALLBACK_INITIALS,,,,,,MISSING,kiyoka-kotatsu-portrait.webp
+person-0573,Starlight Kid,Starlight Kid,Starlight Kid,GENESIS,WOMEN,STARDOM,FALLBACK_INITIALS,,,,,,MISSING,starlight-kid-portrait.webp
+person-0574,AZM,AZM,AZM,GENESIS,WOMEN,STARDOM,https://commons.wikimedia.org/wiki/Special:FilePath/AZM%20in%20April%202025%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,azm-portrait.webp
+person-0575,Mei Seira,Mei Seira,Mei Seira,GENESIS,WOMEN,STARDOM,https://commons.wikimedia.org/wiki/Special:FilePath/Mei%20Seira%20in%20April%202024.jpg?width=220,,,,,,COMMONS_UNASSESSED,mei-seira-portrait.webp
+person-0576,Miyu Amasaki,Miyu Amasaki,Miyu Amasaki,GENESIS,WOMEN,STARDOM,FALLBACK_INITIALS,,,,,,MISSING,miyu-amasaki-portrait.webp
+person-0577,Ema Maishima,Ema Maishima,Ema Maishima,GENESIS,WOMEN,STARDOM,FALLBACK_INITIALS,,,,,,MISSING,ema-maishima-portrait.webp
+person-0578,Natsuko Tora,Natsuko Tora,Natsuko Tora,GENESIS,WOMEN,STARDOM,https://commons.wikimedia.org/wiki/Special:FilePath/Natsuko%20Tora%20(2)%20in%20April%202025%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,natsuko-tora-portrait.webp
+person-0579,Momo Watanabe,Momo Watanabe,Momo Watanabe,GENESIS,WOMEN,STARDOM,https://commons.wikimedia.org/wiki/Special:FilePath/Momo%20Watanabe%20in%20April%202024.jpg?width=220,,,,,,COMMONS_UNASSESSED,momo-watanabe-portrait.webp
+person-0580,Konami,Konami,Konami,GENESIS,WOMEN,STARDOM,https://commons.wikimedia.org/wiki/Special:FilePath/Konami%20in%20April%202024%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,konami-portrait.webp
+person-0581,Saya Kamitani,Saya Kamitani,Saya Kamitani,GENESIS,WOMEN,STARDOM,FALLBACK_INITIALS,,,,,,MISSING,saya-kamitani-portrait.webp
+person-0582,Ruaka,Ruaka,Ruaka,GENESIS,WOMEN,STARDOM,FALLBACK_INITIALS,,,,,,MISSING,ruaka-portrait.webp
+person-0583,Rina,Rina,Rina,GENESIS,WOMEN,STARDOM,FALLBACK_INITIALS,,,,,,MISSING,rina-portrait.webp
+person-0584,Bea Priestley,Bea Priestley,Bea Priestley,GENESIS,WOMEN,STARDOM,https://commons.wikimedia.org/wiki/Special:FilePath/Bea%20Priestley%2C%20October%202019%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,bea-priestley-portrait.webp
+person-0585,Azusa Inaba,Azusa Inaba,Azusa Inaba,GENESIS,WOMEN,STARDOM,FALLBACK_INITIALS,,,,,,MISSING,azusa-inaba-portrait.webp
+person-0586,Fukigen Death,Fukigen Death,Fukigen Death,GENESIS,WOMEN,STARDOM,FALLBACK_INITIALS,,,,,,MISSING,fukigen-death-portrait.webp
+person-0587,Suzu Suzuki,Suzu Suzuki,Suzu Suzuki,GENESIS,WOMEN,STARDOM,https://commons.wikimedia.org/wiki/Special:FilePath/Suzu%20Suzuki%20in%20April%202025%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,suzu-suzuki-portrait.webp
+person-0588,Rina Yamashita,Rina Yamashita,Rina Yamashita,GENESIS,WOMEN,STARDOM,https://commons.wikimedia.org/wiki/Special:FilePath/Rina%20Yamashita%20in%20April%202025%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,rina-yamashita-portrait.webp
+person-0589,Itsuki Aoki,Itsuki Aoki,Itsuki Aoki,GENESIS,WOMEN,STARDOM,FALLBACK_INITIALS,,,,,,MISSING,itsuki-aoki-portrait.webp
+person-0590,Bozilla,Bozilla,Bozilla,GENESIS,WOMEN,STARDOM,FALLBACK_INITIALS,,,,,,MISSING,bozilla-portrait.webp
+person-0591,Hazuki,Hazuki,Hazuki,GENESIS,WOMEN,STARDOM,FALLBACK_INITIALS,,,,,,MISSING,hazuki-portrait.webp
+person-0592,Koguma,Koguma,Koguma,GENESIS,WOMEN,STARDOM,FALLBACK_INITIALS,,,,,,MISSING,koguma-portrait.webp
+person-0593,Rian,Rian,Rian,GENESIS,WOMEN,STARDOM,FALLBACK_INITIALS,,,,,,MISSING,rian-portrait.webp
+person-0594,Kikyo Furusawa,Kikyo Furusawa,Kikyo Furusawa,GENESIS,WOMEN,STARDOM,FALLBACK_INITIALS,,,,,,MISSING,kikyo-furusawa-portrait.webp
+person-0595,Maki Itoh,Maki Itoh,Maki Itoh,GENESIS,WOMEN,STARDOM,https://commons.wikimedia.org/wiki/Special:FilePath/Maki%20Itoh%20at%20Ryogoku%20Kokugikan%2C%202026-08-23.jpg?width=220,,,,,,COMMONS_UNASSESSED,maki-itoh-portrait.webp
+person-0596,Hanan,Hanan,Hanan,GENESIS,WOMEN,STARDOM,FALLBACK_INITIALS,,,,,,MISSING,hanan-portrait.webp
+person-0597,Saya Iida,Saya Iida,Saya Iida,GENESIS,WOMEN,STARDOM,https://commons.wikimedia.org/wiki/Special:FilePath/Saya%20Iida%20in%20April%202025%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,saya-iida-portrait.webp
+person-0598,Momo Kohgo,Momo Kohgo,Momo Kohgo,GENESIS,WOMEN,STARDOM,https://commons.wikimedia.org/wiki/Special:FilePath/Momo%20Kohgo%20in%20April%202024.jpg?width=220,,,,,,COMMONS_UNASSESSED,momo-kohgo-portrait.webp
+person-0599,Yuria Hime,Yuria Hime,Yuria Hime,GENESIS,WOMEN,STARDOM,FALLBACK_INITIALS,,,,,,MISSING,yuria-hime-portrait.webp
+person-0600,Aya Sakura,Aya Sakura,Aya Sakura,GENESIS,WOMEN,STARDOM,FALLBACK_INITIALS,,,,,,MISSING,aya-sakura-portrait.webp
+person-0601,Sayaka Kurei,Sayaka Kurei,Sayaka Kurei,GENESIS,WOMEN,STARDOM,FALLBACK_INITIALS,,,,,,MISSING,sayaka-kurei-portrait.webp
+person-0602,Natsupoi,Natsupoi,Natsupoi,GENESIS,WOMEN,STARDOM,FALLBACK_INITIALS,,,,,,MISSING,natsupoi-portrait.webp
+person-0603,Saori Anou,Saori Anou,Saori Anou,GENESIS,WOMEN,STARDOM,https://commons.wikimedia.org/wiki/Special:FilePath/Saori%20Anou.jpg?width=220,,,,,,COMMONS_UNASSESSED,saori-anou-portrait.webp
+person-0604,Yuna Mizumori,Yuna Mizumori,Yuna Mizumori,GENESIS,WOMEN,STARDOM,FALLBACK_INITIALS,,,,,,MISSING,yuna-mizumori-portrait.webp
+person-0605,Anne Kanaya,Anne Kanaya,Anne Kanaya,GENESIS,WOMEN,STARDOM,FALLBACK_INITIALS,,,,,,MISSING,anne-kanaya-portrait.webp
+person-0606,Maika,Maika,Maika,GENESIS,WOMEN,STARDOM,https://commons.wikimedia.org/wiki/Special:FilePath/Maika%20in%20April%202025%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,maika-portrait.webp
+person-0607,HANAKO,HANAKO,HANAKO,GENESIS,WOMEN,STARDOM,https://commons.wikimedia.org/wiki/Special:FilePath/Hanako%20in%20April%202025%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,hanako-portrait.webp
+person-0608,Waka Tsukiyama,Waka Tsukiyama,Waka Tsukiyama,GENESIS,WOMEN,STARDOM,FALLBACK_INITIALS,,,,,,MISSING,waka-tsukiyama-portrait.webp
+person-0609,Utami Hayashishita,Utami Hayashishita,Utami Hayashishita,GENESIS,WOMEN,STARDOM,FALLBACK_INITIALS,,,,,,MISSING,utami-hayashishita-portrait.webp
+person-0610,Fuwa-chan,Fuwa-chan,Fuwa-chan,GENESIS,WOMEN,STARDOM,FALLBACK_INITIALS,,,,,,MISSING,fuwa-chan-portrait.webp
+person-0611,Akari,Akari,Akari,GENESIS,WOMEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,akari-portrait.webp
+person-0612,Matoi Hamabe,Matoi Hamabe,Matoi Hamabe,GENESIS,WOMEN,STARDOM,FALLBACK_INITIALS,,,,,,MISSING,matoi-hamabe-portrait.webp
+person-0613,Tetsu Akira,Tetsu Akira,Tetsu Akira,GENESIS,WOMEN,STARDOM,FALLBACK_INITIALS,,,,,,MISSING,tetsu-akira-portrait.webp
+person-0614,Sareee,Sareee,Sareee,GENESIS,WOMEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Sareee.jpg?width=220,,,,,,COMMONS_UNASSESSED,sareee-portrait.webp
+person-0615,Mayu Iwatani,Mayu Iwatani,Mayu Iwatani,GENESIS,WOMEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Iwatani%20mayu.jpg?width=220,,,,,,COMMONS_UNASSESSED,mayu-iwatani-portrait.webp
+person-0616,Mizuki,Mizuki,Mizuki,GENESIS,WOMEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,mizuki-portrait.webp
+person-0617,Nina Samuels,Nina Samuels,Nina Samuels,GENESIS,WOMEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Nina%20Samuels%20in%20April%202025.jpg?width=220,,,,,,COMMONS_UNASSESSED,nina-samuels-portrait.webp
+person-0618,Rhio,Rhio,Rhio,GENESIS,WOMEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Rhio%20in%20April%202024.jpg?width=220,,,,,,COMMONS_UNASSESSED,rhio-portrait.webp
+person-0619,Kenzie Paige,Kenzie Paige,Kenzie Paige,GENESIS,WOMEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,kenzie-paige-portrait.webp
+person-0620,Takumi Iroha,Takumi Iroha,Takumi Iroha,GENESIS,WOMEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Takumi%20Iroha%202016.jpg?width=220,,,,,,COMMONS_UNASSESSED,takumi-iroha-portrait.webp
+person-0621,Miu Watanabe,Miu Watanabe,Miu Watanabe,GENESIS,WOMEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/TJPW's%20wrestler%20Miu%20Watanabe%201.jpg?width=220,,,,,,COMMONS_UNASSESSED,miu-watanabe-portrait.webp
+person-0622,Suzume,Suzume,Suzume,GENESIS,WOMEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,suzume-portrait.webp
+person-0623,Miku Aono,Miku Aono,Miku Aono,GENESIS,WOMEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,miku-aono-portrait.webp
+person-0624,Natalia Markova,Natalia Markova,Natalia Markova,GENESIS,WOMEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,natalia-markova-portrait.webp
+person-0625,Shoko Nakajima,Shoko Nakajima,Shoko Nakajima,GENESIS,WOMEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/TJPW's%20wrestler%20Shoko%20Nakajima%202%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,shoko-nakajima-portrait.webp
+person-0626,Janai Kai,Janai Kai,Janai Kai,GENESIS,WOMEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Janai%20Kai%20Kitsune%20Wrestling%20March%202024.jpg?width=220,,,,,,COMMONS_UNASSESSED,janai-kai-portrait.webp
+person-0627,Tiffany Nieves,Tiffany Nieves,Tiffany Nieves,GENESIS,WOMEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,tiffany-nieves-portrait.webp
+person-0628,Gisele Shaw,Gisele Shaw,Gisele Shaw,GENESIS,WOMEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Gisele%20Shaw%20in%202018.jpg?width=220,,,,,,COMMONS_UNASSESSED,gisele-shaw-portrait.webp
+person-0629,Miyu Yamashita,Miyu Yamashita,Miyu Yamashita,GENESIS,WOMEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,miyu-yamashita-portrait.webp
+person-0630,Chihiro Hashimoto,Chihiro Hashimoto,Chihiro Hashimoto,GENESIS,WOMEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Chihiro%20Hashimoto.jpg?width=220,,,,,,COMMONS_UNASSESSED,chihiro-hashimoto-portrait.webp
+person-0631,Lana Austin,Lana Austin,Lana Austin,GENESIS,WOMEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Lana%20Austin%20in%20April%202024.jpg?width=220,,,,,,COMMONS_UNASSESSED,lana-austin-portrait.webp
+person-0632,Trish Adora,Trish Adora,Trish Adora,GENESIS,WOMEN,ROH,https://commons.wikimedia.org/wiki/Special:FilePath/Trish%20Adora%20in%20February%202024%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,trish-adora-portrait.webp
+person-0633,Mika Iwata,Mika Iwata,Mika Iwata,GENESIS,WOMEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,mika-iwata-portrait.webp
+person-0634,Tessa Blanchard,Tessa Blanchard,Tessa Blanchard,GENESIS,WOMEN,CMLL,https://commons.wikimedia.org/wiki/Special:FilePath/Tessa%20Blanchard%20at%20Fort%20Mill%20Strawberry%20Festival%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,tessa-blanchard-portrait.webp
+person-0635,Yuki Arai,Yuki Arai,Yuki Arai,GENESIS,WOMEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,yuki-arai-portrait.webp
+person-0636,Kaho Matsushita,Kaho Matsushita,Kaho Matsushita,GENESIS,WOMEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,kaho-matsushita-portrait.webp
+person-0637,Hikari Minami,Hikari Minami,Hikari Minami,GENESIS,WOMEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Hikari%20Minami.JPG?width=220,,,,,,COMMONS_UNASSESSED,hikari-minami-portrait.webp
+person-0638,MIRAI,MIRAI,MIRAI,GENESIS,WOMEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,mirai-portrait.webp
+person-0639,Billie Starkz,Billie Starkz,Billie Starkz,GENESIS,WOMEN,ROH,https://commons.wikimedia.org/wiki/Special:FilePath/Billie%20Starkz%20AEW.jpg?width=220,,,,,,COMMONS_UNASSESSED,billie-starkz-portrait.webp
+person-0640,Steph De Lander,Steph De Lander,Steph De Lander,GENESIS,WOMEN,ROH,FALLBACK_INITIALS,,,,,,MISSING,steph-de-lander-portrait.webp
+person-0641,Shotzi Blackheart,Shotzi Blackheart,Shotzi Blackheart,GENESIS,WOMEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Shotzi%20Blackheart%2C%20April%202019%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,shotzi-blackheart-portrait.webp
+person-0642,Lady Frost,Lady Frost,Lady Frost,GENESIS,WOMEN,Free agent,https://commons.wikimedia.org/wiki/Special:FilePath/Lady%20Frost%2C%20November%202019%20(cropped).jpg?width=220,,,,,,COMMONS_UNASSESSED,lady-frost-portrait.webp
+person-0643,Alexxis Falcon,Alexxis Falcon,Alexxis Falcon,GENESIS,WOMEN,Free agent,FALLBACK_INITIALS,,,,,,MISSING,alexxis-falcon-portrait.webp
+legend:jerry-lynn:0,Jerry Lynn,Jerry Lynn,Jerry Lynn,LEGEND,MEN,ACTIVE · CULT,/assets/legends/jerry-lynn-0-portrait.webp,480,624,31032,a1d5ee2f4be086087dac3ec14847923b0462128ab485de50ffc76bb272266ca3,/assets/legends/jerry-lynn-cult-card.webp,DEPLOYABLE_VERIFIED,jerry-lynn-0-portrait.webp
+legend:raven:0,Raven,Raven,Raven,LEGEND,MEN,ACTIVE · CULT,/assets/legends/raven-0-portrait.webp,480,624,37386,c52fe5cfbf93dd16aeb8c149b17163a0c7c788051507bcd457204bf4442242b5,/assets/legends/raven-cult-card.webp,DEPLOYABLE_VERIFIED,raven-0-portrait.webp
+legend:eddie-guerrero:0,Eddie Guerrero,Eddie Guerrero,Eddie Guerrero,LEGEND,MEN,ACTIVE · LEGEND,/assets/legends/eddie-guerrero-0-portrait.webp,480,624,35328,b87aa0cc394b4077ef27848b40708b96f5b13f589c17cf007b51b6230ff92dcb,/assets/legends/eddie-guerrero-legend-card.webp,DEPLOYABLE_VERIFIED,eddie-guerrero-0-portrait.webp
+legend:mr-perfect:0,Mr. Perfect,Mr. Perfect,Mr. Perfect,LEGEND,MEN,ACTIVE · LEGEND,/assets/legends/mr-perfect-0-portrait.webp,480,624,28916,6d0662db6392d7eae8bc3e618e163f39c6b48d5d8b150f9f9e2f5d199fc001a7,/assets/legends/mr-perfect-legend-card.webp,DEPLOYABLE_VERIFIED,mr-perfect-0-portrait.webp
+legend:trish-stratus:0,Trish Stratus,Trish Stratus,Trish Stratus,LEGEND,WOMEN,ACTIVE · LEGEND,/assets/legends/trish-stratus-0-portrait.webp,480,624,33946,ce93f53ef845a5c4788f43c99dffabc05285a84896a1fd7a6fb4b3943d54c145,/assets/legends/trish-stratus-legend-card.webp,DEPLOYABLE_VERIFIED,trish-stratus-0-portrait.webp
+legend:road-warriors:0,Road Warrior Hawk,Road Warrior Hawk,Road Warrior Hawk,LEGEND,MEN,ACTIVE · ICON,/assets/legends/road-warriors-0-portrait.webp,480,624,48976,6b6fb24cae37e74918e2c8da330d37e434f345952db704b3412bbf6f9ad12a35,/assets/legends/road-warriors-icon-card.webp,DEPLOYABLE_VERIFIED,road-warriors-0-portrait.webp
+legend:road-warriors:1,Road Warrior Animal,Road Warrior Animal,Road Warrior Animal,LEGEND,MEN,ACTIVE · ICON,/assets/legends/road-warriors-1-portrait.webp,480,624,58576,9c892ab3b0fde6432aa2bb9d3f9130c40d1379ce1899cd9cf9487bd38d72fcd5,/assets/legends/road-warriors-icon-card.webp,DEPLOYABLE_VERIFIED,road-warriors-1-portrait.webp
+legend:sting:0,Sting,Sting,Sting,LEGEND,MEN,ACTIVE · ICON,/assets/legends/sting-0-portrait.webp,480,624,44588,237331c6c089d7f2144baf9546e5c925ae1296b316434cb4013789b5abb1c42c,/assets/legends/sting-icon-card.webp,DEPLOYABLE_VERIFIED,sting-0-portrait.webp
+legend:bruno-sammartino:0,Bruno Sammartino,Bruno Sammartino,Bruno Sammartino,LEGEND,MEN,ACTIVE · IMMORTAL,/assets/legends/bruno-sammartino-0-portrait.webp,480,624,27672,0e530f4d743b664b428041ad6813835660b73a2ed86cba1551b2df5fd9b7158e,/assets/legends/bruno-sammartino-immortal-card.webp,DEPLOYABLE_VERIFIED,bruno-sammartino-0-portrait.webp
+legend:undertaker:0,The Undertaker,The Undertaker,The Undertaker,LEGEND,MEN,ACTIVE · IMMORTAL,/assets/legends/undertaker-0-portrait.webp,480,624,42852,79d6177dadc3f9d749cf58911388ebf035a5b8b6dce314981c3afe1cfff216a3,/assets/legends/undertaker-immortal-card.webp,DEPLOYABLE_VERIFIED,undertaker-0-portrait.webp
+legend:sabu:0,Sabu,Sabu,Sabu,LEGEND,MEN,ACTIVE · CULT,/assets/legends/sabu-0-portrait.webp,480,624,36184,02cd64da0351c4fbb995c88f958fd1e748dcf6cff76d3f7190e728c2549fb477,/assets/legends/sabu-cult-card.webp,DEPLOYABLE_VERIFIED,sabu-0-portrait.webp
+legend:steve-corino:0,Steve Corino,Steve Corino,Steve Corino,LEGEND,MEN,ACTIVE · CULT,/assets/legends/steve-corino-0-portrait.webp,480,624,33934,59639b01b013f975665161e8da54f752bcad09fe12afb56b4dc78b18a3f19850,/assets/legends/steve-corino-cult-card.webp,DEPLOYABLE_VERIFIED,steve-corino-0-portrait.webp
+legend:taz:0,Taz,Taz,Taz,LEGEND,MEN,ACTIVE · CULT,/assets/legends/taz-0-portrait.webp,480,624,26428,b3730a15591d9356a4e50610fa2af21e45b717a0f310d3d4cd8a55429e2fbc27,/assets/legends/taz-cult-card.webp,DEPLOYABLE_VERIFIED,taz-0-portrait.webp
+legend:d-lo-brown:0,D’Lo Brown,D’Lo Brown,D’Lo Brown,LEGEND,MEN,ACTIVE · CULT,/assets/legends/d-lo-brown-0-portrait.webp,480,624,36146,1074f665038abe5efd8bc5734a739417ba0daae6978aa1d4a01224a091372417,/assets/legends/d-lo-brown-cult-card.webp,DEPLOYABLE_VERIFIED,d-lo-brown-0-portrait.webp
+legend:dean-malenko:0,Dean Malenko,Dean Malenko,Dean Malenko,LEGEND,MEN,ACTIVE · CULT,/assets/legends/dean-malenko-0-portrait.webp,480,624,30930,29ae7345e08f656955df4e6dc76ca6d5c10515f267186108838e45dd1e58e247,/assets/legends/dean-malenko-cult-card.webp,DEPLOYABLE_VERIFIED,dean-malenko-0-portrait.webp
+legend:abdullah-butcher:0,Abdullah the Butcher,Abdullah the Butcher,Abdullah the Butcher,LEGEND,MEN,ACTIVE · CULT,/assets/legends/abdullah-butcher-0-portrait.webp,480,624,31914,8413dee793f07c78cab80ad7d84fc5ec2c4d07c276ddf38e8ac5bbc3fcfb31a9,/assets/legends/abdullah-butcher-cult-card.webp,DEPLOYABLE_VERIFIED,abdullah-butcher-0-portrait.webp
+legend:new-jack:0,New Jack,New Jack,New Jack,LEGEND,MEN,ACTIVE · CULT,/assets/legends/new-jack-0-portrait.webp,480,624,35076,608909aaa46c83aa7ff9847c70644fc322305856a02b7c1eeab3ab695f861207,/assets/legends/new-jack-cult-card.webp,DEPLOYABLE_VERIFIED,new-jack-0-portrait.webp
+legend:super-crazy:0,Super Crazy,Super Crazy,Super Crazy,LEGEND,MEN,ACTIVE · CULT,/assets/legends/super-crazy-0-portrait.webp,480,624,34150,21b11c5acd999d766edc4bf802d58bc5bb259ac1301415fe1736a03a17d0339d,/assets/legends/super-crazy-cult-card.webp,DEPLOYABLE_VERIFIED,super-crazy-0-portrait.webp
+legend:ultimo-dragon:0,Ultimo Dragon,Ultimo Dragon,Ultimo Dragon,LEGEND,MEN,ACTIVE · CULT,/assets/legends/ultimo-dragon-0-portrait.webp,480,624,39252,b12dbfeb3de697f86fc1ea575b311e88035dc8967f7ca9f46f61f2ae7198550d,/assets/legends/ultimo-dragon-cult-card.webp,DEPLOYABLE_VERIFIED,ultimo-dragon-0-portrait.webp
+legend:tajiri:0,Tajiri,Tajiri,Tajiri,LEGEND,MEN,ACTIVE · CULT,/assets/legends/tajiri-0-portrait.webp,480,624,36662,ed33821d59d7e5b2b1c6d3700c39868a6f1e93d9637e0ec4b65b9616a63ed9ea,/assets/legends/tajiri-cult-card.webp,DEPLOYABLE_VERIFIED,tajiri-0-portrait.webp
+legend:konnan:0,Konnan,Konnan,Konnan,LEGEND,MEN,ACTIVE · CULT,/assets/legends/konnan-0-portrait.webp,480,624,42994,6f275e54ba1d2a10e4e5a699f3cf7e369d9f1d8835fb5e7b5b170bff6513ccbe,/assets/legends/konnan-cult-card.webp,DEPLOYABLE_VERIFIED,konnan-0-portrait.webp
+legend:ricky-steamboat:0,Ricky Steamboat,Ricky Steamboat,Ricky Steamboat,LEGEND,MEN,ACTIVE · LEGEND,/assets/legends/ricky-steamboat-0-portrait.webp,480,624,52514,4086ce109d4d9a14e978b235ff15f3e99bf1bde29bc5ef65f7d72efc1b3da3fc,/assets/legends/ricky-steamboat-legend-card.webp,DEPLOYABLE_VERIFIED,ricky-steamboat-0-portrait.webp
+legend:william-regal:0,William Regal,William Regal,William Regal,LEGEND,MEN,ACTIVE · LEGEND,/assets/legends/william-regal-0-portrait.webp,480,624,37880,21eb57080451f16130e38dabfa12d317eb3ac9da13b1881390159b89b6f9b158,/assets/legends/william-regal-legend-card.webp,DEPLOYABLE_VERIFIED,william-regal-0-portrait.webp
+legend:arn-anderson:0,Arn Anderson,Arn Anderson,Arn Anderson,LEGEND,MEN,ACTIVE · LEGEND,/assets/legends/arn-anderson-0-portrait.webp,480,624,47366,541aef24007aad2be0b5edfd96affde9a64dc7c90694a214ceb7792bf8d47572,/assets/legends/arn-anderson-legend-card.webp,DEPLOYABLE_VERIFIED,arn-anderson-0-portrait.webp
+legend:dusty-rhodes:0,Dusty Rhodes,Dusty Rhodes,Dusty Rhodes,LEGEND,MEN,ACTIVE · LEGEND,/assets/legends/dusty-rhodes-0-portrait.webp,480,624,47952,7d9861cbbf57671f2ee823e4e4684773a02410b6e244e5a65b1aa7aa2a3f33af,/assets/legends/dusty-rhodes-legend-card.webp,DEPLOYABLE_VERIFIED,dusty-rhodes-0-portrait.webp
+legend:lita:0,Lita,Lita,Lita,LEGEND,WOMEN,ACTIVE · LEGEND,/assets/legends/lita-0-portrait.webp,480,624,42650,29ed96acbed3641d7ceef6b95b51bbaec3384d2b410059cad54764d36647e98d,/assets/legends/lita-legend-card.webp,DEPLOYABLE_VERIFIED,lita-0-portrait.webp
+legend:bull-nakano:0,Bull Nakano,Bull Nakano,Bull Nakano,LEGEND,WOMEN,ACTIVE · LEGEND,/assets/legends/bull-nakano-0-portrait.webp,480,624,34492,51244afcc52d568f83e3cd978bc0b96bf8e894c943d340c039dc84642c52597e,/assets/legends/bull-nakano-legend-card.webp,DEPLOYABLE_VERIFIED,bull-nakano-0-portrait.webp
+legend:aja-kong:0,Aja Kong,Aja Kong,Aja Kong,LEGEND,WOMEN,ACTIVE · LEGEND,/assets/legends/aja-kong-0-portrait.webp,480,624,33754,ee1d44e295c35a145fd801e27ba527331af02111b42d09e77424c6436446abf0,/assets/legends/aja-kong-legend-card.webp,DEPLOYABLE_VERIFIED,aja-kong-0-portrait.webp
+legend:stan-hansen:0,Stan Hansen,Stan Hansen,Stan Hansen,LEGEND,MEN,ACTIVE · LEGEND,/assets/legends/stan-hansen-0-portrait.webp,480,624,34756,11d774297d54aeeae5fa2aab57009557c14dc377780750d7dcd72fd05625943d,/assets/legends/stan-hansen-legend-card.webp,DEPLOYABLE_VERIFIED,stan-hansen-0-portrait.webp
+legend:bret-hart:0,Bret Hart,Bret Hart,Bret Hart,LEGEND,MEN,ACTIVE · ICON,/assets/legends/bret-hart-0-portrait.webp,480,624,52622,5cf4130a94f3ed31bf298eac3765468cb0944ad958c877a46b70f4b48c2c3f33,/assets/legends/bret-hart-icon-card.webp,DEPLOYABLE_VERIFIED,bret-hart-0-portrait.webp
+legend:mick-foley:0,Mick Foley,Mick Foley,Mick Foley,LEGEND,MEN,ACTIVE · ICON,/assets/legends/mick-foley-0-portrait.webp,480,624,51666,10e070196e9d4d7be98a79b933e6f2095f739fe1608d2abbf2dbcef663a6777f,/assets/legends/mick-foley-icon-card.webp,DEPLOYABLE_VERIFIED,mick-foley-0-portrait.webp
+legend:randy-savage:0,Randy Savage,Randy Savage,Randy Savage,LEGEND,MEN,ACTIVE · ICON,/assets/legends/randy-savage-0-portrait.webp,480,624,57114,decead826feb42b7c3100f3027c194336b9c8496f20c87a6dfa2c7d63bd4b1a8,/assets/legends/randy-savage-icon-card.webp,DEPLOYABLE_VERIFIED,randy-savage-0-portrait.webp
+legend:kurt-angle:0,Kurt Angle,Kurt Angle,Kurt Angle,LEGEND,MEN,ACTIVE · ICON,/assets/legends/kurt-angle-0-portrait.webp,480,624,33412,a1ec2ff8845c2611d7ea38059014c1c9b0f42f79b9069dea420e73f8ff219e92,/assets/legends/kurt-angle-icon-card.webp,DEPLOYABLE_VERIFIED,kurt-angle-0-portrait.webp
+legend:booker-t:0,Booker T,Booker T,Booker T,LEGEND,MEN,ACTIVE · ICON,/assets/legends/booker-t-0-portrait.webp,480,624,35774,845c2e5a9ed02eaac3efe343be1a1a60e02daef73787df561f7a22637b6246fa,/assets/legends/booker-t-icon-card.webp,DEPLOYABLE_VERIFIED,booker-t-0-portrait.webp
+legend:great-muta:0,The Great Muta,The Great Muta,The Great Muta,LEGEND,MEN,ACTIVE · ICON,/assets/legends/great-muta-0-portrait.webp,480,624,50064,b4966df834ba4801826b7aa04c9cea7511e8264e59449b364aaca704da1b8e5e,/assets/legends/great-muta-icon-card.webp,DEPLOYABLE_VERIFIED,great-muta-0-portrait.webp
+legend:chyna:0,Chyna,Chyna,Chyna,LEGEND,WOMEN,ACTIVE · ICON,/assets/legends/chyna-0-portrait.webp,480,624,29694,dd59ba16d79f5547da9ab92a1ffe555a2b5fea8a8b1319b944910cfed8006899,/assets/legends/chyna-icon-card.webp,DEPLOYABLE_VERIFIED,chyna-0-portrait.webp
+legend:jushin-liger:0,Jushin Thunder Liger,Jushin Thunder Liger,Jushin Thunder Liger,LEGEND,MEN,ACTIVE · ICON,/assets/legends/jushin-liger-0-portrait.webp,480,624,51632,47aa7fdb45b1fdf431f83e47128ed592fcfe154ac248f3307b5739c845f7ac2b,/assets/legends/jushin-liger-icon-card.webp,DEPLOYABLE_VERIFIED,jushin-liger-0-portrait.webp
+legend:vader:0,Vader,Vader,Vader,LEGEND,MEN,ACTIVE · ICON,/assets/legends/vader-0-portrait.webp,480,624,37640,21cfbd7d4f25106f1790eacfa3717dfdf5d88466699afe3ce6bdfd59407ce970,/assets/legends/vader-icon-card.webp,DEPLOYABLE_VERIFIED,vader-0-portrait.webp
+legend:manami-toyota:0,Manami Toyota,Manami Toyota,Manami Toyota,LEGEND,WOMEN,ACTIVE · ICON,/assets/legends/manami-toyota-0-portrait.webp,480,624,28584,0b24b1278a69ddb74119a2cbde0dab8678ece6c1eebc8ab89f03ae4dadcd8658,/assets/legends/manami-toyota-icon-card.webp,DEPLOYABLE_VERIFIED,manami-toyota-0-portrait.webp
+legend:shawn-michaels:0,Shawn Michaels,Shawn Michaels,Shawn Michaels,LEGEND,MEN,ACTIVE · IMMORTAL,/assets/legends/shawn-michaels-0-portrait.webp,480,624,31574,4b771e8e9b89200b3e714a4cfec5b3c4d7345de5998a028fec98fe24fa7fb08e,/assets/legends/shawn-michaels-immortal-card.webp,DEPLOYABLE_VERIFIED,shawn-michaels-0-portrait.webp
+legend:steve-austin:0,Stone Cold Steve Austin,Stone Cold Steve Austin,Stone Cold Steve Austin,LEGEND,MEN,ACTIVE · IMMORTAL,/assets/legends/steve-austin-0-portrait.webp,480,624,40302,34064cc57fea1f7c9dd9677b4da248449d039e257f7e88e4c628253714354e99,/assets/legends/steve-austin-immortal-card.webp,DEPLOYABLE_VERIFIED,steve-austin-0-portrait.webp
+legend:hulk-hogan:0,Hulk Hogan,Hulk Hogan,Hulk Hogan,LEGEND,MEN,ACTIVE · IMMORTAL,/assets/legends/hulk-hogan-0-portrait.webp,480,624,40318,31d0c9052a25d185f53d73194f299418c7eab59848ac0856fb8ef678f650c9c0,/assets/legends/hulk-hogan-immortal-card.webp,DEPLOYABLE_VERIFIED,hulk-hogan-0-portrait.webp
+legend:the-rock:0,The Rock,The Rock,The Rock,LEGEND,MEN,ACTIVE · IMMORTAL,/assets/legends/the-rock-0-portrait.webp,480,624,37524,da7ba319748a08af2a519ca554b79bede6323a218ac1000199a863b38e5762ed,/assets/legends/the-rock-immortal-card.webp,DEPLOYABLE_VERIFIED,the-rock-0-portrait.webp
+legend:ric-flair:0,Ric Flair,Ric Flair,Ric Flair,LEGEND,MEN,ACTIVE · IMMORTAL,/assets/legends/ric-flair-0-portrait.webp,480,624,58794,5880cd98f465b3787b0a29722f2525c2a48cb50aee2cd6c16b471a7214cb420d,/assets/legends/ric-flair-immortal-card.webp,DEPLOYABLE_VERIFIED,ric-flair-0-portrait.webp
+legend:andre-giant:0,André the Giant,André the Giant,André the Giant,LEGEND,MEN,ACTIVE · IMMORTAL,/assets/legends/andre-giant-0-portrait.webp,480,624,26982,7357933c88b2923784a8242287a40f0afacac5cbea4a029daddc2f5845978837,/assets/legends/andre-giant-immortal-card.webp,DEPLOYABLE_VERIFIED,andre-giant-0-portrait.webp
+legend:antonio-inoki:0,Antonio Inoki,Antonio Inoki,Antonio Inoki,LEGEND,MEN,ACTIVE · IMMORTAL,/assets/legends/antonio-inoki-0-portrait.webp,480,624,41616,d2fef24966999eb73f9833d55703308317f90601f5e81d9d134ef5b0e57baa6b,/assets/legends/antonio-inoki-immortal-card.webp,DEPLOYABLE_VERIFIED,antonio-inoki-0-portrait.webp
+legend:mitsuharu-misawa:0,Mitsuharu Misawa,Mitsuharu Misawa,Mitsuharu Misawa,LEGEND,MEN,ACTIVE · IMMORTAL,/assets/legends/mitsuharu-misawa-0-portrait.webp,480,624,24256,5bc1f120e4e325c462d63741047c97d1e56aa624db378139b8f2347ec48bd4d1,/assets/legends/mitsuharu-misawa-immortal-card.webp,DEPLOYABLE_VERIFIED,mitsuharu-misawa-0-portrait.webp
+legend:kenta-kobashi:0,Kenta Kobashi,Kenta Kobashi,Kenta Kobashi,LEGEND,MEN,ACTIVE · IMMORTAL,/assets/legends/kenta-kobashi-0-portrait.webp,480,624,30856,83471de0d16aaf86aa2ee213bcaf8dd3b4784f69ea8c9dcff30c85933bb8c7c3,/assets/legends/kenta-kobashi-immortal-card.webp,DEPLOYABLE_VERIFIED,kenta-kobashi-0-portrait.webp
+legend:el-santo:0,El Santo,El Santo,El Santo,LEGEND,MEN,ACTIVE · IMMORTAL,/assets/legends/el-santo-0-portrait.webp,480,624,32626,dfec9bc3582f5229ac5cf0cdc064300461529e583e8f580af6c57e29e78a5a91,/assets/legends/el-santo-immortal-card.webp,DEPLOYABLE_VERIFIED,el-santo-0-portrait.webp
+legend:shane-douglas:0,Shane Douglas,Shane Douglas,Shane Douglas,LEGEND,MEN,ACTIVE · CULT,/assets/legends/shane-douglas-portrait.webp,480,624,18650,e18eb493364b6d641f8b146af9a750981bb7f3bb9c18251b8a11939916b24afb,/assets/legends/shane-douglas-cult-card.webp,DEPLOYABLE_VERIFIED,shane-douglas-portrait.webp
+legend:tommy-dreamer:0,Tommy Dreamer,Tommy Dreamer,Tommy Dreamer,LEGEND,MEN,ACTIVE · CULT,/assets/legends/tommy-dreamer-portrait.webp,480,624,15960,48ebff72ef7cbd7eea7e26466a345b5910492260c713b138b11df08f13ad2f21,/assets/legends/tommy-dreamer-cult-card.webp,DEPLOYABLE_VERIFIED,tommy-dreamer-portrait.webp
+legend:the-sandman:0,The Sandman,The Sandman,The Sandman,LEGEND,MEN,ACTIVE · CULT,/assets/legends/the-sandman-portrait.webp,480,624,19972,bc3f5aa833df431a7e39621496add52660a0e184ab6e4aa6e9fe737631ccf348,/assets/legends/the-sandman-cult-card.webp,DEPLOYABLE_VERIFIED,the-sandman-portrait.webp
+legend:lance-storm:0,Lance Storm,Lance Storm,Lance Storm,LEGEND,MEN,ACTIVE · CULT,/assets/legends/lance-storm-portrait.webp,480,624,14994,4a2c8d45152b28cadbdc29bbe30f76e3e636e06878d23f7d01528ef8028e0260,/assets/legends/lance-storm-cult-card.webp,DEPLOYABLE_VERIFIED,lance-storm-portrait.webp
+legend:mike-awesome:0,Mike Awesome,Mike Awesome,Mike Awesome,LEGEND,MEN,ACTIVE · CULT,/assets/legends/mike-awesome-portrait.webp,480,624,35370,987206306bb1e829f36723cd6a0306bf5e7447c1a1add58b7b5d094382053c7e,/assets/legends/mike-awesome-cult-card.webp,DEPLOYABLE_VERIFIED,mike-awesome-portrait.webp
+legend:haku:0,Haku,Haku,Haku,LEGEND,MEN,ACTIVE · CULT,/assets/legends/haku-portrait.webp,480,624,22006,69ad54a36413bdce9febcfc68f89a46dda398fbdd68bd2d0f960d6e109880353,/assets/legends/haku-cult-card.webp,DEPLOYABLE_VERIFIED,haku-portrait.webp
+legend:doink-the-clown:0,Doink the Clown,Doink the Clown,Doink the Clown,LEGEND,MEN,ACTIVE · CULT,/assets/legends/doink-the-clown-portrait.webp,480,624,30062,b5816b5d79dcf5e47ff3c5da586e44f5a436b4253c8e0b692f0c6a5d0cee9915,/assets/legends/doink-the-clown-cult-card.webp,DEPLOYABLE_VERIFIED,doink-the-clown-portrait.webp
+legend:owen-hart:0,Owen Hart,Owen Hart,Owen Hart,LEGEND,MEN,ACTIVE · LEGEND,/assets/legends/owen-hart-portrait.webp,480,624,23872,62db8ee00f3845bc38ee55e97f7e62ca4736317080ce494b50b105e828b7372f,/assets/legends/owen-hart-legend-card.webp,DEPLOYABLE_VERIFIED,owen-hart-portrait.webp
+legend:rick-rude:0,Rick Rude,Rick Rude,Rick Rude,LEGEND,MEN,ACTIVE · LEGEND,/assets/legends/rick-rude-portrait.webp,480,624,42534,69b43abf48370984d4669c6b8b68255488c893fa0fca6d85cc2570639bfb362b,/assets/legends/rick-rude-legend-card.webp,DEPLOYABLE_VERIFIED,rick-rude-portrait.webp
+legend:bam-bam-bigelow:0,Bam Bam Bigelow,Bam Bam Bigelow,Bam Bam Bigelow,LEGEND,MEN,ACTIVE · LEGEND,/assets/legends/bam-bam-bigelow-portrait.webp,480,624,27546,0273fb1b1c6361e42404c496def6f05589b1ffd8512c1a4e709a4b6e2c5a54ec,/assets/legends/bam-bam-bigelow-legend-card.webp,DEPLOYABLE_VERIFIED,bam-bam-bigelow-portrait.webp
+legend:brian-pillman:0,Brian Pillman,Brian Pillman,Brian Pillman,LEGEND,MEN,ACTIVE · LEGEND,/assets/legends/brian-pillman-portrait.webp,480,624,54626,2e7f1e1bd3f7f035aa200c9664487c53ee6a385096be682d934aebd5cf503c40,/assets/legends/brian-pillman-legend-card.webp,DEPLOYABLE_VERIFIED,brian-pillman-portrait.webp
+legend:jake-roberts:0,Jake Roberts,Jake Roberts,Jake Roberts,LEGEND,MEN,ACTIVE · LEGEND,/assets/legends/jake-roberts-portrait.webp,480,624,39746,f60d8ea14188e4d1a98a36795fd002f090e4b68351d48b36e31675e9fb66f3e3,/assets/legends/jake-roberts-legend-card.webp,DEPLOYABLE_VERIFIED,jake-roberts-portrait.webp
+legend:diamond-dallas-page:0,Diamond Dallas Page,Diamond Dallas Page,Diamond Dallas Page,LEGEND,MEN,ACTIVE · LEGEND,/assets/legends/diamond-dallas-page-portrait.webp,480,624,21144,018428573db48fd18436fb77dcd0cb281a1476b05715fa711fffb216a2b8c87b,/assets/legends/diamond-dallas-page-legend-card.webp,DEPLOYABLE_VERIFIED,diamond-dallas-page-portrait.webp
+legend:big-show:0,Big Show,Big Show,Big Show,LEGEND,MEN,ACTIVE · LEGEND,/assets/legends/big-show-portrait.webp,480,624,22280,15fd8ea9bb58d828777bf27c1da1464ea69f8dd5eec832c1e29129aa49174fe2,/assets/legends/big-show-legend-card.webp,DEPLOYABLE_VERIFIED,big-show-portrait.webp
+legend:rob-van-dam:0,Rob Van Dam,Rob Van Dam,Rob Van Dam,LEGEND,MEN,ACTIVE · LEGEND,/assets/legends/rob-van-dam-portrait.webp,480,624,20796,6730a644d7812361ad04033681d0bf059d531ac04318384b938aa2c8cd47e6a5,/assets/legends/rob-van-dam-legend-card.webp,DEPLOYABLE_VERIFIED,rob-van-dam-portrait.webp
+legend:lex-luger:0,Lex Luger,Lex Luger,Lex Luger,LEGEND,MEN,ACTIVE · LEGEND,/assets/legends/lex-luger-portrait.webp,480,624,27594,283dc1fb9083825aeb707e3311ec239cb4a5dd3988bdd5df35852c519a99ea6b,/assets/legends/lex-luger-legend-card.webp,DEPLOYABLE_VERIFIED,lex-luger-portrait.webp
+legend:ted-dibiase:0,Ted DiBiase,Ted DiBiase,Ted DiBiase,LEGEND,MEN,ACTIVE · LEGEND,/assets/legends/ted-dibiase-portrait.webp,480,624,55738,c3e40601d5ff86806783304ac2a1bfb76e8f48553727bf1712fc946b547ee667,/assets/legends/ted-dibiase-legend-card.webp,DEPLOYABLE_VERIFIED,ted-dibiase-portrait.webp
+legend:sgt-slaughter:0,Sgt. Slaughter,Sgt. Slaughter,Sgt. Slaughter,LEGEND,MEN,ACTIVE · LEGEND,/assets/legends/sgt-slaughter-portrait.webp,480,624,24038,688ff3e5dafdf18d4eae4ac2f56d481f7c4878dcdbef16ca7a7edaae8caa33b6,/assets/legends/sgt-slaughter-legend-card.webp,DEPLOYABLE_VERIFIED,sgt-slaughter-portrait.webp
+legend:sid-vicious:0,Sid Vicious,Sid Vicious,Sid Vicious,LEGEND,MEN,ACTIVE · LEGEND,/assets/legends/sid-vicious-portrait.webp,480,624,22250,58333f2480bc134470021890e49e0217f2a15a0ed870b6e87e2e4dc8f8ffbeef,/assets/legends/sid-vicious-legend-card.webp,DEPLOYABLE_VERIFIED,sid-vicious-portrait.webp
+legend:mark-henry:0,Mark Henry,Mark Henry,Mark Henry,LEGEND,MEN,ACTIVE · LEGEND,/assets/legends/mark-henry-portrait.webp,480,624,25226,de1a3c47f2756aa14bdaf5c22bc5a4dcf8f5a8d79b39a877a75e7294c18c32e8,/assets/legends/mark-henry-legend-card.webp,DEPLOYABLE_VERIFIED,mark-henry-portrait.webp
+legend:big-boss-man:0,Big Boss Man,Big Boss Man,Big Boss Man,LEGEND,MEN,ACTIVE · LEGEND,/assets/legends/big-boss-man-portrait.webp,480,624,28410,c9d83cdd5d5fac02e23742c501806a08865d1f2c8c1a451d1a57423e713f9818,/assets/legends/big-boss-man-legend-card.webp,DEPLOYABLE_VERIFIED,big-boss-man-portrait.webp
+legend:nick-bockwinkel:0,Nick Bockwinkel,Nick Bockwinkel,Nick Bockwinkel,LEGEND,MEN,ACTIVE · LEGEND,/assets/legends/nick-bockwinkel-portrait.webp,480,624,45304,9fb9b05f1d1f5dede4dc257d98dd1a856e1faeb192474ddb75e6c9428f7a9d8f,/assets/legends/nick-bockwinkel-legend-card.webp,DEPLOYABLE_VERIFIED,nick-bockwinkel-portrait.webp
+legend:barry-windham:0,Barry Windham,Barry Windham,Barry Windham,LEGEND,MEN,ACTIVE · LEGEND,/assets/legends/barry-windham-portrait.webp,480,624,16440,e0ce5a04ba7f0a4abbe284a8166c644e4b81ebbffe457f16231f348a1ae39ff2,/assets/legends/barry-windham-legend-card.webp,DEPLOYABLE_VERIFIED,barry-windham-portrait.webp
+legend:tully-blanchard:0,Tully Blanchard,Tully Blanchard,Tully Blanchard,LEGEND,MEN,ACTIVE · LEGEND,/assets/legends/tully-blanchard-portrait.webp,480,624,28112,d7c535d2f215df5af31741ee5bc3bf163fa016a31b3aa64383bb760143a7dcbb,/assets/legends/tully-blanchard-legend-card.webp,DEPLOYABLE_VERIFIED,tully-blanchard-portrait.webp
+legend:kerry-von-erich:0,Kerry Von Erich,Kerry Von Erich,Kerry Von Erich,LEGEND,MEN,ACTIVE · LEGEND,/assets/legends/kerry-von-erich-portrait.webp,480,624,38028,ceef9a198060eb9773327af9962efa650700e03ef643adea08952bc64f95638d,/assets/legends/kerry-von-erich-legend-card.webp,DEPLOYABLE_VERIFIED,kerry-von-erich-portrait.webp
+legend:rick-martel:0,Rick Martel,Rick Martel,Rick Martel,LEGEND,MEN,ACTIVE · LEGEND,/assets/legends/rick-martel-portrait.webp,480,624,23416,5f39830e7acc8d3d9218e8242d3e84635ca1ed2bb17e29391f4e6344704a7a31,/assets/legends/rick-martel-legend-card.webp,DEPLOYABLE_VERIFIED,rick-martel-portrait.webp
+legend:paul-orndorff:0,Paul Orndorff,Paul Orndorff,Paul Orndorff,LEGEND,MEN,ACTIVE · LEGEND,/assets/legends/paul-orndorff-portrait.webp,480,624,20714,280b58fb624d334148c970f571527880574b82a0a00e3507bdeae34982b054e8,/assets/legends/paul-orndorff-legend-card.webp,DEPLOYABLE_VERIFIED,paul-orndorff-portrait.webp
+legend:the-iron-sheik:0,The Iron Sheik,The Iron Sheik,The Iron Sheik,LEGEND,MEN,ACTIVE · LEGEND,/assets/legends/the-iron-sheik-portrait.webp,480,624,39130,081faf2e62406c542df37fd3d7af4fd666451d6326ebcbaec77f9d096694fc17,/assets/legends/the-iron-sheik-legend-card.webp,DEPLOYABLE_VERIFIED,the-iron-sheik-portrait.webp
+legend:ken-shamrock:0,Ken Shamrock,Ken Shamrock,Ken Shamrock,LEGEND,MEN,ACTIVE · LEGEND,/assets/legends/ken-shamrock-portrait.webp,480,624,41624,a11c06fbab4ad7e913eb9d17537e6f403ddfff8e0069209b23f65dc1dd25e1ce,/assets/legends/ken-shamrock-legend-card.webp,DEPLOYABLE_VERIFIED,ken-shamrock-portrait.webp
+legend:bray-wyatt:0,Bray Wyatt,Bray Wyatt,Bray Wyatt,LEGEND,MEN,ACTIVE · LEGEND,/assets/legends/bray-wyatt-portrait.webp,480,624,28356,7175fe37da514b95f157061f1c6bec28086c764afb7a52a01ca18ec47d5cb38b,/assets/legends/bray-wyatt-legend-card.webp,DEPLOYABLE_VERIFIED,bray-wyatt-portrait.webp
+legend:brodie-lee:0,Brodie Lee,Brodie Lee,Brodie Lee,LEGEND,MEN,ACTIVE · LEGEND,/assets/legends/brodie-lee-portrait.webp,480,624,30272,f1ac7328a3af8e45d873b81a8d4171918ac02cc0ebd194c47dd883c4c6b0d1a5,/assets/legends/brodie-lee-legend-card.webp,DEPLOYABLE_VERIFIED,brodie-lee-portrait.webp
+legend:pac:0,PAC,PAC,PAC,LEGEND,MEN,ACTIVE · LEGEND,/assets/legends/pac-portrait.webp,480,624,57882,687210ebd2aba4818b48547fb607007c55169caaaf7d0176a0acd66cfb4dc302,/assets/legends/pac-legend-card.webp,DEPLOYABLE_VERIFIED,pac-portrait.webp
+legend:rikishi:0,Rikishi,Rikishi,Rikishi,LEGEND,MEN,ACTIVE · LEGEND,/assets/legends/rikishi-portrait.webp,480,624,34148,e333230df4391f36b47edab82fe9ba4004e38a699741faffe82dbab24852a5b5,/assets/legends/rikishi-legend-card.webp,DEPLOYABLE_VERIFIED,rikishi-portrait.webp
+legend:x-pac:0,X-Pac,X-Pac,X-Pac,LEGEND,MEN,ACTIVE · LEGEND,/assets/legends/x-pac-portrait.webp,480,624,34458,0885e38cfa5d1872054b8812e0e710da195e29591adac3a7684299bda38574e3,/assets/legends/x-pac-legend-card.webp,DEPLOYABLE_VERIFIED,x-pac-portrait.webp
+legend:the-honky-tonk-man:0,The Honky Tonk Man,The Honky Tonk Man,The Honky Tonk Man,LEGEND,MEN,ACTIVE · LEGEND,/assets/legends/the-honky-tonk-man-portrait.webp,480,624,49108,25a08e2d4352dcfd3f5063ead3e923e0b4727c0ad06f491dbbf570152777ff28,/assets/legends/the-honky-tonk-man-legend-card.webp,DEPLOYABLE_VERIFIED,the-honky-tonk-man-portrait.webp
+legend:rhyno:0,Rhyno,Rhyno,Rhyno,LEGEND,MEN,ACTIVE · LEGEND,/assets/legends/rhyno-portrait.webp,480,624,33472,5f46ac7aa56516f3f2c359c8b9e8b8c128617edac6f6b8b0a81eeb40a12aa1fb,/assets/legends/rhyno-legend-card.webp,DEPLOYABLE_VERIFIED,rhyno-portrait.webp
+legend:abyss:0,Abyss,Abyss,Abyss,LEGEND,MEN,ACTIVE · LEGEND,/assets/legends/abyss-portrait.webp,480,624,42954,799a74aab2956b741617fd0c463b7886df7e2887c7e3fe22540af8338fd05caa,/assets/legends/abyss-legend-card.webp,DEPLOYABLE_VERIFIED,abyss-portrait.webp
+legend:jay-briscoe:0,Jay Briscoe,Jay Briscoe,Jay Briscoe,LEGEND,MEN,ACTIVE · LEGEND,/assets/legends/jay-briscoe-portrait.webp,480,624,33176,f7684b715af84a5ae955d863d7eda78508cdb0d7719871c089f3ea8b3fe22998,/assets/legends/jay-briscoe-legend-card.webp,DEPLOYABLE_VERIFIED,jay-briscoe-portrait.webp
+legend:hayabusa:0,Hayabusa,Hayabusa,Hayabusa,LEGEND,MEN,ACTIVE · LEGEND,/assets/legends/hayabusa-portrait.webp,480,624,19502,c4068b0cfa792cdefdb0c2502f5034c599df4c20a0ccdff9e9d296922307010d,/assets/legends/hayabusa-legend-card.webp,DEPLOYABLE_VERIFIED,hayabusa-portrait.webp
+legend:triple-h:0,Triple H,Triple H,Triple H,LEGEND,MEN,ACTIVE · ICON,/assets/legends/triple-h-portrait.webp,480,624,20132,757c6a5168643ce88976a085d9afe4980c47cee5d97139ccfafa36421dfcc2eb,/assets/legends/triple-h-icon-card.webp,DEPLOYABLE_VERIFIED,triple-h-portrait.webp
+legend:batista:0,Batista,Batista,Batista,LEGEND,MEN,ACTIVE · ICON,/assets/legends/batista-portrait.webp,480,624,30116,e2e938f9b0273f63e9e9b082a12f729122448b4c899948323ed77b9aee6e161f,/assets/legends/batista-icon-card.webp,DEPLOYABLE_VERIFIED,batista-portrait.webp
+legend:roddy-piper:0,Roddy Piper,Roddy Piper,Roddy Piper,LEGEND,MEN,ACTIVE · ICON,/assets/legends/roddy-piper-portrait.webp,480,624,38440,f8e5a5c18d21db8da4067387a2dc677c8699f1986664f4f16d4bfb9673d88ce0,/assets/legends/roddy-piper-icon-card.webp,DEPLOYABLE_VERIFIED,roddy-piper-portrait.webp
+legend:goldberg:0,Goldberg,Goldberg,Goldberg,LEGEND,MEN,ACTIVE · ICON,/assets/legends/goldberg-portrait.webp,480,624,26314,96204387fd65421ee52bb381d99eed6d0d80788c3d7a0f4383e638e925f89357,/assets/legends/goldberg-icon-card.webp,DEPLOYABLE_VERIFIED,goldberg-portrait.webp
+legend:yokozuna:0,Yokozuna,Yokozuna,Yokozuna,LEGEND,MEN,ACTIVE · ICON,/assets/legends/yokozuna-portrait.webp,480,624,18286,b845d6691605213858bb702767c0e512a4763818eb22a531708938cc95fd651a,/assets/legends/yokozuna-icon-card.webp,DEPLOYABLE_VERIFIED,yokozuna-portrait.webp
+legend:hiroshi-tanahashi:0,Hiroshi Tanahashi,Hiroshi Tanahashi,Hiroshi Tanahashi,LEGEND,MEN,ACTIVE · ICON,/assets/legends/hiroshi-tanahashi-portrait.webp,480,624,58496,9ca5e66eadab5fc09e77bc3d5bb1dc613dab41a8009b607cf00ee3bda61f0e3c,/assets/legends/hiroshi-tanahashi-icon-card.webp,DEPLOYABLE_VERIFIED,hiroshi-tanahashi-portrait.webp
+legend:kane:0,Kane,Kane,Kane,LEGEND,MEN,ACTIVE · ICON,/assets/legends/kane-portrait.webp,480,624,43676,5399ef0414fb05c79a40a6dc2117f99db2e454b329592138d220f95c6a7b9a6b,/assets/legends/kane-icon-card.webp,DEPLOYABLE_VERIFIED,kane-portrait.webp
+legend:aj-styles:0,AJ Styles,AJ Styles,AJ Styles,LEGEND,MEN,ACTIVE · ICON,/assets/legends/aj-styles-portrait.webp,480,624,29944,572c8aeaed79e5858d65e68341d9aa46de271f35bedfe283ede95fa6bb0029ad,/assets/legends/aj-styles-icon-card.webp,DEPLOYABLE_VERIFIED,aj-styles-portrait.webp
+legend:daniel-bryan:0,Daniel Bryan,Daniel Bryan,Daniel Bryan,LEGEND,MEN,ACTIVE · ICON,/assets/legends/daniel-bryan-portrait.webp,480,624,44348,4b9f6ca61b85bd8ca208b1ca7c3e446741943d51cef4001b56e6f49769b574af,/assets/legends/daniel-bryan-icon-card.webp,DEPLOYABLE_VERIFIED,daniel-bryan-portrait.webp
+legend:jerry-lawler:0,Jerry Lawler,Jerry Lawler,Jerry Lawler,LEGEND,MEN,ACTIVE · ICON,/assets/legends/jerry-lawler-portrait.webp,480,624,28836,ca4058dabcd84a097e1d375d795917d3853f9d09016778d369eba8046ad2ed5c,/assets/legends/jerry-lawler-icon-card.webp,DEPLOYABLE_VERIFIED,jerry-lawler-portrait.webp
+legend:the-ultimate-warrior:0,The Ultimate Warrior,The Ultimate Warrior,The Ultimate Warrior,LEGEND,MEN,ACTIVE · ICON,/assets/legends/the-ultimate-warrior-portrait.webp,480,624,34892,dab3f97552ae63f51d812abcd1417da7bb215a5c99582bf2cfcc451f0b079b59,/assets/legends/the-ultimate-warrior-icon-card.webp,DEPLOYABLE_VERIFIED,the-ultimate-warrior-portrait.webp
+legend:brock-lesnar:0,Brock Lesnar,Brock Lesnar,Brock Lesnar,LEGEND,MEN,ACTIVE · ICON,/assets/legends/brock-lesnar-portrait.webp,480,624,25808,75f2684156323cc0d7b6e82c8a8165fb4f32478289f195786199c83d5a971386,/assets/legends/brock-lesnar-icon-card.webp,DEPLOYABLE_VERIFIED,brock-lesnar-portrait.webp
+legend:bruiser-brody:0,Bruiser Brody,Bruiser Brody,Bruiser Brody,LEGEND,MEN,ACTIVE · ICON,/assets/legends/bruiser-brody-portrait.webp,480,624,52138,8608dacee652e0b290fc80308d61edc2767d85cc615bbffac3adbaf3cc5588d6,/assets/legends/bruiser-brody-icon-card.webp,DEPLOYABLE_VERIFIED,bruiser-brody-portrait.webp
+legend:superstar-billy-graham:0,Superstar Billy Graham,Superstar Billy Graham,Superstar Billy Graham,LEGEND,MEN,ACTIVE · ICON,/assets/legends/superstar-billy-graham-portrait.webp,480,624,33372,a12df21fdc4d961b0798fe469f2aca8b9519dfcef2e552dbf9d02753e246d9e4,/assets/legends/superstar-billy-graham-icon-card.webp,DEPLOYABLE_VERIFIED,superstar-billy-graham-portrait.webp
+legend:john-cena:0,John Cena,John Cena,John Cena,LEGEND,MEN,ACTIVE · IMMORTAL,/assets/legends/john-cena-portrait.webp,480,624,40276,f43dcb1d90bb9747a7c6b01574124f18030b28fda6e7c7f360721e165dc92258,/assets/legends/john-cena-immortal-card.webp,DEPLOYABLE_VERIFIED,john-cena-portrait.webp
+legend:harley-race:0,Harley Race,Harley Race,Harley Race,LEGEND,MEN,ACTIVE · IMMORTAL,/assets/legends/harley-race-portrait.webp,480,624,18258,92d68c2858f03fbde48378cfaed65530e7f45138c2e22a33f8754e9e276a43f3,/assets/legends/harley-race-immortal-card.webp,DEPLOYABLE_VERIFIED,harley-race-portrait.webp
+legend:terry-funk:0,Terry Funk,Terry Funk,Terry Funk,LEGEND,MEN,ACTIVE · IMMORTAL,/assets/legends/terry-funk-portrait.webp,480,624,20302,74314308a7a3be6dd34e191f6986c9e4988058cf39cd1f9950a57e94e7de2d34,/assets/legends/terry-funk-immortal-card.webp,DEPLOYABLE_VERIFIED,terry-funk-portrait.webp
+legend:lou-thesz:0,Lou Thesz,Lou Thesz,Lou Thesz,LEGEND,MEN,ACTIVE · IMMORTAL,/assets/legends/lou-thesz-portrait.webp,480,624,20720,d49b7e68fd6693f9f4ab1d58ad89c12523a8970b98b1d1567882f7a95b4828f4,/assets/legends/lou-thesz-immortal-card.webp,DEPLOYABLE_VERIFIED,lou-thesz-portrait.webp
+legend:verne-gagne:0,Verne Gagne,Verne Gagne,Verne Gagne,LEGEND,MEN,ACTIVE · IMMORTAL,/assets/legends/verne-gagne-portrait.webp,480,624,17846,ab81143292966236e9fd73e2d1d3cfd4349269203808c114996ffbc231c54c93,/assets/legends/verne-gagne-immortal-card.webp,DEPLOYABLE_VERIFIED,verne-gagne-portrait.webp
+legend:molly-holly:0,Molly Holly,Molly Holly,Molly Holly,LEGEND,WOMEN,ACTIVE · LEGEND,/assets/legends/molly-holly-portrait.webp,480,624,25056,b319bcc809515750d8ed40121334c1f3d94bb2f50bc52f4da9258de44b386ee7,/assets/legends/molly-holly-legend-card.webp,DEPLOYABLE_VERIFIED,molly-holly-portrait.webp
+legend:gail-kim:0,Gail Kim,Gail Kim,Gail Kim,LEGEND,WOMEN,ACTIVE · LEGEND,/assets/legends/gail-kim-portrait.webp,480,624,26278,dfccdebce0d196eeacc086428f96256fe6a32ff0d2834e18cc74335bbcb2d521,/assets/legends/gail-kim-legend-card.webp,DEPLOYABLE_VERIFIED,gail-kim-portrait.webp
+legend:victoria:0,Victoria,Victoria,Victoria,LEGEND,WOMEN,ACTIVE · LEGEND,/assets/legends/victoria-portrait.webp,480,624,36482,70a6a08e90f06a7e829fa7feedf786dca007ec074da3df735ea06091e27434bf,/assets/legends/victoria-legend-card.webp,DEPLOYABLE_VERIFIED,victoria-portrait.webp
+legend:awesome-kong:0,Awesome Kong,Awesome Kong,Awesome Kong,LEGEND,WOMEN,ACTIVE · LEGEND,/assets/legends/awesome-kong-portrait.webp,480,624,45680,8b94c6e076bef4c03054fda87280fcd05281e2857a54464991d50894c756e652,/assets/legends/awesome-kong-legend-card.webp,DEPLOYABLE_VERIFIED,awesome-kong-portrait.webp
+legend:sensational-sherri:0,Sensational Sherri,Sensational Sherri,Sensational Sherri,LEGEND,WOMEN,ACTIVE · LEGEND,/assets/legends/sensational-sherri-portrait.webp,480,624,13456,aa1d030eb84d9ac0add0e66f7e6df000789b97038515d89159bf0af1ab58495b,/assets/legends/sensational-sherri-legend-card.webp,DEPLOYABLE_VERIFIED,sensational-sherri-portrait.webp
+legend:luna-vachon:0,Luna Vachon,Luna Vachon,Luna Vachon,LEGEND,WOMEN,ACTIVE · LEGEND,/assets/legends/luna-vachon-portrait.webp,480,624,27128,ecaeab674e8682751b3ca606f168ac41a7a64a839b67852290591c11ca669800,/assets/legends/luna-vachon-legend-card.webp,DEPLOYABLE_VERIFIED,luna-vachon-portrait.webp
+legend:devil-masami:0,Devil Masami,Devil Masami,Devil Masami,LEGEND,WOMEN,ACTIVE · LEGEND,/assets/legends/devil-masami-portrait.webp,480,624,34530,c5407f2209d2c9d7a668dc5ad30eaaf6b5f33797c3af18e08a75d86002d51302,/assets/legends/devil-masami-legend-card.webp,DEPLOYABLE_VERIFIED,devil-masami-portrait.webp
+legend:wendi-richter:0,Wendi Richter,Wendi Richter,Wendi Richter,LEGEND,WOMEN,ACTIVE · LEGEND,/assets/legends/wendi-richter-portrait.webp,480,624,33116,f78690a9fd9edc09b35e49f7fe7c183c86f23559dca74888ce7928b4510a8050,/assets/legends/wendi-richter-legend-card.webp,DEPLOYABLE_VERIFIED,wendi-richter-portrait.webp
+legend:akira-hokuto:0,Akira Hokuto,Akira Hokuto,Akira Hokuto,LEGEND,WOMEN,ACTIVE · ICON,/assets/legends/akira-hokuto-portrait.webp,480,624,28326,8478ed27e270bb751d3907b77107de931db34057bccc5e2c0d62ca6742775ec6,/assets/legends/akira-hokuto-icon-card.webp,DEPLOYABLE_VERIFIED,akira-hokuto-portrait.webp
+legend:meiko-satomura:0,Meiko Satomura,Meiko Satomura,Meiko Satomura,LEGEND,WOMEN,ACTIVE · ICON,/assets/legends/meiko-satomura-portrait.webp,480,624,47550,59de34cd9201985b8c412bba80f5caf14412343567e915fa62796410a6ffe24d,/assets/legends/meiko-satomura-icon-card.webp,DEPLOYABLE_VERIFIED,meiko-satomura-portrait.webp
+legend:madusa:0,Madusa,Madusa,Madusa,LEGEND,WOMEN,ACTIVE · ICON,/assets/legends/madusa-portrait.webp,480,624,33862,f294cde4f4a9821ba8952fa9ab9cc7eedc9583c86f8da00fa4347731df3a25ec,/assets/legends/madusa-icon-card.webp,DEPLOYABLE_VERIFIED,madusa-portrait.webp
+legend:mildred-burke:0,Mildred Burke,Mildred Burke,Mildred Burke,LEGEND,WOMEN,ACTIVE · IMMORTAL,/assets/legends/mildred-burke-portrait.webp,480,624,35614,1a6536b7fc7d6a5d95c7757868a10dc0b0cd656df1539022865de47c0f0e4c8c,/assets/legends/mildred-burke-immortal-card.webp,DEPLOYABLE_VERIFIED,mildred-burke-portrait.webp
+legend:the-dudley-boyz:0,Bubba Ray Dudley,Bubba Ray Dudley,Bubba Ray Dudley,LEGEND,MEN,ACTIVE · ICON,/assets/legends/bubba-ray-dudley-portrait.webp,480,624,39212,c770b3b8d7f01bd6c189fb9c4a8ced5c9264a93f6201e2f98417eaaffcc05f91,/assets/legends/the-dudley-boyz-icon-card.webp,DEPLOYABLE_VERIFIED,bubba-ray-dudley-portrait.webp
+legend:the-dudley-boyz:1,D-Von Dudley,D-Von Dudley,D-Von Dudley,LEGEND,MEN,ACTIVE · ICON,/assets/legends/d-von-dudley-portrait.webp,480,624,26510,0d8ac13aaa99c93c0eba5af4fa78f71c4262b2267d516a4aa196c7c41643d871,/assets/legends/the-dudley-boyz-icon-card.webp,DEPLOYABLE_VERIFIED,d-von-dudley-portrait.webp
+legend:the-steiner-brothers:0,Rick Steiner,Rick Steiner,Rick Steiner,LEGEND,MEN,ACTIVE · ICON,/assets/legends/rick-steiner-portrait.webp,480,624,30190,4381d882639a9cbd58e3fd7c4bc90e857416bb713cef566023c179e221cb4614,/assets/legends/the-steiner-brothers-icon-card.webp,DEPLOYABLE_VERIFIED,rick-steiner-portrait.webp
+legend:the-steiner-brothers:1,Scott Steiner,Scott Steiner,Scott Steiner,LEGEND,MEN,ACTIVE · ICON,/assets/legends/scott-steiner-portrait.webp,480,624,44678,5fd5a78b7e8bbe2039eeee94ba009bbb3f9ced5adb81a57935e552572d688cb7,/assets/legends/the-steiner-brothers-icon-card.webp,DEPLOYABLE_VERIFIED,scott-steiner-portrait.webp
+legend:demolition:0,Ax,Ax,Ax,LEGEND,MEN,ACTIVE · ICON,/assets/legends/ax-portrait.webp,480,624,20814,a09230aad6f922b5a84f7c46d7ba0a119f7215e8dfdba7a0da2357dd34503d58,/assets/legends/demolition-icon-card.webp,DEPLOYABLE_VERIFIED,ax-portrait.webp
+legend:demolition:1,Smash,Smash,Smash,LEGEND,MEN,ACTIVE · ICON,/assets/legends/smash-portrait.webp,480,624,23110,914f0656c16b85ddedc0b3bcac6f9e49eeefee6d9e7978dd4532e58d063ffb8d,/assets/legends/demolition-icon-card.webp,DEPLOYABLE_VERIFIED,smash-portrait.webp
+legend:the-midnight-express:0,Bobby Eaton,Bobby Eaton,Bobby Eaton,LEGEND,MEN,ACTIVE · LEGEND,/assets/legends/bobby-eaton-portrait.webp,480,624,10668,98e84504fbd584d689fc0b7ac37e235f6f8eb39752bd199de0c9f8c522ffd6b5,/assets/legends/the-midnight-express-legend-card.webp,DEPLOYABLE_VERIFIED,bobby-eaton-portrait.webp
+legend:the-midnight-express:1,Stan Lane,Stan Lane,Stan Lane,LEGEND,MEN,ACTIVE · LEGEND,/assets/legends/stan-lane-portrait.webp,480,624,24700,71cb7a70b6a20ed437125ad8dee33cf05d2e694167fae487289739e425cbc6c4,/assets/legends/the-midnight-express-legend-card.webp,DEPLOYABLE_VERIFIED,stan-lane-portrait.webp
+legend:the-british-bulldogs:0,Davey Boy Smith,Davey Boy Smith,Davey Boy Smith,LEGEND,MEN,ACTIVE · LEGEND,/assets/legends/davey-boy-smith-portrait.webp,480,624,34978,0f6070a8607c1afdb01900bb2b1c8ac7296d834a4168ec5245ed2c0dbd3cd1cf,/assets/legends/the-british-bulldogs-legend-card.webp,DEPLOYABLE_VERIFIED,davey-boy-smith-portrait.webp
+legend:the-british-bulldogs:1,Dynamite Kid,Dynamite Kid,Dynamite Kid,LEGEND,MEN,ACTIVE · LEGEND,/assets/legends/dynamite-kid-portrait.webp,480,624,23476,0e7133b9d5952ee37da61e6e12c1c3a3ed72a3b1a356609f13c2cbfe925a4206,/assets/legends/the-british-bulldogs-legend-card.webp,DEPLOYABLE_VERIFIED,dynamite-kid-portrait.webp
+legend:the-outsiders:0,Scott Hall,Scott Hall,Scott Hall,LEGEND,MEN,ACTIVE · ICON,/assets/legends/scott-hall-portrait.webp,480,624,22894,2ac09c5f64da2cca8ac16e4d464114344a517df69ba42153cadbd7d35bea8446,/assets/legends/the-outsiders-icon-card.webp,DEPLOYABLE_VERIFIED,scott-hall-portrait.webp
+legend:the-outsiders:1,Kevin Nash,Kevin Nash,Kevin Nash,LEGEND,MEN,ACTIVE · ICON,/assets/legends/kevin-nash-portrait.webp,480,624,30174,53fd5006d29339fc1583dbc330e8a792ed611bf76c5b316967408ef59622da63,/assets/legends/the-outsiders-icon-card.webp,DEPLOYABLE_VERIFIED,kevin-nash-portrait.webp
+legend:the-wild-samoans:0,Afa,Afa,Afa,LEGEND,MEN,ACTIVE · LEGEND,/assets/legends/afa-portrait.webp,480,624,40762,574b198f0b1e1f0d3bec7c3ef72476f494de7b38648d41717ff9d26071c3fb9c,/assets/legends/the-wild-samoans-legend-card.webp,DEPLOYABLE_VERIFIED,afa-portrait.webp
+legend:the-wild-samoans:1,Sika,Sika,Sika,LEGEND,MEN,ACTIVE · LEGEND,/assets/legends/sika-portrait.webp,480,624,25768,92469175d9f324ac204f8844cd7d377d0285c3a8d4d7a55b689f5e5673bcedaf,/assets/legends/the-wild-samoans-legend-card.webp,DEPLOYABLE_VERIFIED,sika-portrait.webp
+legend:apa:0,Bradshaw,Bradshaw,Bradshaw,LEGEND,MEN,ACTIVE · LEGEND,/assets/legends/bradshaw-portrait.webp,480,624,25644,cc62c76d6c97e3781a3320d0ae577944beb75a73186858c9b1fc87d87cd2e7f2,/assets/legends/apa-legend-card.webp,DEPLOYABLE_VERIFIED,bradshaw-portrait.webp
+legend:apa:1,Ron Simmons,Ron Simmons,Ron Simmons,LEGEND,MEN,ACTIVE · LEGEND,/assets/legends/ron-simmons-portrait.webp,480,624,29498,65b14d0c1ba0ea8597fbfbc82f692d73a19973e593ae614b2c503ece041d54e7,/assets/legends/apa-legend-card.webp,DEPLOYABLE_VERIFIED,ron-simmons-portrait.webp
+legend:the-fabulous-freebirds:0,Michael Hayes,Michael Hayes,Michael Hayes,LEGEND,MEN,ACTIVE · ICON,/assets/legends/michael-hayes-portrait.webp,480,624,25816,484b1ac3c0a7622f95d752495e04bae0406ce5dd21a3a50a48ea21256290684f,/assets/legends/the-fabulous-freebirds-icon-card.webp,DEPLOYABLE_VERIFIED,michael-hayes-portrait.webp
+legend:the-fabulous-freebirds:1,Terry Gordy,Terry Gordy,Terry Gordy,LEGEND,MEN,ACTIVE · ICON,/assets/legends/terry-gordy-portrait.webp,480,624,20672,5349bdf15de708a06c9a28be47fe4d1b860efb61c28da8bf5cf5df3a1ec3d2ba,/assets/legends/the-fabulous-freebirds-icon-card.webp,DEPLOYABLE_VERIFIED,terry-gordy-portrait.webp
+legend:the-fabulous-freebirds:2,Buddy Roberts,Buddy Roberts,Buddy Roberts,LEGEND,MEN,ACTIVE · ICON,/assets/legends/buddy-roberts-portrait.webp,480,624,18956,5cedfbabbc8e3282ef1bef4c3ef710063cfd9b8a79cb7a60bc6d8a3ce84cae23,/assets/legends/the-fabulous-freebirds-icon-card.webp,DEPLOYABLE_VERIFIED,buddy-roberts-portrait.webp
+legend:beer-money-inc:0,Bobby Roode,Bobby Roode,Bobby Roode,LEGEND,MEN,ACTIVE · LEGEND,/assets/legends/bobby-roode-portrait.webp,480,624,28846,37c2d5570dc05069253dd6b1b6505ee1e33e6d01ddaf560d3545d48b6d5d0ee7,/assets/legends/beer-money-inc-legend-card.webp,DEPLOYABLE_VERIFIED,bobby-roode-portrait.webp
+legend:beer-money-inc:1,James Storm,James Storm,James Storm,LEGEND,MEN,ACTIVE · LEGEND,/assets/legends/james-storm-portrait.webp,480,624,51644,5921a34c09520e17fd1dd78120ebe2e25886e78067d55f6e0d239cd184d6f3f6,/assets/legends/beer-money-inc-legend-card.webp,DEPLOYABLE_VERIFIED,james-storm-portrait.webp
+legend:the-natural-disasters:0,Earthquake,Earthquake,Earthquake,LEGEND,MEN,ACTIVE · LEGEND,/assets/legends/earthquake-portrait.webp,480,624,33240,e265f5f60bd72697bef8abd9e69c0163bbe8ed56ed3ddd33ccfb67090945b08d,/assets/legends/the-natural-disasters-legend-card.webp,DEPLOYABLE_VERIFIED,earthquake-portrait.webp
+legend:the-natural-disasters:1,Typhoon,Typhoon,Typhoon,LEGEND,MEN,ACTIVE · LEGEND,/assets/legends/typhoon-portrait.webp,480,624,22508,ed4a6eb5020bb5c5edcb4254eba19fe01bd48d06822764c9221a717f863c4efc,/assets/legends/the-natural-disasters-legend-card.webp,DEPLOYABLE_VERIFIED,typhoon-portrait.webp
+legend:bobby-heenan:0,Bobby Heenan,Bobby Heenan,Bobby Heenan,LEGEND,MANAGER,ACTIVE · IMMORTAL,/assets/legends/bobby-heenan-0-portrait.webp,480,624,38174,1b83b694be94e407e47df9d514dcce87d806c15d620f32f91a2b714270b8f27c,/assets/legends/bobby-heenan-immortal-card.webp,DEPLOYABLE_VERIFIED,bobby-heenan-0-portrait.webp

@@ -56,7 +56,7 @@ function grounded(text:string,story:WeeklyStory){
   groundWords(story.title+" "+story.promotionName).some(w=>hay.includes(" "+w+" "))||
   story.summary.match(/\b[A-Z][\p{L}]{2,}\b/gu)?.some(w=>!generic.has(norm(w))&&hay.includes(" "+norm(w)+" "))===true;
 }
-const outcomeVerb=/\b(?:(?:won|wins|took|takes|secured|secures) (?:the (?:match|bout|decision|win)|by (?:pinfall|submission|disqualification|count[- ]out))|beats?|beaten|defeat(?:s|ed)?|overcame|overcomes|dethrone[sd]|pin(?:s|ned)|submit(?:s|ted)|(?:got|gets) (?:the |a )?(?:pin|win|victory)(?: over)?|(?:won|wins|victory) over)\b/i;
+const outcomeVerb=/\b(?:(?:won|wins|took|takes|secured|secures) (?:the (?:match|bout|decision|win)|by (?:pinfall|submission|disqualification|count[- ]out))|beats?|beaten|defeated|defeats|(?<!\b(?:in|a|an|the|his|her|their|after|despite|from|of|with|into|tough|narrow|clean|rare|bitter|heartbreaking|shock|upset|first|second|close|hard[- ]fought)\s+)defeat|overcame|overcomes|dethrone[sd]|pin(?:s|ned)|submit(?:s|ted)|(?:got|gets) (?:the |a )?(?:pin|win|victory)(?: over)?|(?:won|wins|victory) over)\b/i;
 const titleVerb=/\b(?:captures?|captured|claims?|claimed|takes?|took|wins?|won|unifies?|unified|new champion|dethron(?:es|ed)|retains?|retained|keeps?|kept|holds? on to|held on to)\b/i;
 const signingVerb=/\b(?:signed|signs|signing|joined|joins|picked up|coming to|headed to)\b/i;
 const availabilityVerb=/\b(?:injur(?:y|ed)|fractur\w*|concussion|hospital|unavailable|ruled out|sidelined|out indefinitely|medical stoppage|stoppage on medical grounds)\b/i;
@@ -65,11 +65,12 @@ const futureClaim=/\b(?:(?:match|shot|rematch|debut|return|bout) (?:is |was |has
 const rumourFrame=/\b(?:if|might|maybe|could|should|rumou?r|theory|hope|would|think|wonder|doubt|believe|speculation|imagine|what about|how about|picture this)\b|\?/i;
 const hypothetical=/^(?:(?:and |but )?(?:what if|if|imagine|picture|suppose)|(?:could|would|should|can)\b)|\b(?:would|might|could|should|ought to|want(?:s|ed)?|hope(?:s|d)?|wish(?:es)?|i['’]d|we['’]d)\b/i;
 const privateClaim=/\b(?:private (?:talks|negotiations|deal|meeting|medical|plans?)|unpublished (?:card|plans?)|backstage access|backstage plans?|secretly (?:signed|agreed|negotiat\w*)|leaked (?:card|contract|plans?)|according to (?:an?|our) insider|(?:people|word) (?:backstage|in the locker room) (?:say|is))\b/i;
-function nameOccurs(text:string,name:string){
+function lastNameMention(text:string,name:string){
  const words=" "+norm(text)+" ",whole=norm(name).replace(/^the /,"");
  const tail=whole.split(" ").at(-1);
- return whole.length>=2&&(words.includes(" "+whole+" ")||!!tail&&tail.length>=3&&words.includes(" "+tail+" "));
+ return whole.length<2?-1:Math.max(words.lastIndexOf(" "+whole+" "),tail&&tail.length>=3?words.lastIndexOf(" "+tail+" "):-1);
 }
+const nameOccurs=(text:string,name:string)=>lastNameMention(text,name)>=0;
 function storyClauses(text:string){
  // A comma can pivot from a hypothetical to a separate asserted event.
  // Keep decimal points and commas within figures intact.
@@ -106,8 +107,11 @@ function creativePublicClaim(text:string,story:WeeklyStory,source:string){
  const victory=synopsis.match(/(?:^|[.!?]\s+)(.+?) (?:pinned|submitted|defeated|beat) (.+?)(?= in (?:\d|a |an |the )| clean(?:ly)?\b| by | at | to (?:win|capture|retain)|[.!?]|$)/i);
  const recordedWinner=victory?.[1]??synopsis.match(/(?:^|[.!?]\s+)([^.!?]+?) (?:won the match|won by (?:pinfall|submission|disqualification|count[- ]out)|took the decision|won the unification|won .+? title at)/i)?.[1]??
   title.match(/^(.+?) (?:wins? |captures? |unifies? )/i)?.[1];
- const pairing=synopsis.match(/^([^.!?]+?) vs ([^.!?]+?)(?: delivered a | met at | at )/i);
- const opposite=recordedWinner&&pairing?[pairing[1]!,pairing[2]!].find(side=>!nameOccurs(side,recordedWinner)):undefined;
+ const sidesMatch=synopsis.match(/^([^.!?]+?)(?: delivered a | met at | at )/i);
+ const sides=sidesMatch?sidesMatch[1]!.split(/\s+vs\s+/i).map(s=>s.trim()).filter(Boolean):[];
+ const twoSided=sides.length===2;
+ const opposite=recordedWinner&&twoSided?sides.find(side=>!nameOccurs(side,recordedWinner)):undefined;
+ const opponentVerified=Boolean(victory||(twoSided&&opposite));
  const titleResult=story.sourceKind==="TITLE"?
   title.match(/^(.+?) (?:captures?|wins?|claims?|retains?|unifies?) (.+?)(?: at .+)?$/i):null;
  const amountRoles=publicNumberRoles(facts);
@@ -132,17 +136,33 @@ function creativePublicClaim(text:string,story:WeeklyStory,source:string){
   if(active&&!speculative){
    const actor=body.slice(0,active.index);
    const prior=text.slice(0,text.indexOf(clause));
-   const identified=recordedWinner&&(nameOccurs(actor,recordedWinner)||
-    /^\s*(?:he|she|they)\s*$/i.test(actor)&&nameOccurs(prior,recordedWinner)&&(!victory||!nameOccurs(prior,victory[2]!)));
+   const actualOpponent=victory?.[2]??opposite;
    const namedOpponent=/\b(?:beats?|beaten|defeat(?:s|ed)?|overca?me|overcomes|dethrone[sd]|pins?|pinned|submit(?:s|ted)|over)\b/i.test(active[0])&&!/\bby\b/.test(active[0]);
    const opponent=body.slice(active.index+active[0].length);
-   const canonicalMethod=/\bpin/i.test(active[0])?/\bpinned|\bpinfall\b/i:
-    /\bsubmi/i.test(active[0])?/\bsubmitted|\bsubmission\b/i:
-    /disqualification/i.test(active[0])?/disqualification/i:/count[- ]out/i.test(active[0])?/count[- ]out/i:null;
-   const actualOpponent=victory?.[2]??opposite;
+   const pronounActor=/^(?:[^.!?]{0,70}\b)?(?:he|she|they)\s*$/i.test(actor);
+   const unambiguousPronoun=Boolean(recordedWinner&&pronounActor&&nameOccurs(prior,recordedWinner)&&
+    (!actualOpponent||!nameOccurs(prior,actualOpponent)||
+     namedOpponent&&nameOccurs(opponent,actualOpponent)&&!nameOccurs(actor,actualOpponent)));
+   const winnerMention=recordedWinner?lastNameMention(actor,recordedWinner):-1;
+   const otherMention=actualOpponent?lastNameMention(actor,actualOpponent):-1;
+   const identified=winnerMention>otherMention||unambiguousPronoun;
+   const explicitClauseMethod=opponent.match(/\b(?:by|via|with)\s+(?:a\s+|an\s+|the\s+)?(?:clean\s+)?(pinfall|pin|submission|disqualification|count[- ]out)\b/i)?.[1]??"";
+   const methodProbe=active[0]+" "+explicitClauseMethod;
+   const canonicalMethod=/\bpin/i.test(methodProbe)?/\bpinned|\bpinfall\b/i:
+    /\bsubmi/i.test(methodProbe)?/\bsubmitted|\bsubmission\b/i:
+    /disqualification/i.test(methodProbe)?/disqualification/i:/count[- ]out/i.test(methodProbe)?/count[- ]out/i:null;
+   const opponentHead=opponent.split(/\b(?:at|in|on|for|by|via|with|to|after|before|despite|during|under|over|and|while|when|as)\b|[.,;:!?]/i)[0]?.trim()??"";
+   const opponentProperNames=[...opponentHead.matchAll(/\b([A-Z][\p{L}'’-]{2,}(?:\s+[A-Z][\p{L}'’-]{2,})*)\b/gu)].map(m=>m[1]!);
+   const wrongNamedOpponent=Boolean(namedOpponent&&actualOpponent&&!nameOccurs(opponentHead,actualOpponent)&&(
+    (recordedWinner&&nameOccurs(opponent,recordedWinner))||
+    opponentProperNames.some(candidate=>!nameOccurs(story.showName??"",candidate)&&
+     !nameOccurs(story.promotionName,candidate)&&!nameOccurs(actualOpponent,candidate))));
+   const genericOpponentRef=Boolean(namedOpponent&&actualOpponent&&!nameOccurs(opponentHead,actualOpponent)&&!wrongNamedOpponent&&
+    /^(?:the |his |her |their |a |an )?(?:rival|opponent|challenger|opposition|field|competition|champion|titleholder|contender|foe|adversary|odds|test|challenge|late (?:rally|surge|push)|tough (?:test|challenge))\b/i.test(opponentHead));
    if(story.desk==="DIRT"||!identified||/dethron/i.test(active[0])&&story.sourceKind!=="TITLE"||
-    namedOpponent&&actualOpponent&&!nameOccurs(opponent,actualOpponent)||
-    canonicalMethod&&(!canonicalMethod.test(facts)||namedOpponent&&!victory))
+    wrongNamedOpponent||
+    (namedOpponent&&actualOpponent&&!nameOccurs(opponentHead,actualOpponent)&&!genericOpponentRef)||
+    canonicalMethod&&(!canonicalMethod.test(facts)||namedOpponent&&!opponentVerified))
     return "UNVERIFIED_CLAIM";
    if(!actualOpponent&&namedOpponent&&opponent.trim()&&!/^(?:\s|[-–—,])*?(?:at|on|in|by|with|and|the match|the bout)\b/i.test(opponent))
     return "UNVERIFIED_CLAIM";
@@ -259,11 +279,34 @@ function bounded(v:unknown,story:WeeklyStory,min:number,max:number,chars:number,
  if(story.id===WEEKLY_RATINGS_STORY&&/\bCHA\b/.test(text)&&/Chaotic Wrestling Alliance/i.test(source)){
   reject("UNVERIFIED_PROMOTION_ALIAS");return undefined;
  }
- const replaySpot=creative?/\b(?:kick(?:ed|s)? out|kickout|hot tag|near fall|suplex|piledriver|powerbomb|dropkick|chokeslam|made the tag|referee bump)\b/i:
-  /\b(?:kick(?:ed|s)? out|kickout|hot tag|near fall|suplex|piledriver|powerbomb|dropkick|chokeslam|landed|made the tag|referee bump)\b/i;
- if(replaySpot.test(text)&&!text.split(/(?<=[.!?])\s+/u).filter(line=>replaySpot.test(line))
-  .every(line=>story.desk==="OFFICIAL"&&norm(source).includes(norm(line)))){
-  reject("UNVERIFIED_MATCH_SPOT");return undefined;
+ const replaySpot=creative?/\b(?:kick(?:ed|s|ing)? out|kickouts?|hot tag|near[- ]falls?|suplex|piledriver|powerbomb|dropkick|chokeslam|made the tag|referee bump|landed (?:a|an|his|her|their|the) (?!point\b|case\b)|hit (?:a|an|his|her|their|the) (?!stride\b|mark\b|spot\b|roof\b))\b/i:
+  /\b(?:kick(?:ed|s)? out|kickout|hot tag|near[- ]falls?|suplex|piledriver|powerbomb|dropkick|chokeslam|landed|made the tag|referee bump)\b/i;
+ if(replaySpot.test(text)){
+  const specificSpot=/\b(?:suplex|piledriver|powerbomb|dropkick|chokeslam|referee bump|made the tag|hot tag|landed (?:a|an|his|her|their|the) (?!point\b|case\b)|hit (?:a|an|his|her|their|the) (?!stride\b|mark\b|spot\b|roof\b))\b/i;
+  const nearFallSpot=/\b(?:kick(?:ed|s|ing)? out|kickouts?|near[- ]falls?)\b/i;
+  const sourceHasNearFall=story.desk==="OFFICIAL"&&
+   /\b(?:got two|kicked out|kickout|near[- ]fall|nearly had it|escaped at two|shoulder up)\b/i.test(source);
+  const certifiedEscapee=source.match(/(?:^|[.!?]\s+)([^.!?]+?) kicked out\b/i)?.[1];
+  const validSpotLine=(line:string)=>{
+   if(story.desk!=="OFFICIAL")return false;
+   if(norm(source).includes(norm(line)))return true;
+   if(!creative)return false;
+   if(specificSpot.test(line))return false;
+   if(nearFallSpot.test(line)){
+    if(!sourceHasNearFall)return false;
+    if(/\b(?:(?:both|each) .{0,22}kick(?:ed|s|ing)? out|(?:two|three|multiple|several|repeated) (?:near[- ]falls?|kickouts?))\b/i.test(line))return false;
+    const kicker=line.match(/([^.!?,;]+?)\s+kick(?:ed|s|ing)? out\b/i)?.[1]?.trim();
+    if(certifiedEscapee&&kicker&&!/^(?:he|she|they|the winner|the champion|the challenger)$/i.test(kicker)){
+     const hasEscapee=nameOccurs(kicker,certifiedEscapee);
+     const hasProperName=/\b[A-Z][\p{L}'’-]{2,}\b/u.test(kicker);
+     if(hasProperName&&!hasEscapee)return false;
+    }
+   }
+   return true;
+  };
+  if(!text.split(/(?<=[.!?])\s+/u).filter(line=>replaySpot.test(line)).every(validSpotLine)){
+   reject("UNVERIFIED_MATCH_SPOT");return undefined;
+  }
  }
  const numbers=(phrase:string)=>(phrase.match(/\d+(?:,\d{3})*(?:\.\d+)?/g)??[])
   .map(number=>Number(number.replaceAll(",","")));
@@ -352,6 +395,91 @@ export function weeklyDisplayHeadline(story:Pick<WeeklyStory,"title"|"summary"|"
  const angle=title.match(/^(.+?) raises? the stakes$/i);
  if(angle)return (showName??promotionName)+" features "+angle[1];
  return title;
+}
+/** Varied deterministic journalism fallback built strictly from verified
+ * facts already recorded in the story summary, avoiding repetitive stock
+ * phrases ("The referee counted three", "took the decision", "The format was").
+ */
+export function weeklyDisplaySummary(story:Pick<WeeklyStory,"id"|"title"|"summary"|"showName"|"promotionName">&Partial<Pick<WeeklyStory,"desk"|"sourceKind">>){
+ const raw=story.summary.trim().replace(/\s+/g," ");
+ if(!raw)return story.title;
+ const deduped=[...new Set(raw.split(/(?<=[.!?]) /))].join(" ");
+ if(story.desk==="DIRT"||(story.sourceKind&&story.sourceKind!=="MATCH"))return deduped;
+ const leadMatch=deduped.match(/^(.+?) (?:delivered a (\d(?:\.\d{1,2})?)-star match|met) at ([^.]+?)(?:, with prospect ([^.]+?) sharing the spotlight)?\.\s*(.*)$/);
+ if(!leadMatch)return deduped;
+ const opposition=leadMatch[1]!.trim();
+ const stars=leadMatch[2]??null;
+ const show=leadMatch[3]!.trim();
+ const prospect=leadMatch[4]?.trim()??null;
+ let rest=leadMatch[5]!.trim();
+ const formatMatch=rest.match(/\s*The format was ([^.]+)\.\s*$/);
+ const format=formatMatch?.[1]?.trim()??null;
+ if(formatMatch)rest=rest.slice(0,formatMatch.index).trim();
+ const hash=[...story.id].reduce((acc,ch)=>Math.imul(acc^ch.charCodeAt(0),16777619),2166136261)>>>0;
+ const pick=<T>(list:readonly T[],salt=0):T=>list[(hash+salt)%list.length]!;
+ // Extract known boilerplate finish segments while keeping certified replay/crowd notes intact.
+ let winner:string|null=null;
+ let finishKind:"CLEAN_PIN"|"DIRTY_PIN"|"SUBMISSION"|"DQ"|"COUNT_OUT"|"FOREIGN_OBJECT"|"DRAW"|"DOUBLE_CO"|"STOPPAGE"|"GENERIC"|null=null;
+ const cleanPin=rest.match(/The referee counted three\. A clean pinfall settled the contest\. ([^.]+?) took the decision\./);
+ const sub=rest.match(/(?:A submission ended the match\.|[^.]+? tapped out\.) ([^.]+?) took the decision\./);
+ const weapon=rest.match(/([^.]+?) took the decision after a concealed weapon came into play\./);
+ const dqWin=rest.match(/([^.]+?) won by disqualification\./);
+ const countOut=rest.match(/The count reached ten[^.]*\. ([^.]+?) took the decision\./);
+ const draw=rest.match(/The time limit expired without a deciding fall\./);
+ const genericDecision=rest.match(/([^.]+?) took the decision\./);
+ if(cleanPin){winner=cleanPin[1]!.trim();finishKind="CLEAN_PIN";rest=rest.replace(cleanPin[0],"").trim();}
+ else if(sub){winner=sub[1]!.trim();finishKind="SUBMISSION";rest=rest.replace(sub[0],"").trim();}
+ else if(weapon){winner=weapon[1]!.trim();finishKind="FOREIGN_OBJECT";rest=rest.replace(weapon[0],"").trim();}
+ else if(dqWin){winner=dqWin[1]!.trim();finishKind="DQ";rest=rest.replace(dqWin[0],"").trim();}
+ else if(countOut){winner=countOut[1]!.trim();finishKind="COUNT_OUT";rest=rest.replace(countOut[0],"").trim();}
+ else if(draw){finishKind="DRAW";rest=rest.replace(draw[0],"").trim();}
+ else if(genericDecision){winner=genericDecision[1]!.trim();finishKind="GENERIC";rest=rest.replace(genericDecision[0],"").trim();}
+ else return deduped;
+ const formatPhrase=format?(format==="singles match"?pick(["singles bout","one-on-one contest","singles clash"],1):format):null;
+ const inFormat=formatPhrase?" in "+(/^[aeiou]/i.test(formatPhrase)?"an ":"a ")+formatPhrase:"";
+ const starPhrase=stars?stars+"-star":null;
+ const opening=starPhrase?pick([
+  opposition+" produced a "+starPhrase+" standout"+inFormat+" at "+show+".",
+  "At "+show+", "+opposition+" turned in a "+starPhrase+" showing"+inFormat+".",
+  opposition+" raised the bar at "+show+" with a "+starPhrase+" "+ (formatPhrase??"contest")+".",
+  "The "+show+" crowd saw "+opposition+" go "+stars+" stars"+inFormat+"."
+ ],0):pick([
+  opposition+" squared off"+inFormat+" at "+show+".",
+  "At "+show+", "+opposition+" met"+inFormat+".",
+  opposition+" clashed"+inFormat+" on the "+show+" card."
+ ],0);
+ const prospectLine=prospect?pick([
+  "Prospect "+prospect+" stood out under the bright lights.",
+  prospect+" held a prominent share of the spotlight.",
+  "It was a notable showcase for prospect "+prospect+"."
+ ],2):null;
+ const finishLine=finishKind==="CLEAN_PIN"&&winner?pick([
+  winner+" secured the clean pinfall.",
+  winner+" put the match away cleanly by pinfall.",
+  "A clean three-count went "+winner+"’s way.",
+  winner+" sealed a clean pinfall victory."
+ ],3):finishKind==="SUBMISSION"&&winner?pick([
+  winner+" forced the submission to settle it.",
+  winner+" locked in the deciding submission.",
+  "The bout ended with "+winner+" winning by submission."
+ ],3):finishKind==="FOREIGN_OBJECT"&&winner?pick([
+  winner+" walked away the winner after a concealed weapon turned the finish.",
+  "A hidden foreign object decided the closing stretch in "+winner+"’s favour."
+ ],3):finishKind==="DQ"&&winner?pick([
+  "The contest ended in a disqualification awarded to "+winner+".",
+  winner+" was handed the win via disqualification."
+ ],3):finishKind==="COUNT_OUT"&&winner?pick([
+  winner+" claimed the match by count-out after the ten-count expired.",
+  "A ten-count outside the ring gave "+winner+" the victory."
+ ],3):finishKind==="DRAW"?pick([
+  "Neither side could settle it before the time limit expired.",
+  "The bell sounded on the time limit with the bout deadlocked."
+ ],3):winner?pick([
+  winner+" came out on top when it mattered.",
+  winner+" left "+show+" with the victory."
+ ],3):null;
+ const extra=rest.replace(/\s+/g," ").trim();
+ return [opening,prospectLine,extra||null,finishLine].filter(Boolean).join(" ");
 }
 /** Public editorial significance, never unpublished booking or private contracts. */
 export function weeklyStoryPriority(story:Pick<WeeklyStory,"id"|"sourceKind"|"title">&Partial<Pick<WeeklyStory,"summary"|"priority"|"desk">>):number{

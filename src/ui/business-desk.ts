@@ -6,7 +6,7 @@ import {producerSavingRate} from "../domain/staff-production.js";
 import type {readStaffWorkspace} from "../db/staff-workspace.js";
 import type {PlannerView} from "../db/planner-workspace.js";
 import {sponsorBonusTerms} from "../domain/sponsor-performance.js";
-import {appendRightHand} from "./right-hand.js";
+import {activeRightHandCharacter,appendRightHand,rightHandLabel} from "./right-hand.js";
 import {worldWorkspaceTabs} from "./world-workspace-tabs.js";
 import {legacyArtwork} from "./legacy-artwork.js";
 import {arenaPulseIcon} from "./arena-pulse-icons.js";
@@ -755,11 +755,12 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     el("p","ppw-business-muted",
      "Choose a budget, then adjust any figure. Your limits guide decisions, not block bookings."));
    const adviser=el("section","ppw-business-budget-adviser");
-   adviser.append(el("strong","","Talent Manager · Budget advice"),
+   const rh=activeRightHandCharacter(view.rightHand);
+   adviser.append(el("strong","",rightHandLabel(rh,"Budget advice")),
     el("p","",advice.summary));
    const presets=el("div","ppw-business-budget-presets");
    presets.setAttribute("role","group");
-   presets.setAttribute("aria-label","Talent Manager budget options");
+   presets.setAttribute("aria-label",rightHandLabel(rh,"budget options"));
    const presetButtons=new Map<BudgetRisk,HTMLButtonElement>();
    for(const recommendation of advice.scenarios){
     const choice=button(recommendation.label,()=>{

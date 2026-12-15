@@ -41,7 +41,7 @@ import {respondToStaffDisagreement,type DisagreementInput} from "../db/backstage
 import {respondToFreeAgent,type RecruitmentResponseInput} from "../db/backstage-free-agent-replies.js";
 import {respondToPartnerMediation,type PartnerReplyInput} from "../db/backstage-partner-replies.js";
 import {setBackstageThreadArchive} from "../db/backstage-thread-archive.js";
-import {decideBackstageRequest,type BackstageDecisionInput} from "../db/backstage-conversations.js";
+import {decideBackstageRequest,proposeBackstageRest,type BackstageDecisionInput,type BackstageRestProposalInput} from "../db/backstage-conversations.js";
 import {requestPortablePersonaChange,type PersonaChangeInput}
  from "../db/portable-persona-change.js";
 import {readStableWorkspace,readActiveStableChoices,
@@ -902,6 +902,14 @@ export async function backstageDecisionAsActor(context:WorldApiContext,
  validate(context.actor.playerId,"actor");validateMutation(input);
  validate(input.promotionId,"promotion");validate(input.conversationId,"conversation");
  return decideBackstageRequest(context.pool,{...input,playerId:context.actor.playerId});
+}
+
+/** Manager-initiated Backstage rest agreement reusing existing AGREE_REST rules. */
+export async function proposeBackstageRestAsActor(context:WorldApiContext,
+ input:Omit<BackstageRestProposalInput,"playerId">){
+ validate(context.actor.playerId,"actor");validateMutation(input);
+ validate(input.promotionId,"promotion");validate(input.personId,"wrestler");
+ return proposeBackstageRest(context.pool,{...input,playerId:context.actor.playerId});
 }
 
 export async function markBackstageReadAsActor(context:WorldApiContext,

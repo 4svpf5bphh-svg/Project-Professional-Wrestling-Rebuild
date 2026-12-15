@@ -509,11 +509,11 @@ function wrestlerProfilePort(call:ReturnType<typeof createCardClient>,
    signatureMoves,finishingMoves})=>call("saveWrestlerRepertoire",{
     personId,requestId,expectedRevision,primaryStyle,secondaryStyle,
     signatureMoves,finishingMoves}),
-  openBackstage:(personId,conversationId)=>{
+  openBackstage:(personId,conversationId,topic)=>{
    // Remove the dossier portal before changing the host route, otherwise
    // the old fixed overlay would trap the full-screen Messages workspace.
    if(root.classList.contains("ppw-profile-overlay"))onBack();
-   window.dispatchEvent(new CustomEvent("ppw:open-backstage",{detail:{personId,conversationId}}));
+   window.dispatchEvent(new CustomEvent("ppw:open-backstage",{detail:{personId,conversationId,topic}}));
   },
   openContracts:personId=>{
    if(!root.classList.contains("ppw-profile-overlay")){
@@ -909,6 +909,8 @@ function personaPort(call:ReturnType<typeof createCardClient>,
   archiveThread:(personId,archived)=>call("backstageArchive",{personId,archived}),
   decide:({conversationId,decision,requestId,expectedRevision})=>
    call("backstageDecision",{conversationId,decision,requestId,expectedRevision}),
+  proposeRest:({personId,weeks,requestId,expectedRevision})=>
+   call("backstageRest",{personId,weeks,requestId,expectedRevision}),
   request:({personId,gimmickId,requestId,expectedRevision})=>
    call("requestPersona",{personId,gimmickId,requestId,expectedRevision}),
   openWrestler:personId=>openWrestlerDossier(root,scope,call,personId),
@@ -930,13 +932,13 @@ function personaPort(call:ReturnType<typeof createCardClient>,
 /** Direct wrestler-directory route; display never edits a booked card. */
 export function mountPersonaPage(root:HTMLElement,scope:Scope,
  filter:"ALL"|"UNREAD"="ALL",initialPersonId?:string,onBack?:()=>void,conversationId?:string,
- onRead?:()=>void,onOpenPromiseShow?:(showId:string)=>void){
+ onRead?:()=>void,onOpenPromiseShow?:(showId:string)=>void,initialTopic?:"REST"|"GIMMICK"){
  return mountPersonaDesk(root,personaPort(createCardClient(scope),root,scope,onRead,onOpenPromiseShow),
   onBack,(personId,opponentId)=>{
    queueBackstageRivalryFocus({worldId:scope.worldId,
     promotionId:scope.promotionId,personId,opponentId});
    window.location.hash=hostSectionHash("programmes");
-  },filter,initialPersonId,conversationId);
+  },filter,initialPersonId,conversationId,initialTopic);
 }
 
 /** Host-level planner entry point. The existing card editor remains the

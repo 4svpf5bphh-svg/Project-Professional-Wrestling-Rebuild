@@ -223,7 +223,10 @@ test("signed solo Promoter Relations explains and opens media without a human pa
    await expect(dialog).toHaveCount(0);
    await expect(opener).toBeFocused();
    await page.goto(host.origin+"/#/news");
-   await page.getByRole("button",{name:"Make a media play",exact:true}).click();
+   await expect(page.getByRole("navigation",{name:"News desks"}).getByRole("button")).toHaveCount(2);
+   await expect(page.getByRole("button",{name:"Make a media play",exact:true})).toHaveCount(0);
+   await page.getByRole("button",{name:"Promoter Relations",exact:true}).click();
+   await dialog.getByRole("button",{name:"Media plays",exact:true}).click();
    await expect(dialog.getByRole("button",{name:"Media plays",exact:true})).toHaveAttribute("aria-pressed","true");
    expect(host.providerRequests).toBe(0);
   }finally{await host.close();}

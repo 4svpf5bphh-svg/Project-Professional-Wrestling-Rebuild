@@ -251,7 +251,9 @@ test("signed iPhone refinement workspaces remain readable and reachable",async({
    await capture("promoter-relations",relations);
    await page.keyboard.press("Escape");
    await go("news");
-   await expect(page.getByRole("button",{name:"Make a media play"})).toBeVisible();
+   await expect(page.getByRole("navigation",{name:"News desks"}).getByRole("button")).toHaveCount(2);
+   await expect(page.getByRole("button",{name:"Make a media play"})).toHaveCount(0);
+   await expect(page.getByRole("button",{name:"Promoter Relations",exact:true})).toBeVisible();
    await capture("media");
    await capture("media-highlights",page.locator(".ppw-news-poster").first());
    await capture("media-angle",page.locator(".ppw-news-poster").last());
@@ -423,7 +425,7 @@ test("signed Staff Meeting groups private advice and keeps settings and consulta
    await concern.locator("summary").click();
    await expect(concern.getByRole("button",{name:"Review contract"})).toBeVisible();
    await expect(concern.getByRole("button",{name:"Open conversation"})).toBeVisible();
-   await expect(page.getByText(/Financial adviser · Spending room/)).toBeVisible();
+   await expect(page.getByText(/(?:Brick|Syble|Your Right Hand) · Spending room/)).toBeVisible();
    await page.getByText("Other departments",{exact:true}).click();
    await expect(page.getByText("Vacant · no specialist employed").first()).toBeVisible();
    await page.getByText("Other departments",{exact:true}).click();
@@ -542,7 +544,7 @@ test("signed Legends Vault stays identical across a hidden threshold until certi
  }finally{await db.close();}
 });
 
-test("signed show results reveal one timeline and gate the recap, archive and Media",async({page,context,browser})=>{
+test("signed show results reveal one timeline and gate the recap, archive and Media",async({page,context,browser,browserName})=>{
  const database=disposableDatabaseUrl(process.env.PPW_M8_DATABASE_URL).href;
  const world="d1-results-"+randomUUID();
  const db=postgresPool(database);
@@ -617,10 +619,13 @@ test("signed show results reveal one timeline and gate the recap, archive and Me
    viewport:{width:390,height:844}});
   const mediaRequests:string[]=[];
   let playVegas=false;
+  let playPremium=false;
   let releaseMedia=()=>{};
   const heldMedia=new Promise<void>(resolve=>{releaseMedia=resolve;});
-  await context.route("**/cinematics/broadcast-v1/*.mp4",async route=>{
-   mediaRequests.push(new URL(route.request().url()).pathname);
+  await context.route(url=>url.pathname.startsWith("/cinematics/broadcast-v1/")&&url.pathname.endsWith(".mp4"),async route=>{
+   const url=new URL(route.request().url());
+   mediaRequests.push(url.pathname);
+   if(playPremium&&url.pathname.endsWith("/intro-premium-live.mp4")&&url.search==="?v=2")return route.continue();
    if(playVegas&&mediaRequests.at(-1)?.endsWith("/intro-vegas-lights.mp4"))return route.continue();
    if(mediaRequests.length===1)await heldMedia;
    await route.abort().catch(()=>{});
@@ -671,13 +676,13 @@ test("signed show results reveal one timeline and gate the recap, archive and Me
    await expect(report.locator(".ppw-ringside-masthead")).toHaveCount(0);
    const evidence=process.env.PPW_M8_EVIDENCE;
    if(evidence)await mkdir(evidence,{recursive:true});
-   const cdp=await context.newCDPSession(page);
+   const cdp=browserName==="chromium"?await context.newCDPSession(page):null;
    async function capture(name:string,target:Locator){
     for(const width of [320,390,430,1280]){
      const mobile=width<600,height=mobile?844:900;
      await page.setViewportSize({width,height});
-     await cdp.send("Emulation.setDeviceMetricsOverride",{mobile,width,height,deviceScaleFactor:1});
-     await cdp.send("Emulation.setSafeAreaInsetsOverride",{insets:mobile?{top:47,bottom:34}:{top:0,bottom:0}});
+     await cdp?.send("Emulation.setDeviceMetricsOverride",{mobile,width,height,deviceScaleFactor:1});
+     await cdp?.send("Emulation.setSafeAreaInsetsOverride",{insets:mobile?{top:47,bottom:34}:{top:0,bottom:0}});
      await target.evaluate(node=>node.scrollIntoView({block:"center"}));
      expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
      if(evidence)await page.screenshot({path:join(evidence,`d1-results-${name}-${width}.png`),animations:"disabled"});
@@ -815,6 +820,44 @@ test("signed show results reveal one timeline and gate the recap, archive and Me
    await preview.click();
    await expect.poll(()=>mediaRequests.at(-1)).toBe("/cinematics/broadcast-v1/intro-premium-live.mp4");
    await expect(posters.getByText("The intro could not play.")).toBeVisible();
+   expect(host.samples).toHaveLength(beforePreview);
+   playPremium=true;
+   await preview.focus();
+   await preview.click();
+   const premium=page.locator('dialog[data-broadcast-intro="premium-live"]');
+   const film=premium.locator("video");
+   await expect(premium).toBeVisible();
+   await expect.poll(()=>film.evaluate(video=>(video as HTMLVideoElement).currentTime)).toBeGreaterThan(0);
+   await film.evaluate(node=>new Promise<void>(resolve=>{
+    const video=node as HTMLVideoElement;
+    function onTime(){
+     if(!Number.isFinite(video.duration)||video.currentTime<video.duration-3)return;
+     video.removeEventListener("timeupdate",onTime);
+     video.pause();
+     resolve();
+    }
+    video.addEventListener("timeupdate",onTime);
+    onTime();
+   }));
+   await expect(premium.locator(".ppw-broadcast-intro-names")).toBeVisible();
+   await expect(premium.locator(".ppw-broadcast-intro-promotion")).toHaveText("Crown Wrestling");
+   await expect(premium.locator(".ppw-broadcast-intro-show")).toHaveText(/\S/);
+   await expect(film).toHaveJSProperty("videoWidth",540);
+   await expect(film).toHaveJSProperty("videoHeight",960);
+   for(const width of [320,390,430]){
+    await page.setViewportSize({width,height:844});
+    const bounds=await premium.locator(".ppw-cinematic-controls").boundingBox();
+    expect(bounds!.x).toBeGreaterThanOrEqual(0);
+    expect(bounds!.x+bounds!.width).toBeLessThanOrEqual(width);
+    expect(bounds!.y+bounds!.height).toBeLessThanOrEqual(844);
+    if(evidence)await premium.screenshot({path:join(evidence,`mpr10-premium-live-${width}.png`)});
+   }
+   await page.setViewportSize({width:390,height:844});
+   await premium.getByRole("button",{name:"Sound off"}).click();
+   await expect(film).toHaveJSProperty("muted",false);
+   await premium.getByRole("button",{name:"Skip intro"}).click();
+   await expect(premium).toHaveCount(0);
+   await expect(preview).toBeFocused();
    expect(host.samples).toHaveLength(beforePreview);
    const picker=posters.getByRole("combobox",{name:"Choose animated poster design"});
    const vegas=await picker.locator("option").filter({hasText:"Vegas Lights"}).getAttribute("value");
