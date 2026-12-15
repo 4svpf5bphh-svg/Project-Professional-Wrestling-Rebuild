@@ -1,6 +1,6 @@
 # Current isolated assignment
 
-MPR11 founding roster balancing — Gemini Neon. Read `docs/development/multiplayer-start/FOUNDING-BALANCE-ASSIGNMENT.md` first. This scope supersedes earlier unrelated instructions on this branch. Do not resume MPR10.1 gameplay, modify other branches or deploy. Only one writer.
+MPR11 founding roster balancing — ChatGPT takeover; offline candidate produced, owner approval and exact-tip verification pending. See docs/development/multiplayer-start/FOUNDING-BALANCE-RESULTS.md. Read `docs/development/multiplayer-start/FOUNDING-BALANCE-ASSIGNMENT.md` first. This scope supersedes earlier unrelated instructions on this branch. Do not resume MPR10.1 gameplay, modify other branches or deploy. Only one writer.
 
 # PPW development
 
