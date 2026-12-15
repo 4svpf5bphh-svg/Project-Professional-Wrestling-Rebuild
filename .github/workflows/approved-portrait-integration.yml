@@ -1,0 +1,37 @@
+name: Apply reviewed MPR10.1 portrait pack (isolated)
+on:
+  push:
+    branches: [artwork/mpr10-1-approved-portrait-integration]
+    paths: [docs/development/mpr10-1/portraits/OWNER-APPROVAL-20261215.json]
+permissions:
+  contents: write
+jobs:
+  import:
+    if: github.ref == 'refs/heads/artwork/mpr10-1-approved-portrait-integration'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --no-audit --no-fund
+      - name: Verify exact approved bytes, apply and prove idempotence
+        run: |
+          set -euo pipefail
+          manifest=docs/development/mpr10-1/portraits/OWNER-APPROVAL-20261215.json
+          npx tsx scripts/mpr10-1-portrait-bulk-import.mts --screened-approval="$manifest"
+          npx tsx scripts/mpr10-1-portrait-bulk-import.mts --screened-approval="$manifest" --apply
+          sha256sum src/ui/approved-portrait-overlays.json > /tmp/portrait-registry.sha
+          npx tsx scripts/mpr10-1-portrait-bulk-import.mts --screened-approval="$manifest" --apply
+          sha256sum -c /tmp/portrait-registry.sha
+          node --input-type=module -e 'import fs from "node:fs";import assert from "node:assert/strict";const m=JSON.parse(fs.readFileSync(process.argv[1]));const r=JSON.parse(fs.readFileSync("src/ui/approved-portrait-overlays.json"));const a=m.items.filter(x=>x.approved);assert.equal(a.length,192);for(const x of a)assert.equal(r[x.stable_id]?.sha256,x.sha256);console.log("Verified 192 approved overlay references")' "$manifest"
+      - run: npm run typecheck
+      - run: npm run web:release
+      - name: Preserve only verified approved overlay outputs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/ui/approved-portrait-overlays.json apps/web/public/assets/approved-portraits
+          git commit -m "Integrate 184 approved talent portraits and eight Legend restorations"
+          git push origin HEAD:artwork/mpr10-1-approved-portrait-integration
