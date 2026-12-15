@@ -1,3 +1,7 @@
+## 2026-12-15 — MPR10.1-A Batch 8: P3 Market 3/3 (35 identities) — all 304 missing portraits processed
+
+Completed Batch 8 (P3 Market 3/3, 35 identities): 25 `ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL`, 10 `NO_ASSET`. Missing track complete (304/304): **210 `ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL`** staged outside live bundle, 2 `CANDIDATE_LINK_ONLY`, 3 `FICTIONAL_CUSTOM`, 3 `AMBIGUOUS_IDENTITY`, 86 `NO_ASSET`. Pending: 344 external portrait verifications, 11 Legend restorations, contact sheets. See [progress ledger](mpr10-1/portraits/PROGRESS.md). Next: External Verification batch 1/7 (50).
+
 ## 2026-12-15 — MPR10.1-A Batch 7: P3 Market 2/3 (40 identities)
 
 Completed Batch 7 (P3 Market 2/3, 40 identities): 29 `ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL`, 1 `AMBIGUOUS_IDENTITY`, 10 `NO_ASSET`. Cumulative missing track (269/304): 185 `ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL`, 2 `CANDIDATE_LINK_ONLY`, 3 `FICTIONAL_CUSTOM`, 3 `AMBIGUOUS_IDENTITY`, 76 `NO_ASSET`, 35 missing pending; 344 external pending; 11 Legend restorations pending. See [progress ledger](mpr10-1/portraits/PROGRESS.md). Next: P3 Market batch 3/3 (35).

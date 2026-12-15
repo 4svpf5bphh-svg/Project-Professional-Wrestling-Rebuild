@@ -1,3 +1,7 @@
+## 2026-12-15 — MPR10.1-A Batch 8: P3 Market 3/3 (all 304 missing portraits processed)
+
+Completed final P3 Market batch (35 identities): 25 staged eligible, 10 `NO_ASSET`. All 304 missing portraits processed: 210 freely licensed Commons portraits staged as `480x624` WebP pending owner approval, 2 `CANDIDATE_LINK_ONLY`, 3 `FICTIONAL_CUSTOM`, 3 `AMBIGUOUS_IDENTITY`, 86 `NO_ASSET`. Next: verify all 344 existing external portraits in batches of 50.
+
 ## 2026-12-15 — MPR10.1-A Batch 7: P3 Market 2/3 (40 identities)
 
 Collected P3 Market 2/3 (40 identities): 29 staged eligible, 1 `AMBIGUOUS_IDENTITY`, 10 `NO_ASSET`. Cumulative: 185 staged eligible, 2 candidate-only, 3 `FICTIONAL_CUSTOM`, 3 `AMBIGUOUS_IDENTITY`, 76 `NO_ASSET`, 35 missing pending. Next: P3 Market 3/3 (35).
