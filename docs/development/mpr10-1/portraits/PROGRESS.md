@@ -43,5 +43,8 @@
 9. **Batch 9 — External Verification 1/7 (50 identities)**:
    - 50/50 `VERIFIED_EXISTING` (metadata + actual thumbnail decode + SHA256 + blur score). Cumulative external: 50/344 verified, 294 `PENDING`.
 
+10. **Batch 10 — External Verification 2/7 (50 identities)**:
+   - Cumulative external (100/344): {"VERIFIED_EXISTING":100,"PENDING":244}.
+
 ## Next Unfinished Batch
 - External Verification 2/7–7/7 (294 remaining in batches of 50), then Legend Restorations (11), then Contact Sheets & final handover.

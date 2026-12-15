@@ -1,3 +1,7 @@
+## 2026-12-15 — MPR10.1-A Batch 10: External Verification 2/7 (100/344)
+
+Completed External Verification batch 2/7. Cumulative external (100/344): {"VERIFIED_EXISTING":100,"PENDING":244}.
+
 ## 2026-12-15 — MPR10.1-A Batch 9: External Verification 1/7 (50/344)
 
 Verified 50/50 existing external Commons portraits (`VERIFIED_EXISTING`). Remaining: 294 external verifications, 11 Legend restorations. Next: External Verification 2/7 (50).

@@ -1,3 +1,7 @@
+## 2026-12-15 — MPR10.1-A Batch 10: External Verification 2/7 (100/344)
+
+Verified External batch 2/7. Cumulative external (100/344): {"VERIFIED_EXISTING":100,"PENDING":244}. Missing track complete (304/304: 210 staged eligible, 2 candidate-only, 3 fictional/custom, 3 ambiguous, 86 no-asset). Legend restorations: 11 pending. See [progress ledger](mpr10-1/portraits/PROGRESS.md).
+
 ## 2026-12-15 — MPR10.1-A Batch 9: External Verification 1/7 (50/344 verified)
 
 Verified 50/50 existing external Commons portraits (`VERIFIED_EXISTING`: metadata, licence, author, actual image decode, dimensions, SHA256, blur score). Cumulative: Missing 304/304 (210 eligible local, 2 candidate-only, 3 fictional/custom, 3 ambiguous, 86 no-asset); External 50/344 verified (294 pending); Legend restorations 11 pending. See [progress ledger](mpr10-1/portraits/PROGRESS.md). Next: External Verification 2/7 (50).
