@@ -1,3 +1,9 @@
+## 2026-12-15 — Owner decision: roster exclusions at multiplayer reset only
+
+Owner explicitly states existing live World should NOT be changed for six roster exclusions; apply only during separately authorized multiplayer-test World reset/new Genesis. Preserve current save, signed contracts, results and all playable behavior. Keep exact six-ID canonical Genesis filter (637 playable source identities) and test authentic import, dependencies, retained Young Bucks and unrelated people. Remove or disable the unused existing-world retirement/apply adapter and its mock-only tests; no production retirement mechanism needed for this request. Do not run reset now. This supersedes A2 live-retirement work and the subsequent review requirement to repair that adapter for live use. All other MPR10.1 requirements remain pending integration.
+
+Portrait follow-up: 48 outstanding identities with 50 source references recorded in [FOLLOWUP-PORTRAIT-SOURCES.csv](mpr10-1/portraits/FOLLOWUP-PORTRAIT-SOURCES.csv), including 4 licensed photo/crop references. These are not new collected assets: this environment failed to retrieve binary images from Commons/CDNs. Official profiles are reference only with reuse rights unverified; aliases must be confirmed. Keep the 184 staged assets and 114 unresolved count unchanged until actual files are retrieved, decoded, visually checked and approved. Do not restart broad searches or claim reference links are files. Next integration may use existing collector/importer and these specific references. No production mutation, deployment, reset or game code changes.
+
 ## 2026-12-15 — MPR10.1-A2 Complete: 6 roster exclusions, visual audit, promotion sweep, and v2 Legend restorations
 
 Completed all MPR10.1-A2 work on `multiplayer-readiness/mpr10-1-authenticity-assets` with immutable source CSVs and live bundle untouched:
