@@ -1,3 +1,9 @@
+## MPR11 integrated multiplayer beta · 15 December 2026
+
+Use the remote tip of `multiplayer-start/founding-roster-audit` following `458b310e00d2a348e4c25873373aa3aa14a58db2`. The earlier 0248 repair passed rebuild 49640462944. Fresh-only founding, two preparation weeks, commercial competition, Calling in a Favour, private portraits and later claims through seat five are integrated. Signed 320/390 Chromium reached Week 7 with both managers, six real shows, the correct first payment, expired guest deals and zero provider calls. Populated migration replay preserved 2,634 rows.
+
+[Handover, exact-tip gates, signed captures and focused results](multiplayer-start/EVIDENCE.md) · [Active assignment](multiplayer-start/INTEGRATION-ASSIGNMENT.md). Check both GitHub gates and the annual summary on that tip. Continue only a genuine failure. No further exclusions, new public art, live reset, main merge, deployment, cron or paid services.
+
 ## MPR11 combined verification correction
 Exact merge 7eb9cc1 passed focused founding checks (49633740058); full/authentic runs 49633739983/49633739956 stopped at migration 0248 SQL syntax. The prior idempotency edit accidentally collapsed the dollar delimiters; use a named PostgreSQL dollar quote and preserve relation-scoped constraint guard. No gameplay change. Combined exact-tip full and authentic checks still required; MPR10.1 standalone both green. No production action.
 

@@ -33,6 +33,7 @@ export async function requestAdditionalDates(pool:TransactionPool,input:RequestA
        FOR UPDATE`,[input.worldId,input.promotionId,input.contractId]);
      if(contracts.length!==1)throw new Error("Signed contract not found");
      const contract=contracts[0]!;
+     if(input.contractId.startsWith("favour:"))throw Error("Negotiate a new contract for further guest dates.");
      if(contract.family!=="LIMITED_NON_EXCLUSIVE"||contract.remaining_dates===null)
        throw new Error("Only limited non-exclusive contracts can request more dates");
      const clocks=await tx.query<{year:number;week:number}>(`

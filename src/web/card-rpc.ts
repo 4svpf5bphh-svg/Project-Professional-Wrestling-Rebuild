@@ -1,3 +1,4 @@
+import {callInFavour} from "../db/founding-preparation.js";
 import {previewHeadBooker} from "../db/head-booker.js";
 import {readNotebook} from "../db/bookers-notebook-sql.js";
 import {readLockerRoom} from "../db/locker-room.js";
@@ -474,6 +475,12 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
   return spendingPlanAsActor(context,{worldId,promotionId,requestId,
    expectedRevision,weeklyWageLimit:p.weeklyWageLimit as number,
    showTalentLimit:p.showTalentLimit as number,cashReserve:p.cashReserve as number});
+ }
+ if(method==="callInFavour"){
+  if(Object.keys(p).some(k=>!["method","worldId","promotionId","showId","personId","requestId","expectedRevision"].includes(k)))
+   throw Error("Invalid founding guest request");
+  return callInFavour(context.pool,{worldId,promotionId,playerId:context.actor.playerId,
+   requestId,expectedRevision,personId:id("personId")});
  }
  if(method==="signCommercial")
   return signCommercialDealAsActor(context,{worldId,promotionId,requestId,

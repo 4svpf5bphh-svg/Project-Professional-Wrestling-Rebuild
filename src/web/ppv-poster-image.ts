@@ -22,18 +22,23 @@ function animatedPng(input:Buffer){
  return false;
 }
 
-export async function optimisePpvPoster(input:Buffer,contentType:string){
- if(input.length>MAX_POSTER_INPUT_BYTES)throw new InvalidPpvPoster("Choose an image up to 4 MiB.");
+export async function decodeStill(input:Buffer,contentType:string,limit:number){
  const type=imageType(input);
  if(!type||(contentType!=="application/octet-stream"&&contentType!==type))
   throw new InvalidPpvPoster("Choose a JPEG, PNG or WebP image.");
+ const image=sharp(input,{limitInputPixels:limit,failOn:"warning",animated:true});
+ const metadata=await image.metadata();
+ if("image/"+metadata.format!==type||!metadata.width||!metadata.height||
+  metadata.width*metadata.height>limit||(metadata.pages??1)>1||
+  (type==="image/png"&&animatedPng(input)))
+  throw new InvalidPpvPoster("Choose a still image of up to "+limit/1_000_000+" megapixels.");
+ return {image,metadata};
+}
+
+export async function optimisePpvPoster(input:Buffer,contentType:string){
+ if(input.length>MAX_POSTER_INPUT_BYTES)throw new InvalidPpvPoster("Choose an image up to 4 MiB.");
  try{
-  const image=sharp(input,{limitInputPixels:MAX_PIXELS,failOn:"warning",animated:true});
-  const metadata=await image.metadata();
-  if("image/"+metadata.format!==type||!metadata.width||!metadata.height||
-   metadata.width*metadata.height>MAX_PIXELS||(metadata.pages??1)>1||
-   (type==="image/png"&&animatedPng(input)))
-   throw new InvalidPpvPoster("Choose a still image of up to 16 megapixels.");
+  const {image}=await decodeStill(input,contentType,MAX_PIXELS);
   for(const [size,quality] of [[1200,82],[1200,66],[900,66],[640,55]] as const){
    const {data,info}=await image.clone().autoOrient()
     .resize({width:size,height:size,fit:"inside",withoutEnlargement:true})

@@ -55,6 +55,12 @@ const contractsSql=`SELECT service.contract_id,service.person_id,service.promoti
  JOIN ppw_promotions p ON p.world_id=service.world_id AND p.promotion_id=service.promotion_id
  WHERE service.world_id=$1 AND service.person_id=$2 AND service.status='SIGNED'
  ORDER BY service.expires_week_index,service.contract_id LIMIT 100`;
+export async function readContractCandidate(tx:SqlRows,worldId:string,personId:string){
+ const [row]=await tx.query<ProfileRow>(peopleSql,[worldId,personId]);
+ if(!row||row.status==="RETIRED")throw Error("Wrestler unavailable");
+ const signed=await tx.query<ContractRow>(contractsSql,[worldId,personId]);
+ return {status:row.status,person:profile(row),signed,commitments:signed.map(commitment)};
+}
 export interface ManualContractOfferInput {
  worldId:string;playerId:string;promotionId:string;personId:string;sourceContractId?:string|null;
  requestId:string;expectedRevision:number;terms:OfferTerms;finalOfferId?:string;
@@ -93,11 +99,7 @@ export async function submitManualContractOffer(pool:TransactionPool,input:Manua
   if(owner[0]!.administration_since_week!==null&&terms.signingBonus>0&&
    (!final||terms.signingBonus>final.terms.signingBonus))
    throw new Error("Financial administration pauses new signing bonuses");
-  const people=await tx.query<ProfileRow>(peopleSql,[input.worldId,input.personId]);
-  if(people.length!==1||people[0]!.status==="RETIRED")throw new Error("Wrestler unavailable");
-  const p=profile(people[0]!);
-  const signed=await tx.query<ContractRow>(contractsSql,[input.worldId,input.personId]);
-  const commitments=signed.map(commitment);
+  const {person:p,signed,commitments}=await readContractCandidate(tx,input.worldId,input.personId);
   const source=final?final.source_contract_id:input.sourceContractId??null;
   if(signed.some(c=>c.promotion_id===input.promotionId&&c.let_expire&&
    c.start_week_index<=current&&current<=c.expires_week_index&&

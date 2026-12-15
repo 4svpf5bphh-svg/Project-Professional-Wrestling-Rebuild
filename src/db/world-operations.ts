@@ -25,7 +25,7 @@ export async function addPromotion(sql: SqlRows, worldId: string, promotion: Pro
 export async function claimPromotion(
   sql: SqlRows, worldId: string, playerId: string, promotionId: string,
 ): Promise<ClaimOutcome> {
-  const {year,week}=await assertSafeAdmission(sql,worldId,true);
+  const {year,week,preparation_week}=await assertSafeAdmission(sql,worldId,true);
   const membership = await sql.query<{ player_id: string }>(
     "SELECT player_id FROM ppw_memberships WHERE world_id=$1 AND player_id=$2 AND status='ACTIVE'",
     [worldId,playerId],
@@ -53,6 +53,14 @@ export async function claimPromotion(
   await sql.query(`INSERT INTO ppw_promotion_controls(world_id,player_id,promotion_id)
     VALUES ($1,$2,$3) ON CONFLICT (world_id,player_id,promotion_id) DO UPDATE
     SET active=true,tenure_id=gen_random_uuid(),ai_head_booker=false,ai_head_booker_programmes=false`,[worldId,playerId,promotionId]);
+  if(preparation_week){
+    const assigned=await sql.query(`UPDATE ppw_founding_promotions f
+      SET player_id=c.player_id,tenure_id=c.tenure_id FROM ppw_promotion_controls c
+      WHERE f.world_id=$1 AND f.promotion_id=$3 AND f.player_id IS NULL
+       AND c.world_id=f.world_id AND c.promotion_id=f.promotion_id AND c.player_id=$2 AND c.active
+      RETURNING f.promotion_id`,[worldId,playerId,promotionId]);
+    if(!assigned.length)throw new AdmissionError("Only unclaimed founding companies are available during preparation.");
+  }
   await invalidateMembershipVotes(sql,worldId,year,week);
   return { claimed:true };
 }

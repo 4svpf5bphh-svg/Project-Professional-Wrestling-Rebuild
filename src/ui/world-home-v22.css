@@ -282,3 +282,21 @@ html[data-ppw-screen=backstage] body{background:#0b1724!important}
   background:linear-gradient(90deg,#0a182671 34%,#0a182633 66%,transparent 92%)
  }
 }
+
+/* Opening office uses the same Arena Pulse hero and navigation. */
+#game .ppw-home[data-office] .ppw-preparation .showname{font-size:clamp(28px,8vw,42px);text-transform:uppercase}
+#game .ppw-preparation .ppw-prep-cash{font-weight:800;font-size:18px;margin:10px 0 4px}
+#game .ppw-preparation .ppw-prep-copy,#game .ppw-favour p{font-size:14px;line-height:1.46;margin:0;color:#dae7f2}
+#game .ppw-preparation .ppw-prep-copy{max-width:36ch;text-shadow:0 1px 3px #05121f}
+#game .ppw-favour{display:grid;gap:12px;min-width:0;margin:18px 0 10px}
+#game .ppw-favour .sectionhead{margin-bottom:0}
+#game .ppw-favour-row{display:grid;grid-template-columns:60px minmax(0,1fr);align-items:center;gap:10px 13px;padding:13px;border:1px solid #334b61;border-radius:16px;background:linear-gradient(125deg,#192e42,#0a1826)}
+#game .ppw-favour-face{position:relative;display:grid;place-items:center;overflow:hidden;border-radius:10px;background:#253e54;aspect-ratio:3/4;font-weight:800;color:var(--gold)}
+#game .ppw-favour-face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
+#game .ppw-favour-row small{display:block;color:#92d8ed;margin:3px 0 5px}
+#game .ppw-favour-row p{font-size:13px;font-variant-numeric:tabular-nums}
+#game .ppw-favour-row button{grid-column:1/-1;width:100%;border:1px solid #5987a3;background:#133651;color:white}
+#game .ppw-favour button{min-height:44px;overflow-wrap:anywhere;white-space:normal}
+#game .ppw-favour-row button{border-radius:11px;font-weight:700}
+#game .ppw-favour .primary{width:100%}
+#game .ppw-home[data-office].v22-home .ppw-preparation .primary{padding-block:9px;height:auto}

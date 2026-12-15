@@ -273,7 +273,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
   const comparison=current?" Current weekly income is "+money(current.currentWeeklyIncome??current.weeklyIncome)+".":"";
   if(!await confirmAction((term?.name??offerCode)+" · "+money(proposed.weeklyIncome)+" per week for "+
    proposed.termWeeks+" weeks."+comparison+schedule+
-   (view.commercialMarketShared?" Your bid stays sealed until World Lock.":"")+
+   (view.preparationWeek?" Bids close after preparation. A winning agreement starts in Week 1.":view.commercialMarketShared?" Your bid stays sealed until World Lock.":"")+
    (proposed.kind==="SPONSOR"?" "+proposed.obligation:"")+
    (mandate?" The 13-week mandate can reduce the guaranteed uplift or end the deal after notice.":"")+
    (current?" The next term starts after the current one ends.":""),{
@@ -289,7 +289,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     error="The World changed before you signed. Review current offers.";await refresh();
    }else if(receipt.status==="APPLIED"||receipt.status==="REPLAYED"){
     await refresh();commercialNotice=receipt.result?.pending?
-     "Private commercial offer submitted for this World Lock.":
+     (view.preparationWeek?"Bid sealed until Week 1.":"Private commercial offer submitted for this World Lock."):
      "Commercial agreement signed. It will settle with your normal weekly accounts.";
    }else error="The agreement was not accepted.";
   }catch(e){error=e instanceof Error?e.message:"Agreement could not be signed";}
@@ -455,7 +455,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
    el("p","ppw-business-muted",
     view?view.name+" · "+(view.homeMarketName?
       "Based in "+view.homeMarketName+" · ":"")+
-      "Year "+view.year+" / Week "+view.week:
+      (view.preparationWeek?"Preparation "+view.preparationWeek+" of 2":"Year "+view.year+" / Week "+view.week):
      "Your latest accounts, show takings and strength in each territory."));
   if(!ratingsFocused){
    if(port.back&&(port.backLabel||pane==="OVERVIEW"))
@@ -1798,9 +1798,10 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     section.classList.add("ppw-commercial-desk");
     const day=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
     const now=(business.year-1)*52+business.week-1;
+    if(business.preparationWeek)section.append(el("p","ppw-commercial-note","One sealed bid per category across both preparation weeks. Each partner chooses one promotion. Winning terms start in Week 1."));
     for(const bid of business.commercialBids??[]){
      if(bid.kind!==kind)continue;
-     const result=bid.status==="PENDING"?"Sealed until World Lock":
+     const result=bid.status==="PENDING"?(business.preparationWeek?"Sealed until Week 1":"Sealed until World Lock"):
       bid.status==="SIGNED"?"Signed":bid.status==="EXPIRED"?"Expired":"Unavailable at settlement";
      section.append(el("p","ppw-commercial-note",
       (COMMERCIAL_COMPANIES[bid.offerCode]?.name??bid.offerCode)+" · "+result));
@@ -2037,7 +2038,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
        const offeredDay=renewal?.airingDay??identity.preferredDay;
        const offeredHour=renewal?.airingHour===null||renewal?.airingHour===undefined?
         identity.airtime:String(renewal.airingHour).padStart(2,"0")+":00";
-       const offerWeek=now+Number(business.commercialMarketShared||!!ending);
+       const offerWeek=business.preparationWeek?0:now+Number(business.commercialMarketShared||!!ending);
        const signedRivals=(business.partnerInventory??[]).filter(agreement=>
         agreement.kind==="BROADCAST"&&agreement.offerCode!==renewal?.offerCode&&
         agreement.startWeekIndex<=offerWeek&&agreement.endWeekIndex>=offerWeek&&
@@ -2074,7 +2075,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
        if(terms)item.append(el("small","",terms));
       }
       if(port.signCommercial){
-       const sign=button(commercialBusy?"Negotiating…":ending?"Bid for next term":"Sign "+identity.name,
+       const sign=button(commercialBusy?"Negotiating…":ending?"Bid for next term":(business.preparationWeek?"Bid for ":"Sign ")+identity.name,
         ()=>void acceptCommercial(code));
        sign.dataset.ppwAction="primary";
        (sign as HTMLButtonElement).disabled=commercialBusy;

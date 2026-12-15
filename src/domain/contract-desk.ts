@@ -21,7 +21,7 @@ export function contractDeskEntry(c:ContractDeskTerms):ContractDeskEntry {
   const started=c.startWeekIndex===undefined||c.currentWeekIndex>=c.startWeekIndex;
   const expiringSoon=started&&weeksRemaining<=4;
   const renewalEligible=started&&c.status==="SIGNED"&&c.family!=="ONE_OFF"&&weeksRemaining>0;
-  const additionalDatesEligible=started&&c.status==="SIGNED"&&c.family==="LIMITED_NON_EXCLUSIVE"
+  const additionalDatesEligible=!c.contractId.startsWith("favour:")&&started&&c.status==="SIGNED"&&c.family==="LIMITED_NON_EXCLUSIVE"
     &&weeksRemaining>0&&c.remainingDates!==null;
   return {
     contractId:c.contractId,personId:c.personId,name:c.name,family:c.family,

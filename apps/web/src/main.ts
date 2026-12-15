@@ -349,6 +349,9 @@ function accountGlyph(kind:"profile"|"bell"){
  }
  return svg;
 }
+function periodLabel(year:number,week:number,preparation?:number){
+ return preparation?"Preparation · "+preparation+" of 2":"Season "+year+" · Week "+week;
+}
 function updateShellPeriod(year:number,week:number){
  const index=(year-1)*52+week;
  if(index<shellWeekIndex)return;
@@ -357,7 +360,7 @@ function updateShellPeriod(year:number,week:number){
  if(line&&session)line.textContent=(session.ownerName?session.ownerName+" · ":"")+
   "Y"+year+" W"+week+" · "+session.overview.world.name;
  const period=account.querySelector<HTMLElement>(".ppw-v22-period");
- if(period)period.textContent="Season "+year+" · Week "+week;
+ if(period)period.textContent=periodLabel(year,week,session?.overview.world.preparationWeek);
 }
 function updateShellUnread(overview:PlayerWorldOverview,count=unreadNotificationCount(overview)){
  const control=account.querySelector<HTMLButtonElement>(".ppw-shell-inbox");
@@ -837,6 +840,7 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
   if(read)completeGuideFromResults(read);
  };
  const updateGuide=(overview:PlayerWorldOverview)=>{
+  if(overview.world.preparationWeek){guide.remove();return;}
   recoverGuideFromResults(overview.promotion?.latestShows??[]);
   const progress=readGuide(guideKey);
   if(!progress||progress.done)return;
@@ -867,6 +871,7 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
    const changed=updated.world.year!==session.overview.world.year||
     updated.world.week!==session.overview.world.week;
    session.overview=updated;
+   updateShellPeriod(updated.world.year,updated.world.week);
    updateShellUnread(updated);
    updateGuide(updated);
    // No repeated World polling. One Vault check if a shared week's
@@ -938,10 +943,11 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
   }
   case "admin":{
    const context={csrfToken:session.csrfToken,back,
-    onWorldPeriod:(year:number,week:number)=>{
+    onWorldPeriod:(year:number,week:number,preparation?:number)=>{
      if(!view.isConnected||session!==currentSession)return;
      const world=currentSession.overview.world;
-     if(year!==world.year||week!==world.week)invalidateWorkspaceCaches();
+     if(year!==world.year||week!==world.week||preparation!==world.preparationWeek)invalidateWorkspaceCaches();
+     world.preparationWeek=preparation;
      updateShellPeriod(year,week);
     },
     benchmarkOnly:!session.canManualAdvance&&!!session.canAiBenchmark,
@@ -1210,7 +1216,7 @@ async function loadSession(){
    el("small","",(session.ownerName?session.ownerName+" · ":"")+
     "Y"+session.overview.world.year+" W"+
     session.overview.world.week+" · "+session.overview.world.name));
-  const homePeriod=el("span","ppw-v22-period","Season "+session.overview.world.year+" · Week "+session.overview.world.week);
+  const homePeriod=el("span","ppw-v22-period",periodLabel(session.overview.world.year,session.overview.world.week,session.overview.world.preparationWeek));
   brand.append(homePeriod);
   identity.append(logo,el("span","ppw-v22-wordmark","PPW"),brand);
   const actions=el("div","ppw-shell-actions");

@@ -13,7 +13,7 @@ import {sameShowComparisons,type SameShowProviderResult}
  from "../domain/ai-lab-head-to-head.js";
 type ActionPlan={
  year:number;week:number;blockers:string[];
- ready:{phase:string;active:number;regularSubmitted:number;submitted:number;
+ ready:{preparation?:{week:number;revision:number};phase:string;active:number;regularSubmitted:number;submitted:number;
   cleared:number|null;certified:number|null;legacyResolved:number;detailedResolved:number;editorialProgress?:{total:number;completed:number;fallbacks:number;state:"WAITING"|"PROCESSING"|"RECOVERY_AVAILABLE"}};
 };
 type LegendPilot={status:"ARMED"|"CONSUMED"|"CANCELLED";promotionId:string;
@@ -131,7 +131,7 @@ function renderGenerationTrace(root:HTMLElement,trace:GenerationTrace,review:Rec
   textDisclosure("Which card came from where",JSON.stringify(origins,null,2)));
 }
 type Context={csrfToken:string;benchmarkOnly?:boolean;back?:()=>void;
- onWorldPeriod?:(year:number,week:number)=>void;
+ onWorldPeriod?:(year:number,week:number,preparation?:number)=>void;
  worldNavigation?:{book():void;results():void;home():void};
  showtime?:{book():void;results():void;home():void}};
 const el=(tag:string,cls="",text="")=>{
@@ -898,14 +898,14 @@ export async function mountAdminCentre(root:HTMLElement,ctx:Context){
  async function load(focusStatus=false){
   const data=showtime?null:await request("/api/admin","GET",ctx.csrfToken) as AdminData;
   const p=data?.plan??(await request("/api/admin?worldPlan=1","GET",ctx.csrfToken) as {plan:ActionPlan}).plan;
-  if(root.isConnected)ctx.onWorldPeriod?.(p.year,p.week);
-  const ready=p.ready;
+  if(root.isConnected)ctx.onWorldPeriod?.(p.year,p.week,p.ready.preparation?.week);
+  const ready=p.ready,prep=ready.preparation;
   const heading=el("h2","",showtime?"World readiness":"World Control");
   heading.tabIndex=-1;
   world.replaceChildren(heading);
   const status=el("div","ppw-admin-world-data");
   status.dataset.phase=ready.phase.toLowerCase();
-  status.append(el("strong","",`YEAR ${p.year} · WEEK ${p.week} · ${ready.phase}`));
+  status.append(el("strong","",prep?`PREPARATION · ${prep.week} OF 2`:`YEAR ${p.year} · WEEK ${p.week} · ${ready.phase}`));
   const readiness=el("div","ppw-pulse-world-overview");
   for(const [label,value] of [["Active promotions",ready.active],["Submitted shows",ready.submitted]] as const){
    const tile=el("div","ppw-pulse-world-metric");tile.append(el("small","",label),el("strong","",String(value)));readiness.append(tile);
@@ -916,7 +916,10 @@ export async function mountAdminCentre(root:HTMLElement,ctx:Context){
    meter.max=ready.submitted;meter.value=Math.max(0,Math.min(ready.submitted,ready.detailedResolved));
    meter.setAttribute("aria-label","Completed show processing");status.append(meter);
   }
-  if(showtime){
+  if(prep){
+   status.append(el("p","",prep.week===1?"Post founding payroll and overhead. Bids remain sealed for the second week.":
+    "Post the final preparation costs, settle sealed bids and open Week 1. No shows will run."));
+  }else if(showtime){
    const facts=el("ul","ppw-showtime-facts");
    facts.append(el("li","",`${ready.active} active promotions`),
     el("li","",`${ready.submitted} submitted shows`));
@@ -927,27 +930,28 @@ export async function mountAdminCentre(root:HTMLElement,ctx:Context){
     "A stopped run can resume from the last completed World stage."));
   }else{
    status.append(el("p","",ready.phase==="OPEN"?
-    "Advance when ready. With one human player and no show booked, your promotion takes an off-week. The AI World continues.":
+    "Check each manager’s scheduled card before advancing. With one human player and no show booked, your promotion takes an off-week. The AI World continues.":
     "Processing the shared World. A stopped run can resume without replaying completed results."));
   }
   if(ready.phase!=="OPEN")status.append(el("p","",ready.phase==="UPDATING"?
    `Show reports processed: ${ready.editorialProgress?.completed??0}/${ready.editorialProgress?.total??0}. Public news follows.`:
    `Completed shows: ${ready.detailedResolved}/${ready.submitted}`));
-  else if(!showtime)status.append(el("p","","No automatic deadline during the solo playtest."));
+  else if(!showtime)status.append(el("p","","Readiness alone never advances the World."));
   const progress=ready.editorialProgress;
   if(progress?.state==="PROCESSING")status.append(el("p","","An editorial attempt is in progress."));
   if(progress?.state==="RECOVERY_AVAILABLE")status.append(el("p","","The previous attempt expired. Resume World Updating to recover."));
   if(progress?.fallbacks)status.append(el("p","",`${progress.fallbacks} show reports use certified results as fallback.`));
-  if(p.blockers.length)status.append(el("p","ppw-admin-warning",`Needs attention: ${p.blockers.join(", ").replaceAll("_"," ")}`));
+  if(!prep&&p.blockers.length)status.append(el("p","ppw-admin-warning",`Needs attention: ${p.blockers.join(", ").replaceAll("_"," ")}`));
   const actions=el("div","ppw-admin-actions");
   const info=el("p","ppw-admin-message","");
   info.setAttribute("role","status");
   if(lastNotice)message(info,lastNotice,lastError);
-  const advance=el("button","ppw-admin-primary",p.ready.phase==="UPDATING"?"Resume World Updating":"Advance Week") as HTMLButtonElement;
+  const advance=el("button","ppw-admin-primary",prep?(prep.week===1?"Advance preparation":"Open Week 1"):p.ready.phase==="UPDATING"?"Resume World Updating":"Advance Week") as HTMLButtonElement;
   advance.type="button";
   advance.onclick=async()=>{
    if(busy)return;
-   if(ready.phase==="OPEN"&&!await confirmAction(`Advance from Week ${p.week}? The shared World will check confirmed cards before running eligible shows. If you are the only manager and have no show, your promotion may take an off-week.`,
+   if(prep&&!await confirmAction("Charge this week’s founding wages and overhead? "+(prep.week===1?"Bids remain sealed.":"Commercial bidding and guest selection will close."),{title:"Finish preparation week "+prep.week+"?",confirm:"Confirm advance"}))return;
+   if(!prep&&ready.phase==="OPEN"&&!await confirmAction(`Advance from Week ${p.week}? The shared World will check confirmed cards before running eligible shows. If you are the only manager and have no show, your promotion may take an off-week.`,
     {title:"Advance the shared World?",confirm:"Advance Week"}))return;
    if(busy||!advance.isConnected)return;
    busy=true;advance.disabled=true;
@@ -957,7 +961,7 @@ export async function mountAdminCentre(root:HTMLElement,ctx:Context){
     // One operator press; the existing server certifies a bounded six-stage
     // batch each time. Loop over batches without adding a timer or cron.
     for(let batch=0;batch<24;batch++){
-     const result=await request("/api/playtest-week","POST",ctx.csrfToken,{
+     const result=await request("/api/playtest-week","POST",ctx.csrfToken,prep?{confirm:"ADVANCE_PREPARATION",week:prep.week,expectedRevision:prep.revision}:{
       confirm:"ADVANCE_SHARED_WORLD",year:p.year,week:p.week
      }) as {status:"PUBLISHED"|"BLOCKED"|"LIMIT_REACHED";
       steps:{action:string;status:string}[];blockers:string[];
@@ -965,7 +969,7 @@ export async function mountAdminCentre(root:HTMLElement,ctx:Context){
      usedFallback ||= result.editorial?.state==="FALLBACK";
      if(result.status==="PUBLISHED"){
       publishedWeek=true;
-      message(info,usedFallback?"Week advanced. Certified results and news are available where editorial could not finish.":
+      message(info,prep?(prep.week===1?"Preparation week 2 is open.":"Week 1 is open. Review your bids and plan your show."):usedFallback?"Week advanced. Certified results and news are available where editorial could not finish.":
        "Week advanced. The next playable week is ready.");finished=true;break;
      }
      if(result.status==="BLOCKED"){

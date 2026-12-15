@@ -1,3 +1,7 @@
+# Current handover · MPR11 integrated beta
+
+Follow [CURRENT](CURRENT.md), the [active assignment](multiplayer-start/INTEGRATION-ASSIGNMENT.md) and [MPR11 evidence](multiplayer-start/EVIDENCE.md) on `multiplayer-start/founding-roster-audit`. Earlier handovers below are historical.
+
 # PPW start/resume — MPR10.1 final integration
 
 ## 2026-12-15 — MPR10.1 matched annual evidence

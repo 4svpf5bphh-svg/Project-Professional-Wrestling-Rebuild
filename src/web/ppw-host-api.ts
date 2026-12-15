@@ -1,3 +1,4 @@
+import {advancePreparation} from "../db/founding-preparation.js";
 import {publishedShowSql} from "../db/published-show-sql.js";
 /** Vercel Node function adapter: session and World selection are server-owned.
  * Does NOT create or migrate Worlds, start a scheduler or connect to old Neon.
@@ -212,7 +213,7 @@ export async function handlePpwHostApi(req:Request,posterStorage?:PpvPosterStora
     }
     return response;
    }
-   if(path==="/api/card"&&post&&!routeUrl.searchParams.has("poster")){
+   if(path==="/api/card"&&post&&!routeUrl.searchParams.has("poster")&&!routeUrl.searchParams.has("portrait")){
     const declared=Number(req.headers.get("content-length")??"0");
     if(Number.isSafeInteger(declared)&&declared<=131072){
      const command=await limitedBody(req.clone(),131072);
@@ -713,6 +714,13 @@ async function handleSignedHost(req:Request,pool:TransactionPool,basePool:Transa
   if(!allow("manual:"+cfg.worldId,40,10*60_000))
    return json(429,{error:"Wait before continuing World resolution"});
   const b=await limitedBody(req);
+  if(b?.confirm==="ADVANCE_PREPARATION"&&(b.week===1||b.week===2)&&Number.isSafeInteger(b.expectedRevision)){
+   try{
+    const result=await advancePreparation(pool,cfg.worldId,b.week,b.expectedRevision as number);
+    if(result.status==="STALE")return json(409,{error:"Preparation changed. Refresh the Control Room."});
+    return json(200,{status:"PUBLISHED",steps:[],blockers:[],...result.result});
+   }catch{return json(409,{error:"Check both founding claims and refresh the Control Room."});}
+  }
   if(!b||b.confirm!=="ADVANCE_SHARED_WORLD"||
    !Number.isSafeInteger(b.year)||!Number.isSafeInteger(b.week))
    return json(400,{error:"Confirm the exact shared World week before advancing"});
@@ -742,6 +750,12 @@ async function handleSignedHost(req:Request,pool:TransactionPool,basePool:Transa
  }
  if(path==="/api/results-commentary")return signedResultsCommentary(req,pool,cfg,user,post);
  if(path==="/api/card"){
+  if(routeUrl.searchParams.has("portrait")){
+   if(post&&!csrf(req,user))return json(403,{error:"Invalid session"});
+   if(!allow("portrait:"+user.playerId,40,60_000))return json(429,{error:"Too many portrait requests."});
+   const {handlePrivatePortrait}=await import("./private-portrait-http.js");
+   return handlePrivatePortrait(req,pool,{worldId:cfg.worldId,playerId:user.playerId},routeUrl.searchParams);
+  }
   if(routeUrl.searchParams.has("poster"))return signedPosterRequest(req,pool,cfg,user,routeUrl,posterStorage);
   return signedCardRequest(req,pool,cfg,user,posterStorage);
  }

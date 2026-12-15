@@ -50,7 +50,7 @@ export function createCardClient(scope:CardSessionScope,
   return latest;
  };
  async function request(method:string,extra:Record<string,unknown>){
-  if(!["overview","setRightHand","rightHandHistory","rightHandResults","setSharedDarkWeek","dismissAttention","dismissAttentionBatch","load","talent","previewHeadBooker","save","ready","creativeConsent","results","programmes","startProgramme","endProgramme","saveProgrammeCreativeIntent","planProgrammeFinale","chooseProgrammeDirection","standingProgrammeConsent","stables","createStable",
+  if(!["overview","callInFavour","setRightHand","rightHandHistory","rightHandResults","setSharedDarkWeek","dismissAttention","dismissAttentionBatch","load","talent","previewHeadBooker","save","ready","creativeConsent","results","programmes","startProgramme","endProgramme","saveProgrammeCreativeIntent","planProgrammeFinale","chooseProgrammeDirection","standingProgrammeConsent","stables","createStable",
    "addStableMember","removeStableMember","disbandStable","setStableRole","stableChoices",
    "workingConnections","persona","requestPersona","backstage","markBackstageRead",
    "markBackstageWorldRead","chooseBackstageStoryFollowUp","respondBackstageNetwork","respondBackstageStaff","respondBackstageDisagreement","respondBackstageFreeAgent","respondPartnerMediation","respondBackstageCurveball",

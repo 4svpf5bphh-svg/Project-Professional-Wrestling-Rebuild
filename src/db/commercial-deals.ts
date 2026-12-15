@@ -1,4 +1,4 @@
-import {foundingCommercialReferenceSql} from "./founding-commercial-reference.js";
+import {foundingCommercialReferenceSql,preparationMarketSql,humanCommercialOffers} from "./founding-commercial-reference.js";
 import {weekDateRangeSql} from "./week-date-sql.js";
 /** Phase 6 commercial deals: one World clock, existing finance projection.
  * Offers are generated from completed show evidence, never from a client price.
@@ -11,7 +11,7 @@ import {commercialPartnerFit} from "../domain/commercial-ai-market.js";
 import {applyWorldCommand} from "./world-commands.js";
 import type {BroadcasterMandate} from "../domain/broadcaster-mandates.js";
 import type {TransactionPool} from "./transaction.js";
-import {commercialOffers,COMMERCIAL_COMPANIES,type CommercialKind,type CommercialEvidence}
+import {COMMERCIAL_COMPANIES,type CommercialKind,type CommercialEvidence}
  from "../domain/commercial-offers.js";
 
 export type CommercialDeal={
@@ -32,16 +32,16 @@ export async function signCommercialDeal(pool:TransactionPool,input:CommercialSi
   commandType:"SIGN_COMMERCIAL_DEAL",requiresOpenWeek:true,
   execute:async tx=>{
    const rows=await tx.query<CommercialEvidence&{year:number;week:number;
-    management_mode:string;existing_kinds:string[];shared:boolean;
+    management_mode:string;existing_kinds:string[];shared:boolean;preparation_week:number|null;founding:boolean;
     finishing:{kind:CommercialKind;baselineIncome:number;baselineReach:number|null;airingDay:number|null;airingHour:number|null;offerCode:string;mandateProgress:BroadcasterMandate|null}[];
     recentTvEpisodes:number;averageTvRating:number|null;
     recentPremiumShows:number;averagePpvBuys:number|null;
     competition:PromotionCompetitionCard|null}>(`
     SELECT w.year,w.week,p.management_mode,p.tier,p.media_reach AS "mediaReach",
-     ${sharedManagerMarketSql} AS shared,
+     (w.preparation_week IS NOT NULL OR ${sharedManagerMarketSql}) AS shared,
      p.weekly_media_income::numeric::float8 AS "weeklyMediaIncome",
      p.weekly_sponsor_income::numeric::float8 AS "weeklySponsorIncome",
-     ${foundingCommercialReferenceSql},
+     ${foundingCommercialReferenceSql},${preparationMarketSql},
      coalesce(results.completed,0)::integer AS "completedShows",
      results.crowd::float8 AS "averageCrowd",
      results.tv_episodes AS "recentTvEpisodes",
@@ -94,7 +94,7 @@ export async function signCommercialDeal(pool:TransactionPool,input:CommercialSi
    const media=finishingTv?.baselineIncome??p.weeklyMediaIncome;
    const sponsor=finishingSponsor?.baselineIncome??p.weeklySponsorIncome;
    const reach=finishingTv?.baselineReach??p.mediaReach;
-   const valid=commercialOffers({...p,mediaReach:reach,weeklyMediaIncome:media,
+   const valid=humanCommercialOffers(p,{...p,mediaReach:reach,weeklyMediaIncome:media,
     weeklySponsorIncome:sponsor,currentWeekIndex:start,
     renewingBroadcaster:finishingTv}).find(x=>x.code===input.offerCode);
    if(!valid)throw new Error("This commercial offer is no longer available");
@@ -108,7 +108,7 @@ export async function signCommercialDeal(pool:TransactionPool,input:CommercialSi
     SELECT promotion_id FROM ppw_commercial_deals
     WHERE world_id=$1 AND offer_code=$2 AND status='ACTIVE' AND end_week_index>=$3
     ORDER BY promotion_id LIMIT 1
-   `,[input.worldId,valid.code,start+(sealed?1:0)]);
+   `,[input.worldId,valid.code,start+(sealed&&!p.preparation_week?1:0)]);
    if(held.length)throw new Error(
     "This partner already has an exclusive agreement in your World");
    const baselineIncome=valid.kind==="BROADCAST"?
@@ -124,7 +124,7 @@ export async function signCommercialDeal(pool:TransactionPool,input:CommercialSi
    const airingDay=valid.kind==="BROADCAST"?sameSlot?.airingDay??time?.preferredDay??5:null;
    const airingHour=valid.kind==="BROADCAST"?
     sameSlot?.airingHour??Number(time?.airtime.slice(0,2)??"20"):null;
-   const effectiveStart=start+(sealed?1:0);
+   const effectiveStart=start+(sealed&&!p.preparation_week?1:0);
    if(airingDay!==null){
     // Reconcile existing TV plans before signing, never quietly move a
     // player's submitted card into an unexpected broadcast slot.

@@ -1,3 +1,5 @@
+import {createHash} from 'node:crypto';
+import {OWNER_EXCLUDED_WRESTLER_IDS} from '../src/domain/owner-roster-exclusions.js';
 import assert from 'node:assert/strict';
 import {balanceFounders} from './balance-founding-rosters.mjs';
 import {foundingCommercialOffers} from '../src/domain/commercial-offers.js';
@@ -20,14 +22,36 @@ const commitment=c=>({contractId:c.id,family:c.family,status:c.status,
  * No normal recruitment acceptance or commercial deal is simulated.
  */
 export function previewFoundingGenesis(raw,excluded,selected){
+ assert.equal(excluded.length,100,'unreviewed exclusion list');
+ return assemble(raw,excluded,selected);
+}
+
+// Only the reviewed factory export is eligible for the opt-in founding import.
+// The other 94 provisional exclusions stay in the World and on their contracts.
+export function deriveFoundingGenesis(raw,selected){
+ assert.equal(createHash('sha256').update(JSON.stringify(raw)).digest('hex'),
+  '3da0f52c7cd126858230025cccf4a2aae3fc9d71a20ef063733413f438d95d43',
+  'Expected the reviewed fresh original-main 20261019 factory export');
+ const {source,receipt}=assemble(raw,[...OWNER_EXCLUDED_WRESTLER_IDS],selected,['person-0434','person-0436']);
+ return {source,founders:receipt.founders.map(f=>({
+  promotion:f.promotionId,bonus:f.newRecruitmentBonus,
+  grants:source.contracts.filter(c=>c.promotionId===f.promotionId&&c.status==='SIGNED'),
+  guests:f.favourMenu.map(({id,name,division,market})=>({id,name,division,terms:{
+   family:'LIMITED_NON_EXCLUSIVE',roleExpectation:'SPECIAL_ATTRACTION',creativeControl:'NONE',
+   startWeekIndex:0,termWeeks:6,dateEntitlement:3,weeklyGuarantee:Math.round(market*.2),
+   appearanceFee:market,signingBonus:market
+  }}))
+ }))};
+}
+
+function assemble(raw,excluded,selected,reviewedProspects){
  assert.deepEqual(raw.world.currentDate,{year:1,week:1,day:1},'fresh factory only');
  assert.equal(raw.world.seed,20261019,'unreviewed factory seed');
  assert.equal(raw.people.length,643,'unreviewed factory population');
- assert.equal(excluded.length,100,'unreviewed exclusion list');
  assert.equal(selected.length,2,'two founders only');
  assert.equal(new Set(selected).size,2,'distinct founders');
  const source=structuredClone(raw), worldId=source.world.id;
- const result=balanceFounders(raw,excluded);
+ const result=balanceFounders(raw,excluded,reviewedProspects);
  const pair=result.pairs.find(p=>p.promotions.every(id=>selected.includes(id)));
  assert(pair,'ineligible founding pair');
  const chosen=new Set(pair.promotions),cut=new Set(excluded);
@@ -155,7 +179,7 @@ export function previewFoundingGenesis(raw,excluded,selected){
  // Reuse the actual runtime import validator, including personas, rights,
  // affiliations, identities and global exclusive contracts.
  const projection=projectOriginalGenesis(source);
- assert.equal(projection.people.length,543,'projection excluded unexpected people');
+ assert.equal(projection.people.length,643-cut.size,'projection excluded unexpected people');
  for(const founder of founders){
   const contracts=projection.contracts.filter(c=>c.promotion===founder.promotionId&&c.status==='SIGNED');
   assert.equal(contracts.length,16);

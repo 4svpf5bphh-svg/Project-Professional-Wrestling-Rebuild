@@ -4,7 +4,7 @@
  */
 import {readFile,stat} from "node:fs/promises";
 import {postgresPool} from "../src/db/postgres.js";
-import {importOriginalGenesis} from "../src/db/import-original-genesis.js";
+import {importFoundingGenesis,importOriginalGenesis} from "../src/db/import-original-genesis.js";
 import {projectOriginalGenesis,type OriginalGenesisSource}
  from "../src/domain/original-genesis-projection.js";
 import {requirePreviewGenesisPermission,parsePreviewGenesisArgs}
@@ -15,7 +15,8 @@ async function main(){
   console.log("PPW_PLAYTEST_DB_URL=<isolated DSN> PPW_PLAYTEST_WORLD_ID=<id> "+
    "PPW_GENESIS_IMPORT_AUTHORIZED=YES npm run playtest:genesis -- "+
    "--world <id> --source <fresh-original-main-export.json> "+
-   "--confirm-world <id> --confirm-host <db-hostname>");
+   "--confirm-world <id> --confirm-host <db-hostname> "+
+   "[--founders promotion-009,promotion-010 with PPW_FOUNDING_IMPORT_AUTHORIZED=CREATE_FRESH_FOUNDING_WORLD]");
   return;
  }
  const args=parsePreviewGenesisArgs(process.argv.slice(2));
@@ -31,6 +32,10 @@ async function main(){
   confirmationWorld:args.confirmationWorld,
   confirmationHost:args.confirmationHost
  });
+ const foundingApproval=process.env.PPW_FOUNDING_IMPORT_AUTHORIZED;
+ if(args.founders&&foundingApproval!=="CREATE_FRESH_FOUNDING_WORLD")
+  throw Error("Separate approval required for a fresh founding World");
+ if(!args.founders&&foundingApproval)throw Error("Specify the founding pair or remove the founding approval");
  const file=await stat(args.source);
  if(!file.isFile()||file.size>16_000_000||file.size<100)
   throw new Error("Fresh Genesis source must be a local JSON file under 16 MB");
@@ -51,8 +56,11 @@ async function main(){
  // The imported rows are one atomic transaction with a unique World key.
  const db=postgresPool(dsn,2);
  try{
-  const created=await importOriginalGenesis(db.pool,input);
+  const created=args.founders&&foundingApproval==="CREATE_FRESH_FOUNDING_WORLD"?
+   await importFoundingGenesis(db.pool,input,args.founders,foundingApproval):
+   await importOriginalGenesis(db.pool,input);
   console.log(JSON.stringify({status:"GENESIS_CREATED",databaseHost:uri.hostname,
+   ...(args.founders?{founders:args.founders,preparationWeek:1}:{}),
    worldId:created.worldId,promotions:created.promotions,
    wrestlers:created.people,venues:created.venues,contracts:created.contracts,
    championships:created.championships}));

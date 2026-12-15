@@ -28,3 +28,10 @@ test("import never silently falls back to the live application database or anoth
  ])assert.throws(()=>requirePreviewGenesisPermission({...scope,...change}),
   /explicit Genesis import approval/);
 });
+test("founding bootstrap accepts only a distinct, named independent pair",()=>{
+ assert.deepEqual(parsePreviewGenesisArgs([...args,"--founders","promotion-009,promotion-013"]).founders,
+  ["promotion-009","promotion-013"]);
+ for(const pair of ["promotion-001,promotion-012","promotion-010,promotion-010","promotion-012",
+   "promotion-009,promotion-010,promotion-011"])
+  assert.throws(()=>parsePreviewGenesisArgs([...args,"--founders",pair]));
+});

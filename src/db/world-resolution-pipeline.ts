@@ -24,7 +24,7 @@ import {inspectWorldArbitrationRecovery} from "./world-arbitration-coordinator.j
 import {settlePendingWorldContracts} from "./world-contract-desk-resolution.js";
 import type {RemediationChoice} from "../domain/resource-remediation.js";
 export type ResolutionReadiness={
- year:number;week:number;phase:string;active:number;submitted:number;regularSubmitted:number;
+ preparation?:{week:number;revision:number};year:number;week:number;phase:string;active:number;submitted:number;regularSubmitted:number;
  showEconomicsEnabled:boolean;
  cleared:number|null;certified:number|null;legacyResolved:number;
  detailedResolved:number;blockers:string[];fallbackPending?:boolean;editorialProgress?:{total:number;completed:number;fallbacks:number;state:"WAITING"|"PROCESSING"|"RECOVERY_AVAILABLE"};
@@ -34,8 +34,8 @@ export async function inspectWorldResolutionReadiness(
 ):Promise<ResolutionReadiness>{
  if(!worldId)throw new Error("World ID required");
  return withWorldTransaction(pool,async tx=>{
-  const w=await tx.query<{year:number;week:number;phase:string;show_economics_enabled:boolean}>(
-   "SELECT year,week,phase,show_economics_enabled FROM ppw_worlds WHERE world_id=$1 FOR UPDATE",[worldId]);
+  const w=await tx.query<{year:number;week:number;phase:string;preparation_week:number|null;revision:string;show_economics_enabled:boolean}>(
+   "SELECT year,week,phase,preparation_week,revision,show_economics_enabled FROM ppw_worlds WHERE world_id=$1 FOR UPDATE",[worldId]);
   if(w.length!==1)throw new Error("World not found");
   const {year,week,phase}=w[0]!;
   if(phase==="UPDATING"){
@@ -110,6 +110,7 @@ export async function inspectWorldResolutionReadiness(
   if(r.legacy_resolved>r.submitted||r.detailed_resolved>r.submitted)
    blockers.push("EXCESS_RESOLUTION_RECEIPTS");
   return {year,week,phase,showEconomicsEnabled:w[0]!.show_economics_enabled===true,
+   ...(w[0]!.preparation_week?{preparation:{week:w[0]!.preparation_week,revision:Number(w[0]!.revision)}}:{}),
    active:r.active,submitted:r.submitted,regularSubmitted:r.regular_submitted,fallbackPending:r.fallback_pending,
    cleared:r.cleared,certified:r.certified,legacyResolved:r.legacy_resolved,
    detailedResolved:r.detailed_resolved,blockers};

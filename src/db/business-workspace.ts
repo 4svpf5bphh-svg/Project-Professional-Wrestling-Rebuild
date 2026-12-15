@@ -1,4 +1,4 @@
-import {foundingCommercialReferenceSql} from "./founding-commercial-reference.js";
+import {foundingCommercialReferenceSql,preparationMarketSql,humanCommercialOffers} from "./founding-commercial-reference.js";
 import {originalAnnualTier,promotionOperatingScale} from "../domain/living-career.js";
 import {productionVenueScale} from "../domain/event-financial-preview.js";
 import {rightHandColumn,rightHandView,type RightHandRow} from "./right-hand.js";
@@ -22,7 +22,7 @@ import {weekDateRangeSql} from "./week-date-sql.js";
  */
 import type {TransactionPool} from "./transaction.js";
 import {withSqlClient} from "./postgres.js";
-import {commercialOffers} from "../domain/commercial-offers.js";
+
 import {earnedPromotionIdentity} from "../domain/earned-promotion-identity.js";
 import {assessBroadcastNetwork} from "../domain/broadcast-network-review.js";
 import {promotionCompetitionProjectionSql,type PromotionCompetitionCard}
@@ -48,7 +48,7 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
   v.length>0&&v.length<=200))throw new Error("Invalid business scope");
  return withSqlClient(pool,async tx=>{
   const rows=await tx.query<{
-   year:number;week:number;revision:number|string;phase:string;shared:boolean;name:string;tier:ShowTier;kp_style:string|null;
+   year:number;week:number;revision:number|string;phase:string;shared:boolean;preparation_week:number|null;founding:boolean;name:string;tier:ShowTier;kp_style:string|null;
    home_market_name:string|null;media_reach:number|null;
    cash:string;debt:string;weekly_media_income:string|null;
    weekly_sponsor_income:string|null;weekly_fixed_overhead:string|null;
@@ -86,7 +86,7 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
     endWeekIndex:number;kind:"BROADCAST"|"SPONSOR"}[];
   }>(`
    SELECT w.year,w.week,w.revision,w.phase,
-    ${rightHandColumn("w","p.promotion_id","$2","'FINANCE'")},${sharedManagerMarketSql} AS shared,p.name,p.tier,p.cash::text,p.debt::text,
+    ${rightHandColumn("w","p.promotion_id","$2","'FINANCE'")},(w.preparation_week IS NOT NULL OR ${sharedManagerMarketSql}) AS shared,p.name,p.tier,p.cash::text,p.debt::text,
     (SELECT k.style FROM ppw_kp_promotion_styles k WHERE k.world_id=p.world_id
      AND k.promotion_id=p.promotion_id AND k.player_id=$2) AS kp_style,
      p.media_reach,p.house_style,p.booking_philosophy,
@@ -94,7 +94,7 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
       WHERE market.world_id=p.world_id
        AND market.market_id=p.home_market_id) AS home_market_name,
      p.weekly_media_income::text,p.weekly_sponsor_income::text,
-     ${foundingCommercialReferenceSql},
+     ${foundingCommercialReferenceSql},${preparationMarketSql},
      p.weekly_fixed_overhead::text,p.last_weekly_net::text,
      CASE WHEN w.show_economics_enabled THEN survival.overhead_scale_basis::float8 END AS overhead_basis,
      CASE WHEN w.show_economics_enabled AND survival.overhead_scale_basis IS NULL
@@ -500,7 +500,7 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
     premiumReceipts.length:null;
   const finishingTv=w.commercial_deals.find(d=>d.kind==="BROADCAST"&&d.endWeekIndex===now);
   const finishingSponsor=w.commercial_deals.find(d=>d.kind==="SPONSOR"&&d.endWeekIndex===now);
-  const allQualified=commercialOffers({
+  const allQualified=humanCommercialOffers(w,{
    tier:w.tier,mediaReach:finishingTv?.baselineReach??w.media_reach,
    weeklyMediaIncome:finishingTv?.baselineIncome??weeklyMedia,
    weeklySponsorIncome:finishingSponsor?.baselineIncome??weeklySponsor,completedShows:certified.length,
@@ -515,7 +515,7 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
    !w.commercial_deals.some(d=>d.kind===offer.kind&&d.endWeekIndex>now)&&
    !w.commercial_bids.some(b=>b.kind===offer.kind&&b.status==="PENDING")&&
    !w.world_partner_claims.some(held=>held.offerCode===offer.code&&
-    held.endWeekIndex>=now+Number(w.shared||!!(offer.kind==="BROADCAST"?finishingTv:finishingSponsor))));
+    held.endWeekIndex>=now+Number(!w.preparation_week&&(w.shared||!!(offer.kind==="BROADCAST"?finishingTv:finishingSponsor)))));
   const edition=w.ratings_editorial;
   const ratingStory=edition?readWeeklyRatingsStory(edition.story,edition.year,edition.week):null;
   const ratingCopy=ratingStory&&edition?validateWeeklyStoryCopy(ratingStory,edition.copy):null;
@@ -525,6 +525,7 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
     ...(ratingCopy?.commentary?{commentary:ratingCopy.commentary}:{})}}:{};
   return {
    ...ratingsEditorial,...rightHandView(w.right_hand),
+   ...(w.preparation_week?{preparationWeek:w.preparation_week}:{}),
    name:w.name,tier:w.tier,year:w.year,week:w.week,phase:w.phase,
    competition:w.cp??null,
    kpBrandStyle:w.kp_style,creativeIdentity,

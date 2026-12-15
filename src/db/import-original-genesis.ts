@@ -12,7 +12,21 @@ import {CANONICAL_GENESIS_PLAYABLE_POPULATION,filterExcludedGenesisSource} from 
 
 import {authenticShowSeries} from "../domain/show-calendar.js";
 
-export async function importOriginalGenesis(pool:TransactionPool,source:OriginalGenesisSource){
+/** Trusted bootstrap only. No client manifests, user IDs, prices or overwrite path. */
+export async function importFoundingGenesis(pool:TransactionPool,raw:OriginalGenesisSource,
+ selected:readonly [string,string],authorization:"CREATE_FRESH_FOUNDING_WORLD"){
+ if(authorization!=="CREATE_FRESH_FOUNDING_WORLD")throw Error("Explicit fresh founding authorisation required");
+ const {deriveFoundingGenesis}=await import("../../scripts/preview-founding-genesis.mjs");
+ const {source,founders}=deriveFoundingGenesis(raw,selected);
+ return insertGenesis(pool,source,founders);
+}
+
+export function importOriginalGenesis(pool:TransactionPool,source:OriginalGenesisSource){
+ return insertGenesis(pool,source);
+}
+
+async function insertGenesis(pool:TransactionPool,source:OriginalGenesisSource,
+ founders?:ReturnType<typeof import("../../scripts/preview-founding-genesis.mjs").deriveFoundingGenesis>["founders"]){
  // Verify the complete input BEFORE acquiring a PostgreSQL connection.
  const g=projectOriginalGenesis(filterExcludedGenesisSource(source));
  const canonical=g.people.length===CANONICAL_GENESIS_PLAYABLE_POPULATION&&g.promotions.length===13;
@@ -255,6 +269,18 @@ export async function importOriginalGenesis(pool:TransactionPool,source:Original
   `,[g.world.id,JSON.stringify(series)]);
   if(canonical)
    await tx.query("SELECT ppw_seed_wrestling_managers($1)",[g.world.id]);
+  if(founders){
+   if(!canonical||series.length===0)throw Error("Incomplete founding World");
+   const saved=await tx.query(`
+    WITH prepared AS (
+     UPDATE ppw_worlds SET preparation_week=1 WHERE world_id=$1 RETURNING world_id
+    )
+    INSERT INTO ppw_founding_promotions(world_id,promotion_id,grants,recruitment_bonus,guests)
+    SELECT world_id,x.promotion,x.grants,x.bonus,x.guests FROM prepared CROSS JOIN
+     jsonb_to_recordset($2::jsonb) x(promotion text,grants jsonb,bonus bigint,guests jsonb)
+    RETURNING promotion_id`,[g.world.id,JSON.stringify(founders)]);
+   if(saved.length!==2)throw Error("Incomplete founding manifest");
+  }
   return {worldId:g.world.id,promotions:g.promotions.length,people:g.people.length,
    venues:g.venues.length,contracts:g.contracts.length,
    markets:g.markets.length,promotionMarketStates:g.promotionMarketStates.length,
@@ -262,7 +288,7 @@ export async function importOriginalGenesis(pool:TransactionPool,source:Original
    personas:g.personas.length,tagTeams:g.teams.length,
    teamMembers:g.teamMemberships.length,
    rosterAffiliations:g.rosterAffiliations.length,
-   sqlStatements:10+Number(series.length>0)+Number(g.personas.length>0)+
+   sqlStatements:10+Number(!!founders)+Number(series.length>0)+Number(g.personas.length>0)+
     Number(g.teams.length>0)+Number(g.teamMemberships.length>0)+
     Number(g.rosterAffiliations.length>0)};
  });

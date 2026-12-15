@@ -421,3 +421,9 @@ body:has(.ppw-profile-overlay){overflow:hidden}
 }
 .ppw-development :is(summary,.ppw-profile-action){min-height:44px}
 .ppw-development summary{align-content:center}
+
+.ppw-private-portrait{padding:0 12px;border:1px solid #34556e;border-radius:12px;background:#101e2d;color:#dce8f1;min-width:0}
+.ppw-private-portrait summary{cursor:pointer;padding:13px 0;color:#9fdef7;font-weight:700;font-size:14px}
+.ppw-private-portrait p{font-size:13px;line-height:1.5;margin:0 0 10px}
+.ppw-private-portrait input,.ppw-private-portrait button{max-width:100%;min-height:44px;margin-bottom:10px;font-size:16px}
+.ppw-private-portrait input::file-selector-button{min-height:44px;border:0;border-radius:10px;background:#ffcf65;color:#11202f;font-weight:700;padding:0 12px}

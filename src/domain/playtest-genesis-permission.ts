@@ -19,7 +19,7 @@ export function parsePreviewGenesisArgs(args:readonly string[]){
  const parsed=new Map<string,string>();
  for(let i=0;i<args.length;i++){
   const key=args[i]!,value=args[++i];
-  if(!choices.has(key)||parsed.has(key)||typeof value!=="string"||
+  if((!choices.has(key)&&key!=="--founders")||parsed.has(key)||typeof value!=="string"||
    value.length===0||value.startsWith("--"))
    throw new Error("Unknown, repeated or missing Genesis argument: "+key);
   parsed.set(key,value);
@@ -30,6 +30,9 @@ export function parsePreviewGenesisArgs(args:readonly string[]){
  if(!/^[a-zA-Z0-9_.:-]{1,100}$/.test(worldId)||
   source.length>500||!source.trim())
   throw new Error("Invalid Genesis source or World identity");
- return {worldId,source,confirmationWorld:parsed.get("--confirm-world")!,
+ const founders=parsed.get("--founders")?.split(",");
+ if(founders&&(founders.length!==2||new Set(founders).size!==2||
+   founders.some(id=>!/^promotion-0(?:09|1[0-3])$/.test(id))))throw Error("Choose two different founding companies");
+ return {worldId,source,...(founders?{founders:founders as [string,string]}:{}),confirmationWorld:parsed.get("--confirm-world")!,
   confirmationHost:parsed.get("--confirm-host")!};
 }

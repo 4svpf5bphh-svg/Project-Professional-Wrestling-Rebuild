@@ -1,3 +1,4 @@
+import {privatePortraitUrl} from "../domain/private-portrait.js";
 import {labelPressAction} from "../ui/press-progress.js";
 import type {PosterEditReply,PosterMutation} from "../ui/custom-ppv-poster.js";
 import {clearLegendRevealPortal} from "../ui/legend-reveal-portal.js";
@@ -501,6 +502,13 @@ function wrestlerProfilePort(call:ReturnType<typeof createCardClient>,
  };
  return {
   load:personId=>call("wrestlerProfile",{personId}),
+  portraitUrl:(personId,revision)=>privatePortraitUrl(scope.worldId,scope.promotionId,personId,revision),
+  async setPortrait(personId,revision,file){
+   const url=privatePortraitUrl(scope.worldId,scope.promotionId,personId,revision,file?"upload":"remove");
+   const result=await fetch(url,{method:"POST",credentials:"same-origin",body:file,
+    headers:{"x-ppw-request-id":crypto.randomUUID(),"x-ppw-csrf":scope.readCsrfToken?.()??scope.csrfToken}});
+   if(!result.ok)throw Error((await result.json()).error??"Unable to save the portrait.");
+  },
   career:personId=>call("wrestlerCareer",{personId}),
   saveProject:input=>call("saveCareerProject",input),
   managerOptions:personId=>call("characterManagerOptions",{personId}),

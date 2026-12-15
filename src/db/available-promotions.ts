@@ -42,6 +42,8 @@ export async function listAvailablePromotions(
     SELECT p.*,NOT EXISTS (SELECT 1 FROM ppw_promotion_controls previous
       WHERE previous.world_id=p.world_id AND previous.promotion_id=p.promotion_id) AS fresh FROM ranked p
     WHERE p.takeover_eligibility='STANDARD' AND p.promotion_id>$2
+      AND ((SELECT preparation_week FROM ppw_worlds WHERE world_id=$1) IS NULL OR EXISTS(
+       SELECT FROM ppw_founding_promotions f WHERE f.world_id=p.world_id AND f.promotion_id=p.promotion_id AND f.player_id IS NULL))
       ${requireSeat?`AND ${activeManagerCountSql("$1")}<${worldCapacitySql("$1")}`:""}
       AND NOT EXISTS (SELECT 1 FROM ppw_promotion_controls c
        WHERE c.world_id=p.world_id AND c.promotion_id=p.promotion_id AND c.active)

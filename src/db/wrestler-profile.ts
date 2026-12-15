@@ -72,14 +72,16 @@ type Contract={promotion_id:string;promotion_name:string;family:string;
  appearance_fee:string|null;creative_control:string|null;
  booking_usage:BookingUsage|null;working_trust:number|null;rest_through:number|null};
 const authorised=async(tx:SqlRows,s:ProfileScope)=>{
- const row=await tx.query<{year:number;week:number;revision:string|number;seed:string|number;can_edit:boolean}>(
-  "SELECT w.year,w.week,w.revision,w.seed,(w.phase='OPEN' AND w.next_lock_at>clock_timestamp()) AS can_edit"+
+ const row=await tx.query<{year:number;week:number;revision:string|number;seed:string|number;private_portrait:boolean;can_edit:boolean}>(
+  "SELECT w.year,w.week,w.revision,w.seed,EXISTS(SELECT FROM ppw_private_portraits image "+
+  "WHERE image.world_id=w.world_id AND image.promotion_id=c.promotion_id AND image.person_id=$4 "+
+  "AND image.tenure_id=c.tenure_id) AS private_portrait,(w.phase='OPEN' AND w.next_lock_at>clock_timestamp()) AS can_edit"+
   " FROM ppw_worlds w JOIN ppw_promotion_controls c ON c.world_id=w.world_id"+
   " AND c.promotion_id=$2 AND c.player_id=$3 AND c.active"+
   " JOIN ppw_memberships m ON m.world_id=c.world_id AND m.player_id=c.player_id"+
   " AND m.status='ACTIVE' JOIN ppw_promotions owner ON owner.world_id=c.world_id"+
   " AND owner.promotion_id=c.promotion_id AND owner.lifecycle='ACTIVE' WHERE w.world_id=$1",
-  [s.worldId,s.promotionId,s.playerId]);
+  [s.worldId,s.promotionId,s.playerId,s.personId]);
  if(row.length!==1)throw new Error("Wrestler profile access denied");
  return {...row[0]!,currentWeekIndex:week(row[0]!.year,row[0]!.week)};
 };
@@ -375,6 +377,8 @@ export async function readWrestlerProfile(pool:TransactionPool,s:ProfileScope){
    WHERE world_id=$1 AND person_id=$2 ORDER BY revision DESC LIMIT 11`,
    [s.worldId,s.personId]);
   return {personId:p.person_id,name:p.name,division:p.booking_division,
+   ...(own&&auth.can_edit?{canSetPortrait:true}:{}),
+   ...(own&&auth.private_portrait?{privatePortrait:true}:{}),
    ...(p.wrestling_manager_skill!==null?{managerOnly:p.manager_only,managerSkill:p.wrestling_manager_skill}:{}),
    championships:normaliseCurrentTitles(p.championship_titles),
    status:p.status,careerStage:p.career_stage,

@@ -1,3 +1,5 @@
+import {legendPortraitSource} from "./legend-portrait-assets.js";
+import {MAX_PRIVATE_PORTRAIT_INPUT} from "../domain/private-portrait.js";
 import {careerLine,workingLine} from "../domain/career-episodes.js";
 import {factRows,disclosure} from "./talent-facts.js";
 import {contractRoleLabel} from "../domain/contract-roles.js";
@@ -22,6 +24,8 @@ type View=Awaited<ReturnType<typeof readWrestlerProfile>>;
 type Save=Awaited<ReturnType<typeof editWrestlerRepertoire>>;
 export interface WrestlerProfilePort{
  load(personId:string):Promise<View>;
+ portraitUrl?(personId:string,revision:number):string;
+ setPortrait?(personId:string,revision:number,file:File|null):Promise<void>;
  career(personId:string):Promise<CareerView>;
  saveProject?(input:ProjectDecision&{personId:string;requestId:string;expectedRevision:number}):Promise<{status:string}>;
  managerOptions?(personId:string):Promise<{personId:string;name:string;managerOnly?:true}[]>;
@@ -92,6 +96,17 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
  let activeTab:"OVERVIEW"|"CAREER"|"CHARACTER"|"CONTRACT"="OVERVIEW";
  let career:CareerView|null=null,careerLoading=false,careerError="";
  const names=(moves:View["persona"]["signatureMoves"])=>moves.map(m=>m.name).join("\n");
+ async function changePortrait(file:File|null){
+  if(saving||!view||!port.setPortrait)return;
+  saving=true;success="";error="";render();
+  try{
+   if(file&&file.size>MAX_PRIVATE_PORTRAIT_INPUT)throw Error("Choose an image up to 2 MiB.");
+   await port.setPortrait(personId,view.worldRevision,file);
+   view=await port.load(personId);
+   success=file?"Private portrait saved.":"Private portrait removed.";
+  }catch(e){error=e instanceof Error?e.message:"Unable to save your portrait.";}
+  finally{saving=false;render();}
+ }
  async function load(){
   loading=true;render();
   try{view=await port.load(personId);error="";}
@@ -178,8 +193,10 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
   const portrait=el("div","ppw-profile-portrait");
   portrait.setAttribute("aria-hidden","true");
   portrait.append(el("span","",wrestlerInitials(ringName)));
-  const photo=createWrestlerPortrait(ringName,320,view.personId)??
+  const custom=view.privatePortrait&&port.portraitUrl?.(personId,view.worldRevision);
+  const photo=custom?document.createElement("img"):createWrestlerPortrait(ringName,320,view.personId)??
    (ringName!==view.name?createWrestlerPortrait(view.name,320,view.personId):null);
+  if(custom&&photo){photo.src=custom;photo.className="ppw-real-wrestler-photo";photo.alt="";}
   if(photo){photo.loading="eager";photo.onerror=()=>photo.remove();portrait.append(photo);}
   const identity=el("div","ppw-profile-identity");
   const identityParts=[view.alignment,view.division,view.managerOnly?null:view.persona.primaryStyle]
@@ -209,7 +226,7 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
    titles.append(belt,championshipNames);identity.append(titles);
   }
   hero.append(portrait,identity);
-  if(portraitCredit(view.name)){
+  if(!custom&&portraitCredit(view.name)){
    // Required CC attribution stays accessible without the distracting
    // full-width credit line on every wrestler dossier.
    const credit=el("a","ppw-profile-photo-credit-icon","ⓘ") as HTMLAnchorElement;
@@ -218,6 +235,20 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
    hero.append(credit);
   }
   root.append(hero);
+  if(view.canSetPortrait&&port.setPortrait&&!legendPortraitSource(personId)){
+   const tools=document.createElement("details");tools.className="ppw-private-portrait";
+   tools.append(el("summary","",custom?"Manage private portrait":"Add private portrait"),
+    el("p","","Visible only in your dossier while you manage this company. Use a photo you have permission to use. Up to 16 portraits per company."));
+   const picker=document.createElement("input");picker.type="file";picker.accept="image/jpeg,image/png,image/webp";
+   picker.setAttribute("aria-label","Choose private portrait");picker.disabled=saving;
+   picker.onchange=()=>{const file=picker.files?.[0];if(file)void changePortrait(file);};
+   tools.append(el("p","","Still JPEG, PNG or WebP · 2 MiB max · 96–4096 px per side · up to 8 megapixels"),picker);
+   if(custom){
+    const remove=document.createElement("button");remove.type="button";remove.textContent="Remove private portrait";
+    remove.disabled=saving;remove.onclick=()=>void changePortrait(null);tools.append(remove);
+   }
+   root.append(tools);
+  }
 
   // Manage the wrestler from the dossier, instead of chasing a long menu.
   // This uses the existing Backstage, Contracts, Planner and team workspaces.

@@ -1,5 +1,23 @@
 # Living World — reusable calibration evidence
 
+## 2026-12-15 · MPR11 signed preparation on genuine seed 20261019
+
+Measured the [two-manager journey](../multiplayer-start/EVIDENCE.md) against disposable loopback PostgreSQL. Representative requests from the 390 px controller and the two operator advances are shown below. Result bytes and response bytes are harness estimates. Driver change counts cover outer SQL operations only. Data-changing CTEs also write underlying rows. These figures do not measure Neon billing.
+
+| Request | SQL statements | Result rows | Driver changes | SQL result bytes | Response bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Sign guest | 12 | 8 | 3 | 2168 | 341 |
+| Refresh Home | 3 | 3 | 0 | 3448 | 2788 |
+| Submit broadcast offer | 12 | 7 | 3 | 1109 | 272 |
+| Refresh Business | 6 | 23 | 0 | 5854 | 11500 |
+| Save private portrait | 10 | 7 | 3 | 683 | 83 |
+| Refresh dossier | 9 | 5 | 0 | 2468 | 2317 |
+| Read small fixture image | 3 | 3 | 0 | 1031 | 208 |
+| Close preparation week 1 | 11 | 8 | 5 | 638 | 72 |
+| Close preparation week 2 | 14 | 10 | 8 | 1273 | 72 |
+
+Two founders generated four preparation payroll ledger entries including replay attempts. Zero preparation shows or commercial receipts. Winning broadcast paid $81,325 in competitive Week 1. Six competitive weeks used zero provider calls. No budget increase. Compare the exact-tip authentic workflow's ordinary 52-week run against MPR10.1 run 49621838738 ($219,745,890 closing cash, TNA $9,656,204) and the release ($224,037,953). The opening grants belong only to opt-in founding Worlds.
+
 
 ## 2026-12-13 · MPR8.6 · Regional TV and matched annual economics
 

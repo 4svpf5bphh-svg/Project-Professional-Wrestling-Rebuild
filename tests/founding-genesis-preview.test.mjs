@@ -66,3 +66,22 @@ test('reject historical worlds, protected promotion choices and invalid exclusio
  assert.throws(()=>previewFoundingGenesis(source,excluded,[ids[0],ids[0]]),/distinct/);
  assert.throws(()=>previewFoundingGenesis(source,excluded.slice(1),ids.slice(0,2)),/exclusion list/);
 });
+
+test("playable derivation preserves all 94 unapproved exclusions and unchosen rights across ten pairs",async()=>{
+ const {deriveFoundingGenesis}=await import('../scripts/preview-founding-genesis.mjs');
+ const {OWNER_EXCLUDED_WRESTLER_IDS:cut}=await import('../src/domain/owner-roster-exclusions.js');
+ for(const first of ids)for(const second of ids.filter(id=>id>first)){
+  const pair=[first,second],{source:actual,founders}=deriveFoundingGenesis(source,pair);
+  assert.deepEqual(actual.people.map(p=>p.id),source.people.filter(p=>!cut.has(p.id)).map(p=>p.id));
+  const protectedContract=c=>!cut.has(c.personId)&&!pair.includes(c.promotionId);
+  assert.deepEqual(actual.contracts.filter(protectedContract),source.contracts.filter(protectedContract));
+  for(const founder of founders){
+   assert.equal(founder.grants.length,16);
+   assert.equal(founder.guests.length,4);
+   assert.equal(founder.guests.filter(g=>g.division==='WOMEN').length,2);
+  }
+ }
+ const edited=structuredClone(source);
+ edited.contracts[0].signingBonus++;
+ assert.throws(()=>deriveFoundingGenesis(edited,ids.slice(0,2)),/reviewed fresh/);
+});

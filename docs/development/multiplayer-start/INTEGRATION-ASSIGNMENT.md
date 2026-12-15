@@ -17,3 +17,13 @@ Starting branch: multiplayer-start/founding-roster-audit, exact remote HEAD. Mer
 6. Deliver actual 320/390px playable UI using existing components. Test real two-player preparation through first three competitive shows, expiry, fifth invite, competing sealed offers, replay/failure, preserved legacy save. Record bounded DB reads/writes. Run focused tests together, then exact-tip full/authentic verification and matched annual sanity check. No new routine paid AI calls.
 
 Single agent, local focused tests first; no repeated planning/research, no unnecessary redesign. Update CURRENT and DEVELOPMENT-LOG at coherent checkpoints; record exact SHA/results/remaining failure for account handoff only if genuinely necessary. Do not stop at routine CI. Owner approval still required for additional exclusions, unapproved art and actual fresh reset; safe disposable test implementation may proceed. No deployment.
+
+## Integrated implementation record · 15 December 2026
+
+- [x] Fresh authorised pair, reviewed source and immutable terms, ordinary import and populated replay.
+- [x] Two manual preparation weeks, real costs and one shared sealed settlement before competitive Week 1.
+- [x] Right Hand choice, limited guest rights, booking and expiry through the third regular show.
+- [x] Existing invitation flow with duplicate redemption and fifth-seat contention, protected AI terms and tenure checks.
+- [x] Private, bounded and removable dossier portraits, authenticated image retrieval and approved art protection.
+- [x] Signed 320/390 Chromium, two founders through Week 7, focused suites and database measurements.
+- Hosted gate status follows the exact remote SHA in GitHub Actions. See [evidence and handover](EVIDENCE.md) for both workflows and matched annual comparison. Keep owner-only decisions separate.

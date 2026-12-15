@@ -1,3 +1,4 @@
+import {createWrestlerPortrait} from "./wrestler-portrait.js";
 import {rightHandPanel} from "./right-hand.js";
 import {arenaPulseIcon as v22Icon} from "./arena-pulse-icons.js";
 import {confirmAction} from "./confirm-action.js";
@@ -18,6 +19,8 @@ import {publishedPostShowPeriod,readPostShowUpdatesRevealed,readRingsideProgress
 export interface WorldHomePort{
  ringsideScope?:RingsideScope;
  load():Promise<PlayerWorldOverview|null>;
+ commercials?():void;
+ favour?(input:{personId:string;expectedRevision:number;requestId:string}):Promise<{status:string}>;
  chooseAssistant?():void;openAssistantHistory?():void;
  setSharedDarkWeek?(input:{targetPromotionId:string;approve:boolean;requestId:string;expectedRevision:number}):Promise<unknown>;
  /** Only enabled for the selected private preview operator. Never on a timer. */
@@ -167,6 +170,7 @@ function officeDecisions(promotion:NonNullable<PlayerWorldOverview["promotion"]>
 }
 export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOverview?:PlayerWorldOverview){
  let overview:PlayerWorldOverview|null=initialOverview??null;
+ let signing=false;
  let loading=false,error="",loaded=!!initialOverview;
  let progressedFrom:{year:number;week:number}|null=null;
  let expiredOnScreen:string|null=null;
@@ -287,6 +291,65 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   const masthead=el("h1","sectionhead");
   masthead.append(v22Icon("crown"),document.createTextNode("Promoter’s Office"));
   root.append(masthead);
+  if(world.preparationWeek&&promotion?.founding){
+   const office=promotion.founding;
+   const guest=office.guests.find(g=>g.id===office.guestId);
+   const hero=el("section","hero ppw-home-hero ppw-preparation");
+   hero.append(el("span","tag","PREPARATION · "+world.preparationWeek+" OF 2"),
+    el("h2","showname","Opening night"),
+    el("p","ppw-prep-cash",v22Money(promotion.cash)+" in the bank"),
+    el("p","ppw-prep-copy",v22Money(office.weeklyCost)+" due this week for wages and overhead. Recruitment bonuses of "+
+     v22Money(office.bonus)+" already paid."),
+    v22Primary(office.pending?office.pending+" sealed · Review bids":"Meet broadcasters & sponsors",port.commercials??port.business));
+   const strip=el("div","dashstrip");
+   strip.append(actionButton("","Roster",port.roster),actionButton("","Refresh World",()=>void load()));
+   hero.append(strip);
+   const panel=el("section","ppw-favour");
+   panel.append(el("h2","sectionhead","Calling in a Favour"));
+   const adviser=promotion.rightHand?.character==="BRICK"?"Brick":"Syble";
+   if(!promotion.rightHand){
+    panel.append(el("p","","Brick or Syble can bring in one special attraction for your first three regular shows."),
+     v22Primary("Choose your Right Hand",()=>port.chooseAssistant?.()));
+   }else if(guest){
+    panel.append(el("strong","",guest.name+" · Signed"),
+     el("p","","Three dates in Weeks 1–6. Book them on your card when competition opens. Further dates require a new agreement."),
+     actionButton("","View contract",()=>port.openContract?.(guest.id,"favour:"+promotion.id+":"+guest.id)));
+    if(port.openWrestler)panel.append(actionButton("","Open guest dossier",()=>port.openWrestler!(guest.id)));
+   }else{
+    panel.append(el("p","",adviser+" can secure one guest for three appearances. Regular shows start in Weeks 1, 3 and 5. Unused dates expire after Week 6."));
+    for(const g of office.guests){
+     const terms=g.terms;
+     const price=v22Money(terms.signingBonus)+" to sign · "+v22Money(terms.weeklyGuarantee)+" per week · "+v22Money(terms.appearanceFee)+" per appearance";
+     const row=el("article","ppw-favour-row");
+     const face=el("div","ppw-favour-face",g.name.split(" ").slice(0,2).map(n=>n[0]).join(""));
+     const img=createWrestlerPortrait(g.name,100,g.id);
+     if(img){img.onerror=()=>img.remove();face.append(img);}
+     const info=el("div","");
+     info.append(el("strong","",g.name),el("small","",g.division==="MEN"?"Men’s division":"Women’s division"),el("p","",price));
+     const sign=actionButton("","Call "+g.name,async()=>{
+      if(signing||!port.favour||!await confirmAction(price+". Three non-exclusive dates over six competitive weeks as a special attraction. This uses your only favour.",{title:"Sign "+g.name+"?",confirm:"Sign guest"}))return;
+      if(signing||!sign.isConnected)return;
+      signing=true;sign.disabled=true;
+      try{
+       const receipt=await port.favour({personId:g.id,requestId:crypto.randomUUID(),expectedRevision:world.revision});
+       await load();
+       if(receipt.status==="STALE")error="The World changed. Check the terms and try again.";
+      }catch(e){error=e instanceof Error?e.message:"Unable to sign the guest.";}
+      finally{signing=false;draw();}
+     });
+     sign.disabled=signing||deadlineDue;
+     row.append(face,info,sign);panel.append(row);
+    }
+   }
+   const setup=el("section","ppw-favour");
+   setup.append(el("h2","sectionhead","Before the bell"),el("p","","Check your titles and fortnightly series. The operator opens Week 1 after preparation. Bids settle then and booking begins."));
+   const actions=el("div","dashstrip");
+   actions.append(actionButton("","Championships",port.championships),actionButton("","Calendar",port.calendar));
+   setup.append(actions);
+   if(port.openShowtime)setup.append(v22Primary("Open Control Room",port.openShowtime));
+   root.append(hero,panel,setup);
+   return;
+  }
   const focus=unfinished??currentShows[0]??upcoming.find(show=>!show.ready)??upcoming[0];
   const legacyNext=promotion?.nextShow;
   const hero=el("section","hero ppw-home-hero");

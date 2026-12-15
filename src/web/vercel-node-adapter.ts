@@ -1,3 +1,4 @@
+import {MAX_PRIVATE_PORTRAIT_INPUT} from "../domain/private-portrait.js";
 /** Vercel Node functions pass IncomingMessage/ServerResponse, not web Request. */
 import type {IncomingMessage,ServerResponse} from "node:http";
 import {MAX_POSTER_INPUT_BYTES} from "../domain/custom-ppv-poster.js";
@@ -20,7 +21,8 @@ export async function handleVercelNodeRequest(req:IncomingMessage,res:ServerResp
   let body:Buffer|undefined;
   if(method!=="GET"&&method!=="HEAD"){
    const limit=url.pathname==="/api/card"&&url.searchParams.get("poster")==="upload"?
-    MAX_POSTER_INPUT_BYTES:131072;
+    MAX_POSTER_INPUT_BYTES:url.pathname==="/api/card"&&url.searchParams.get("portrait")==="upload"?
+    MAX_PRIVATE_PORTRAIT_INPUT:131072;
    if(Number(headers.get("content-length"))>limit){
     res.writeHead(413,{"content-type":"application/json"}).end('{"error":"Request too large"}');return;
    }

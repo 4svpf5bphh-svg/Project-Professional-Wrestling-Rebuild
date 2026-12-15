@@ -1,3 +1,4 @@
+import type {FoundingOffice} from "./founding-preparation.js";
 import {currentRightHandSql,rightHandBrief,type RightHandRow} from "./right-hand.js";
 import type {RightHandBrief} from "../domain/right-hand.js";
 import {weeklyRecapSql,type WeeklyRecap} from "./weekly-recap.js";
@@ -35,7 +36,7 @@ type MarketResultNotice={
 };
 export interface PlayerWorldOverview {
  world:{id:string;name:string;year:number;week:number;day:number;
-  phase:string;revision:number;nextLockEpoch:number;serverEpoch:number};
+  preparationWeek?:number;phase:string;revision:number;nextLockEpoch:number;serverEpoch:number};
  membership:"ACTIVE"|"INACTIVE"|"NONE";
  sharedWeekReadiness?:SharedWeekReadiness[];
  sharedDarkRecovery?:boolean;
@@ -51,7 +52,7 @@ export interface PlayerWorldOverview {
    latestShow?:{year:number;week:number;showName:string;crowdResponse:number}|null;
    latestShows?:HomeCompletedShow[];
    weeklyRecap?:WeeklyRecap;
-   rightHand?:RightHandBrief;
+   founding?:FoundingOffice;rightHand?:RightHandBrief;
    flagshipName?:string|null;
   lastWeeklyNet:number|null;runwayWeeks:number|null;financialDistress:string|null;
   attention:{
@@ -102,7 +103,7 @@ export async function readPlayerWorldOverview(
  return withSqlClient(pool,async tx=>{
   const rows=await tx.query<{
    world_id:string;world_name:string;year:number;week:number;day:number;
-   phase:string;revision:string|number;next_lock_epoch:string;
+   preparation_week:number|null;founding:FoundingOffice|null;phase:string;revision:string|number;next_lock_epoch:string;
    server_epoch:string;membership_status:"ACTIVE"|"INACTIVE"|null;
    promotion_id:string|null;promotion_name:string|null;tier:string|null;
    home_market_name:string|null;prestige_style:string|null;prestige_metrics:unknown;
@@ -125,7 +126,17 @@ export async function readPlayerWorldOverview(
    cp:PromotionCompetitionCard|null;weekly_recap:WeeklyRecap|null;right_hand:RightHandRow|null;
   }>(`
    SELECT w.world_id,w.name AS world_name,w.year,w.week,w.day,
-    w.phase,w.revision,
+    w.phase,w.revision,w.preparation_week,
+    CASE WHEN w.preparation_week IS NOT NULL THEN (
+     SELECT jsonb_build_object('guests',f.guests,'guestId',f.guest_id,'bonus',f.recruitment_bonus,
+      'weeklyCost',owned.weekly_fixed_overhead+(SELECT sum(weekly_guarantee) FROM ppw_contracts sc
+       WHERE sc.world_id=f.world_id AND sc.promotion_id=f.promotion_id AND sc.status='SIGNED'
+        AND 0 BETWEEN sc.start_week_index AND sc.expires_week_index AND sc.person_id IS DISTINCT FROM f.guest_id),
+      'pending',(SELECT count(*) FROM ppw_sealed_commercial_offers bid WHERE bid.world_id=f.world_id
+       AND bid.promotion_id=f.promotion_id AND bid.player_id=f.player_id AND bid.status='PENDING'))
+     FROM ppw_founding_promotions f WHERE f.world_id=w.world_id AND f.player_id=$2
+      AND f.promotion_id=owned.promotion_id AND f.tenure_id=owned.tenure_id
+    ) END AS founding,
     floor(extract(epoch FROM w.next_lock_at))::text AS next_lock_epoch,
     extract(epoch FROM clock_timestamp())::text AS server_epoch,
     m.status AS membership_status,
@@ -183,7 +194,7 @@ export async function readPlayerWorldOverview(
    LEFT JOIN ppw_memberships m
     ON m.world_id=w.world_id AND m.player_id=$2
    LEFT JOIN LATERAL (
-    SELECT p.promotion_id,p.name,p.tier,p.cash,p.debt,
+    SELECT c.tenure_id,p.weekly_fixed_overhead,p.promotion_id,p.name,p.tier,p.cash,p.debt,
      p.last_weekly_net,p.runway_weeks,p.financial_distress,
      market.name AS home_market_name
     FROM ppw_promotion_controls c JOIN ppw_promotions p
@@ -1080,6 +1091,7 @@ export async function readPlayerWorldOverview(
     ...(x.office.sharedDarkRecovery?{sharedDarkRecovery:true}:{})}:{}),
    world:{id:x.world_id,name:x.world_name,
     year:x.year,week:x.week,day:x.day,phase:x.phase,
+    ...(x.preparation_week?{preparationWeek:x.preparation_week}:{}),
     revision:Number(x.revision),nextLockEpoch:Number(x.next_lock_epoch),
     serverEpoch:Number(x.server_epoch)},
    membership:x.membership_status??"NONE",
@@ -1105,6 +1117,7 @@ export async function readPlayerWorldOverview(
     cash:Number(x.cash),debt:Number(x.debt),
     lastWeeklyNet:x.last_weekly_net===null?null:Number(x.last_weekly_net),
     runwayWeeks:x.runway_weeks,financialDistress:x.financial_distress,
+    ...(x.founding?{founding:x.founding}:{}),
     ...(x.right_hand?{rightHand:rightHandBrief(x.right_hand)}:{}),
     attention:{
     ...(x.office?.marketResults?{marketResults:x.office.marketResults}:{}),kpClaimAvailable:x.kp_claim_available===true,

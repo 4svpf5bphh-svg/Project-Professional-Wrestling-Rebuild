@@ -1,3 +1,9 @@
+## 2026-12-15 · MPR11 integrated beta from 458b310e
+
+Confirmed the 0248 correction passed GitHub rebuild 49640462944. Added replay-safe 0249, server-derived fresh founding grants using the reviewed export and allocator, first-tenure binding and an explicit preparation clock. The two manual test advances debit founders once per week, settle the existing sealed market once and open competitive Week 1. Guest terms run through ordinary booking, payment and expiry. Reused invitation and AI takeover controls and bounded private portraits by active tenure. No changes to AI affordability or human booking authority.
+
+Passed local build, typecheck, focused groups (81/81 and 20/20), authentic founding PostgreSQL, populated migration replay, CLI guards and signed Chromium through Week 7. Added exact-candidate hosted coverage and captured the [test evidence and recovery steps](multiplayer-start/EVIDENCE.md). [Database measurements](living-world/CALIBRATION.md) cover setup writes and refreshes. No production action.
+
 ## MPR11 combined verification correction
 Exact merge 7eb9cc1 passed focused founding checks (49633740058); full/authentic runs 49633739983/49633739956 stopped at migration 0248 SQL syntax. The prior idempotency edit accidentally collapsed the dollar delimiters; use a named PostgreSQL dollar quote and preserve relation-scoped constraint guard. No gameplay change. Combined exact-tip full and authentic checks still required; MPR10.1 standalone both green. No production action.
 
