@@ -8,9 +8,7 @@
  * - New Genesis Worlds omit these six IDs and their dependent initial records
  *   (personas, contracts, affiliations, team memberships, and teams left with < 2
  *   members) without dangling references.
- * - Existing Worlds never rewrite certified history, completed contracts, or
- *   relational IDs; prospective removal reuses existing RETIRED lifecycle semantics
- *   only when no active signed contract, title reign, or locked card blocks it.
+ * Existing Worlds and source validation use the original roster.
  */
 import type { OriginalGenesisSource } from "./original-genesis-projection.js";
 
@@ -64,19 +62,19 @@ export function filterExcludedGenesisSource(source: OriginalGenesisSource): Orig
 
   let teams = source.teams;
   let teamMemberships = source.teamMemberships;
-  if (source.teams !== undefined && source.teamMemberships !== undefined) {
+  if (source.teamMemberships !== undefined) {
+    const affectedTeams = new Set(source.teamMemberships
+      .filter((m) => isOwnerExcludedWrestlerId(m.personId)).map((m) => m.teamId));
     const survivingMemberships = source.teamMemberships.filter((m) => !isOwnerExcludedWrestlerId(m.personId));
     const memberCountByTeam = new Map<string, number>();
     for (const m of survivingMemberships) {
+      if (!m.active || !affectedTeams.has(m.teamId)) continue;
       memberCountByTeam.set(m.teamId, (memberCountByTeam.get(m.teamId) ?? 0) + 1);
     }
-    const validTeamIds = new Set(
-      source.teams
-        .filter((t) => (memberCountByTeam.get(t.id) ?? 0) >= 2)
-        .map((t) => t.id),
-    );
-    teams = source.teams.filter((t) => validTeamIds.has(t.id));
-    teamMemberships = survivingMemberships.filter((m) => validTeamIds.has(m.teamId));
+    const removedTeams = new Set(source.teams?.filter((t) => t.status === "ACTIVE" &&
+      affectedTeams.has(t.id) && (memberCountByTeam.get(t.id) ?? 0) < 2).map((t) => t.id));
+    teams = source.teams?.filter((t) => !removedTeams.has(t.id));
+    teamMemberships = survivingMemberships.filter((m) => !removedTeams.has(m.teamId));
   }
 
   return {

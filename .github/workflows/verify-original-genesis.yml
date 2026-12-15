@@ -3,6 +3,10 @@ on:
   push:
     paths:
       - ".github/workflows/verify-original-genesis.yml"
+      - "src/domain/owner-roster-exclusions.ts"
+      - "src/domain/annual-premium-plan.ts"
+      - "src/domain/universe-content-mapping.ts"
+      - "src/db/annual-premium-calendar.ts"
       - "scripts/playtest-export-original.ts"
       - "src/domain/original-main-fresh-export.ts"
       - "src/domain/original-genesis-projection.ts"
@@ -201,7 +205,26 @@ jobs:
           FROM ppw_people WHERE world_id=:'world_id';
           SQL
           )"
-          test "$COUNTS" = "643|2|2|0|0"
+          test "$COUNTS" = "637|2|2|0|0"
+          IDENTITIES="$(psql -h localhost -U ppw_test -d ppw_test -At -v world_id="$WORLD" <<'SQL'
+          WITH excluded(id) AS (
+           VALUES ('person-0003'),('person-0245'),('person-0554'),('person-0555'),
+            ('person-0266'),('person-0398')
+          )
+          SELECT
+           (SELECT count(*) FROM ppw_people WHERE world_id=:'world_id' AND person_id IN (SELECT id FROM excluded)),
+           (SELECT count(*) FROM ppw_contracts WHERE world_id=:'world_id' AND person_id IN (SELECT id FROM excluded)),
+           (SELECT count(*) FROM ppw_portable_personas WHERE world_id=:'world_id' AND person_id IN (SELECT id FROM excluded)),
+           (SELECT count(*) FROM ppw_wrestler_promotion_affiliations WHERE world_id=:'world_id' AND person_id IN (SELECT id FROM excluded)),
+           (SELECT count(*) FROM ppw_tag_team_members WHERE world_id=:'world_id' AND person_id IN (SELECT id FROM excluded)),
+           (SELECT count(*) FROM ppw_people WHERE world_id=:'world_id'
+            AND (person_id IN ('person-0200','person-0355') OR name='Lyra Valkyria')),
+           (SELECT count(*) FROM ppw_tag_teams t WHERE t.world_id=:'world_id' AND t.status='ACTIVE'
+            AND (SELECT count(*) FROM ppw_tag_team_members m
+             WHERE m.world_id=t.world_id AND m.team_id=t.team_id AND m.active)<2);
+          SQL
+          )"
+          test "$IDENTITIES" = "0|0|0|0|0|3|0"
       - name: Validate in-place original-main identity recovery in disposable CI
         working-directory: rebuild
         env:
@@ -244,7 +267,7 @@ jobs:
             import {readFileSync} from "node:fs";
             console.log(JSON.parse(readFileSync(process.env.SOURCE_FILE,"utf8")).world.id);
           ')"
-          # Reproduce the exact 643 legacy NULL career values only in CI.
+          # Reproduce legacy NULL career values only in CI.
           psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 \
             -v world_id="$WORLD" <<'SQL'
           UPDATE ppw_people SET biological_age=NULL,
@@ -262,7 +285,7 @@ jobs:
             -v world_id="$WORLD" -c "SELECT count(*) FROM ppw_people
              WHERE biological_age IS NOT NULL AND career_experience IS NOT NULL
                AND development_aptitude IS NOT NULL" )"
-          test "$COUNT" = "643"
+          test "$COUNT" = "637"
       - name: Log in two independent bookers and open authentic private workspaces
         working-directory: rebuild
         env:

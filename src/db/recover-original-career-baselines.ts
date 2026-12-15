@@ -11,14 +11,17 @@ import {withWorldTransaction} from "./transaction.js";
 import {projectOriginalGenesis,type OriginalGenesisSource}
  from "../domain/original-genesis-projection.js";
 
+import {CANONICAL_GENESIS_ORIGINAL_POPULATION,CANONICAL_GENESIS_PLAYABLE_POPULATION,
+ filterExcludedGenesisSource} from "../domain/owner-roster-exclusions.js";
+
 export async function recoverOriginalMainCareerBaselines(
  pool:TransactionPool,source:OriginalGenesisSource,
 ){
- const genesis=projectOriginalGenesis(source);
- if(genesis.world.id!=="world-"+genesis.world.seed||
-   genesis.people.length!==643||genesis.promotions.length!==13||
-   genesis.promotions.filter(p=>p.takeoverEligibility==="LOCKED").length!==8||
-   genesis.people.some(p=>p.biologicalAge===null||
+ const full=projectOriginalGenesis(source);
+ if(full.world.id!=="world-"+full.world.seed||
+   full.people.length!==CANONICAL_GENESIS_ORIGINAL_POPULATION||full.promotions.length!==13||
+   full.promotions.filter(p=>p.takeoverEligibility==="LOCKED").length!==8||
+   full.people.some(p=>p.biologicalAge===null||
     p.careerExperience===null||p.developmentAptitude===null))
   throw new Error("Only a complete original-main 643-person Genesis can restore career baselines");
  return withWorldTransaction(pool,async tx=>{
@@ -27,12 +30,17 @@ export async function recoverOriginalMainCareerBaselines(
    talent_population_target:number|null}>(`
    SELECT seed,ruleset_version,year,week,phase,show_economics_enabled,
     talent_population_target
-   FROM ppw_worlds WHERE world_id=$1 FOR UPDATE`,[genesis.world.id]);
+   FROM ppw_worlds WHERE world_id=$1 FOR UPDATE`,[full.world.id]);
   const w=clocks[0];
-  if(!w||clocks.length!==1||String(w.seed)!==String(genesis.world.seed)||
-   w.ruleset_version!==genesis.world.rulesetVersion||
+  if(!w||clocks.length!==1||String(w.seed)!==String(full.world.seed)||
+   w.ruleset_version!==full.world.rulesetVersion||
    !w.show_economics_enabled||w.phase!=="OPEN")
    throw new Error("An open, authenticated original-main rebuild World is required");
+  const reduced=w.talent_population_target===CANONICAL_GENESIS_PLAYABLE_POPULATION;
+  const genesis=reduced?projectOriginalGenesis(filterExcludedGenesisSource(source)):full;
+  const population=genesis.people.length;
+  if(reduced&&population!==CANONICAL_GENESIS_PLAYABLE_POPULATION)
+   throw new Error("Fresh Genesis source does not match the saved population target");
   const weekIndex=(w.year-1)*52+w.week-1;
   const historic=await tx.query<{person_id:string;name:string;
    biological_age:number|null;career_experience:number|null;
@@ -81,22 +89,20 @@ export async function recoverOriginalMainCareerBaselines(
     INSERT INTO ppw_ledger_events(world_id,year,week,event_type,payload)
     VALUES($1,$2,$3,'ORIGINAL_CAREER_BASELINES_RECOVERED',
      jsonb_build_object('restored', $4::integer,
-      'originalPopulation',643,'historicWeeks', $5::integer,
+      'originalPopulation',$6::integer,'historicWeeks', $5::integer,
       'pastSkillUpdates','not inferred'))`,
-    [genesis.world.id,w.year,w.week,recovered.length,weekIndex]);
+    [genesis.world.id,w.year,w.week,recovered.length,weekIndex,population]);
   }
-  // The original 643-person Genesis was the population target; later
-  // retirements or entirely new fictional wrestlers must never redefine it.
-  if(w.talent_population_target===null||w.talent_population_target!==643){
-   if(w.talent_population_target!==null&&w.talent_population_target!==643)
-    throw new Error("Unverified existing talent population target");
+  if(w.talent_population_target!==null&&w.talent_population_target!==population)
+   throw new Error("Unverified existing talent population target");
+  if(w.talent_population_target===null){
    await tx.query(`
-    UPDATE ppw_worlds SET talent_population_target=643
-    WHERE world_id=$1 AND talent_population_target IS NULL`,[genesis.world.id]);
+    UPDATE ppw_worlds SET talent_population_target=$2
+    WHERE world_id=$1 AND talent_population_target IS NULL`,[genesis.world.id,population]);
   }
   return {worldId:genesis.world.id,restored:recovered.length,
    alreadyPreserved:historic.length-recovered.length,
-   originalPopulation:643,gameWeekIndex:weekIndex,
+   originalPopulation:population,gameWeekIndex:weekIndex,
    historicalSkillsReconstructed:false};
  });
 }

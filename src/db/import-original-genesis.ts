@@ -8,9 +8,11 @@ import type {TransactionPool} from "./transaction.js";
 import {withWorldTransaction} from "./transaction.js";
 import {projectOriginalGenesis,type OriginalGenesisSource} from "../domain/original-genesis-projection.js";
 
+import {CANONICAL_GENESIS_PLAYABLE_POPULATION,filterExcludedGenesisSource} from "../domain/owner-roster-exclusions.js";
+
 export async function importOriginalGenesis(pool:TransactionPool,source:OriginalGenesisSource){
  // Verify the complete input BEFORE acquiring a PostgreSQL connection.
- const g=projectOriginalGenesis(source);
+ const g=projectOriginalGenesis(filterExcludedGenesisSource(source));
  return withWorldTransaction(pool,async tx=>{
   const world=await tx.query<{world_id:string}>(`
    INSERT INTO ppw_worlds(world_id,name,seed,ruleset_version,
@@ -235,7 +237,7 @@ export async function importOriginalGenesis(pool:TransactionPool,source:Original
      'contracts',$5::integer,'ruleset',$6::text))`,
    [g.world.id,g.promotions.length,g.people.length,g.venues.length,
     g.contracts.length,g.world.rulesetVersion]);
-  if((g.people.length===643||g.people.length===637)&&g.promotions.length===13)
+  if(g.people.length===CANONICAL_GENESIS_PLAYABLE_POPULATION&&g.promotions.length===13)
    await tx.query("SELECT ppw_seed_wrestling_managers($1)",[g.world.id]);
   return {worldId:g.world.id,promotions:g.promotions.length,people:g.people.length,
    venues:g.venues.length,contracts:g.contracts.length,

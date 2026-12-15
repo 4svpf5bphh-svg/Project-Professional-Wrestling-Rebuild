@@ -1,3 +1,4 @@
+import {CANONICAL_GENESIS_PLAYABLE_POPULATION} from "../domain/owner-roster-exclusions.js";
 /** A one-off, read-only preview gate. This never reads private cards, asks
  * for wrestler rows, advances time, or changes a production World.
  */
@@ -21,7 +22,7 @@ export function assessPlaytestPopulation(counts:PreviewPopulation):PreviewReadin
   issues.push("The World must be open for player bookings");
  if(counts.promotions<13||counts.activePromotions<13)
   issues.push("The promotion ecosystem is incomplete");
- if(counts.wrestlers<637)
+ if(counts.wrestlers<CANONICAL_GENESIS_PLAYABLE_POPULATION)
   issues.push("The starting wrestler pool is incomplete");
  if(counts.signedContracts<200)
   issues.push("The starting contract market is incomplete");

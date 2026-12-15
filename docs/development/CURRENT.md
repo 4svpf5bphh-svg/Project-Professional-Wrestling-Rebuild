@@ -1,3 +1,7 @@
+## 2026-12-15 — MPR10.1 fresh Genesis roster boundary
+
+The six exact IDs are filtered only during fresh import. Original-main export validation, saved-World career recovery and staff succession retain their original identity scope. Removed the unused existing-World retirement adapter. Fresh-Genesis repair/recovery recognize their recorded population target, and team cleanup applies only to affected active teams. The authentic hosted workflow now checks 637 playable people, both Bucks, Lyra Valkyria, and exclusion of dependent records. Eight targeted domain/export tests passed locally. Full authentic verification and sections A–C and E remain in progress.
+
 ## 2026-12-15 — MPR10.1 final integration commissioned for release preparation
 
 Portrait collection A1/A2 and follow-up complete at 657177762146ca53c68a0e94a1af6a44ea02d370; Verify rebuild 49535386639 passed. Owner requests release preparation; remaining development is [MPR10.1 final integration](MPR10-1-FINAL-INTEGRATION.md). Personal Codex sole writer once launched. Approved identity/PPV policy, Right Hand capacity guidance, AI expansion/contraction, ten approved portraits and two replacement films (one owner ZIP). 184 staged wrestler portraits and 9 Legend samples still approval-gated; missing artwork not a blocker. Six exclusions fresh Genesis/reset only; remove unsafe live adapter, preserve existing save. No production/deploy/reset/cron. Both mandatory exact-tip gates and matched annual evidence before separate release decision.
