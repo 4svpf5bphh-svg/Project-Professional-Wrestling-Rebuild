@@ -1,3 +1,7 @@
+## 2026-12-15 — MPR10.1-A Batch 4: P2 STARDOM (32 identities)
+
+Completed Batch 4 (P2 STARDOM, 32 identities): 28 `ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL`, 4 `NO_ASSET`. Cumulative missing track (140/304): 90 `ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL`, 1 `CANDIDATE_LINK_ONLY`, 3 `FICTIONAL_CUSTOM`, 1 `AMBIGUOUS_IDENTITY`, 45 `NO_ASSET`, 164 missing pending; 344 external pending; 11 Legend restorations pending. See [progress ledger](mpr10-1/portraits/PROGRESS.md). Next: P2 WWE (27) + TNA Wrestling (22).
+
 ## 2026-12-15 — MPR10.1-A Batch 3: P2 NXT (42 identities)
 
 Completed Batch 3 (P2 NXT, 42 identities): 13 `ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL`, 1 `CANDIDATE_LINK_ONLY`, 28 `NO_ASSET`. Cumulative missing track (108/304): 62 `ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL`, 1 `CANDIDATE_LINK_ONLY`, 3 `FICTIONAL_CUSTOM`, 1 `AMBIGUOUS_IDENTITY`, 41 `NO_ASSET`, 196 missing pending; 344 external pending; 11 Legend restorations pending. See [progress ledger](mpr10-1/portraits/PROGRESS.md). Next: P2 STARDOM (32).

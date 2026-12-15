@@ -1,3 +1,7 @@
+## 2026-12-15 — MPR10.1-A Batch 4: P2 STARDOM (32 identities)
+
+Collected P2 STARDOM (32 identities): 28 freely licensed Commons portraits staged pending approval, 4 `NO_ASSET`. Cumulative: 90 staged eligible, 1 candidate-only, 3 `FICTIONAL_CUSTOM`, 1 `AMBIGUOUS_IDENTITY`, 45 `NO_ASSET`, 164 missing pending. Next: P2 WWE (27) + TNA Wrestling (22).
+
 ## 2026-12-15 — MPR10.1-A Batch 3: P2 NXT (42 identities)
 
 Collected P2 NXT (42 identities): 13 freely licensed Commons portraits staged pending approval, 1 `CANDIDATE_LINK_ONLY`, 28 `NO_ASSET`. Cumulative: 62 staged eligible, 1 candidate-only, 3 `FICTIONAL_CUSTOM`, 1 `AMBIGUOUS_IDENTITY`, 41 `NO_ASSET`, 196 missing pending. Next: P2 STARDOM (32).
