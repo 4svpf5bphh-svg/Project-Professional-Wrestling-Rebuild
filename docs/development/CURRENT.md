@@ -1,3 +1,7 @@
+## 2026-12-15 — MPR10.1-A Batch 6: P3 Market 1/3 (40 identities)
+
+Completed Batch 6 (P3 Market 1/3, 40 identities): 29 `ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL`, 1 `CANDIDATE_LINK_ONLY`, 1 `AMBIGUOUS_IDENTITY`, 9 `NO_ASSET`. Cumulative missing track (229/304): 156 `ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL`, 2 `CANDIDATE_LINK_ONLY`, 3 `FICTIONAL_CUSTOM`, 2 `AMBIGUOUS_IDENTITY`, 66 `NO_ASSET`, 75 missing pending; 344 external pending; 11 Legend restorations pending. See [progress ledger](mpr10-1/portraits/PROGRESS.md). Next: P3 Market batch 2/3 (40).
+
 ## 2026-12-15 — MPR10.1-A Batch 5: P2 WWE (27) + TNA Wrestling (22) — all P1 & P2 complete
 
 Completed Batch 5 (P2 WWE 22/27, P2 TNA Wrestling 15/22): 37 `ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL`, 12 `NO_ASSET`. All 189 P1/P2 missing identities processed. Cumulative missing track (189/304): 127 `ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL`, 1 `CANDIDATE_LINK_ONLY`, 3 `FICTIONAL_CUSTOM`, 1 `AMBIGUOUS_IDENTITY`, 57 `NO_ASSET`, 115 P3 Market pending; 344 external pending; 11 Legend restorations pending. See [progress ledger](mpr10-1/portraits/PROGRESS.md). Next: P3 Market batch 1/3 (40 identities).

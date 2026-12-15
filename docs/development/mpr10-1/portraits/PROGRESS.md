@@ -31,6 +31,9 @@
    - WWE: 22 `ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL`, 5 `NO_ASSET`.
    - TNA Wrestling: 15 `ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL`, 7 `NO_ASSET`.
    - Cumulative missing track (189/304): 127 `ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL`, 1 `CANDIDATE_LINK_ONLY`, 3 `FICTIONAL_CUSTOM`, 1 `AMBIGUOUS_IDENTITY`, 57 `NO_ASSET`, 115 `PENDING` (all P3 Market).
+6. **Batch 6 — P3 Market 1/3 (40 identities)**:
+   - Collected 29 `ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL`, 1 `CANDIDATE_LINK_ONLY`, 1 `AMBIGUOUS_IDENTITY`, 9 `NO_ASSET`.
+   - Cumulative missing track (229/304): 156 `ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL`, 2 `CANDIDATE_LINK_ONLY`, 3 `FICTIONAL_CUSTOM`, 2 `AMBIGUOUS_IDENTITY`, 66 `NO_ASSET`, 75 `PENDING`.
 
 ## Next Unfinished Batch
-- P3 Market (115 identities in 3 batches: 40 + 40 + 35), then External Verification (344), then Legend Restorations (11).
+- P3 Market remaining (75 identities: batch 2/3 of 40, batch 3/3 of 35), then External Verification (344), then Legend Restorations (11).

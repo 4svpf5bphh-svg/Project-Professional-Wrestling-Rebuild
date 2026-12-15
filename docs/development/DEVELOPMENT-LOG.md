@@ -1,3 +1,7 @@
+## 2026-12-15 — MPR10.1-A Batch 6: P3 Market 1/3 (40 identities)
+
+Collected P3 Market 1/3 (40 identities): 29 staged eligible, 1 `CANDIDATE_LINK_ONLY`, 1 `AMBIGUOUS_IDENTITY`, 9 `NO_ASSET`. Cumulative: 156 staged eligible, 2 candidate-only, 3 `FICTIONAL_CUSTOM`, 2 `AMBIGUOUS_IDENTITY`, 66 `NO_ASSET`, 75 missing pending. Next: P3 Market 2/3 (40).
+
 ## 2026-12-15 — MPR10.1-A Batch 5: P2 WWE (27) + TNA Wrestling (22)
 
 Completed P2 WWE (22 eligible, 5 `NO_ASSET`) and P2 TNA Wrestling (15 eligible, 7 `NO_ASSET`), finishing all 189 P1/P2 identities. Cumulative: 127 staged eligible, 1 candidate-only, 3 `FICTIONAL_CUSTOM`, 1 `AMBIGUOUS_IDENTITY`, 57 `NO_ASSET`, 115 P3 Market pending. Next: P3 Market batch 1/3 (40).
