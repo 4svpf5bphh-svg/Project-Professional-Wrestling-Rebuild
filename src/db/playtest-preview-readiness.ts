@@ -21,7 +21,7 @@ export function assessPlaytestPopulation(counts:PreviewPopulation):PreviewReadin
   issues.push("The World must be open for player bookings");
  if(counts.promotions<13||counts.activePromotions<13)
   issues.push("The promotion ecosystem is incomplete");
- if(counts.wrestlers<643)
+ if(counts.wrestlers<637)
   issues.push("The starting wrestler pool is incomplete");
  if(counts.signedContracts<200)
   issues.push("The starting contract market is incomplete");

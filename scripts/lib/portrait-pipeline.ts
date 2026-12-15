@@ -17,12 +17,14 @@ export type LedgerStatus =
   | "CANDIDATE_LINK_ONLY"
   | "ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL"
   | "RESTORED_PENDING_APPROVAL"
+  | "NEEDS_CORRECTION"
   | "NEEDS_MANUAL"
   | "BLOCKED_SOURCE"
   | "FAILED_DECODE"
   | "AMBIGUOUS_IDENTITY"
   | "NO_ASSET"
-  | "FICTIONAL_CUSTOM";
+  | "FICTIONAL_CUSTOM"
+  | "OWNER_REMOVED";
 
 export type IdentityConfidence = "exact_id" | "high" | "medium" | "low" | "ambiguous" | "none";
 
@@ -1391,12 +1393,13 @@ export function exportLedgerReports(repoRoot: string, ledger: PortraitLedger): {
     ),
   );
 
-  // Unresolved owner collection list (missing track items that do NOT have an eligible local file yet)
+  // Unresolved owner collection list (missing track items that do NOT have an eligible local file yet, excluding OWNER_REMOVED)
   const unresolved = all.filter(
     (e) =>
       e.track === "missing" &&
       e.status !== "ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL" &&
-      e.status !== "VERIFIED_EXISTING",
+      e.status !== "VERIFIED_EXISTING" &&
+      e.status !== "OWNER_REMOVED",
   );
   writeFileSync(
     join(portraitsDir, "unresolved-owner-list.csv"),

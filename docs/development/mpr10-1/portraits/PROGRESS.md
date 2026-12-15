@@ -74,5 +74,19 @@
   2. Owner supplies approved ZIP batches for the remaining 94 unresolved missing identities listed in `unresolved-owner-list.csv` (86 `NO_ASSET`, 3 `AMBIGUOUS_IDENTITY` tag-team solo photos, 2 `CANDIDATE_LINK_ONLY`, 3 `FICTIONAL_CUSTOM`), plus Dusty Rhodes (and optionally uncropped Mick Foley / Undertaker), plus the 10 separately approved promoter portraits ZIP for Codex integration.
   3. Codex runs `scripts/mpr10-1-portrait-bulk-import.mts` on owner-approved assets and wires static local resolver/overlay updates upon explicit approval.
 
+---
+
+## MPR10.1-A2 Progress
+
+1. **A2 Batch 1 — Six Owner-Directed Roster Exclusions + Disposable Tests**:
+   - Implemented canonical 6-ID exclusion module (`src/domain/owner-roster-exclusions.ts`): `person-0003` Angel, `person-0245` OSKAR, `person-0554` Metálica, `person-0555` Valkyria (retaining Lyra Valkyria), `person-0266` AJ Francis, `person-0398` Elijah Holyfield; retained Matthew Jackson (`person-0200`) and Nicholas Jackson (`person-0355`).
+   - Wired `filterExcludedGenesisSource` into `projectOriginalGenesis` (omits excluded people, personas, contracts, affiliations, team memberships, and teams left with `< 2` members with zero dangling references; canonical playable population 637), updated `import-original-genesis.ts` manager seeding, `playtest-preview-readiness.ts` floor (637), and `retired-staff-succession.ts` resurrection guard.
+   - Implemented safe prospective existing-world preview/retirement adapter (`src/db/owner-roster-exclusion.ts`) using `RETIRED` semantics only when no active signed contract, active title reign, or open draft/submitted booking blocks removal (defers active obligations, preserves all history/IDs/ledgers, idempotent).
+   - Marked the 6 IDs `OWNER_REMOVED` in `portrait-collection-ledger.json`, removed their 6 staged candidate WebPs, excluded them from `unresolved-owner-list.csv` and `staged-eligible-manifest.json` (active missing scope: 298 — 204 retained staged candidates pending visual audit + 94 unresolved).
+   - Verified 10/10 tests (`tests/mpr10-1-owner-roster-exclusions.test.ts` + `tests/mpr10-1-portrait-pipeline.test.ts`) and `npm run typecheck` (0 errors).
+
+### A2 Next Steps
+- Visually audit all 9 contact sheets (204 retained staged candidates), harden collector matching rules, re-collect rejected/missing portraits via official promotion roster sources, and substantially improve the 11 Legend restorations.
+
 ## Owner-directed follow-up
 A2 is the next scoped assignment: [ANTIGRAVITY-A2.md](ANTIGRAVITY-A2.md). Historical counts above describe A1, not approved final artwork. Six exact playable identities are to be excluded; no production changes. Prioritize correction and remaining sources, not a repeat of A1.

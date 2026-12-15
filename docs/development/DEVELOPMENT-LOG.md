@@ -1,3 +1,7 @@
+## 2026-12-15 — MPR10.1-A2 Batch 1: Six owner-directed roster exclusions & disposable tests
+
+Implemented exact 6-ID Genesis exclusions (canonical playable population 637, zero dangling team/contract/persona references), retired-staff resurrection guard, and safe prospective existing-world dry-run/retirement adapter deferring active obligations while preserving history/IDs. Marked the 6 `OWNER_REMOVED` in ledger and removed their 6 staged candidate WebPs (204 retained staged candidates pending audit, 94 unresolved). Passed 10/10 tests and `npm run typecheck`. Next: visual contact sheet audit & collector hardening.
+
 ## 2026-12-15 — MPR10.1-A2 owner-directed portrait corrections and roster exclusions
 
 A1 complete at b825144c4809edbabdabb2831f86bb6b273e69bd, 16 pushed batches; 210 staged candidates (not approved), 94 unresolved, 344 technical checks, 10 restoration samples. Owner rejects six wrestlers entirely (Angel person-0003, OSKAR person-0245, Metálica person-0554, Valkyria person-0555, AJ Francis person-0266, Elijah Holyfield person-0398); retain both Young Bucks. Exact safe playable-roster removal with historical integrity, targeted second-pass collection and Legend framing in [A2 assignment](mpr10-1/portraits/ANTIGRAVITY-A2.md). Antigravity sole writer once owner launches, no production access or deployment. Existing checkpoint and approval workflow retained.
