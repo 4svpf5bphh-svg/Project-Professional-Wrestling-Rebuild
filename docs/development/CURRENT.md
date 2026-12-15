@@ -1,3 +1,7 @@
+## 2026-12-15 — MPR10.1 versioned film fallback verification
+
+At `a5eaee0609e704b6bd508068876bce4562c48147`, authentic Genesis and Verify rebuild’s signed WebKit job passed. One of the 590 main browser cases intercepted an unversioned media URL and therefore missed the Five-Star failure simulation. Its route now intercepts the cinematic by pathname and asserts the exact cache-versioned request, the same certified fallback, and once-only behavior. The focused Chromium case passed. Gameplay and assets are unchanged. Both hosted workflows run against the new exact tip.
+
 ## 2026-12-15 — MPR10.1 hosted and mobile checkpoint
 
 Authentic original-main Genesis passed on `f3c98f393629b273d7b83113055f0c5f52b78c72`, including its full 52-week annual run and both signed Chromium and WebKit journeys. The mobile Industry fixture now expects the approved Vince McMahon persona and verifies portrait decoding in the dossier and Promoter Relations. That targeted fixture passed in Chromium. Recheck both workflows on the latest verified tip.
