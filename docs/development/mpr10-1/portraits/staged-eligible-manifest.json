@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "updatedAt": "2026-12-15T11:46:31.040Z",
-  "count": 193,
+  "count": 194,
   "files": [
     {
       "stable_id": "person-0385",
@@ -3861,6 +3861,26 @@
       "rights_evidence": "EXISTING_DEPLOYABLE_LEGEND_ASSET",
       "identity_confidence": "exact_id",
       "status": "RESTORED_PENDING_APPROVAL",
+      "approved": false
+    },
+    {
+      "stable_id": "person-0314",
+      "name": "Hijo del Vikingo",
+      "track": "missing",
+      "preferred_filename": "hijo-del-vikingo-portrait.webp",
+      "local_file": "docs/development/mpr10-1/portraits/staged-eligible/hijo-del-vikingo-portrait.webp",
+      "sha256": "a19ecff02cf40fada155c82da169c0350500d3068d378523a9462d1b24d5baea",
+      "width": 480,
+      "height": 624,
+      "bytes": 50608,
+      "blur_score": 42.21,
+      "source_page": "https://commons.wikimedia.org/wiki/File:El_Hijo_del_Vikingo,_Jan_2023_(headshot).jpg",
+      "image_url": "https://upload.wikimedia.org/wikipedia/commons/a/aa/El_Hijo_del_Vikingo%2C_Jan_2023_%28headshot%29.jpg",
+      "author": "Earl Gardner",
+      "licence": "CC BY-SA 2.0",
+      "rights_evidence": "COMMONS_FREE_LICENCE:CC BY-SA 2.0",
+      "identity_confidence": "high",
+      "status": "ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL",
       "approved": false
     }
   ]

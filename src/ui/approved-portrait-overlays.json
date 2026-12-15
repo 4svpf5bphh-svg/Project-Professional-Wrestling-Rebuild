@@ -1534,5 +1534,13 @@
     "author": "Original owner-supplied Legend artwork",
     "licence": "Source rights unverified for wider publication",
     "transformation": "v2 removed white box and dark bars and framed vintage B&W portrait naturally near top margin (eliminating v1 empty headroom)."
+  },
+  "person-0314": {
+    "path": "/assets/approved-portraits/person-0314-a19ecff02cf4.webp",
+    "sha256": "a19ecff02cf40fada155c82da169c0350500d3068d378523a9462d1b24d5baea",
+    "source": "https://commons.wikimedia.org/wiki/File:El_Hijo_del_Vikingo,_Jan_2023_(headshot).jpg",
+    "author": "Earl Gardner",
+    "licence": "CC BY-SA 2.0",
+    "transformation": "Cropped and resized to portrait WebP"
   }
 }
