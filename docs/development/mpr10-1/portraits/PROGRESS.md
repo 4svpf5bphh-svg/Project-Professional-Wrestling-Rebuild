@@ -94,9 +94,19 @@
    - Recovered visually verified solo portrait `Turbo Floyd (cropped).jpg` (`staged-eligible/turbo-floyd-portrait.webp`), bringing visually clean staged candidates to **184**.
    - Ran single polite pass across 6 accessible official promotion roster indexes (`scripts/mpr10-1-promotion-roster-sweep.mts`): STARDOM (57 extracted), WWE/NXT (114), TNA Wrestling (35), CMLL (182), ROH (16), NJPW (0 static HTML); matched 9 unresolved/needs-correction identities to verified official promotion profile URLs (`CANDIDATE_LINK_ONLY` with `OFFICIAL_PROMOTION_ROSTER_UNVERIFIED_RIGHTS`, zero unauthorized bytes stored).
    - Current missing track (304 total; 298 active): **184 `ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL`**, 20 `NEEDS_CORRECTION`, 3 `AMBIGUOUS_IDENTITY`, 7 `CANDIDATE_LINK_ONLY`, 3 `FICTIONAL_CUSTOM`, 81 `NO_ASSET`, 6 `OWNER_REMOVED`.
+4. **A2 Batch 4 — Revised Legend Restorations (v2), Separate Questionable Sheet, & Final Verification**:
+   - Archived v1 Legend comparison sheet & manifest in `restorations/v1/` for direct comparison.
+   - Upgraded `scripts/mpr10-1-restore-legends.py` to v2: consistent large top-anchored upper-body framing eliminating empty headroom and tiny floating figures on **Doink the Clown**, **Ken Shamrock**, **Roddy Piper**, **Verne Gagne**, **Brian Pillman**, **Tully Blanchard**, **Bruiser Brody**, and **Kane**; added hat-preserving mask for **Dusty Rhodes** (100% of white cowboy hat preserved, baked checkerboard removed); retained **The Undertaker** original deployable asset untouched (`VERIFIED_EXISTING` per owner direction); preserved **Mick Foley** original pending prime-era 1997–99 Mankind owner source (`NEEDS_MANUAL`, no invented pixels).
+   - Generated revised visual comparison sheet (`restorations/legends-11-before-after.webp`), 8 clean staged eligible contact sheets (`contact-sheets/eligible-staged-sheet-01..08.webp`, 184 portraits), and 1 separate questionable contact sheet (`contact-sheets/questionable-needs-correction-sheet.webp`, 20 portraits).
+   - Verified 33/33 automated tests (`tests/mpr10-1-owner-roster-exclusions.test.ts`, `tests/mpr10-1-portrait-pipeline.test.ts`, `tests/wrestler-portrait.test.ts`, `tests/legend-portrait-assets.test.ts`, `tests/portrait-credits.test.ts`) and `npm run typecheck` (0 errors).
 
-### A2 Next Steps
-- Substantially improve all 11 Legend restorations (consistent large upper-body portrait framing, no tiny floating figures, hat-preserving Dusty Rhodes mask, Mankind/Foley investigation, Undertaker evaluation), generate revised comparison sheet + separate questionable contact sheet, and run final integrated verification.
+### A2 Complete — Ready for Owner Review & Codex Integration
+- **No unfinished automated batches remain.**
+- **Final Active Counts**:
+  - Missing track (304 original: 6 `OWNER_REMOVED`, 298 active): **184 `ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL`** (visually audited clean), **20 `NEEDS_CORRECTION`** (separated in `staged-questionable/` + `questionable-needs-correction-sheet.webp`), **3 `AMBIGUOUS_IDENTITY`** (Nicholas Jackson, Harv Sihra, Marq Quen), **7 `CANDIDATE_LINK_ONLY`** (official promotion roster / Wikipedia links, zero unauthorized bytes stored), **3 `FICTIONAL_CUSTOM`** (Aria Voss, Rex Rhodes, Iziah Hunter), **81 `NO_ASSET`** -> **114** total rows in `unresolved-owner-list.csv` (excluding the 6 `OWNER_REMOVED` IDs).
+  - External track (344): **344/344 `VERIFIED_EXISTING`** (technically decoded & metadata-verified; visual certification remains separate).
+  - Legend restoration track (11): **9 `RESTORED_PENDING_APPROVAL`** (v2), **1 `VERIFIED_EXISTING`** (Undertaker retained untouched), **1 `NEEDS_MANUAL`** (Mick Foley prime-era Mankind).
+- **Deferred to Codex**: integration of owner-approved batches via `scripts/mpr10-1-portrait-bulk-import.mts`, the 10 separately held approved promoter portraits ZIP, and any release-gated prospective existing-world exclusion dry-run/apply via `src/db/owner-roster-exclusion.ts`.
 
 ## Owner-directed follow-up
 A2 is the next scoped assignment: [ANTIGRAVITY-A2.md](ANTIGRAVITY-A2.md). Historical counts above describe A1, not approved final artwork. Six exact playable identities are to be excluded; no production changes. Prioritize correction and remaining sources, not a repeat of A1.

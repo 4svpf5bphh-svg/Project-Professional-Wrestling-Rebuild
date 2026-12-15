@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "assignment": "MPR10.1-A",
-  "updatedAt": "2026-12-15T11:41:36.843664+00:00",
+  "updatedAt": "2026-12-15T11:46:30.037678+00:00",
   "sourceInventories": {
     "missingCsv": "docs/development/mpr10-1/portraits/MISSING-PORTRAITS.csv",
     "externalCsv": "docs/development/mpr10-1/portraits/EXTERNAL-PORTRAITS-TO-VERIFY.csv",
@@ -20341,18 +20341,18 @@
       "candidate_rank": 1,
       "width": 480,
       "height": 624,
-      "bytes": 51130,
-      "sha256": "a48e44fa96726103efab466e518b17cfcc11307ded6f0b65d1667f5adb774af0",
+      "bytes": 42852,
+      "sha256": "79d6177dadc3f9d749cf58911388ebf035a5b8b6dce314981c3afe1cfff216a3",
       "blur_score": null,
       "author": "Owner-supplied Legend asset",
       "licence": "OWNER_SUPPLIED_EXISTING",
       "rights_evidence": "EXISTING_DEPLOYABLE_LEGEND_ASSET",
       "identity_confidence": "exact_id",
-      "status": "RESTORED_PENDING_APPROVAL",
-      "local_file": "docs/development/mpr10-1/portraits/restorations/undertaker-0-portrait.webp",
-      "next_action": "Owner visual review of before/after sheet before explicit overlay adoption",
-      "checked_at": "2026-12-15T11:10:10.966462+00:00",
-      "notes": "Original SHA256=79d6177dadc3; Gentle brightness (+18%) and contrast (+8%) lift preserving authentic pixels; ring-rope framing cannot be removed without a new owner source photo."
+      "status": "VERIFIED_EXISTING",
+      "local_file": "",
+      "next_action": "Retain original deployable asset",
+      "checked_at": "2026-12-15T11:46:18.586078+00:00",
+      "notes": "Original SHA256=79d6177dadc3; Retained original deployable Undertaker asset untouched per owner A2 direction (brightness-only adjustment not warranted)."
     },
     "legend:legend:dusty-rhodes:0": {
       "stable_id": "legend:dusty-rhodes:0",
@@ -20367,18 +20367,18 @@
       "candidate_rank": 1,
       "width": 480,
       "height": 624,
-      "bytes": 48030,
-      "sha256": "7d9861cbbf57671f2ee823e4e4684773a02410b6e244e5a65b1aa7aa2a3f33af",
+      "bytes": 45886,
+      "sha256": "cfb019f0ae802adfaa66f632bb63bba6cb63851c07d2805bea7e66e3ebb60c1b",
       "blur_score": null,
       "author": "Owner-supplied Legend asset",
       "licence": "OWNER_SUPPLIED_EXISTING",
       "rights_evidence": "EXISTING_DEPLOYABLE_LEGEND_ASSET",
       "identity_confidence": "exact_id",
-      "status": "NEEDS_MANUAL",
-      "local_file": "",
-      "next_action": "Supply clean un-checkerboarded owner source cutout via ZIP",
-      "checked_at": "2026-12-15T11:10:11.021251+00:00",
-      "notes": "Original SHA256=7d9861cbbf57; Original preserved untouched: Dusty's white cowboy hat merges directly into the baked white/grey checkerboard and gold vignette, so automated flood-fill damages the hat. Supply clean un-checkerboarded source cutout via owner ZIP."
+      "status": "RESTORED_PENDING_APPROVAL",
+      "local_file": "docs/development/mpr10-1/portraits/restorations/dusty-rhodes-0-portrait.webp",
+      "next_action": "Owner visual review of v2 before/after sheet before explicit overlay adoption",
+      "checked_at": "2026-12-15T11:46:19.483343+00:00",
+      "notes": "Original SHA256=7d9861cbbf57; v2 hat-preserving mask removed baked checkerboard onto dark studio backdrop while protecting Dusty's white cowboy hat, likeness, gold frame, and nameplate."
     },
     "legend:legend:mick-foley:0": {
       "stable_id": "legend:mick-foley:0",
@@ -20393,18 +20393,18 @@
       "candidate_rank": 1,
       "width": 480,
       "height": 624,
-      "bytes": 50402,
-      "sha256": "09f3d39055e84e29ba0f1f632157c8a8d0f19b66255b4babbdc85233dd77d736",
+      "bytes": 51666,
+      "sha256": "10e070196e9d4d7be98a79b933e6f2095f739fe1608d2abbf2dbcef663a6777f",
       "blur_score": null,
       "author": "Owner-supplied Legend asset",
       "licence": "OWNER_SUPPLIED_EXISTING",
       "rights_evidence": "EXISTING_DEPLOYABLE_LEGEND_ASSET",
       "identity_confidence": "exact_id",
-      "status": "RESTORED_PENDING_APPROVAL",
-      "local_file": "docs/development/mpr10-1/portraits/restorations/mick-foley-0-portrait.webp",
-      "next_action": "Owner visual review of before/after sheet before explicit overlay adoption",
-      "checked_at": "2026-12-15T11:10:11.719650+00:00",
-      "notes": "Original SHA256=10e070196e9d; Removed baked checkerboard (upper and lower pockets) onto dark studio backdrop; physical top-of-head crop in original asset cannot be invented (owner replacement recommended if uncropped head desired)."
+      "status": "NEEDS_MANUAL",
+      "local_file": "",
+      "next_action": "Supply prime-era 1997-99 Mankind photo via owner ZIP",
+      "checked_at": "2026-12-15T11:46:19.493715+00:00",
+      "notes": "Original SHA256=10e070196e9d; Original deployable asset preserved pending owner replacement: no freely licensed 1997-99 Mankind photo available on Wikimedia Commons; physical top-of-head crop never invented."
     },
     "legend:legend:doink-the-clown:0": {
       "stable_id": "legend:doink-the-clown:0",
@@ -20419,8 +20419,8 @@
       "candidate_rank": 1,
       "width": 480,
       "height": 624,
-      "bytes": 21772,
-      "sha256": "2e106273a08a33df4257e101c4e388ab21be240aa1211bdc79568998c7c41253",
+      "bytes": 29452,
+      "sha256": "1b7a2639dd5908e4aacc60807b8506b96735635774039fd9c96d3d6cdd872da0",
       "blur_score": null,
       "author": "Owner-supplied Legend asset",
       "licence": "OWNER_SUPPLIED_EXISTING",
@@ -20428,9 +20428,9 @@
       "identity_confidence": "exact_id",
       "status": "RESTORED_PENDING_APPROVAL",
       "local_file": "docs/development/mpr10-1/portraits/restorations/doink-the-clown-portrait.webp",
-      "next_action": "Owner visual review of before/after sheet before explicit overlay adoption",
-      "checked_at": "2026-12-15T11:10:12.939375+00:00",
-      "notes": "Original SHA256=b5816b5d79dc; Removed baked checkerboard box onto dark Arena Pulse studio backdrop; white face makeup preserved."
+      "next_action": "Owner visual review of v2 before/after sheet before explicit overlay adoption",
+      "checked_at": "2026-12-15T11:46:20.772925+00:00",
+      "notes": "Original SHA256=b5816b5d79dc; v2 removed baked checkerboard and framed head-and-upper-body near top margin (eliminating v1 empty headroom); white face makeup preserved."
     },
     "legend:legend:brian-pillman:0": {
       "stable_id": "legend:brian-pillman:0",
@@ -20445,8 +20445,8 @@
       "candidate_rank": 1,
       "width": 480,
       "height": 624,
-      "bytes": 39846,
-      "sha256": "e4cabef474d8b21187d403876681ec9e6f7be99a7ddd694e371a465b9287d43c",
+      "bytes": 47702,
+      "sha256": "7bfff6fce810d7f73f2828fcbfdcbbbd9c589247ae327e1a316c66f51bdf533f",
       "blur_score": null,
       "author": "Owner-supplied Legend asset",
       "licence": "OWNER_SUPPLIED_EXISTING",
@@ -20454,9 +20454,9 @@
       "identity_confidence": "exact_id",
       "status": "RESTORED_PENDING_APPROVAL",
       "local_file": "docs/development/mpr10-1/portraits/restorations/brian-pillman-portrait.webp",
-      "next_action": "Owner visual review of before/after sheet before explicit overlay adoption",
-      "checked_at": "2026-12-15T11:10:14.204896+00:00",
-      "notes": "Original SHA256=2e7f1e1bd3f7; Removed baked checkerboard box onto dark Arena Pulse studio backdrop; original likeness and attire preserved."
+      "next_action": "Owner visual review of v2 before/after sheet before explicit overlay adoption",
+      "checked_at": "2026-12-15T11:46:22.064698+00:00",
+      "notes": "Original SHA256=2e7f1e1bd3f7; v2 removed baked checkerboard and improved head-and-upper-body framing near top margin."
     },
     "legend:legend:tully-blanchard:0": {
       "stable_id": "legend:tully-blanchard:0",
@@ -20471,8 +20471,8 @@
       "candidate_rank": 1,
       "width": 480,
       "height": 624,
-      "bytes": 29654,
-      "sha256": "b6f0343ad6e67d7e71cf4f183361be66640c928a04b799dda819600c005f1e01",
+      "bytes": 29994,
+      "sha256": "5d3e9be59b4cd5caa7e94e94d52a285ab39b78f8237b0d43795ccaa2035cfa0f",
       "blur_score": null,
       "author": "Owner-supplied Legend asset",
       "licence": "OWNER_SUPPLIED_EXISTING",
@@ -20480,9 +20480,9 @@
       "identity_confidence": "exact_id",
       "status": "RESTORED_PENDING_APPROVAL",
       "local_file": "docs/development/mpr10-1/portraits/restorations/tully-blanchard-portrait.webp",
-      "next_action": "Owner visual review of before/after sheet before explicit overlay adoption",
-      "checked_at": "2026-12-15T11:10:15.464158+00:00",
-      "notes": "Original SHA256=d7c535d2f215; Removed bright white rectangular box onto dark Arena Pulse studio backdrop."
+      "next_action": "Owner visual review of v2 before/after sheet before explicit overlay adoption",
+      "checked_at": "2026-12-15T11:46:23.358437+00:00",
+      "notes": "Original SHA256=d7c535d2f215; v2 removed bright white box and tightened head-and-upper-body framing on dark studio backdrop."
     },
     "legend:legend:ken-shamrock:0": {
       "stable_id": "legend:ken-shamrock:0",
@@ -20497,8 +20497,8 @@
       "candidate_rank": 1,
       "width": 480,
       "height": 624,
-      "bytes": 13426,
-      "sha256": "b3f9467b8e1759b24e1666739a90d99de41d8e446437af52aafe68d7baf98b14",
+      "bytes": 15482,
+      "sha256": "09453a0107683e31e9d32e65887ebb200bc388aabf8fa9dde0d8e0a72ab582bd",
       "blur_score": null,
       "author": "Owner-supplied Legend asset",
       "licence": "OWNER_SUPPLIED_EXISTING",
@@ -20506,9 +20506,9 @@
       "identity_confidence": "exact_id",
       "status": "RESTORED_PENDING_APPROVAL",
       "local_file": "docs/development/mpr10-1/portraits/restorations/ken-shamrock-portrait.webp",
-      "next_action": "Owner visual review of before/after sheet before explicit overlay adoption",
-      "checked_at": "2026-12-15T11:10:16.807331+00:00",
-      "notes": "Original SHA256=a11c06fbab4a; Removed baked checkerboard and re-framed small full-body figure into upper-body portrait crop on dark studio backdrop."
+      "next_action": "Owner visual review of v2 before/after sheet before explicit overlay adoption",
+      "checked_at": "2026-12-15T11:46:24.740426+00:00",
+      "notes": "Original SHA256=a11c06fbab4a; v2 removed baked checkerboard and cropped to upper-body portrait anchored near top margin (eliminating v1 small floating figure)."
     },
     "legend:legend:roddy-piper:0": {
       "stable_id": "legend:roddy-piper:0",
@@ -20523,8 +20523,8 @@
       "candidate_rank": 1,
       "width": 480,
       "height": 624,
-      "bytes": 26698,
-      "sha256": "191aaa2f845e05546dfd73329012d8196a9fbdcd844a62bf21aab01e4af7b0c7",
+      "bytes": 29560,
+      "sha256": "46c9e4c0bc43f939213b894e58e587ef30ece35feec28fbb6bd46e1c6afbc5ba",
       "blur_score": null,
       "author": "Owner-supplied Legend asset",
       "licence": "OWNER_SUPPLIED_EXISTING",
@@ -20532,9 +20532,9 @@
       "identity_confidence": "exact_id",
       "status": "RESTORED_PENDING_APPROVAL",
       "local_file": "docs/development/mpr10-1/portraits/restorations/roddy-piper-portrait.webp",
-      "next_action": "Owner visual review of before/after sheet before explicit overlay adoption",
-      "checked_at": "2026-12-15T11:10:18.071185+00:00",
-      "notes": "Original SHA256=f8e5a5c18d21; Removed baked checkerboard and re-framed small full-body figure into upper-body portrait crop on dark studio backdrop."
+      "next_action": "Owner visual review of v2 before/after sheet before explicit overlay adoption",
+      "checked_at": "2026-12-15T11:46:26.023469+00:00",
+      "notes": "Original SHA256=f8e5a5c18d21; v2 removed baked checkerboard and cropped to upper-body portrait anchored near top margin (eliminating v1 small floating figure)."
     },
     "legend:legend:kane:0": {
       "stable_id": "legend:kane:0",
@@ -20549,8 +20549,8 @@
       "candidate_rank": 1,
       "width": 480,
       "height": 624,
-      "bytes": 32540,
-      "sha256": "186027c979d617505c1037fb7d823cf3759e314256ba84dff098de57f9110836",
+      "bytes": 33168,
+      "sha256": "90a90b29de030190c5266816fae7eebac9161f2fb6b542bbdb856e82e8542d66",
       "blur_score": null,
       "author": "Owner-supplied Legend asset",
       "licence": "OWNER_SUPPLIED_EXISTING",
@@ -20558,9 +20558,9 @@
       "identity_confidence": "exact_id",
       "status": "RESTORED_PENDING_APPROVAL",
       "local_file": "docs/development/mpr10-1/portraits/restorations/kane-portrait.webp",
-      "next_action": "Owner visual review of before/after sheet before explicit overlay adoption",
-      "checked_at": "2026-12-15T11:10:19.278709+00:00",
-      "notes": "Original SHA256=5399ef0414fb; Removed baked checkerboard box onto dark Arena Pulse studio backdrop."
+      "next_action": "Owner visual review of v2 before/after sheet before explicit overlay adoption",
+      "checked_at": "2026-12-15T11:46:27.266075+00:00",
+      "notes": "Original SHA256=5399ef0414fb; v2 removed baked checkerboard and framed upper-body portrait cleanly near top margin."
     },
     "legend:legend:bruiser-brody:0": {
       "stable_id": "legend:bruiser-brody:0",
@@ -20575,8 +20575,8 @@
       "candidate_rank": 1,
       "width": 480,
       "height": 624,
-      "bytes": 53764,
-      "sha256": "64b4c2e4ce8f71fabddf3635b11ac0b9c5ab143949df055b87cec09c0ba4dd41",
+      "bytes": 64440,
+      "sha256": "873e3ffa521abdcb18ea9bb6db3310a904d9ac52d2c20ae474274aa025d0276d",
       "blur_score": null,
       "author": "Owner-supplied Legend asset",
       "licence": "OWNER_SUPPLIED_EXISTING",
@@ -20584,9 +20584,9 @@
       "identity_confidence": "exact_id",
       "status": "RESTORED_PENDING_APPROVAL",
       "local_file": "docs/development/mpr10-1/portraits/restorations/bruiser-brody-portrait.webp",
-      "next_action": "Owner visual review of before/after sheet before explicit overlay adoption",
-      "checked_at": "2026-12-15T11:10:20.392665+00:00",
-      "notes": "Original SHA256=8608dacee652; Removed white rectangular box and dark letterbox bars onto dark Arena Pulse studio backdrop."
+      "next_action": "Owner visual review of v2 before/after sheet before explicit overlay adoption",
+      "checked_at": "2026-12-15T11:46:28.409708+00:00",
+      "notes": "Original SHA256=8608dacee652; v2 removed white box and dark letterbox bars with consistent top-anchored upper-body framing."
     },
     "legend:legend:verne-gagne:0": {
       "stable_id": "legend:verne-gagne:0",
@@ -20601,8 +20601,8 @@
       "candidate_rank": 1,
       "width": 480,
       "height": 624,
-      "bytes": 19572,
-      "sha256": "bba9042eb3c5eaf5cf0c6f31eb66cebfc98ccf41fce56128b980667098bea0f2",
+      "bytes": 21096,
+      "sha256": "541b3158948cdef51278b47b2494698c179642d873b502b40cb44603c6cb6fe8",
       "blur_score": null,
       "author": "Owner-supplied Legend asset",
       "licence": "OWNER_SUPPLIED_EXISTING",
@@ -20610,9 +20610,9 @@
       "identity_confidence": "exact_id",
       "status": "RESTORED_PENDING_APPROVAL",
       "local_file": "docs/development/mpr10-1/portraits/restorations/verne-gagne-portrait.webp",
-      "next_action": "Owner visual review of before/after sheet before explicit overlay adoption",
-      "checked_at": "2026-12-15T11:10:21.548716+00:00",
-      "notes": "Original SHA256=ab8114329296; Removed bright white rectangular box onto dark Arena Pulse studio backdrop; vintage B&W portrait preserved."
+      "next_action": "Owner visual review of v2 before/after sheet before explicit overlay adoption",
+      "checked_at": "2026-12-15T11:46:29.598754+00:00",
+      "notes": "Original SHA256=ab8114329296; v2 removed white box and dark bars and framed vintage B&W portrait naturally near top margin (eliminating v1 empty headroom)."
     }
   }
 }

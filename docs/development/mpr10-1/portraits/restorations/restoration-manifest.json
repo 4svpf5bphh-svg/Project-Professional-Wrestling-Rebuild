@@ -1,6 +1,7 @@
 {
-  "schemaVersion": 1,
-  "generatedAt": "2026-12-15T11:10:21.991580+00:00",
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-15T11:46:30.037193+00:00",
+  "previousVersionArchive": "docs/development/mpr10-1/portraits/restorations/v1/",
   "count": 11,
   "comparisonSheet": "docs/development/mpr10-1/portraits/restorations/legends-11-before-after.webp",
   "items": [
@@ -9,42 +10,42 @@
       "name": "The Undertaker",
       "source_provenance": "apps/web/public/assets/legends/undertaker-0-portrait.webp",
       "original_sha256": "79d6177dadc3f9d749cf58911388ebf035a5b8b6dce314981c3afe1cfff216a3",
-      "restored_file": "docs/development/mpr10-1/portraits/restorations/undertaker-0-portrait.webp",
-      "restored_sha256": "a48e44fa96726103efab466e518b17cfcc11307ded6f0b65d1667f5adb774af0",
+      "restored_file": "",
+      "restored_sha256": "79d6177dadc3f9d749cf58911388ebf035a5b8b6dce314981c3afe1cfff216a3",
       "width": 480,
       "height": 624,
-      "bytes": 51130,
-      "status": "RESTORED_PENDING_APPROVAL",
+      "bytes": 42852,
+      "status": "VERIFIED_EXISTING",
       "approved": false,
-      "notes": "Gentle brightness (+18%) and contrast (+8%) lift preserving authentic pixels; ring-rope framing cannot be removed without a new owner source photo."
+      "notes": "Retained original deployable Undertaker asset untouched per owner A2 direction (brightness-only adjustment not warranted)."
     },
     {
       "stable_id": "legend:dusty-rhodes:0",
       "name": "Dusty Rhodes",
       "source_provenance": "PPW_Legends_Fixed.zip:overlay/apps/web/public/assets/legends/dusty-rhodes-0-portrait.webp",
       "original_sha256": "7d9861cbbf57671f2ee823e4e4684773a02410b6e244e5a65b1aa7aa2a3f33af",
-      "restored_file": "",
-      "restored_sha256": "7d9861cbbf57671f2ee823e4e4684773a02410b6e244e5a65b1aa7aa2a3f33af",
+      "restored_file": "docs/development/mpr10-1/portraits/restorations/dusty-rhodes-0-portrait.webp",
+      "restored_sha256": "cfb019f0ae802adfaa66f632bb63bba6cb63851c07d2805bea7e66e3ebb60c1b",
       "width": 480,
       "height": 624,
-      "bytes": 48030,
-      "status": "NEEDS_MANUAL",
+      "bytes": 45886,
+      "status": "RESTORED_PENDING_APPROVAL",
       "approved": false,
-      "notes": "Original preserved untouched: Dusty's white cowboy hat merges directly into the baked white/grey checkerboard and gold vignette, so automated flood-fill damages the hat. Supply clean un-checkerboarded source cutout via owner ZIP."
+      "notes": "v2 hat-preserving mask removed baked checkerboard onto dark studio backdrop while protecting Dusty's white cowboy hat, likeness, gold frame, and nameplate."
     },
     {
       "stable_id": "legend:mick-foley:0",
       "name": "Mick Foley",
       "source_provenance": "PPW_Legends_Fixed.zip:overlay/apps/web/public/assets/legends/mick-foley-0-portrait.webp",
       "original_sha256": "10e070196e9d4d7be98a79b933e6f2095f739fe1608d2abbf2dbcef663a6777f",
-      "restored_file": "docs/development/mpr10-1/portraits/restorations/mick-foley-0-portrait.webp",
-      "restored_sha256": "09f3d39055e84e29ba0f1f632157c8a8d0f19b66255b4babbdc85233dd77d736",
+      "restored_file": "",
+      "restored_sha256": "10e070196e9d4d7be98a79b933e6f2095f739fe1608d2abbf2dbcef663a6777f",
       "width": 480,
       "height": 624,
-      "bytes": 50402,
-      "status": "RESTORED_PENDING_APPROVAL",
+      "bytes": 51666,
+      "status": "NEEDS_MANUAL",
       "approved": false,
-      "notes": "Removed baked checkerboard (upper and lower pockets) onto dark studio backdrop; physical top-of-head crop in original asset cannot be invented (owner replacement recommended if uncropped head desired)."
+      "notes": "Original deployable asset preserved pending owner replacement: no freely licensed 1997-99 Mankind photo available on Wikimedia Commons; physical top-of-head crop never invented."
     },
     {
       "stable_id": "legend:doink-the-clown:0",
@@ -52,13 +53,13 @@
       "source_provenance": "apps/web/public/assets/legends/doink-the-clown-portrait.webp",
       "original_sha256": "b5816b5d79dcf5e47ff3c5da586e44f5a436b4253c8e0b692f0c6a5d0cee9915",
       "restored_file": "docs/development/mpr10-1/portraits/restorations/doink-the-clown-portrait.webp",
-      "restored_sha256": "2e106273a08a33df4257e101c4e388ab21be240aa1211bdc79568998c7c41253",
+      "restored_sha256": "1b7a2639dd5908e4aacc60807b8506b96735635774039fd9c96d3d6cdd872da0",
       "width": 480,
       "height": 624,
-      "bytes": 21772,
+      "bytes": 29452,
       "status": "RESTORED_PENDING_APPROVAL",
       "approved": false,
-      "notes": "Removed baked checkerboard box onto dark Arena Pulse studio backdrop; white face makeup preserved."
+      "notes": "v2 removed baked checkerboard and framed head-and-upper-body near top margin (eliminating v1 empty headroom); white face makeup preserved."
     },
     {
       "stable_id": "legend:brian-pillman:0",
@@ -66,13 +67,13 @@
       "source_provenance": "apps/web/public/assets/legends/brian-pillman-portrait.webp",
       "original_sha256": "2e7f1e1bd3f7f035aa200c9664487c53ee6a385096be682d934aebd5cf503c40",
       "restored_file": "docs/development/mpr10-1/portraits/restorations/brian-pillman-portrait.webp",
-      "restored_sha256": "e4cabef474d8b21187d403876681ec9e6f7be99a7ddd694e371a465b9287d43c",
+      "restored_sha256": "7bfff6fce810d7f73f2828fcbfdcbbbd9c589247ae327e1a316c66f51bdf533f",
       "width": 480,
       "height": 624,
-      "bytes": 39846,
+      "bytes": 47702,
       "status": "RESTORED_PENDING_APPROVAL",
       "approved": false,
-      "notes": "Removed baked checkerboard box onto dark Arena Pulse studio backdrop; original likeness and attire preserved."
+      "notes": "v2 removed baked checkerboard and improved head-and-upper-body framing near top margin."
     },
     {
       "stable_id": "legend:tully-blanchard:0",
@@ -80,13 +81,13 @@
       "source_provenance": "apps/web/public/assets/legends/tully-blanchard-portrait.webp",
       "original_sha256": "d7c535d2f215df5af31741ee5bc3bf163fa016a31b3aa64383bb760143a7dcbb",
       "restored_file": "docs/development/mpr10-1/portraits/restorations/tully-blanchard-portrait.webp",
-      "restored_sha256": "b6f0343ad6e67d7e71cf4f183361be66640c928a04b799dda819600c005f1e01",
+      "restored_sha256": "5d3e9be59b4cd5caa7e94e94d52a285ab39b78f8237b0d43795ccaa2035cfa0f",
       "width": 480,
       "height": 624,
-      "bytes": 29654,
+      "bytes": 29994,
       "status": "RESTORED_PENDING_APPROVAL",
       "approved": false,
-      "notes": "Removed bright white rectangular box onto dark Arena Pulse studio backdrop."
+      "notes": "v2 removed bright white box and tightened head-and-upper-body framing on dark studio backdrop."
     },
     {
       "stable_id": "legend:ken-shamrock:0",
@@ -94,13 +95,13 @@
       "source_provenance": "apps/web/public/assets/legends/ken-shamrock-portrait.webp",
       "original_sha256": "a11c06fbab4ad7e913eb9d17537e6f403ddfff8e0069209b23f65dc1dd25e1ce",
       "restored_file": "docs/development/mpr10-1/portraits/restorations/ken-shamrock-portrait.webp",
-      "restored_sha256": "b3f9467b8e1759b24e1666739a90d99de41d8e446437af52aafe68d7baf98b14",
+      "restored_sha256": "09453a0107683e31e9d32e65887ebb200bc388aabf8fa9dde0d8e0a72ab582bd",
       "width": 480,
       "height": 624,
-      "bytes": 13426,
+      "bytes": 15482,
       "status": "RESTORED_PENDING_APPROVAL",
       "approved": false,
-      "notes": "Removed baked checkerboard and re-framed small full-body figure into upper-body portrait crop on dark studio backdrop."
+      "notes": "v2 removed baked checkerboard and cropped to upper-body portrait anchored near top margin (eliminating v1 small floating figure)."
     },
     {
       "stable_id": "legend:roddy-piper:0",
@@ -108,13 +109,13 @@
       "source_provenance": "apps/web/public/assets/legends/roddy-piper-portrait.webp",
       "original_sha256": "f8e5a5c18d21db8da4067387a2dc677c8699f1986664f4f16d4bfb9673d88ce0",
       "restored_file": "docs/development/mpr10-1/portraits/restorations/roddy-piper-portrait.webp",
-      "restored_sha256": "191aaa2f845e05546dfd73329012d8196a9fbdcd844a62bf21aab01e4af7b0c7",
+      "restored_sha256": "46c9e4c0bc43f939213b894e58e587ef30ece35feec28fbb6bd46e1c6afbc5ba",
       "width": 480,
       "height": 624,
-      "bytes": 26698,
+      "bytes": 29560,
       "status": "RESTORED_PENDING_APPROVAL",
       "approved": false,
-      "notes": "Removed baked checkerboard and re-framed small full-body figure into upper-body portrait crop on dark studio backdrop."
+      "notes": "v2 removed baked checkerboard and cropped to upper-body portrait anchored near top margin (eliminating v1 small floating figure)."
     },
     {
       "stable_id": "legend:kane:0",
@@ -122,13 +123,13 @@
       "source_provenance": "apps/web/public/assets/legends/kane-portrait.webp",
       "original_sha256": "5399ef0414fb05c79a40a6dc2117f99db2e454b329592138d220f95c6a7b9a6b",
       "restored_file": "docs/development/mpr10-1/portraits/restorations/kane-portrait.webp",
-      "restored_sha256": "186027c979d617505c1037fb7d823cf3759e314256ba84dff098de57f9110836",
+      "restored_sha256": "90a90b29de030190c5266816fae7eebac9161f2fb6b542bbdb856e82e8542d66",
       "width": 480,
       "height": 624,
-      "bytes": 32540,
+      "bytes": 33168,
       "status": "RESTORED_PENDING_APPROVAL",
       "approved": false,
-      "notes": "Removed baked checkerboard box onto dark Arena Pulse studio backdrop."
+      "notes": "v2 removed baked checkerboard and framed upper-body portrait cleanly near top margin."
     },
     {
       "stable_id": "legend:bruiser-brody:0",
@@ -136,13 +137,13 @@
       "source_provenance": "apps/web/public/assets/legends/bruiser-brody-portrait.webp",
       "original_sha256": "8608dacee652e0b290fc80308d61edc2767d85cc615bbffac3adbaf3cc5588d6",
       "restored_file": "docs/development/mpr10-1/portraits/restorations/bruiser-brody-portrait.webp",
-      "restored_sha256": "64b4c2e4ce8f71fabddf3635b11ac0b9c5ab143949df055b87cec09c0ba4dd41",
+      "restored_sha256": "873e3ffa521abdcb18ea9bb6db3310a904d9ac52d2c20ae474274aa025d0276d",
       "width": 480,
       "height": 624,
-      "bytes": 53764,
+      "bytes": 64440,
       "status": "RESTORED_PENDING_APPROVAL",
       "approved": false,
-      "notes": "Removed white rectangular box and dark letterbox bars onto dark Arena Pulse studio backdrop."
+      "notes": "v2 removed white box and dark letterbox bars with consistent top-anchored upper-body framing."
     },
     {
       "stable_id": "legend:verne-gagne:0",
@@ -150,13 +151,13 @@
       "source_provenance": "apps/web/public/assets/legends/verne-gagne-portrait.webp",
       "original_sha256": "ab81143292966236e9fd73e2d1d3cfd4349269203808c114996ffbc231c54c93",
       "restored_file": "docs/development/mpr10-1/portraits/restorations/verne-gagne-portrait.webp",
-      "restored_sha256": "bba9042eb3c5eaf5cf0c6f31eb66cebfc98ccf41fce56128b980667098bea0f2",
+      "restored_sha256": "541b3158948cdef51278b47b2494698c179642d873b502b40cb44603c6cb6fe8",
       "width": 480,
       "height": 624,
-      "bytes": 19572,
+      "bytes": 21096,
       "status": "RESTORED_PENDING_APPROVAL",
       "approved": false,
-      "notes": "Removed bright white rectangular box onto dark Arena Pulse studio backdrop; vintage B&W portrait preserved."
+      "notes": "v2 removed white box and dark bars and framed vintage B&W portrait naturally near top margin (eliminating v1 empty headroom)."
     }
   ]
 }

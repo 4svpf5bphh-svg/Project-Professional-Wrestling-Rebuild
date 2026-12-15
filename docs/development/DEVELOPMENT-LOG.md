@@ -1,3 +1,7 @@
+## 2026-12-15 — MPR10.1-A2 Complete: v2 Legend restorations, revised contact sheets, and final verification
+
+Archived v1 Legend samples (`restorations/v1/`) and produced v2 restorations (`restorations/legends-11-before-after.webp`): 9 `RESTORED_PENDING_APPROVAL` (consistent top-anchored upper-body framing on Doink, Shamrock, Piper, Verne Gagne, Pillman, Tully, Brody, Kane + hat-preserving Dusty Rhodes mask), 1 `VERIFIED_EXISTING` (Undertaker original retained), 1 `NEEDS_MANUAL` (Mick Foley prime-era Mankind). Exported 8 visually clean staged eligible contact sheets (184 portraits), 1 separate questionable sheet (20 `NEEDS_CORRECTION`), and corrected `unresolved-owner-list.csv` (114 rows excluding the 6 `OWNER_REMOVED` IDs). Passed 33/33 automated tests and `npm run typecheck` (0 errors). No production mutation, merge, deployment, or non-portrait gameplay changes. Ready for owner review and Codex integration.
+
 ## 2026-12-15 — MPR10.1-A2 Batch 3: Official promotion roster sweep & solo hardening
 
 Hardened `evaluateCandidateQuality` to require file-title confirmation (catching opponent-caption mismatch on Isiah Kassidy), recovered visually verified solo portrait for Turbo Floyd (184 clean staged), and swept 6 accessible official promotion roster indexes (matching 9 unresolved/needs-correction identities to official profile references as `CANDIDATE_LINK_ONLY`). 11/11 tests + `typecheck` passed. Next: Legend restoration framing overhaul.
