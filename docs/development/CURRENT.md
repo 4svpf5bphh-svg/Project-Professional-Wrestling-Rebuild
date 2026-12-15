@@ -1,3 +1,7 @@
+## 2026-12-15 — MPR10.1-A Batch 12: External Verification 4/7 (200/344)
+
+Verified External batch 4/7. Cumulative external (200/344): {"VERIFIED_EXISTING":200,"PENDING":144}. Missing track complete (304/304: 210 staged eligible, 2 candidate-only, 3 fictional/custom, 3 ambiguous, 86 no-asset). Legend restorations: 11 pending. See [progress ledger](mpr10-1/portraits/PROGRESS.md).
+
 ## 2026-12-15 — MPR10.1-A Batch 11: External Verification 3/7 (150/344)
 
 Verified External batch 3/7. Cumulative external (150/344): {"VERIFIED_EXISTING":150,"PENDING":194}. Missing track complete (304/304: 210 staged eligible, 2 candidate-only, 3 fictional/custom, 3 ambiguous, 86 no-asset). Legend restorations: 11 pending. See [progress ledger](mpr10-1/portraits/PROGRESS.md).

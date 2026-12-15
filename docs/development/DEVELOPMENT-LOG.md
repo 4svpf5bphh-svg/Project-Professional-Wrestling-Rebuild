@@ -1,3 +1,7 @@
+## 2026-12-15 — MPR10.1-A Batch 12: External Verification 4/7 (200/344)
+
+Completed External Verification batch 4/7. Cumulative external (200/344): {"VERIFIED_EXISTING":200,"PENDING":144}.
+
 ## 2026-12-15 — MPR10.1-A Batch 11: External Verification 3/7 (150/344)
 
 Completed External Verification batch 3/7. Cumulative external (150/344): {"VERIFIED_EXISTING":150,"PENDING":194}.
