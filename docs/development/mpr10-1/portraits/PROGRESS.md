@@ -73,3 +73,6 @@
   1. Owner visually reviews the 9 staged contact sheets (`contact-sheets/eligible-staged-sheet-01..09.webp`, 210 freely licensed portraits) and `restorations/legends-11-before-after.webp` (10 restored Legend samples + Dusty Rhodes manual).
   2. Owner supplies approved ZIP batches for the remaining 94 unresolved missing identities listed in `unresolved-owner-list.csv` (86 `NO_ASSET`, 3 `AMBIGUOUS_IDENTITY` tag-team solo photos, 2 `CANDIDATE_LINK_ONLY`, 3 `FICTIONAL_CUSTOM`), plus Dusty Rhodes (and optionally uncropped Mick Foley / Undertaker), plus the 10 separately approved promoter portraits ZIP for Codex integration.
   3. Codex runs `scripts/mpr10-1-portrait-bulk-import.mts` on owner-approved assets and wires static local resolver/overlay updates upon explicit approval.
+
+## Owner-directed follow-up
+A2 is the next scoped assignment: [ANTIGRAVITY-A2.md](ANTIGRAVITY-A2.md). Historical counts above describe A1, not approved final artwork. Six exact playable identities are to be excluded; no production changes. Prioritize correction and remaining sources, not a repeat of A1.

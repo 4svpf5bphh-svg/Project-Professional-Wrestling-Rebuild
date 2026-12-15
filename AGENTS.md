@@ -1,5 +1,7 @@
 # PPW development
 
+**Latest scoped handover:** MPR10.1-A2 supersedes A1 collection completion instructions. Read `docs/development/mpr10-1/portraits/ANTIGRAVITY-A2.md`; six exact owner-directed exclusions only, history preserved, no production mutation. Antigravity sole writer on owner launch.
+
 **Current branch-specific scope (supersedes historical MPR10 handovers below):** MPR10 is released. MPR10.1-A portrait collection only when owner launches; follow `docs/development/mpr10-1/portraits/ANTIGRAVITY-ASSIGNMENT.md`. Antigravity sole writer, push each batch. No production, calendar/gameplay expansion or unapproved art adoption.
 Preserve the released game, original wrestling mechanics and creative authority, multiplayer fairness and measured Neon economy. Reuse existing working code. Deliver complete playable features, not isolated scaffolding.
 

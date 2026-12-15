@@ -1,3 +1,7 @@
+## 2026-12-15 — MPR10.1-A2 owner-directed portrait corrections and roster exclusions
+
+A1 complete at b825144c4809edbabdabb2831f86bb6b273e69bd, 16 pushed batches; 210 staged candidates (not approved), 94 unresolved, 344 technical checks, 10 restoration samples. Owner rejects six wrestlers entirely (Angel person-0003, OSKAR person-0245, Metálica person-0554, Valkyria person-0555, AJ Francis person-0266, Elijah Holyfield person-0398); retain both Young Bucks. Exact safe playable-roster removal with historical integrity, targeted second-pass collection and Legend framing in [A2 assignment](mpr10-1/portraits/ANTIGRAVITY-A2.md). Antigravity sole writer once owner launches, no production access or deployment. Existing checkpoint and approval workflow retained.
+
 ## 2026-12-15 — MPR10.1-A Complete: Batch 16 Legend restorations, contact sheets, and final handover
 
 Completed Legend restoration investigation (10 `RESTORED_PENDING_APPROVAL` with before/after WebP sheet + provenance manifest; 1 `NEEDS_MANUAL` Dusty Rhodes preserved untouched), exported 9 contact sheets for all 210 staged eligible portraits, and passed 27/27 portrait tests + `npm run typecheck`. All 659 identities processed (304 missing: 210 staged eligible, 2 candidate-only, 3 fictional/custom, 3 ambiguous, 86 no-asset; 344 external: 344/344 `VERIFIED_EXISTING`; 11 Legends: 10 restored pending approval, 1 manual). No live bundle adoption, production access, deployment, merge to main, or non-portrait gameplay changes. Ready for owner review and Codex integration.
