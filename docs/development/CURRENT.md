@@ -1,3 +1,11 @@
+## 2026-12-15 — MPR10.1-A Complete: bulk portrait collection, verification, Legend restorations & contact sheets
+
+Completed all 659 scoped identities on `multiplayer-readiness/mpr10-1-authenticity-assets` with immutable source CSVs and live bundle untouched:
+- **Missing portraits (304/304)**: **210 `ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL`** freely licensed Wikimedia Commons portraits staged as `480x624` WebP outside live bundle (`staged-eligible/` + 9 contact sheets `contact-sheets/eligible-staged-sheet-01..09.webp`, including P1 CWA Cara Noir & MIRAI and P2 Live managers Paul Heyman & Prince Nana), 2 `CANDIDATE_LINK_ONLY`, 3 `FICTIONAL_CUSTOM` (Aria Voss, Rex Rhodes, Iziah Hunter), 3 `AMBIGUOUS_IDENTITY` (duplicate-byte tag-team guard: Nicholas Jackson, Harv Sihra, Marq Quen), 86 `NO_ASSET` (all 94 unresolved listed in `unresolved-owner-list.csv`).
+- **Existing external portraits (344/344)**: **344/344 `VERIFIED_EXISTING`** (Commons API metadata, licence, author, actual image decode, dimensions, SHA256, blur score).
+- **Legend restorations (11/11)**: **10 `RESTORED_PENDING_APPROVAL`** non-destructive pixel restorations (`restorations/` + `restorations/legends-11-before-after.webp` + `restoration-manifest.json`), **1 `NEEDS_MANUAL`** (Dusty Rhodes preserved untouched to protect white cowboy hat).
+- **Tooling & tests**: Reusable collector (`scripts/mpr10-1-portrait-collector.mts`), safe ZIP offline bulk importer (`scripts/mpr10-1-portrait-bulk-import.mts`), Legend restoration script (`scripts/mpr10-1-restore-legends.py`), shared library (`scripts/lib/portrait-pipeline.ts`), and 27/27 portrait tests + `npm run typecheck` (0 errors) passed. Ready for owner visual review and Codex integration (including the 10 separately held promoter portraits ZIP). See [progress ledger](mpr10-1/portraits/PROGRESS.md).
+
 ## 2026-12-15 — MPR10.1-A Batch 15: External Verification 7/7 (344/344)
 
 Verified External batch 7/7. Cumulative external (344/344): {"VERIFIED_EXISTING":344}. Missing track complete (304/304: 210 staged eligible, 2 candidate-only, 3 fictional/custom, 3 ambiguous, 86 no-asset). Legend restorations: 11 pending. See [progress ledger](mpr10-1/portraits/PROGRESS.md).

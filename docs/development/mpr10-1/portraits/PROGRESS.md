@@ -60,6 +60,16 @@
 
 15. **Batch 15 — External Verification 7/7**:
    - Cumulative external (344/344): {"VERIFIED_EXISTING":344}.
+16. **Batch 16 — Legend Restorations (11) + Contact Sheets (9) + Final Verification**:
+   - Verified exact SHA256 of all 11 deployable Legend portraits (`PPW_Legends_Fixed.zip` overlay for Dusty Rhodes & Mick Foley; `apps/web/public/assets/legends/` for the other 9).
+   - Produced 10 non-destructive pixel-restored `480x624` WebP samples in `restorations/` (`RESTORED_PENDING_APPROVAL`) + side-by-side before/after sheet (`restorations/legends-11-before-after.webp`) + `restorations/restoration-manifest.json`.
+   - Marked Dusty Rhodes (`legend:dusty-rhodes:0`) as `NEEDS_MANUAL` (original preserved untouched because his white cowboy hat merges directly with the baked checkerboard/gold vignette); noted Mick Foley physical top-of-head crop and Undertaker ring-rope framing cannot be invented without owner replacements.
+   - Generated 9 visual contact sheets (`contact-sheets/eligible-staged-sheet-01.webp` through `09.webp`) covering all 210 staged eligible portraits.
+   - Passed 27/27 automated portrait tests (`tests/mpr10-1-portrait-pipeline.test.ts`, `tests/wrestler-portrait.test.ts`, `tests/legend-portrait-assets.test.ts`, `tests/portrait-credits.test.ts`) and `npm run typecheck` (0 errors).
 
-## Next Unfinished Batch
-- Legend Restorations (11 identities), then Contact Sheets & final handover.
+## Next Unfinished Batch / Handover
+- **All 659 identities across all 3 tracks (304 missing + 344 external + 11 Legend restorations) have been processed.**
+- **Owner review & Codex integration next**:
+  1. Owner visually reviews the 9 staged contact sheets (`contact-sheets/eligible-staged-sheet-01..09.webp`, 210 freely licensed portraits) and `restorations/legends-11-before-after.webp` (10 restored Legend samples + Dusty Rhodes manual).
+  2. Owner supplies approved ZIP batches for the remaining 94 unresolved missing identities listed in `unresolved-owner-list.csv` (86 `NO_ASSET`, 3 `AMBIGUOUS_IDENTITY` tag-team solo photos, 2 `CANDIDATE_LINK_ONLY`, 3 `FICTIONAL_CUSTOM`), plus Dusty Rhodes (and optionally uncropped Mick Foley / Undertaker), plus the 10 separately approved promoter portraits ZIP for Codex integration.
+  3. Codex runs `scripts/mpr10-1-portrait-bulk-import.mts` on owner-approved assets and wires static local resolver/overlay updates upon explicit approval.

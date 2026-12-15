@@ -1,3 +1,7 @@
+## 2026-12-15 — MPR10.1-A Complete: Batch 16 Legend restorations, contact sheets, and final handover
+
+Completed Legend restoration investigation (10 `RESTORED_PENDING_APPROVAL` with before/after WebP sheet + provenance manifest; 1 `NEEDS_MANUAL` Dusty Rhodes preserved untouched), exported 9 contact sheets for all 210 staged eligible portraits, and passed 27/27 portrait tests + `npm run typecheck`. All 659 identities processed (304 missing: 210 staged eligible, 2 candidate-only, 3 fictional/custom, 3 ambiguous, 86 no-asset; 344 external: 344/344 `VERIFIED_EXISTING`; 11 Legends: 10 restored pending approval, 1 manual). No live bundle adoption, production access, deployment, merge to main, or non-portrait gameplay changes. Ready for owner review and Codex integration.
+
 ## 2026-12-15 — MPR10.1-A Batch 15: External Verification 7/7 (344/344)
 
 Completed External Verification batch 7/7. Cumulative external (344/344): {"VERIFIED_EXISTING":344}.
