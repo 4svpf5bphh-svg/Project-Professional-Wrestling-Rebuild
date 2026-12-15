@@ -360,7 +360,7 @@ export function mountWorldCalendar(root:HTMLElement,port:CalendarPort,back:()=>v
   if(events.length>cap)rootSection.append(node("p",committed?
    "Existing dates remain protected. Remove unbooked dates to free capacity.":
    "Remove unbooked dates to bring this plan within the cap.","ppw-calendar-year-notice"));
-  const character=annual.character??activeRightHandCharacter();
+  const character=annual.character===undefined?activeRightHandCharacter():annual.character;
   if(character){
    const copy=events.length>cap?
     (character==="BRICK"?"Keep the promises you made. Trim the dates you can still move.":

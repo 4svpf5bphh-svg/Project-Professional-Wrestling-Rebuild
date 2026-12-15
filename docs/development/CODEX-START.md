@@ -1,5 +1,9 @@
 # PPW start/resume — MPR10.1 final integration
 
+## 2026-12-15 — MPR10.1 matched annual evidence
+
+Released and candidate genuine Genesis both completed 52 weeks, with 416 certified regular shows each. The candidate delivered all 53 distinct PPV slots versus 77 PPVs in the release, including the existing Chamber-unavailable alternative. Closing cash was $208.39M versus $224.04M. All 13 promotions stayed active and healthy, and all cash reconciled. TNA closed at $3.78M versus $9.64M and needs owner review. Signed Chromium film, calendar guidance and public dossier captures are in [MPR10.1 evidence](mpr10-1/EVIDENCE.md). The authentic hosted opening-week check now verifies NJPW’s additional certified Wrestle Kingdom alongside the 13 regular shows and both player-authored cards. Resume from the branch tip and check both exact-tip hosted workflows.
+
 ## 2026-12-15 — MPR10.1 integrated calendars, progression and portrait review
 
 Fresh authentic Genesis uses promotion-specific TV series and distinct annual PPV schedules. Human PPV plans support zero events and preserve booked and grandfathered dates. The Week 52 AI plan uses certified event economics, demand, runway and talent availability, with one bounded World batch and no provider requests. The calendar shows capacity and private guidance from the selected Right Hand. The saved-World preview is read-only. The exact-ID portrait approval manifest and verified overlay workflow are ready with zero assets adopted without owner approval. Eleven targeted annual calendar tests and source/built approved media verification passed. The matched annual and final hosted runs are tracked in [MPR10.1 evidence](mpr10-1/EVIDENCE.md).

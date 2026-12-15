@@ -8,11 +8,60 @@
 | `a8a247189fba5d072286ab8e72bfdabc7a627337` | Genesis-only roster boundary. Authentic hosted PostgreSQL and two-manager browser workflow [49551810661](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/49551810661) passed. |
 | `0d05f7816655a6cc8862e2901dfea440eecb4131` | Approved alternate-universe promoter identities, shared voices, portraits and films. Authentic hosted workflow [49552717581](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/49552717581) passed. |
 
-The integrated checkpoint includes the 13 authenticated Genesis calendars, annual PPV capacity and scheduling, selected Right Hand guidance, annual comparison instrumentation and the separate exact-ID art approval workflow. Final matched annual, signed mobile and hosted results are recorded against the candidate that actually ran them.
+The integrated checkpoint includes the 13 authenticated Genesis calendars, annual PPV capacity and scheduling, selected Right Hand guidance, annual comparison instrumentation and the separate exact-ID art approval workflow. The integrated checkpoint is [e47e05a1](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/commit/e47e05a157983e39ef0cc82226b5660416f8048f). Its first authentic hosted run exposed an outdated assertion counting only television. The assertion now checks 13 regular shows, NJPW’s separately certified Wrestle Kingdom, and two authored human cards.
+
+## Matched certified annual comparison
+
+Released MPR10 `0fdf77847a6338456c73d3e6a5abd7ca9a9892e3` and candidate gameplay at `e47e05a157983e39ef0cc82226b5660416f8048f` used the same genuine original-main export seed `20261019`, 13 autonomous companies, rules, starting cash, and 52 World Locks. Both completed the season and rolled into Year 2, with zero provider requests. The six exclusions remove five original signed rows across WWE, NJPW, TNA and Crown Pro. None of the 12 authentic teams was affected. The two runs compare the integrated candidate, so cash differences cannot be attributed independently to schedules, talent or downstream simulation.
+
+| Financial or delivery metric | Released MPR10 | MPR10.1 | Change |
+| --- | ---: | ---: | ---: |
+| Certified regular shows | 416 | 416 | 0 |
+| Certified PPVs | 77 | 53 | −24 |
+| Closing cash | $224,037,953 | $208,386,318 | −$15,651,635 |
+| Annual net cash movement | −$23,477,743 | −$39,129,378 | −$15,651,635 |
+| Gate revenue | $102,475,794 | $96,761,741 | −$5,714,053 |
+| PPV revenue | $7,818,626 | $7,483,438 | −$335,188 |
+| Live merchandise gross | $3,275,883 | $3,053,662 | −$222,221 |
+| Remote merchandise gross | $660,963 | $622,982 | −$37,981 |
+| Weekly guarantees | $100,061,743 | $98,828,537 | −$1,233,206 |
+| Appearance fees | $24,584,164 | $23,081,716 | −$1,502,448 |
+| Production costs | $45,354,625 | $42,969,277 | −$2,385,348 |
+| Venue costs | $7,304,506 | $6,795,465 | −$509,041 |
+| Event net | $33,575,277 | $31,791,831 | −$1,783,446 |
+
+
+Every company's cash reconciled to the ledger. All 13 ended active and healthy with zero debt. TNA had the largest company-level cash decline, from $9.64M to $3.78M, despite six certified PPVs in both runs. Its annual cash burn of $5.42M implies roughly 36 weeks of cash at the observed average burn if that rate persists. This is a scenario measure, not an in-game forecast. NXT and STARDOM also finished with less cash. AEW finished $3.21M higher. Review the TNA margin before enabling the candidate on a shared World. The simulation's operating and settlement formulas were kept intact.
+
+| Promotion | MPR10 PPVs | MPR10.1 PPVs | Distinct MPR10.1 series | Year 2 AI commitments |
+| --- | ---: | ---: | ---: | ---: |
+| WWE | 11 | 12 | 12 | 12 |
+| AEW | 10 | 10 | 10 | 11 |
+| NJPW | 10 | 6 | 6 | 7 |
+| NXT | 6 | 4 | 4 | 3 |
+| TNA Wrestling | 6 | 6 | 6 | 7 |
+| CMLL | 4 | 3 | 3 | 4 |
+| ROH | 4 | 3 | 3 | 2 |
+| STARDOM | 6 | 4 | 4 | 5 |
+| Northstar Pro | 4 | 1 | 1 | 2 |
+| Crown Pro | 4 | 1 | 1 | 2 |
+| Revolution Championship Wrestling | 4 | 1 | 1 | 2 |
+| Northstar Championship Wrestling | 4 | 1 | 1 | 2 |
+| Apex Alliance | 4 | 1 | 1 | 2 |
+
+All 53 planned PPV slots certified. WWE's Week 9 retained the existing transparent Chamber-unavailable replacement and the planned series ID. AEW and NJPW expanded by one date in Year 2, while NXT and ROH reduced by one. No Year 2 shows were played for this evidence run.
+
+Local certified-week SQL samples for Weeks 1, 13 and 52 were 1,511 / 1,483 / 640 statements on released MPR10 versus 1,565 / 1,414 / 740 on the candidate. Result rows were 7,111 / 7,806 / 5,994 versus 7,458 / 7,426 / 6,427. The Year 2 plan uses two batched SQL statements at rollover. The certified show mix and resulting match work also differ across the sampled weeks. In the separate matched 13-company signed Chromium navigation sample, both builds used 12 HTTP requests, 67 SQL statements, 113 result rows, zero row writes, no idle app requests and zero provider calls. JSON response bytes were 65,931 versus 66,242. These are local workload measures, not billed Neon usage.
+
+## Signed mobile evidence
+
+- Signed Chromium played Five-Star Club and The Awakening from the candidate build. Both were captured at 320, 390, and 430 CSS pixels. Controls, milestone reveal and existing playback preferences were exercised. [Five-Star at 390px](captures/five-star-390.png) · [Legend film at 390px](captures/legend-playing-390.png)
+- The two signed authentic Genesis managers saw independently selected Brick and Syble guidance. The Industry dossier rendered the approved Vince portrait at its native 480-pixel width and used published public fields. [Brick at 390px](captures/capacity-brick-390.png) · [Syble at 390px](captures/capacity-syble-390.png) · [Vince dossier at 390px](captures/vince-dossier-390.png)
+- Local WebKit download was blocked by the Cloud host. WebKit coverage is provided by the hosted workflow. Physical iPhone playback and release rights remain owner acceptance items.
 
 ## Prospective saved-World calendar review
 
-`PPW_PLAYTEST_DB_URL=<loopback PPW disposable URL> npx tsx scripts/mpr10-1-calendar-preview.ts <world-id>` prints the exact upcoming-season names and dates, existing television names and protected-company reasons with a read-only transaction. It preserves the current season and holds human-controlled companies, non-AI companies, custom series or companies with next-year plans or booked cards. CWA retains owner control over Ascension, Armageddon, Showdown, Extreme Warfare and The Lottery. Existing saved Worlds continue to use their existing series and editions. Any release adoption of the prospective mapping is a separate operator decision. Stable ID and exact approved alias determine the proposed content. Original Northstar Pro and Crown Pro retain their fictional promoter names, with no new portrait substitution. Original RCW, NCW and Apex Alliance keep their identities and use the Mercer, Sterling and Kane personas.
+`PPW_PLAYTEST_DB_URL=<loopback PPW disposable URL> npx tsx scripts/mpr10-1-calendar-preview.ts <world-id>` prints the exact upcoming-season names and dates, existing television names and protected-company reasons with a read-only transaction. Both the fresh fixture and a disposable MPR10-format save returned 53 proposed Year 2 dates. No live-World count was inferred from these fixtures. It preserves the current season and holds human-controlled companies, non-AI companies, custom series or companies with next-year plans or booked cards. CWA retains owner control over Ascension, Armageddon, Showdown, Extreme Warfare and The Lottery. Existing saved Worlds continue to use their existing series and editions. Any release adoption of the prospective mapping is a separate operator decision. Stable ID and exact approved alias determine the proposed content. Original Northstar Pro and Crown Pro retain their fictional promoter names, with no new portrait substitution. Original RCW, NCW and Apex Alliance keep their identities and use the Mercer, Sterling and Kane personas.
 
 STARDOM uses 5STAR Grand Prix Final. Annual dates are simulated. WWE's Fastlane and Clash were added to or normalized in the named slate and events were spaced to preserve the three-week rule. The authentic founder seasons are independent of subsequent deterministic World Lock adjustments. No new television income, paid provider call or polling path was added.
 

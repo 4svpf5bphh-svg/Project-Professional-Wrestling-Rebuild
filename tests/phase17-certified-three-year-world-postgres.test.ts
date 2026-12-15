@@ -20,6 +20,9 @@ import {captureMpr6BookingEvidence} from "./fixtures/mpr6-booking-evidence.js";
 import {captureMpr8Year,captureIndustryReceipts} from "./fixtures/mpr8-annual-evidence.js";
 import {captureMpr7Quarter} from "./fixtures/mpr7-commercial-evidence.js";
 import {applyRecklessManagement} from "./fixtures/mpr8-management-policy.js";
+import {authenticShowSeries} from "../src/domain/show-calendar.js";
+import {premiumPolicy,projectYearEvents,type AnnualPremiumEvent} from "../src/domain/annual-premium-plan.js";
+import type {StandingTier} from "../src/domain/annual-promotion-standing.js";
 import {commercialOffers} from "../src/domain/commercial-offers.js";
 const url=process.env.PPW_NEON_TEST_URL;
 const normalSeed=process.env.PPW_BALANCE_SEED;
@@ -464,7 +467,10 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
   }
   if(original&&weeks===52){
    const season=await captureFoundationsSeason(db.pool,world,fixture);
-   const calendar=await withWorldTransaction(db.pool,tx=>tx.query(`
+   const calendar=await withWorldTransaction(db.pool,tx=>tx.query<{
+    promotion_id:string;regular:number;premium:number;editions:[number,string,string][];
+    next_season:AnnualPremiumEvent[]|null;
+   }>(`
     SELECT c.promotion_id,
      count(*) FILTER(WHERE d.booking_class='REGULAR')::integer AS regular,
      count(*) FILTER(WHERE d.booking_class='PREMIUM')::integer AS premium,
@@ -479,6 +485,19 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
    assert.ok(season.finance.every(row=>row.unreconciled_events===0&&row.cash_residual===0),
     "Authentic annual show accounts and cash reconcile to the ledger");
    assert.equal(blockedFetch.mock.callCount(),0);
+   for(const row of calendar){
+    const promotion=fixture.promotions.find(p=>p.id===row.promotion_id)!;
+    const series=authenticShowSeries(promotion.id,promotion.name,promotion.eventCadenceWeeks,
+     fixture.ruleset.majorEventIntervalWeeks)!;
+    const planned=projectYearEvents(series,1).map(e=>[e.week,e.seriesId]);
+    assert.deepEqual(row.editions.map(([week,,id])=>[week,id]),planned,
+     promotion.name+" must certify its distinct year-one PPVs on the correct weeks");
+    assert.equal(new Set(row.editions.map(([,name])=>name)).size,row.premium);
+    assert.ok(row.next_season,"The real World rollover must commit the next AI season");
+    const closing=season.finance.find(p=>p.promotion_id===row.promotion_id)! as {tier?:StandingTier};
+    assert.ok(closing.tier&&row.next_season.length<=premiumPolicy(closing.tier).maximum,
+     "Year Two AI commitment must fit the settled tier");
+   }
    console.log("MPR10.1 authentic annual",JSON.stringify({finance:season.finance,
     receipts:season.receipts,calendar,providerRequests:blockedFetch.mock.callCount()}));
   }
