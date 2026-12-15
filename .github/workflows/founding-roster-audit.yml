@@ -33,13 +33,20 @@ jobs:
       - name: Install original dependencies
         working-directory: original
         run: npm install --no-audit --no-fund
-      - name: Install existing exporter dependencies
-        working-directory: rebuild
+      - uses: actions/checkout@v4
+        with:
+          ref: 0fdf77847a6338456c73d3e6a5abd7ca9a9892e3
+          path: released-exporter
+          persist-credentials: false
+      - name: Install released exporter dependencies
+        working-directory: released-exporter
         run: npm install --no-audit --no-fund
-      - name: Export authentic Genesis, audit provisional reset roster
+      - name: Export unfiltered authentic original Genesis using released exporter
+        working-directory: released-exporter
+        run: npm run playtest:export-original -- --original-root "$GITHUB_WORKSPACE/original" --seed 20261019 --out "$RUNNER_TEMP/fresh-genesis.json"
+      - name: Audit provisional reset roster
         working-directory: rebuild
         run: |
-          npm run playtest:export-original -- --original-root "$GITHUB_WORKSPACE/original" --seed 20261019 --out "$RUNNER_TEMP/fresh-genesis.json"
           node scripts/audit-founding-rosters.mjs "$RUNNER_TEMP/fresh-genesis.json" docs/development/multiplayer-start/PROVISIONAL-EXCLUSIONS.json docs/development/multiplayer-start/AUTHENTIC-ROSTER-AUDIT.json
       - name: Preserve evidence on isolated branch
         working-directory: rebuild
