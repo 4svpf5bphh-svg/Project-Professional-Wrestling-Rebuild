@@ -1,0 +1,87 @@
+name: MPR10.1 matched financial review
+on:
+  push:
+    branches: [analysis/mpr10-1-financial-review]
+    paths: ['.github/workflows/mpr10-financial-review.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mpr10-financial-review
+  cancel-in-progress: false
+jobs:
+  matched:
+    if: github.ref == 'refs/heads/analysis/mpr10-1-financial-review'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ppw_test
+          POSTGRES_PASSWORD: ppw_test
+          POSTGRES_DB: ppw_test
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U ppw_test -d ppw_test" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: review
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 0fdf77847a6338456c73d3e6a5abd7ca9a9892e3
+          path: baseline
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: a86e297f9c6195c15c63afa6bdfc04e52823c3fd
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: 4svpf5bphh-svg/Project-Professional-Wrestling
+          ref: 039a76481412df289704a5710d1622dc20f74fec
+          path: original
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install and export one authentic source
+        run: |
+          set -euo pipefail
+          for dir in original baseline candidate; do (cd "$dir" && npm install --no-audit --no-fund); done
+          mkdir -p "$RUNNER_TEMP/finance"
+          (cd baseline && npm run playtest:export-original -- --original-root "$GITHUB_WORKSPACE/original" --seed 20261019 --out "$RUNNER_TEMP/genesis.json")
+          sha256sum "$RUNNER_TEMP/genesis.json" | tee "$RUNNER_TEMP/finance/genesis.sha256"
+          node -e 'const s=require(process.argv[1]); if(s.world.seed!==20261019||s.people.length!==643||s.promotions.length!==13)throw Error("Invalid authentic source")' "$RUNNER_TEMP/genesis.json"
+      - name: Prepare both disposable databases and instrument harnesses
+        env:
+          PGPASSWORD: ppw_test
+        run: |
+          set -euo pipefail
+          for dir in baseline candidate; do
+            node review/scripts/financial-review/instrument.mjs "$dir" review/scripts/financial-review/fixture.ts
+            createdb -h 127.0.0.1 -U ppw_test "ppw_test_$dir"
+            for migration in "$dir"/db/migrations/*.sql; do
+              psql -h 127.0.0.1 -U ppw_test -d "ppw_test_$dir" -v ON_ERROR_STOP=1 -f "$migration" >/dev/null
+            done
+            git -C "$dir" diff --stat
+          done
+      - name: Run one matched annual pair
+        env:
+          PPW_BALANCE_SEED: '20261019'
+          PPW_BALANCE_WEEKS: '52'
+        run: |
+          set -euo pipefail
+          for dir in baseline candidate; do
+            (cd "$dir" && PPW_BALANCE_GENESIS="$RUNNER_TEMP/genesis.json" PPW_NEON_TEST_URL="postgres://ppw_test:ppw_test@127.0.0.1:5432/ppw_test_$dir" PPW_FINANCIAL_OUTPUT="$RUNNER_TEMP/finance/$dir.json" timeout --signal=TERM --kill-after=10s 600s npm run test:world-three-years) 2>&1 | tee "$RUNNER_TEMP/finance/$dir.log"
+          done
+          node review/scripts/financial-review/compare.mjs "$RUNNER_TEMP/finance/baseline.json" "$RUNNER_TEMP/finance/candidate.json" "$RUNNER_TEMP/finance/comparison.json" | tee "$RUNNER_TEMP/finance/summary.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mpr10-matched-financial-evidence
+          path: ${{ runner.temp }}/finance
+          if-no-files-found: warn
+          retention-days: 14
