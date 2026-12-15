@@ -1,3 +1,7 @@
+## 2026-12-15 — MPR10.1-A Batch 1: portrait pipeline, tests, and initial source batch
+
+Implemented reusable resumable collector, offline safe ZIP bulk importer (dry-run, path traversal/size/duplicate/ambiguity guards, WebP 480x624 conversion, idempotence, approval gate, rollback), and fixture tests (21/21 passed, `typecheck` clean). Completed Batch 1 (24 missing identities: P1 CWA, P2 Live additions, AEW, ROH, CMLL) -> 17 freely licensed Commons portraits staged pending owner approval, 3 `FICTIONAL_CUSTOM`, 1 `AMBIGUOUS_IDENTITY`, 3 `NO_ASSET`. Immutable source CSVs unchanged; no production or live bundle modifications. Next: P2 NJPW (42).
+
 ## 2026-12-15 — MPR10.1-A portrait automation handoff
 
 MPR10 released PR #207 at 0fdf77847a6338456c73d3e6a5abd7ca9a9892e3, Vercel READY. Next scoped assignment is bulk portrait collection/restoration/import on `multiplayer-readiness/mpr10-1-authenticity-assets`; Antigravity first writer when owner launches. Read [assignment](mpr10-1/portraits/ANTIGRAVITY-ASSIGNMENT.md) and collection lists. 304 missing, 344 existing unassessed, 11 Legend restoration candidates. Commit/push every source or 25–50 identities, persist ledger and approved evidence; no production or new gameplay/calendar work. Ten promoter portraits approved; ZIP deferred to Codex. Other MPR10.1 decisions in issue #204 remain queued.

@@ -1,0 +1,23 @@
+# MPR10.1-A Portrait Collection & Restoration Progress Ledger
+
+- **Branch**: `multiplayer-readiness/mpr10-1-authenticity-assets`
+- **Base prepared checkpoint**: `3fb0c11c77a6dc4d75c77ffe593a2a997cfb358d`
+- **Immutable source inventories**:
+  - `MISSING-PORTRAITS.csv`: 304 rows
+  - `EXTERNAL-PORTRAITS-TO-VERIFY.csv`: 344 rows
+  - `LEGEND-RESTORATIONS.csv`: 11 rows
+- **Machine-readable ledger**: `portrait-collection-ledger.json`
+- **Generated CSV/JSON deliverables**: `portrait-collection-progress.csv`, `external-verification-results.csv`, `candidate-references.csv`, `unresolved-owner-list.csv`, `staged-eligible-manifest.json`
+- **Staged eligible local WebPs (outside live bundle, pending owner approval)**: `staged-eligible/`
+
+## Completed Batches
+
+1. **Batch 1 — Tooling + P1 CWA + P2 Live additions + AEW + ROH + CMLL (24 identities)**:
+   - Built reusable collector (`scripts/mpr10-1-portrait-collector.mts`), offline safe ZIP bulk importer (`scripts/mpr10-1-portrait-bulk-import.mts`), shared pipeline library (`scripts/lib/portrait-pipeline.ts`), and 5 fixture-based automated tests (`tests/mpr10-1-portrait-pipeline.test.ts`).
+   - Verified 21/21 portrait tests + `npm run typecheck` (0 errors).
+   - Collected 17 freely licensed Commons portraits staged as `480x624` WebP (`ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL`), including P1 CWA (`Cara Noir`, `MIRAI`), P2 Live managers (`Paul Heyman`, `Prince Nana`), AEW (2), ROH (3), CMLL (8).
+   - Flagged 3 fictional/custom identities (`Aria Voss`, `Rex Rhodes`, `Iziah Hunter`) as `FICTIONAL_CUSTOM`.
+   - Caught 1 duplicate-image collision in AEW as `AMBIGUOUS_IDENTITY` and 3 CMLL `NO_ASSET`.
+
+## Next Unfinished Batch
+- P2 Contracted at Genesis: NJPW (42), NXT (42), STARDOM (32), WWE (27), TNA Wrestling (22), then P3 Market (115), then External Verification (344), then Legend Restorations (11).
