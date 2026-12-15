@@ -2,7 +2,7 @@ name: Verify offline founding roster balance
 on:
   push:
     branches: [multiplayer-start/founding-roster-audit]
-    paths: [.github/workflows/gemini-founding-input.yml, scripts/balance-founding-rosters.mjs, tests/founding-roster-balance.test.mjs, scripts/preview-founding-genesis.mjs, tests/founding-genesis-preview.test.mjs, src/domain/commercial-offers.ts, src/domain/commercial-expansion.ts, src/domain/commercial-ai-market.ts, tests/commercial-expansion.test.ts, docs/development/multiplayer-start/PROVISIONAL-EXCLUSIONS.json]
+    paths: [.github/workflows/gemini-founding-input.yml, scripts/balance-founding-rosters.mjs, tests/founding-roster-balance.test.mjs, scripts/preview-founding-genesis.mjs, tests/founding-genesis-preview.test.mjs, src/domain/commercial-offers.ts, src/domain/commercial-expansion.ts, src/domain/original-genesis-projection.ts, src/domain/commercial-ai-market.ts, tests/commercial-expansion.test.ts, docs/development/multiplayer-start/PROVISIONAL-EXCLUSIONS.json]
 permissions:
   contents: read
 jobs:

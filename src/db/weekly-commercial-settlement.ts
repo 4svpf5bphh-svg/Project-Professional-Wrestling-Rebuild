@@ -1,3 +1,4 @@
+import {foundingCommercialReferenceSql} from "./founding-commercial-reference.js";
 import {sponsorCrowdBonusSql,sponsorTvBonusSql} from "../domain/sponsor-performance.js";
 import {settleBroadcasterMandates} from "./broadcaster-mandate-settlement.js";
 /** Expire contracts and prepare AI commercial choices inside the existing
@@ -215,6 +216,7 @@ export async function settleCommercialWorldWeek(tx:SqlRows,worldId:string,
   p.media_reach AS "mediaReach",
   p.weekly_media_income::double precision AS "weeklyMediaIncome",
   p.weekly_sponsor_income::double precision AS "weeklySponsorIncome",
+  ${foundingCommercialReferenceSql},
   coalesce(recent.completed,0)::integer AS "completedShows",
   recent.crowd::double precision AS "averageCrowd",
   recent.tv_count AS "recentTvEpisodes",

@@ -110,6 +110,8 @@ export function previewFoundingGenesis(raw,excluded,selected){
   promotion.cash=basis.cashBeforeRecruitment-bonuses;promotion.debt=0;
   promotion.weeklyFixedOverhead=basis.weeklyFixedOverhead;
   promotion.mediaReach=basis.mediaReach;promotion.weeklyMediaIncome=0;promotion.weeklySponsorIncome=0;
+  promotion.foundingCommercialReference={weeklyMediaReference:basis.weeklyMediaReference,
+   weeklySponsorReference:basis.weeklySponsorReference};
   promotion.lastWeeklyNet=0;promotion.runwayWeeks=null;promotion.financialDistress='HEALTHY';
   promotion.eventCadenceWeeks=2;
   // Never mark HUMAN without an actual authorised membership/control claim.

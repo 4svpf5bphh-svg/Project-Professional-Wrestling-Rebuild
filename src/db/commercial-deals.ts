@@ -1,3 +1,4 @@
+import {foundingCommercialReferenceSql} from "./founding-commercial-reference.js";
 import {weekDateRangeSql} from "./week-date-sql.js";
 /** Phase 6 commercial deals: one World clock, existing finance projection.
  * Offers are generated from completed show evidence, never from a client price.
@@ -40,6 +41,7 @@ export async function signCommercialDeal(pool:TransactionPool,input:CommercialSi
      ${sharedManagerMarketSql} AS shared,
      p.weekly_media_income::numeric::float8 AS "weeklyMediaIncome",
      p.weekly_sponsor_income::numeric::float8 AS "weeklySponsorIncome",
+     ${foundingCommercialReferenceSql},
      coalesce(results.completed,0)::integer AS "completedShows",
      results.crowd::float8 AS "averageCrowd",
      results.tv_episodes AS "recentTvEpisodes",

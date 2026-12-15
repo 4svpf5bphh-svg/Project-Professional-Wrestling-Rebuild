@@ -1,3 +1,4 @@
+import {foundingCommercialReferenceSql} from "./founding-commercial-reference.js";
 import {originalAnnualTier,promotionOperatingScale} from "../domain/living-career.js";
 import {productionVenueScale} from "../domain/event-financial-preview.js";
 import {rightHandColumn,rightHandView,type RightHandRow} from "./right-hand.js";
@@ -51,6 +52,7 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
    home_market_name:string|null;media_reach:number|null;
    cash:string;debt:string;weekly_media_income:string|null;
    weekly_sponsor_income:string|null;weekly_fixed_overhead:string|null;
+   foundingMediaReference:number|null;foundingSponsorReference:number|null;
    last_weekly_net:string|null;runway_weeks:number|null;
    overhead_basis:number|null;first_review_overhead:number|null;
    remaining_roster_potential:string;remaining_roster_guaranteed:string;
@@ -92,6 +94,7 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
       WHERE market.world_id=p.world_id
        AND market.market_id=p.home_market_id) AS home_market_name,
      p.weekly_media_income::text,p.weekly_sponsor_income::text,
+     ${foundingCommercialReferenceSql},
      p.weekly_fixed_overhead::text,p.last_weekly_net::text,
      CASE WHEN w.show_economics_enabled THEN survival.overhead_scale_basis::float8 END AS overhead_basis,
      CASE WHEN w.show_economics_enabled AND survival.overhead_scale_basis IS NULL
@@ -501,6 +504,7 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
    tier:w.tier,mediaReach:finishingTv?.baselineReach??w.media_reach,
    weeklyMediaIncome:finishingTv?.baselineIncome??weeklyMedia,
    weeklySponsorIncome:finishingSponsor?.baselineIncome??weeklySponsor,completedShows:certified.length,
+   foundingMediaReference:w.foundingMediaReference,foundingSponsorReference:w.foundingSponsorReference,
    averageCrowd:certified.length?
     certified.reduce((n,show)=>n+Number(show.crowd_response),0)/certified.length:null,
    recentTvEpisodes:tvReceipts.length,averageTvRating,

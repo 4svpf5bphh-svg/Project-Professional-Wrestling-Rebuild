@@ -21,6 +21,8 @@ export interface OriginalGenesisSource {
   identity?:{origin:"REAL_WORLD"|"FICTIONAL";parentPromotionId?:string|null};
   cash:number;debt:number;mediaReach:number;
   weeklyMediaIncome:number;weeklySponsorIncome:number;weeklyFixedOverhead:number;
+  /** Optional explicitly prepared fresh founding source: quote inputs, not income. */
+  foundingCommercialReference?:{weeklyMediaReference:number;weeklySponsorReference:number};
   lastWeeklyNet:number;financialDistress:string;homeMarketId:string;
   eventCadenceWeeks:number;aiProfile:{financialCaution:number;riskTolerance:number;
     matchQualityPreference:number;starPreference:number}}>;
@@ -73,6 +75,7 @@ export interface GenesisProjection {
  cash:number;debt:number;media:number;eventCadenceWeeks:number;aiFinancialCaution:number;
  aiRiskTolerance:number;aiMatchQualityPreference:number;aiStarPreference:number;
  weeklyMedia:number;weeklySponsor:number;
+ foundingMediaReference:number|null;foundingSponsorReference:number|null;
  weeklyOverhead:number;lastWeeklyNet:number;distress:string}>;
  people:Array<{id:string;name:string;status:Status;careerStage:PersonEconomics["careerStage"];
  recognition:number;popularity:number;momentum:number;fatigue:number;wear:number;morale:number;
@@ -151,6 +154,22 @@ export function projectOriginalGenesis(rawSource:OriginalGenesisSource):GenesisP
  const marketIds=new Set(markets.map(m=>m.id));
  if(!int(source.ruleset.majorEventIntervalWeeks,1,104))
   throw new Error("Invalid original major event interval");
+ // The genuine original factory has no founding references. The optional
+ // trusted fresh-start preparation must supply both eligible founders,
+ // with the same quote basis and zero booked commercial income.
+ const founders=source.promotions.filter(p=>p.foundingCommercialReference!==undefined);
+ if(founders.length!==0){
+  const first=founders[0]!.foundingCommercialReference;
+  if(founders.length!==2||!first||!int(first.weeklyMediaReference,1,1_000_000_000)||
+   !int(first.weeklySponsorReference,1,1_000_000_000)||
+   founders.some(p=>p.identity?.origin!=="FICTIONAL"||p.identity.parentPromotionId!=null||
+    p.tier!=="INDEPENDENT"||p.lifecycle!=="ACTIVE"||p.controllerType!=="AI"||
+    p.playerTakeoverEligibility!=="STANDARD"||p.eventCadenceWeeks!==2||
+    p.weeklyMediaIncome!==0||p.weeklySponsorIncome!==0||
+    p.foundingCommercialReference?.weeklyMediaReference!==first.weeklyMediaReference||
+    p.foundingCommercialReference?.weeklySponsorReference!==first.weeklySponsorReference))
+   throw new Error("Invalid equal founding commercial references");
+ }
  const promotions=source.promotions.map(p=>{
   if(!isText(p.id)||p.worldId!==worldId||!isText(p.name)
    ||!isText(p.homeMarketId)||!marketIds.has(p.homeMarketId)
@@ -179,6 +198,8 @@ export function projectOriginalGenesis(rawSource:OriginalGenesisSource):GenesisP
    aiMatchQualityPreference:p.aiProfile.matchQualityPreference,
    aiStarPreference:p.aiProfile.starPreference,
    weeklyMedia:p.weeklyMediaIncome,weeklySponsor:p.weeklySponsorIncome,
+   foundingMediaReference:p.foundingCommercialReference?.weeklyMediaReference??null,
+   foundingSponsorReference:p.foundingCommercialReference?.weeklySponsorReference??null,
    weeklyOverhead:p.weeklyFixedOverhead,lastWeeklyNet:p.lastWeeklyNet,
    distress:p.financialDistress};
  });

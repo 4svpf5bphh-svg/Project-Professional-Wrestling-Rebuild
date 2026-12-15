@@ -76,3 +76,20 @@ test("expanded slots remain available to qualified AI after old partner inventor
  const a=awardAiCommercialPartners([candidate],occupied,ctx);
  assert.equal(a.length,2);assert.ok(a.every(x=>!occupied.has(x.offer.code)));
 });
+
+test("founding references enable earned replacement terms without creating a guarantee or compounding previous contracts",()=>{
+ const evidence={tier:"INDEPENDENT",mediaReach:33,weeklyMediaIncome:0,weeklySponsorIncome:0,
+  completedShows:3,averageCrowd:70,foundingMediaReference:72612,foundingSponsorReference:43316};
+ const before=structuredClone(evidence);
+ const offers=commercialOffers(evidence);
+ assert.equal(offers.find(o=>o.code==="BROADCAST_STABLE")?.weeklyIncome,Math.round(72612*1.12));
+ assert.equal(offers.find(o=>o.code==="SPONSOR_LOCAL")?.weeklyIncome,Math.round(43316*1.08));
+ assert.deepEqual(evidence,before);
+ assert.deepEqual(commercialOffers({...evidence,completedShows:0}),[]);
+ assert.deepEqual(commercialOffers({...evidence,averageCrowd:47}),[]);
+ assert.deepEqual(commercialOffers({...evidence,foundingMediaReference:null,foundingSponsorReference:null}),[]);
+ const cancelled=commercialOffers({...evidence,foundingMediaReference:null,completedShows:6});
+ assert.ok(cancelled.some(o=>o.code==="BROADCAST_PULSE_STREAM"&&o.weeklyIncome<3500));
+ assert.ok(!cancelled.some(o=>o.kind==="BROADCAST"&&o.code!=="BROADCAST_PULSE_STREAM"));
+ assert.equal(cancelled.find(o=>o.code==="SPONSOR_LOCAL")?.weeklyIncome,Math.round(43316*1.08));
+});

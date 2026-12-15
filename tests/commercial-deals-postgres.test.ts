@@ -367,3 +367,58 @@ test("Commercial negotiation is player-scoped, immutable per term and expires on
   }).finally(()=>db.close());
  }
 });
+
+test("founding commercial references survive actual import and normal expiry without crediting unearned income",{
+ skip:!url?"No disposable PostgreSQL":false,
+},async()=>{
+ const world="founder-commercial-"+randomUUID(),db=postgresPool(url!,3),
+  playerId="founder-"+randomUUID(),promotionId="promotion-5";
+ const scope={worldId:world,playerId,promotionId};
+ try{
+  const source:import("../src/domain/original-genesis-projection.js").OriginalGenesisSource=originalGenesisFixture(world,32);
+  for(const p of source.promotions)if(["promotion-5","promotion-6"].includes(p.id)){
+   p.weeklyMediaIncome=0;p.weeklySponsorIncome=0;p.eventCadenceWeeks=2;
+   p.foundingCommercialReference={weeklyMediaReference:72612,weeklySponsorReference:43316};
+  }
+  await importOriginalGenesis(db.pool,source);
+  await joinWorld(db.pool,{worldId:world,playerId,requestId:"founder-join",expectedRevision:0});
+  await submitPromotionClaim(db.pool,{...scope,requestId:"founder-claim",expectedRevision:1});
+  const empty=await readBusinessWorkspace(db.pool,scope);
+  assert.equal(empty.weeklyMediaIncome,0);assert.equal(empty.weeklySponsorIncome,0);
+  assert.deepEqual(empty.commercialOffers,[]);
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query("UPDATE ppw_worlds SET week=7,next_lock_at=now()+interval '1 day' WHERE world_id=$1",[world]);
+   await tx.query(`INSERT INTO ppw_booking_drafts(world_id,draft_id,promotion_id,year,week,status,show_day,show_name,event_type,booking_class)
+    SELECT $1,'founder-show-'||w,$2,1,w,'SUBMITTED',5,'Founding show','REGULAR','REGULAR'
+    FROM generate_series(1,5,2) w`,[world,promotionId]);
+   await tx.query(`INSERT INTO ppw_completed_shows(world_id,promotion_id,show_id,year,week,resolution_id,crowd_response,receipt_json,receipt_digest)
+    SELECT $1,$2,draft_id,year,week,draft_id,70,'{}',repeat('a',64)
+    FROM ppw_booking_drafts WHERE world_id=$1 AND promotion_id=$2`,[world,promotionId]);
+   await tx.query(`INSERT INTO ppw_show_economics(world_id,show_id,promotion_id,year,week,attendance,expected_demand,
+    gate_revenue,venue_cost,production_cost,travel_cost,appearance_fees,total_cost,net_result,incremental_cash)
+    SELECT $1,draft_id,$2,year,week,950,1100,18000,4000,2000,0,2500,8500,9500,12000
+    FROM ppw_booking_drafts WHERE world_id=$1 AND promotion_id=$2`,[world,promotionId]);
+  });
+  const earned=await readBusinessWorkspace(db.pool,scope);
+  const expected=Math.round(43316*1.08);
+  assert.equal(earned.commercialOffers.find(o=>o.code==="SPONSOR_LOCAL")?.weeklyIncome,expected);
+  assert.equal(earned.weeklySponsorIncome,0);
+  const first=await signCommercialDeal(db.pool,{...scope,requestId:"first-sponsor",expectedRevision:earned.worldRevision,offerCode:"SPONSOR_LOCAL"});
+  assert.equal(first.status,"APPLIED");if(first.status!=="APPLIED")throw Error("missing signed sponsor");
+  assert.equal(first.result.weeklyIncome,expected);
+  const signed=await readBusinessWorkspace(db.pool,scope);
+  assert.equal(signed.weeklySponsorIncome,expected);assert.equal(signed.cash,earned.cash);
+  await withWorldTransaction(db.pool,async tx=>{
+   const [agreement]=await tx.query<{baseline:number}>(`SELECT baseline_income::int AS baseline FROM ppw_commercial_deals
+    WHERE world_id=$1 AND promotion_id=$2 AND kind='SPONSOR'`,[world,promotionId]);
+   assert.equal(agreement?.baseline,0);
+   await settleCommercialWorldWeek(tx,world,1,19);
+   await tx.query("UPDATE ppw_worlds SET week=20 WHERE world_id=$1",[world]);
+  });
+  const expired=await readBusinessWorkspace(db.pool,scope);
+  assert.equal(expired.weeklySponsorIncome,0);
+  assert.equal(expired.commercialAgreements.length,0);
+  assert.equal(expired.commercialOffers.find(o=>o.code==="SPONSOR_LOCAL")?.weeklyIncome,expected);
+  assert.equal(expired.cash,earned.cash);
+ }finally{await db.close();}
+});

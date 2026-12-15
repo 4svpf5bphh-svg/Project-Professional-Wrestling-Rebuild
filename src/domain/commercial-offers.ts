@@ -15,6 +15,8 @@ export type CommercialOffer={
 export type CommercialEvidence={
  tier:string;mediaReach:number|null;weeklyMediaIncome:number|null;
  weeklySponsorIncome:number|null;completedShows:number;averageCrowd:number|null;
+ /** Server-owned quote references, never an actual posted guarantee. */
+ foundingMediaReference?:number|null;foundingSponsorReference?:number|null;
  recentTvEpisodes?:number;averageTvRating?:number|null;
  // Only PPV-format, PREMIUM-class, completed shows count; not a calendar
  // reservation, TV/streamer audience or a future booking draft.
@@ -212,6 +214,13 @@ export function commercialOffers(e:CommercialEvidence):CommercialOffer[]{
 }
 function buildCommercialOffers(e:CommercialEvidence,founding:boolean):CommercialOffer[]{
  const count=e.completedShows,crowd=e.averageCrowd??0,reach=e.mediaReach;
+ // A zero-income founding company can earn replacement offers from its fixed
+ // original negotiation reference, not from the previous signed premium.
+ // All normal certified-show gates below still apply. No booked income.
+ const historical=e.weeklyMediaIncome===0&&good(e.foundingMediaReference??null)?
+  e.foundingMediaReference!:e.weeklyMediaIncome;
+ const sponsorBase=e.weeklySponsorIncome===0&&good(e.foundingSponsorReference??null)?
+  e.foundingSponsorReference!:e.weeklySponsorIncome;
  const sample=(e.recentTvEpisodes??0)>=2&&typeof e.averageTvRating==="number"&&
   Number.isFinite(e.averageTvRating)&&e.averageTvRating>0;
  const tier=(e.tier in COMMERCIAL_TIER_RATING_TARGET?e.tier:"LOCAL") as ShowTier;
@@ -255,7 +264,7 @@ function buildCommercialOffers(e:CommercialEvidence,founding:boolean):Commercial
   // Regional offers replace an existing weekly package. A small household
   // rating does not erase the value of the rights already earning that
   // guarantee. Keep each network's distinct premium and any higher quote.
-  const inherited=e.weeklyMediaIncome??0;
+  const inherited=historical??0;
   const regionalReplacement=kind==="BROADCAST"&&(tier==="LOCAL"||tier==="INDEPENDENT")&&inherited>0?
    term(inherited,percent+renewalAdjustment):0;
   offers.push({code,kind,name:company.name,
@@ -271,7 +280,6 @@ function buildCommercialOffers(e:CommercialEvidence,founding:boolean):Commercial
    reachIncrease,termWeeks,obligation,...(mandateTarget&&{mandateTarget}),
    ...(confidence&&{renewalConfidence:confidence})});
  };
- const historical=e.weeklyMediaIncome;
  if(historical!==null&&historical>=0&&good(reach)&&(historical>0||sample)){
   // Monetisation varies with the distribution market. A small former deal
   // must not cap the value of an established new audience.
@@ -322,8 +330,8 @@ function buildCommercialOffers(e:CommercialEvidence,founding:boolean):Commercial
    "A short streaming deal earned through consistent live shows.",
    "Keep a dependable Sunday schedule.");
  }
- if(good(e.weeklySponsorIncome)){
-  const base=e.weeklySponsorIncome;
+ if(good(sponsorBase)){
+  const base=sponsorBase;
   add("SPONSOR_LOCAL","SPONSOR",base,.08,0,13,
    "An eccentric local outfit happy to put its name on the ring apron.",
    "Keep staging shows. A taste for hardcore wrestling is a preference, not a requirement.");

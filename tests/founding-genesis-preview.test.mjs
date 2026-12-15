@@ -26,6 +26,7 @@ test('all ten authentic fresh founder previews validate the existing import proj
    assert.equal(company.controllerType,'AI','preview cannot grant human control');
    assert.equal(company.cash,6000000-f.newRecruitmentBonus);
    assert.equal(company.weeklyMediaIncome,0);assert.equal(company.weeklySponsorIncome,0);
+   assert.deepEqual(company.foundingCommercialReference,{weeklyMediaReference:72612,weeklySponsorReference:43316});
    assert.equal(company.weeklyFixedOverhead,109791);assert.equal(company.mediaReach,33);
    const roster=p.source.contracts.filter(c=>c.promotionId===f.promotionId&&c.status==='SIGNED');
    assert.equal(roster.length,16);assert.equal(roster.filter(c=>byId(p.source.people,c.personId).bookingDivision==='WOMEN').length,6);
