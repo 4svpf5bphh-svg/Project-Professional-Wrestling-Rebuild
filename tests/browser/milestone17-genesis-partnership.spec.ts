@@ -91,6 +91,35 @@ test("claimed Genesis promotions can loan, book and certify together",async({pag
    }
    const borrower=await claim(page,managerId);
    const lender=await claim(await context.newPage(),rivalManagerId);
+   for(const [owner,character] of [[borrower,"BRICK"],[lender,"SYBLE"]] as const){
+    const response=await owner.page.request.post(host.origin+"/api/card",{
+     headers:owner.headers,data:{worldId,promotionId:owner.promotionId,method:"setRightHand",
+      character,editorialOptIn:false}
+    });
+    expect(response.ok()).toBe(true);
+    await owner.page.goto(host.origin+"/#/calendar");
+    const advice=owner.page.getByRole("region",{name:"Annual PPV planning"});
+    await expect(advice.getByRole("heading",{name:character==="BRICK"?"Brick":"Syble"})).toBeVisible();
+    await expect(owner.page.getByText(/dates · [0-9]+ remaining/)).toBeVisible();
+    await expect(owner.page.getByText(/Recommended for your finances/)).toBeVisible();
+    expect(await owner.page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+    if(process.env.PPW_M8_EVIDENCE)await owner.page.screenshot({
+     path:resolve(process.env.PPW_M8_EVIDENCE,"capacity-"+character.toLowerCase()+"-390.png"),fullPage:true
+    });
+   }
+   await page.goto(host.origin+"/#/industry");
+   const wwe=page.locator(".ppw-industry-company").filter({hasText:"WWE"}).first();
+   await wwe.locator("summary").click();
+   await wwe.getByRole("button",{name:"Promoter dossier"}).click();
+   const vince=page.getByRole("dialog",{name:"Vince McMahon · Promoter dossier"});
+   await expect(vince.locator("img.ppw-promoter-portrait")).toHaveJSProperty("naturalWidth",480);
+   await expect(vince).toContainText("Commanding showman");
+   await expect(vince).not.toContainText("Weekly guarantee");
+   if(process.env.PPW_M8_EVIDENCE)await page.screenshot({
+    path:resolve(process.env.PPW_M8_EVIDENCE,"vince-dossier-390.png"),fullPage:true
+   });
+   await vince.getByRole("button",{name:"Close"}).click();
+
    // Give two unclaimed flagship promotions fixed fixture nights. Their
    // guarantees and reach use the authentic imported values.
    const broadcasters=await withSqlClient(db.pool,tx=>tx.query<{promotion_id:string;airing_day:number}>(`

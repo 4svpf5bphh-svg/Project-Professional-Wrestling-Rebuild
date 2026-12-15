@@ -93,6 +93,16 @@ try{
   ownerBytes+=bytes.length;
  }
  console.log("Verified 10 approved promoter portraits and 2 milestone films · "+ownerBytes+" bytes");
+ const overlays=JSON.parse(await readFile(resolve(root,"src/ui/approved-portrait-overlays.json"),"utf8"));
+ for(const [id,entry] of Object.entries(overlays)){
+  assert.match(id,/^(?:(?:person-|ppw-manager-)[a-z0-9-]+|legend:[a-z0-9-]+:[0-9]+)$/);
+  assert.match(entry.sha256,/^[0-9a-f]{64}$/);
+  assert.equal(entry.path,"/assets/approved-portraits/"+id.replaceAll(":","-")+"-"+entry.sha256.slice(0,12)+".webp");
+  assert.ok(entry.source&&entry.author&&entry.licence&&entry.transformation,"missing portrait provenance");
+  const bytes=await readFile(resolve(publicRoot,entry.path.slice(1)));
+  assert.equal(sha256(bytes),entry.sha256,"Mismatch for approved portrait "+id);
+ }
+ console.log("Verified "+Object.keys(overlays).length+" individually approved wrestler and Legend overlays");
 }catch(error){
  console.error("Broadcast Experience Volume 1 media verification failed · "+error.message);
  process.exitCode=1;

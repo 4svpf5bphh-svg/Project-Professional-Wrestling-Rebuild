@@ -78,7 +78,7 @@ permissions:
 jobs:
   fresh-world-export:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 23
     services:
       postgres:
         image: postgres:16
@@ -172,6 +172,7 @@ jobs:
           done
           PGPASSWORD=ppw_test createdb -h localhost -U ppw_test -T ppw_test ppw_m8_genesis
           PGPASSWORD=ppw_test createdb -h localhost -U ppw_test -T ppw_test ppw_m8_genesis_webkit
+          PGPASSWORD=ppw_test createdb -h localhost -U ppw_test -T ppw_test ppw_test_authentic_annual
       - name: Import authentic source into disposable World and certify playtest population
         working-directory: rebuild
         env:
@@ -308,6 +309,14 @@ jobs:
           PPW_PLAYTEST_DB_URL: postgresql://ppw_test:ppw_test@localhost:5432/ppw_test
           SOURCE_FILE: ${{ runner.temp }}/fresh-original-main-genesis.json
         run: npx tsx scripts/playtest-resolve-original-ci.ts
+      - name: Certify all 52 weeks of the authentic Genesis calendar
+        working-directory: rebuild
+        env:
+          PPW_NEON_TEST_URL: postgres://ppw_test:ppw_test@127.0.0.1:5432/ppw_test_authentic_annual
+          PPW_BALANCE_GENESIS: ${{ runner.temp }}/fresh-original-main-genesis.json
+          PPW_BALANCE_SEED: '20261019'
+          PPW_BALANCE_WEEKS: '52'
+        run: timeout --signal=TERM --kill-after=10s 480s npm run test:world-three-years
       - name: Play and certify authentic Genesis partnerships with two signed managers
         working-directory: rebuild
         env:

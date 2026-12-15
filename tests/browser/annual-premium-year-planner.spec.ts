@@ -7,7 +7,7 @@ const suggested=[12,29,46].map(week=>({seriesId:"premium",week}));
 const session=(week:number)=>({worldId:"annual",playerId:"owner",csrfToken:"csrf",
  overview:{world:{revision:4,name:"CWA Year",year:1,week,phase:"OPEN",
   nextLockEpoch:Date.now()/1000+5000,serverEpoch:Date.now()/1000},
- membership:"ACTIVE",promotion:{id:"cwa",name:"CWA",tier:"LOCAL",
+ membership:"ACTIVE",promotion:{id:"cwa",name:"CWA",tier:"INDEPENDENT",
   cash:400000,debt:0,lastWeeklyNet:null,financialDistress:"HEALTHY"}},
  availablePromotions:[]});
 const calendar=(revision:number,confirmed:boolean,events:typeof suggested,
@@ -15,8 +15,8 @@ const calendar=(revision:number,confirmed:boolean,events:typeof suggested,
  promotionId:"cwa",promotionName:"CWA",year:1,week,worldRevision:revision,
  canEdit,series:[weekly,premium],bookings:[],worldWeeks:[],weeks:[{
   year:1,week,offset:0,shows:[weekly]}],
- annual:{tier:"LOCAL",policyStartYear:1,
-  policy:{minimum:2,maximum:4,recommended:3,minGap:8},
+ annual:{tier:"INDEPENDENT",policyStartYear:1,
+  policy:{minimum:0,maximum:4,recommended:1,minGap:8},
   years:[{year:1,confirmed,events:confirmed?events:[],suggested},
    {year:2,confirmed:false,events:[],suggested}]}
 });

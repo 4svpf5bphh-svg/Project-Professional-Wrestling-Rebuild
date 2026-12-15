@@ -462,6 +462,26 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
    }
    console.log("Milestone 11 career distribution",JSON.stringify(await captureBalanceSnapshot(db.pool,world,weeks)));
   }
+  if(original&&weeks===52){
+   const season=await captureFoundationsSeason(db.pool,world,fixture);
+   const calendar=await withWorldTransaction(db.pool,tx=>tx.query(`
+    SELECT c.promotion_id,
+     count(*) FILTER(WHERE d.booking_class='REGULAR')::integer AS regular,
+     count(*) FILTER(WHERE d.booking_class='PREMIUM')::integer AS premium,
+     coalesce(jsonb_agg(jsonb_build_array(c.week,d.show_name,d.show_series_id)
+      ORDER BY c.week) FILTER(WHERE d.booking_class='PREMIUM'),'[]') AS editions,
+     (SELECT events FROM ppw_annual_premium_plans plan
+      WHERE (plan.world_id,plan.promotion_id,plan.year)=(c.world_id,c.promotion_id,2)) AS next_season
+    FROM ppw_completed_shows c JOIN ppw_booking_drafts d
+     ON (d.world_id,d.draft_id)=(c.world_id,c.show_id)
+    WHERE c.world_id=$1 AND c.year=1 GROUP BY c.world_id,c.promotion_id ORDER BY c.promotion_id
+   `,[world]));
+   assert.ok(season.finance.every(row=>row.unreconciled_events===0&&row.cash_residual===0),
+    "Authentic annual show accounts and cash reconcile to the ledger");
+   assert.equal(blockedFetch.mock.callCount(),0);
+   console.log("MPR10.1 authentic annual",JSON.stringify({finance:season.finance,
+    receipts:season.receipts,calendar,providerRequests:blockedFetch.mock.callCount()}));
+  }
   if(original&&seed===131225&&weeks===13)console.log("MPR82 evidence",JSON.stringify(
    await (await import("./fixtures/mpr82-evidence.js")).captureAuthenticity(db.pool,original)));
   if(original||foundations==="tiers"||weeks<52)return;

@@ -52,3 +52,6 @@ Use one integrated candidate, targeted tests then standard Verify rebuild and au
 
 - D implemented at the fresh import boundary. Authentic hosted and signed verification pending.
 - A promoter identities and C approved media integrated; authenticated media and dossier evidence pending.
+- B integrated into fresh Genesis, human annual plan and AI Week 52. See the release candidate evidence for verification.
+- C owner media is deployable, screened wrestler and Legend overlays await individual approval.
+- E local matched comparison and exact-tip hosted verification remain active.

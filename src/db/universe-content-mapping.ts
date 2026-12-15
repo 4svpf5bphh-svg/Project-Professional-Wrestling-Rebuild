@@ -109,3 +109,56 @@ export async function rollbackSeriesContentMapping(
   return {revertedCount};
  });
 }
+
+/** Read-only batch for a separately reviewed saved-World rollout. The report
+ * protects the current season and any next-season plan or booked PPV. */
+export async function previewSavedAuthenticityCalendar(pool:TransactionPool,worldId:string){
+ if(!worldId||worldId.length>200)throw new Error("Invalid world identity");
+ const {authenticShowSeries,defaults}=await import("../domain/show-calendar.js");
+ const {projectYearEvents}=await import("../domain/annual-premium-plan.js");
+ return withWorldTransaction(pool,async tx=>{
+  await tx.query("SET TRANSACTION READ ONLY",[]);
+  const [world]=await tx.query<{year:number;interval:number}>(`
+   SELECT year,major_event_interval_weeks AS interval FROM ppw_worlds WHERE world_id=$1`,[worldId]);
+  if(!world)throw new Error("World not found");
+  const rows=await tx.query<{
+   id:string;name:string;mode:string;cadence:number;controlled:boolean;
+   series:{id:string;name:string}[];protected_plan:boolean;protected_cards:number;
+  }>(`
+   SELECT p.promotion_id AS id,p.name,p.management_mode AS mode,p.event_cadence_weeks AS cadence,
+    EXISTS(SELECT FROM ppw_promotion_controls c
+     WHERE (c.world_id,c.promotion_id)=(p.world_id,p.promotion_id) AND c.active) AS controlled,
+    coalesce((SELECT jsonb_agg(jsonb_build_object('id',s.series_id,'name',s.name))
+     FROM ppw_show_series s WHERE (s.world_id,s.promotion_id)=(p.world_id,p.promotion_id)
+      AND s.active),'[]') AS series,
+    EXISTS(SELECT FROM ppw_annual_premium_plans a
+     WHERE (a.world_id,a.promotion_id,a.year)=(p.world_id,p.promotion_id,$2)) AS protected_plan,
+    (SELECT count(*)::integer FROM ppw_booking_drafts d
+     WHERE (d.world_id,d.promotion_id,d.year)=(p.world_id,p.promotion_id,$2)
+      AND d.booking_class='PREMIUM' AND (d.status IN ('DRAFT','SUBMITTED') OR EXISTS(
+       SELECT FROM ppw_completed_shows s WHERE (s.world_id,s.show_id)=(d.world_id,d.draft_id)
+      ))) AS protected_cards
+   FROM ppw_promotions p WHERE p.world_id=$1 AND p.lifecycle='ACTIVE'
+   ORDER BY p.promotion_id LIMIT 129`,[worldId,world.year+1]);
+  if(rows.length>128)throw new Error("Saved authenticity calendar preview exceeds World bounds");
+  const promotions=rows.map(p=>{
+   const profile=authenticShowSeries(p.id,p.name,p.cadence,world.interval??4);
+   const legacy=defaults(p.name,p.cadence,world.interval??4);
+   const stock=[...legacy,...(profile??[])];
+   const held=p.controlled?"HUMAN_CONTROL":p.mode!=="AI"?"NOT_AUTONOMOUS":!profile?"UNMAPPED_BRAND":
+    p.series.some(s=>!stock.some(candidate=>candidate.seriesId===s.id&&candidate.name===s.name))?
+     "CUSTOM_SERIES":p.protected_plan||p.protected_cards?"EXISTING_COMMITMENTS":null;
+   const proposed=held||!profile?[]:projectYearEvents(profile,world.year+1).map(e=>({
+    ...e,name:profile.find(s=>s.seriesId===e.seriesId)!.name
+   }));
+   const television=held||!profile?[]:profile.filter(s=>s.eventType==="REGULAR").map(s=>({
+    seriesId:s.seriesId,previous:p.series.find(x=>x.id===s.seriesId)?.name??
+     legacy.find(x=>x.seriesId===s.seriesId)?.name,name:s.name
+   })).filter(s=>s.previous!==s.name);
+   return {promotionId:p.id,name:p.name,held,protectedCards:p.protected_cards,
+    protectedPlan:p.protected_plan,television,proposed};
+  });
+  return {worldId,protectedYear:world.year,proposedYear:world.year+1,
+   proposedEvents:promotions.reduce((n,p)=>n+p.proposed.length,0),promotions};
+ });
+}

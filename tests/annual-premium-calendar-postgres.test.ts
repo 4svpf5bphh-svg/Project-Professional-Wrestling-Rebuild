@@ -68,14 +68,14 @@ test("one 52-week PPV confirmation creates playable booked events, protects them
    "UPDATE ppw_worlds SET premium_plan_start_year=1 WHERE world_id=$1",[worldId]));
   assert.equal(before.annual?.years[0]?.confirmed,false);
   assert.deepEqual(before.annual?.years[0]?.events,[]);
-  assert.equal(before.annual?.years[0]?.suggested.length,3);
+  assert.equal(before.annual?.years[0]?.suggested.length,0);
   assert.equal(before.weeks[3]?.shows.filter(x=>x.eventType==="MAJOR").length,0,
    "New Worlds must not automatically book 13 local-company PPVs");
   assert.ok(before.worldWeeks.some(w=>w.events.some(e=>
    e.promotionId==="rival"&&e.name==="Royal Rumble")),
    "AI rivals use recognizable real-life premium dates even before the owner visits");
-  const suggested=before.annual!.years[0]!.suggested.map((event,i)=>i===0?
-   {...event,name:"CWA Spring Riot"}:event);
+  const seriesId=before.series.find(s=>s.eventType==="MAJOR")!.seriesId;
+  const suggested=[{seriesId,week:12,name:"CWA Spring Riot"},{seriesId,week:32}];
   const accepted=await dispatchCardRpc({pool:db.pool,actor:{playerId}},
    "saveAnnualPremium",{worldId,promotionId,
     requestId:"confirm-year-1",expectedRevision:0,year:1,events:suggested});
@@ -167,7 +167,7 @@ test("one 52-week PPV confirmation creates playable booked events, protects them
   const count=await withWorldTransaction(db.pool,tx=>tx.query<{year:number;size:number}>(`
    SELECT year,jsonb_array_length(events) AS size FROM ppw_annual_premium_plans
    WHERE world_id=$1 AND promotion_id=$2 ORDER BY year`,[worldId,promotionId]));
-  assert.deepEqual(count,[{year:1,size:3},{year:2,size:3}],
+  assert.deepEqual(count,[{year:1,size:2},{year:2,size:0}],
    "Only two compact year rows, never 104 generated show rows");
   // Existing live Worlds may have NO annual plan in their protected current
   // year. Their booked draft must still be editable explicitly and must

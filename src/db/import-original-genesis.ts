@@ -10,9 +10,16 @@ import {projectOriginalGenesis,type OriginalGenesisSource} from "../domain/origi
 
 import {CANONICAL_GENESIS_PLAYABLE_POPULATION,filterExcludedGenesisSource} from "../domain/owner-roster-exclusions.js";
 
+import {authenticShowSeries} from "../domain/show-calendar.js";
+
 export async function importOriginalGenesis(pool:TransactionPool,source:OriginalGenesisSource){
  // Verify the complete input BEFORE acquiring a PostgreSQL connection.
  const g=projectOriginalGenesis(filterExcludedGenesisSource(source));
+ const canonical=g.people.length===CANONICAL_GENESIS_PLAYABLE_POPULATION&&g.promotions.length===13;
+ const series=canonical?g.promotions.flatMap(p=>
+  p.mode==="AI"?(authenticShowSeries(p.id,p.name,p.eventCadenceWeeks,g.world.majorEventIntervalWeeks)??[])
+   .map(s=>({promotion:p.id,id:s.seriesId,name:s.name,role:s.role,kind:s.eventType,
+    cadence:s.cadenceWeeks,anchor:s.anchorWeek,importance:s.importance})):[]):[];
  return withWorldTransaction(pool,async tx=>{
   const world=await tx.query<{world_id:string}>(`
    INSERT INTO ppw_worlds(world_id,name,seed,ruleset_version,
@@ -237,7 +244,14 @@ export async function importOriginalGenesis(pool:TransactionPool,source:Original
      'contracts',$5::integer,'ruleset',$6::text))`,
    [g.world.id,g.promotions.length,g.people.length,g.venues.length,
     g.contracts.length,g.world.rulesetVersion]);
-  if(g.people.length===CANONICAL_GENESIS_PLAYABLE_POPULATION&&g.promotions.length===13)
+  if(series.length)await tx.query(`
+   INSERT INTO ppw_show_series(world_id,promotion_id,series_id,name,role,event_type,
+    cadence_weeks,anchor_week,importance,active)
+   SELECT $1,x.promotion,x.id,x.name,x.role,x.kind,x.cadence,x.anchor,x.importance,true
+   FROM jsonb_to_recordset($2::jsonb) x(promotion text,id text,name text,role text,kind text,
+    cadence integer,anchor integer,importance double precision)
+  `,[g.world.id,JSON.stringify(series)]);
+  if(canonical)
    await tx.query("SELECT ppw_seed_wrestling_managers($1)",[g.world.id]);
   return {worldId:g.world.id,promotions:g.promotions.length,people:g.people.length,
    venues:g.venues.length,contracts:g.contracts.length,
@@ -246,7 +260,7 @@ export async function importOriginalGenesis(pool:TransactionPool,source:Original
    personas:g.personas.length,tagTeams:g.teams.length,
    teamMembers:g.teamMemberships.length,
    rosterAffiliations:g.rosterAffiliations.length,
-   sqlStatements:10+Number(g.personas.length>0)+
+   sqlStatements:10+Number(series.length>0)+Number(g.personas.length>0)+
     Number(g.teams.length>0)+Number(g.teamMemberships.length>0)+
     Number(g.rosterAffiliations.length>0)};
  });

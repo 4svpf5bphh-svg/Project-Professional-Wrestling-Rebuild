@@ -1,3 +1,7 @@
+## 2026-12-15 — MPR10.1 integrated calendars, progression and portrait review
+
+Fresh authentic Genesis uses promotion-specific TV series and distinct annual PPV schedules. Human PPV plans support zero events and preserve booked and grandfathered dates. The Week 52 AI plan uses certified event economics, demand, runway and talent availability, with one bounded World batch and no provider requests. The calendar shows capacity and private guidance from the selected Right Hand. The saved-World preview is read-only. The exact-ID portrait approval manifest and verified overlay workflow are ready with zero assets adopted without owner approval. Eleven targeted annual calendar tests and source/built approved media verification passed. The matched annual and final hosted runs are tracked in [MPR10.1 evidence](mpr10-1/EVIDENCE.md).
+
 ## 2026-12-15 — MPR10.1 promoter identities and approved media
 
 Integrated the approved alternate-universe promoter identities using the authoritative Industry control lookup, stable promotion IDs and exact brand names. Vince and Tony each have one public persona and portrait across their brands. AI promoter statements use the same identity and voice and suppress shared-persona rival responses. The owner ZIP and 12 runtime checksums matched. Added the ten dossier/relations portraits and the revised Five-Star and Legend films with versioned media URLs. Eleven targeted PostgreSQL and domain tests passed. Annual planning, portrait approval tooling and final signed/hosted verification are in progress.
