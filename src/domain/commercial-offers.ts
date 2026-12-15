@@ -181,7 +181,32 @@ export const commercialEntryRequirements:Readonly<Record<string,{
  SPONSOR_LUXURY:{shows:10,crowd:76,tiers:["NATIONAL","GLOBAL"],ratingRatio:.8}
 };
 
+/** Offline founding negotiation proposal. The caller must separately authorize
+ * the two competitive founders and their preparation window, and re-use the
+ * normal finite sealed partner inventory. References are quote inputs, never
+ * booked media or sponsor income. No certified show is fabricated. */
+export type FoundingCommercialReference={
+ mediaReach:number;weeklyMediaReference:number;weeklySponsorReference:number;
+};
+const foundingCodes=new Set([
+ "BROADCAST_STABLE","BROADCAST_GROWTH","BROADCAST_INDIE","BROADCAST_PULSE_STREAM",
+ "SPONSOR_LOCAL","SPONSOR_GEAR","SPONSOR_FOOD",
+]);
+export function foundingCommercialOffers(input:FoundingCommercialReference):CommercialOffer[]{
+ if(!Number.isFinite(input.mediaReach)||input.mediaReach<=0||input.mediaReach>100||
+  !Number.isSafeInteger(input.weeklyMediaReference)||input.weeklyMediaReference<=0||
+  !Number.isSafeInteger(input.weeklySponsorReference)||input.weeklySponsorReference<=0)
+  throw new Error("Invalid founding commercial reference");
+ return buildCommercialOffers({
+  tier:"INDEPENDENT",mediaReach:input.mediaReach,
+  weeklyMediaIncome:input.weeklyMediaReference,weeklySponsorIncome:input.weeklySponsorReference,
+  completedShows:0,averageCrowd:null,
+ },true);
+}
 export function commercialOffers(e:CommercialEvidence):CommercialOffer[]{
+ return buildCommercialOffers(e,false);
+}
+function buildCommercialOffers(e:CommercialEvidence,founding:boolean):CommercialOffer[]{
  const count=e.completedShows,crowd=e.averageCrowd??0,reach=e.mediaReach;
  const sample=(e.recentTvEpisodes??0)>=2&&typeof e.averageTvRating==="number"&&
   Number.isFinite(e.averageTvRating)&&e.averageTvRating>0;
@@ -197,7 +222,8 @@ export function commercialOffers(e:CommercialEvidence):CommercialOffer[]{
  const add=(code:string,kind:CommercialKind,base:number,percent:number,
   reachPercent:number,termWeeks:13|26|52,description:string,obligation:string)=>{
   const entry=commercialEntryRequirements[code]!;
-  if(count<entry.shows||crowd<entry.crowd||entry.tiers&&!entry.tiers.includes(e.tier)||
+  if(founding?!foundingCodes.has(code):
+   count<entry.shows||crowd<entry.crowd||entry.tiers&&!entry.tiers.includes(e.tier)||
    entry.ratingRatio!==undefined&&(!sample||ratio<entry.ratingRatio))return;
   const company=COMMERCIAL_COMPANIES[code]!;
   const progress=e.renewingBroadcaster?.offerCode===code&&kind==="BROADCAST"?

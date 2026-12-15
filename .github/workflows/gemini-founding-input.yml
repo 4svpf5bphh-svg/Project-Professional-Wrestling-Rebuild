@@ -2,7 +2,7 @@ name: Verify offline founding roster balance
 on:
   push:
     branches: [multiplayer-start/founding-roster-audit]
-    paths: [.github/workflows/gemini-founding-input.yml, scripts/balance-founding-rosters.mjs, tests/founding-roster-balance.test.mjs, docs/development/multiplayer-start/PROVISIONAL-EXCLUSIONS.json]
+    paths: [.github/workflows/gemini-founding-input.yml, scripts/balance-founding-rosters.mjs, tests/founding-roster-balance.test.mjs, scripts/preview-founding-genesis.mjs, tests/founding-genesis-preview.test.mjs, src/domain/commercial-offers.ts, docs/development/multiplayer-start/PROVISIONAL-EXCLUSIONS.json]
 permissions:
   contents: read
 jobs:
@@ -48,7 +48,7 @@ jobs:
         working-directory: rebuild
         env:
           PPW_FOUNDER_SOURCE: ${{ runner.temp }}/fresh-genesis.json
-        run: ../released-exporter/node_modules/.bin/tsx --test tests/founding-roster-balance.test.mjs
+        run: ../released-exporter/node_modules/.bin/tsx --test tests/founding-roster-balance.test.mjs tests/founding-genesis-preview.test.mjs tests/commercial-offers.test.ts
       - name: Generate stable-ID founding candidate report
         working-directory: rebuild
         run: ../released-exporter/node_modules/.bin/tsx scripts/balance-founding-rosters.mjs "$RUNNER_TEMP/fresh-genesis.json" docs/development/multiplayer-start/PROVISIONAL-EXCLUSIONS.json "$RUNNER_TEMP/founder-candidates.json"

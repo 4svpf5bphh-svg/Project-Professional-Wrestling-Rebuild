@@ -1,0 +1,67 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {readFileSync} from 'node:fs';
+import {previewFoundingGenesis} from '../scripts/preview-founding-genesis.mjs';
+import {commercialOffers,foundingCommercialOffers} from '../src/domain/commercial-offers.js';
+const source=JSON.parse(readFileSync(process.env.PPW_FOUNDER_SOURCE??'source.json','utf8'));
+const excluded=JSON.parse(readFileSync('docs/development/multiplayer-start/PROVISIONAL-EXCLUSIONS.json','utf8'));
+const ids=['promotion-009','promotion-010','promotion-011','promotion-012','promotion-013'];
+const byId=(arr,id)=>arr.find(x=>x.id===id);
+test('all ten authentic fresh founder previews validate the existing import projection',()=>{
+ const before=JSON.stringify(source),cut=new Set(excluded);
+ for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){
+  const selected=[ids[i],ids[j]],chosen=new Set(selected);
+  const p=previewFoundingGenesis(source,excluded,selected);
+  assert.equal(p.status,'OFFLINE_PREVIEW_NOT_AUTHORISED_FOR_IMPORT');
+  assert.equal(p.source.people.length,543);
+  assert.equal(p.receipt.founders.length,2);
+  assert.equal(p.receipt.quoteOptions.length,7);
+  assert.deepEqual(p.receipt.basis,{cashBeforeRecruitment:6000000,weeklyFixedOverhead:109791,
+   mediaReach:33,weeklyMediaReference:72612,weeklySponsorReference:43316});
+  const protectedContracts=c=>!chosen.has(c.promotionId)&&!cut.has(c.personId);
+  assert.deepEqual(p.source.contracts.filter(protectedContracts),source.contracts.filter(protectedContracts));
+  assert.deepEqual(p.source.promotions.filter(x=>!chosen.has(x.id)),source.promotions.filter(x=>!chosen.has(x.id)));
+  for(const f of p.receipt.founders){
+   const company=byId(p.source.promotions,f.promotionId);
+   assert.equal(company.controllerType,'AI','preview cannot grant human control');
+   assert.equal(company.cash,6000000-f.newRecruitmentBonus);
+   assert.equal(company.weeklyMediaIncome,0);assert.equal(company.weeklySponsorIncome,0);
+   assert.equal(company.weeklyFixedOverhead,109791);assert.equal(company.mediaReach,33);
+   const roster=p.source.contracts.filter(c=>c.promotionId===f.promotionId&&c.status==='SIGNED');
+   assert.equal(roster.length,16);assert.equal(roster.filter(c=>byId(p.source.people,c.personId).bookingDivision==='WOMEN').length,6);
+   assert.equal(f.newRecruitmentBonus,roster.filter(c=>c.id.startsWith('founding:')).reduce((a,c)=>a+c.signingBonus,0));
+   assert.equal(f.preseasonCashBeforeDeals,company.cash-2*(f.weeklyGuarantees+109791));
+   for(const c of roster){assert.equal(c.datesUsed,0);
+    const incumbent=byId(source.contracts,c.id);
+    if(incumbent)assert.equal(c.creativeControl,incumbent.creativeControl??'NONE');
+    assert(p.source.wrestlerPromotionAffiliations.some(a=>a.personId===c.personId&&a.promotionId===company.id));}
+   assert.equal(f.historicalTeamIds.length,2);
+   for(const teamId of f.historicalTeamIds)assert.equal(p.source.teamMemberships.filter(m=>m.teamId===teamId&&f.roster.includes(m.personId)).length,2);
+   assert.equal(f.favourMenu.length,4);
+   for(const guest of f.favourMenu){assert(!p.source.contracts.some(c=>c.personId===guest.id&&c.status==='SIGNED'));assert.equal(guest.dates,3);}
+  }
+  assert.equal(new Set(p.receipt.founders.flatMap(f=>[...f.roster,...f.favourMenu.map(g=>g.id)])).size,40);
+  assert.deepEqual(previewFoundingGenesis(source,excluded,selected.slice().reverse()),p);
+ }
+ assert.equal(JSON.stringify(source),before);
+});
+test('founding quote uses existing catalogue and reference value, not fabricated completed shows or actual booked cash',()=>{
+ const r={mediaReach:33,weeklyMediaReference:72612,weeklySponsorReference:43316};
+ const deals=foundingCommercialOffers(r);
+ assert.equal(deals.filter(x=>x.kind==='BROADCAST').length,4);
+ assert.equal(deals.filter(x=>x.kind==='SPONSOR').length,3);
+ assert.equal(deals.find(x=>x.code==='BROADCAST_STABLE').weeklyIncome,Math.round(72612*1.12));
+ assert.equal(deals.find(x=>x.code==='SPONSOR_LOCAL').weeklyIncome,Math.round(43316*1.08));
+ assert(deals.every(x=>[13,26].includes(x.termWeeks)));
+ assert.deepEqual(commercialOffers({tier:'INDEPENDENT',mediaReach:33,weeklyMediaIncome:72612,
+  weeklySponsorIncome:43316,completedShows:0,averageCrowd:null}),[]);
+ assert.throws(()=>foundingCommercialOffers({...r,weeklySponsorReference:0}));
+ assert.throws(()=>foundingCommercialOffers({...r,mediaReach:101}));
+});
+test('reject historical worlds, protected promotion choices and invalid exclusion lists',()=>{
+ const historical=structuredClone(source);historical.world.currentDate.week=2;
+ assert.throws(()=>previewFoundingGenesis(historical,excluded,ids.slice(0,2)),/fresh factory/);
+ assert.throws(()=>previewFoundingGenesis(source,excluded,['promotion-001',ids[0]]),/ineligible/);
+ assert.throws(()=>previewFoundingGenesis(source,excluded,[ids[0],ids[0]]),/distinct/);
+ assert.throws(()=>previewFoundingGenesis(source,excluded.slice(1),ids.slice(0,2)),/exclusion list/);
+});
