@@ -1,0 +1,37 @@
+name: Integrate licensed Vikingo portrait
+on:
+  push:
+    branches: [artwork/mpr10-1-approved-portrait-integration]
+    paths: [scripts/mpr10-1-adopt-vikingo.mts]
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --no-audit --no-fund
+      - name: Recover verified source and use existing importer
+        run: |
+          set -euo pipefail
+          npx tsx scripts/mpr10-1-adopt-vikingo.mts
+          manifest=docs/development/mpr10-1/portraits/OWNER-APPROVAL-VIKINGO.json
+          npx tsx scripts/mpr10-1-portrait-bulk-import.mts --screened-approval="$manifest"
+          npx tsx scripts/mpr10-1-portrait-bulk-import.mts --screened-approval="$manifest" --apply
+          sha256sum src/ui/approved-portrait-overlays.json > /tmp/portrait-registry.sha
+          npx tsx scripts/mpr10-1-portrait-bulk-import.mts --screened-approval="$manifest" --apply
+          sha256sum -c /tmp/portrait-registry.sha
+          node --input-type=module -e 'import fs from "node:fs";import assert from "node:assert/strict";const d=JSON.parse(fs.readFileSync("src/ui/approved-portrait-overlays.json"));assert.equal(Object.keys(d).length,193);assert.equal(d["person-0314"].author,"Earl Gardner");assert.equal(d["person-0314"].licence,"CC BY-SA 2.0");console.log("193 verified entries")'
+      - run: npm run typecheck
+      - run: npm run web:release
+      - name: Preserve verified artwork only
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/development/mpr10-1/portraits/staged-eligible-manifest.json docs/development/mpr10-1/portraits/staged-eligible/hijo-del-vikingo-portrait.webp docs/development/mpr10-1/portraits/OWNER-APPROVAL-VIKINGO.json src/ui/approved-portrait-overlays.json apps/web/public/assets/approved-portraits
+          git commit -m "Integrate verified licensed Vikingo portrait using existing overlay importer"
+          git push origin HEAD:artwork/mpr10-1-approved-portrait-integration
