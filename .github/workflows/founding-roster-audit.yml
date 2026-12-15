@@ -16,9 +16,14 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: 4svpf5bphh-svg/Project-Professional-Wrestling
-          ref: 039a76481412df289704a5710d1622dc20f74fec
+          ref: main
           path: original
           persist-credentials: false
+      - name: Verify pinned original main revision
+        working-directory: original
+        run: |
+          test "$(git branch --show-current)" = main
+          test "$(git rev-parse HEAD)" = 039a76481412df289704a5710d1622dc20f74fec
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
