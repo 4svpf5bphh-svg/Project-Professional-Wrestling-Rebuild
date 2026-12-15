@@ -79,7 +79,7 @@ for(const width of [320,390]){
 test("Legend autoplay preferences and attempts are independent across Worlds in the same browser",async({page})=>{
  let worldId="first-world",unlocked=false;
  let filmRequests=0;
- await page.route("**/cinematics/legend.mp4",route=>{filmRequests++;return route.abort();});
+ await page.route(url=>url.pathname==="/cinematics/legend.mp4",route=>{filmRequests++;return route.abort();});
  await page.route("**/api/session",route=>route.fulfill({json:{
   worldId,playerId:"booker",csrfToken:"opaque",overview,
   unseenLegendReveal:unlocked,availablePromotions:[]

@@ -51,3 +51,4 @@ Use one integrated candidate, targeted tests then standard Verify rebuild and au
 ## Integration checkpoints
 
 - D implemented at the fresh import boundary. Authentic hosted and signed verification pending.
+- A promoter identities and C approved media integrated; authenticated media and dossier evidence pending.

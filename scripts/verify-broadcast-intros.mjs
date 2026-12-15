@@ -7,7 +7,8 @@ import {resolve} from "node:path";
 const root=resolve(process.argv.find(arg=>arg.startsWith("--root="))?.slice(7)??process.cwd());
 const dist=process.argv.includes("--dist");
 const manifestPath=resolve(root,"broadcast-intros-volume-1.json");
-const mediaPath=resolve(root,dist?"dist/web":"apps/web/public","cinematics/broadcast-v1");
+const publicRoot=resolve(root,dist?"dist/web":"apps/web/public");
+const mediaPath=resolve(publicRoot,"cinematics/broadcast-v1");
 const expected=[
  "arena-pulse","prime-time-combat","saturday-night-territory","midnight-frequency",
  "prizefight","renegade-tv","the-grand-stage","bookervision-2002","strong-style-network",
@@ -60,6 +61,38 @@ try{
   console.log("OK "+filename(id)+" · "+bytes.length+" bytes");
  }
  console.log("Verified 12 "+(dist?"built":"source")+" broadcast introductions · "+total+" bytes");
+ const manifests=resolve(root,"docs/development/mpr10-1");
+ const films=JSON.parse(await readFile(resolve(manifests,"cinematic-manifest.json"),"utf8"));
+ const portraits=JSON.parse(await readFile(resolve(manifests,"promoter-manifest.json"),"utf8"));
+ assert.equal(films.schema_version,1);
+ assert.equal(portraits.schema_version,1);
+ assert.deepEqual(films.assets.map(x=>x.file).sort(),["cinematics/five-star.mp4","cinematics/legend.mp4"]);
+ assert.deepEqual(portraits.assets.map(x=>x.promoter_id).sort(),[
+  "andy-quildan","delirious","jack-mercer","marcus-kane","naoki-sugabayashi",
+  "salvador-lutteroth","taro-okada","tony-khan","victoria-sterling","vince-mcmahon"]);
+ let ownerBytes=0;
+ for(const entry of [...films.assets,...portraits.assets]){
+  const isPortrait=Boolean(entry.promoter_id);
+  const file=isPortrait?"branding/promoters/"+entry.promoter_id+"-portrait.webp":entry.file;
+  const bytes=await readFile(resolve(publicRoot,file));
+  assert.match(entry.source_sha256,/^[0-9a-f]{64}$/);
+  assert.equal(bytes.length,entry.bytes,file+" byte count");
+  assert.equal(sha256(bytes),entry.sha256,file+" checksum");
+  if(isPortrait){
+   assert.equal(entry.proposed_runtime_path,"/"+file);
+   assert.equal(bytes.toString("ascii",0,4),"RIFF");
+   assert.equal(bytes.toString("ascii",8,16),"WEBPVP8 ");
+   assert.equal(bytes.subarray(23,26).toString("hex"),"9d012a");
+   assert.deepEqual([bytes.readUInt16LE(26)&16383,bytes.readUInt16LE(28)&16383],
+    [entry.width,entry.height],file+" dimensions");
+   assert.deepEqual([entry.width,entry.height],[480,640]);
+  }else{
+   assert.equal(entry.runtime_path,"apps/web/public/"+file);
+   assert.deepEqual(inspectMp4(bytes),{width:540,height:960});
+  }
+  ownerBytes+=bytes.length;
+ }
+ console.log("Verified 10 approved promoter portraits and 2 milestone films · "+ownerBytes+" bytes");
 }catch(error){
  console.error("Broadcast Experience Volume 1 media verification failed · "+error.message);
  process.exitCode=1;

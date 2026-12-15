@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+ approvedPromoterCharacter,
  CANONICAL_PROMOTION_PROPOSALS,
  UNIVERSE_CONTENT_MAPPING_APPROVED,
  isGenericSeriesName,
@@ -8,7 +9,7 @@ import {
  resolvePublicPromoterDossier
 } from "../src/domain/universe-content-mapping.js";
 
-test("MPR10 A1: content mapping covers all 13 canonical Genesis promotions and stays gated off by default",()=>{
+test("MPR10 A1: content mapping covers all 13 canonical Genesis promotions and keeps saved calendar writes gated",()=>{
  assert.equal(UNIVERSE_CONTENT_MAPPING_APPROVED,false,"Unapproved content mapping must remain gated off in live defaults");
  assert.equal(CANONICAL_PROMOTION_PROPOSALS.length,13);
  const ids=new Set(CANONICAL_PROMOTION_PROPOSALS.map(p=>p.promotionId));
@@ -16,7 +17,7 @@ test("MPR10 A1: content mapping covers all 13 canonical Genesis promotions and s
  // Distinct creative leader vs legal owner for WWE and AEW
  const wwe=CANONICAL_PROMOTION_PROPOSALS.find(p=>p.promotionId==="promotion-001")!;
  const aew=CANONICAL_PROMOTION_PROPOSALS.find(p=>p.promotionId==="promotion-002")!;
- assert.match(wwe.promoter.proposedPromoterName,/Triple H/);
+ assert.equal(wwe.promoter.proposedPromoterName,"Vince McMahon");
  assert.match(wwe.promoter.legalOwner,/TKO/);
  assert.equal(aew.promoter.proposedPromoterName,"Tony Khan");
  assert.ok(CANONICAL_PROMOTION_PROPOSALS.every(p=>p.promoter.requiredPortraitFile.endsWith(".webp")));
@@ -54,26 +55,29 @@ test("MPR10 A1: dry-run planner renames generic active series only and never tou
  assert.deepEqual(customPlan,[]);
 });
 
-test("MPR10 A2: rival promoter dossier uses existing live identities while gated and separates creative leadership from legal ownership",()=>{
- const dossier=resolvePublicPromoterDossier({
-  promotionId:"promotion-001",promotionName:"WWE",ownerName:"Jordan Hayes",
+test("approved promoter dossier shares identities by brand and respects active human custody",()=>{
+ const input={
+  promotionId:"promotion-001",promotionName:"WWE",ownerName:"Human Bookkeeper",
   managementMode:"AI",isYours:false,tier:"GLOBAL",rank:1,mediaReach:89,
   homeMarket:"North District",publicIdentity:"Star-driven wrestling",
   recentAverageCrowd:82.5,recentShowCount:12
- });
- assert.equal(dossier.promoterName,"Jordan Hayes","Unapproved real-world name must remain gated");
- assert.equal(dossier.monogram,"JH");
- assert.match(dossier.legalOwnershipNote,/on-screen leadership/i);
- assert.doesNotMatch(dossier.legalOwnershipNote,/TKO Group Holdings/);
- assert.equal(dossier.portraitAssetPath,null,"Must not invent or substitute missing portrait files");
- assert.ok(dossier.voiceStyle.length>0);
-
- // Even if caller passes useApprovedIdentityPack=true, live gate keeps fictional default until owner approves
- const stillGated=resolvePublicPromoterDossier({
-  promotionId:"promotion-001",promotionName:"WWE",ownerName:"Jordan Hayes",
-  managementMode:"AI",isYours:false,tier:"GLOBAL",rank:1,mediaReach:89,
-  homeMarket:"North District",publicIdentity:"Star-driven wrestling",
-  recentAverageCrowd:82.5,recentShowCount:12
- },{useApprovedIdentityPack:true});
- assert.equal(stillGated.promoterName,"Jordan Hayes");
+ };
+ const dossier=resolvePublicPromoterDossier({...input,humanControlled:false});
+ assert.equal(dossier.promoterName,"Vince McMahon");
+ assert.equal(dossier.monogram,"VM");
+ assert.equal(dossier.portraitAssetPath,"/branding/promoters/vince-mcmahon-portrait.webp");
+ assert.equal(resolvePublicPromoterDossier({...input,promotionId:"promotion-004",promotionName:"NXT"}).portraitAssetPath,
+  dossier.portraitAssetPath);
+ assert.match(resolvePublicPromoterDossier({...input,promotionId:"promotion-004",promotionName:"NXT"}).creativeApproach,/developing/);
+ const human=resolvePublicPromoterDossier({...input,humanControlled:true});
+ assert.equal(human.promoterName,"Human Bookkeeper");
+ assert.equal(human.portraitAssetPath,null);
+ assert.equal(human.voiceStyle,"Human-authored public statements");
+ assert.equal(approvedPromoterCharacter("promotion-010","Crown Pro","AI",false),undefined);
+ assert.equal(approvedPromoterCharacter("promotion-010","Revolution Pro","AI",false)?.name,"Andy Quildan");
+ assert.equal(approvedPromoterCharacter("promotion-011","Custom Revolution","AI",false),undefined);
+ assert.equal(approvedPromoterCharacter("promotion-011","Frontier Wrestling","AI",false)?.name,"Jack Mercer");
+ assert.equal(approvedPromoterCharacter("promotion-011","Revolution Championship Wrestling","AI",false)?.id,"jack-mercer");
+ assert.equal(approvedPromoterCharacter("promotion-002","AEW","AI",false)?.id,
+  approvedPromoterCharacter("promotion-007","ROH","AI",false)?.id);
 });

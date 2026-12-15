@@ -1,0 +1,199 @@
+{
+  "schema_version": 1,
+  "purpose": "Owner-approved promoter portrait delivery for MPR10.1; no runtime activation",
+  "approval": "All ten images approved in conversation",
+  "assets": [
+    {
+      "promoter_id": "vince-mcmahon",
+      "name": "Vince McMahon",
+      "promotions": [
+        "WWE",
+        "NXT"
+      ],
+      "file": "promoters/vince-mcmahon-portrait.webp",
+      "proposed_runtime_path": "/branding/promoters/vince-mcmahon-portrait.webp",
+      "width": 480,
+      "height": 640,
+      "bytes": 28250,
+      "sha256": "5537dcd7c84ce2b1576588f72aea1c759aa3cb6ba5e8dba41111c8ce753f44d9",
+      "source_sha256": "e440517c7865ec25d75b87a9c38568fc5c29eefd3826b3c553e7f2553cbbc267",
+      "source_dimensions": [
+        1086,
+        1448
+      ],
+      "source_type": "AI-generated portrait approved for private hobby game; not documentary photo; rights clearance for commercial use not established"
+    },
+    {
+      "promoter_id": "tony-khan",
+      "name": "Tony Khan",
+      "promotions": [
+        "AEW",
+        "ROH"
+      ],
+      "file": "promoters/tony-khan-portrait.webp",
+      "proposed_runtime_path": "/branding/promoters/tony-khan-portrait.webp",
+      "width": 480,
+      "height": 640,
+      "bytes": 36604,
+      "sha256": "69a624d661be948380ce174491a6c594336a0d63d52a16ecb24ab07d7cd1d403",
+      "source_sha256": "d90eaec2a83ef524102cb1af501421945a3a45e95d8ea512f7f5ec5211f3590a",
+      "source_dimensions": [
+        1086,
+        1448
+      ],
+      "source_type": "AI-generated portrait approved for private hobby game; not documentary photo; rights clearance for commercial use not established"
+    },
+    {
+      "promoter_id": "naoki-sugabayashi",
+      "name": "Naoki Sugabayashi",
+      "promotions": [
+        "NJPW"
+      ],
+      "file": "promoters/naoki-sugabayashi-portrait.webp",
+      "proposed_runtime_path": "/branding/promoters/naoki-sugabayashi-portrait.webp",
+      "width": 480,
+      "height": 640,
+      "bytes": 26210,
+      "sha256": "e00dd72dad0c1a3b42f6048eb3594886ff6ff36c0fb6ac4c6d8184bd512f05d4",
+      "source_sha256": "b9dcf79bb41d8b6804fe344e5a88a6fc6246e063e9bc861b460d30436201d878",
+      "source_dimensions": [
+        1086,
+        1448
+      ],
+      "source_type": "AI-generated portrait approved for private hobby game; not documentary photo; rights clearance for commercial use not established"
+    },
+    {
+      "promoter_id": "delirious",
+      "name": "Delirious",
+      "promotions": [
+        "TNA Wrestling"
+      ],
+      "file": "promoters/delirious-portrait.webp",
+      "proposed_runtime_path": "/branding/promoters/delirious-portrait.webp",
+      "width": 480,
+      "height": 640,
+      "bytes": 46516,
+      "sha256": "681b54f09c6cd11af6c40cd7a13370c4a8b7f08e86bf6818938a5f543250052a",
+      "source_sha256": "48c74258d8d27998645fdf165de2500a9e7587ce3f708e7f4ec68ff53af76682",
+      "source_dimensions": [
+        1086,
+        1448
+      ],
+      "source_type": "AI-generated portrait approved for private hobby game; not documentary photo; rights clearance for commercial use not established"
+    },
+    {
+      "promoter_id": "salvador-lutteroth",
+      "name": "Salvador Lutteroth",
+      "promotions": [
+        "CMLL"
+      ],
+      "file": "promoters/salvador-lutteroth-portrait.webp",
+      "proposed_runtime_path": "/branding/promoters/salvador-lutteroth-portrait.webp",
+      "width": 480,
+      "height": 640,
+      "bytes": 35756,
+      "sha256": "c5accc2ca53538c1eec0fc26aa4302c60d90cb9536698e64fdee0677613b538b",
+      "source_sha256": "dafa0ec05310b216428cf99f5292c7c8c9dc7d3c95d915d1ceb1d33d4f4294b8",
+      "source_dimensions": [
+        1086,
+        1448
+      ],
+      "source_type": "AI-generated portrait approved for private hobby game; not documentary photo; rights clearance for commercial use not established"
+    },
+    {
+      "promoter_id": "taro-okada",
+      "name": "Taro Okada",
+      "promotions": [
+        "STARDOM"
+      ],
+      "file": "promoters/taro-okada-portrait.webp",
+      "proposed_runtime_path": "/branding/promoters/taro-okada-portrait.webp",
+      "width": 480,
+      "height": 640,
+      "bytes": 30716,
+      "sha256": "8c2d328d9a762c50b7caf2b7e3423d3ea4914300e6e42a22eff0d9e03ea251f0",
+      "source_sha256": "4be2568662f5a2b09a268c8e99f2ebdb8812c016f0a28d683603de1b6ee61938",
+      "source_dimensions": [
+        1086,
+        1448
+      ],
+      "source_type": "AI-generated portrait approved for private hobby game; not documentary photo; rights clearance for commercial use not established"
+    },
+    {
+      "promoter_id": "andy-quildan",
+      "name": "Andy Quildan",
+      "promotions": [
+        "RevPro"
+      ],
+      "file": "promoters/andy-quildan-portrait.webp",
+      "proposed_runtime_path": "/branding/promoters/andy-quildan-portrait.webp",
+      "width": 480,
+      "height": 640,
+      "bytes": 36258,
+      "sha256": "e3b9bebdc457d5fdd637c5928a70a6519972447a109214e06fd412aa62ce09e0",
+      "source_sha256": "e2d27db5e130ab85ee4c43a5c3dda284fd847a6d9afe1f9decc53e110f94ef16",
+      "source_dimensions": [
+        1086,
+        1448
+      ],
+      "source_type": "AI-generated portrait approved for private hobby game; not documentary photo; rights clearance for commercial use not established"
+    },
+    {
+      "promoter_id": "jack-mercer",
+      "name": "Jack Mercer",
+      "promotions": [
+        "Frontier Wrestling"
+      ],
+      "file": "promoters/jack-mercer-portrait.webp",
+      "proposed_runtime_path": "/branding/promoters/jack-mercer-portrait.webp",
+      "width": 480,
+      "height": 640,
+      "bytes": 27798,
+      "sha256": "c7f3c82063fd20986195b003591746aed465d1ddfdd4b69880ae979e5528f364",
+      "source_sha256": "5aca1687dd1bf3591b3931187691773db6791b7fca348979f6ebc1cec5451817",
+      "source_dimensions": [
+        1086,
+        1448
+      ],
+      "source_type": "AI-generated portrait approved for private hobby game; not documentary photo; rights clearance for commercial use not established"
+    },
+    {
+      "promoter_id": "victoria-sterling",
+      "name": "Victoria Sterling",
+      "promotions": [
+        "Atlas Wrestling"
+      ],
+      "file": "promoters/victoria-sterling-portrait.webp",
+      "proposed_runtime_path": "/branding/promoters/victoria-sterling-portrait.webp",
+      "width": 480,
+      "height": 640,
+      "bytes": 33998,
+      "sha256": "c90446b75a98168a3c10499572456a1e91cb9cb252d9833b33a5662f6ebbe2cc",
+      "source_sha256": "3d1df3d46e65929946123f9dffd69afc7ac48578c8efa54534c998bb67fd9b68",
+      "source_dimensions": [
+        1086,
+        1448
+      ],
+      "source_type": "AI-generated portrait approved for private hobby game; not documentary photo; rights clearance for commercial use not established"
+    },
+    {
+      "promoter_id": "marcus-kane",
+      "name": "Marcus \"Mad Dog\" Kane",
+      "promotions": [
+        "Titan Combat"
+      ],
+      "file": "promoters/marcus-kane-portrait.webp",
+      "proposed_runtime_path": "/branding/promoters/marcus-kane-portrait.webp",
+      "width": 480,
+      "height": 640,
+      "bytes": 59998,
+      "sha256": "ec3a935d578e18d91497fb0455effddda0dc43199ad5c19b92e8ecfba3c61353",
+      "source_sha256": "398d1a404718babc3262514cd62f8ab5a0ebf92247bf0f2ecb8cfe0479b5ab29",
+      "source_dimensions": [
+        1086,
+        1448
+      ],
+      "source_type": "AI-generated portrait approved for private hobby game; not documentary photo; rights clearance for commercial use not established"
+    }
+  ]
+}

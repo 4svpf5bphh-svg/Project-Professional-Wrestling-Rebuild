@@ -157,3 +157,5 @@
 .ppw-shared-approvals dd { margin:0;font-size:.82rem;font-weight:700 }
 .ppw-shared-approvals [data-tone="good"] dd { color:#ade9cd }
 .ppw-shared-approvals [data-tone="pending"] dd { color:var(--desk-gold) }
+
+.ppw-relations-promoter-portrait{width:36px;height:48px;object-fit:cover;border-radius:7px;flex:none}

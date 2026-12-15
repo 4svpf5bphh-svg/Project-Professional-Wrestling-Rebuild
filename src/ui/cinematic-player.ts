@@ -125,8 +125,13 @@ function fitBroadcastNames(frame:HTMLElement,names:HTMLElement,promotion:HTMLEle
  };
 }
 
+function cinematicPath(kind:CinematicKind){
+ const version=kind==="five-star"?"?v=2bc56882":kind==="legend"?"?v=60835692":"";
+ return "/cinematics/"+kind+".mp4"+version;
+}
+
 export function playCinematic(kind:CinematicKind,onFinish?:(fallback:boolean)=>void){
- return playFilm(titles[kind],"/cinematics/"+kind+".mp4",onFinish,kind);
+ return playFilm(titles[kind],cinematicPath(kind),onFinish,kind);
 }
 
 export function playLegendDiscovery(scope:CinematicScope|undefined,
@@ -138,7 +143,7 @@ export function playLegendDiscovery(scope:CinematicScope|undefined,
  // Consume this attempt before attaching the film, including when navigation
  // interrupts it. Vault acknowledgement remains the existing explicit action.
  remember(key);
- return playFilm(titles.legend,"/cinematics/legend.mp4",onFinish,"legend",undefined,true);
+ return playFilm(titles.legend,cinematicPath("legend"),onFinish,"legend",undefined,true);
 }
 
 export function playBroadcastIntro(branding:BroadcastBranding,onFinish?:(fallback:boolean)=>void){

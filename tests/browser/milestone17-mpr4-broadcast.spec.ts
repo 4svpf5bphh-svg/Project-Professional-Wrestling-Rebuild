@@ -50,7 +50,7 @@ test("signed Legend discoveries play once for the opted-in manager",async({page}
    }
    let filmRequests=0;
    let breakFilm=false;
-   await page.route("**/cinematics/legend.mp4",route=>{
+   await page.route(url=>url.pathname==="/cinematics/legend.mp4",route=>{
     filmRequests++;
     return breakFilm?route.abort():route.continue();
    });
@@ -58,7 +58,7 @@ test("signed Legend discoveries play once for the opted-in manager",async({page}
     const play=HTMLMediaElement.prototype.play;
     let rejected=false;
     HTMLMediaElement.prototype.play=function(){
-     if(this.src.endsWith("/legend.mp4")&&!rejected&&localStorage.getItem("test-reject-legend")==="1"){
+     if(this.src&&new URL(this.src).pathname==="/cinematics/legend.mp4"&&!rejected&&localStorage.getItem("test-reject-legend")==="1"){
       rejected=true;
       return Promise.reject(new DOMException("Gesture required","NotAllowedError"));
      }

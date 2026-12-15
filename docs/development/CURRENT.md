@@ -1,3 +1,7 @@
+## 2026-12-15 — MPR10.1 promoter identities and approved media
+
+Integrated the approved alternate-universe promoter identities using the authoritative Industry control lookup, stable promotion IDs and exact brand names. Vince and Tony each have one public persona and portrait across their brands. AI promoter statements use the same identity and voice and suppress shared-persona rival responses. The owner ZIP and 12 runtime checksums matched. Added the ten dossier/relations portraits and the revised Five-Star and Legend films with versioned media URLs. Eleven targeted PostgreSQL and domain tests passed. Annual planning, portrait approval tooling and final signed/hosted verification are in progress.
+
 ## 2026-12-15 — MPR10.1 fresh Genesis roster boundary
 
 The six exact IDs are filtered only during fresh import. Original-main export validation, saved-World career recovery and staff succession retain their original identity scope. Removed the unused existing-World retirement adapter. Fresh-Genesis repair/recovery recognize their recorded population target, and team cleanup applies only to affected active teams. The authentic hosted workflow now checks 637 playable people, both Bucks, Lyra Valkyria, and exclusion of dependent records. Eight targeted domain/export tests passed locally. Full authentic verification and sections A–C and E remain in progress.

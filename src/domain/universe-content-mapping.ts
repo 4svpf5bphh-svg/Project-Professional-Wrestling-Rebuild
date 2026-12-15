@@ -1,10 +1,4 @@
-/** MPR10 Workstream A — Data-driven universe content mapping & promoter profiles.
- *
- * All unapproved real-world/fictional identity replacements and series/PPV renames
- * remain strictly gated off from live defaults until explicit owner approval.
- * Data structures are intentionally replaceable so a future fictional-universe
- * edition can swap identities without changing simulation, calendar or UI code.
- */
+/** Public wrestling-universe identities and prospective show-series mappings. */
 import type {AiPromotionIdentity} from "./ai-promotion-strategy.js";
 import {promoterVoice} from "./promoter-dialogue.js";
 import type {ShowSeries} from "./show-calendar.js";
@@ -68,10 +62,10 @@ export const CANONICAL_PROMOTION_PROPOSALS:readonly PromotionContentProposal[]=[
   promoter:{
    promotionId:"promotion-001",canonicalName:"WWE",origin:"REAL_WORLD",
    takeoverEligibility:"LOCKED",parentPromotionId:null,
-   proposedPromoterName:'Paul "Triple H" Levesque',
-   proposedPromoterRole:"Chief Content Officer · Head of Creative",
+   proposedPromoterName:'Vince McMahon',
+   proposedPromoterRole:"WWE Promoter & Showman",
    legalOwner:"TKO Group Holdings",
-   requiredPortraitFile:"apps/web/public/branding/promoters/wwe-triple-h-portrait.webp",
+   requiredPortraitFile:"apps/web/public/branding/promoters/vince-mcmahon-portrait.webp",
    fictionalFallbackPromoter:"Jordan Hayes",
    fictionalFallbackRole:"Head of Creative & Promoter"
   },
@@ -89,7 +83,7 @@ export const CANONICAL_PROMOTION_PROPOSALS:readonly PromotionContentProposal[]=[
    proposedPromoterName:"Tony Khan",
    proposedPromoterRole:"President & Head of Creative",
    legalOwner:"All Elite Wrestling, LLC (Khan Family)",
-   requiredPortraitFile:"apps/web/public/branding/promoters/aew-tony-khan-portrait.webp",
+   requiredPortraitFile:"apps/web/public/branding/promoters/tony-khan-portrait.webp",
    fictionalFallbackPromoter:"Frankie Fletcher",
    fictionalFallbackRole:"Founder & Head of Creative"
   },
@@ -104,10 +98,10 @@ export const CANONICAL_PROMOTION_PROPOSALS:readonly PromotionContentProposal[]=[
   promoter:{
    promotionId:"promotion-003",canonicalName:"NJPW",origin:"REAL_WORLD",
    takeoverEligibility:"LOCKED",parentPromotionId:null,
-   proposedPromoterName:"Hiroshi Tanahashi",
-   proposedPromoterRole:"President & Booking Representative",
+   proposedPromoterName:"Naoki Sugabayashi",
+   proposedPromoterRole:"NJPW Promoter",
    legalOwner:"Bushiroad Inc.",
-   requiredPortraitFile:"apps/web/public/branding/promoters/njpw-hiroshi-tanahashi-portrait.webp",
+   requiredPortraitFile:"apps/web/public/branding/promoters/naoki-sugabayashi-portrait.webp",
    fictionalFallbackPromoter:"Ash Brooks",
    fictionalFallbackRole:"President & Chief Promoter"
   },
@@ -122,10 +116,10 @@ export const CANONICAL_PROMOTION_PROPOSALS:readonly PromotionContentProposal[]=[
   promoter:{
    promotionId:"promotion-004",canonicalName:"NXT",origin:"REAL_WORLD",
    takeoverEligibility:"LOCKED",parentPromotionId:"promotion-001",
-   proposedPromoterName:"Shawn Michaels",
-   proposedPromoterRole:"SVP of Talent Development Creative",
+   proposedPromoterName:"Vince McMahon",
+   proposedPromoterRole:"NXT Promoter · Talent Development",
    legalOwner:"WWE / TKO Group Holdings",
-   requiredPortraitFile:"apps/web/public/branding/promoters/nxt-shawn-michaels-portrait.webp",
+   requiredPortraitFile:"apps/web/public/branding/promoters/vince-mcmahon-portrait.webp",
    fictionalFallbackPromoter:"Blake Hart",
    fictionalFallbackRole:"Brand Creative Director"
   },
@@ -140,13 +134,12 @@ export const CANONICAL_PROMOTION_PROPOSALS:readonly PromotionContentProposal[]=[
   promoter:{
    promotionId:"promotion-005",canonicalName:"TNA Wrestling",origin:"REAL_WORLD",
    takeoverEligibility:"LOCKED",parentPromotionId:null,
-   proposedPromoterName:"Tommy Dreamer",
-   proposedPromoterRole:"Head of Creative (confirm vs Carlos Silva)",
+   proposedPromoterName:"Delirious",
+   proposedPromoterRole:"TNA Promoter & Creative Lead",
    legalOwner:"Anthem Sports & Entertainment",
-   requiredPortraitFile:"apps/web/public/branding/promoters/tna-promoter-portrait.webp",
+   requiredPortraitFile:"apps/web/public/branding/promoters/delirious-portrait.webp",
    fictionalFallbackPromoter:"Sam Fletcher",
    fictionalFallbackRole:"Head of Creative & Promoter",
-   approvalNote:"Owner to confirm Tommy Dreamer (creative lead) vs Carlos Silva (President)."
   },
   seriesRenames:[
    {matchSeriesIds:["calendar-default-special"],matchGenericNames:[/^tna special event$/i],
@@ -162,7 +155,7 @@ export const CANONICAL_PROMOTION_PROPOSALS:readonly PromotionContentProposal[]=[
    proposedPromoterName:"Salvador Lutteroth Lomelí",
    proposedPromoterRole:"President & Chief Promoter",
    legalOwner:"Promociones México, Coliseo y Revolución (Lutteroth Family)",
-   requiredPortraitFile:"apps/web/public/branding/promoters/cmll-salvador-lutteroth-portrait.webp",
+   requiredPortraitFile:"apps/web/public/branding/promoters/salvador-lutteroth-portrait.webp",
    fictionalFallbackPromoter:"Alex Wolfe",
    fictionalFallbackRole:"President & Chief Promoter"
   },
@@ -180,7 +173,7 @@ export const CANONICAL_PROMOTION_PROPOSALS:readonly PromotionContentProposal[]=[
    proposedPromoterName:"Tony Khan",
    proposedPromoterRole:"Head of Creative (Parent Brand Promoter)",
    legalOwner:"Ring of Honor Wrestling Entertainment, LLC",
-   requiredPortraitFile:"apps/web/public/branding/promoters/roh-tony-khan-portrait.webp",
+   requiredPortraitFile:"apps/web/public/branding/promoters/tony-khan-portrait.webp",
    fictionalFallbackPromoter:"Ellis Mercer",
    fictionalFallbackRole:"Brand Promoter"
   },
@@ -198,7 +191,7 @@ export const CANONICAL_PROMOTION_PROPOSALS:readonly PromotionContentProposal[]=[
    proposedPromoterName:"Taro Okada",
    proposedPromoterRole:"President & Promoter",
    legalOwner:"Bushiroad Fight Co., Ltd.",
-   requiredPortraitFile:"apps/web/public/branding/promoters/stardom-taro-okada-portrait.webp",
+   requiredPortraitFile:"apps/web/public/branding/promoters/taro-okada-portrait.webp",
    fictionalFallbackPromoter:"Robin Vale",
    fictionalFallbackRole:"President & Chief Promoter"
   },
@@ -255,10 +248,10 @@ export const CANONICAL_PROMOTION_PROPOSALS:readonly PromotionContentProposal[]=[
   promoter:{
    promotionId:"promotion-011",canonicalName:"Revolution Championship Wrestling",origin:"FICTIONAL",
    takeoverEligibility:"STANDARD",parentPromotionId:null,
-   proposedPromoterName:"Alex Quinn",
+   proposedPromoterName:"Jack Mercer",
    proposedPromoterRole:"Independent Promoter (Fictional)",
    legalOwner:"RCW Wrestling LLC (Fictional)",
-   requiredPortraitFile:"apps/web/public/branding/promoters/rcw-promoter-portrait.webp",
+   requiredPortraitFile:"apps/web/public/branding/promoters/jack-mercer-portrait.webp",
    fictionalFallbackPromoter:"Alex Quinn",
    fictionalFallbackRole:"Independent Promoter"
   },
@@ -276,10 +269,10 @@ export const CANONICAL_PROMOTION_PROPOSALS:readonly PromotionContentProposal[]=[
   promoter:{
    promotionId:"promotion-012",canonicalName:"Northstar Championship Wrestling",origin:"FICTIONAL",
    takeoverEligibility:"STANDARD",parentPromotionId:null,
-   proposedPromoterName:"Sam Dawson",
+   proposedPromoterName:"Victoria Sterling",
    proposedPromoterRole:"Independent Promoter (Fictional)",
    legalOwner:"NCW Circuit LLC (Fictional)",
-   requiredPortraitFile:"apps/web/public/branding/promoters/ncw-promoter-portrait.webp",
+   requiredPortraitFile:"apps/web/public/branding/promoters/victoria-sterling-portrait.webp",
    fictionalFallbackPromoter:"Sam Dawson",
    fictionalFallbackRole:"Independent Promoter"
   },
@@ -297,7 +290,7 @@ export const CANONICAL_PROMOTION_PROPOSALS:readonly PromotionContentProposal[]=[
   promoter:{
    promotionId:"promotion-013",canonicalName:"Apex Alliance",origin:"FICTIONAL",
    takeoverEligibility:"STANDARD",parentPromotionId:null,
-   proposedPromoterName:"Blake Wolfe",
+   proposedPromoterName:'Marcus "Mad Dog" Kane',
    proposedPromoterRole:"Independent Promoter (Fictional)",
    legalOwner:"Apex Alliance Wrestling (Fictional)",
    requiredPortraitFile:"apps/web/public/branding/promoters/apex-alliance-promoter-portrait.webp",
@@ -360,11 +353,82 @@ export function planPromotionSeriesContentMapping(
  return plan;
 }
 
+type PromoterCharacter={
+ id:string;
+ name:string;
+ role:string;
+ voice:string;
+ philosophy:string;
+ opinions:readonly string[];
+};
+
+const characterDetails:Record<string,Pick<PromoterCharacter,"voice"|"philosophy"|"opinions">>={
+ "promotion-001":{voice:"Commanding showman",philosophy:"Big entrances, bigger stakes, and WWE as the standard.",
+  opinions:["I want the whole building on its feet before the bell even rings. That is the WWE standard.",
+   "I see a headline. I want a spectacle people bring up twenty years later."]},
+ "promotion-002":{voice:"Passionate and numbers-minded",philosophy:"Let the wrestling and the audience numbers make the case.",
+  opinions:["I love the competition. Give me the numbers and the bell-to-bell wrestling, and we can have a real debate.",
+   "I could talk about the numbers all day, but the wrestling has to make people want to watch again."]},
+ "promotion-003":{voice:"Measured and respectful",philosophy:"Protect the honour and traditions of strong style.",
+  opinions:["I respect the effort. I judge our work by the dignity wrestlers bring to the ring.",
+   "I want our wrestling to earn respect one match at a time. There is no shortcut."]},
+ "promotion-004":{voice:"Demanding talent builder",philosophy:"Put developing wrestlers under the lights and let them learn to command a crowd.",
+  opinions:["I want the next generation learning how to take over a room. That is what I look for at NXT.",
+   "I like a big moment, but I want to see who can take the pressure when the spotlight comes their way."]},
+ "promotion-005":{voice:"Imaginative and unpredictable",philosophy:"Make room for the odd pairing and the unexpected wrestling story.",
+  opinions:["I'd rather see one strange idea catch fire than another card I can predict from the poster.",
+   "I want a card that surprises me twice. The second surprise is where I start paying attention."]},
+ "promotion-006":{voice:"Proud keeper of lucha tradition",philosophy:"Masks, family tradition and the rhythm of lucha libre.",
+  opinions:["I take pride in what a mask means to the audience. A headline cannot buy that.",
+   "I want the next generation to carry lucha forward and remember who filled those seats before them."]},
+ "promotion-007":{voice:"Enthusiastic advocate for pure wrestling",philosophy:"Make technical wrestling the main attraction.",
+  opinions:["I want the kind of wrestling where escaping a hold gets the biggest reaction in the room.",
+   "I like a match that rewards the people who never took their eyes off the mat. That is what I want for ROH."]},
+ "promotion-008":{voice:"Composed and ambitious",philosophy:"Build a bigger stage for STARDOM without losing its fiercest competition.",
+  opinions:["I see room to aim higher. I want our wrestling to earn every inch of a bigger stage.",
+   "I admire composure when the pressure rises. That is the quality I want people to associate with STARDOM."]},
+ "promotion-010":{voice:"Blunt independent pride",philosophy:"Win the room with wrestling the independent audience will stand behind.",
+  opinions:["I care about whether the people in the room come back next time. The size of the office doesn't impress me.",
+   "I will take a crowd on its feet at an independent show over a glossy promise any day."]},
+ "promotion-011":{voice:"Old-school and blunt",philosophy:"Keep the card credible and make the main event worth its place.",
+  opinions:["I care whether the first lock-up feels like it matters. The posters can wait.",
+   "I want the crowd leaning in before anybody leaves their feet. Give me that and we can talk."]},
+ "promotion-012":{voice:"Polished and calculating",philosophy:"Spot talent early and make the company the stage they want to earn.",
+  opinions:["I notice the wrestler who makes the crowd forget who's on the marquee. Our industry should pay closer attention.",
+   "I have a soft spot for wrestlers who make more of their minutes than the people given twice as many."]},
+ "promotion-013":{voice:"Bombastic, contradictory and quick with a grudge",philosophy:"Pick a public fight, make an absurd boast, and insist both were part of the plan.",
+  opinions:["I could sell out a cage match against my own reflection. I would, too, if that coward ever signed a poster.",
+   "I never hold a grudge. I keep a list, alphabetically, for entirely different reasons.",
+   "I hate publicity. Put that on the biggest banner in the building."]},
+};
+const approvedAliases:Readonly<Record<string,string>>={
+ "promotion-010":"Revolution Pro","promotion-011":"Frontier Wrestling",
+ "promotion-012":"Atlas Wrestling","promotion-013":"Titan Combat",
+};
+
+/** Match stable slot and exact brand. Authority comes from the caller's control lookup. */
+export function approvedPromoterCharacter(promotionId:string,promotionName:string,
+ managementMode:string,humanControlled:boolean):PromoterCharacter|undefined{
+ if(humanControlled||managementMode!=="AI")return;
+ const proposal=CANONICAL_PROMOTION_PROPOSALS.find(p=>p.promotionId===promotionId);
+ const details=characterDetails[promotionId];
+ if(!proposal||!details)return;
+ const alias=approvedAliases[promotionId]===promotionName;
+ if(!alias&&(proposal.canonicalName!==promotionName||promotionId==="promotion-010"))return;
+ const {promoter}=proposal;
+ const portrait=promotionId==="promotion-010"?"andy-quildan-portrait.webp":
+  promoter.requiredPortraitFile.split("/").at(-1)!;
+ return {...details,id:portrait.replace("-portrait.webp",""),
+  name:promotionId==="promotion-010"?"Andy Quildan":promoter.proposedPromoterName,
+  role:promoter.proposedPromoterRole};
+}
+
 export interface PublicPromoterDossierInput{
  promotionId:string;
  promotionName:string;
  ownerName:string;
  managementMode:string;
+ humanControlled?:boolean;
  isYours:boolean;
  tier:string;
  rank:number;
@@ -417,46 +481,28 @@ function initials(name:string):string{
  return (parts[0]![0]!+parts[parts.length-1]![0]!).toUpperCase();
 }
 
-/** Build a public rival promoter dossier strictly from already-loaded public data.
- * Unapproved real-world identities stay gated off while UNIVERSE_CONTENT_MAPPING_APPROVED=false.
- */
-export function resolvePublicPromoterDossier(
- input:PublicPromoterDossierInput,
- options:{useApprovedIdentityPack?:boolean}={}
-):PublicPromoterDossierView{
- const human=input.managementMode==="HUMAN";
- const proposal=CANONICAL_PROMOTION_PROPOSALS.find(p=>p.promotionId===input.promotionId);
- const useRealPack=Boolean(options.useApprovedIdentityPack&&UNIVERSE_CONTENT_MAPPING_APPROVED&&!human&&proposal);
- const promoterName=useRealPack&&proposal?proposal.promoter.proposedPromoterName:input.ownerName;
- const promoterRole=human?
-  (input.isYours?"Human Manager & Promoter (You)":"Human Manager & Promoter"):
-  useRealPack&&proposal?proposal.promoter.proposedPromoterRole:
-  "Creative Leadership & Promoter";
- const legalOwnershipNote=human?
-  "Human-controlled promotion; creative leadership and management held by the active player.":
-  useRealPack&&proposal?.promoter.origin==="REAL_WORLD"?
-   "Legal ownership: "+proposal.promoter.legalOwner+".":
-   "This profile describes the promotion’s on-screen leadership.";
+/** A public profile uses only the bounded Industry and character data. */
+export function resolvePublicPromoterDossier(input:PublicPromoterDossierInput):PublicPromoterDossierView{
+ const human=input.humanControlled??(input.isYours||input.managementMode==="HUMAN");
+ const character=approvedPromoterCharacter(input.promotionId,input.promotionName,input.managementMode,human);
+ const promoterName=character?.name??input.ownerName;
  const idKey=identityKeyFromLabel(input.publicIdentity);
- const voiceStyle=human?"Human-authored public statements":
-  idKey?promoterVoice(idKey,stableHash(input.promotionId)):
-  "Measured public commentator";
  return {
   promotionId:input.promotionId,
   promotionName:input.promotionName,
   promoterName,
-  promoterRole,
-  legalOwnershipNote,
+  promoterRole:human?(input.isYours?"Human Manager & Promoter (You)":"Human Manager & Promoter"):
+   character?.role??"Creative Leadership & Promoter",
+  legalOwnershipNote:human?"Creative leadership and management held by the active player.":
+   "This profile describes the promotion’s on-screen leadership.",
   monogram:initials(promoterName),
-  voiceStyle,
-  creativeApproach:input.publicIdentity??(human?"Player-directed booking":"Independent house style"),
+  voiceStyle:human?"Human-authored public statements":character?.voice??
+   (idKey?promoterVoice(idKey,stableHash(input.promotionId)):"Measured public commentator"),
+  creativeApproach:character?.philosophy??input.publicIdentity??(human?"Player-directed booking":"Independent house style"),
   managementLabel:human?(input.isYours?"Your promotion":"Human rival"):"AI promotion",
-  tier:input.tier,
-  rank:input.rank,
-  mediaReach:input.mediaReach,
+  tier:input.tier,rank:input.rank,mediaReach:input.mediaReach,
   homeMarket:input.homeMarket??"Base unpublished",
-  recentAverageCrowd:input.recentAverageCrowd,
-  recentShowCount:input.recentShowCount,
-  portraitAssetPath:null
+  recentAverageCrowd:input.recentAverageCrowd,recentShowCount:input.recentShowCount,
+  portraitAssetPath:character?"/branding/promoters/"+character.id+"-portrait.webp":null
  };
 }

@@ -572,7 +572,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
   const promoterDirectory=()=>view?{
    promotions:view.promotions.map(p=>({
     promotionId:p.promotionId,promotionName:p.name,ownerName:p.ownerName,
-    managementMode:p.managementMode,isYours:p.isYours,tier:p.tier,rank:p.rank,
+    managementMode:p.managementMode,humanControlled:p.humanControlled,isYours:p.isYours,tier:p.tier,rank:p.rank,
     mediaReach:p.mediaReach,homeMarket:p.homeMarket,publicIdentity:p.publicIdentity,
     recentAverageCrowd:p.recentAverageCrowd,recentShowCount:p.recentShowCount
    })),
@@ -775,7 +775,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
        openPromoterDossier({
         promotion:{
          promotionId:p.promotionId,promotionName:p.name,ownerName:p.ownerName,
-         managementMode:p.managementMode,isYours:p.isYours,tier:p.tier,rank:p.rank,
+         managementMode:p.managementMode,humanControlled:p.humanControlled,isYours:p.isYours,tier:p.tier,rank:p.rank,
          mediaReach:p.mediaReach,homeMarket:p.homeMarket,publicIdentity:p.publicIdentity,
          recentAverageCrowd:p.recentAverageCrowd,recentShowCount:p.recentShowCount
         },
