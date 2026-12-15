@@ -1,0 +1,45 @@
+name: Founding roster offline audit
+on:
+  push:
+    branches: [multiplayer-start/founding-roster-audit]
+    paths: [scripts/audit-founding-rosters.mjs, .github/workflows/founding-roster-audit.yml]
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: rebuild
+      - uses: actions/checkout@v4
+        with:
+          repository: 4svpf5bphh-svg/Project-Professional-Wrestling
+          ref: 039a76481412df289704a5710d1622dc20f74fec
+          path: original
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Test offline allocation
+        working-directory: rebuild
+        run: node --test tests/founding-roster-audit.test.mjs
+      - name: Install original dependencies
+        working-directory: original
+        run: npm install --no-audit --no-fund
+      - name: Install existing exporter dependencies
+        working-directory: rebuild
+        run: npm install --no-audit --no-fund
+      - name: Export authentic Genesis, audit provisional reset roster
+        working-directory: rebuild
+        run: |
+          npm run playtest:export-original -- --original-root "$GITHUB_WORKSPACE/original" --seed 20261019 --out "$RUNNER_TEMP/fresh-genesis.json"
+          node scripts/audit-founding-rosters.mjs "$RUNNER_TEMP/fresh-genesis.json" docs/development/multiplayer-start/PROVISIONAL-EXCLUSIONS.json docs/development/multiplayer-start/AUTHENTIC-ROSTER-AUDIT.json
+      - name: Preserve evidence on isolated branch
+        working-directory: rebuild
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/development/multiplayer-start/AUTHENTIC-ROSTER-AUDIT.json
+          git commit -m "Record authentic founding roster audit evidence" && git push origin HEAD:multiplayer-start/founding-roster-audit
