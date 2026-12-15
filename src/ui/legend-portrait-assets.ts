@@ -1,3 +1,4 @@
+import {approvedPortraitOverlay} from "./approved-portrait-overlays.js";
 import {LEGENDS_EXPANSION_RELEASED} from "../domain/legends-catalogue.js";
 import {reviewedLegendPortraits} from "../domain/reviewed-legend-expansion.js";
 /** Generated from actual static source-backed Legend portraits.
@@ -56,5 +57,5 @@ export const LEGEND_PORTRAIT_ASSETS: Readonly<Record<string,string>> = Object.fr
   ...(LEGENDS_EXPANSION_RELEASED?reviewedLegendPortraits():{}),
 });
 export function legendPortraitSource(personId?:string|null):string|null {
-  return personId ? LEGEND_PORTRAIT_ASSETS[personId] ?? null : null;
+  return personId ? approvedPortraitOverlay(personId)?.path ?? LEGEND_PORTRAIT_ASSETS[personId] ?? null : null;
 }

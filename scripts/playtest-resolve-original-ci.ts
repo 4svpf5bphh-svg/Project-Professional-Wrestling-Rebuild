@@ -13,6 +13,7 @@ import {readCompletedShowView} from "../src/db/show-results-view.js";
 import {loadRingsideCommentary} from "../src/db/ringside-commentary.js";
 import {readCompletedShowArchive} from "../src/db/completed-show-archive.js";
 import {readSixWeekPlanner,planShowWeek} from "../src/db/planner-workspace.js";
+import {CANONICAL_GENESIS_PLAYABLE_POPULATION} from "../src/domain/owner-roster-exclusions.js";
 import {readShowCardEditor} from "../src/db/show-card-editor.js";
 
 async function main(){
@@ -89,8 +90,13 @@ async function main(){
   const settled=await withWorldTransaction(db.pool,async tx=>{
    const world=await tx.query<{year:number;week:number;phase:string}>(
     "SELECT year,week,phase FROM ppw_worlds WHERE world_id=$1",[worldId]);
-   const completed=await tx.query<{n:number}>(`
-    SELECT count(*)::integer AS n FROM ppw_completed_shows WHERE world_id=$1`,[worldId]);
+   const [completed]=await tx.query<{n:number;regular:number;premium:string[];wrestlers:number}>(`
+    SELECT count(*)::integer AS n,
+     count(*) FILTER(WHERE d.booking_class='REGULAR')::integer AS regular,
+     coalesce(array_agg(d.show_name ORDER BY d.promotion_id) FILTER(WHERE d.booking_class='PREMIUM'),'{}') AS premium,
+     (SELECT count(*)::integer FROM ppw_people WHERE world_id=$1 AND NOT manager_only) AS wrestlers
+    FROM ppw_completed_shows s JOIN ppw_booking_drafts d ON (d.world_id,d.draft_id)=(s.world_id,s.show_id)
+    WHERE s.world_id=$1 AND s.year=1 AND s.week=1`,[worldId]);
    const humans=await tx.query<{draft_id:string;n:number}>(`
     SELECT d.draft_id,count(c.show_id)::integer AS n
     FROM ppw_booking_drafts d
@@ -102,11 +108,15 @@ async function main(){
    const seal=await tx.query<{certified_promotions:number}>(`
     SELECT certified_promotions FROM ppw_week_resolution_seals
     WHERE world_id=$1 AND year=1 AND week=1`,[worldId]);
-   return {world:world[0]!,completed:completed[0]!.n,humans,seal};
+   return {world:world[0]!,completed:completed!,humans,seal};
   });
   assert.deepEqual(settled.world,{year:1,week:2,phase:"OPEN"});
-  assert.equal(settled.completed,13,
+  assert.equal(settled.completed.regular,13,
    "All active real and independent promotions deliver exactly one Week 1 television show");
+  assert.deepEqual(settled.completed.premium,["Wrestle Kingdom"],
+   "NJPW delivers its opening-week marquee separately from television");
+  assert.equal(settled.completed.n,14);
+  assert.equal(settled.completed.wrestlers,CANONICAL_GENESIS_PLAYABLE_POPULATION);
   assert.ok(settled.humans.every(x=>x.n===1),
    "Both managers must receive durable results for their authored show");
   assert.equal(settled.seal[0]?.certified_promotions,13);
@@ -213,8 +223,8 @@ async function main(){
   }),/unavailable to this controller/,
    "Results from the competing human promotion must remain private");
   console.log(JSON.stringify({status:"AUTHENTIC_TWO_MANAGER_WEEK_PUBLISHED",
-   promotionCount:13,wrestlers:643,confirmedHumanShows:state.drafts.length,
-   completedShows:settled.completed,year:settled.world.year,
+   promotionCount:13,wrestlers:settled.completed.wrestlers,confirmedHumanShows:state.drafts.length,
+   completedShows:settled.completed.n,year:settled.world.year,
    nextWeek:settled.world.week,readableResults,stages}));
  }finally{await db.close();}
 }

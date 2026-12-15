@@ -1,3 +1,4 @@
+import {approvedPortraitOverlay} from "./approved-portrait-overlays.js";
 import {legendPortraitSource} from "./legend-portrait-assets.js";
 /** Wikimedia Commons portrait candidates. External file existence and licensing\n * must be independently audited; local tests alone cannot verify remote media.
  * Client media only: NO live search, AI, Neon metadata, database reads/writes.
@@ -465,7 +466,7 @@ export function portraitCredit(name:string):PhotoCredit|null{
  return catalogue[knownAliases[key]??key]??null;
 }
 export function portraitSource(name:string,width=220,personId?:string):string|null{
- const local=legendPortraitSource(personId);
+ const local=approvedPortraitOverlay(personId)?.path??legendPortraitSource(personId);
  if(local)return local;
  const photo=portraitCredit(name);
  if(!photo)return null;
@@ -474,14 +475,15 @@ export function portraitSource(name:string,width=220,personId?:string):string|nu
 }
 /** A real photo or no image. Do not impersonate real talent with AI silhouettes. */
 export function createWrestlerPortrait(name:string,width=220,personId?:string):HTMLImageElement|null{
- const local=legendPortraitSource(personId);
+ const local=legendPortraitSource(personId),override=approvedPortraitOverlay(personId);
  const credit=portraitCredit(name),src=portraitSource(name,width,personId);
  if(!src)return null;
  const img=document.createElement("img");
  img.className="ppw-real-wrestler-photo";
  img.src=src;img.alt="";img.loading="lazy";img.decoding="async";
  img.width=width;img.height=Math.round(width*1.3);
- img.title=local?"Authentic Legend photo · source credited in Legends Vault":
+ img.title=override?[override.author,override.licence,override.transformation].join(" · "):
+   local?"Authentic Legend photo · source credited in Legends Vault":
    "Photo: "+credit!.author+" · "+credit!.license+" · Wikimedia Commons (credits in portrait-credits.html)";
  return img;
 }

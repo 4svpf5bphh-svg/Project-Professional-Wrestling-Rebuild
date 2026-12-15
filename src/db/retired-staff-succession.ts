@@ -6,10 +6,8 @@
 import type {SqlRows} from "./world-operations.js";
 import {retiredStaffCandidate,type RetiredCareerEvidence}
  from "../domain/staff-succession.js";
-import {isOwnerExcludedWrestlerId} from "../domain/owner-roster-exclusions.js";
 export async function publishRetiredStaffCandidates(tx:SqlRows,worldId:string,
- rawRetiredIds:readonly string[],weekIndex:number):Promise<number>{
- const retiredIds=rawRetiredIds.filter(id=>!isOwnerExcludedWrestlerId(id));
+ retiredIds:readonly string[],weekIndex:number):Promise<number>{
  if(retiredIds.length===0)return 0;
  if(!worldId||worldId.length>200||retiredIds.length>2500||
   !Number.isSafeInteger(weekIndex)||weekIndex<0)

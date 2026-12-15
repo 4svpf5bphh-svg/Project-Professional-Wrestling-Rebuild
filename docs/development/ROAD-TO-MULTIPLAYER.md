@@ -55,3 +55,8 @@ One writer. Use CODEX-START.md. At every complete checkpoint push code, tests, u
 
 
 MPR9+9.1 released. MPR10 is the sole active assignment. Release and final acceptance/fresh World preparation require separate owner direction.
+
+
+### MPR10.1 final integration
+
+Release preparation is active on `multiplayer-readiness/mpr10-1-authenticity-assets`. See the [assignment](MPR10-1-FINAL-INTEGRATION.md) and [verification evidence](mpr10-1/EVIDENCE.md) for approved promoter media, named calendars, PPV progression and the fresh-Genesis-only exclusions. The staged portrait review, exact-tip hosted gates and separate owner release decision remain part of this phase.

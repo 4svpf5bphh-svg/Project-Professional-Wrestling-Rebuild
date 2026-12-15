@@ -11,6 +11,8 @@ import {commercialOffers,COMMERCIAL_COMPANIES,
 
 export type AiCommercialCandidate=CommercialEvidence&{
  promotion_id:string;active_kinds:readonly string[];
+ /** Current real cash and next-week recurring obligations; no invented event receipts. */
+ cashReserve?:number;weeklyCommittedCost?:number;
 };
 export type AiCommercialAward<T extends AiCommercialCandidate=AiCommercialCandidate>={
  promotion:T;offer:CommercialOffer;
@@ -54,6 +56,27 @@ export function compareCommercialTie(context:ArbitrationContext,code:string,a:st
  const first=rank(a),second=rank(b);
  return first<second?-1:first>second?1:0;
 }
+/** Lower guarantees are legitimate distribution trade-offs, provided the
+ * promotion can fund the deal and retain a full season's reserve at the
+ * proposed recurring burn. This is a conservative AI decision test, not
+ * a new income floor, expense, forecast or human offer restriction.
+ * Current payroll and staff are held constant; future event revenue is
+ * not assumed. A genuinely cancelled/zero-income business may recover. */
+export const AI_BROADCAST_RESERVE_WEEKS=52;
+export function acceptableAiCommercialOffer(p:CommercialEvidence&{
+ cashReserve?:number;weeklyCommittedCost?:number;
+},offer:CommercialOffer):boolean{
+ if(offer.kind!=="BROADCAST"||p.weeklyMediaIncome===null||
+  offer.weeklyIncome>=p.weeklyMediaIncome)return true;
+ const {cashReserve,weeklyCommittedCost,weeklySponsorIncome}=p;
+ if(typeof cashReserve!=="number"||!Number.isFinite(cashReserve)||
+  typeof weeklyCommittedCost!=="number"||!Number.isFinite(weeklyCommittedCost)||
+  weeklyCommittedCost<0||typeof weeklySponsorIncome!=="number"||
+  !Number.isFinite(weeklySponsorIncome)||weeklySponsorIncome<0)return false;
+ const burn=Math.max(0,weeklyCommittedCost-weeklySponsorIncome-offer.weeklyIncome);
+ return cashReserve>=burn*(offer.termWeeks+AI_BROADCAST_RESERVE_WEEKS);
+}
+
 export function awardAiCommercialPartners<T extends AiCommercialCandidate>(
  candidates:readonly T[],occupied:ReadonlySet<string>,context:ArbitrationContext
 ):AiCommercialAward<T>[]{
@@ -64,7 +87,7 @@ export function awardAiCommercialPartners<T extends AiCommercialCandidate>(
    if(occupied.has(code))continue;
    const bidders=qualified.flatMap(({promotion,offers})=>{
     if(promotion.active_kinds.includes(kind))return [];
-    const offer=offers.find(o=>o.code===code);
+    const offer=offers.find(o=>o.code===code&&acceptableAiCommercialOffer(promotion,o));
     return offer?[{promotion,offer,score:commercialPartnerFit(promotion,code)}]:[];
    });
    if(!bidders.length)continue;

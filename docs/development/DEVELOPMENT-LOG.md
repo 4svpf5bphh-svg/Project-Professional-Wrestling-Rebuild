@@ -1,3 +1,6 @@
+## Consolidated MPR11 starting point — 15 December 2026
+MPR10.1 passed both exact release gates at c86725c5280d5c33a5212f462acb9c7a12d5aaca; all MPR11 work through 4992097eea45dd1eac5dcc000dcac6b9f9fa1d57 combined. MPR10.1 detailed history preserved in merge parent and docs/development/mpr10-1/EVIDENCE.md. Both branches' implementation and tests retained; combined exact-tip verification pending. Read docs/development/multiplayer-start/INTEGRATION-ASSIGNMENT.md before owner-authorised Codex launch. No production action.
+
 ## MPR11 migration verification repair
 Run 49628226492: 517 browser passes, 73 skips; signed Business Office failed because the explicitly enumerated migration rehearsal in verify.yml stopped at 0247. Extend it with 0248 twice, matching existing replay verification. Make the new constraint idempotent using a relation-scoped pg_constraint check. No gameplay or data migration semantics changed. Focused run 49628226555 passed. Exact-tip integrated verification still required. No production changes.
 

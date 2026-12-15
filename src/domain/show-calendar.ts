@@ -184,3 +184,90 @@ export function regularNight(promotion:string,seriesId:string|null|undefined,
  signedDay?:number|null,previous?:Record<string,number>|null){
  return signedDay??seriesNight(promotion,seriesId)??previous?.[seriesId??""]??previous?.[""]??null;
 }
+
+type AuthenticCalendar={
+ names:readonly string[];
+ tv:readonly string[];
+ events:readonly (readonly [name:string,week:number])[];
+ reserve:readonly string[];
+};
+const authenticCalendars:Readonly<Record<string,AuthenticCalendar>>={
+ "promotion-001":{names:["WWE"],tv:["Monday Night Raw","Friday Night SmackDown"],events:[
+  ["Royal Rumble",5],["Elimination Chamber",9],["Fastlane",12],["WrestleMania",16],
+  ["Backlash",19],["Clash",22],["Night of Champions",26],["Money in the Bank",29],
+  ["SummerSlam",33],["Wrestlepalooza",39],["Crown Jewel",45],["Survivor Series",48]],reserve:[]},
+ "promotion-002":{names:["AEW"],tv:["Dynamite","Collision"],events:[
+  ["Revolution",11],["Dynasty",15],["Double or Nothing",21],["Forbidden Door",26],
+  ["Redemption",30],["All In",35],["All Out",39],["WrestleDream",42],
+  ["Full Gear",46],["Worlds End",51]],reserve:["Fight for the Fallen","Grand Slam"]},
+ "promotion-003":{names:["NJPW"],tv:["NJPW Road Series"],events:[
+  ["Wrestle Kingdom",1],["The New Beginning",7],["Sakura Genesis",15],
+  ["Dominion",24],["Destruction",38],["Power Struggle",45]],
+  reserve:["New Japan Cup Final","Wrestling Dontaku","G1 Climax Final","King of Pro-Wrestling","Windy City Riot","Battle in the Valley"]},
+ "promotion-004":{names:["NXT"],tv:["NXT"],events:[
+  ["Vengeance Day",7],["Stand & Deliver",16],["Great American Bash",30],["Halloween Havoc",43]],
+  reserve:["Deadline","No Mercy","Battleground","Heatwave","New Year's Evil","Roadblock","Spring Breakin'","Gold Rush"]},
+ "promotion-005":{names:["TNA Wrestling"],tv:["Thursday Night iMPACT!"],events:[
+  ["Genesis",4],["Sacrifice",10],["Rebellion",17],["Slammiversary",28],["Victory Road",38],["Bound for Glory",43]],
+  reserve:["Hard to Kill","Under Siege","Against All Odds","Emergence","Turning Point","Final Resolution"]},
+ "promotion-006":{names:["CMLL"],tv:["Viernes Espectacular"],events:[
+  ["Homenaje a Dos Leyendas",12],["Aniversario",38],["Sin Piedad",51]],
+  reserve:["Juicio Final","Día de Muertos","Campeón Universal","Gran Prix","La Copa Junior","Torneo Increíble de Parejas","Fantastica Mania","Reyes del Aire","Noche de Campeones"]},
+ "promotion-007":{names:["ROH"],tv:["ROH Wrestling"],events:[
+  ["Supercard of Honor",15],["Death Before Dishonor",29],["Final Battle",49]],
+  reserve:["Glory By Honor","Best in the World","Anniversary Show","Honor Reigns Supreme","Survival of the Fittest","War of the Worlds","Field of Honor","Manhattan Mayhem","Global Wars"]},
+ "promotion-008":{names:["STARDOM"],tv:["We Are STARDOM!!"],events:[
+  ["Supreme Fight",6],["All Star Grand Queendom",17],["5STAR Grand Prix Final",35],["Dream Queendom",52]],
+  reserve:["Cinderella Tournament Final","Flash Champions","Stardom Sunshine","Gold Rush","Historic X-Over","New Blood Premium","Fukuoka Goddess Legend","Golden Week Fight Tour"]},
+ "promotion-009":{names:["Northstar Pro"],tv:["Northstar Showcase"],events:[["True North",26]],
+  reserve:["Northern Lights","Northern Crown","Crossroads","Cold Front","Northern Reckoning","Northstar Classic","First Light","Northern Clash","Open Territory","Solstice","Polar Night"]},
+ "promotion-010":{names:["Crown Pro"],tv:["Crown Live"],events:[["Coronation",30]],
+  reserve:["Crown Challenge","Royal Standard","Crown Invitational","Kingdom Come","Royal Circuit","Crown Classic","High Court","Crown Trials","Crown Masters","Royal Challenge","Crown Supremacy"]},
+ "promotion-011":{names:["Revolution Championship Wrestling"],tv:["RCW Uprising"],events:[["Breaking Point",28]],
+  reserve:["Revolution Rising","Hard Country","Rebel Road","Northern Justice","Ringside Riot","Last Stand","Revolution Classic","First Strike","Crossfire","High Noon","Unforgiven"]},
+ "promotion-012":{names:["Northstar Championship Wrestling"],tv:["NCW Frontier Live"],events:[["Iron Crown",30]],
+  reserve:["Northern Clash","Iron Standard","Continental Cup","Uncharted","Northern Lights","Steel Frontier","Iron Summit","Open Roads","Northstar Gold","Iron Circuit","Northern Dawn"]},
+ "promotion-013":{names:["Apex Alliance"],tv:["Apex Fight Night"],events:[["Summit",32]],
+  reserve:["Apex Collision","Rivals Ascend","Last Bell","High Altitude","Peak Condition","Summit Series","Extreme Ascent","Full Force","Final Climb","No Quarter","Beyond the Summit"]},
+ "promotion-010:alias":{names:["Revolution Pro"],tv:["RevPro Live"],events:[["Anniversary Show",34]],
+  reserve:["High Stakes","Summer Sizzler","Uprising","York Hall Night One","Epic Encounter","British J-Cup","Live in Southampton","Live in Sheffield","Live in London","Fantastica Mania UK","New Year's Revolution"]},
+ "promotion-011:alias":{names:["Frontier Wrestling"],tv:["Frontier Unleashed"],events:[["No Man's Land",28]],
+  reserve:["Frontier Justice","Reckoning","Breaking Ground","Gold Rush","Final Stand","Hard Country","Rough Territory","Border Run","Wild Frontier","Desert Storm","Open Range"]},
+ "promotion-012:alias":{names:["Atlas Wrestling"],tv:["Atlas World Stage"],events:[["World Collision",30]],
+  reserve:["Legacy","Atlas Invitational","Continental Cup","Global Showcase","World Summit","International Circuit","Battle of the Capitals","Atlas Grand Prix","World Reckoning","Open Borders","World Final"]},
+ "promotion-013:alias":{names:["Titan Combat"],tv:["Titan Fight Night"],events:[["Total Domination",32]],
+  reserve:["Battle Lines","Full Force","Trial by Combat","Zero Hour","Final Round","Unbroken","Knockout Night","Fight for Supremacy","Shockwave","Show of Force","Titan Warfare"]},
+};
+
+function authenticCalendar(id:string,name:string):AuthenticCalendar|undefined{
+ return [authenticCalendars[id],authenticCalendars[id+":alias"]].find(entry=>entry?.names.includes(name));
+}
+
+export function authenticPremiumReserve(id:string,name:string):readonly string[]{
+ return authenticCalendar(id,name)?.reserve??[];
+}
+
+const landmarkImportance:Readonly<Record<string,number>>={
+ "Royal Rumble":96,WrestleMania:100,SummerSlam:98,"Survivor Series":97,
+ Revolution:94,"Double or Nothing":95,"All In":99,"All Out":96,"Full Gear":95,
+ "Wrestle Kingdom":99,Dominion:94,"Stand & Deliver":93,"Bound for Glory":94,
+ Slammiversary:93,Aniversario:96,"Supercard of Honor":92,"Final Battle":94,
+ "Dream Queendom":95,"All Star Grand Queendom":94
+};
+const eventSlug=(name:string)=>name.normalize("NFKD").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/-$/,"");
+
+/** Fresh stock series only. Existing calendars can explicitly preview the same pack. */
+export function authenticShowSeries(id:string,name:string,cadence:number,majorInterval:number):ShowSeries[]|undefined{
+ const profile=authenticCalendar(id,name);
+ if(!profile)return;
+ const stock=defaults(name,cadence,majorInterval);
+ return [
+  ...stock.filter(s=>s.eventType==="REGULAR").map((s,i)=>({...s,name:profile.tv[i]??s.name})),
+  ...profile.events.map(([name,week],index)=>{
+   const importance=landmarkImportance[name]??(profile.events.length===1?85:86+index%4);
+   return {seriesId:"calendar-default-ppv-"+eventSlug(name),name,
+    role:importance>=92?"PREMIUM" as const:"SPECIAL" as const,eventType:"MAJOR" as const,
+    cadenceWeeks:52,anchorWeek:week-1,importance,active:true};
+  })
+ ];
+}

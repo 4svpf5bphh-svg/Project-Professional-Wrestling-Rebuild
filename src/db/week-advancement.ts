@@ -36,6 +36,7 @@ import {rightHandRolloverSql} from "./right-hand.js";
 import {settleAiStaffCoverage} from "./ai-staff-coverage.js";
 import {settleCommercialWorldWeek} from "./weekly-commercial-settlement.js";
 import {reviewWorldPromotionCompetition} from "./promotion-competition.js";
+import {commitNextAiPremiumSeason} from "./annual-premium-calendar.js";
 import {evaluateYearEndPromotionStandings} from "./annual-promotion-standing.js";
 import {settleWeekLocalMarkets} from "./market-response.js";
 import {refreshWorldProgrammeSignals} from "./programme-week-signals.js";
@@ -367,6 +368,7 @@ export async function advanceResolvedWorldWeek(pool:TransactionPool,input:Advanc
         AND c.world_id=r.world_id AND c.contract_id=r.contract_id
         AND c.start_week_index=$2+1`,[input.worldId,weekIndex]);
       await expireAndRetainAiContracts(tx,input.worldId,year,week);
+      if(week===52)await commitNextAiPremiumSeason(tx,input.worldId,year);
       if((weekIndex+1)%4===0||states[0]!.aiFinals)
        await queueAiMarketBids(tx,input.worldId,weekIndex,String(states[0]!.seed));
       await settleDepartedChampions(tx,input.worldId,year,week);

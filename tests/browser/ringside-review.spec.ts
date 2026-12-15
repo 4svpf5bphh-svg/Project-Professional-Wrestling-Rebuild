@@ -1125,6 +1125,7 @@ test("Arena Pulse offers only certified five-star and career moments, with no ea
    {...show.entries[0]!,slotId:"almost",position:1,fallout:{ratingStars:4.99,actualMinutes:18,injuries:[],eliminations:[]}},
    {...show.entries[1]!,position:2,segmentRatingStars:5}]};
  let mediaReads=0,resultReads=0;
+ const mediaPaths=new Set<string>();
  await page.route("**/api/session",r=>r.fulfill({json:session}));
  await page.route("**/api/card",r=>{
   const method=r.request().postDataJSON().method;
@@ -1132,7 +1133,11 @@ test("Arena Pulse offers only certified five-star and career moments, with no ea
   return r.fulfill({json:method==="resultsArchive"?{items:[{...result,entries:undefined}],nextCursor:null}:result});
  });
  await page.route("**/api/results-commentary",r=>r.fulfill({json:{status:"unavailable"}}));
- await page.route("**/cinematics/*.mp4",r=>{mediaReads++;return r.abort();});
+ await page.route(url=>/^\/cinematics\/[^/]+\.mp4$/.test(url.pathname),route=>{
+  const url=new URL(route.request().url());
+  mediaReads++;mediaPaths.add(url.pathname+url.search);
+  return route.abort();
+ });
  await page.goto("/#/results");
  await page.getByRole("button",{name:/Read ringside report/}).click();
  await revealAllOwnedResults(page);
@@ -1145,6 +1150,7 @@ test("Arena Pulse offers only certified five-star and career moments, with no ea
  await expect(page.getByRole("dialog",{name:"The Five-Star Club cinematic"})).toHaveCount(0);
  await expect(five).toHaveCount(0);
  expect(mediaReads).toBeGreaterThan(0);expect(resultReads).toBe(1);
+ expect([...mediaPaths]).toEqual(["/cinematics/five-star.mp4?v=2bc56882"]);
  await page.reload();
  await expect(star).toHaveCount(1);await expect(five).toHaveCount(0);
  await page.emulateMedia({reducedMotion:"reduce"});await page.reload();

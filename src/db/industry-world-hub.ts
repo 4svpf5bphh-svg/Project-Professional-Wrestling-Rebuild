@@ -1,6 +1,7 @@
 import {industryEraAt,industryEraNames,upcomingIndustryEra} from "../domain/industry-era.js";
 import type {AudienceTaste} from "../domain/audience-reaction.js";
 import {publishedRivalResultSql,publishedShowSql} from "./published-show-sql.js";
+import {approvedPromoterCharacter} from "../domain/universe-content-mapping.js";
 import {fictionalPromotionOwner} from "./owner-identities.js";
 /** The public Industry sheet: one World clock, standings and only finished
  * broadcasts. Unsubmitted rival card details, finances and negotiations stay
@@ -150,7 +151,9 @@ export async function readIndustryWorldHub(pool:TransactionPool,input:{
    promotions:companies.map((p,i)=>({
     promotionId:p.promotion_id,name:p.name,tier:p.tier,
     ownerName:p.human_managed?p.human_owner_name??"Promotion owner":
+      approvedPromoterCharacter(p.promotion_id,p.name,p.management_mode,p.human_managed)?.name??
       fictionalPromotionOwner(p.promotion_id),
+    humanControlled:p.human_managed,
     rank:i+1,mediaReach:p.media_reach,homeMarket:p.home_market,
     managementMode:p.management_mode,
     publicIdentity:!p.human_managed&&p.management_mode==="AI"&&

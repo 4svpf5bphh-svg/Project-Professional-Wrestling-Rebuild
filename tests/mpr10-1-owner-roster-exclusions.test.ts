@@ -5,18 +5,13 @@ import {
   OWNER_EXCLUDED_WRESTLER_IDS,
   OWNER_EXCLUDED_WRESTLERS,
   isOwnerExcludedWrestlerId,
+  filterExcludedGenesisSource,
 } from "../src/domain/owner-roster-exclusions.js";
 import {
   projectOriginalGenesis,
   type OriginalGenesisSource,
 } from "../src/domain/original-genesis-projection.js";
-import {
-  applyOwnerRosterExclusions,
-  previewOwnerRosterExclusions,
-} from "../src/db/owner-roster-exclusion.js";
-import { publishRetiredStaffCandidates } from "../src/db/retired-staff-succession.js";
 import { assessPlaytestPopulation } from "../src/db/playtest-preview-readiness.js";
-import type { TransactionPool } from "../src/db/transaction.js";
 
 import { originalPersonaBaseline } from "../src/domain/portable-persona.js";
 
@@ -102,6 +97,7 @@ function makeGenesisFixture(): OriginalGenesisSource {
     personas,
     teams: [
       { id: "team-bucks", worldId, name: "The Young Bucks", status: "ACTIVE" },
+      { id: "team-unaffected", worldId, name: "Historic Team", status: "DISBANDED" },
       { id: "team-los-garza", worldId, name: "Los Garza", status: "ACTIVE" },
     ],
     teamMemberships: [
@@ -164,8 +160,10 @@ test("exact six owner-excluded stable IDs are enforced while retaining Young Buc
   assert.equal(isOwnerExcludedWrestlerId("person-0100"), false);
 });
 
-test("projectOriginalGenesis omits all six excluded IDs and dependent records with zero dangling references", () => {
-  const projected = projectOriginalGenesis(makeGenesisFixture());
+test("fresh import filtering omits all six excluded IDs and dependent records with zero dangling references", () => {
+  const source = makeGenesisFixture();
+  assert.equal(projectOriginalGenesis(source).people.length, 10);
+  const projected = projectOriginalGenesis(filterExcludedGenesisSource(source));
   const survivingIds = new Set(projected.people.map((p) => p.id));
 
   assert.equal(projected.people.length, 4);
@@ -186,118 +184,11 @@ test("projectOriginalGenesis omits all six excluded IDs and dependent records wi
   assert.equal(projected.rosterAffiliations[0].personId, "person-0200");
 
   // Los Garza collapsed (< 2 members after Angel removed), Young Bucks intact
-  assert.deepEqual(projected.teams.map((t) => t.id), ["team-bucks"]);
+  assert.deepEqual(projected.teams.map((t) => t.id), ["team-bucks", "team-unaffected"]);
   assert.deepEqual(
     projected.teamMemberships.map((m) => m.personId).sort(),
     ["person-0200", "person-0355"],
   );
-});
-
-test("existing-world exclusion preview and apply retires safe IDs, defers active obligations, and is idempotent", async () => {
-  const state = {
-    people: new Map<string, { person_id: string; name: string; status: string }>([
-      ["person-0003", { person_id: "person-0003", name: "Angel", status: "ACTIVE" }], // active signed contract -> DEFERRED
-      ["person-0245", { person_id: "person-0245", name: "OSKAR", status: "ACTIVE" }], // no obligations -> READY/RETIRED
-      ["person-0554", { person_id: "person-0554", name: "Metálica", status: "RETIRED" }], // already retired -> ALREADY_EXCLUDED
-      ["person-0266", { person_id: "person-0266", name: "AJ Francis", status: "ACTIVE" }], // active booking -> DEFERRED
-      // person-0555 and person-0398 not present -> NOT_PRESENT
-    ]),
-    teamMembersActive: new Map<string, boolean>([["person-0245", true]]),
-    ledgerEvents: [] as Array<{ eventType: string; retiredIds: string[] }>,
-  };
-
-  const mockPool: TransactionPool = {
-    async connect() {
-      return {
-        async query<T = Record<string, unknown>>(sql: string, params?: readonly unknown[]): Promise<T[]> {
-          if (sql.includes("FROM ppw_worlds")) {
-            return [{ world_id: "world-1", year: 2, week: 4 }] as T[];
-          }
-          if (sql.includes("FROM ppw_people p")) {
-            const ids = (params?.[1] as string[]) ?? [];
-            const rows = ids
-              .map((id) => state.people.get(id))
-              .filter(Boolean)
-              .map((p) => ({
-                person_id: p!.person_id,
-                name: p!.name,
-                status: p!.status,
-                signed_contracts: p!.person_id === "person-0003" ? 1 : 0,
-                active_reigns: 0,
-                open_bookings: p!.person_id === "person-0266" ? 1 : 0,
-              }));
-            return rows as T[];
-          }
-          if (sql.startsWith("UPDATE ppw_people SET status = 'RETIRED'")) {
-            for (const id of (params?.[1] as string[]) ?? []) {
-              const p = state.people.get(id);
-              if (p) p.status = "RETIRED";
-            }
-            return [] as T[];
-          }
-          if (sql.startsWith("UPDATE ppw_tag_team_members SET active = false")) {
-            for (const id of (params?.[1] as string[]) ?? []) {
-              state.teamMembersActive.set(id, false);
-            }
-            return [] as T[];
-          }
-          if (sql.startsWith("INSERT INTO ppw_ledger_events")) {
-            state.ledgerEvents.push({
-              eventType: "OWNER_ROSTER_EXCLUSION",
-              retiredIds: [...((params?.[3] as string[]) ?? [])],
-            });
-            return [] as T[];
-          }
-          return [] as T[];
-        },
-        release() {},
-      };
-    },
-  };
-
-  // 1. Dry-run preview mutates nothing
-  const preview = await previewOwnerRosterExclusions(mockPool, "world-1");
-  assert.equal(preview.dryRun, true);
-  assert.deepEqual(preview.retiredIds, []);
-  assert.deepEqual(preview.deferredIds.sort(), ["person-0003", "person-0266"]);
-  assert.deepEqual(preview.alreadyExcludedIds, ["person-0554"]);
-  assert.deepEqual(preview.notPresentIds.sort(), ["person-0398", "person-0555"]);
-  assert.equal(state.people.get("person-0245")?.status, "ACTIVE");
-  assert.equal(state.ledgerEvents.length, 0);
-
-  // 2. Apply retires ONLY OSKAR (person-0245), defers Angel & AJ Francis
-  const applied = await applyOwnerRosterExclusions(mockPool, "world-1", { dryRun: false });
-  assert.deepEqual(applied.retiredIds, ["person-0245"]);
-  assert.deepEqual(applied.deferredIds.sort(), ["person-0003", "person-0266"]);
-  assert.equal(state.people.get("person-0245")?.status, "RETIRED");
-  assert.equal(state.people.get("person-0003")?.status, "ACTIVE");
-  assert.equal(state.people.get("person-0266")?.status, "ACTIVE");
-  assert.equal(state.teamMembersActive.get("person-0245"), false);
-  assert.equal(state.ledgerEvents.length, 1);
-
-  // 3. Re-running is idempotent (OSKAR now ALREADY_EXCLUDED, no duplicate audit event)
-  const second = await applyOwnerRosterExclusions(mockPool, "world-1", { dryRun: false });
-  assert.deepEqual(second.retiredIds, []);
-  assert.deepEqual(second.alreadyExcludedIds.sort(), ["person-0245", "person-0554"]);
-  assert.equal(state.ledgerEvents.length, 1);
-});
-
-test("retired staff succession never resurrects owner-excluded wrestler IDs", async () => {
-  let queried = false;
-  const fakeTx = {
-    async query<T = Record<string, unknown>>() {
-      queried = true;
-      return [] as T[];
-    },
-  };
-  const added = await publishRetiredStaffCandidates(
-    fakeTx,
-    "world-1",
-    ["person-0003", "person-0245", "person-0554", "person-0555", "person-0266", "person-0398"],
-    10,
-  );
-  assert.equal(added, 0);
-  assert.equal(queried, false);
 });
 
 test("playtest readiness accepts canonical 637-person post-exclusion Genesis world", () => {

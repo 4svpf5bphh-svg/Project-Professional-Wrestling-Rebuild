@@ -5,7 +5,7 @@ import {createChoiceDialog} from "./choice-dialog.js";
 import {isTelevisionGambit,televisionGambits,televisionGambitCost} from "../domain/television-gambits.js";
 import {arenaPulseIcon} from "./arena-pulse-icons.js";
 import {openPromoterDossier,type PromoterDossierBroadcast} from "./promoter-dossier.js";
-import type {PublicPromoterDossierInput} from "../domain/universe-content-mapping.js";
+import {resolvePublicPromoterDossier,type PublicPromoterDossierInput} from "../domain/universe-content-mapping.js";
 import type {PromoterStatement} from "../domain/promoter-dialogue.js";
 import "./promoter-relations.css";
 
@@ -285,8 +285,9 @@ export function openPromoterRelations(
    for(const promo of rivals){
     const row=element("article");row.className="ppw-relations-promoter-row";
     const info=element("div");info.className="ppw-relations-promoter-info";
+    const dossier=resolvePublicPromoterDossier(promo);
     info.append(
-     element("strong",promo.ownerName+" · "+promo.promotionName),
+     element("strong",dossier.promoterName+" · "+promo.promotionName),
      element("small",promo.tier+" · #"+promo.rank+" reach"+
       (promo.publicIdentity?" · "+promo.publicIdentity:"")+
       (promo.recentAverageCrowd!==null?" · Form "+promo.recentAverageCrowd.toFixed(1)+"/100":""))
@@ -302,6 +303,13 @@ export function openPromoterRelations(
       }:undefined
      });
     });
+    const portrait=dossier.portraitAssetPath?element("img"):null;
+    if(portrait&&dossier.portraitAssetPath){
+     portrait.className="ppw-relations-promoter-portrait";portrait.alt="";
+     portrait.loading="lazy";portrait.src=dossier.portraitAssetPath;
+     portrait.onerror=()=>portrait.remove();
+     row.append(portrait);
+    }
     row.append(info,open);
     list.append(row);
    }

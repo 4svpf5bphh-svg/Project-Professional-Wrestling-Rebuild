@@ -1,6 +1,8 @@
 import "./world-calendar.css";
 import type {AnnualPosterAttachment,AnnualPosterEdition} from "../domain/custom-ppv-poster.js";
 import {openPpvPosterEditor,type PosterEditReply,type PosterMutation} from "./custom-ppv-poster.js";
+import {activeRightHandCharacter,appendRightHand} from "./right-hand.js";
+import type {RightHandCharacter} from "../domain/right-hand.js";
 import {confirmAction} from "./confirm-action.js";
 import {eventDesign} from "./broadcast-identity.js";
 import {createPromotionLogo} from "./promotion-logo.js";
@@ -28,7 +30,9 @@ export interface CalendarPort{
  broadcastSlot?:{offerCode:string;networkName:string;day:number;hour:number;
   startWeekIndex:number;endWeekIndex:number}|null;
  bookings?:CalendarBooking[];premiumEditions?:PremiumCalendarEdition[];annualPosters?:AnnualPosterAttachment[];
- annual?:{tier:StandingTier;policyStartYear?:number;policy:PremiumPolicy;years:{
+ annual?:{tier:StandingTier;policyStartYear?:number;policy:PremiumPolicy;
+  recommended?:number;character?:RightHandCharacter|null;recentPpvNet?:number|null;previousCap?:number|null;
+  years:{
   year:number;confirmed:boolean;events:AnnualPremiumEvent[];
   suggested:AnnualPremiumEvent[]}[]};
  weeks:{year:number;week:number;offset:number;shows:ShowSeries[]}[];
@@ -215,10 +219,14 @@ export function mountWorldCalendar(root:HTMLElement,port:CalendarPort,back:()=>v
    yearChosen=data.year;
   return data.annual.years.find(x=>x.year===yearChosen)??null;
  }
+ function isProtectedYear(row:NonNullable<ReturnType<typeof yearData>>){
+  return !!data?.annual&&(row.year<(data.annual.policyStartYear??1)||
+   row.year===data.year&&data.week>1&&!row.confirmed);
+ }
  function yearEvents(year:number):AnnualPremiumEvent[]{
   const yearRow=data?.annual?.years.find(x=>x.year===year);
   if(!yearRow)return [];
-  return yearlyDrafts.get(year)??(yearRow.confirmed?yearRow.events:yearRow.suggested);
+  return yearlyDrafts.get(year)??(yearRow.confirmed||isProtectedYear(yearRow)?yearRow.events:yearRow.suggested);
  }
  function changeYearEvent(year:number,week:number,seriesId:string|null){
   if(premiumEdition(year,week)){
@@ -227,6 +235,11 @@ export function mountWorldCalendar(root:HTMLElement,port:CalendarPort,back:()=>v
   }
   const previous=yearEvents(year).find(x=>x.week===week&&x.seriesId===seriesId);
   const without=yearEvents(year).filter(x=>x.week!==week);
+  if(seriesId&&!previous&&!yearEvents(year).some(e=>e.week===week)&&
+     without.length>=(data?.annual?.policy.maximum??52)){
+   error="PPV capacity reached. Remove an unbooked date before adding one.";
+   render();return;
+  }
   if(seriesId)without.push(previous?{...previous}:{week,seriesId});
   // Preserve the optional edition name on an unchanged show identity.
   // Rebuilding only {seriesId,week} silently discarded that name.
@@ -278,6 +291,10 @@ export function mountWorldCalendar(root:HTMLElement,port:CalendarPort,back:()=>v
   try{
    validateAnnualPremiumEvents({year:selected.year,tier:annual.tier,events,
     series:data.series,originalName:data.promotionName,
+    existing:selected.confirmed?selected.events:undefined,
+    next:annual.years.find(x=>x.year===selected.year+1&&x.confirmed)?.events,
+    grandfathered:(data.premiumEditions??[]).filter(e=>e.year===selected.year)
+     .map(e=>({week:e.week,seriesId:e.showSeriesId,name:e.showName})),
     previous:selected.year===currentYear+1?
      annual.years.find(x=>x.year===currentYear)?.events:undefined});
   }catch(e){error=e instanceof Error?e.message:"Review your annual PPV dates";render();return;}
@@ -308,10 +325,8 @@ export function mountWorldCalendar(root:HTMLElement,port:CalendarPort,back:()=>v
   const rootSection=node("section","","ppw-calendar-panel ppw-calendar-year-plan");
   rootSection.append(node("span","TV + PREMIUM EVENTS","ppw-calendar-schedule-kicker"),
    node("h2","Year "+chosen.year+" · Full calendar"));
-  const summary=node("p",
-   data.promotionName+" · "+annual.tier+" · "+
-   annual.policy.minimum+"–"+annual.policy.maximum+
-   " major events per 52-week year","ppw-calendar-year-subtitle");
+  const summary=node("p",data.promotionName+" · "+annual.tier,
+   "ppw-calendar-year-subtitle");
   rootSection.append(summary);
   rootSection.append(node("p",
    chosen.year===data.year?
@@ -328,15 +343,40 @@ export function mountWorldCalendar(root:HTMLElement,port:CalendarPort,back:()=>v
   }
   rootSection.append(years);
   const events=yearEvents(chosen.year);
-  const lockedCurrent=chosen.year<(data.annual.policyStartYear??1)||
-   chosen.year===data.year&&data.week>1&&!chosen.confirmed;
+  const lockedCurrent=isProtectedYear(chosen);
   const canEdit=data.canEdit&&!!port.saveAnnual&&!lockedCurrent&&!busy;
   const dated=new Map(events.map(x=>[x.week,x]));
+  const cap=annual.policy.maximum,recommended=annual.recommended??annual.policy.recommended;
+  const committed=chosen.confirmed||lockedCurrent;
   rootSection.append(node("p",
-   (chosen.confirmed?"Confirmed for Year ":"Suggested for Year ")+chosen.year+
-   " · "+events.length+" of "+annual.policy.maximum+" dates"+
-   (events.length<annual.policy.minimum?" · Below the expected minimum":""),
+   (lockedCurrent?"Protected Year ":chosen.confirmed?"Confirmed for Year ":"Suggested for Year ")+chosen.year+" · "+
+   events.length+" of "+cap+" dates · "+Math.max(0,cap-events.length)+" remaining",
    "ppw-calendar-year-count"));
+  rootSection.append(node("p","Recommended for your finances: "+recommended+
+   (recommended===1?" PPV":" PPVs"),"ppw-calendar-year-context"));
+  if(annual.previousCap!=null&&annual.previousCap!==cap)
+   rootSection.append(node("p","Annual tier review changed the PPV cap from "+
+    annual.previousCap+" to "+cap+".","ppw-calendar-year-notice"));
+  if(events.length>cap)rootSection.append(node("p",committed?
+   "Existing dates remain protected. Remove unbooked dates to free capacity.":
+   "Remove unbooked dates to bring this plan within the cap.","ppw-calendar-year-notice"));
+  const character=annual.character===undefined?activeRightHandCharacter():annual.character;
+  if(character){
+   const copy=events.length>cap?
+    (character==="BRICK"?"Keep the promises you made. Trim the dates you can still move.":
+     "Keep the booked dates. Cut the weakest unbooked events before you expand again."):
+    events.length>recommended?
+     (character==="BRICK"?"Every big card needs a reason to exist. Check the gate can cover the crew and the roster.":
+      "Stress-test those extra dates against a softer gate, production costs and appearance fees."):
+     (character==="BRICK"?"Keep a strong card in reserve. Add a date when the crowd and the roster can carry it.":
+      "Hold cash for commitments first. Add a date when demand and talent availability support it.");
+   const detail=annual.recentPpvNet==null?"Check the gate, production costs and talent fees in Event Planning.":
+    "Recent certified PPVs averaged $"+Math.abs(Math.round(annual.recentPpvNet)).toLocaleString("en-GB")+
+     (annual.recentPpvNet<0?" in event losses.":" in event net.");
+   appendRightHand(rootSection,{character,editorialOptIn:false,
+    weekIndex:weekIndex(data.year,data.week),items:[{category:"VENUE",id:"annual-ppv",
+     title:"Annual PPV guidance",copy,detail}]},"Annual PPV planning");
+  }
   if(lockedCurrent)rootSection.append(node("p",
    "This year's existing dates stay protected. Plan next year before the season begins.",
    "ppw-calendar-year-notice"));
@@ -353,7 +393,7 @@ export function mountWorldCalendar(root:HTMLElement,port:CalendarPort,back:()=>v
    for(let i=1;i<=13;i++){
     const week=quarter*13+i,edition=dated.get(week);
     const scheduled=yearWeekEvents({year:chosen.year,week,series:data.series,
-     annualEvents:events,annualConfirmed:chosen.confirmed,
+     annualEvents:events,annualConfirmed:committed,
      bookings:data.bookings??[],premiumEditions:data.premiumEditions??[]});
     const ppv=scheduled.find(e=>e.eventType==="MAJOR");
     const television=scheduled.filter(e=>e.eventType==="REGULAR");
@@ -405,7 +445,7 @@ export function mountWorldCalendar(root:HTMLElement,port:CalendarPort,back:()=>v
    const offset=idx-weekIndex(data.year,data.week);
    const inBookingWindow=offset>=0&&offset<=6;
    const items=yearWeekEvents({year:chosen.year,week:focusWeek,
-    series:data.series,annualEvents:events,annualConfirmed:chosen.confirmed,
+    series:data.series,annualEvents:events,annualConfirmed:committed,
     bookings:data.bookings??[],premiumEditions:data.premiumEditions??[]});
    const focus=node("section","","ppw-calendar-week-focus");
    focus.setAttribute("aria-label","Week "+focusWeek+" shows and booking");

@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "assets": [
+    {
+      "file": "cinematics/five-star.mp4",
+      "runtime_path": "apps/web/public/cinematics/five-star.mp4",
+      "bytes": 2480148,
+      "sha256": "2bc568827da494fab1af13f35a3a09e28e4539514937df01fff38690c9801569",
+      "source_filename": "Golden_stars_celebrate_wrestling\u2026_5dc02b49.mp4",
+      "source_sha256": "9fff4bce0dfe20fc5f3efe094ae33b4ab640bc114fc7f2bfc5e8d2df58bf5df4",
+      "width": 540,
+      "height": 960,
+      "duration_seconds": 8.042,
+      "video_codec": "h264",
+      "audio_codec": "aac",
+      "faststart": true,
+      "review": "No obvious unwanted wrestling promotion logos in 12 sampled frames; user supplied corrected film."
+    },
+    {
+      "file": "cinematics/legend.mp4",
+      "runtime_path": "apps/web/public/cinematics/legend.mp4",
+      "bytes": 936021,
+      "sha256": "6083569213e3cdd5c53c367adcb50a98681e34076d6fd4393abe40746df38fa2",
+      "source_filename": "Figure_emerging_in_spotlight_300d8bde.mp4",
+      "source_sha256": "95516ea6a97739c2e8d010765115005287d52394a813619ba3b80b240547058c",
+      "width": 540,
+      "height": 960,
+      "duration_seconds": 8.042,
+      "video_codec": "h264",
+      "audio_codec": "aac",
+      "faststart": true,
+      "review": "No obvious unwanted wrestling promotion logos in 12 sampled frames; user supplied corrected film."
+    }
+  ]
+}

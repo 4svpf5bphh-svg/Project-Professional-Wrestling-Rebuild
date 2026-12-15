@@ -1,3 +1,4 @@
+import {approvedPromoterCharacter} from "../domain/universe-content-mapping.js";
 import {openChoiceDialog} from "./choice-dialog.js";
 import {promoterChoices,type PromoterSelection,type PromoterStatement,type PromoterTopic} from "../domain/promoter-dialogue.js";
 
@@ -80,6 +81,17 @@ export function promoterStatementAction(input:{
  return trigger;
 }
 
+function statementPortrait(statement:PromoterStatement):HTMLImageElement|undefined{
+ if(statement.authorType!=="AI")return;
+ const character=approvedPromoterCharacter(statement.promotionId,statement.promotionName,"AI",false);
+ if(!character||statement.ownerId!=="ai:"+character.id||statement.authorName!==character.name)return;
+ const photo=node("img","","ppw-promoter-statement-portrait");
+ photo.src="/branding/promoters/"+character.id+"-portrait.webp";
+ photo.alt="";photo.loading="lazy";photo.decoding="async";
+ photo.onerror=()=>photo.remove();
+ return photo;
+}
+
 export function promoterStatementCard(statement:PromoterStatement,hot:boolean,reply?:HTMLButtonElement){
  const card=node("article","","ppw-promoter-statement"+(hot?" ppw-hot-tag-promoter":""));
  card.dataset.newsYear=String(statement.year);
@@ -89,7 +101,11 @@ export function promoterStatementCard(statement:PromoterStatement,hot:boolean,re
  const quote=node("blockquote",statement.text);
  const attribution=node("small",statement.promotionName+" owner · To "+statement.targetName,"ppw-industry-muted");
  const eyebrow=node("span",statement.source.desk==="DIRT"?"OWNER RESPONSE TO SPECULATION":"PUBLIC PROMOTER STATEMENT","ppw-news-desk");
- card.append(eyebrow,node("strong",statement.authorName),attribution,quote,source);
+ const byline=node("span","","ppw-promoter-byline");
+ const portrait=statementPortrait(statement);
+ if(portrait)byline.append(portrait);
+ byline.append(node("strong",statement.authorName));
+ card.append(eyebrow,byline,attribution,quote,source);
  if(statement.parent){
   const parent=node("details","","ppw-promoter-parent");
   parent.append(node("summary","In reply to "+statement.parent.authorName),node("blockquote",statement.parent.text));
@@ -117,6 +133,9 @@ export function promoterHotTagPost(statement:PromoterStatement){
  copy.append(node("strong",statement.authorName),node("small",handle+" · Verified promoter"));
  if(statement.parent)copy.append(node("small","↳ Replying to "+statement.parent.authorName,"ppw-hot-tag-reply-to"));
  copy.append(node("p",statement.text));
+ const portrait=statementPortrait(statement);
+ if(portrait){avatar.textContent="";portrait.onerror=()=>avatar.textContent=statement.authorName.split(/\s+/)
+  .slice(0,2).map(word=>word[0]).join("");avatar.append(portrait);}
  post.append(avatar,copy);
  return post;
 }

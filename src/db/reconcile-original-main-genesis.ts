@@ -7,30 +7,38 @@ import {withWorldTransaction} from "./transaction.js";
 import {projectOriginalGenesis,type OriginalGenesisSource}
  from "../domain/original-genesis-projection.js";
 
+import {CANONICAL_GENESIS_ORIGINAL_POPULATION,CANONICAL_GENESIS_PLAYABLE_POPULATION,
+ filterExcludedGenesisSource} from "../domain/owner-roster-exclusions.js";
+
 export async function reconcileOriginalMainGenesis(
  pool:TransactionPool,source:OriginalGenesisSource,
 ){
  // Source provenance is validated by the original-main exporter and the
  // operator's exact repository check; the adapter verifies its full shape.
- const g=projectOriginalGenesis(source);
- if(g.world.id!=="world-"+g.world.seed||g.promotions.length!==13||
-  g.people.length!==643||g.personas.length!==643||
-  g.teams.length<10||g.teamMemberships.length<20||
-  g.rosterAffiliations.length<50||
-  g.promotions.filter(p=>p.takeoverEligibility==="LOCKED").length!==8||
-  g.promotions.filter(p=>p.takeoverEligibility==="STANDARD").length!==5)
+ const full=projectOriginalGenesis(source);
+ if(full.world.id!=="world-"+full.world.seed||full.promotions.length!==13||
+  full.people.length!==CANONICAL_GENESIS_ORIGINAL_POPULATION||full.personas.length!==full.people.length||
+  full.teams.length<10||full.teamMemberships.length<20||
+  full.rosterAffiliations.length<50||
+  full.promotions.filter(p=>p.takeoverEligibility==="LOCKED").length!==8||
+  full.promotions.filter(p=>p.takeoverEligibility==="STANDARD").length!==5)
   throw new Error("Only complete genuine original-main 13-promotion Genesis can repair a rebuild");
  return withWorldTransaction(pool,async tx=>{
   const clock=await tx.query<{
    world_id:string;seed:string|number;ruleset_version:string;
-   year:number;week:number;phase:string;
-  }>(`SELECT world_id,seed,ruleset_version,year,week,phase FROM ppw_worlds
-   WHERE world_id=$1 FOR UPDATE`,[g.world.id]);
+   year:number;week:number;phase:string;talent_population_target:number|null;
+  }>(`SELECT world_id,seed,ruleset_version,year,week,phase,talent_population_target FROM ppw_worlds
+   WHERE world_id=$1 FOR UPDATE`,[full.world.id]);
   const w=clock[0];
-  if(!w||clock.length!==1||String(w.seed)!==String(g.world.seed)||
-   w.ruleset_version!==g.world.rulesetVersion||
+  if(!w||clock.length!==1||String(w.seed)!==String(full.world.seed)||
+   w.ruleset_version!==full.world.rulesetVersion||
    w.year!==1||w.week!==1||w.phase!=="OPEN")
    throw new Error("Only the exact matching untouched Week-1 rebuild World may be reconciled");
+
+  const reduced=w.talent_population_target===CANONICAL_GENESIS_PLAYABLE_POPULATION;
+  const g=reduced?projectOriginalGenesis(filterExcludedGenesisSource(source)):full;
+  if(reduced&&g.people.length!==CANONICAL_GENESIS_PLAYABLE_POPULATION)
+   throw new Error("Fresh Genesis source does not match the saved population target");
 
   // A receipt in an old database does not certify complete Genesis content.
   // Match the actual wrestler names/IDs and promotion IDs rather than assuming
@@ -63,7 +71,7 @@ export async function reconcileOriginalMainGenesis(
   `,[g.world.id,JSON.stringify(g.people.map(p=>({id:p.id,name:p.name}))),
     JSON.stringify(g.promotions.map(p=>({id:p.id})))]);
   const c=counts[0];
-  if(!c||c.people!==643||c.promotions!==13||
+  if(!c||c.people!==g.people.length||c.promotions!==13||
    c.missing_people!==0||c.missing_promotions!==0||c.receipts!==1||
    c.persona!==0||c.teams!==0||c.members!==0||c.standings!==0||
    c.affiliations!==0||c.gimmicks!==0||c.parents!==0)

@@ -1,6 +1,5 @@
 # Current isolated assignment
-
-MPR11 founding roster balancing — ChatGPT takeover; offline candidate produced, owner approval and exact-tip verification pending. See docs/development/multiplayer-start/FOUNDING-BALANCE-RESULTS.md. Read `docs/development/multiplayer-start/FOUNDING-BALANCE-ASSIGNMENT.md` first. This scope supersedes earlier unrelated instructions on this branch. Do not resume MPR10.1 gameplay, modify other branches or deploy. Only one writer.
+MPR11 integrated beta implementation; one writer only on explicit owner launch. Read docs/development/multiplayer-start/INTEGRATION-ASSIGNMENT.md and CURRENT.md. This branch contains verified MPR10.1 candidate and prior MPR11 work. No main/deployment/reset/cron. Older assignments below historical, not competing instructions.
 
 # PPW development
 

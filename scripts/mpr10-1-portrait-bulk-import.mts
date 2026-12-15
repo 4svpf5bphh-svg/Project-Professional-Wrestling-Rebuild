@@ -7,6 +7,7 @@
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import {screenedPortraitApproval} from "./lib/screened-portrait-approval.js";
 import {
   loadOrInitLedger,
   rollbackBulkImport,
@@ -29,6 +30,14 @@ function parseArgs(argv: string[]): Record<string, string> {
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   const repoRoot = process.cwd();
+
+  if(args["screened-review"]||args["screened-approval"]){
+    console.log(JSON.stringify(await screenedPortraitApproval(repoRoot,{
+      review:args["screened-review"],approval:args["screened-approval"],
+      apply:args.apply==="true"
+    })));
+    return;
+  }
 
   if (args.rollback) {
     const receipt = JSON.parse(readFileSync(args.rollback, "utf8")) as BulkImportReceipt;

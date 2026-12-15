@@ -2,6 +2,7 @@ import {createHash,randomUUID} from "node:crypto";
 import {aiPromotionIdentity,type AiPromotionIdentity} from "../domain/ai-promotion-strategy.js";
 import {fallbackPromoterLine,promoterChoices,promoterTopicEligible,promoterVoice,promoterWeek,
  PROMOTER_RESPONSE_WEEKS,type PromoterSelection,type PromoterStatement,type PromoterTopic} from "../domain/promoter-dialogue.js";
+import {approvedPromoterCharacter} from "../domain/universe-content-mapping.js";
 import {fictionalPromotionOwner} from "./owner-identities.js";
 import {publishedShowSql} from "./published-show-sql.js";
 import {applyWorldCommand} from "./world-commands.js";
@@ -159,26 +160,35 @@ export async function publishPromoterWeek(tx:SqlRows,scope:Scope){
  const {history}=edition;
  const owners=edition.owners.filter(owner=>owner.ai||owner.human);
  const ai=owners.filter(owner=>owner.ai);
+ const characters=new Map(ai.map(o=>[o.id,approvedPromoterCharacter(o.id,o.name,"AI",o.human)]));
+ const ownerKey=(id:string)=>characters.get(id)?.id??id;
+ const samePromoter=(a:Publisher,b:Publisher)=>ownerKey(a.id)===ownerKey(b.id);
  const fresh=edition.topics.filter(t=>promoterTopicEligible(t.kind,t.id,t.desk)&&
   (t.priority>=85||t.id.startsWith("broadcast:clash:")||t.desk==="DIRT"&&t.priority>=30));
  const newStatements:PromoterStatement[]=[];
  const usedTopics=new Set<string>(),usedOwners=new Set<string>(),usedTargets=new Set<string>();
  const repliedThisEdition=new Set(edition.human_threads);
- const recentSpeaker=(id:string)=>history.some(r=>r.promotionId===id&&promoterWeek(r.year,r.week)===index-1);
+ const recentSpeaker=(id:string)=>history.some(r=>r.authorType==="AI"&&ownerKey(r.promotionId)===ownerKey(id)&&promoterWeek(r.year,r.week)===index-1);
  const recentTarget=(id:string)=>history.filter(r=>r.authorType==="AI"&&r.targetId===id).length;
  const ordinal=(id:string)=>variation([worldId,String(index),id]);
  function add(speaker:Publisher,target:Publisher,source:PromoterTopic,parent:PromoterStatement|null,stance:string){
   const identity=style(speaker),cadence=ordinal(speaker.id);
   const id="ai-"+createHash("sha256").update(JSON.stringify([worldId,index,speaker.id,source.id,parent?.id])).digest("hex").slice(0,24);
-  const authorName=fictionalPromotionOwner(speaker.id);
+  const character=characters.get(speaker.id);
+  const authorName=character?.name??fictionalPromotionOwner(speaker.id);
+  const lead=parent?"I heard "+parent.authorName+" on "+target.name+". ":
+   source.desk==="DIRT"?"I saw the speculation around "+target.name+". ":
+   "I saw the coverage of "+target.name+". ";
+  const text=character?lead+character.opinions[cadence%character.opinions.length]:
+   fallbackPromoterLine(identity,target.name,source,parent,cadence);
   const record:PromoterStatement={
-   id,year,week,threadId:parent?.threadId??id,authorType:"AI",ownerId:"ai:"+speaker.id,
+   id,year,week,threadId:parent?.threadId??id,authorType:"AI",ownerId:"ai:"+ownerKey(speaker.id),
    promotionId:speaker.id,promotionName:speaker.name,authorName,targetId:target.id,targetName:target.name,source,
    parent:parent&&{id:parent.id,authorName:parent.authorName,text:parent.text},
-   text:fallbackPromoterLine(identity,target.name,source,parent,cadence),stance,
+   text,stance,
   };
   newStatements.push(record);
-  usedTopics.add(source.id);usedOwners.add(speaker.id);usedTargets.add(target.id);
+  usedTopics.add(source.id);usedOwners.add(ownerKey(speaker.id));usedTargets.add(target.id);
  }
  // A human's published comment gets first refusal. Reply only to the most
  // recent leaf, at most once in this edition and never to this edition.
@@ -186,7 +196,7 @@ export async function publishPromoterWeek(tx:SqlRows,scope:Scope){
   promoterWeek(b.year,b.week)-promoterWeek(a.year,a.week)||a.id.localeCompare(b.id))){
   if(newStatements.length>=1)break;
   const speaker=ai.find(o=>o.id===prior.targetId),target=owners.find(o=>o.id===prior.promotionId);
-  if(!speaker||!target||repliedThisEdition.has(prior.threadId)||history.some(s=>s.parent?.id===prior.id)||
+  if(!speaker||!target||samePromoter(speaker,target)||repliedThisEdition.has(prior.threadId)||history.some(s=>s.parent?.id===prior.id)||
    history.filter(s=>s.threadId===prior.threadId).length>=3||prior.authorType==="AI"&&recentSpeaker(speaker.id))continue;
   add(speaker,target,prior.source,prior,"Reply");
  }
@@ -203,7 +213,7 @@ export async function publishPromoterWeek(tx:SqlRows,scope:Scope){
   if(source.desk==="DIRT"&&history.some(r=>r.source.desk==="DIRT"&&r.targetId===target.id))continue;
   // An official report can justify a rival's challenge. A rumour only
   // warrants a public response to the speculation and shares that desk.
-  const rankedSpeakers=ai.filter(o=>o.id!==target.id&&!usedOwners.has(o.id))
+  const rankedSpeakers=ai.filter(o=>!samePromoter(o,target)&&!usedOwners.has(ownerKey(o.id)))
    .sort((a,b)=>Number(recentSpeaker(a.id))-Number(recentSpeaker(b.id))||
     (Math.abs(a.reach-target.reach)-Math.abs(b.reach-target.reach))*.2+
     (ordinal(a.id)%17)-(ordinal(b.id)%17)||a.id.localeCompare(b.id));
@@ -226,6 +236,7 @@ export async function readPromoterEditorialSlots(tx:SqlRows,scope:Scope){
   WHERE s.world_id=$1 AND s.year=$2 AND s.week=$3 AND s.state='PUBLISHED' AND s.author_player_id IS NULL
   ORDER BY s.statement_id LIMIT 2`,[scope.worldId,scope.year,scope.week]);
  return rows.map(row=>({statement:row.statement,
-  voice:promoterVoice(aiPromotionIdentity({riskTolerance:row.risk??50,matchQualityPreference:row.work??50,
+  voice:approvedPromoterCharacter(row.statement.promotionId,row.statement.promotionName,"AI",false)?.voice??
+   promoterVoice(aiPromotionIdentity({riskTolerance:row.risk??50,matchQualityPreference:row.work??50,
    starPreference:row.stars??50}),variation([row.statement.promotionId]))}));
 }

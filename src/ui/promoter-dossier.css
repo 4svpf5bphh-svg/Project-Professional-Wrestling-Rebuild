@@ -34,6 +34,7 @@
 }
 .ppw-promoter-dossier-avatar-img{background:#0b1322;padding:4px}
 .ppw-promoter-dossier-avatar img{width:100%;height:100%;object-fit:contain}
+.ppw-promoter-dossier-avatar img.ppw-promoter-portrait{object-fit:cover;object-position:center 24%}
 .ppw-promoter-dossier-title{min-width:0;display:grid;gap:2px}
 .ppw-promoter-dossier-kicker{
  font-size:10px;

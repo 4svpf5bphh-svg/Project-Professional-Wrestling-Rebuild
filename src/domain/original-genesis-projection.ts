@@ -111,12 +111,10 @@ function weekIndex(d:DateParts):number{
 function unique(names:readonly string[],label:string){
  if(new Set(names).size!==names.length)throw new Error("Duplicate "+label+" identity");
 }
-import {filterExcludedGenesisSource} from "./owner-roster-exclusions.js";
 /** Reject partial, modified or historical Worlds. This is fresh-Genesis bootstrap,
  * NOT a saved-game migration or a reset of any live database.
  */
-export function projectOriginalGenesis(rawSource:OriginalGenesisSource):GenesisProjection{
- const source=filterExcludedGenesisSource(rawSource);
+export function projectOriginalGenesis(source:OriginalGenesisSource):GenesisProjection{
  if(!source||!source.world||!source.ruleset
  ||!isText(source.world.id)||!isText(source.world.name)
  ||!isText(source.world.rulesetVersion)||source.world.rulesetVersion!==source.ruleset.version

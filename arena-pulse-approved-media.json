@@ -44,16 +44,16 @@
     "sha256": "100b599e138cb2a0bf09cde7be7cdaaf6a1afdd9eb6464ee837f5f530ab9bbc3"
   },
   "apps/web/public/cinematics/five-star.mp4": {
-    "bytes": 2235590,
-    "sha256": "d5ea64e3ec8c0e48a1ae3fc83bf53010ca72078c7ed57cde26c3c3669ed7b469"
+    "bytes": 2480148,
+    "sha256": "2bc568827da494fab1af13f35a3a09e28e4539514937df01fff38690c9801569"
   },
   "apps/web/public/cinematics/hall.mp4": {
     "bytes": 1051780,
     "sha256": "439d17edbcd4c3d42c7c885cbcbd98357cd2269091e93f0faac7880ab8300940"
   },
   "apps/web/public/cinematics/legend.mp4": {
-    "bytes": 717017,
-    "sha256": "ce3fb00accceefeedd7f263e50962cd36758f594bf787a15493908e0a185f028"
+    "bytes": 936021,
+    "sha256": "6083569213e3cdd5c53c367adcb50a98681e34076d6fd4393abe40746df38fa2"
   },
   "apps/web/public/cinematics/opening.mp4": {
     "bytes": 917118,

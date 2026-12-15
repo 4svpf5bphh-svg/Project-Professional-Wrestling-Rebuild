@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {awardAiCommercialPartners as award,type AiCommercialCandidate}
+import {acceptableAiCommercialOffer,awardAiCommercialPartners as award,type AiCommercialCandidate}
  from "../src/domain/commercial-ai-market.js";
+import {commercialOffers} from "../src/domain/commercial-offers.js";
 const candidate=(promotion_id:string,averageTvRating:number,
  averageCrowd:number,overrides:Partial<AiCommercialCandidate>={}):
  AiCommercialCandidate=>({
@@ -71,4 +72,52 @@ test("an AI sponsor can favour certified PPV buyers without inventing a TV win",
   "z-ppv");
  assert.equal(deals.find(x=>x.offer.kind==="BROADCAST")?.promotion.promotion_id,
   "a-weekly");
+});
+
+test("AI declines a lower guarantee when the real recurring reserve cannot cover it",()=>{
+ const incumbent=candidate("rising-incumbent",1.6,76,{tier:"RISING",
+  mediaReach:43,weeklyMediaIncome:241382,completedShows:8,
+  weeklySponsorIncome:73889,cashReserve:9017081,weeklyCommittedCost:332000});
+ const offers=commercialOffers(incumbent).filter(x=>x.kind==="BROADCAST");
+ assert.ok(offers.length>0,"The actual catalogue still exposes the trade-off to humans");
+ assert.ok(offers.every(x=>x.weeklyIncome<241382));
+ assert.ok(offers.every(x=>!acceptableAiCommercialOffer(incumbent,x)));
+ const awards=awardAiCommercialPartners([incumbent],new Set());
+ assert.ok(!awards.some(x=>x.offer.kind==="BROADCAST"));
+ assert.ok(awards.some(x=>x.offer.kind==="SPONSOR"),"Sponsor policy is unchanged");
+ const newcomer=candidate("rising-newcomer",1.6,76,{tier:"RISING",
+  mediaReach:43,weeklyMediaIncome:0,completedShows:8});
+ const recovered=awardAiCommercialPartners([incumbent,newcomer],new Set());
+ assert.equal(recovered.find(x=>x.offer.kind==="BROADCAST")?.promotion.promotion_id,
+  "rising-newcomer","A genuinely unsigned or cancelled company may still win the slot");
+});
+test("AI permits equal or improved guarantees, preserving deterministic scarcity",()=>{
+ const incumbent=candidate("incumbent",1.6,76,{tier:"RISING",
+  mediaReach:43,weeklyMediaIncome:10000,completedShows:8});
+ const offer=commercialOffers(incumbent).find(x=>x.kind==="BROADCAST")!;
+ assert.ok(offer.weeklyIncome>10000);
+ assert.equal(acceptableAiCommercialOffer(incumbent,offer),true);
+ assert.equal(acceptableAiCommercialOffer(incumbent,{...offer,weeklyIncome:10000}),true);
+ assert.equal(acceptableAiCommercialOffer(incumbent,{...offer,weeklyIncome:9999}),false);
+ assert.equal(acceptableAiCommercialOffer({...incumbent,weeklyMediaIncome:0},offer),true);
+ const awards=awardAiCommercialPartners([incumbent],new Set());
+ assert.equal(awards.filter(x=>x.offer.kind==="BROADCAST").length,1);
+});
+
+test("Affordable lower guarantees remain genuine choices for financially strong AI companies",()=>{
+ const large=candidate("large",2.5,80,{tier:"GLOBAL",mediaReach:89,
+  weeklyMediaIncome:1749847,weeklySponsorIncome:406720,
+  completedShows:12,cashReserve:99000000,weeklyCommittedCost:1950000});
+ const offer={...commercialOffers(large).find(x=>x.kind==="BROADCAST")!,
+  weeklyIncome:875000,termWeeks:26 as const};
+ assert.equal(acceptableAiCommercialOffer(large,offer),true);
+ const burn=1950000-406720-875000;
+ assert.equal(acceptableAiCommercialOffer({...large,cashReserve:burn*78},offer),true);
+ assert.equal(acceptableAiCommercialOffer({...large,cashReserve:burn*78-1},offer),false);
+ assert.equal(acceptableAiCommercialOffer({...large,weeklyCommittedCost:undefined},offer),false);
+ assert.equal(acceptableAiCommercialOffer({...large,weeklyCommittedCost:1000000},offer),true);
+ assert.equal(acceptableAiCommercialOffer({...large,cashReserve:-1},offer),false);
+ const offers=commercialOffers(large).filter(x=>x.kind==="BROADCAST"&&x.weeklyIncome<1749847);
+ assert.ok(offers.some(x=>acceptableAiCommercialOffer(large,x)));
+ assert.ok(awardAiCommercialPartners([large],new Set()).some(x=>x.offer.kind==="BROADCAST"));
 });

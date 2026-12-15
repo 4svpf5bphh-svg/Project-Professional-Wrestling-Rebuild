@@ -51,7 +51,12 @@ export function openPromoterDossier(input:OpenPromoterDossierInput){
  const brand=promotionBrand(dossier.promotionName);
  const emblem=el("div","ppw-promoter-dossier-avatar",dossier.monogram);
  emblem.setAttribute("aria-hidden","true");
- if(fictionalPromotionLogoSources[brand.key]){
+ if(dossier.portraitAssetPath){
+  const portrait=el("img","ppw-promoter-portrait");
+  portrait.alt="";
+  portrait.onload=()=>emblem.replaceChildren(portrait);
+  portrait.src=dossier.portraitAssetPath;
+ }else if(fictionalPromotionLogoSources[brand.key]){
   const logo=createPromotionLogo(brand.key,72);
   if(logo){
    logo.loading="eager";

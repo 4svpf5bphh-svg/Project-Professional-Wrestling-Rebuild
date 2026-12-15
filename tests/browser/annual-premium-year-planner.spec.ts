@@ -7,7 +7,7 @@ const suggested=[12,29,46].map(week=>({seriesId:"premium",week}));
 const session=(week:number)=>({worldId:"annual",playerId:"owner",csrfToken:"csrf",
  overview:{world:{revision:4,name:"CWA Year",year:1,week,phase:"OPEN",
   nextLockEpoch:Date.now()/1000+5000,serverEpoch:Date.now()/1000},
- membership:"ACTIVE",promotion:{id:"cwa",name:"CWA",tier:"LOCAL",
+ membership:"ACTIVE",promotion:{id:"cwa",name:"CWA",tier:"INDEPENDENT",
   cash:400000,debt:0,lastWeeklyNet:null,financialDistress:"HEALTHY"}},
  availablePromotions:[]});
 const calendar=(revision:number,confirmed:boolean,events:typeof suggested,
@@ -15,8 +15,8 @@ const calendar=(revision:number,confirmed:boolean,events:typeof suggested,
  promotionId:"cwa",promotionName:"CWA",year:1,week,worldRevision:revision,
  canEdit,series:[weekly,premium],bookings:[],worldWeeks:[],weeks:[{
   year:1,week,offset:0,shows:[weekly]}],
- annual:{tier:"LOCAL",policyStartYear:1,
-  policy:{minimum:2,maximum:4,recommended:3,minGap:8},
+ annual:{tier:"INDEPENDENT",policyStartYear:1,
+  policy:{minimum:0,maximum:4,recommended:1,minGap:8},
   years:[{year:1,confirmed,events:confirmed?events:[],suggested},
    {year:2,confirmed:false,events:[],suggested}]}
 });
@@ -119,11 +119,16 @@ test("ongoing save keeps its original year untouched and opens next-year PPV pla
  await page.route("**/api/card",route=>{
   const p=route.request().postDataJSON();
   if(p.method!=="calendar"){writes++;throw Error("Unexpected calendar mutation");}
-  return route.fulfill({json:calendar(4,false,suggested,36)});
+  const view=calendar(4,false,suggested,36);
+  view.annual.policyStartYear=2;
+  view.annual.years[0]!.events=[{seriesId:"premium",week:4},{seriesId:"premium",week:16}];
+  return route.fulfill({json:view});
  });
  await page.goto("/#/calendar");
  await expect(page.getByRole("button",{name:"Year 1",exact:true})).toHaveAttribute("aria-pressed","true");
  await expect(page.getByText(/This year's existing dates stay protected/)).toBeVisible();
+ await expect(page.getByRole("button",{name:"Year 1 week 4 — CWA Premium + CWA Weekly"})).toBeVisible();
+ await expect(page.getByRole("button",{name:"Year 1 week 12 — CWA Weekly"})).toBeVisible();
  await page.getByRole("button",{name:"Year 2",exact:true}).click();
  await expect(page.getByText("Suggested for Year 2")).toBeVisible();
  await expect(page.getByRole("button",{name:"Confirm Year 1"})).toHaveCount(0);

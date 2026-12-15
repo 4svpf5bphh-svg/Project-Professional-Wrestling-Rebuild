@@ -47,3 +47,12 @@ Latest owner direction supersedes live retirement. Retain exact-ID canonical Gen
 
 ## E — Integrated release evidence
 Use one integrated candidate, targeted tests then standard Verify rebuild and authentic Genesis annual mandatory gates exact SHA. Need actual matched disposable annual comparison baseline MPR10 vs MPR10.1 same seed/rules/scheduling opportunity; isolate roster exclusion vs schedule changes where meaningful; record real certified PPV counts, unique annual names, economics (PPV/gate/merch/wages/appearance/production/net cash/runway), AI survival, actual calendar delivery, no unexplained extreme enrichment or collapse, tiers/cap guidance; compare SQL/rows/HTTP/provider proxies, distinguish changed show volume vs inefficiency. Do not tune unrelated balance to force result; report material risks and recommendations for owner release review. Existing MPR9.1 security/contract/TV/PPV delivery, rest/editorial/fallback, signed Chromium/WebKit, annual and authentic import must remain passing. No weaken query budgets, no repeated expensive exploratory simulations, optional 3-year only if necessary. Evidence docs/development/mpr10-1/EVIDENCE.md with before/after screenshots, gates/results/limits, exact release candidate SHA, asset manifest, prospective saved-World change plan, unresolved owner approvals. Update CURRENT, DEVELOPMENT-LOG, roadmap and checklist. Push coherent checkpoints after substantive work, not just at end, verify remote SHA. Single writer, preserve work if usage low. Complete all independent features without waiting for unavailable artwork. No merge/main/deploy, live Neon, World advance/reset/invitations, paid provider calls/upgrades or World Lock cron. Separate release authorization after candidate review.
+
+## Integration checkpoints
+
+- D implemented at the fresh import boundary. Authentic hosted and signed verification pending.
+- A promoter identities and C approved media integrated; authenticated media and dossier evidence pending.
+- B integrated into fresh Genesis, human annual plan and AI Week 52. See the release candidate evidence for verification.
+- C owner media is deployable, screened wrestler and Legend overlays await individual approval.
+- E local matched comparison and exact-tip hosted verification remain active.
+- Matched authentic 52-week simulation and signed Chromium gameplay passed. Financial review and exact-tip hosted status are in [EVIDENCE.md](mpr10-1/EVIDENCE.md).

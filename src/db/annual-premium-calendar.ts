@@ -6,9 +6,9 @@ import {withSqlClient} from "./postgres.js";
 import {applyWorldCommand} from "./world-commands.js";
 import type {SqlRows} from "./world-operations.js";
 import type {TransactionPool} from "./transaction.js";
-import {defaults,weekIndex,type ShowSeries}
+import {authenticPremiumReserve,defaults,weekIndex,type ShowSeries}
  from "../domain/show-calendar.js";
-import {premiumPolicy,projectYearEvents,validateAnnualPremiumEvents,
+import {nextAiPremiumSeason,premiumPolicy,projectYearEvents,suggestedAnnualPremiumEvents,validateAnnualPremiumEvents,
  type AnnualPremiumEvent,type PremiumPlans}
  from "../domain/annual-premium-plan.js";
 import type {StandingTier} from "../domain/annual-promotion-standing.js";
@@ -112,12 +112,11 @@ export async function saveAnnualPremiumPlan(pool:TransactionPool,input:AnnualPre
     throw new Error("Choose this World year or next year");
    if(input.year<auth.premium_plan_start_year)
     throw new Error("This saved World's current-year PPVs are grandfathered and cannot be rewritten");
-   if(input.year===auth.year&&auth.week>1){
-    const existing=await readAnnualPremiumPlans(tx,input.worldId,
-     input.promotionId,input.year,input.year);
-    if(!existing.length)throw new Error(
-     "This year's PPV planning has closed; choose next year");
-   }
+   const adjacent=plansMap(await readAnnualPremiumPlans(tx,input.worldId,input.promotionId,
+    Math.max(1,input.year-1),Math.min(auth.year+1,input.year+1,10000)));
+   const existing=adjacent.get(input.year);
+   if(input.year===auth.year&&auth.week>1&&existing===undefined)
+    throw new Error("This year's PPV planning has closed; choose next year");
    const configured=await tx.query<{
     series_id:string;name:string;role:ShowSeries["role"];
     event_type:ShowSeries["eventType"];cadence_weeks:number;anchor_week:number;
@@ -132,11 +131,9 @@ export async function saveAnnualPremiumPlan(pool:TransactionPool,input:AnnualPre
     cadenceWeeks:s.cadence_weeks,anchorWeek:s.anchor_week,
     importance:s.importance,active:s.active
    })):defaults(auth.name,auth.cadence,auth.interval??4);
-   const prior=input.year>1?await readAnnualPremiumPlans(tx,input.worldId,
-    input.promotionId,input.year-1,input.year-1):[];
-   const previous=prior.length?prior[0]!.events:
-    input.year>1&&input.year-1<auth.premium_plan_start_year?
-     projectYearEvents(series,input.year-1):[];
+   const previous=adjacent.get(input.year-1)??
+    (input.year>1&&input.year-1<auth.premium_plan_start_year?
+     projectYearEvents(series,input.year-1):[]);
    // Nothing already booked or certified can be moved by confirming a new
    // yearly plan; even an old unlinked PPV is protected at its actual week.
    const reserved=await tx.query<{week:number;series_id:string|null;
@@ -154,11 +151,8 @@ export async function saveAnnualPremiumPlan(pool:TransactionPool,input:AnnualPre
    const locked=reserved.map(r=>({week:r.week,seriesId:r.series_id,name:r.name}));
    const now=weekIndex(auth.year,auth.week);
    // No retroactive change to existing yearly dates or certified history.
-   const earlier=await readAnnualPremiumPlans(tx,input.worldId,
-    input.promotionId,input.year,input.year);
    if(input.year===auth.year){
-    const priorEvents=earlier.length?earlier[0]!.events:
-     projectYearEvents(series,input.year);
+    const priorEvents=existing??projectYearEvents(series,input.year);
     for(const e of priorEvents.filter(e=>weekIndex(input.year,e.week)<now)){
      if(!events.some(x=>x.week===e.week&&x.seriesId===e.seriesId&&
       x.name===e.name))
@@ -166,7 +160,8 @@ export async function saveAnnualPremiumPlan(pool:TransactionPool,input:AnnualPre
     }
    }
    validateAnnualPremiumEvents({year:input.year,tier:auth.tier,
-    events,series,previous,grandfathered:locked,originalName:auth.name});
+    events,series,previous,next:adjacent.get(input.year+1),existing,
+    grandfathered:locked,originalName:auth.name});
    await tx.query(`
     INSERT INTO ppw_annual_premium_plans(world_id,promotion_id,year,
      events,tier_at_commit,confirmed_week_index)
@@ -264,4 +259,85 @@ export async function renameBookedPremiumEdition(pool:TransactionPool,
     previousName:draft.show_name,newName:name};
   }
  });
+}
+
+/** One bounded end-of-season read and one batch commitment within certified World Lock. */
+export async function commitNextAiPremiumSeason(tx:SqlRows,worldId:string,year:number){
+ if(year>=10000)return;
+ const evidence=await tx.query<{
+  promotion_id:string;name:string;tier:StandingTier;cadence:number;interval:number;
+  start_year:number;series:ShowSeries[];current:unknown;cash:number;weekly_net:number|null;
+  overhead:number;distress:string|null;talent:number;last_week:number|null;
+  ppv_net:number|null;ppv_demand:number|null;tv_net:number|null;tv_demand:number|null;
+ }>(`
+  SELECT p.promotion_id,p.name,p.tier,p.event_cadence_weeks AS cadence,
+   w.major_event_interval_weeks AS interval,w.premium_plan_start_year AS start_year,
+   p.cash::float8 AS cash,p.last_weekly_net::float8 AS weekly_net,
+   coalesce(p.weekly_fixed_overhead,0)::float8 AS overhead,p.financial_distress AS distress,
+   plan.events AS current,coalesce(stock.series,'[]') AS series,
+   form.*,talent.count AS talent
+  FROM ppw_promotions p JOIN ppw_worlds w USING(world_id)
+  LEFT JOIN ppw_annual_premium_plans plan ON (plan.world_id,plan.promotion_id,plan.year)=
+   (p.world_id,p.promotion_id,$2)
+  LEFT JOIN LATERAL (
+   SELECT jsonb_agg(jsonb_build_object('seriesId',s.series_id,'name',s.name,'role',s.role,
+    'eventType',s.event_type,'cadenceWeeks',s.cadence_weeks,'anchorWeek',s.anchor_week,
+    'importance',s.importance,'active',s.active) ORDER BY s.series_id) AS series
+   FROM ppw_show_series s
+   WHERE s.world_id=p.world_id AND s.promotion_id=p.promotion_id AND s.active
+  ) stock ON true
+  LEFT JOIN LATERAL (
+   SELECT max(e.week) FILTER(WHERE d.booking_class='PREMIUM') AS last_week,
+    avg(e.net_result) FILTER(WHERE d.booking_class='PREMIUM')::float8 AS ppv_net,
+    avg(e.attendance::float8/greatest(1,least(e.expected_demand,v.capacity)))
+     FILTER(WHERE d.booking_class='PREMIUM') AS ppv_demand,
+    avg(e.net_result) FILTER(WHERE d.booking_class='REGULAR')::float8 AS tv_net,
+    avg(e.attendance::float8/greatest(1,least(e.expected_demand,v.capacity)))
+     FILTER(WHERE d.booking_class='REGULAR') AS tv_demand
+   FROM ppw_show_economics e
+   JOIN ppw_booking_drafts d ON (d.world_id,d.draft_id)=(e.world_id,e.show_id)
+   LEFT JOIN ppw_venues v ON (v.world_id,v.venue_id)=(d.world_id,d.venue_id)
+   WHERE e.world_id=p.world_id AND e.promotion_id=p.promotion_id AND e.year=$2
+  ) form ON true
+  LEFT JOIN LATERAL (
+   SELECT count(DISTINCT c.person_id)::integer AS count
+   FROM ppw_contracts c JOIN ppw_people person USING(world_id,person_id)
+   WHERE c.world_id=p.world_id AND c.promotion_id=coalesce(p.parent_promotion_id,p.promotion_id)
+    AND c.status='SIGNED' AND person.status='ACTIVE' AND NOT person.manager_only
+    AND c.start_week_index<=$2*52+3 AND c.expires_week_index>=$2*52+3
+    AND (c.remaining_dates IS NULL OR c.remaining_dates>=2)
+    AND (p.parent_promotion_id IS NULL OR EXISTS (
+     SELECT FROM ppw_wrestler_promotion_affiliations a
+     WHERE (a.world_id,a.promotion_id,a.person_id)=(p.world_id,p.promotion_id,c.person_id)))
+  ) talent ON true
+  WHERE p.world_id=$1 AND w.show_economics_enabled AND $2+1>=w.premium_plan_start_year
+   AND p.management_mode='AI' AND p.lifecycle IN ('ACTIVE','DISTRESSED','STEWARDED')
+   AND NOT EXISTS(SELECT FROM ppw_promotion_controls c
+    WHERE (c.world_id,c.promotion_id)=(p.world_id,p.promotion_id) AND c.active)
+   AND NOT EXISTS(SELECT FROM ppw_annual_premium_plans locked
+    WHERE (locked.world_id,locked.promotion_id,locked.year)=(p.world_id,p.promotion_id,$2+1))
+   AND NOT EXISTS(SELECT FROM ppw_booking_drafts d
+    WHERE (d.world_id,d.promotion_id,d.year)=(p.world_id,p.promotion_id,$2+1)
+     AND d.booking_class='PREMIUM' AND d.status IN ('DRAFT','SUBMITTED'))
+  ORDER BY p.promotion_id LIMIT 129`,[worldId,year]);
+ if(evidence.length>128)throw new Error("Annual premium planning exceeds World bounds");
+ const plans=evidence.map(row=>{
+  const series=row.series.length?row.series:defaults(row.name,row.cadence,row.interval??4);
+  const current=row.current!==null?validatedEvents(row.current):
+   year>=row.start_year?suggestedAnnualPremiumEvents(series,row.tier,year,row.name):
+    ["WWE","AEW"].includes(row.name)?projectYearEvents(series,year):[];
+  const reserve=authenticPremiumReserve(row.promotion_id,row.name);
+  const events=nextAiPremiumSeason({tier:row.tier,series,current,
+   lastDeliveredWeek:row.last_week??undefined,reserve,evidence:{
+    cash:row.cash,weeklyNet:row.weekly_net,fixedOverhead:row.overhead,distress:row.distress,
+    meanNet:row.ppv_net??(current.length===0?row.tv_net:null),
+    meanDemand:row.ppv_demand??(current.length===0?row.tv_demand:null),availableTalent:row.talent
+   }});
+  return {promotion:row.promotion_id,tier:row.tier,events};
+ });
+ if(plans.length)await tx.query(`
+  INSERT INTO ppw_annual_premium_plans(world_id,promotion_id,year,events,tier_at_commit,confirmed_week_index)
+  SELECT $1,x.promotion,$2+1,x.events,x.tier,$2*52-1
+  FROM jsonb_to_recordset($3::jsonb) x(promotion text,tier text,events jsonb)
+  ON CONFLICT(world_id,promotion_id,year) DO NOTHING`,[worldId,year,JSON.stringify(plans)]);
 }

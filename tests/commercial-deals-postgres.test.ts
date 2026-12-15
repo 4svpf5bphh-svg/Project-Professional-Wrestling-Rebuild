@@ -118,7 +118,13 @@ test("Commercial negotiation is player-scoped, immutable per term and expires on
   secondOwner="second-"+randomUUID();
  const db=postgresPool(url!,3),promotion="promotion-0";
  try{
-  await importOriginalGenesis(db.pool,originalGenesisFixture(world));
+  const fixture=originalGenesisFixture(world);
+  // Both AI candidates must genuinely afford the lower broadcast guarantee.
+  // The separate reserve regression below proves that unaffordable offers
+  // remain unsigned. Keep the original audience competition assertions.
+  for(const company of fixture.promotions)if(["promotion-1","promotion-3"].includes(company.id))
+   company.cash=50_000_000;
+  await importOriginalGenesis(db.pool,fixture);
   assert.equal((await joinWorld(db.pool,{worldId:world,playerId:owner,
    requestId:"commercial-join",expectedRevision:0})).status,"APPLIED");
   assert.equal((await submitPromotionClaim(db.pool,{worldId:world,playerId:owner,
@@ -366,6 +372,40 @@ test("Commercial negotiation is player-scoped, immutable per term and expires on
    await tx.query("DELETE FROM ppw_worlds WHERE world_id=$1",[world]);
   }).finally(()=>db.close());
  }
+});
+
+test("real AI payroll and cash gate a lower broadcast guarantee without restricting sponsor awards",{
+ skip:!url?"No disposable PostgreSQL":false,
+},async()=>{
+ const world="commercial-reserve-"+randomUUID(),db=postgresPool(url!,3),company="promotion-3";
+ try{
+  await importOriginalGenesis(db.pool,originalGenesisFixture(world));
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query(`INSERT INTO ppw_booking_drafts(world_id,draft_id,promotion_id,year,week,status,show_day,show_name,event_type,booking_class)
+    SELECT $1,'reserve-'||w,$2,1,w,'SUBMITTED',5,'Reserve TV','REGULAR','REGULAR'
+    FROM generate_series(1,3) w`,[world,company]);
+   await tx.query(`INSERT INTO ppw_completed_shows(world_id,promotion_id,show_id,year,week,resolution_id,crowd_response,receipt_json,receipt_digest)
+    SELECT $1,$2,draft_id,year,week,draft_id,85,'{}',repeat('a',64)
+    FROM ppw_booking_drafts WHERE world_id=$1 AND promotion_id=$2`,[world,company]);
+   await tx.query(`INSERT INTO ppw_show_economics(world_id,show_id,promotion_id,year,week,attendance,expected_demand,
+    gate_revenue,venue_cost,production_cost,travel_cost,appearance_fees,total_cost,net_result,incremental_cash,
+    audience_format,tv_household_rating,estimated_viewers)
+    SELECT $1,draft_id,$2,year,week,950,1100,160000,20000,30000,10000,20000,80000,80000,80000,
+     'TV',.8,800000 FROM ppw_booking_drafts WHERE world_id=$1 AND promotion_id=$2`,[world,company]);
+   assert.equal((await settleCommercialWorldWeek(tx,world,1,3)).aiDeals,1);
+   const [before]=await tx.query(`SELECT cash::int,weekly_media_income::int FROM ppw_promotions
+    WHERE world_id=$1 AND promotion_id=$2`,[world,company]);
+   assert.deepEqual(before,{cash:5003000,weekly_media_income:300000});
+   const first=await tx.query(`SELECT kind FROM ppw_commercial_deals WHERE world_id=$1 AND promotion_id=$2 AND status='ACTIVE'`,[world,company]);
+   assert.deepEqual(first,[{kind:"SPONSOR"}]);
+   await tx.query(`UPDATE ppw_promotions SET cash=50000000 WHERE world_id=$1 AND promotion_id=$2`,[world,company]);
+   assert.equal((await settleCommercialWorldWeek(tx,world,1,4)).aiDeals,1);
+   const [signed]=await tx.query<{baseline:number;agreed:number}>(`SELECT baseline_income::int AS baseline,agreed_income::int AS agreed
+    FROM ppw_commercial_deals WHERE world_id=$1 AND promotion_id=$2 AND kind='BROADCAST' AND status='ACTIVE'`,[world,company]);
+   assert.equal(signed?.baseline,300000);
+   assert.ok(signed&&signed.agreed<signed.baseline);
+  });
+ }finally{await db.close();}
 });
 
 test("founding commercial references survive actual import and normal expiry without crediting unearned income",{

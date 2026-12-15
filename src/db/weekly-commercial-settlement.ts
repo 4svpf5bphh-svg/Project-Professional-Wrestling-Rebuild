@@ -206,13 +206,26 @@ export async function settleCommercialWorldWeek(tx:SqlRows,worldId:string,
  // human-controlled companies are never entered into automatic agreements.
  const owners=await tx.query<CommercialEvidence&{
   promotion_id:string;management_mode:string;active_kinds:string[];
+  cashReserve:number;weeklyCommittedCost:number;
   canOfferBroadcast:boolean;recentShowDay:number|null;recentTvEpisodes:number;averageTvRating:number|null;
   recentPremiumShows:number;averagePpvBuys:number|null;
   competition:{ownShowCount:number;rivalShowCount:number;
    ownAvgAttendance:number|null;rivalAvgAttendance:number|null;
    reviewedWeekIndex:number}|null
  }>(`
+ WITH payroll AS (
+  SELECT promotion_id,sum(weekly_guarantee)::double precision AS cost
+  FROM ppw_contracts WHERE world_id=$1 AND status='SIGNED'
+   AND start_week_index<=$2 AND expires_week_index>=$2 GROUP BY promotion_id
+ ), staff AS (
+  SELECT promotion_id,sum(weekly_salary)::double precision AS cost
+  FROM ppw_staff_employments WHERE world_id=$1 AND status='ACTIVE'
+   AND start_week_index<=$2 AND expires_week_index>=$2 GROUP BY promotion_id
+ )
  SELECT p.promotion_id,p.management_mode,p.tier,
+  p.cash::double precision AS "cashReserve",
+  p.weekly_fixed_overhead::double precision+coalesce(payroll.cost,0)+coalesce(staff.cost,0)
+   AS "weeklyCommittedCost",
   p.media_reach AS "mediaReach",
   p.weekly_media_income::double precision AS "weeklyMediaIncome",
   p.weekly_sponsor_income::double precision AS "weeklySponsorIncome",
@@ -245,6 +258,8 @@ export async function settleCommercialWorldWeek(tx:SqlRows,worldId:string,
    WHERE d.world_id=p.world_id AND d.promotion_id=p.promotion_id
     AND d.status='ACTIVE') AS active_kinds
  FROM ppw_promotions p
+ LEFT JOIN payroll ON payroll.promotion_id=p.promotion_id
+ LEFT JOIN staff ON staff.promotion_id=p.promotion_id
  LEFT JOIN ppw_promotion_competition rivalry
   ON rivalry.world_id=p.world_id AND rivalry.promotion_id=p.promotion_id
  LEFT JOIN LATERAL (

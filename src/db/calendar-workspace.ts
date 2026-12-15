@@ -12,9 +12,10 @@ import type {SqlRows} from "./world-operations.js";
 import type {TransactionPool} from "./transaction.js";
 import {defaults,occurrences,seriesDue,dateAt,validateSchedule,validateSeries,weekIndex,
  type ShowSeries} from "../domain/show-calendar.js";
-import {premiumPolicy,projectYearEvents,scheduledSeriesOnWeek,
+import {premiumPolicy,projectYearEvents,recommendedPremiumCount,scheduledSeriesOnWeek,
  suggestedAnnualPremiumEvents,type AnnualPremiumEvent}
  from "../domain/annual-premium-plan.js";
+import type {RightHandCharacter} from "../domain/right-hand.js";
 import type {StandingTier} from "../domain/annual-promotion-standing.js";
 import {commercialCompanyName} from "../domain/commercial-offers.js";
 import {decodeAnnualPremiumSnapshot,plansMap}
@@ -41,6 +42,9 @@ export interface PremiumCalendarEdition{
  customPoster?:CustomPpvPoster;
 }
 type Owner={name:string;tier:StandingTier;year:number;week:number;
+ cash:number;weekly_net:number|null;overhead:number;distress:string|null;mean_ppv_net:number|null;
+ right_hand_character:RightHandCharacter|null;
+ prior_tier:StandingTier|null;
  premium_plan_start_year:number;revision:string|number;
  booking_open:boolean;cadence:number;major_interval:number|null;annual_plans:unknown;annual_posters:AnnualPosterAttachment[];event_poster:string|null;broadcast_package:string|null;
  broadcast_slot:{offerCode:string;day:number|null;hour:number|null;startWeekIndex:number;endWeekIndex:number}|null};
@@ -55,6 +59,18 @@ async function owner(tx:SqlRows,scope:CalendarScope):Promise<Owner>{
   throw new Error("Invalid show calendar identity");
  const rows=await tx.query<Owner>([
  "SELECT p.name,p.tier,w.year,w.week,w.premium_plan_start_year,w.revision,",
+ "p.cash::float8 AS cash,p.last_weekly_net::float8 AS weekly_net,",
+ "coalesce(p.weekly_fixed_overhead,0)::float8 AS overhead,p.financial_distress AS distress,",
+ "(SELECT character FROM ppw_right_hand_preferences WHERE world_id=w.world_id",
+ "AND promotion_id=p.promotion_id AND player_id=$3) AS right_hand_character,",
+ "(SELECT avg(recent.net_result)::float8 FROM (SELECT e.net_result FROM ppw_show_economics e",
+ "JOIN ppw_booking_drafts b ON b.world_id=e.world_id AND b.draft_id=e.show_id",
+ "WHERE e.world_id=w.world_id AND e.promotion_id=p.promotion_id AND b.booking_class='PREMIUM'",
+ "AND (e.year,e.week)<(w.year,w.week) AND e.year>=greatest(1,w.year-1)",
+ "ORDER BY e.year DESC,e.week DESC,e.show_id LIMIT 4) recent) AS mean_ppv_net,",
+ "(SELECT l.payload->>'fromTier' FROM ppw_ledger_events l WHERE l.world_id=w.world_id",
+ "AND l.year=w.year-1 AND l.week=52 AND l.event_type='PROMOTION_TIER_CHANGED'",
+ "AND l.payload->>'promotionId'=p.promotion_id LIMIT 1) AS prior_tier,",
  "(w.phase='OPEN' AND w.next_lock_at>clock_timestamp()) AS booking_open,",
  "p.event_cadence_weeks AS cadence,w.major_event_interval_weeks AS major_interval,",
   "(SELECT style FROM ppw_kp_event_poster_styles WHERE player_id=$3) AS event_poster,",
@@ -349,7 +365,13 @@ export async function readPromotionCalendar(pool:TransactionPool,scope:CalendarS
    events:projectYearEvents(series,year,ownerPlans),
    suggested:suggestedAnnualPremiumEvents(series,owned.tier,year,owned.name)
   }));
+  const recommended=recommendedPremiumCount(owned.tier,{
+   cash:owned.cash,weeklyNet:owned.weekly_net,fixedOverhead:owned.overhead,distress:owned.distress,
+   meanNet:owned.mean_ppv_net,meanDemand:null,availableTalent:0
+  });
   return {annual:{tier:owned.tier,policyStartYear:owned.premium_plan_start_year,
+   recommended,character:owned.right_hand_character,
+   recentPpvNet:owned.mean_ppv_net,previousCap:owned.prior_tier?premiumPolicy(owned.prior_tier).maximum:null,
    policy:premiumPolicy(owned.tier),
     years:annualYears},worldWeeks,bookings,premiumEditions,annualPosters:owned.annual_posters,
      eventPosterStyle:owned.event_poster,
