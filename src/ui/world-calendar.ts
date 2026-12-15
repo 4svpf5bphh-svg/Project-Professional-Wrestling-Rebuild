@@ -219,13 +219,14 @@ export function mountWorldCalendar(root:HTMLElement,port:CalendarPort,back:()=>v
    yearChosen=data.year;
   return data.annual.years.find(x=>x.year===yearChosen)??null;
  }
- function chosenExisting(row:NonNullable<ReturnType<typeof yearData>>){
-  return row.confirmed?row.events:undefined;
+ function isProtectedYear(row:NonNullable<ReturnType<typeof yearData>>){
+  return !!data?.annual&&(row.year<(data.annual.policyStartYear??1)||
+   row.year===data.year&&data.week>1&&!row.confirmed);
  }
  function yearEvents(year:number):AnnualPremiumEvent[]{
   const yearRow=data?.annual?.years.find(x=>x.year===year);
   if(!yearRow)return [];
-  return yearlyDrafts.get(year)??(yearRow.confirmed?yearRow.events:yearRow.suggested);
+  return yearlyDrafts.get(year)??(yearRow.confirmed||isProtectedYear(yearRow)?yearRow.events:yearRow.suggested);
  }
  function changeYearEvent(year:number,week:number,seriesId:string|null){
   if(premiumEdition(year,week)){
@@ -290,7 +291,7 @@ export function mountWorldCalendar(root:HTMLElement,port:CalendarPort,back:()=>v
   try{
    validateAnnualPremiumEvents({year:selected.year,tier:annual.tier,events,
     series:data.series,originalName:data.promotionName,
-    existing:chosenExisting(selected),
+    existing:selected.confirmed?selected.events:undefined,
     next:annual.years.find(x=>x.year===selected.year+1&&x.confirmed)?.events,
     grandfathered:(data.premiumEditions??[]).filter(e=>e.year===selected.year)
      .map(e=>({week:e.week,seriesId:e.showSeriesId,name:e.showName})),
@@ -342,14 +343,13 @@ export function mountWorldCalendar(root:HTMLElement,port:CalendarPort,back:()=>v
   }
   rootSection.append(years);
   const events=yearEvents(chosen.year);
-  const lockedCurrent=chosen.year<(data.annual.policyStartYear??1)||
-   chosen.year===data.year&&data.week>1&&!chosen.confirmed;
+  const lockedCurrent=isProtectedYear(chosen);
   const canEdit=data.canEdit&&!!port.saveAnnual&&!lockedCurrent&&!busy;
   const dated=new Map(events.map(x=>[x.week,x]));
   const cap=annual.policy.maximum,recommended=annual.recommended??annual.policy.recommended;
   const committed=chosen.confirmed||lockedCurrent;
   rootSection.append(node("p",
-   (chosen.confirmed?"Confirmed for Year ":"Suggested for Year ")+chosen.year+" · "+
+   (lockedCurrent?"Protected Year ":chosen.confirmed?"Confirmed for Year ":"Suggested for Year ")+chosen.year+" · "+
    events.length+" of "+cap+" dates · "+Math.max(0,cap-events.length)+" remaining",
    "ppw-calendar-year-count"));
   rootSection.append(node("p","Recommended for your finances: "+recommended+
@@ -393,7 +393,7 @@ export function mountWorldCalendar(root:HTMLElement,port:CalendarPort,back:()=>v
    for(let i=1;i<=13;i++){
     const week=quarter*13+i,edition=dated.get(week);
     const scheduled=yearWeekEvents({year:chosen.year,week,series:data.series,
-     annualEvents:events,annualConfirmed:chosen.confirmed,
+     annualEvents:events,annualConfirmed:committed,
      bookings:data.bookings??[],premiumEditions:data.premiumEditions??[]});
     const ppv=scheduled.find(e=>e.eventType==="MAJOR");
     const television=scheduled.filter(e=>e.eventType==="REGULAR");
@@ -445,7 +445,7 @@ export function mountWorldCalendar(root:HTMLElement,port:CalendarPort,back:()=>v
    const offset=idx-weekIndex(data.year,data.week);
    const inBookingWindow=offset>=0&&offset<=6;
    const items=yearWeekEvents({year:chosen.year,week:focusWeek,
-    series:data.series,annualEvents:events,annualConfirmed:chosen.confirmed,
+    series:data.series,annualEvents:events,annualConfirmed:committed,
     bookings:data.bookings??[],premiumEditions:data.premiumEditions??[]});
    const focus=node("section","","ppw-calendar-week-focus");
    focus.setAttribute("aria-label","Week "+focusWeek+" shows and booking");

@@ -1,3 +1,7 @@
+## 2026-12-15 — MPR10.1 saved calendar and signed verification
+
+The calendar displays actual protected dates for a grandfathered year while next-year suggestions remain editable. The authenticated two-manager Genesis journey passed in Chromium, including separate Brick/Syble preferences, promoter portrait, talent sharing and certified cards. A saved-format dry run held CWA, a custom ROH series and a confirmed NXT year while proposing the four approved AI alias calendars. Review the [annual comparison and captures](mpr10-1/EVIDENCE.md). Both hosted gates must pass on the branch tip before release review.
+
 ## 2026-12-15 — MPR10.1 matched annual evidence
 
 Released and candidate genuine Genesis both completed 52 weeks, with 416 certified regular shows each. The candidate delivered all 53 distinct PPV slots versus 77 PPVs in the release, including the existing Chamber-unavailable alternative. Closing cash was $208.39M versus $224.04M. All 13 promotions stayed active and healthy, and all cash reconciled. TNA closed at $3.78M versus $9.64M and needs owner review. Signed Chromium film, calendar guidance and public dossier captures are in [MPR10.1 evidence](mpr10-1/EVIDENCE.md). The authentic hosted opening-week check now verifies NJPW’s additional certified Wrestle Kingdom alongside the 13 regular shows and both player-authored cards. Resume from the branch tip and check both exact-tip hosted workflows.

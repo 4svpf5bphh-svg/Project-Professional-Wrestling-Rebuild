@@ -119,11 +119,16 @@ test("ongoing save keeps its original year untouched and opens next-year PPV pla
  await page.route("**/api/card",route=>{
   const p=route.request().postDataJSON();
   if(p.method!=="calendar"){writes++;throw Error("Unexpected calendar mutation");}
-  return route.fulfill({json:calendar(4,false,suggested,36)});
+  const view=calendar(4,false,suggested,36);
+  view.annual.policyStartYear=2;
+  view.annual.years[0]!.events=[{seriesId:"premium",week:4},{seriesId:"premium",week:16}];
+  return route.fulfill({json:view});
  });
  await page.goto("/#/calendar");
  await expect(page.getByRole("button",{name:"Year 1",exact:true})).toHaveAttribute("aria-pressed","true");
  await expect(page.getByText(/This year's existing dates stay protected/)).toBeVisible();
+ await expect(page.getByRole("button",{name:"Year 1 week 4 — CWA Premium + CWA Weekly"})).toBeVisible();
+ await expect(page.getByRole("button",{name:"Year 1 week 12 — CWA Weekly"})).toBeVisible();
  await page.getByRole("button",{name:"Year 2",exact:true}).click();
  await expect(page.getByText("Suggested for Year 2")).toBeVisible();
  await expect(page.getByRole("button",{name:"Confirm Year 1"})).toHaveCount(0);

@@ -55,3 +55,4 @@ Use one integrated candidate, targeted tests then standard Verify rebuild and au
 - B integrated into fresh Genesis, human annual plan and AI Week 52. See the release candidate evidence for verification.
 - C owner media is deployable, screened wrestler and Legend overlays await individual approval.
 - E local matched comparison and exact-tip hosted verification remain active.
+- Matched authentic 52-week simulation and signed Chromium gameplay passed. Financial review and exact-tip hosted status are in [EVIDENCE.md](mpr10-1/EVIDENCE.md).

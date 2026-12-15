@@ -7,6 +7,8 @@ on:
       - "src/domain/annual-premium-plan.ts"
       - "src/domain/universe-content-mapping.ts"
       - "src/db/annual-premium-calendar.ts"
+      - "src/ui/world-calendar.ts"
+      - "tests/browser/annual-premium-year-planner.spec.ts"
       - "scripts/playtest-export-original.ts"
       - "src/domain/original-main-fresh-export.ts"
       - "src/domain/original-genesis-projection.ts"
@@ -73,6 +75,9 @@ on:
       - "src/db/show-economics.ts"
       - "src/db/living-world-career-settlement.ts"
   workflow_dispatch:
+concurrency:
+  group: authentic-genesis-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
