@@ -51,6 +51,16 @@ export function compareCommercialTie(context:ArbitrationContext,code:string,a:st
  const first=rank(a),second=rank(b);
  return first<second?-1:first>second?1:0;
 }
+/** A live legacy broadcasting package is an available alternative, not a
+ * sunk cost. The automatic booker should not voluntarily surrender guaranteed
+ * weekly income for a lower replacement. Actual cancellation/expiry still
+ * settles normally; zero-income promotions can compete for new opportunities.
+ * Human offers, partner valuation, mandates and scarcity remain unchanged. */
+export function acceptableAiCommercialOffer(p:CommercialEvidence,offer:CommercialOffer):boolean{
+ return offer.kind!=="BROADCAST"||p.weeklyMediaIncome===null||
+  offer.weeklyIncome>=p.weeklyMediaIncome;
+}
+
 export function awardAiCommercialPartners<T extends AiCommercialCandidate>(
  candidates:readonly T[],occupied:ReadonlySet<string>,context:ArbitrationContext
 ):AiCommercialAward<T>[]{
@@ -61,7 +71,7 @@ export function awardAiCommercialPartners<T extends AiCommercialCandidate>(
    if(occupied.has(code))continue;
    const bidders=qualified.flatMap(({promotion,offers})=>{
     if(promotion.active_kinds.includes(kind))return [];
-    const offer=offers.find(o=>o.code===code);
+    const offer=offers.find(o=>o.code===code&&acceptableAiCommercialOffer(promotion,o));
     return offer?[{promotion,offer,score:commercialPartnerFit(promotion,code)}]:[];
    });
    if(!bidders.length)continue;
