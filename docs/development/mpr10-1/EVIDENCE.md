@@ -1,3 +1,6 @@
+## MPR10.1 final affordability candidate — 15 December
+Matched annual run [49621838738](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/49621838738), artifact 16919720379, succeeded at gameplay commit cdada5cd29e673bd32c1a83495c5703e5332e203. World closing cash $219,745,890 vs released $224,037,953, blanket safeguard $293,539,094; WWE $84,134,784, AEW $26,008,346, NJPW $33,065,080, TNA $9,656,204, STARDOM $12,857,879. TNA regression corrected, no excess World wealth. Affordability rule accepted as candidate, no gameplay formula change in follow-up. Integrated run 49621756517 failed one existing auction test: fixture $5m cash and 50 signed talent per AI cannot afford lower guarantees, so sponsor only correctly signed. Preserve original competition assertions with explicitly affordable reserves for both bidders, add disposable PostgreSQL regression for declining then accepting same class of lower guarantee as actual reserves change. Verify exact-tip full rebuild plus authentic Genesis, including annual simulation; no release yet. MPR11 commercial expansion remains separate. No production/reset/cron.
+ 
 # MPR10.1 release candidate evidence
 
 ## Checkpoints

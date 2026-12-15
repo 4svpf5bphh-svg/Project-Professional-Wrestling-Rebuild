@@ -4,6 +4,9 @@ on:
     paths:
       - ".github/workflows/verify-original-genesis.yml"
       - "src/domain/owner-roster-exclusions.ts"
+      - "src/domain/commercial-ai-market.ts"
+      - "src/db/weekly-commercial-settlement.ts"
+      - "tests/commercial-deals-postgres.test.ts"
       - "src/domain/annual-premium-plan.ts"
       - "src/domain/universe-content-mapping.ts"
       - "src/db/annual-premium-calendar.ts"
