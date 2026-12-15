@@ -18,6 +18,9 @@
    - Collected 17 freely licensed Commons portraits staged as `480x624` WebP (`ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL`), including P1 CWA (`Cara Noir`, `MIRAI`), P2 Live managers (`Paul Heyman`, `Prince Nana`), AEW (2), ROH (3), CMLL (8).
    - Flagged 3 fictional/custom identities (`Aria Voss`, `Rex Rhodes`, `Iziah Hunter`) as `FICTIONAL_CUSTOM`.
    - Caught 1 duplicate-image collision in AEW as `AMBIGUOUS_IDENTITY` and 3 CMLL `NO_ASSET`.
+2. **Batch 2 — P2 Contracted at Genesis: NJPW (42 identities)**:
+   - Collected 32 freely licensed Commons portraits staged as `480x624` WebP (`ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL`), 10 `NO_ASSET`.
+   - Cumulative missing track: 49 `ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL`, 3 `FICTIONAL_CUSTOM`, 1 `AMBIGUOUS_IDENTITY`, 13 `NO_ASSET`, 238 `PENDING`.
 
 ## Next Unfinished Batch
-- P2 Contracted at Genesis: NJPW (42), NXT (42), STARDOM (32), WWE (27), TNA Wrestling (22), then P3 Market (115), then External Verification (344), then Legend Restorations (11).
+- P2 Contracted at Genesis: NXT (42), STARDOM (32), WWE (27), TNA Wrestling (22), then P3 Market (115), then External Verification (344), then Legend Restorations (11).

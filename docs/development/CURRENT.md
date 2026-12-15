@@ -1,3 +1,7 @@
+## 2026-12-15 — MPR10.1-A Batch 2: P2 NJPW (42 identities)
+
+Completed Batch 2 (P2 NJPW, 42 identities): 32 `ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL`, 10 `NO_ASSET`. Cumulative missing track (66/304 processed): 49 `ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL` staged outside live bundle, 3 `FICTIONAL_CUSTOM`, 1 `AMBIGUOUS_IDENTITY`, 13 `NO_ASSET`, 238 missing pending; 344 external pending; 11 Legend restorations pending. See [progress ledger](mpr10-1/portraits/PROGRESS.md). Next: P2 NXT (42).
+
 ## 2026-12-15 — MPR10.1-A Batch 1: pipeline, tests, P1 CWA, Live additions, AEW, ROH, CMLL
 
 Built and tested the reusable portrait collector (`scripts/mpr10-1-portrait-collector.mts`), safe ZIP offline bulk importer (`scripts/mpr10-1-portrait-bulk-import.mts`), shared pipeline library (`scripts/lib/portrait-pipeline.ts`), and fixture tests (`tests/mpr10-1-portrait-pipeline.test.ts`, 21/21 portrait tests + `typecheck` passed). Completed Batch 1 (24 missing identities: P1 CWA 2/2 Cara Noir & MIRAI, P2 Live additions 2/2 managers + 3 `FICTIONAL_CUSTOM`, AEW 2 eligible + 1 duplicate-guard `AMBIGUOUS_IDENTITY`, ROH 3/3, CMLL 8/11 + 3 `NO_ASSET`). Cumulative: 17 `ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL` staged outside live bundle, 3 `FICTIONAL_CUSTOM`, 1 `AMBIGUOUS_IDENTITY`, 3 `NO_ASSET`, 280 missing pending, 344 external pending, 11 Legend restorations pending. See [progress ledger](mpr10-1/portraits/PROGRESS.md). Next: P2 NJPW (42).

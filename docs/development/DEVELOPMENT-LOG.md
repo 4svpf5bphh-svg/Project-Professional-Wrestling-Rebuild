@@ -1,3 +1,7 @@
+## 2026-12-15 — MPR10.1-A Batch 2: P2 NJPW (42 identities)
+
+Collected P2 NJPW (42 identities): 32 freely licensed Commons portraits staged as `480x624` WebP pending owner approval, 10 `NO_ASSET`. Cumulative: 49 staged eligible, 3 `FICTIONAL_CUSTOM`, 1 `AMBIGUOUS_IDENTITY`, 13 `NO_ASSET`, 238 missing pending. Next: P2 NXT (42).
+
 ## 2026-12-15 — MPR10.1-A Batch 1: portrait pipeline, tests, and initial source batch
 
 Implemented reusable resumable collector, offline safe ZIP bulk importer (dry-run, path traversal/size/duplicate/ambiguity guards, WebP 480x624 conversion, idempotence, approval gate, rollback), and fixture tests (21/21 passed, `typecheck` clean). Completed Batch 1 (24 missing identities: P1 CWA, P2 Live additions, AEW, ROH, CMLL) -> 17 freely licensed Commons portraits staged pending owner approval, 3 `FICTIONAL_CUSTOM`, 1 `AMBIGUOUS_IDENTITY`, 3 `NO_ASSET`. Immutable source CSVs unchanged; no production or live bundle modifications. Next: P2 NJPW (42).
