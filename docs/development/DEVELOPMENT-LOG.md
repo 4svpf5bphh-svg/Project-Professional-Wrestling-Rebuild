@@ -1,3 +1,7 @@
+## 2026-12-15 — MPR10.1 hosted and mobile checkpoint
+
+Authentic original-main Genesis passed on `f3c98f393629b273d7b83113055f0c5f52b78c72`, including its full 52-week annual run and both signed Chromium and WebKit journeys. The mobile Industry fixture now expects the approved Vince McMahon persona and verifies portrait decoding in the dossier and Promoter Relations. That targeted fixture passed in Chromium. Recheck both workflows on the latest verified tip.
+
 ## 2026-12-15 — MPR10.1 saved calendar and signed verification
 
 The calendar displays actual protected dates for a grandfathered year while next-year suggestions remain editable. The authenticated two-manager Genesis journey passed in Chromium, including separate Brick/Syble preferences, promoter portrait, talent sharing and certified cards. A saved-format dry run held CWA, a custom ROH series and a confirmed NXT year while proposing the four approved AI alias calendars. Review the [annual comparison and captures](mpr10-1/EVIDENCE.md). Both hosted gates must pass on the branch tip before release review.

@@ -227,12 +227,12 @@ test("MPR10 C3 + A2 + B3: two-tab News, Rival Promoter Dossier (Industry & Relat
     worldName:"Genesis",year:1,week:8,worldRevision:14,phase:"OPEN",nextLockEpoch:Date.now()/1000+5000,
     kpBalance:120,ownPromotionId:"promo-cwa",ownPromotionName:"Northstar Pro",
     promotions:[
-     {promotionId:"promotion-001",name:"WWE",tier:"GLOBAL",ownerName:"Jordan Hayes",rank:1,
-      mediaReach:89,homeMarket:"North District",managementMode:"AI",
+     {promotionId:"promotion-001",name:"WWE",tier:"GLOBAL",ownerName:"Vince McMahon",rank:1,
+      mediaReach:89,homeMarket:"North District",managementMode:"AI",humanControlled:false,
       publicIdentity:"Star-driven wrestling",latestCompletedWeekIndex:6,
       recentAverageCrowd:83.4,recentShowCount:8,isYours:false},
      {promotionId:"promo-cwa",name:"Northstar Pro",tier:"INDEPENDENT",ownerName:"Test Promoter",rank:9,
-      mediaReach:22,homeMarket:"River Market",managementMode:"HUMAN",
+      mediaReach:22,homeMarket:"River Market",managementMode:"HUMAN",humanControlled:true,
       publicIdentity:null,latestCompletedWeekIndex:6,recentAverageCrowd:74.2,recentShowCount:4,isYours:true}
     ],
     headlines:[],
@@ -277,16 +277,18 @@ test("MPR10 C3 + A2 + B3: two-tab News, Rival Promoter Dossier (Industry & Relat
 
  // 2. Rival Promoter Dossier from Industry (zero extra queries!)
  await page.goto("/#/industry");
- const readsAfterLoad=industryReads;
  const wweCard=page.locator(".ppw-industry-company").first();
+ await expect(wweCard).toBeVisible();
+ const readsAfterLoad=industryReads;
  await wweCard.locator("summary").click();
  await wweCard.getByRole("button",{name:"Promoter dossier"}).click();
- const dossier=page.getByRole("dialog",{name:/Jordan Hayes · Promoter dossier/});
+ const dossier=page.getByRole("dialog",{name:/Vince McMahon · Promoter dossier/});
  await expect(dossier).toBeVisible();
  await expect(dossier).toContainText("on-screen leadership");
  await expect(dossier).not.toContainText("TKO Group Holdings");
  await expect(dossier).not.toContainText("Private rehearsal");
- await expect(dossier).toContainText("Star-driven wrestling");
+ await expect(dossier).toContainText("Commanding showman");
+ await expect(dossier.locator(".ppw-promoter-portrait")).toHaveJSProperty("naturalWidth",480);
  await expect(dossier).toContainText("Monday Night Raw");
  expect(industryReads).toBe(readsAfterLoad);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
@@ -299,10 +301,11 @@ test("MPR10 C3 + A2 + B3: two-tab News, Rival Promoter Dossier (Industry & Relat
  const rel=page.getByRole("dialog",{name:"Promoter Relations"});
  await expect(rel).toBeVisible();
  await rel.getByRole("button",{name:"Promoters"}).click();
- await expect(rel).toContainText("Jordan Hayes · WWE");
+ await expect(rel).toContainText("Vince McMahon · WWE");
+ await expect(rel.locator(".ppw-relations-promoter-portrait")).toHaveJSProperty("naturalWidth",480);
  await rel.getByRole("button",{name:"Dossier"}).click();
- await expect(page.getByRole("dialog",{name:/Jordan Hayes · Promoter dossier/})).toBeVisible();
- await page.getByRole("dialog",{name:/Jordan Hayes · Promoter dossier/}).getByRole("button",{name:"Close"}).click();
+ await expect(page.getByRole("dialog",{name:/Vince McMahon · Promoter dossier/})).toBeVisible();
+ await page.getByRole("dialog",{name:/Vince McMahon · Promoter dossier/}).getByRole("button",{name:"Close"}).click();
  await rel.getByRole("button",{name:"Close"}).click();
 
  // 4. Borderless milestone cinematic playback (five-star)

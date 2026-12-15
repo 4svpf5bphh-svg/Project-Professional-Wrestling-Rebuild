@@ -53,6 +53,10 @@ All 53 planned PPV slots certified. WWE's Week 9 retained the existing transpare
 
 Local certified-week SQL samples for Weeks 1, 13 and 52 were 1,511 / 1,483 / 640 statements on released MPR10 versus 1,565 / 1,414 / 740 on the candidate. Result rows were 7,111 / 7,806 / 5,994 versus 7,458 / 7,426 / 6,427. The Year 2 plan uses two batched SQL statements at rollover. The certified show mix and resulting match work also differ across the sampled weeks. In the separate matched 13-company signed Chromium navigation sample, both builds used 12 HTTP requests, 67 SQL statements, 113 result rows, zero row writes, no idle app requests and zero provider calls. JSON response bytes were 65,931 versus 66,242. These are local workload measures, not billed Neon usage.
 
+## Hosted checks
+
+The complete authentic Genesis workflow [49555724342](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/49555724342) passed on `f3c98f393629b273d7b83113055f0c5f52b78c72`, including the 52-week annual check and four signed Chromium and WebKit journeys. The exact final candidate must pass [Verify rebuild](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/workflows/verify.yml?query=branch%3Amultiplayer-readiness%2Fmpr10-1-authenticity-assets) and [Verify authentic original-main Genesis](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/workflows/verify-original-genesis.yml?query=branch%3Amultiplayer-readiness%2Fmpr10-1-authenticity-assets).
+
 ## Signed mobile evidence
 
 - Signed Chromium played Five-Star Club and The Awakening from the candidate build. Both were captured at 320, 390, and 430 CSS pixels. Controls, milestone reveal and existing playback preferences were exercised. [Five-Star at 390px](captures/five-star-390.png) · [Legend film at 390px](captures/legend-playing-390.png)
