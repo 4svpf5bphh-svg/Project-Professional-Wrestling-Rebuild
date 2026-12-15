@@ -5,7 +5,7 @@ SET LOCAL lock_timeout = '3s';
 ALTER TABLE ppw_promotions
  ADD COLUMN IF NOT EXISTS founding_media_reference bigint,
  ADD COLUMN IF NOT EXISTS founding_sponsor_reference bigint;
-DO $
+DO $founding_reference$
 BEGIN
  IF NOT EXISTS (SELECT 1 FROM pg_constraint
   WHERE conrelid='ppw_promotions'::regclass
@@ -17,5 +17,5 @@ BEGIN
    AND founding_sponsor_reference BETWEEN 1 AND 1000000000));
  END IF;
 END;
-$;
+$founding_reference$;
 COMMIT;

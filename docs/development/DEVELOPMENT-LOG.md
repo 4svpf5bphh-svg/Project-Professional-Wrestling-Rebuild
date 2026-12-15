@@ -1,3 +1,6 @@
+## MPR11 combined verification correction
+Exact merge 7eb9cc1 passed focused founding checks (49633740058); full/authentic runs 49633739983/49633739956 stopped at migration 0248 SQL syntax. The prior idempotency edit accidentally collapsed the dollar delimiters; use a named PostgreSQL dollar quote and preserve relation-scoped constraint guard. No gameplay change. Combined exact-tip full and authentic checks still required; MPR10.1 standalone both green. No production action.
+
 ## Consolidated MPR11 starting point — 15 December 2026
 MPR10.1 passed both exact release gates at c86725c5280d5c33a5212f462acb9c7a12d5aaca; all MPR11 work through 4992097eea45dd1eac5dcc000dcac6b9f9fa1d57 combined. MPR10.1 detailed history preserved in merge parent and docs/development/mpr10-1/EVIDENCE.md. Both branches' implementation and tests retained; combined exact-tip verification pending. Read docs/development/multiplayer-start/INTEGRATION-ASSIGNMENT.md before owner-authorised Codex launch. No production action.
 
