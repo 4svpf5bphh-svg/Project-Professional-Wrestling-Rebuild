@@ -1,5 +1,7 @@
 # PPW development
 
+**Latest active assignment, supersedes earlier A1/A2 and MPR10 handovers:** MPR10.1 final integration on existing branch, Personal Codex sole writer on owner launch. Read `docs/development/MPR10-1-FINAL-INTEGRATION.md` and latest CURRENT.md. Complete gameplay/media/verification; six exclusions reset-only; staged artwork approval-gated; no production or deployment.
+
 **Latest owner clarification (15 December):** The six roster exclusions apply only to fresh Genesis/the separately authorised multiplayer test reset. Preserve existing live World and do not run existing-world exclusion/retirement. Remove/disable unused unsafe adapter in next integration. Read latest CURRENT.md.
 
 **Latest scoped handover:** MPR10.1-A2 supersedes A1 collection completion instructions. Read `docs/development/mpr10-1/portraits/ANTIGRAVITY-A2.md`; six exact owner-directed exclusions only, history preserved, no production mutation. Antigravity sole writer on owner launch.

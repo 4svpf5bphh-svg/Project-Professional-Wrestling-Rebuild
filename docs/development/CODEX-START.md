@@ -1,3 +1,11 @@
+# PPW start/resume — MPR10.1 final integration
+
+## 2026-12-15 — MPR10.1 final integration commissioned for release preparation
+
+Portrait collection A1/A2 and follow-up complete at 657177762146ca53c68a0e94a1af6a44ea02d370; Verify rebuild 49535386639 passed. Owner requests release preparation; remaining development is [MPR10.1 final integration](MPR10-1-FINAL-INTEGRATION.md). Personal Codex sole writer once launched. Approved identity/PPV policy, Right Hand capacity guidance, AI expansion/contraction, ten approved portraits and two replacement films (one owner ZIP). 184 staged wrestler portraits and 9 Legend samples still approval-gated; missing artwork not a blocker. Six exclusions fresh Genesis/reset only; remove unsafe live adapter, preserve existing save. No production/deploy/reset/cron. Both mandatory exact-tip gates and matched annual evidence before separate release decision.
+
+Fetch existing branch, verify tip and worktree, read full assignment and latest handover. Do not redo portrait collection. Historical instructions below are superseded where conflicting.
+
 # Latest owner decision — reset-only roster exclusions
 
 ## 2026-12-15 — Owner decision: roster exclusions at multiplayer reset only
