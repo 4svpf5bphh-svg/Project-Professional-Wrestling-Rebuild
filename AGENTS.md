@@ -1,3 +1,7 @@
+# Isolated financial review assignment
+
+Read docs/development/mpr10-1/FINANCIAL-REVIEW-ASSIGNMENT.md. Do not resume unrelated implementation; this branch is analysis only.
+
 # PPW development
 
 **Latest active assignment, supersedes earlier A1/A2 and MPR10 handovers:** MPR10.1 final integration on existing branch, Personal Codex sole writer on owner launch. Read `docs/development/MPR10-1-FINAL-INTEGRATION.md` and latest CURRENT.md. Complete gameplay/media/verification; six exclusions reset-only; staged artwork approval-gated; no production or deployment.
