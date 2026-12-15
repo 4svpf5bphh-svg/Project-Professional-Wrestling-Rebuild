@@ -1,3 +1,7 @@
+## 2026-12-15 — MPR10.1-A portrait automation handoff
+
+MPR10 released PR #207 at 0fdf77847a6338456c73d3e6a5abd7ca9a9892e3, Vercel READY. Next scoped assignment is bulk portrait collection/restoration/import on `multiplayer-readiness/mpr10-1-authenticity-assets`; Antigravity first writer when owner launches. Read [assignment](mpr10-1/portraits/ANTIGRAVITY-ASSIGNMENT.md) and collection lists. 304 missing, 344 existing unassessed, 11 Legend restoration candidates. Commit/push every source or 25–50 identities, persist ledger and approved evidence; no production or new gameplay/calendar work. Ten promoter portraits approved; ZIP deferred to Codex. Other MPR10.1 decisions in issue #204 remain queued.
+
 ## 2026-12-14 — MPR10 Antigravity recovery / Codex continuation
 
 ## 2026-12-14 · MPR10 · hosted runner scope

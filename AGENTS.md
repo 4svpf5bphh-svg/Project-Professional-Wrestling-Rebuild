@@ -1,4 +1,6 @@
 # PPW development
+
+**Current branch-specific scope (supersedes historical MPR10 handovers below):** MPR10 is released. MPR10.1-A portrait collection only when owner launches; follow `docs/development/mpr10-1/portraits/ANTIGRAVITY-ASSIGNMENT.md`. Antigravity sole writer, push each batch. No production, calendar/gameplay expansion or unapproved art adoption.
 Preserve the released game, original wrestling mechanics and creative authority, multiplayer fairness and measured Neon economy. Reuse existing working code. Deliver complete playable features, not isolated scaffolding.
 
 Active roadmap: docs/development/ROAD-TO-MULTIPLAYER.md; MPR10 active checklist docs/development/MPR10-WRESTLING-UNIVERSE.md. Start with docs/development/CODEX-START.md and CURRENT.md; read latest DEVELOPMENT-LOG. Read relevant skills only.

@@ -1,3 +1,13 @@
+# PPW start/resume — MPR10.1-A portrait work
+
+## 2026-12-15 — MPR10.1-A portrait automation handoff
+
+MPR10 released PR #207 at 0fdf77847a6338456c73d3e6a5abd7ca9a9892e3, Vercel READY. Next scoped assignment is bulk portrait collection/restoration/import on `multiplayer-readiness/mpr10-1-authenticity-assets`; Antigravity first writer when owner launches. Read [assignment](mpr10-1/portraits/ANTIGRAVITY-ASSIGNMENT.md) and collection lists. 304 missing, 344 existing unassessed, 11 Legend restoration candidates. Commit/push every source or 25–50 identities, persist ledger and approved evidence; no production or new gameplay/calendar work. Ten promoter portraits approved; ZIP deferred to Codex. Other MPR10.1 decisions in issue #204 remain queued.
+
+Fetch origin and switch to the existing branch. Verify HEAD and clean worktree; use latest remote checkpoint and per-ID ledger, not the original planning SHA. Read AGENTS.md, CURRENT.md, DEVELOPMENT-LOG.md and the exact scoped assignment. Do not resume old MPR10 implementation. Only one writer at a time.
+
+## Historical handover (completed MPR10)
+
 # PPW start/resume — MPR10 The Wrestling Universe
 
 Fetch `multiplayer-readiness/mpr10-wrestling-universe` from origin, verify local HEAD equals remote tip and worktree clean. Based on released a320093b718228e50935066ad2d26913b3f74b59. Read AGENTS.md, top of CURRENT.md and DEVELOPMENT-LOG.md, [MPR10 checklist](MPR10-WRESTLING-UNIVERSE.md), issues #204 and #205. Complete all independent A–F work; gate only material content, balancing and unavailable owner assets. Keep single writer and coherent pushed handover across Antigravity/Codex. Approved film supplied separately; verify hash. No production, deployment, merge, live invites, reset, paid calls or cron. Do not commission independent assessment yet.
