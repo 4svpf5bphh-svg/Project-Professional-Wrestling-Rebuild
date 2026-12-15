@@ -27,6 +27,10 @@
 4. **Batch 4 — P2 Contracted at Genesis: STARDOM (32 identities)**:
    - Collected 28 freely licensed Commons portraits staged as `480x624` WebP (`ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL`), 4 `NO_ASSET`.
    - Cumulative missing track (140/304): 90 `ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL`, 1 `CANDIDATE_LINK_ONLY`, 3 `FICTIONAL_CUSTOM`, 1 `AMBIGUOUS_IDENTITY`, 45 `NO_ASSET`, 164 `PENDING`.
+5. **Batch 5 — P2 Contracted at Genesis: WWE (27) + TNA Wrestling (22) = 49 identities (completes all P1 & P2)**:
+   - WWE: 22 `ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL`, 5 `NO_ASSET`.
+   - TNA Wrestling: 15 `ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL`, 7 `NO_ASSET`.
+   - Cumulative missing track (189/304): 127 `ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL`, 1 `CANDIDATE_LINK_ONLY`, 3 `FICTIONAL_CUSTOM`, 1 `AMBIGUOUS_IDENTITY`, 57 `NO_ASSET`, 115 `PENDING` (all P3 Market).
 
 ## Next Unfinished Batch
-- P2 Contracted at Genesis: WWE (27) + TNA Wrestling (22), then P3 Market (115 in 3 batches), then External Verification (344), then Legend Restorations (11).
+- P3 Market (115 identities in 3 batches: 40 + 40 + 35), then External Verification (344), then Legend Restorations (11).

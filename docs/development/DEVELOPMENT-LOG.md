@@ -1,3 +1,7 @@
+## 2026-12-15 — MPR10.1-A Batch 5: P2 WWE (27) + TNA Wrestling (22)
+
+Completed P2 WWE (22 eligible, 5 `NO_ASSET`) and P2 TNA Wrestling (15 eligible, 7 `NO_ASSET`), finishing all 189 P1/P2 identities. Cumulative: 127 staged eligible, 1 candidate-only, 3 `FICTIONAL_CUSTOM`, 1 `AMBIGUOUS_IDENTITY`, 57 `NO_ASSET`, 115 P3 Market pending. Next: P3 Market batch 1/3 (40).
+
 ## 2026-12-15 — MPR10.1-A Batch 4: P2 STARDOM (32 identities)
 
 Collected P2 STARDOM (32 identities): 28 freely licensed Commons portraits staged pending approval, 4 `NO_ASSET`. Cumulative: 90 staged eligible, 1 candidate-only, 3 `FICTIONAL_CUSTOM`, 1 `AMBIGUOUS_IDENTITY`, 45 `NO_ASSET`, 164 missing pending. Next: P2 WWE (27) + TNA Wrestling (22).
