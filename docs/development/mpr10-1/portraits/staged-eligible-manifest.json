@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-15T11:37:37.411Z",
-  "count": 193,
+  "updatedAt": "2026-12-15T11:41:37.928Z",
+  "count": 194,
   "files": [
     {
       "stable_id": "person-0385",
@@ -3597,6 +3597,26 @@
       "source_page": "https://commons.wikimedia.org/wiki/File:2023.11.04-titan_(cropped).jpg",
       "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/2023.11.04-titan_%28cropped%29.jpg/960px-2023.11.04-titan_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "author": "ハイエナジー",
+      "licence": "CC BY-SA 4.0",
+      "rights_evidence": "COMMONS_FREE_LICENCE:CC BY-SA 4.0",
+      "identity_confidence": "high",
+      "status": "ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL",
+      "approved": false
+    },
+    {
+      "stable_id": "person-0363",
+      "name": "Turbo Floyd",
+      "track": "missing",
+      "preferred_filename": "turbo-floyd-portrait.webp",
+      "local_file": "docs/development/mpr10-1/portraits/staged-eligible/turbo-floyd-portrait.webp",
+      "sha256": "62695031fd39d2758ceb6a372de23c68154181ff153dc5160c70ba43ada8eadd",
+      "width": 480,
+      "height": 624,
+      "bytes": 66710,
+      "blur_score": 38.32,
+      "source_page": "https://commons.wikimedia.org/wiki/File:Turbo_Floyd_(cropped).jpg",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Turbo_Floyd_%28cropped%29.jpg/960px-Turbo_Floyd_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "author": "KMcWrestling Photography",
       "licence": "CC BY-SA 4.0",
       "rights_evidence": "COMMONS_FREE_LICENCE:CC BY-SA 4.0",
       "identity_confidence": "high",

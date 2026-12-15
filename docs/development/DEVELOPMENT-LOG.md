@@ -1,3 +1,7 @@
+## 2026-12-15 — MPR10.1-A2 Batch 3: Official promotion roster sweep & solo hardening
+
+Hardened `evaluateCandidateQuality` to require file-title confirmation (catching opponent-caption mismatch on Isiah Kassidy), recovered visually verified solo portrait for Turbo Floyd (184 clean staged), and swept 6 accessible official promotion roster indexes (matching 9 unresolved/needs-correction identities to official profile references as `CANDIDATE_LINK_ONLY`). 11/11 tests + `typecheck` passed. Next: Legend restoration framing overhaul.
+
 ## 2026-12-15 — MPR10.1-A2 Batch 2: Visual audit of all 9 sheets & collector hardening
 
 Visually audited all 204 retained staged candidates; moved 21 defective/multi-person/wrong-persona/blurry items to `staged-questionable/` (`NEEDS_CORRECTION`), retaining 183 visually clean candidates. Hardened `evaluateCandidateQuality` and added failure-pattern regression tests (11/11 passed, `typecheck` clean). Next: official promotion roster source pass + solo Commons replacements.

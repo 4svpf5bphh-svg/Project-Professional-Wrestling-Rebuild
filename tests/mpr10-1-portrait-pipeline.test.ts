@@ -289,6 +289,17 @@ test("hardened A2 candidate quality filter rejects engravings, stamps, masks-onl
     evaluateCandidateQuality({ wrestlerName: "Oskar", fileTitle: "Oskar Schindler portrait.jpg", description: "Businessman", width: 600, height: 800 }).accepted,
     false,
   );
+  // Opponent-caption mismatch: photo of Daniel Garcia mentioning Isiah Kassidy in description must be rejected
+  assert.equal(
+    evaluateCandidateQuality({
+      wrestlerName: "Isiah Kassidy",
+      fileTitle: "Daniel Garcia, May 2024 03 (cropped).jpg",
+      description: "AEW wrestler Daniel Garcia facing Isiah Kassidy",
+      width: 600,
+      height: 800,
+    }).accepted,
+    false,
+  );
   // Genuine solo wrestling portrait passes
   assert.equal(
     evaluateCandidateQuality({ wrestlerName: "Cara Noir", fileTitle: "Cara Noir Progress Wrestling 2022.jpg", description: "British professional wrestler Cara Noir", width: 600, height: 800 }).accepted,

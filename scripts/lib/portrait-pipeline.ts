@@ -329,7 +329,7 @@ export function evaluateCandidateQuality(opts: {
   const nameTokens = normalizeNameKey(opts.wrestlerName)
     .split(" ")
     .filter((t) => t.length >= 2);
-  const normCombined = normalizeNameKey(combined);
+  const normTitle = normalizeNameKey(title);
   const hasWrestling = Boolean(opts.fromVerifiedWrestlingArticle) || WRESTLING_CONTEXT_RE.test(combined);
 
   if (!hasWrestling) {
@@ -339,9 +339,9 @@ export function evaluateCandidateQuality(opts: {
     if (nameTokens.length === 0) {
       return { accepted: false, reason: "Rejected: empty wrestler name" };
     }
-    const allTokensMatch = nameTokens.every((t) => normCombined.includes(t));
-    if (!allTokensMatch) {
-      return { accepted: false, reason: "Rejected: single-word or partial name match without full identity confirmation" };
+    const allTokensMatchTitle = nameTokens.every((t) => normTitle.includes(t));
+    if (!allTokensMatchTitle) {
+      return { accepted: false, reason: "Rejected: wrestler name not confirmed in file title (prevents opponent-caption mismatch)" };
     }
     if (nameTokens.length === 1 && !WRESTLING_CONTEXT_RE.test(combined)) {
       return { accepted: false, reason: "Rejected: single-word name requires explicit wrestling context" };
