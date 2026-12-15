@@ -1,3 +1,7 @@
+# Current isolated assignment
+
+MPR11 founding roster balancing — Gemini Neon. Read `docs/development/multiplayer-start/FOUNDING-BALANCE-ASSIGNMENT.md` first. This scope supersedes earlier unrelated instructions on this branch. Do not resume MPR10.1 gameplay, modify other branches or deploy. Only one writer.
+
 # PPW development
 
 **Latest active assignment, supersedes earlier A1/A2 and MPR10 handovers:** MPR10.1 final integration on existing branch, Personal Codex sole writer on owner launch. Read `docs/development/MPR10-1-FINAL-INTEGRATION.md` and latest CURRENT.md. Complete gameplay/media/verification; six exclusions reset-only; staged artwork approval-gated; no production or deployment.
