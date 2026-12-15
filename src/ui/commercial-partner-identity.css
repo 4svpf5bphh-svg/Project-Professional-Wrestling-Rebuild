@@ -63,3 +63,23 @@
  margin:0;overflow-wrap:anywhere;color:#b9d7e7;font-size:.76rem;line-height:1.32;
 }
 .ppw-network-facts .ppw-network-occupancy[data-occupied="true"] { color:#ffdc91 }
+
+/* MPR11 commercial personalities; local insignia, no asset requests. */
+.ppw-commercial-brand[data-code="BROADCAST_BUFFER"]{--partner-bg:#192b54;--partner-fg:#9dc9ff}
+.ppw-commercial-brand[data-code="BROADCAST_FIGHTLOCAL"]{--partner-bg:#213f32;--partner-fg:#b7edaa}
+.ppw-commercial-brand[data-code="BROADCAST_404"]{--partner-bg:#39314a;--partner-fg:#f3a9e5}
+.ppw-commercial-brand[data-code="BROADCAST_SLAMCAST"]{--partner-bg:#442720;--partner-fg:#ffd0a3}
+.ppw-commercial-brand[data-code="BROADCAST_PINNACLE"]{--partner-bg:#263852;--partner-fg:#b8e5ff}
+.ppw-commercial-brand[data-code="BROADCAST_DOMINION"]{--partner-bg:#412b19;--partner-fg:#f9db9b}
+.ppw-commercial-brand[data-code="SPONSOR_BARE_MINIMUM"]{--partner-bg:#254135;--partner-fg:#c7ed92}
+.ppw-commercial-brand[data-code="SPONSOR_FINE_PRINT"]{--partner-bg:#223d42;--partner-fg:#a5e9d4}
+.ppw-commercial-brand[data-code="SPONSOR_MEATISH"]{--partner-bg:#4c2a20;--partner-fg:#ffd18a}
+.ppw-commercial-brand[data-code="SPONSOR_NO_CLAIMS"]{--partner-bg:#243b54;--partner-fg:#b4d8ff}
+.ppw-commercial-brand[data-code="SPONSOR_TAP_OUT"]{--partner-bg:#4b3715;--partner-fg:#ffe38c}
+.ppw-commercial-brand[data-code="SPONSOR_INFLUENZR"]{--partner-bg:#40294f;--partner-fg:#f9b7f0}
+.ppw-commercial-brand[data-code="SPONSOR_UNSTABLE"]{--partner-bg:#3a421b;--partner-fg:#e5ff87}
+.ppw-commercial-brand[data-code="SPONSOR_BIG_PHARMA"]{--partner-bg:#293d3d;--partner-fg:#c0ece2}
+.ppw-commercial-brand[data-code="SPONSOR_GUILT_TRIP"]{--partner-bg:#1e3e4e;--partner-fg:#b5e9fa}
+.ppw-commercial-brand[data-code="SPONSOR_BROKE_BESPOKE"]{--partner-bg:#49303d;--partner-fg:#f1d4bc}
+.ppw-commercial-brand[data-code="SPONSOR_DIGNITY_DIGITAL"]{--partner-bg:#22304f;--partner-fg:#a9c8ff}
+.ppw-commercial-brand[data-code="SPONSOR_MINIMUM_WAGE"]{--partner-bg:#3d2926;--partner-fg:#f7b49d}

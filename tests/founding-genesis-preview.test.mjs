@@ -15,7 +15,7 @@ test('all ten authentic fresh founder previews validate the existing import proj
   assert.equal(p.status,'OFFLINE_PREVIEW_NOT_AUTHORISED_FOR_IMPORT');
   assert.equal(p.source.people.length,543);
   assert.equal(p.receipt.founders.length,2);
-  assert.equal(p.receipt.quoteOptions.length,7);
+  assert.equal(p.receipt.quoteOptions.length,15);
   assert.deepEqual(p.receipt.basis,{cashBeforeRecruitment:6000000,weeklyFixedOverhead:109791,
    mediaReach:33,weeklyMediaReference:72612,weeklySponsorReference:43316});
   const protectedContracts=c=>!chosen.has(c.promotionId)&&!cut.has(c.personId);
@@ -48,8 +48,8 @@ test('all ten authentic fresh founder previews validate the existing import proj
 test('founding quote uses existing catalogue and reference value, not fabricated completed shows or actual booked cash',()=>{
  const r={mediaReach:33,weeklyMediaReference:72612,weeklySponsorReference:43316};
  const deals=foundingCommercialOffers(r);
- assert.equal(deals.filter(x=>x.kind==='BROADCAST').length,4);
- assert.equal(deals.filter(x=>x.kind==='SPONSOR').length,3);
+ assert.equal(deals.filter(x=>x.kind==='BROADCAST').length,8);
+ assert.equal(deals.filter(x=>x.kind==='SPONSOR').length,7);
  assert.equal(deals.find(x=>x.code==='BROADCAST_STABLE').weeklyIncome,Math.round(72612*1.12));
  assert.equal(deals.find(x=>x.code==='SPONSOR_LOCAL').weeklyIncome,Math.round(43316*1.08));
  assert(deals.every(x=>[13,26].includes(x.termWeeks)));

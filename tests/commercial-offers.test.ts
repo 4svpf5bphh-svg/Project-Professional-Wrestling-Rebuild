@@ -108,8 +108,8 @@ test("verified TV ratings strengthen partner terms, poor ratings close premium d
   .find(x=>x.code==="BROADCAST_STABLE")!.weeklyIncome,
   commercialOffers(settled).find(x=>x.code==="BROADCAST_STABLE")!.weeklyIncome);
 });
-test("fictional partner catalogue has sixteen distinct branded personalities and scarcity messages",()=>{
- assert.equal(Object.keys(COMMERCIAL_COMPANIES).length,16);
+test("fictional partner catalogue has thirty-four distinct branded personalities and scarcity messages",()=>{
+ assert.equal(Object.keys(COMMERCIAL_COMPANIES).length,34);
  for(const [code,brand] of Object.entries(COMMERCIAL_COMPANIES)){
   assert.ok(brand.name&&brand.voice&&brand.mark&&brand.tagline);
   assert.ok(brand.preferredDay>=1&&brand.preferredDay<=7,

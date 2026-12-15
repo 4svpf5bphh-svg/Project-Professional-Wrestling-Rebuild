@@ -1,9 +1,10 @@
 /** Certified-audience auction for the World’s finite fictional commercial slots.
- * Exactly one broadcaster and one sponsor can sign per rollover. Existing
+ * At most one AI broadcaster and one AI sponsor can sign per rollover. Existing
  * human and AI contracts remain protected; player negotiations remain manual.
  * No database access or random calls: equal bids use the World’s deterministic arbitration seed.
  */
 import {seededPromotionRank,type ArbitrationContext} from "./resource-arbitration.js";
+import {EXPANDED_COMMERCIAL_PARTNERS} from "./commercial-expansion.js";
 import {commercialOffers,COMMERCIAL_COMPANIES,
  certifiedPremiumSponsorLift,certifiedCircuitSponsorLift,type CommercialEvidence,
  type CommercialKind,type CommercialOffer} from "./commercial-offers.js";
@@ -17,9 +18,11 @@ export type AiCommercialAward<T extends AiCommercialCandidate=AiCommercialCandid
 const priorities:Readonly<Record<CommercialKind,readonly string[]>>={
  BROADCAST:["BROADCAST_GLOBAL","BROADCAST_TV","BROADCAST_GROWTH",
   "BROADCAST_ARCHIVE","BROADCAST_INDIE","BROADCAST_STABLE","BROADCAST_APEX_STREAM",
-  "BROADCAST_METRO_CABLE","BROADCAST_CIRCUIT_ONE","BROADCAST_PULSE_STREAM"],
+  "BROADCAST_METRO_CABLE","BROADCAST_CIRCUIT_ONE","BROADCAST_PULSE_STREAM",
+  ...EXPANDED_COMMERCIAL_PARTNERS.filter(p=>p.kind==="BROADCAST").map(p=>p.code)],
  SPONSOR:["SPONSOR_LUXURY","SPONSOR_TECH","SPONSOR_PARTNER",
-  "SPONSOR_GEAR","SPONSOR_FOOD","SPONSOR_LOCAL"]
+  "SPONSOR_GEAR","SPONSOR_FOOD","SPONSOR_LOCAL",
+  ...EXPANDED_COMMERCIAL_PARTNERS.filter(p=>p.kind==="SPONSOR").map(p=>p.code)]
 };
 const tierRank:Readonly<Record<string,number>>={
  LOCAL:0,INDEPENDENT:1,RISING:2,NATIONAL:3,GLOBAL:4
@@ -72,4 +75,25 @@ export function awardAiCommercialPartners<T extends AiCommercialCandidate>(
   }
  }
  return awards;
+}
+
+/** Shared sealed human bid adjudication. Preserves the existing auction ordering
+ * and occupied inventory, with a defensive one-kind-per-promotion guard.
+ * The SQL caller remains responsible for membership and date eligibility. */
+export function awardSealedCommercialBids<T extends {
+ offer_code:string;promotion_id:string;kind:CommercialKind;audience_fit:number;eligible:boolean;
+}>(pending:readonly T[],taken:Set<string>,
+ aiBids:ReadonlyMap<string,{score:number;promotionId:string}>,context:ArbitrationContext):T[]{
+ const claimedKinds=new Set<string>();
+ return pending.filter(offer=>offer.eligible).sort((a,b)=>
+  a.offer_code.localeCompare(b.offer_code)||b.audience_fit-a.audience_fit||
+  compareCommercialTie(context,a.offer_code,a.promotion_id,b.promotion_id)).filter(offer=>{
+  const kind=offer.promotion_id+":"+offer.kind;
+  if(taken.has(offer.offer_code)||claimedKinds.has(kind))return false;
+  const rival=aiBids.get(offer.offer_code);
+  if(rival&&(rival.score>offer.audience_fit||
+   (rival.score===offer.audience_fit&&compareCommercialTie(context,offer.offer_code,rival.promotionId,offer.promotion_id)<0)))return false;
+  taken.add(offer.offer_code);claimedKinds.add(kind);
+  return true;
+ });
 }

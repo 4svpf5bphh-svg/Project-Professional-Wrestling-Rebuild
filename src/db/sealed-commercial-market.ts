@@ -1,5 +1,5 @@
 import {unsuspendedSql} from "./world-access-authorization.js";
-import {compareCommercialTie} from "../domain/commercial-ai-market.js";
+import {awardSealedCommercialBids} from "../domain/commercial-ai-market.js";
 import {weekDateRangeSql} from "./week-date-sql.js";
 import type {CommercialKind} from "../domain/commercial-offers.js";
 import type {SqlRows} from "./world-operations.js";
@@ -41,17 +41,7 @@ export async function settleSealedCommercialOffers(
  if(!pending.length)return;
  if(pending.length>128)throw new Error("Commercial bid batch exceeded");
  const context={worldId,worldSeed:pending[0]!.world_seed,year,week};
- const ranked=pending.filter(offer=>offer.eligible).sort((a,b)=>
-  a.offer_code.localeCompare(b.offer_code)||b.audience_fit-a.audience_fit||
-  compareCommercialTie(context,a.offer_code,a.promotion_id,b.promotion_id));
- const awards=ranked.filter(offer=>{
-  if(taken.has(offer.offer_code))return false;
-  const rival=aiBids.get(offer.offer_code);
-  if(rival&&(rival.score>offer.audience_fit||
-   (rival.score===offer.audience_fit&&compareCommercialTie(context,offer.offer_code,rival.promotionId,offer.promotion_id)<0)))return false;
-  taken.add(offer.offer_code);
-  return true;
- });
+ const awards=awardSealedCommercialBids(pending,taken,aiBids,context);
  if(awards.length)await tx.query(`
   WITH signed AS (
    INSERT INTO ppw_commercial_deals(world_id,deal_id,promotion_id,kind,offer_code,

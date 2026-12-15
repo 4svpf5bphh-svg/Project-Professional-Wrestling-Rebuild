@@ -228,7 +228,7 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
       JOIN ppw_promotions other ON other.world_id=d.world_id
        AND other.promotion_id=d.promotion_id
       WHERE d.world_id=w.world_id AND d.status='ACTIVE'
-      ORDER BY d.kind,d.offer_code,d.promotion_id LIMIT 24
+      ORDER BY d.kind,d.offer_code,d.promotion_id LIMIT 34
      ) claim),'[]'::jsonb) AS world_partner_claims,
      COALESCE((SELECT sum(c.weekly_guarantee)
       FROM ppw_contracts c WHERE c.world_id=p.world_id

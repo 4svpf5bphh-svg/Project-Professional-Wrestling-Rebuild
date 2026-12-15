@@ -4,6 +4,7 @@
 import type {ShowTier} from "./legacy-show-economics.js";
 import {PPV_TIER_BASE_BUYS,premiumMarketShare,projectShowAudience} from "./show-audience.js";
 import type {BroadcasterMandate} from "./broadcaster-mandates.js";
+import {EXPANDED_COMMERCIAL_PARTNERS} from "./commercial-expansion.js";
 export type CommercialKind="BROADCAST"|"SPONSOR";
 export type CommercialOffer={
  code:string;kind:CommercialKind;name:string;description:string;
@@ -70,6 +71,7 @@ export const COMMERCIAL_COMPANIES:Readonly<Record<string,{
   preference:"Strong digital audiences and character-led wrestling",mark:"PX",voice:"That social reaction looks promising. Show us the audience.",style:"DIGITAL",preferredDay:5,airtime:"20:00",ratingPressure:1.1},
  SPONSOR_LUXURY:{name:"Black Crown Watches",tagline:"Every second is a main event.",
   preference:"Prestige events and highly polished presentation",mark:"BC",voice:"Prestige is earned on the card. Keep it that way.",style:"PRESTIGE",preferredDay:6,airtime:"21:00",ratingPressure:1.3}
+ ,...Object.fromEntries(EXPANDED_COMMERCIAL_PARTNERS.map(p=>[p.code,p.identity]))
 };
 export function commercialCompanyName(code:string):string{
  return COMMERCIAL_COMPANIES[code]?.name??code.replaceAll("_"," ");
@@ -179,6 +181,7 @@ export const commercialEntryRequirements:Readonly<Record<string,{
  SPONSOR_PARTNER:{shows:6,crowd:60},
  SPONSOR_TECH:{shows:10,crowd:70,tiers:["RISING","NATIONAL","GLOBAL"],ratingRatio:.7},
  SPONSOR_LUXURY:{shows:10,crowd:76,tiers:["NATIONAL","GLOBAL"],ratingRatio:.8}
+ ,...Object.fromEntries(EXPANDED_COMMERCIAL_PARTNERS.map(p=>[p.code,p.entry]))
 };
 
 /** Offline founding negotiation proposal. The caller must separately authorize
@@ -191,6 +194,7 @@ export type FoundingCommercialReference={
 const foundingCodes=new Set([
  "BROADCAST_STABLE","BROADCAST_GROWTH","BROADCAST_INDIE","BROADCAST_PULSE_STREAM",
  "SPONSOR_LOCAL","SPONSOR_GEAR","SPONSOR_FOOD",
+ ...EXPANDED_COMMERCIAL_PARTNERS.filter(p=>p.founding).map(p=>p.code),
 ]);
 export function foundingCommercialOffers(input:FoundingCommercialReference):CommercialOffer[]{
  if(!Number.isFinite(input.mediaReach)||input.mediaReach<=0||input.mediaReach>100||
@@ -306,6 +310,9 @@ function buildCommercialOffers(e:CommercialEvidence,founding:boolean):Commercial
   add("BROADCAST_APEX_STREAM","BROADCAST",base,.21,.21,26,
    "A high-reach Wednesday offer for established promotions.",
    "Maintain national-calibre ratings in a contested time slot.");
+  for(const p of EXPANDED_COMMERCIAL_PARTNERS)if(p.kind==="BROADCAST")
+   add(p.code,p.kind,base,p.percent,p.reachPercent,p.termWeeks,p.identity.preference,
+    "Deliver regular broadcasts throughout the agreed term.");
  }else if(e.weeklyMediaIncome===0&&good(reach)){
   // A promotion with a documented zero-income TV baseline can earn the
   // existing off-peak slot from live results. Missing league terms still
@@ -335,6 +342,9 @@ function buildCommercialOffers(e:CommercialEvidence,founding:boolean):Commercial
   add("SPONSOR_LUXURY","SPONSOR",base,.2,0,52,
     "Prestige partnership for an established, polished promotion.",
     "Present major shows with broadcast-quality consistency.");
+  for(const p of EXPANDED_COMMERCIAL_PARTNERS)if(p.kind==="SPONSOR")
+   add(p.code,p.kind,base,p.percent,0,p.termWeeks,p.identity.preference,
+    "Maintain a consistent programme of live entertainment.");
  }
  return offers;
 }
