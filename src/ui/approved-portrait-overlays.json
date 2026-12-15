@@ -1,1 +1,1538 @@
-{}
+{
+  "person-0385": {
+    "path": "/assets/approved-portraits/person-0385-87410206dbbb.webp",
+    "sha256": "87410206dbbbac23297e8c62f00c39087efda7c96febb54ca769d27249019e0e",
+    "source": "https://commons.wikimedia.org/wiki/File:Cara_Noir_16_Carat_Gold_2020_N3_(4).jpg",
+    "author": "Photos N Effect from Germany",
+    "licence": "CC BY-SA 2.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0638": {
+    "path": "/assets/approved-portraits/person-0638-25da7c055d90.webp",
+    "sha256": "25da7c055d9010a412746b2b13f34db2a58d6c3d98037b0c5fdc69b94cc83fed",
+    "source": "https://commons.wikimedia.org/wiki/File:STARDOM_WORLD_CLIMAX_2022_IMG_6759.jpg",
+    "author": "Bject",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0518": {
+    "path": "/assets/approved-portraits/person-0518-be333d5ab1b2.webp",
+    "sha256": "be333d5ab1b2bcb2f5c39327af93de6104d1d719b7d3ce399085ef64a1a57390",
+    "source": "https://commons.wikimedia.org/wiki/File:Persephone_AEW_(cropped).jpg",
+    "author": "KMcWrestling Photography",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0439": {
+    "path": "/assets/approved-portraits/person-0439-abb72b9051f2.webp",
+    "sha256": "abb72b9051f24497c76a9961498d3d0b98677c3cbf3285e9ece7362b4a768913",
+    "source": "https://commons.wikimedia.org/wiki/File:Gran_Guerrero.jpg",
+    "author": "Secretaría de Cultura Ciudad de México",
+    "licence": "CC BY 2.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0543": {
+    "path": "/assets/approved-portraits/person-0543-c8720ab24fba.webp",
+    "sha256": "c8720ab24fba783a0c11dda05ee69c2a978cdc3a485ca2213ea387d3a2323eae",
+    "source": "https://commons.wikimedia.org/wiki/File:Olympia_(wrestler)_(cropped).jpg",
+    "author": "KMcWrestling Photography",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0428": {
+    "path": "/assets/approved-portraits/person-0428-925f300ee555.webp",
+    "sha256": "925f300ee555add886889ce80574410342f52104b264bcdd8d2cfc45d84533cc",
+    "source": "https://commons.wikimedia.org/wiki/File:Lucha_Libre_en_el_Festival_de_Calaveras_CMLL_en_AGS_(210).jpg",
+    "author": "Ferfive",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0438": {
+    "path": "/assets/approved-portraits/person-0438-cbfa9c9e7ecc.webp",
+    "sha256": "cbfa9c9e7ecc676bc660d8e5f8c1d341caab8506e2699045eada5d7ef3211ecf",
+    "source": "https://commons.wikimedia.org/wiki/File:Stuka_Jr_in_July_2020.jpg",
+    "author": "Secretaría de Cultura CDMX",
+    "licence": "CC BY 2.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0265": {
+    "path": "/assets/approved-portraits/person-0265-0c3321dcebde.webp",
+    "sha256": "0c3321dcebded712b50e88c0f74fc56c7a5e2bd808903027d5a1045511d9d547",
+    "source": "https://commons.wikimedia.org/wiki/File:Templario_cubriendo_a_su_compa%C3%B1ero_desenmascarado_(cropped).jpg",
+    "author": "Satanic.boho",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0312": {
+    "path": "/assets/approved-portraits/person-0312-961c460392c8.webp",
+    "sha256": "961c460392c8da5fa12550ab183e68e28208d8035287f72ac974be4d5c5fcf9c",
+    "source": "https://commons.wikimedia.org/wiki/File:Volador_Jr._2016.jpg",
+    "author": "ゾーヒョー",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0215": {
+    "path": "/assets/approved-portraits/person-0215-d6d4a7d0444a.webp",
+    "sha256": "d6d4a7d0444a5ebd9cfa195efa5ffc4ee15c52fc241e51e0ef47d42d86ac2f82",
+    "source": "https://commons.wikimedia.org/wiki/File:%E3%83%9C%E3%83%AB%E3%83%81%E3%83%B3%E3%83%BB%E3%82%AA%E3%83%AC%E3%83%83%E3%82%B020240810.jpg",
+    "author": "結牙",
+    "licence": "CC BY 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0216": {
+    "path": "/assets/approved-portraits/person-0216-8ff1054a17d7.webp",
+    "sha256": "8ff1054a17d77511d66458b6f1bae14e770a932ae703e0467546a7d89158c20f",
+    "source": "https://commons.wikimedia.org/wiki/File:Callum_newman_in_October_2026.jpg",
+    "author": "Nicolemariamarie",
+    "licence": "CC0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0140": {
+    "path": "/assets/approved-portraits/person-0140-ee42d24f31ef.webp",
+    "sha256": "ee42d24f31ef7b69e66ba7afa35b623a55fc90dba1db327240651dd0c9147db5",
+    "source": "https://commons.wikimedia.org/wiki/File:20240426_%E3%82%AF%E3%83%A9%E3%83%BC%E3%82%AF%E3%83%BB%E3%82%B3%E3%83%8A%E3%83%BC%E3%82%BA_Clark_Connors_(cropped).jpg",
+    "author": "ハイエナジー",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0150": {
+    "path": "/assets/approved-portraits/person-0150-d5813b073840.webp",
+    "sha256": "d5813b073840ec1e8908b025877ce00a2b2a8b8d6ba0971c0b0d8656bac0d7b0",
+    "source": "https://commons.wikimedia.org/wiki/File:2023.11.04-David_Finlay_(cropped).jpg",
+    "author": "ハイエナジー",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0222": {
+    "path": "/assets/approved-portraits/person-0222-64404cde7f9e.webp",
+    "sha256": "64404cde7f9eeb15cc7984f8fbcf7215594473a5a0d7549e2ff2d49c65939fb0",
+    "source": "https://commons.wikimedia.org/wiki/File:Douki_2024.jpg",
+    "author": "ゾーヒョー",
+    "licence": "CC0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0223": {
+    "path": "/assets/approved-portraits/person-0223-c007a658f9fe.webp",
+    "sha256": "c007a658f9fed22f955595d4fe6a3efacfec17340d903dc94f21ed41c7ce000f",
+    "source": "https://commons.wikimedia.org/wiki/File:Drilla_Moloney_20260816_(cropped).jpg",
+    "author": "結牙",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0224": {
+    "path": "/assets/approved-portraits/person-0224-817bc9d6de06.webp",
+    "sha256": "817bc9d6de069b1aac395f03298da0ad690da69330473644e4c4b45ec05e4816",
+    "source": "https://commons.wikimedia.org/wiki/File:El_Desperado_2017.jpg",
+    "author": "ゾーヒョー",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0226": {
+    "path": "/assets/approved-portraits/person-0226-f03aff841500.webp",
+    "sha256": "f03aff8415006b5dcabf2efa88002fdbd125c5a8e5ae0016acf79c0b5be76ffe",
+    "source": "https://commons.wikimedia.org/wiki/File:%E7%9C%9F%E5%A4%8F%E3%81%AE%E5%A4%89%E6%85%8B%E7%A5%AD%E3%82%8AIMG_3565_(cropped).jpg",
+    "author": "Bject",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0158": {
+    "path": "/assets/approved-portraits/person-0158-8d1e07b13aad.webp",
+    "sha256": "8d1e07b13aad9d854c815ec5858268bb75aca7390075041b6bcead770ff6a411",
+    "source": "https://commons.wikimedia.org/wiki/File:Gabe_Kidd_with_the_Strong_Openweight_Championship.jpg",
+    "author": "結牙",
+    "licence": "CC BY 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0228": {
+    "path": "/assets/approved-portraits/person-0228-0270c8e488da.webp",
+    "sha256": "0270c8e488daf8cbb98f04df6e50f856ff8c0fdf54feda6a1a6fd247ff3ede71",
+    "source": "https://commons.wikimedia.org/wiki/File:Gedo_(wrestler)_2017.jpg",
+    "author": "ゾーヒョー",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0230": {
+    "path": "/assets/approved-portraits/person-0230-ec075ed74a97.webp",
+    "sha256": "ec075ed74a971e2362ec987deea8e7c8b1dc7844be05a207f8e372eef68dbc6a",
+    "source": "https://commons.wikimedia.org/wiki/File:20230416Hartley2.jpg",
+    "author": "Yuzunet",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0234": {
+    "path": "/assets/approved-portraits/person-0234-de550920fde9.webp",
+    "sha256": "de550920fde923e1ed9e93aea8f5473a32e25420efbf1ed9a499a8a51b116557",
+    "source": "https://commons.wikimedia.org/wiki/File:Jado_2017.jpg",
+    "author": "ゾーヒョー",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0235": {
+    "path": "/assets/approved-portraits/person-0235-c3b3876155b3.webp",
+    "sha256": "c3b3876155b35b6935b209d1a752ad4adcbe25fd737d6df4d8699ae1ccf2193e",
+    "source": "https://commons.wikimedia.org/wiki/File:%E3%82%B8%E3%82%A7%E3%82%A4%E3%82%AF%E3%83%BB%E3%83%AA%E3%83%BC.jpg",
+    "author": "Pug8310",
+    "licence": "CC0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0239": {
+    "path": "/assets/approved-portraits/person-0239-4666e92df8b6.webp",
+    "sha256": "4666e92df8b633ff26e2189d191d86c52d18eb41b04da0dae01fe58d5a75bc1c",
+    "source": "https://commons.wikimedia.org/wiki/File:Kosei_Fujita_2026.jpg",
+    "author": "結牙",
+    "licence": "CC BY 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0244": {
+    "path": "/assets/approved-portraits/person-0244-ad398eafb6aa.webp",
+    "sha256": "ad398eafb6aa91180b7e6feaa7136767987159fdffdb6e8b49c8f74cf795143b",
+    "source": "https://commons.wikimedia.org/wiki/File:Nick_MillerAxxess_crop.jpg",
+    "author": "Shared Account",
+    "licence": "CC BY-SA 2.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0246": {
+    "path": "/assets/approved-portraits/person-0246-812534e38fea.webp",
+    "sha256": "812534e38feabb97a24f51d955f49fb215342ffe35b6f21172a604535dcf3e1b",
+    "source": "https://commons.wikimedia.org/wiki/File:Ren_Narita_2025.jpg",
+    "author": "ゾーヒョー",
+    "licence": "CC0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0247": {
+    "path": "/assets/approved-portraits/person-0247-8f0a0376ee3f.webp",
+    "sha256": "8f0a0376ee3f9fd6fd8a4085c7fab4772692d13b2662ecbd6346b30d8dcebfed",
+    "source": "https://commons.wikimedia.org/wiki/File:Robbie_Eagles_20260105.jpg",
+    "author": "結牙",
+    "licence": "CC BY 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0248": {
+    "path": "/assets/approved-portraits/person-0248-0acf59e00bb3.webp",
+    "sha256": "0acf59e00bb38f1e1b8dd499022814795e4ff86f818968226d6defded2f4603f",
+    "source": "https://commons.wikimedia.org/wiki/File:Robbie_X_2024.png",
+    "author": "ハイエナジー",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0251": {
+    "path": "/assets/approved-portraits/person-0251-c4800d5570aa.webp",
+    "sha256": "c4800d5570aad97fcfed6824de0c9f6583c226b61efeb2aa29f221e3aa186e92",
+    "source": "https://commons.wikimedia.org/wiki/File:Ryohei_Oiwa_20260816_(cropped).jpg",
+    "author": "結牙",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0253": {
+    "path": "/assets/approved-portraits/person-0253-8692f1d221b5.webp",
+    "sha256": "8692f1d221b5994aebabb92d7f01972369998072b7576286125b00fcdd4cb8af",
+    "source": "https://commons.wikimedia.org/wiki/File:SANADA_2025.jpg",
+    "author": "ゾーヒョー",
+    "licence": "CC0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0256": {
+    "path": "/assets/approved-portraits/person-0256-ba7df34dcfeb.webp",
+    "sha256": "ba7df34dcfeb4dc2aa8383d167c115f96eecd882341cd42315aa5ddeedcbeeef",
+    "source": "https://commons.wikimedia.org/wiki/File:SHINGO_TAKAGI_2020.02.20.jpg",
+    "author": "Hirondon",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0257": {
+    "path": "/assets/approved-portraits/person-0257-ae7037b61f66.webp",
+    "sha256": "ae7037b61f66655380ce80ea3cfdf88b6b5fb87f4c03b46b1d14c9753ebfda5a",
+    "source": "https://commons.wikimedia.org/wiki/File:SHO_(wrestler)_2024.jpg",
+    "author": "ゾーヒョー",
+    "licence": "CC0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0259": {
+    "path": "/assets/approved-portraits/person-0259-b441667ae843.webp",
+    "sha256": "b441667ae843ce504bfe77d7f1db99b45bece141f038355114c5dc034163ddd4",
+    "source": "https://commons.wikimedia.org/wiki/File:20240426_umino_shota_(cropped).jpg",
+    "author": "ハイエナジー",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0260": {
+    "path": "/assets/approved-portraits/person-0260-9068bfc26bcf.webp",
+    "sha256": "9068bfc26bcf6ff1e9d280748e89f92d30e15ff2b4cfb348a0d162ccba7a4a5b",
+    "source": "https://commons.wikimedia.org/wiki/File:Taichi_2017.jpg",
+    "author": "ゾーヒョー",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0404": {
+    "path": "/assets/approved-portraits/person-0404-8d18a78a17d1.webp",
+    "sha256": "8d18a78a17d13c43b856b2de6cd6d0a6feede06473968331cf62ac088c95bc66",
+    "source": "https://commons.wikimedia.org/wiki/File:Toru_Yano_NEVER_Openweight_6-Man_Tag_Team_Champion.JPG",
+    "author": "ゾーヒョー",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0405": {
+    "path": "/assets/approved-portraits/person-0405-eee93b2857ff.webp",
+    "sha256": "eee93b2857ff41d7ff6168cb233061df41e5ccfd0df18aed285e690d898aaa8c",
+    "source": "https://commons.wikimedia.org/wiki/File:YOH_(wrestler).jpg",
+    "author": "ゾーヒョー",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0407": {
+    "path": "/assets/approved-portraits/person-0407-f4f751e4e560.webp",
+    "sha256": "f4f751e4e560cb979fe4de122a9919241969debbc7e6dd32d81b5095eab8d534",
+    "source": "https://commons.wikimedia.org/wiki/File:Yoshinobu_Kanemaru_2023.jpg",
+    "author": "ゾーヒョー",
+    "licence": "CC0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0408": {
+    "path": "/assets/approved-portraits/person-0408-a2870018c7ae.webp",
+    "sha256": "a2870018c7aeb1700bc18823cf41f23268e752e48602fe54e343158073c074c4",
+    "source": "https://commons.wikimedia.org/wiki/File:Yota_Tsuji_20250105_(cropped).jpg",
+    "author": "結牙",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0410": {
+    "path": "/assets/approved-portraits/person-0410-58915c8a59c5.webp",
+    "sha256": "58915c8a59c596e58c02a2d800a7759f262346461f74f9bd1163fbb8a7af881d",
+    "source": "https://commons.wikimedia.org/wiki/File:Yujiro_Takahashi_2022.jpg",
+    "author": "ゾーヒョー",
+    "licence": "CC0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0412": {
+    "path": "/assets/approved-portraits/person-0412-3767c7e233c6.webp",
+    "sha256": "3767c7e233c619e33820eeb9884e686c33049d1c3e0e6047761a368cacf44bdb",
+    "source": "https://commons.wikimedia.org/wiki/File:Yuto-Ice_20260105_(cropped).jpg",
+    "author": "結牙",
+    "licence": "CC BY 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0413": {
+    "path": "/assets/approved-portraits/person-0413-27ded6098beb.webp",
+    "sha256": "27ded6098beb2737da876effa6b027fa6f2f1e5838f59c76558ead7818370373",
+    "source": "https://commons.wikimedia.org/wiki/File:Yuya_Uemura_20260816_(cropped).jpg",
+    "author": "結牙",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0443": {
+    "path": "/assets/approved-portraits/person-0443-d1e6ffe0b774.webp",
+    "sha256": "d1e6ffe0b7749a198df1224f83a331e9c82cc9556c9570df1dbbbfdb54c958e5",
+    "source": "https://commons.wikimedia.org/wiki/File:Arianna_Grace_Dec_25.jpg",
+    "author": "TNA Wrestling",
+    "licence": "CC BY 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0019": {
+    "path": "/assets/approved-portraits/person-0019-3de4c45697ee.webp",
+    "sha256": "3de4c45697eea92a82f3367953bd1a48b23d9b3f537472edfd3e3860a432e139",
+    "source": "https://commons.wikimedia.org/wiki/File:Nunzio_and_Tony_at_NXT_2300_(cropped).jpg",
+    "author": "PistonsFan2223",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0396": {
+    "path": "/assets/approved-portraits/person-0396-131d3421c77f.webp",
+    "sha256": "131d3421c77f8942ac43607ca73c306d074c354bbabbe3ca303f0c7a49d6145f",
+    "source": "https://commons.wikimedia.org/wiki/File:Starboy_Charlie_in_April_2025_(cropped).jpg",
+    "author": "J O Y F U L 🐻 V I O L E N C E",
+    "licence": "CC BY 2.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0024": {
+    "path": "/assets/approved-portraits/person-0024-84f3b4484ea9.webp",
+    "sha256": "84f3b4484ea9c9ce72a75066db19ac0ebe766ba37d2c809e32b00324f18e342c",
+    "source": "https://commons.wikimedia.org/wiki/File:Mike_Santana_2026.png",
+    "author": "Total Nonstop Action Wrestling",
+    "licence": "CC BY 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0030": {
+    "path": "/assets/approved-portraits/person-0030-23d561a81cb2.webp",
+    "sha256": "23d561a81cb2aecfff11fc1739faab69d67ff0db75b370f82c0d77e2c6e6a97e",
+    "source": "https://commons.wikimedia.org/wiki/File:2017-11-10_22-41-46_ILCE-6500_DSC03866_DxO_Redo_PL4.jpg",
+    "author": "Miguel Discart & Kiri Karma",
+    "licence": "CC BY-SA 2.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0045": {
+    "path": "/assets/approved-portraits/person-0045-ea861924f37f.webp",
+    "sha256": "ea861924f37fa943129d21c085bab13a816c25db01b3738ce168d22943219ae8",
+    "source": "https://commons.wikimedia.org/wiki/File:Jackson_664564.jpg",
+    "author": "Unknown author Unknown author",
+    "licence": "CC BY 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0062": {
+    "path": "/assets/approved-portraits/person-0062-854d55ab0783.webp",
+    "sha256": "854d55ab0783e6669f413f73f9d1dc09b94c75803def3dd878aa41e0e7a5c462",
+    "source": "https://commons.wikimedia.org/wiki/File:Brian_Pillman_Jr%2C_2020_(cropped).jpg",
+    "author": "Damian Lynch",
+    "licence": "CC BY-SA 2.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0066": {
+    "path": "/assets/approved-portraits/person-0066-a9890d98536c.webp",
+    "sha256": "a9890d98536c81a2e64bde9f90c7a2459f6adb3c607349c1058f22597168a52c",
+    "source": "https://commons.wikimedia.org/wiki/File:Will_Kroos_in_2025_DSCF8049_(cropped-2).jpg",
+    "author": "Willwalker28",
+    "licence": "CC0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0070": {
+    "path": "/assets/approved-portraits/person-0070-6180efd43636.webp",
+    "sha256": "6180efd43636b725d4ca793280d5e9ded61c4f025377640877dc58b223b483b4",
+    "source": "https://commons.wikimedia.org/wiki/File:Myles_Borne_in_November_2024_(cropped).jpg",
+    "author": "KMcWrestling Photography",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0085": {
+    "path": "/assets/approved-portraits/person-0085-bca9a1a5ed88.webp",
+    "sha256": "bca9a1a5ed885a81c4e0fdfcdd4d08abd35a0010d0e638b9523a603bb33a35ef",
+    "source": "https://commons.wikimedia.org/wiki/File:Ricky_Smokes_(cropped).jpg",
+    "author": "ZekeDane",
+    "licence": "Public domain",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0102": {
+    "path": "/assets/approved-portraits/person-0102-08828831dfa6.webp",
+    "sha256": "08828831dfa6a5accee33dcbf148fe88f034b737c4197802c20fb04f0bf43b04",
+    "source": "https://commons.wikimedia.org/wiki/File:G'Angelo_Hancock_2_(cropped).JPG",
+    "author": "Jørgen Løken ( User:Løken )",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0483": {
+    "path": "/assets/approved-portraits/person-0483-25d5292b988f.webp",
+    "sha256": "25d5292b988f3e9011e590680f228d0b05dc8dd603cf7348c97af1e4c4a2b6a1",
+    "source": "https://commons.wikimedia.org/wiki/File:Madi_Wrenkowski%2C_November_2023_(cropped).jpg",
+    "author": "Brandon Oliver",
+    "licence": "CC BY 2.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0496": {
+    "path": "/assets/approved-portraits/person-0496-8fb939db7a8e.webp",
+    "sha256": "8fb939db7a8e08df5f757b4f05bf52eb33e6c3c5d5ef546c15ede2ab97e76aaa",
+    "source": "https://commons.wikimedia.org/wiki/File:Diamante_(wrestler)_(cropped).jpg",
+    "author": "KMcWrestling Photography",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0640": {
+    "path": "/assets/approved-portraits/person-0640-8bc9c0031483.webp",
+    "sha256": "8bc9c0031483d878ff9b53cf7aadcc5998c9a8f9290375a3ee585fdd880c5983",
+    "source": "https://commons.wikimedia.org/wiki/File:Steph_De_Lander_(cropped).jpg",
+    "author": "KMcWrestling Photography",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0125": {
+    "path": "/assets/approved-portraits/person-0125-54ce43ace66f.webp",
+    "sha256": "54ce43ace66ff471912d69ee40832f27eee8c273b975b7308ba9dc66e5268523",
+    "source": "https://commons.wikimedia.org/wiki/File:Black_Taurus_in_February_2024.jpg",
+    "author": "J O Y F U L 🐻 V I O L E N C E",
+    "licence": "CC BY 2.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0567": {
+    "path": "/assets/approved-portraits/person-0567-9305e543994c.webp",
+    "sha256": "9305e543994cb23d512c470df47a594cb7a0e606522d222455d4b01197e0e2eb",
+    "source": "https://commons.wikimedia.org/wiki/File:%E5%A3%AE%E9%BA%97%E4%BA%9C%E7%BE%8E_-_2026.jpg",
+    "author": "Pug8310",
+    "licence": "CC0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0605": {
+    "path": "/assets/approved-portraits/person-0605-471d8293ec79.webp",
+    "sha256": "471d8293ec792e6533701f10cdcfd27d12426ef4d50762e534f7f58d9dbb8bb4",
+    "source": "https://commons.wikimedia.org/wiki/File:AnneKanaya20251224.jpg",
+    "author": "KevMullen23",
+    "licence": "CC BY 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0600": {
+    "path": "/assets/approved-portraits/person-0600-1fad46fc1e6a.webp",
+    "sha256": "1fad46fc1e6af64cc9021336a7d77d8a130c4a046e998436e42ef1357fe9c97b",
+    "source": "https://commons.wikimedia.org/wiki/File:AyaSakura2025.jpg",
+    "author": "KevMullen23",
+    "licence": "CC BY 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0585": {
+    "path": "/assets/approved-portraits/person-0585-7829ebe73471.webp",
+    "sha256": "7829ebe73471ba4b73c2514f27e9e53b3e55709c3864bed7078ab576dd735aef",
+    "source": "https://commons.wikimedia.org/wiki/File:AzusaInaba2025.jpg",
+    "author": "KevMullen23",
+    "licence": "CC BY 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0577": {
+    "path": "/assets/approved-portraits/person-0577-724154a9ed9e.webp",
+    "sha256": "724154a9ed9ecfa7694df909e222aaa7dccd14f03f86486fd6153d20b524c736",
+    "source": "https://commons.wikimedia.org/wiki/File:EmaMashima20251205.jpg",
+    "author": "KevMullen23",
+    "licence": "CC BY 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0596": {
+    "path": "/assets/approved-portraits/person-0596-6d6b261493e2.webp",
+    "sha256": "6d6b261493e2d126b4785644bda4aff73161e9f181f0cb8a10a7e623f4b4ade9",
+    "source": "https://commons.wikimedia.org/wiki/File:Hanan2025.jpg",
+    "author": "KevMullen23",
+    "licence": "CC BY 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0591": {
+    "path": "/assets/approved-portraits/person-0591-2697de1b940d.webp",
+    "sha256": "2697de1b940d5170269de9230f71d005053366af4c9bfd9d4443c5370c87080f",
+    "source": "https://commons.wikimedia.org/wiki/File:Hazuki_ROH_(cropped).jpg",
+    "author": "KMcWrestling Photography",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0569": {
+    "path": "/assets/approved-portraits/person-0569-7ebfb07fdd16.webp",
+    "sha256": "7ebfb07fdd169dcd410ff213952c69e50ffd292dc0d889705efb1e3412f26213",
+    "source": "https://commons.wikimedia.org/wiki/File:Hina2025.jpg",
+    "author": "KevMullen23",
+    "licence": "CC BY 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0589": {
+    "path": "/assets/approved-portraits/person-0589-655cd4e9435d.webp",
+    "sha256": "655cd4e9435de842e3f672349f40b854f7c38391142cef56897e26a453c0b398",
+    "source": "https://commons.wikimedia.org/wiki/File:20230825aoki.jpg",
+    "author": "Yuzunet",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0594": {
+    "path": "/assets/approved-portraits/person-0594-1487f72ed151.webp",
+    "sha256": "1487f72ed151ceca39a92e15c832c7825f335befce2f5491dd10fd62d03ab0ae",
+    "source": "https://commons.wikimedia.org/wiki/File:KikyoFurusawa20251126.jpg",
+    "author": "KevMullen23",
+    "licence": "CC BY 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0572": {
+    "path": "/assets/approved-portraits/person-0572-879166d22902.webp",
+    "sha256": "879166d2290290edde17ba31ef75b46fb5f29e3dc98c79870b474107bbe1187a",
+    "source": "https://commons.wikimedia.org/wiki/File:20230701fukuda.jpg",
+    "author": "Yuzunet",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0592": {
+    "path": "/assets/approved-portraits/person-0592-bde8b24513b0.webp",
+    "sha256": "bde8b24513b0c46424350f44e16bccccba8c7ae94c5bc1b0ec30a27c689b4160",
+    "source": "https://commons.wikimedia.org/wiki/File:Koguma_April_2026.jpg",
+    "author": "Ikeojimu",
+    "licence": "CC BY 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0570": {
+    "path": "/assets/approved-portraits/person-0570-53d10531425e.webp",
+    "sha256": "53d10531425e60e907515b8c80c1fb772876649ec91f2ddb34a9898e7bf23846",
+    "source": "https://commons.wikimedia.org/wiki/File:LadyC2025_(cropped).jpg",
+    "author": "KevMullen23",
+    "licence": "CC BY 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0612": {
+    "path": "/assets/approved-portraits/person-0612-43c8fda56b48.webp",
+    "sha256": "43c8fda56b48997e819b5edd794c72565221ea0f622073883b422c84288d92bb",
+    "source": "https://commons.wikimedia.org/wiki/File:Matoi_Hamabe_April_2026.jpg",
+    "author": "Ikeojimu",
+    "licence": "CC BY 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0576": {
+    "path": "/assets/approved-portraits/person-0576-0dc147046523.webp",
+    "sha256": "0dc1470465231984c50f3e865aa85619e3dfa61df530cfae440b12fbdb11ec69",
+    "source": "https://commons.wikimedia.org/wiki/File:%E5%A4%A9%E5%92%B2%E5%85%89%E7%94%B1_-_2026.02.13_(cropped).jpg",
+    "author": "Pug8310",
+    "licence": "CC0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0602": {
+    "path": "/assets/approved-portraits/person-0602-f9559b8b1634.webp",
+    "sha256": "f9559b8b16347018c286b603fa4aaea505d0315c368e03788b1ad5680372cc03",
+    "source": "https://commons.wikimedia.org/wiki/File:Natsupoi2025.jpg",
+    "author": "KevMullen23",
+    "licence": "CC BY 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0568": {
+    "path": "/assets/approved-portraits/person-0568-a954c40ef3fb.webp",
+    "sha256": "a954c40ef3fbaeb319dbc01323f67b60cfff92d25bc3391dc97434ae6921ba94",
+    "source": "https://commons.wikimedia.org/wiki/File:RannaYagami20251205.jpg",
+    "author": "KevMullen23",
+    "licence": "CC BY 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0593": {
+    "path": "/assets/approved-portraits/person-0593-901f2a81579a.webp",
+    "sha256": "901f2a81579a7cf2261b141c5db7f7e5bd82fbdbeeacc3894e20162ded286e4c",
+    "source": "https://commons.wikimedia.org/wiki/File:Rian2025.jpg",
+    "author": "KevMullen23",
+    "licence": "CC BY 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0583": {
+    "path": "/assets/approved-portraits/person-0583-49c138bdf5f7.webp",
+    "sha256": "49c138bdf5f7301b8a8d0262c5fa9f2e3ac6385b60fb8825b2972eb2ae5711cf",
+    "source": "https://commons.wikimedia.org/wiki/File:%E5%90%8F%E5%8D%97_wiki%E7%94%A8_(cropped).jpg",
+    "author": "Pug8310",
+    "licence": "CC0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0581": {
+    "path": "/assets/approved-portraits/person-0581-bf6648811e7f.webp",
+    "sha256": "bf6648811e7fd50d584f98dad1b510e64a26fc362cd4222ed02a953023fcdfca",
+    "source": "https://commons.wikimedia.org/wiki/File:SayaKamitani2025_(cropped).jpg",
+    "author": "KevMullen23",
+    "licence": "CC BY 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0573": {
+    "path": "/assets/approved-portraits/person-0573-d9fc2744aec5.webp",
+    "sha256": "d9fc2744aec587b27108c54deab33d9cb5f40b4525a99ab608c1c27426a99ddc",
+    "source": "https://commons.wikimedia.org/wiki/File:%E3%82%B9%E3%82%BF%E3%83%BC%E3%83%A9%E3%82%A4%E3%83%88%E3%83%BB%E3%82%AD%E3%83%83%E3%83%89-_2026.02.13_(cropped).jpg",
+    "author": "Pug8310",
+    "licence": "CC0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0571": {
+    "path": "/assets/approved-portraits/person-0571-972a3e027742.webp",
+    "sha256": "972a3e027742f938a106c519989c78829caa6e3fada3408f769f95ece54e19ac",
+    "source": "https://commons.wikimedia.org/wiki/File:%E7%A8%B2%E8%91%89%E3%81%A8%E3%82%82%E3%81%8B_-_2026.02.13_(cropped).jpg",
+    "author": "Pug8310",
+    "licence": "CC0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0609": {
+    "path": "/assets/approved-portraits/person-0609-aa267bc1af9f.webp",
+    "sha256": "aa267bc1af9f0647d699a84239e7a2017ac2da9fbb97ecb45040a0f4108ead58",
+    "source": "https://commons.wikimedia.org/wiki/File:Hayashishita_Stardom_May_2026_(cropped).jpg",
+    "author": "Ikeojimu",
+    "licence": "CC BY 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0608": {
+    "path": "/assets/approved-portraits/person-0608-f62901f4d90f.webp",
+    "sha256": "f62901f4d90f88f98611a621fc5912b55993472c29c8e71134e631bd3b9cb1fd",
+    "source": "https://commons.wikimedia.org/wiki/File:20210515waka.jpg",
+    "author": "Yuzunet",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0604": {
+    "path": "/assets/approved-portraits/person-0604-ee8c3ad2ac42.webp",
+    "sha256": "ee8c3ad2ac428b3c5b430342799e877d79757f9f73b381217396c9a717b5207f",
+    "source": "https://commons.wikimedia.org/wiki/File:YunaMizumori2025.jpg",
+    "author": "KevMullen23",
+    "licence": "CC BY 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0599": {
+    "path": "/assets/approved-portraits/person-0599-5ade1d27d5f1.webp",
+    "sha256": "5ade1d27d5f1f46eaac72853b63ed478004a53a4c845548b456f2d055222e2a9",
+    "source": "https://commons.wikimedia.org/wiki/File:YuriaHime20251205.jpg",
+    "author": "KevMullen23",
+    "licence": "CC BY 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0527": {
+    "path": "/assets/approved-portraits/person-0527-2f8680af1a22.webp",
+    "sha256": "2f8680af1a2287e6bf3c93b76e31493c6efd8ebf5e094470f77149d67439d04e",
+    "source": "https://commons.wikimedia.org/wiki/File:Cherry_Bomb_at_Smash_London_2015.jpg",
+    "author": "Tabercil",
+    "licence": "CC BY-SA 3.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0269": {
+    "path": "/assets/approved-portraits/person-0269-19435aa94c80.webp",
+    "sha256": "19435aa94c8022b5f99bdf91637e5c3a46c4e92c783838adbae349fa3be1e135",
+    "source": "https://commons.wikimedia.org/wiki/File:Curt_Hawkins_2017_WWE_(cropped).jpg",
+    "author": "Miguel Discart",
+    "licence": "CC BY-SA 2.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0532": {
+    "path": "/assets/approved-portraits/person-0532-45381ce72cfb.webp",
+    "sha256": "45381ce72cfbbb69827fbd3510c908d80029a0ba7c8639e063c258f2e84e4cc2",
+    "source": "https://commons.wikimedia.org/wiki/File:Elayna_Black_2026.png",
+    "author": "TNA Wrestling",
+    "licence": "CC BY 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0274": {
+    "path": "/assets/approved-portraits/person-0274-0516e421d006.webp",
+    "sha256": "0516e421d006a99e9a1c36ff385b692d9f4b8492d05a4d4a2d67ed7419f8ed0e",
+    "source": "https://commons.wikimedia.org/wiki/File:Elias_Raw_April_2018.jpg",
+    "author": "Shared Account",
+    "licence": "CC BY-SA 2.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0275": {
+    "path": "/assets/approved-portraits/person-0275-941cf5fefe41.webp",
+    "sha256": "941cf5fefe413b161f9ee01d5a508f87a755711251b5a047f44a310089614bc7",
+    "source": "https://commons.wikimedia.org/wiki/File:Aichner_Axxess_'18_(cropped).jpg",
+    "author": "Shared Account",
+    "licence": "CC BY-SA 2.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0344": {
+    "path": "/assets/approved-portraits/person-0344-2808a48bf015.webp",
+    "sha256": "2808a48bf0158ce31e41f70f00ba62dbf6722f01d9a32022b9e5839f8894b867",
+    "source": "https://commons.wikimedia.org/wiki/File:Joe_Gacy_GCW_(cropped).jpg",
+    "author": "KMcWrestling Photography",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0281": {
+    "path": "/assets/approved-portraits/person-0281-ee917d029b7b.webp",
+    "sha256": "ee917d029b7b447d1c9a55c823a9d3de027bfdfa12cace4e1c55dd933b511eeb",
+    "source": "https://commons.wikimedia.org/wiki/File:KC_Navarro_HOG_Cruiserweight_Champion.jpg",
+    "author": "ZekeDane",
+    "licence": "Public domain",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0539": {
+    "path": "/assets/approved-portraits/person-0539-965a7275cc8c.webp",
+    "sha256": "965a7275cc8c5b3618ccdd04333239a98d799a0130d3d6403dc1d0a631d0187d",
+    "source": "https://commons.wikimedia.org/wiki/File:Xia_Li_in_November_2019_(cropped).jpg",
+    "author": "Diva Insider",
+    "licence": "CC BY 3.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0531": {
+    "path": "/assets/approved-portraits/person-0531-6574fe1e35e8.webp",
+    "sha256": "6574fe1e35e8d743d800305c5cf1d96f3c4813806ad395b03e61f5df58e09317",
+    "source": "https://commons.wikimedia.org/wiki/File:M_by_Elegance.png",
+    "author": "Total Nonstop Action Wrestling",
+    "licence": "CC BY 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0284": {
+    "path": "/assets/approved-portraits/person-0284-c35517c9e130.webp",
+    "sha256": "c35517c9e130ea62e11de480d19246a505aaf48ae9b331e8206eae5a8f24d521",
+    "source": "https://commons.wikimedia.org/wiki/File:Moose_TNA_X-Division_champion_2025_(cropped-2).jpg",
+    "author": "ZekeDane",
+    "licence": "Public domain",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0533": {
+    "path": "/assets/approved-portraits/person-0533-dbfc4171133d.webp",
+    "sha256": "dbfc4171133d32d14b2ee6669b7e59df1a2a8039aef86c865f9f8d455769ff79",
+    "source": "https://commons.wikimedia.org/wiki/File:Rosemary%2C_2018_01_(cropped).jpg",
+    "author": "Goddess of Cats on Flickr",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0277": {
+    "path": "/assets/approved-portraits/person-0277-7b8974019e04.webp",
+    "sha256": "7b8974019e046936e0fc515b4cf43d10489cdfeb4d9a8ab5cad15cb361a7e0ed",
+    "source": "https://commons.wikimedia.org/wiki/File:Cody_Deaner_Feb_2016.jpg",
+    "author": "Tabercil",
+    "licence": "CC BY-SA 3.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0540": {
+    "path": "/assets/approved-portraits/person-0540-aede66fc6255.webp",
+    "sha256": "aede66fc62550526f7e96e5587f48bea7510008115f9b2bb675f8760b1be0c0b",
+    "source": "https://commons.wikimedia.org/wiki/File:Zoey_Stark.jpg",
+    "author": "KMcWrestling Photography",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0006": {
+    "path": "/assets/approved-portraits/person-0006-47bd51247534.webp",
+    "sha256": "47bd51247534917ad0bd801e721cc1e3d4a711ea139076041bd5c99696f69ad9",
+    "source": "https://commons.wikimedia.org/wiki/File:Ruiz_as_his_in_ring_character_%E2%80%9CAxiom%E2%80%9D.jpg",
+    "author": "WrestlingGeek5196",
+    "licence": "CC0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0008": {
+    "path": "/assets/approved-portraits/person-0008-8d6cb61f8db5.webp",
+    "sha256": "8d6cb61f8db577c631068bd68e85231767304ceb5e11462d5c21c5ef1d2d333c",
+    "source": "https://commons.wikimedia.org/wiki/File:Berto%2C_WrestleMania_XL.jpg",
+    "author": "Diego Serrano",
+    "licence": "CC BY 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0015": {
+    "path": "/assets/approved-portraits/person-0015-59aeb96e4b5a.webp",
+    "sha256": "59aeb96e4b5a245688c96e361734b7ecf4206882789c8104200d08d9daa0f3ed",
+    "source": "https://commons.wikimedia.org/wiki/File:Bronson_Reed_2022.jpg",
+    "author": "House of Glory Wrestling",
+    "licence": "CC BY 3.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0035": {
+    "path": "/assets/approved-portraits/person-0035-6373a930a7b7.webp",
+    "sha256": "6373a930a7b72b9f0962bd997a457fe27edd85d0488f957b5da559c7aa9385fd",
+    "source": "https://commons.wikimedia.org/wiki/File:Aigle_Blanc_February_2020.jpg",
+    "author": "Miguel Discart",
+    "licence": "CC BY-SA 2.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0037": {
+    "path": "/assets/approved-portraits/person-0037-35dc4ee0b1d4.webp",
+    "sha256": "35dc4ee0b1d4e2e7c3e1e994abbae881b2455ec9ae9b81173be1525cf17fdd02",
+    "source": "https://commons.wikimedia.org/wiki/File:Raymond_Rowe_in_Japan_(cropped).jpg",
+    "author": "HHH Pedrigree",
+    "licence": "CC BY-SA 3.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0454": {
+    "path": "/assets/approved-portraits/person-0454-78ff3a1060ab.webp",
+    "sha256": "78ff3a1060ab1bc0937aa9de3de095215ae20a0363f46598888fb309ffb05c7b",
+    "source": "https://commons.wikimedia.org/wiki/File:SHIMMER_Volume_101_-_Tesha_Price_01_(cropped).jpg",
+    "author": "Goddess of Cats on Flickr",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0044": {
+    "path": "/assets/approved-portraits/person-0044-4db4e1857fef.webp",
+    "sha256": "4db4e1857fef4b39eeb7073cf2eb4987bd1db3f26ee1140b77f669f9c917ad27",
+    "source": "https://commons.wikimedia.org/wiki/File:Hanson1_(cropped).jpg",
+    "author": "ZekeDane",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0458": {
+    "path": "/assets/approved-portraits/person-0458-7f8869869fb2.webp",
+    "sha256": "7f8869869fb28210ba632ebbbea49f00b72a7dcfc11f940b24caa6148050f532",
+    "source": "https://commons.wikimedia.org/wiki/File:Jacy_Jayne_2023.jpg",
+    "author": "Jonathan Rivera",
+    "licence": "CC BY 2.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0048": {
+    "path": "/assets/approved-portraits/person-0048-be6d74d1e796.webp",
+    "sha256": "be6d74d1e796371364e53a97b533a63a11c11f7c1d5c3a28e054c05f51e80741",
+    "source": "https://commons.wikimedia.org/wiki/File:JD_McDonagh%2C_2024.jpg",
+    "author": "Diego Serrano",
+    "licence": "CC BY 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0052": {
+    "path": "/assets/approved-portraits/person-0052-171ca553fd90.webp",
+    "sha256": "171ca553fd9081ecc8436d60dd720fbafa2d9b7a67d72da1dbb5e79a820bbc05",
+    "source": "https://commons.wikimedia.org/wiki/File:DJZ_June_2017_(cropped).jpg",
+    "author": "Mike Kalasnik",
+    "licence": "CC BY-SA 2.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0465": {
+    "path": "/assets/approved-portraits/person-0465-8238134ab60c.webp",
+    "sha256": "8238134ab60c60bc7f04f47512781432b2ea039c5ef35c79f0f252066af22ce7",
+    "source": "https://commons.wikimedia.org/wiki/File:Kiana_james.jpg",
+    "author": "LePrunier",
+    "licence": "CC0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0466": {
+    "path": "/assets/approved-portraits/person-0466-e5003d235a0c.webp",
+    "sha256": "e5003d235a0cdad93207e785e21417223d63dfd635294eda4f4f4ebed620adb7",
+    "source": "https://commons.wikimedia.org/wiki/File:Lash_Legend_at_San_Diego_Comic_Con_2026-2.jpg",
+    "author": "Kevin Paul",
+    "licence": "CC BY 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0071": {
+    "path": "/assets/approved-portraits/person-0071-a271bc4ab3cf.webp",
+    "sha256": "a271bc4ab3cf089b8efbf7f4fbc082af834745fe423bbe6081fd8d5b8e9b3dc0",
+    "source": "https://commons.wikimedia.org/wiki/File:Benjamin_Carter%2C_July_2020_(cropped_2).jpg",
+    "author": "grenwail",
+    "licence": "CC BY 2.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0074": {
+    "path": "/assets/approved-portraits/person-0074-79cd6b1858a3.webp",
+    "sha256": "79cd6b1858a313c0c703ae37a05a60a4c4f6143bf014d24c134cd7aa66b5429a",
+    "source": "https://commons.wikimedia.org/wiki/File:Oba_Femi_2024_(cropped).jpg",
+    "author": "Jonathan Rivera",
+    "licence": "CC BY 2.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0075": {
+    "path": "/assets/approved-portraits/person-0075-0426e3edd6e6.webp",
+    "sha256": "0426e3edd6e60bf85511cd0bc6c4040ede4bc47680bee94de912dc5ad6f09c20",
+    "source": "https://commons.wikimedia.org/wiki/File:Omos_2024.jpg",
+    "author": "Carter Sterling",
+    "licence": "CC BY-SA 2.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0084": {
+    "path": "/assets/approved-portraits/person-0084-d43a8f7c3f70.webp",
+    "sha256": "d43a8f7c3f7000e06328cc6e1e530ee074c853b7afb3e4a1478d49fec4039fa7",
+    "source": "https://commons.wikimedia.org/wiki/File:WMC_AEWSTARKS-CHAMP.jpg",
+    "author": "Adam Marantz / All Elite Wrestling",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0088": {
+    "path": "/assets/approved-portraits/person-0088-156d03d1cb08.webp",
+    "sha256": "156d03d1cb08929d7bbd4822104b29819ffa32da4f348e62866ec236d5989535",
+    "source": "https://commons.wikimedia.org/wiki/File:Will_%22Powerhouse%22_Hobbs%2C_2022_(cropped).jpg",
+    "author": "West Smith",
+    "licence": "CC BY 2.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0098": {
+    "path": "/assets/approved-portraits/person-0098-588d209c7a0a.webp",
+    "sha256": "588d209c7a0a625f7ca59cfa93e6013aeb893f6d696d01d6f3c19c3697fdc198",
+    "source": "https://commons.wikimedia.org/wiki/File:Hikuleo.png",
+    "author": "ZINKUSUJU",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "ppw-manager-paul-heyman": {
+    "path": "/assets/approved-portraits/ppw-manager-paul-heyman-d672cafc9d55.webp",
+    "sha256": "d672cafc9d5563147627839b040ad12175dbd592d024613d7f9f173b57b290d8",
+    "source": "https://commons.wikimedia.org/wiki/File:Paul_Heyman_August_2024_(cropped).jpg",
+    "author": "Diego Serrano",
+    "licence": "CC BY 2.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "ppw-manager-prince-nana": {
+    "path": "/assets/approved-portraits/ppw-manager-prince-nana-84efcf51d827.webp",
+    "sha256": "84efcf51d827b010cd30b01f657d8b941b14071aa4be5d4ad7849547274263a9",
+    "source": "https://commons.wikimedia.org/wiki/File:Prince_Nana_(cropped).jpg",
+    "author": "Steve Wright Jr. from Conway",
+    "licence": "CC BY 2.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0106": {
+    "path": "/assets/approved-portraits/person-0106-a65299fc0646.webp",
+    "sha256": "a65299fc06466ed0c19c1f44d01804fcf145884582b9d1177fb98f497d2178df",
+    "source": "https://commons.wikimedia.org/wiki/File:Aaron_Solo%2C_June_2022.jpg",
+    "author": "Carter Sterling",
+    "licence": "CC BY-SA 2.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0108": {
+    "path": "/assets/approved-portraits/person-0108-7f63f89ee862.webp",
+    "sha256": "7f63f89ee862e056fcffce70729495f9200ad8d5c5a3f030a56b9597b1569ab4",
+    "source": "https://commons.wikimedia.org/wiki/File:Action_Andretti_(cropped).jpg",
+    "author": "KMcWrestling Photography",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0322": {
+    "path": "/assets/approved-portraits/person-0322-39e9f09dc66e.webp",
+    "sha256": "39e9f09dc66e7e41e635eb4e6d2f94edbf0a2b880710d502400c542f7341f930",
+    "source": "https://commons.wikimedia.org/wiki/File:AeroStar_Chikara_crop.jpg",
+    "author": "John Jewell",
+    "licence": "CC BY 2.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0611": {
+    "path": "/assets/approved-portraits/person-0611-ee6aa5dca27a.webp",
+    "sha256": "ee6aa5dca27ab9894f16d2a5a931112fe4eaf120b85341142180680727e2bb1b",
+    "source": "https://commons.wikimedia.org/wiki/File:20230516akari.jpg",
+    "author": "Yuzunet",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0486": {
+    "path": "/assets/approved-portraits/person-0486-7d79840175a8.webp",
+    "sha256": "7d79840175a84f08e16401b4d72c1004c715be32d5eceb7766e735345ae624c8",
+    "source": "https://commons.wikimedia.org/wiki/File:Alex_Windsor_(cropped).jpg",
+    "author": "KMcWrestling Photography",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0643": {
+    "path": "/assets/approved-portraits/person-0643-061db89fa373.webp",
+    "sha256": "061db89fa37397802bf3c3cc826279cb9f2095f413c135f1263de431b48c5958",
+    "source": "https://commons.wikimedia.org/wiki/File:Alexxis_Falcon_and_Charles_Crowley_(cropped).jpg",
+    "author": "KMcWrestling Photography",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0326": {
+    "path": "/assets/approved-portraits/person-0326-20fbaa427536.webp",
+    "sha256": "20fbaa427536948165ea312339973079bdc8dac91f4e91d780dcb34436d89cf7",
+    "source": "https://commons.wikimedia.org/wiki/File:Andrew_Everett_2014.jpg",
+    "author": "Mike Kalasnik",
+    "licence": "CC BY-SA 2.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0495": {
+    "path": "/assets/approved-portraits/person-0495-342ce68d56fb.webp",
+    "sha256": "342ce68d56fbc576f26ca41bd5990121990c182fd3dc96ece8bf885ecb1746ff",
+    "source": "https://commons.wikimedia.org/wiki/File:Anna_Jay_Photo_Op_GalaxyCon_Richmond_2023.jpg",
+    "author": "Super Festivals from Ft. Lauderdale, USA",
+    "licence": "CC BY 2.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0120": {
+    "path": "/assets/approved-portraits/person-0120-c7d1b8df63a7.webp",
+    "sha256": "c7d1b8df63a7f0ec1481cc3c1e73016458eca6b395fcfc746fc3e8dc214828f3",
+    "source": "https://commons.wikimedia.org/wiki/File:Shane_Taylor_Promotions_(cropped).jpg",
+    "author": "KMcWrestling Photography",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0351": {
+    "path": "/assets/approved-portraits/person-0351-855dc01837d7.webp",
+    "sha256": "855dc01837d7ae13768f81b945722d0404620c0ab307801dac0941db9b9e0c27",
+    "source": "https://commons.wikimedia.org/wiki/File:Damien_sandow.jpg",
+    "author": "miguel.discart",
+    "licence": "CC BY-SA 2.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0213": {
+    "path": "/assets/approved-portraits/person-0213-5c5c9b34dd2a.webp",
+    "sha256": "5c5c9b34dd2ab28134b0ae101d92b54e112626c4b6dbc845cf357dd39d329d99",
+    "source": "https://commons.wikimedia.org/wiki/File:Atlantis_Jr_cropped.jpg",
+    "author": "Luis Alvaz",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0419": {
+    "path": "/assets/approved-portraits/person-0419-1877f9fa7787.webp",
+    "sha256": "1877f9fa778727f7ff5f5c3a1c83f135bb7b0f2818601a25657f9e550bf8287e",
+    "source": "https://commons.wikimedia.org/wiki/File:Atticus_Cogar_GCW_(cropped).jpg",
+    "author": "KMcWrestling Photography",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0214": {
+    "path": "/assets/approved-portraits/person-0214-e3ef71fe156c.webp",
+    "sha256": "e3ef71fe156c97a1097efd72b7c5ad495ad537b9364955deac6e48c14e456624",
+    "source": "https://commons.wikimedia.org/wiki/File:Bad_Dude_Tito.jpg",
+    "author": "Ian D'Andrea",
+    "licence": "CC BY-SA 2.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0328": {
+    "path": "/assets/approved-portraits/person-0328-a51978514acf.webp",
+    "sha256": "a51978514acfe47dd0f4e98c081ee9d6dfa762a6f26ea9c24042e0832f9941a3",
+    "source": "https://commons.wikimedia.org/wiki/File:Killian_Dain_(cropped).jpg",
+    "author": "JJ Williams",
+    "licence": "CC0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0128": {
+    "path": "/assets/approved-portraits/person-0128-05e83b52a989.webp",
+    "sha256": "05e83b52a98976ac553f3ce4c82bd78ca077846d4e7c1115e1eccfefcb7c97d1",
+    "source": "https://commons.wikimedia.org/wiki/File:Kaun%2C_September_2021_(headshot).jpg",
+    "author": "Brandon Oliver",
+    "licence": "CC BY 2.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0135": {
+    "path": "/assets/approved-portraits/person-0135-7b825c9a5ded.webp",
+    "sha256": "7b825c9a5dedf36bf3f258c7ec116b87ab393d3912b871b1aec7094a3363c59c",
+    "source": "https://commons.wikimedia.org/wiki/File:Buddy_Murphy_April_2018.jpg",
+    "author": "Miguel Discart",
+    "licence": "CC BY-SA 2.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0217": {
+    "path": "/assets/approved-portraits/person-0217-8c842d19e693.webp",
+    "sha256": "8c842d19e6936755a3c72a5650ced440488ae13ae0bb95b0a609a959c440175f",
+    "source": "https://commons.wikimedia.org/wiki/File:Chase_Owens_2025.jpg",
+    "author": "ゾーヒョー",
+    "licence": "CC0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0545": {
+    "path": "/assets/approved-portraits/person-0545-fb07ed016edf.webp",
+    "sha256": "fb07ed016edf7a9fd2c92042bf2c405d2150dafccee7cec4bd11249831cac3de",
+    "source": "https://commons.wikimedia.org/wiki/File:Pro_Wrestling_Secret_Base_Oji_Basement_Monster_Tournament_IMG_9942.jpg",
+    "author": "Bject",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0294": {
+    "path": "/assets/approved-portraits/person-0294-4ea0de2a6d68.webp",
+    "sha256": "4ea0de2a6d68c502f31584486524e97d9a13f957a58269147eaa239eec04b0a2",
+    "source": "https://commons.wikimedia.org/wiki/File:Gallows_WWE_Live%2C_Li%C3%A8ge%2C_May_12%2C_2017.jpg",
+    "author": "Miguel Discart from Bruxelles, Belgique",
+    "licence": "CC BY-SA 2.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0221": {
+    "path": "/assets/approved-portraits/person-0221-cb8a1ec97a87.webp",
+    "sha256": "cb8a1ec97a87c90be5feb2fffae1f493a068a418b907d7be2a65cb875a31e6af",
+    "source": "https://commons.wikimedia.org/wiki/File:Bad_Luck_Fale_Sep_2015.JPG",
+    "author": "ゾーヒョー",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0329": {
+    "path": "/assets/approved-portraits/person-0329-ab4a9093c294.webp",
+    "sha256": "ab4a9093c294e87b02cd1cffa85a1229b50913a66037554fdb332c78a9d6093c",
+    "source": "https://commons.wikimedia.org/wiki/File:Chris_Dijak_Axxess_2018_crop.jpg",
+    "author": "Shared Account",
+    "licence": "CC BY-SA 2.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0153": {
+    "path": "/assets/approved-portraits/person-0153-cfeaf4ad7f07.webp",
+    "sha256": "cfeaf4ad7f078583a0f3186e38440b5da6b1e81fe9e97fd069b4b3971e4822ba",
+    "source": "https://commons.wikimedia.org/wiki/File:CMLL_November_30_Mistico_posing.jpg",
+    "author": "Secretaría de Cultura Ciudad de México",
+    "licence": "CC BY 2.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0313": {
+    "path": "/assets/approved-portraits/person-0313-d64440854261.webp",
+    "sha256": "d64440854261f2c9c0f7ea2a3774f00d51dcb1f7939e40d5db52d35717d32975",
+    "source": "https://commons.wikimedia.org/wiki/File:El_Hijo_del_Dr._Wagner_Jr._2026.jpg",
+    "author": "Ferfive",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0373": {
+    "path": "/assets/approved-portraits/person-0373-e5cd64e93477.webp",
+    "sha256": "e5cd64e93477406a3514ed6a6ca1283f30e9d89027fc9e2a2d726f746efe2a56",
+    "source": "https://commons.wikimedia.org/wiki/File:Subculture_(Flash_Morgan_Webster_%26_Mark_Andrews)_(cropped).jpg",
+    "author": "jacquemart",
+    "licence": "CC0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0227": {
+    "path": "/assets/approved-portraits/person-0227-6409d39b15f8.webp",
+    "sha256": "6409d39b15f8c81c436f467456322eb39761ea68fe8355db17b62f60b6f9b59b",
+    "source": "https://commons.wikimedia.org/wiki/File:Darren_Young_April_2015_(2)_(cropped).jpg",
+    "author": "Miguel Discart",
+    "licence": "CC BY-SA 2.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0159": {
+    "path": "/assets/approved-portraits/person-0159-547aac0f18f3.webp",
+    "sha256": "547aac0f18f3b9b3c396e476d1372b8e46561153ca076cb193c31aa929e8013d",
+    "source": "https://commons.wikimedia.org/wiki/File:Griff_Garrison_(cropped)_(cropped).jpg",
+    "author": "ZekeDane",
+    "licence": "Public domain",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0295": {
+    "path": "/assets/approved-portraits/person-0295-280923661ee2.webp",
+    "sha256": "280923661ee2eba1de13d39ea7495eb3752cef5a98939145b266581824c0450f",
+    "source": "https://commons.wikimedia.org/wiki/File:HI69.jpg",
+    "author": "Yoccy441",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0163": {
+    "path": "/assets/approved-portraits/person-0163-3443eb1efd0d.webp",
+    "sha256": "3443eb1efd0d246e627b2312ae72943f0d8a596a54abc2c6ccdf158c9008274d",
+    "source": "https://commons.wikimedia.org/wiki/File:Hook%2C_2022_(headshot).jpg",
+    "author": "All Elite Wrestling",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0488": {
+    "path": "/assets/approved-portraits/person-0488-000fc3fa3d9d.webp",
+    "sha256": "000fc3fa3d9de15e911131e7a996dd6820eaa14e4dd6dbcf755bdf615e705d55",
+    "source": "https://commons.wikimedia.org/wiki/File:RISE_5_Hyan_2%2C_2017.jpg",
+    "author": "Goddess of Cats on Flickr |title =",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0166": {
+    "path": "/assets/approved-portraits/person-0166-0d64f09730e2.webp",
+    "sha256": "0d64f09730e2bbce2663524d0766d8df4d21f9c17fcfaf107f0d9dfe538e6348",
+    "source": "https://commons.wikimedia.org/wiki/File:Jake_Something_in_December_2017_(cropped).jpg",
+    "author": "Goddess Of Cats",
+    "licence": "Public domain",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0330": {
+    "path": "/assets/approved-portraits/person-0330-7a2607650c2e.webp",
+    "sha256": "7a2607650c2ed5cde0bfa7985a2b9740f8a6fb1f5caa6dfa71555c70ab35d516",
+    "source": "https://commons.wikimedia.org/wiki/File:Ricardo_Rodriguez_April_2014.jpg",
+    "author": "Megan Elice Meadows",
+    "licence": "CC BY-SA 2.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0173": {
+    "path": "/assets/approved-portraits/person-0173-10b39296c052.webp",
+    "sha256": "10b39296c052cf42dc2c53ac67808fa5f1756661ecea47059ac602b185d8fedd",
+    "source": "https://commons.wikimedia.org/wiki/File:John_Silver_June_2019_stand.jpg",
+    "author": "grenwail",
+    "licence": "CC BY 2.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0174": {
+    "path": "/assets/approved-portraits/person-0174-4208014a562f.webp",
+    "sha256": "4208014a562f90a871a536c8a186db6788efabb7a2975f4ab254ff36fb6e6fa4",
+    "source": "https://commons.wikimedia.org/wiki/File:Johnny_Impact_Alpha_1_alt_(cropped).jpg",
+    "author": "Tabercil",
+    "licence": "CC BY-SA 3.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0176": {
+    "path": "/assets/approved-portraits/person-0176-31a2a050f5eb.webp",
+    "sha256": "31a2a050f5ebeb486dcf50563522111ed80cb32712644c8fce46861e8d563f26",
+    "source": "https://commons.wikimedia.org/wiki/File:Jordan_Oliver_ROH_(cropped).jpg",
+    "author": "KMcWrestling Photography",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0345": {
+    "path": "/assets/approved-portraits/person-0345-ac0017d7f33e.webp",
+    "sha256": "ac0017d7f33e2de4962fe642159b35668e9b209cb003bf927104bb65ce51a73b",
+    "source": "https://commons.wikimedia.org/wiki/File:Josh_Barnett_in_April_2024.jpg",
+    "author": "J O Y F U L 🐻 V I O L E N C E",
+    "licence": "CC BY 2.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0636": {
+    "path": "/assets/approved-portraits/person-0636-b512cacca41d.webp",
+    "sha256": "b512cacca41d99a88bf502cbef856c53d25f5b97001e8fb30b28e398602c269e",
+    "source": "https://commons.wikimedia.org/wiki/File:%E6%9D%BE%E4%B8%8B%E6%A5%93%E6%AD%A92022.jpg",
+    "author": "Yoccy441",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0506": {
+    "path": "/assets/approved-portraits/person-0506-18d90ac8529c.webp",
+    "sha256": "18d90ac8529c23e74918b58ef1573de9fb73735e2a157221a34f0dd9d75c2c5c",
+    "source": "https://commons.wikimedia.org/wiki/File:Kamille_2021_(cropped).jpg",
+    "author": "Brandon Oliver",
+    "licence": "CC BY 2.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0297": {
+    "path": "/assets/approved-portraits/person-0297-c83be856aaac.webp",
+    "sha256": "c83be856aaac29e94b904c5da1a0938517b6d1cbf0be402716e690fe418bc7b0",
+    "source": "https://commons.wikimedia.org/wiki/File:Karl_Anderson_2016.JPG",
+    "author": "ゾーヒョー",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0298": {
+    "path": "/assets/approved-portraits/person-0298-00e42bda2acf.webp",
+    "sha256": "00e42bda2acf952e6ed26af2c4f7f37665a215b5919cc4fc24b2ad312904c734",
+    "source": "https://commons.wikimedia.org/wiki/File:Kazuyuki_Fujita.jpg",
+    "author": "Bject",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0299": {
+    "path": "/assets/approved-portraits/person-0299-49fe4acba216.webp",
+    "sha256": "49fe4acba216ce2aeac0ff871c6b982c2e7fd44d3972f4b7eacd3c6152043703",
+    "source": "https://commons.wikimedia.org/wiki/File:%E6%8B%B3%E7%8E%8B%EF%BC%88%E3%83%97%E3%83%AD%E3%83%AC%E3%82%B9%E3%83%A9%E3%83%BC%EF%BC%89_(cropped).jpg",
+    "author": "笹木笹木",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0300": {
+    "path": "/assets/approved-portraits/person-0300-2eba42e3828b.webp",
+    "sha256": "2eba42e3828b57ca8159292c6beec6de4760742515646e1638da2b397a29553b",
+    "source": "https://commons.wikimedia.org/wiki/File:KENTA202302.png",
+    "author": "ZINKUSUJU",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0418": {
+    "path": "/assets/approved-portraits/person-0418-f1d3fdfa1b2e.webp",
+    "sha256": "f1d3fdfa1b2e5e274c73857fff2830a27c4d6927d34116dbc9fb98fe6b15b0ef",
+    "source": "https://commons.wikimedia.org/wiki/File:20230318kento2.jpg",
+    "author": "Yuzunet",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0366": {
+    "path": "/assets/approved-portraits/person-0366-c2833624d144.webp",
+    "sha256": "c2833624d144ea8cb8a7cd359d3b2e11ffacd4585706073b35ca8fc78093455a",
+    "source": "https://commons.wikimedia.org/wiki/File:JR_Kratos_(cropped).jpg",
+    "author": "grenwail",
+    "licence": "CC BY 2.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0564": {
+    "path": "/assets/approved-portraits/person-0564-ddf56ef8797a.webp",
+    "sha256": "ddf56ef8797ac7472fc0c52cc63dd82a1c8b9592c71d9dd117caa38c49c395a9",
+    "source": "https://commons.wikimedia.org/wiki/File:La_Hiedra_in_2026.jpg",
+    "author": "Ferfive",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0191": {
+    "path": "/assets/approved-portraits/person-0191-85799c197113.webp",
+    "sha256": "85799c1971131f0d52f376db20f552587d2e93053cc3183bd1e199735be41f07",
+    "source": "https://commons.wikimedia.org/wiki/File:Lance_Archer%2C_June_2022.jpg",
+    "author": "Carter Sterling",
+    "licence": "CC BY-SA 2.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0380": {
+    "path": "/assets/approved-portraits/person-0380-8dbc454803fe.webp",
+    "sha256": "8dbc454803fef53d0bf296112a1240aa36bf3a9228ef1b48fc0e4d66f0222d3c",
+    "source": "https://commons.wikimedia.org/wiki/File:Nico_Angelo_vs_Leyton_Buzzard_(cropped).jpg",
+    "author": "jacquemart",
+    "licence": "CC0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0424": {
+    "path": "/assets/approved-portraits/person-0424-26399916edd1.webp",
+    "sha256": "26399916edd1f07151f95b2abcb0d1b27c1a271faf62105d4c281fd3085a0ddf",
+    "source": "https://commons.wikimedia.org/wiki/File:%E8%8F%8A%E7%94%B0%E5%86%862024.jpg",
+    "author": "Yoccy441",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0490": {
+    "path": "/assets/approved-portraits/person-0490-dc4fb0fff5a1.webp",
+    "sha256": "dc4fb0fff5a15e51d1b68f1c2a6db98e325e26124c691d9fa1b2cc29be4a9db9",
+    "source": "https://commons.wikimedia.org/wiki/File:Maya_World_(cropped).jpg",
+    "author": "KMcWrestling Photography",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0633": {
+    "path": "/assets/approved-portraits/person-0633-cd0505d98ebc.webp",
+    "sha256": "cd0505d98ebc423678a839c2edddfc6ce37b00839f9fcbe71d99617e7a2fd297",
+    "source": "https://commons.wikimedia.org/wiki/File:Mika_Iwata_May_2026.jpg",
+    "author": "Ikeojimu",
+    "licence": "CC BY 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0369": {
+    "path": "/assets/approved-portraits/person-0369-04bb8c4e496a.webp",
+    "sha256": "04bb8c4e496ad11ca612aca4ffebd1e80cf29fffc1fdbbd21620c024fc048360",
+    "source": "https://commons.wikimedia.org/wiki/File:MikeMondo.jpg",
+    "author": "Sayuncle ( talk )",
+    "licence": "CC BY-SA 3.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0623": {
+    "path": "/assets/approved-portraits/person-0623-644adcddb8d6.webp",
+    "sha256": "644adcddb8d69bb08d084761acc0641a9d3461396ec348c70e54ceb74b1f13e9",
+    "source": "https://commons.wikimedia.org/wiki/File:0927miku_A_(cropped).jpg",
+    "author": "Tohru0618",
+    "licence": "CC0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0629": {
+    "path": "/assets/approved-portraits/person-0629-af09de72b2d4.webp",
+    "sha256": "af09de72b2d4204203cfb80a266f8c13f2ccb2df004cf74debd50e5a41db88e9",
+    "source": "https://commons.wikimedia.org/wiki/File:TJPW's_wrestler_Miyu_Yamashita_Posing_(cropped).jpg",
+    "author": "Spencer Najera",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0616": {
+    "path": "/assets/approved-portraits/person-0616-2b6537739d6c.webp",
+    "sha256": "2b6537739d6c5d5d1eb14223e72f328e997358667d8f780b55ffcddd82def80a",
+    "source": "https://commons.wikimedia.org/wiki/File:TJPW's_wrestler_Mizuki_Ring_Ropes_(cropped).jpg",
+    "author": "Spencer Najera",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0318": {
+    "path": "/assets/approved-portraits/person-0318-da02c9560144.webp",
+    "sha256": "da02c95601446a4c92faf5d8d9e589c2c7d039b7672cb0983ce55cf820826421",
+    "source": "https://commons.wikimedia.org/wiki/File:MurderClown_2023.jpg",
+    "author": "Ao3571744",
+    "licence": "CC0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0207": {
+    "path": "/assets/approved-portraits/person-0207-ca8b5a48ce1e.webp",
+    "sha256": "ca8b5a48ce1e28a2bf23ca281271b14b5871cb975f6732470f6926f44313322c",
+    "source": "https://commons.wikimedia.org/wiki/File:MVP_2019-2.jpg",
+    "author": "Brandon Oliver",
+    "licence": "CC BY 2.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0303": {
+    "path": "/assets/approved-portraits/person-0303-7dd26a002fbb.webp",
+    "sha256": "7dd26a002fbb7717749fa0966673e0c1daa82879054233ee3377c82a1f3f4dca",
+    "source": "https://commons.wikimedia.org/wiki/File:Naomichi_Marufuji_2016.jpg",
+    "author": "ゾーヒョー",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0624": {
+    "path": "/assets/approved-portraits/person-0624-1c51d02e59e0.webp",
+    "sha256": "1c51d02e59e005627657038a14ef8b1573fa98d7c96b18c67201b2e7f90bf42b",
+    "source": "https://commons.wikimedia.org/wiki/File:Natalia_Markova.jpg",
+    "author": "Mikeywhatnow",
+    "licence": "CC0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0319": {
+    "path": "/assets/approved-portraits/person-0319-c47dcc202196.webp",
+    "sha256": "c47dcc20219627be7b2f004b5f53be9b9fa30f151fa56c8cd471de1c66c3b2ca",
+    "source": "https://commons.wikimedia.org/wiki/File:Octag%C3%B3n_Jr._in_2026.jpg",
+    "author": "Ferfive",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0370": {
+    "path": "/assets/approved-portraits/person-0370-0800b739bbd7.webp",
+    "sha256": "0800b739bbd7101e93e9feb72005ea9709525a2385a67c17b8affe12bbc7bcf3",
+    "source": "https://commons.wikimedia.org/wiki/File:Ortiz_in_July_2019_(cropped).jpg",
+    "author": "Brandon Oliver",
+    "licence": "CC BY 2.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0320": {
+    "path": "/assets/approved-portraits/person-0320-25fedb9d99bc.webp",
+    "sha256": "25fedb9d99bca21c0223971c5392083d71b6c88f3d4c024f0007537bf08f7906",
+    "source": "https://commons.wikimedia.org/wiki/File:Pagano_in_2026.jpg",
+    "author": "Ferfive",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0372": {
+    "path": "/assets/approved-portraits/person-0372-4e9f6bae972e.webp",
+    "sha256": "4e9f6bae972eb4a90ed811acd9113a3acaa9086754cca21c27a9a366576d94ab",
+    "source": "https://commons.wikimedia.org/wiki/File:Ricky_Morton_Rock_and_Roll_Express.JPG",
+    "author": "Ricky Morton",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0356": {
+    "path": "/assets/approved-portraits/person-0356-6ba922a5b590.webp",
+    "sha256": "6ba922a5b590cbe62af12ffde012bdb435391c4306a26390cc32915a1fd3e342",
+    "source": "https://commons.wikimedia.org/wiki/File:Rush_wrestler_(cropped).jpg",
+    "author": "KMcWrestling Photography",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0434": {
+    "path": "/assets/approved-portraits/person-0434-860348b79b18.webp",
+    "sha256": "860348b79b18f7235299132f3154d07f6c324522e1c8acfd2361c70d25a98dad",
+    "source": "https://commons.wikimedia.org/wiki/File:Ryoya_Tanaka_in_May_2025.jpg",
+    "author": "jacquemart",
+    "licence": "Public domain",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0622": {
+    "path": "/assets/approved-portraits/person-0622-00eddb203f10.webp",
+    "sha256": "00eddb203f1007efb3699a8a42074747032afa9b81f90715a5c3a6eb716c294e",
+    "source": "https://commons.wikimedia.org/wiki/File:TJPW's_wrestler_Suzume_2_(cropped).jpg",
+    "author": "Spencer Najera",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0493": {
+    "path": "/assets/approved-portraits/person-0493-44c461e6df23.webp",
+    "sha256": "44c461e6df23186c5eccb037c68d1a4cd97df9b1587db14d208942f6802af9ef",
+    "source": "https://commons.wikimedia.org/wiki/File:Tay_Melo_(53604517625)_(cropped).jpg",
+    "author": "Super Festivals from Ft. Lauderdale, USA",
+    "licence": "CC BY 2.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0311": {
+    "path": "/assets/approved-portraits/person-0311-13215a60a892.webp",
+    "sha256": "13215a60a892d8f1f3508a90d3d75d6ab5b1174f6093f1681eb2d19702df8656",
+    "source": "https://commons.wikimedia.org/wiki/File:2023.11.04-titan_(cropped).jpg",
+    "author": "ハイエナジー",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0363": {
+    "path": "/assets/approved-portraits/person-0363-62695031fd39.webp",
+    "sha256": "62695031fd39d2758ceb6a372de23c68154181ff153dc5160c70ba43ada8eadd",
+    "source": "https://commons.wikimedia.org/wiki/File:Turbo_Floyd_(cropped).jpg",
+    "author": "KMcWrestling Photography",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0635": {
+    "path": "/assets/approved-portraits/person-0635-da1c6bb03745.webp",
+    "sha256": "da1c6bb037453262183e848676ea0591ad3a780fc3fc9ead1f00450537ff05b6",
+    "source": "https://commons.wikimedia.org/wiki/File:%E8%8D%92%E4%BA%95%E5%84%AA%E5%B8%8C2026.jpg",
+    "author": "Yoccy441",
+    "licence": "CC BY 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0426": {
+    "path": "/assets/approved-portraits/person-0426-81cf1955ea27.webp",
+    "sha256": "81cf1955ea27d723f3378e2dba80a6a26e04f7b2300fad95a0c625c637134175",
+    "source": "https://commons.wikimedia.org/wiki/File:%E4%B8%8A%E9%87%8E%E5%8B%87%E5%B8%8C2024.8.jpg",
+    "author": "Yoccy441",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0365": {
+    "path": "/assets/approved-portraits/person-0365-b08fb64ff9dd.webp",
+    "sha256": "b08fb64ff9ddbfd999e06b605f1645dc7a1e601fd4ee5e11aeda67777c6fef0e",
+    "source": "https://commons.wikimedia.org/wiki/File:Zack_Gibson_2018.jpg",
+    "author": "Miguel Discart",
+    "licence": "CC BY-SA 2.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "legend:doink-the-clown:0": {
+    "path": "/assets/approved-portraits/legend-doink-the-clown-0-1b7a2639dd59.webp",
+    "sha256": "1b7a2639dd5908e4aacc60807b8506b96735635774039fd9c96d3d6cdd872da0",
+    "source": "apps/web/public/assets/legends/doink-the-clown-portrait.webp",
+    "author": "Original owner-supplied Legend artwork",
+    "licence": "Source rights unverified for wider publication",
+    "transformation": "v2 removed baked checkerboard and framed head-and-upper-body near top margin (eliminating v1 empty headroom); white face makeup preserved."
+  },
+  "legend:brian-pillman:0": {
+    "path": "/assets/approved-portraits/legend-brian-pillman-0-7bfff6fce810.webp",
+    "sha256": "7bfff6fce810d7f73f2828fcbfdcbbbd9c589247ae327e1a316c66f51bdf533f",
+    "source": "apps/web/public/assets/legends/brian-pillman-portrait.webp",
+    "author": "Original owner-supplied Legend artwork",
+    "licence": "Source rights unverified for wider publication",
+    "transformation": "v2 removed baked checkerboard and improved head-and-upper-body framing near top margin."
+  },
+  "legend:tully-blanchard:0": {
+    "path": "/assets/approved-portraits/legend-tully-blanchard-0-5d3e9be59b4c.webp",
+    "sha256": "5d3e9be59b4cd5caa7e94e94d52a285ab39b78f8237b0d43795ccaa2035cfa0f",
+    "source": "apps/web/public/assets/legends/tully-blanchard-portrait.webp",
+    "author": "Original owner-supplied Legend artwork",
+    "licence": "Source rights unverified for wider publication",
+    "transformation": "v2 removed bright white box and tightened head-and-upper-body framing on dark studio backdrop."
+  },
+  "legend:ken-shamrock:0": {
+    "path": "/assets/approved-portraits/legend-ken-shamrock-0-09453a010768.webp",
+    "sha256": "09453a0107683e31e9d32e65887ebb200bc388aabf8fa9dde0d8e0a72ab582bd",
+    "source": "apps/web/public/assets/legends/ken-shamrock-portrait.webp",
+    "author": "Original owner-supplied Legend artwork",
+    "licence": "Source rights unverified for wider publication",
+    "transformation": "v2 removed baked checkerboard and cropped to upper-body portrait anchored near top margin (eliminating v1 small floating figure)."
+  },
+  "legend:roddy-piper:0": {
+    "path": "/assets/approved-portraits/legend-roddy-piper-0-46c9e4c0bc43.webp",
+    "sha256": "46c9e4c0bc43f939213b894e58e587ef30ece35feec28fbb6bd46e1c6afbc5ba",
+    "source": "apps/web/public/assets/legends/roddy-piper-portrait.webp",
+    "author": "Original owner-supplied Legend artwork",
+    "licence": "Source rights unverified for wider publication",
+    "transformation": "v2 removed baked checkerboard and cropped to upper-body portrait anchored near top margin (eliminating v1 small floating figure)."
+  },
+  "legend:kane:0": {
+    "path": "/assets/approved-portraits/legend-kane-0-90a90b29de03.webp",
+    "sha256": "90a90b29de030190c5266816fae7eebac9161f2fb6b542bbdb856e82e8542d66",
+    "source": "apps/web/public/assets/legends/kane-portrait.webp",
+    "author": "Original owner-supplied Legend artwork",
+    "licence": "Source rights unverified for wider publication",
+    "transformation": "v2 removed baked checkerboard and framed upper-body portrait cleanly near top margin."
+  },
+  "legend:bruiser-brody:0": {
+    "path": "/assets/approved-portraits/legend-bruiser-brody-0-873e3ffa521a.webp",
+    "sha256": "873e3ffa521abdcb18ea9bb6db3310a904d9ac52d2c20ae474274aa025d0276d",
+    "source": "apps/web/public/assets/legends/bruiser-brody-portrait.webp",
+    "author": "Original owner-supplied Legend artwork",
+    "licence": "Source rights unverified for wider publication",
+    "transformation": "v2 removed white box and dark letterbox bars with consistent top-anchored upper-body framing."
+  },
+  "legend:verne-gagne:0": {
+    "path": "/assets/approved-portraits/legend-verne-gagne-0-541b3158948c.webp",
+    "sha256": "541b3158948cdef51278b47b2494698c179642d873b502b40cb44603c6cb6fe8",
+    "source": "apps/web/public/assets/legends/verne-gagne-portrait.webp",
+    "author": "Original owner-supplied Legend artwork",
+    "licence": "Source rights unverified for wider publication",
+    "transformation": "v2 removed white box and dark bars and framed vintage B&W portrait naturally near top margin (eliminating v1 empty headroom)."
+  }
+}
