@@ -1,0 +1,49 @@
+# PPW MPR11 final beta-readiness review
+
+**Verdict — ready after two specific fixes.** Give a founding office that loses its first TV bid a credible second route into the competition, and keep legitimate parent-affiliated wrestlers from being stripped of NXT and ROH championships. I would play another quarter with a friend after those changes. The existing booking game is already worth that time.
+
+I played candidate `8719532db15860a948131442b7230dcd352e392e` from fresh authentic Genesis, seed 20261019. Two isolated signed sessions played both preparation weeks and six competitive weeks. I used the mobile UI for both opening cards and the signed game commands for the four later cards. Three later entrants brought the same World to five human managers. A separate ordinary-Genesis replay followed the 13 AI promotions through Year 1. [Coverage and receipts](EVIDENCE.md).
+
+## What I wanted to book next
+
+Northstar was my lean technical promotion. I signed Kairi Sane because Mayu Iwatani gave her an immediate opponent and the women’s division could carry an opening card. I kept the small hall and cheap production, then shifted from accessible to standard tickets for Week 3. The same venue sold out twice, yet the event result moved from a $26,402 loss to an $11,589 profit across different cards and ticket strategies. The full-card forecast was useful precisely because the attractive empty-card forecast omitted nearly $61,000 in appearance fees.
+
+At Crown I spent more on production, signed Kaito Kiyomiya and picked Jack’s Crematorium. Kaito beating Steve Maclin with Naito’s help was the strongest opening-night hook. The certified record kept Kaito as winner and converted the planned flash pin to a protected finish. Ringside named Naito and the crowd gave that bout 79/100. The show’s closing bout got 46/100, and the debrief told me what I could change about placement. Jack’s paid a $2,339 bonus for the hardcore match. I could justify changing the second card without having to follow a sponsor’s preferred wrestling style every week.
+
+Dark weeks gave me time to set up Mayu vs Thekla and promise Jay Lethal microphone time. Jay’s Week 3 promo fulfilled the commitment and earned two trust points. The game automatically linked both Mayu–Thekla matches to their active programme. Thekla stole the first bout with a flash pin and Mayu won the second by submission. Both had a reason to wrestle again. Crown crowned Reynolds and Silver as tag champions in Week 3, and Joe and Naito won their companies’ world titles in Week 5. The three-date guests gave the opening month an arc and a decision about whether to keep pursuing them. The UI and signed receipts matched on guest expiry.
+
+I found the off-weeks useful when a wrestler, contract or programme needed a choice. I would advance promptly on a quiet week. Week 2 explicitly showed no scheduled show and both promotions ready. The operator still had to move the World. The clearest remaining drag was having to redo a choice or reload a conversation when the other manager saved an unrelated action. [Pilot receipts](evidence/pilot-receipts.json) · [Backstage at 390 px](evidence/northstar-week2-backstage-390.png).
+
+## What would put me off a longer save
+
+- **The opening race is fun until one company loses access to the yardstick.** GrappleGrid’s $81,325 and easier rating target compete with VibeFlix’s extra distribution. I could see a reason for both bids. Crown averaged 67.5/100 across three well-received live shows and still had no TV offer or certified TV rating by Week 7. Northstar and NJPW occupied its two qualified slots for another 20 and 22 weeks. They had six weeks of differential TV income worth $487,950 by that point. Crown still had $5.06m and could keep booking. The missing feedback and ability to compete for ratings mattered more to me than the treasury. [Commercial finding](FINDINGS.md#p1-01-opening-tv-rivalry-can-stall) · [Crown at 320 px](evidence/crown-week6-commercial-320.png).
+- **The real-world undercard needs credible champions.** In the ordinary annual replay NXT and ROH produced 30 and 29 shows. There was enough actual talent for credible cards at the start, and ROH’s Bandido–Místico bout in the founding World made a believable Match of the Week. The separate annual replay recorded 28 NXT and 23 ROH reigns ended as exclusive departures, with zero defences across those ended reigns. The rule penalises some of the same parent rights that make the promotions playable. [Title finding](FINDINGS.md#p1-02-parent-affiliation-breaks-title-continuity) · [Annual receipts](evidence/annual-probe.json).
+- **The fallback is functional and easy to recognise.** Brick’s and Syble’s briefs point to a useful renewal or spending decision. News highlights other companies’ work and Hot Tag adds some texture. I saw a repeated NXT owner line in a TNA exchange and generic payoff prose next to much better concrete finish and crowd facts. The Staff Meeting is the right home for department opinions. The Head Booker offered a valid-looking 72-minute Week 7 preview with four singles and no angles, while leaving the draft empty. I would use that to get unstuck and take back creative control for an important show. The longer opt-in programme and PPV-aware paths have existing signed evidence. [Voice and delegation coverage](EVIDENCE.md#creative-and-provider-coverage).
+- **The phone presentation is coherent across offices.** Arena Pulse framing, the compact nav and the progression from booking to the Tape Library made it easy to locate my company. Home prioritised backstage decisions and recent results. The wrestler picker carried fatigue, availability and division with the names, and the dossier surfaced contract role and workload. Staff Market and the network list were tall at 320 px. The sampled markets, booking, results, Backstage, roster, dossier, calendar and news pages fit their tested viewports. The two evidence images show material feedback problems, and a physical phone pass remains open. [Commercials at 320 px](evidence/crown-week6-commercial-320.png) · [Backstage at 390 px](evidence/northstar-week2-backstage-390.png).
+
+## Scores
+
+These are independent player judgements. The gameplay sample covers opening weeks and the replay covers one ordinary AI year.
+
+| Area | Score | Basis |
+| --- | ---: | --- |
+| Fun and replayability | 7.5/10 | I wanted to pay off both storylines. Off-weeks picked up promises and planning, while repeated stale saves broke rhythm. |
+| Wrestling authenticity | 6.5/10 | True teams, cheap prospect reps, format and guest rights feel grounded. Parent-affiliate title vacancies damage two visible promotions. |
+| Booking freedom | 8.5/10 | Clean bouts, a protected run-in, angles, tag and vacant title matches all resolved through normal play. Creative psychology adds useful choices when I want them. |
+| Personalities and AI | 6.5/10 | Jay’s promise and the Right Hands gave useful context. Repeated fallback lines and an all-singles preview limit how much personality I felt. |
+| Economics | 7/10 | Ticket and production decisions mattered. The ledger distinguishes the gate, wages, commercial income and reserves. Early commercial availability is narrower than the catalogue suggests. |
+| Competitive fairness | 6/10 | Sealed bidding and tenure rules held. A founder could draw well and stay out of the ratings game for several show cycles. |
+| Mobile presentation | 8/10 | Clear visual identity and usable 320/390 px layouts. Recovery actions and distinctions between live shows and TV need work. |
+| Technical and operational readiness | 8/10 | Signed publication, additive migrations, access controls, offline fallback and exact-once settlement have supporting evidence. Owner launch rehearsal and device acceptance remain open. |
+
+The MPR8.4 reviewer scored the weekly loop 7.5 and the overall game 7.4 after ten weeks with a PPV payoff. Their reported dark-week ritual is absent in this founding journey. Quick singles and the booking-to-results payoff remain strengths. The old first-network problem was a pay cut against inherited income. Here I saw attractive attainable quotes behind occupied slots. MPR8.4’s longer hand-authored PPV arc remains stronger evidence of that particular payoff. [MPR8.4 independent review](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/blob/89a49a6e73460b24e47f22784ef27f5d549dce50/docs/reviews/mpr84-independent-player-experience/REVIEW.md).
+
+## Minimum release work and top five improvements
+
+1. **P1 — Restore a path into TV after a lost founding bid.** Preserve an exclusive winner, then show and test an earned second route under real AI occupancy. Verify it with two founders and five occupied manager seats.
+2. **P1 — Align title continuity with parent-company booking rights.** Prove a valid affiliate can retain and defend a singles or tag belt and that genuine departures still vacate it.
+3. **P2 — Make stale changes recoverable in place.** Show persistent bid feedback and give Backstage an inline refresh/retry while preserving the player’s choices and server revision checks.
+4. **P2 — Make preparation’s Staff Office honest about timing.** Explain exactly when hiring and the staff agenda become actionable.
+5. **P2 — Label regular live cards as live events before they have TV.** Use the certified audience format in Results and distinguish a planned broadcast from an unsold regular show in booking.
+
+No additional roster exclusions or artwork approvals are required for the two fixes. The six approved exclusions remain scoped to fresh Genesis. The owner still decides whether to adopt any of the 94 remaining proposed exclusions and any held artwork. [Findings and smallest remedies](FINDINGS.md) · [Owner acceptance](EVIDENCE.md#owner-beta-checklist).

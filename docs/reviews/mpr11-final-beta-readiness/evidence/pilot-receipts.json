@@ -1,0 +1,719 @@
+{
+  "seed": 20261019,
+  "shows": [
+    {
+      "promotion_id": "promotion-009",
+      "week": 1,
+      "show_name": "Northstar Showcase",
+      "audience_format": "TV",
+      "crowd_response": "61.6",
+      "attendance": 2366,
+      "tv_household_rating": "0.1",
+      "gate_revenue": "79048",
+      "net_result": "-26402",
+      "production_cost": "35792",
+      "appearance_fees": "60885"
+    },
+    {
+      "promotion_id": "promotion-009",
+      "week": 3,
+      "show_name": "Northstar Showcase",
+      "audience_format": "TV",
+      "crowd_response": "66.1",
+      "attendance": 2366,
+      "tv_household_rating": "0.1",
+      "gate_revenue": "118560",
+      "net_result": "11589",
+      "production_cost": "35792",
+      "appearance_fees": "62361"
+    },
+    {
+      "promotion_id": "promotion-009",
+      "week": 5,
+      "show_name": "Northstar Showcase",
+      "audience_format": "TV",
+      "crowd_response": "71.7",
+      "attendance": 2346,
+      "tv_household_rating": "0.11",
+      "gate_revenue": "117558",
+      "net_result": "10502",
+      "production_cost": "35792",
+      "appearance_fees": "62529"
+    },
+    {
+      "promotion_id": "promotion-010",
+      "week": 1,
+      "show_name": "Crown Live",
+      "audience_format": null,
+      "crowd_response": "65.6",
+      "attendance": 1820,
+      "tv_household_rating": null,
+      "gate_revenue": "140468",
+      "net_result": "-39621",
+      "production_cost": "92400",
+      "appearance_fees": "60404"
+    },
+    {
+      "promotion_id": "promotion-010",
+      "week": 3,
+      "show_name": "Crown Live",
+      "audience_format": null,
+      "crowd_response": "69.0",
+      "attendance": 2973,
+      "tv_household_rating": null,
+      "gate_revenue": "152991",
+      "net_result": "-21141",
+      "production_cost": "77000",
+      "appearance_fees": "70854"
+    },
+    {
+      "promotion_id": "promotion-010",
+      "week": 5,
+      "show_name": "Crown Live",
+      "audience_format": null,
+      "crowd_response": "67.9",
+      "attendance": 3095,
+      "tv_household_rating": null,
+      "gate_revenue": "159269",
+      "net_result": "-6140",
+      "production_cost": "77000",
+      "appearance_fees": "62366"
+    }
+  ],
+  "bouts": [
+    {
+      "promotion_id": "promotion-009",
+      "week": 1,
+      "position": 0,
+      "actual_finish": "CLEAN_PIN",
+      "actual_winner_side": "A",
+      "title": null,
+      "stipulation": null,
+      "planned_finish": "CLEAN_PIN",
+      "interference": null,
+      "performers": [
+        "Mayu Iwatani",
+        "Kairi Sane"
+      ]
+    },
+    {
+      "promotion_id": "promotion-009",
+      "week": 1,
+      "position": 1,
+      "actual_finish": "CLEAN_PIN",
+      "actual_winner_side": "A",
+      "title": null,
+      "stipulation": null,
+      "planned_finish": "CLEAN_PIN",
+      "interference": null,
+      "performers": [
+        "Jay Lethal",
+        "Ryoya Tanaka"
+      ]
+    },
+    {
+      "promotion_id": "promotion-009",
+      "week": 1,
+      "position": 2,
+      "actual_finish": "CLEAN_PIN",
+      "actual_winner_side": "A",
+      "title": null,
+      "stipulation": null,
+      "planned_finish": "CLEAN_PIN",
+      "interference": null,
+      "performers": [
+        "Dani Luna",
+        "Lena Kross"
+      ]
+    },
+    {
+      "promotion_id": "promotion-009",
+      "week": 1,
+      "position": 3,
+      "actual_finish": "CLEAN_PIN",
+      "actual_winner_side": "A",
+      "title": null,
+      "stipulation": null,
+      "planned_finish": "CLEAN_PIN",
+      "interference": null,
+      "performers": [
+        "Angelo Parker",
+        "Samoa Joe"
+      ]
+    },
+    {
+      "promotion_id": "promotion-009",
+      "week": 3,
+      "position": 1,
+      "actual_finish": "CLEAN_PIN",
+      "actual_winner_side": "A",
+      "title": null,
+      "stipulation": null,
+      "planned_finish": "CLEAN_PIN",
+      "interference": null,
+      "performers": [
+        "Zack Gibson",
+        "Matt Menard"
+      ]
+    },
+    {
+      "promotion_id": "promotion-009",
+      "week": 3,
+      "position": 2,
+      "actual_finish": "CLEAN_PIN",
+      "actual_winner_side": "B",
+      "title": null,
+      "stipulation": null,
+      "planned_finish": "CLEAN_PIN",
+      "interference": null,
+      "performers": [
+        "Dani Luna",
+        "Hyan"
+      ]
+    },
+    {
+      "promotion_id": "promotion-009",
+      "week": 3,
+      "position": 4,
+      "actual_finish": "FLASH_PIN",
+      "actual_winner_side": "B",
+      "title": null,
+      "stipulation": null,
+      "planned_finish": "FLASH_PIN",
+      "interference": null,
+      "performers": [
+        "Mayu Iwatani",
+        "Thekla"
+      ]
+    },
+    {
+      "promotion_id": "promotion-009",
+      "week": 5,
+      "position": 1,
+      "actual_finish": "CLEAN_PIN",
+      "actual_winner_side": "A",
+      "title": null,
+      "stipulation": null,
+      "planned_finish": "CLEAN_PIN",
+      "interference": null,
+      "performers": [
+        "James Drake",
+        "Matt Vandagriff"
+      ]
+    },
+    {
+      "promotion_id": "promotion-009",
+      "week": 5,
+      "position": 2,
+      "actual_finish": "SUBMISSION",
+      "actual_winner_side": "A",
+      "title": null,
+      "stipulation": null,
+      "planned_finish": "SUBMISSION",
+      "interference": null,
+      "performers": [
+        "Mayu Iwatani",
+        "Thekla"
+      ]
+    },
+    {
+      "promotion_id": "promotion-009",
+      "week": 5,
+      "position": 3,
+      "actual_finish": "CLEAN_PIN",
+      "actual_winner_side": "A",
+      "title": "founding:singles",
+      "stipulation": null,
+      "planned_finish": "CLEAN_PIN",
+      "interference": null,
+      "performers": [
+        "Adam Cole",
+        "Samoa Joe"
+      ]
+    },
+    {
+      "promotion_id": "promotion-010",
+      "week": 1,
+      "position": 0,
+      "actual_finish": "PROTECTED_FINISH",
+      "actual_winner_side": "B",
+      "title": null,
+      "stipulation": "HARDCORE",
+      "planned_finish": "FLASH_PIN",
+      "interference": {
+        "actualOutcome": "SUCCESS",
+        "plannedOutcome": "SUCCESS"
+      },
+      "performers": [
+        "Kaito Kiyomiya",
+        "Steve Maclin"
+      ]
+    },
+    {
+      "promotion_id": "promotion-010",
+      "week": 1,
+      "position": 1,
+      "actual_finish": "CLEAN_PIN",
+      "actual_winner_side": "A",
+      "title": null,
+      "stipulation": null,
+      "planned_finish": "CLEAN_PIN",
+      "interference": null,
+      "performers": [
+        "Sareee",
+        "Miu Watanabe"
+      ]
+    },
+    {
+      "promotion_id": "promotion-010",
+      "week": 1,
+      "position": 2,
+      "actual_finish": "CLEAN_PIN",
+      "actual_winner_side": "A",
+      "title": null,
+      "stipulation": null,
+      "planned_finish": "CLEAN_PIN",
+      "interference": null,
+      "performers": [
+        "Toa Liona",
+        "Elijah Blum"
+      ]
+    },
+    {
+      "promotion_id": "promotion-010",
+      "week": 3,
+      "position": 1,
+      "actual_finish": "CLEAN_PIN",
+      "actual_winner_side": "A",
+      "title": null,
+      "stipulation": null,
+      "planned_finish": "CLEAN_PIN",
+      "interference": null,
+      "performers": [
+        "Megan Bayne",
+        "Shotzi Blackheart"
+      ]
+    },
+    {
+      "promotion_id": "promotion-010",
+      "week": 3,
+      "position": 2,
+      "actual_finish": "CLEAN_PIN",
+      "actual_winner_side": "A",
+      "title": null,
+      "stipulation": null,
+      "planned_finish": "CLEAN_PIN",
+      "interference": null,
+      "performers": [
+        "Tetsuya Naito",
+        "Brandon Cutler"
+      ]
+    },
+    {
+      "promotion_id": "promotion-010",
+      "week": 3,
+      "position": 3,
+      "actual_finish": "CLEAN_PIN",
+      "actual_winner_side": "B",
+      "title": "founding:tag",
+      "stipulation": null,
+      "planned_finish": "CLEAN_PIN",
+      "interference": null,
+      "performers": [
+        "Bishop Kaun",
+        "Toa Liona",
+        "Alex Reynolds",
+        "John Silver"
+      ]
+    },
+    {
+      "promotion_id": "promotion-010",
+      "week": 5,
+      "position": 1,
+      "actual_finish": "CLEAN_PIN",
+      "actual_winner_side": "A",
+      "title": null,
+      "stipulation": null,
+      "planned_finish": "CLEAN_PIN",
+      "interference": null,
+      "performers": [
+        "Lady Frost",
+        "Julia Hart"
+      ]
+    },
+    {
+      "promotion_id": "promotion-010",
+      "week": 5,
+      "position": 2,
+      "actual_finish": "CLEAN_PIN",
+      "actual_winner_side": "B",
+      "title": null,
+      "stipulation": null,
+      "planned_finish": "CLEAN_PIN",
+      "interference": null,
+      "performers": [
+        "Alex Shelley",
+        "Kaito Kiyomiya"
+      ]
+    },
+    {
+      "promotion_id": "promotion-010",
+      "week": 5,
+      "position": 3,
+      "actual_finish": "CLEAN_PIN",
+      "actual_winner_side": "B",
+      "title": "founding:singles",
+      "stipulation": null,
+      "planned_finish": "CLEAN_PIN",
+      "interference": null,
+      "performers": [
+        "Steve Maclin",
+        "Tetsuya Naito"
+      ]
+    }
+  ],
+  "titleholders": [
+    {
+      "promotion_id": "promotion-009",
+      "championship_id": "founding:singles",
+      "start_week_index": 4,
+      "team": null,
+      "person": "Samoa Joe",
+      "status": "ACTIVE"
+    },
+    {
+      "promotion_id": "promotion-010",
+      "championship_id": "founding:singles",
+      "start_week_index": 4,
+      "team": null,
+      "person": "Tetsuya Naito",
+      "status": "ACTIVE"
+    },
+    {
+      "promotion_id": "promotion-010",
+      "championship_id": "founding:tag",
+      "start_week_index": 2,
+      "team": "Dark Order (Reynolds & Silver)",
+      "person": null,
+      "status": "ACTIVE"
+    }
+  ],
+  "settlement": [
+    {
+      "promotion_id": "promotion-009",
+      "kind": "BROADCAST",
+      "offer_code": "BROADCAST_STABLE",
+      "status": "SIGNED"
+    },
+    {
+      "promotion_id": "promotion-009",
+      "kind": "SPONSOR",
+      "offer_code": "SPONSOR_GEAR",
+      "status": "SIGNED"
+    },
+    {
+      "promotion_id": "promotion-010",
+      "kind": "BROADCAST",
+      "offer_code": "BROADCAST_STABLE",
+      "status": "UNAVAILABLE"
+    },
+    {
+      "promotion_id": "promotion-010",
+      "kind": "SPONSOR",
+      "offer_code": "SPONSOR_LOCAL",
+      "status": "SIGNED"
+    }
+  ],
+  "vacancies": [
+    {
+      "year": 1,
+      "week": 1,
+      "promotion": "promotion-004",
+      "reason": "EXCLUSIVE_DEPARTURE"
+    },
+    {
+      "year": 1,
+      "week": 1,
+      "promotion": "promotion-004",
+      "reason": "EXCLUSIVE_DEPARTURE"
+    },
+    {
+      "year": 1,
+      "week": 1,
+      "promotion": "promotion-007",
+      "reason": "EXCLUSIVE_DEPARTURE"
+    },
+    {
+      "year": 1,
+      "week": 1,
+      "promotion": "promotion-007",
+      "reason": "EXCLUSIVE_DEPARTURE"
+    },
+    {
+      "year": 1,
+      "week": 5,
+      "promotion": "promotion-004",
+      "reason": "EXCLUSIVE_DEPARTURE"
+    },
+    {
+      "year": 1,
+      "week": 5,
+      "promotion": "promotion-004",
+      "reason": "EXCLUSIVE_DEPARTURE"
+    },
+    {
+      "year": 1,
+      "week": 5,
+      "promotion": "promotion-007",
+      "reason": "EXCLUSIVE_DEPARTURE"
+    }
+  ],
+  "week7Market": [
+    {
+      "promotionId": "promotion-009",
+      "name": "Northstar Pro",
+      "cash": 5641066,
+      "media": 81325,
+      "sponsor": 47214,
+      "current": [
+        [
+          "BROADCAST",
+          "BROADCAST_STABLE"
+        ],
+        [
+          "SPONSOR",
+          "SPONSOR_GEAR"
+        ]
+      ],
+      "qualified": [
+        [
+          "BROADCAST",
+          "GrappleGrid TV",
+          91084
+        ],
+        [
+          "BROADCAST",
+          "VibeFlix",
+          84578
+        ],
+        [
+          "SPONSOR",
+          "Jack's Crematorium",
+          50083
+        ],
+        [
+          "SPONSOR",
+          "Ironclad Workwear",
+          50546
+        ]
+      ],
+      "available": []
+    },
+    {
+      "promotionId": "promotion-010",
+      "name": "Crown Pro",
+      "cash": 5063565,
+      "media": 0,
+      "sponsor": 46781,
+      "current": [
+        [
+          "SPONSOR",
+          "SPONSOR_LOCAL"
+        ]
+      ],
+      "qualified": [
+        [
+          "BROADCAST",
+          "GrappleGrid TV",
+          81325
+        ],
+        [
+          "BROADCAST",
+          "VibeFlix",
+          75516
+        ],
+        [
+          "SPONSOR",
+          "Jack's Crematorium",
+          50523
+        ],
+        [
+          "SPONSOR",
+          "Ironclad Workwear",
+          50991
+        ]
+      ],
+      "available": []
+    },
+    {
+      "promotionId": "promotion-011",
+      "name": "Revolution Championship Wrestling",
+      "cash": 6000712,
+      "media": 87360,
+      "sponsor": 43316,
+      "current": [],
+      "qualified": [
+        [
+          "BROADCAST",
+          "GrappleGrid TV",
+          97843
+        ],
+        [
+          "BROADCAST",
+          "VibeFlix",
+          90854
+        ],
+        [
+          "SPONSOR",
+          "Jack's Crematorium",
+          45658
+        ],
+        [
+          "SPONSOR",
+          "Ironclad Workwear",
+          46081
+        ]
+      ],
+      "available": []
+    },
+    {
+      "promotionId": "promotion-012",
+      "name": "Northstar Championship Wrestling",
+      "cash": 5897294,
+      "media": 49345,
+      "sponsor": 52508,
+      "current": [],
+      "qualified": [
+        [
+          "BROADCAST",
+          "GrappleGrid TV",
+          55266
+        ],
+        [
+          "BROADCAST",
+          "VibeFlix",
+          51319
+        ],
+        [
+          "SPONSOR",
+          "Jack's Crematorium",
+          55348
+        ],
+        [
+          "SPONSOR",
+          "Ironclad Workwear",
+          55860
+        ]
+      ],
+      "available": []
+    },
+    {
+      "promotionId": "promotion-013",
+      "name": "Apex Alliance",
+      "cash": 5603457,
+      "media": 60910,
+      "sponsor": 29763,
+      "current": [],
+      "qualified": [
+        [
+          "BROADCAST",
+          "GrappleGrid TV",
+          68219
+        ],
+        [
+          "BROADCAST",
+          "VibeFlix",
+          63346
+        ],
+        [
+          "SPONSOR",
+          "Jack's Crematorium",
+          31373
+        ],
+        [
+          "SPONSOR",
+          "Ironclad Workwear",
+          31663
+        ]
+      ],
+      "available": []
+    }
+  ],
+  "rightHandDraft": {
+    "minutes": 72,
+    "target": 67,
+    "unmet": 0,
+    "matches": [
+      [
+        "SINGLES",
+        "SUBMISSION"
+      ],
+      [
+        "SINGLES",
+        "SUBMISSION"
+      ],
+      [
+        "SINGLES",
+        "FLASH_PIN"
+      ],
+      [
+        "SINGLES",
+        "CLEAN_PIN"
+      ]
+    ],
+    "angles": [],
+    "persistedSlots": 0
+  },
+  "providerRequests": 0,
+  "preparationReads": [
+    {
+      "path": "/api/playtest-week",
+      "status": 200,
+      "bytes": 72,
+      "sqlStatements": 11,
+      "sqlResultRows": 8,
+      "sqlChangedRows": 5,
+      "sqlResultBytes": 638,
+      "milliseconds": 37.19
+    },
+    {
+      "path": "/api/playtest-week",
+      "status": 200,
+      "bytes": 72,
+      "sqlStatements": 14,
+      "sqlResultRows": 12,
+      "sqlChangedRows": 12,
+      "sqlResultBytes": 1902,
+      "milliseconds": 204.63
+    }
+  ],
+  "sampleParentTitleVacancies": [
+    {
+      "promotion_id": "promotion-004",
+      "championship_id": "founding:singles",
+      "champion": "Tony D'Angelo",
+      "first_week": 1,
+      "last_week": 1,
+      "contract_owner": "promotion-001",
+      "contract_to": 26
+    },
+    {
+      "promotion_id": "promotion-004",
+      "championship_id": "founding:singles",
+      "champion": "Tony D'Angelo",
+      "first_week": 5,
+      "last_week": 5,
+      "contract_owner": "promotion-001",
+      "contract_to": 26
+    },
+    {
+      "promotion_id": "promotion-007",
+      "championship_id": "founding:singles",
+      "champion": "Athena",
+      "first_week": 1,
+      "last_week": 1,
+      "contract_owner": "promotion-002",
+      "contract_to": 52
+    }
+  ]
+}

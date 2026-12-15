@@ -1,0 +1,344 @@
+{
+  "worldCash": 219408128,
+  "providerRequests": 0,
+  "receipts": {
+    "event_merchandise_errors": 0,
+    "remote_receipt_errors": 0,
+    "curveball_receipt_errors": 0
+  },
+  "tna": {
+    "promotion_id": "promotion-005",
+    "tier": "RISING",
+    "lifecycle": "ACTIVE",
+    "financial_distress": "HEALTHY",
+    "cash": "7825080",
+    "debt": "0",
+    "shows": 32,
+    "gate": "5959226",
+    "ppv": "139933",
+    "venues": "420483",
+    "production": "2151014",
+    "travel": "0",
+    "event_appearance": "2841216",
+    "event_net": "756890",
+    "event_merchandise_gross": "155828",
+    "event_merchandise_cost": "85384",
+    "loss_making_events": 9,
+    "unreconciled_events": 0,
+    "media": "10535824",
+    "sponsor": "4502712",
+    "overhead": "14273636",
+    "staff": "107520",
+    "guarantees": "2862554",
+    "appearance": "2841216",
+    "bonus": "65212",
+    "discipline_income": "0",
+    "one_off_cost": "0",
+    "remote_merchandise_gross": "38544",
+    "remote_merchandise_cost": "25375",
+    "featured_act_spend": "4174",
+    "featured_act_net": "1351",
+    "ledger_net": "-1374077",
+    "cash_residual": 0
+  },
+  "tnaTV": [
+    {
+      "offer_code": "BROADCAST_BUFFER",
+      "baseline_income": 241382,
+      "agreed_income": 86302,
+      "start_week_index": 39,
+      "end_week_index": 51,
+      "status": "EXPIRED",
+      "mandate": "ON_TRACK"
+    }
+  ],
+  "rights": [
+    {
+      "clock": {
+        "year": 1,
+        "week": 1
+      },
+      "pools": [
+        {
+          "promotion_id": "promotion-004",
+          "booking_division": "MEN",
+          "employer": "promotion-001",
+          "eligible": 44,
+          "fatigue": 0
+        },
+        {
+          "promotion_id": "promotion-004",
+          "booking_division": "WOMEN",
+          "employer": "promotion-001",
+          "eligible": 10,
+          "fatigue": 0
+        },
+        {
+          "promotion_id": "promotion-007",
+          "booking_division": "MEN",
+          "employer": "promotion-002",
+          "eligible": 17,
+          "fatigue": 0
+        },
+        {
+          "promotion_id": "promotion-007",
+          "booking_division": "WOMEN",
+          "employer": "promotion-002",
+          "eligible": 9,
+          "fatigue": 0
+        }
+      ]
+    },
+    {
+      "clock": {
+        "year": 1,
+        "week": 27
+      },
+      "pools": [
+        {
+          "promotion_id": "promotion-004",
+          "booking_division": "MEN",
+          "employer": "promotion-001",
+          "eligible": 30,
+          "fatigue": 1.76
+        },
+        {
+          "promotion_id": "promotion-004",
+          "booking_division": "WOMEN",
+          "employer": "promotion-001",
+          "eligible": 7,
+          "fatigue": 5.7
+        },
+        {
+          "promotion_id": "promotion-004",
+          "booking_division": "WOMEN",
+          "employer": "promotion-004",
+          "eligible": 1,
+          "fatigue": 16.4
+        },
+        {
+          "promotion_id": "promotion-007",
+          "booking_division": "MEN",
+          "employer": "promotion-002",
+          "eligible": 15,
+          "fatigue": 1.53
+        },
+        {
+          "promotion_id": "promotion-007",
+          "booking_division": "MEN",
+          "employer": "promotion-007",
+          "eligible": 1,
+          "fatigue": 0
+        },
+        {
+          "promotion_id": "promotion-007",
+          "booking_division": "WOMEN",
+          "employer": "promotion-002",
+          "eligible": 8,
+          "fatigue": 4.58
+        },
+        {
+          "promotion_id": "promotion-007",
+          "booking_division": "WOMEN",
+          "employer": "promotion-007",
+          "eligible": 5,
+          "fatigue": 6.4
+        }
+      ]
+    },
+    {
+      "clock": {
+        "year": 2,
+        "week": 1
+      },
+      "pools": [
+        {
+          "promotion_id": "promotion-004",
+          "booking_division": "MEN",
+          "employer": "promotion-001",
+          "eligible": 2,
+          "fatigue": 0,
+          "names": [
+            "Grayson Waller",
+            "Tony D'Angelo"
+          ]
+        },
+        {
+          "promotion_id": "promotion-004",
+          "booking_division": "WOMEN",
+          "employer": "promotion-001",
+          "eligible": 2,
+          "fatigue": 0,
+          "names": [
+            "Kelani Jordan",
+            "Lola Vice"
+          ]
+        },
+        {
+          "promotion_id": "promotion-004",
+          "booking_division": "WOMEN",
+          "employer": "promotion-004",
+          "eligible": 2,
+          "fatigue": 0,
+          "names": [
+            "AZM",
+            "Saya Kamitani"
+          ]
+        },
+        {
+          "promotion_id": "promotion-007",
+          "booking_division": "MEN",
+          "employer": "promotion-002",
+          "eligible": 3,
+          "fatigue": 0,
+          "names": [
+            "Bandido",
+            "Mark Briscoe",
+            "Místico"
+          ]
+        },
+        {
+          "promotion_id": "promotion-007",
+          "booking_division": "MEN",
+          "employer": "promotion-007",
+          "eligible": 2,
+          "fatigue": 0,
+          "names": [
+            "Carlie Bravo",
+            "Jerry Lynn"
+          ]
+        },
+        {
+          "promotion_id": "promotion-007",
+          "booking_division": "WOMEN",
+          "employer": "promotion-002",
+          "eligible": 2,
+          "fatigue": 0,
+          "names": [
+            "Athena",
+            "Mina Shirakawa"
+          ]
+        },
+        {
+          "promotion_id": "promotion-007",
+          "booking_division": "WOMEN",
+          "employer": "promotion-007",
+          "eligible": 6,
+          "fatigue": 0,
+          "names": [
+            "AJ Lee",
+            "AZM",
+            "Kaho Matsushita",
+            "Lady C",
+            "Mayu Iwatani",
+            "Syuri"
+          ]
+        }
+      ]
+    }
+  ],
+  "bookers": [
+    {
+      "promotionId": "promotion-004",
+      "shows": 30,
+      "matches": 155,
+      "distinctLineups": 99,
+      "topLineups": [
+        [
+          "AZM,Kelani Jordan,Nikkita Lyons,Saya Kamitani",
+          10
+        ],
+        [
+          "Grayson Waller,Tony D'Angelo",
+          6
+        ],
+        [
+          "Noam Dar,Tony D'Angelo",
+          6
+        ],
+        [
+          "EK Prosper,Noam Dar",
+          4
+        ]
+      ],
+      "reigns": [
+        {
+          "promotion_id": "promotion-004",
+          "championship_id": "founding:singles",
+          "reign_kind": "LINEAL",
+          "end_reason": "EXCLUSIVE_DEPARTURE",
+          "status": "ENDED",
+          "n": 11,
+          "distinct_people": 3,
+          "max_defenses": 0
+        },
+        {
+          "promotion_id": "promotion-004",
+          "championship_id": "founding:tag",
+          "reign_kind": "LINEAL",
+          "end_reason": "EXCLUSIVE_DEPARTURE",
+          "status": "ENDED",
+          "n": 17,
+          "distinct_people": 0,
+          "max_defenses": 0
+        }
+      ]
+    },
+    {
+      "promotionId": "promotion-007",
+      "shows": 29,
+      "matches": 100,
+      "distinctLineups": 59,
+      "topLineups": [
+        [
+          "Athena,Mina Shirakawa",
+          7
+        ],
+        [
+          "Athena,Mayu Iwatani",
+          5
+        ],
+        [
+          "Bandido,Mark Briscoe,Máscara Dorada,Mike Bennett",
+          5
+        ],
+        [
+          "Athena,Syuri",
+          5
+        ]
+      ],
+      "reigns": [
+        {
+          "promotion_id": "promotion-007",
+          "championship_id": "founding:singles",
+          "reign_kind": "LINEAL",
+          "end_reason": "EXCLUSIVE_DEPARTURE",
+          "status": "ENDED",
+          "n": 9,
+          "distinct_people": 1,
+          "max_defenses": 0
+        },
+        {
+          "promotion_id": "promotion-007",
+          "championship_id": "founding:singles",
+          "reign_kind": "LINEAL",
+          "end_reason": null,
+          "status": "ACTIVE",
+          "n": 1,
+          "distinct_people": 1,
+          "max_defenses": 0
+        },
+        {
+          "promotion_id": "promotion-007",
+          "championship_id": "founding:tag",
+          "reign_kind": "LINEAL",
+          "end_reason": "EXCLUSIVE_DEPARTURE",
+          "status": "ENDED",
+          "n": 14,
+          "distinct_people": 0,
+          "max_defenses": 0
+        }
+      ]
+    }
+  ]
+}
