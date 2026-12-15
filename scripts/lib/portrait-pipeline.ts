@@ -266,6 +266,91 @@ export function parseCsv(text: string): Record<string, string>[] {
   return out;
 }
 
+export interface CandidateQualityCheck {
+  accepted: boolean;
+  reason: string;
+}
+
+const REJECTED_MEDIA_PATTERNS: Array<{ re: RegExp; reason: string }> = [
+  { re: /\b(engraving|etching|woodcut|lithograph|stamp|postage|coin|medal)\b/i, reason: "Rejected engraving/stamp/illustration" },
+  { re: /\b(drawing|painting|illustration|sketch|cartoon|caricature|mural|statue|sculpture|bust|graffiti)\b/i, reason: "Rejected artwork/drawing/statue" },
+  { re: /\b(action figure|figurine|funko|plush|doll|toy|merchandise|t-shirt|shirt design)\b/i, reason: "Rejected merchandise/figurine" },
+  { re: /\b(logo|icon|flag|belt|championship title|poster|flyer|banner|ticket|arena|stadium|signature|autograph)\b/i, reason: "Rejected non-portrait graphic/venue/logo" },
+  { re: /\.(svg|gif|ogg|webm|pdf|tif|tiff)$/i, reason: "Rejected unsupported/vector file extension" },
+  { re: /\b(mask only|lucha mask|empty mask|mascara de)\b/i, reason: "Rejected mask without wearer" },
+];
+
+const MULTI_PERSON_PATTERNS: Array<{ re: RegExp; reason: string }> = [
+  { re: /\b(tag team|young bucks|private party|iron savages|bollywood boyz|singh brothers|motors? city|street profits|viking raiders)\b/i, reason: "Rejected multi-person tag team / group photo" },
+  { re: /\b(vs\.?|versus|with|and|&|trio|stable|faction|crew|family|brothers|boyz|boys)\b/i, reason: "Rejected multi-person / match / group photo" },
+];
+
+const UNRELATED_SPORT_PATTERNS: Array<{ re: RegExp; reason: string }> = [
+  { re: /\b(nfl|football|ncaa|quarterback|running back|linebacker|wide receiver|georgia bulldogs|philadelphia eagles|carolina panthers|cincinnati bengals|baseball|mlb|nba|basketball|soccer|fifa|nhl|hockey)\b/i, reason: "Rejected unrelated non-wrestling sport photo" },
+];
+
+const WRESTLING_CONTEXT_RE =
+  /\b(wrestl\w*|luchador\w*|joshi|wwe|nxt|aew|njpw|stardom|tna|impact wrestling|cmll|roh|ring of honor|new japan|all elite|gcw|revpro|progress|pwg|marigold|dragongate|ddt|noah|ajpw|mlw|nwa|ecw|wcw|pro wrestling|manager|ring)\b/i;
+
+/**
+ * Hardened candidate filter (MPR10.1-A2) preventing acceptance of engravings,
+ * stamps, drawings, masks without wearer, multi-person group photos, unrelated
+ * sports, undersized files, or single-word non-wrestling namesakes.
+ */
+export function evaluateCandidateQuality(opts: {
+  wrestlerName: string;
+  fileTitle: string;
+  description?: string;
+  width?: number;
+  height?: number;
+  fromVerifiedWrestlingArticle?: boolean;
+}): CandidateQualityCheck {
+  const title = opts.fileTitle || "";
+  const desc = opts.description || "";
+  const combined = `${title} ${desc}`;
+
+  if ((opts.width !== undefined && opts.width < 200) || (opts.height !== undefined && opts.height < 200)) {
+    return { accepted: false, reason: `Rejected undersized image (${opts.width}x${opts.height})` };
+  }
+
+  for (const p of REJECTED_MEDIA_PATTERNS) {
+    if (p.re.test(combined)) return { accepted: false, reason: p.reason };
+  }
+  for (const p of UNRELATED_SPORT_PATTERNS) {
+    if (p.re.test(combined)) return { accepted: false, reason: p.reason };
+  }
+  for (const p of MULTI_PERSON_PATTERNS) {
+    // Allow "&" or "and" only if it is part of the wrestler's own name
+    if (p.re.test(title) && !p.re.test(opts.wrestlerName)) {
+      return { accepted: false, reason: p.reason };
+    }
+  }
+
+  const nameTokens = normalizeNameKey(opts.wrestlerName)
+    .split(" ")
+    .filter((t) => t.length >= 2);
+  const normCombined = normalizeNameKey(combined);
+  const hasWrestling = Boolean(opts.fromVerifiedWrestlingArticle) || WRESTLING_CONTEXT_RE.test(combined);
+
+  if (!hasWrestling) {
+    return { accepted: false, reason: "Rejected: missing verified wrestling context" };
+  }
+  if (!opts.fromVerifiedWrestlingArticle) {
+    if (nameTokens.length === 0) {
+      return { accepted: false, reason: "Rejected: empty wrestler name" };
+    }
+    const allTokensMatch = nameTokens.every((t) => normCombined.includes(t));
+    if (!allTokensMatch) {
+      return { accepted: false, reason: "Rejected: single-word or partial name match without full identity confirmation" };
+    }
+    if (nameTokens.length === 1 && !WRESTLING_CONTEXT_RE.test(combined)) {
+      return { accepted: false, reason: "Rejected: single-word name requires explicit wrestling context" };
+    }
+  }
+
+  return { accepted: true, reason: "Passed A2 quality and identity checks" };
+}
+
 export function formatCsv(headers: string[], rows: Record<string, unknown>[]): string {
   const esc = (v: unknown): string => {
     const s = v === null || v === undefined ? "" : String(v);

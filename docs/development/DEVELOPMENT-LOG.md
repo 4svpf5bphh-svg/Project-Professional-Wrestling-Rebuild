@@ -1,3 +1,7 @@
+## 2026-12-15 — MPR10.1-A2 Batch 2: Visual audit of all 9 sheets & collector hardening
+
+Visually audited all 204 retained staged candidates; moved 21 defective/multi-person/wrong-persona/blurry items to `staged-questionable/` (`NEEDS_CORRECTION`), retaining 183 visually clean candidates. Hardened `evaluateCandidateQuality` and added failure-pattern regression tests (11/11 passed, `typecheck` clean). Next: official promotion roster source pass + solo Commons replacements.
+
 ## 2026-12-15 — MPR10.1-A2 Batch 1: Six owner-directed roster exclusions & disposable tests
 
 Implemented exact 6-ID Genesis exclusions (canonical playable population 637, zero dangling team/contract/persona references), retired-staff resurrection guard, and safe prospective existing-world dry-run/retirement adapter deferring active obligations while preserving history/IDs. Marked the 6 `OWNER_REMOVED` in ledger and removed their 6 staged candidate WebPs (204 retained staged candidates pending audit, 94 unresolved). Passed 10/10 tests and `npm run typecheck`. Next: visual contact sheet audit & collector hardening.

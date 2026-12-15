@@ -12,6 +12,7 @@ import { join } from "node:path";
 import {
   classifyLicence,
   convertToPortraitWebP,
+  evaluateCandidateQuality,
   exportLedgerReports,
   generateContactSheet,
   inspectImageBuffer,
@@ -435,17 +436,15 @@ async function collectMissingBatch(args: Record<string, string>) {
       const desc = stripHtml(String(meta.ImageDescription?.value ?? ""));
       const lic = classifyLicence(rawLic, rawAuthor);
 
-      // Verify identity match when NOT coming directly from a confirmed wrestling Wikipedia article
-      const normName = normalizeNameKey(entry.name);
-      const normTitleAndDesc = normalizeNameKey(`${item.title} ${desc}`);
-      const nameTokens = normName.split(" ").filter((t) => t.length >= 2);
-      const allTokensPresent = nameTokens.length > 0 && nameTokens.every((t) => normTitleAndDesc.includes(t));
-
-      if (!item.fromWiki && !allTokensPresent) continue;
-      if (!item.fromWiki && !hasWrestlingContext(`${item.title} ${desc}`)) {
-        // Skip ambiguous non-wrestling Commons matches
-        continue;
-      }
+      const qc = evaluateCandidateQuality({
+        wrestlerName: entry.name,
+        fileTitle: item.title,
+        description: desc,
+        width,
+        height,
+        fromVerifiedWrestlingArticle: item.fromWiki,
+      });
+      if (!qc.accepted) continue;
 
       const score = scoreCandidateFile(entry.name, item.title, width, height, desc, item.fromWiki);
       if (score < 20) continue;

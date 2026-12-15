@@ -84,9 +84,14 @@
    - Implemented safe prospective existing-world preview/retirement adapter (`src/db/owner-roster-exclusion.ts`) using `RETIRED` semantics only when no active signed contract, active title reign, or open draft/submitted booking blocks removal (defers active obligations, preserves all history/IDs/ledgers, idempotent).
    - Marked the 6 IDs `OWNER_REMOVED` in `portrait-collection-ledger.json`, removed their 6 staged candidate WebPs, excluded them from `unresolved-owner-list.csv` and `staged-eligible-manifest.json` (active missing scope: 298 — 204 retained staged candidates pending visual audit + 94 unresolved).
    - Verified 10/10 tests (`tests/mpr10-1-owner-roster-exclusions.test.ts` + `tests/mpr10-1-portrait-pipeline.test.ts`) and `npm run typecheck` (0 errors).
+2. **A2 Batch 2 — Visual Audit of All 9 Contact Sheets + Collector Hardening**:
+   - Visually inspected all 204 retained staged candidates across sheets 01–09.
+   - Hardened `evaluateCandidateQuality` in `scripts/lib/portrait-pipeline.ts` and `scripts/mpr10-1-portrait-collector.mts` to reject engravings, stamps, drawings, masks-without-wearer, multi-person tag-team/group photos, unrelated sports (NFL/football/etc.), undersized images, and single-word non-wrestling namesakes; added regression tests (11/11 passing, `typecheck` clean).
+   - Flagged 21 visually defective candidates as `NEEDS_CORRECTION` and moved them out of `staged-eligible/` into `staged-questionable/` (including multi-person group shots Matthew Jackson, Gurv Sihra, Isiah Kassidy, Jacked Jameson, "Big Boom!" A.J.; unmasked/wrong personas Bravo Americano, Rayo Americano, El Clon; blurry/distant/casual Averno, BDE, El Grande Americano, Flammer, Fuwa-chan, Ruaka, Hologram, La Parkita, Odinson, Turbo Floyd, Super Crazy, Tyler Breeze, Zak Knight).
+   - Retained 183 visually clean staged candidates (`ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL`, including Cara Noir, MIRAI, Paul Heyman, Prince Nana, and Tavion Heights noted as improvement candidate per owner direction).
 
 ### A2 Next Steps
-- Visually audit all 9 contact sheets (204 retained staged candidates), harden collector matching rules, re-collect rejected/missing portraits via official promotion roster sources, and substantially improve the 11 Legend restorations.
+- Second-pass collection via official promotion roster sources (NJPW, STARDOM, WWE/NXT, TNA, CMLL, ROH) and targeted solo Commons search for the 21 `NEEDS_CORRECTION` + 3 `AMBIGUOUS_IDENTITY` + 86 `NO_ASSET` + 2 `CANDIDATE_LINK_ONLY` identities, then Legend restoration framing overhaul.
 
 ## Owner-directed follow-up
 A2 is the next scoped assignment: [ANTIGRAVITY-A2.md](ANTIGRAVITY-A2.md). Historical counts above describe A1, not approved final artwork. Six exact playable identities are to be excluded; no production changes. Prioritize correction and remaining sources, not a repeat of A1.

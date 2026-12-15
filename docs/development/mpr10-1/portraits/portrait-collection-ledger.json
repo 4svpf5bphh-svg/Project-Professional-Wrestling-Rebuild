@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "assignment": "MPR10.1-A",
-  "updatedAt": "2026-12-15T11:31:11.585408+00:00",
+  "updatedAt": "2026-12-15T11:37:36.251957+00:00",
   "sourceInventories": {
     "missingCsv": "docs/development/mpr10-1/portraits/MISSING-PORTRAITS.csv",
     "externalCsv": "docs/development/mpr10-1/portraits/EXTERNAL-PORTRAITS-TO-VERIFY.csv",
@@ -32,7 +32,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/cara-noir-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:50:28.868Z",
-      "notes": "Source 960x1249 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Cara Noir) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1249 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Cara Noir) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -73,7 +73,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/mirai-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:50:30.008Z",
-      "notes": "Source 960x1647 (jpeg); staged 480x624 WebP; Wikimedia Commons wrestling search match",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1647 (jpeg); staged 480x624 WebP; Wikimedia Commons wrestling search match",
       "candidates": [
         {
           "rank": 1,
@@ -110,11 +110,11 @@
       "licence": "CC BY-SA 4.0",
       "rights_evidence": "COMMONS_FREE_LICENCE:CC BY-SA 4.0",
       "identity_confidence": "high",
-      "status": "ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL",
-      "local_file": "docs/development/mpr10-1/portraits/staged-eligible/matthew-jackson-portrait.webp",
-      "next_action": "Owner visual review on contact sheet before adoption into live bundle",
-      "checked_at": "2026-12-15T10:50:39.247Z",
-      "notes": "Source 960x777 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (The Young Bucks) Commons pageimage",
+      "status": "NEEDS_CORRECTION",
+      "local_file": "",
+      "next_action": "Second-pass solo Commons or official promotion roster lookup; otherwise owner ZIP",
+      "checked_at": "2026-12-15T11:37:36.250246+00:00",
+      "notes": "Visual audit (A2): two-person Young Bucks group photo; needs solo Matthew Jackson portrait",
       "candidates": [
         {
           "rank": 1,
@@ -196,7 +196,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/persephone-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:50:41.208Z",
-      "notes": "Source 589x805 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Persephone (wrestler)) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 589x805 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Persephone (wrestler)) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -233,11 +233,11 @@
       "licence": "CC BY-SA 2.0",
       "rights_evidence": "COMMONS_FREE_LICENCE:CC BY-SA 2.0",
       "identity_confidence": "high",
-      "status": "ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL",
-      "local_file": "docs/development/mpr10-1/portraits/staged-eligible/averno-portrait.webp",
-      "next_action": "Owner visual review on contact sheet before adoption into live bundle",
-      "checked_at": "2026-12-15T10:50:49.422Z",
-      "notes": "Source 229x263 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Averno (wrestler)) Commons pageimage",
+      "status": "NEEDS_CORRECTION",
+      "local_file": "",
+      "next_action": "Second-pass solo Commons or official promotion roster lookup; otherwise owner ZIP",
+      "checked_at": "2026-12-15T11:37:36.250348+00:00",
+      "notes": "Visual audit (A2): multi-person grapple action shot; needs solo portrait",
       "candidates": [
         {
           "rank": 1,
@@ -274,11 +274,11 @@
       "licence": "CC BY-SA 4.0",
       "rights_evidence": "COMMONS_FREE_LICENCE:CC BY-SA 4.0",
       "identity_confidence": "high",
-      "status": "ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL",
-      "local_file": "docs/development/mpr10-1/portraits/staged-eligible/flammer-portrait.webp",
-      "next_action": "Owner visual review on contact sheet before adoption into live bundle",
-      "checked_at": "2026-12-15T10:50:50.534Z",
-      "notes": "Source 901x1268 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Lady Flammer) Commons pageimage",
+      "status": "NEEDS_CORRECTION",
+      "local_file": "",
+      "next_action": "Second-pass solo Commons or official promotion roster lookup; otherwise owner ZIP",
+      "checked_at": "2026-12-15T11:37:36.250394+00:00",
+      "notes": "Visual audit (A2): blurry out-of-focus masked shot",
       "candidates": [
         {
           "rank": 1,
@@ -319,7 +319,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/gran-guerrero-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:50:51.489Z",
-      "notes": "Source 469x785 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Gran Guerrero) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 469x785 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Gran Guerrero) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -414,7 +414,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/olympia-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:50:57.060Z",
-      "notes": "Source 960x1256 (jpeg); staged 480x624 WebP; Wikimedia Commons wrestling search match",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1256 (jpeg); staged 480x624 WebP; Wikimedia Commons wrestling search match",
       "candidates": [
         {
           "rank": 1,
@@ -468,7 +468,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/soberano-jr-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:51:01.119Z",
-      "notes": "Source 960x1581 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (El Soberano) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1581 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (El Soberano) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -509,7 +509,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/stuka-jr-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:51:02.039Z",
-      "notes": "Source 470x626 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Stuka Jr.) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 470x626 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Stuka Jr.) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -550,7 +550,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/templario-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:51:03.003Z",
-      "notes": "Source 960x1275 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Templario) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1275 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Templario) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -591,7 +591,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/volador-jr-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:51:03.985Z",
-      "notes": "Source 800x1000 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Volador Jr.) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 800x1000 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Volador Jr.) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -686,7 +686,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/boltin-oleg-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:51:55.505Z",
-      "notes": "Source 960x1263 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Oleg Boltin) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1263 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Oleg Boltin) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -727,7 +727,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/callum-newman-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:51:56.616Z",
-      "notes": "Source 960x1265 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Callum Newman) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1265 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Callum Newman) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -768,7 +768,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/clark-connors-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:51:57.658Z",
-      "notes": "Source 960x1498 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Clark Connors) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1498 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Clark Connors) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -836,7 +836,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/david-finlay-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:52:01.117Z",
-      "notes": "Source 960x1279 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (David Finlay (wrestler)) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1279 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (David Finlay (wrestler)) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -877,7 +877,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/douki-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:52:02.044Z",
-      "notes": "Source 600x900 (jpeg); staged 480x624 WebP; Wikimedia Commons wrestling search match",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 600x900 (jpeg); staged 480x624 WebP; Wikimedia Commons wrestling search match",
       "candidates": [
         {
           "rank": 1,
@@ -918,7 +918,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/drilla-moloney-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:52:05.920Z",
-      "notes": "Source 930x1304 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Drilla Moloney) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 930x1304 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Drilla Moloney) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -959,7 +959,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/el-desperado-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:52:06.901Z",
-      "notes": "Source 600x900 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (El Desperado (wrestler)) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 600x900 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (El Desperado (wrestler)) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -1000,7 +1000,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/francesco-akira-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:52:07.747Z",
-      "notes": "Source 960x1434 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Francesco Akira) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1434 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Francesco Akira) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -1041,7 +1041,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/gabe-kidd-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:52:08.731Z",
-      "notes": "Source 518x902 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Gabe Kidd) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 518x902 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Gabe Kidd) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -1082,7 +1082,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/gedo-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:52:09.646Z",
-      "notes": "Source 600x900 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Gedo (wrestler)) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 600x900 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Gedo (wrestler)) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -1123,7 +1123,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/hartley-jackson-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:52:10.528Z",
-      "notes": "Source 960x1440 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Hartley Jackson) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1440 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Hartley Jackson) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -1191,7 +1191,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/jado-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:52:12.917Z",
-      "notes": "Source 600x900 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Jado) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 600x900 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Jado) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -1232,7 +1232,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/jake-lee-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:52:13.804Z",
-      "notes": "Source 960x1712 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Jake Lee (wrestler)) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1712 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Jake Lee (wrestler)) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -1300,7 +1300,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/kosei-fujita-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:52:17.022Z",
-      "notes": "Source 831x914 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Kosei Fujita) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 831x914 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Kosei Fujita) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -1368,7 +1368,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/mikey-nicholls-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:52:19.439Z",
-      "notes": "Source 960x1490 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Mikey Nicholls) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1490 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Mikey Nicholls) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -1463,7 +1463,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/ren-narita-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:52:24.385Z",
-      "notes": "Source 600x900 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Ren Narita) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 600x900 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Ren Narita) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -1504,7 +1504,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/robbie-eagles-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:52:25.328Z",
-      "notes": "Source 960x1711 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Robbie Eagles) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1711 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Robbie Eagles) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -1545,7 +1545,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/robbie-x-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:52:26.377Z",
-      "notes": "Source 503x647 (png); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Robbie X) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 503x647 (png); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Robbie X) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -1586,7 +1586,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/ryohei-oiwa-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:52:27.375Z",
-      "notes": "Source 960x1316 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Ryohei Oiwa) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1316 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Ryohei Oiwa) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -1627,7 +1627,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/sanada-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:52:28.318Z",
-      "notes": "Source 600x900 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Sanada (wrestler)) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 600x900 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Sanada (wrestler)) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -1668,7 +1668,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/shingo-takagi-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:52:29.244Z",
-      "notes": "Source 960x1440 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Shingo Takagi) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1440 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Shingo Takagi) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -1709,7 +1709,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/sho-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:52:30.215Z",
-      "notes": "Source 600x900 (jpeg); staged 480x624 WebP; Wikimedia Commons wrestling search match",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 600x900 (jpeg); staged 480x624 WebP; Wikimedia Commons wrestling search match",
       "candidates": [
         {
           "rank": 1,
@@ -1803,7 +1803,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/shota-umino-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:52:36.366Z",
-      "notes": "Source 960x1436 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Shota Umino) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1436 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Shota Umino) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -1844,7 +1844,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/taichi-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:52:37.451Z",
-      "notes": "Source 600x900 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Taichi (wrestler)) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 600x900 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Taichi (wrestler)) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -1939,7 +1939,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/toru-yano-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:52:43.965Z",
-      "notes": "Source 600x900 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Toru Yano) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 600x900 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Toru Yano) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -1980,7 +1980,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/yoh-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:52:44.957Z",
-      "notes": "Source 600x900 (jpeg); staged 480x624 WebP; Wikimedia Commons wrestling search match",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 600x900 (jpeg); staged 480x624 WebP; Wikimedia Commons wrestling search match",
       "candidates": [
         {
           "rank": 1,
@@ -2047,7 +2047,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/yoshinobu-kanemaru-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:52:48.865Z",
-      "notes": "Source 600x900 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Yoshinobu Kanemaru) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 600x900 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Yoshinobu Kanemaru) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -2088,7 +2088,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/yota-tsuji-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:52:49.774Z",
-      "notes": "Source 960x1322 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Yota Tsuji) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1322 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Yota Tsuji) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -2129,7 +2129,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/yujiro-takahashi-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:52:50.866Z",
-      "notes": "Source 600x900 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Yujiro Takahashi) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 600x900 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Yujiro Takahashi) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -2197,7 +2197,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/yuto-ice-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:52:54.082Z",
-      "notes": "Source 842x1188 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Yuto-Ice) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 842x1188 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Yuto-Ice) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -2238,7 +2238,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/yuya-uemura-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:52:55.049Z",
-      "notes": "Source 960x1327 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Yuya Uemura) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1327 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Yuya Uemura) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -2306,7 +2306,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/arianna-grace-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:53:30.445Z",
-      "notes": "Source 570x796 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Arianna Grace) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 570x796 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Arianna Grace) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -2438,7 +2438,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/channing-stacks-lorenzo-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:53:40.156Z",
-      "notes": "Source 751x459 (jpeg); staged 480x624 WebP; Wikimedia Commons wrestling search match",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 751x459 (jpeg); staged 480x624 WebP; Wikimedia Commons wrestling search match",
       "candidates": [
         {
           "rank": 1,
@@ -2492,7 +2492,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/chazz-starboy-hall-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:53:43.786Z",
-      "notes": "Source 960x1280 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Starboy Charlie) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1280 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Starboy Charlie) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -2560,7 +2560,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/cruz-montana-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:53:47.853Z",
-      "notes": "Source 960x1280 (png); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Mike Santana) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1280 (png); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Mike Santana) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -2655,7 +2655,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/dorian-van-dux-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:53:54.198Z",
-      "notes": "Source 960x1423 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Mike D Vecchio) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1423 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Mike D Vecchio) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -2845,7 +2845,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/jackson-drake-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:54:04.772Z",
-      "notes": "Source 960x1423 (jpeg); staged 480x624 WebP; Wikimedia Commons wrestling search match",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1423 (jpeg); staged 480x624 WebP; Wikimedia Commons wrestling search match",
       "candidates": [
         {
           "rank": 1,
@@ -3048,7 +3048,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/lexis-king-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:54:24.297Z",
-      "notes": "Source 668x891 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Lexis King) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 668x891 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Lexis King) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -3116,7 +3116,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/mason-rook-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:54:28.337Z",
-      "notes": "Source 960x1200 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Will Kroos) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1200 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Will Kroos) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -3157,7 +3157,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/myles-borne-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:54:29.417Z",
-      "notes": "Source 960x1210 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Myles Borne) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1210 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Myles Borne) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -3252,7 +3252,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/ricky-smokes-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:54:35.021Z",
-      "notes": "Source 960x1220 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Ricky Smokes) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1220 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Ricky Smokes) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -3453,9 +3453,9 @@
       "identity_confidence": "high",
       "status": "ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL",
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/tavion-heights-portrait.webp",
-      "next_action": "Owner visual review on contact sheet before adoption into live bundle",
-      "checked_at": "2026-12-15T10:54:50.020Z",
-      "notes": "Source 960x1167 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (G'Angelo Hancock) Commons pageimage",
+      "next_action": "Retained pending approval; improve with pro-wrestling attire if available",
+      "checked_at": "2026-12-15T11:37:36.250475+00:00",
+      "notes": "Visual audit (A2): amateur USA singlet retained as improvement candidate per owner direction (not excluded)",
       "candidates": [
         {
           "rank": 1,
@@ -3577,7 +3577,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/wren-sinclair-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:54:59.009Z",
-      "notes": "Source 960x1273 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Wren Sinclair) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1273 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Wren Sinclair) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -3645,7 +3645,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/diamante-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:50:43.213Z",
-      "notes": "Source 960x1198 (jpeg); staged 480x624 WebP; Wikimedia Commons wrestling search match",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1198 (jpeg); staged 480x624 WebP; Wikimedia Commons wrestling search match",
       "candidates": [
         {
           "rank": 1,
@@ -3712,7 +3712,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/steph-de-lander-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:50:46.451Z",
-      "notes": "Source 875x1162 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Steph De Lander) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 875x1162 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Steph De Lander) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -3753,7 +3753,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/the-beast-mortos-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:50:47.584Z",
-      "notes": "Source 960x1200 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (The Beast Mortos) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1200 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (The Beast Mortos) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -3794,7 +3794,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/ami-sohrei-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:55:36.917Z",
-      "notes": "Source 960x1105 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Ami Sohrei) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1105 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Ami Sohrei) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -3835,7 +3835,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/anne-kanaya-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:55:38.216Z",
-      "notes": "Source 960x1440 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Anne Kanaya) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1440 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Anne Kanaya) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -3876,7 +3876,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/aya-sakura-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:55:39.166Z",
-      "notes": "Source 960x1440 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Aya Sakura) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1440 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Aya Sakura) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -3917,7 +3917,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/azusa-inaba-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:55:40.067Z",
-      "notes": "Source 960x1280 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Azusa Inaba) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1280 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Azusa Inaba) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -3985,7 +3985,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/ema-maishima-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:55:43.820Z",
-      "notes": "Source 960x1440 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Ema Maishima) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1440 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Ema Maishima) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -4049,11 +4049,11 @@
       "licence": "CC BY-SA 4.0",
       "rights_evidence": "COMMONS_FREE_LICENCE:CC BY-SA 4.0",
       "identity_confidence": "high",
-      "status": "ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL",
-      "local_file": "docs/development/mpr10-1/portraits/staged-eligible/fuwa-chan-portrait.webp",
-      "next_action": "Owner visual review on contact sheet before adoption into live bundle",
-      "checked_at": "2026-12-15T10:55:47.236Z",
-      "notes": "Source 960x1812 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Fuwa-chan) Commons pageimage",
+      "status": "NEEDS_CORRECTION",
+      "local_file": "",
+      "next_action": "Second-pass solo Commons or official promotion roster lookup; otherwise owner ZIP",
+      "checked_at": "2026-12-15T11:37:36.250583+00:00",
+      "notes": "Visual audit (A2): casual non-wrestling photo with second person behind",
       "candidates": [
         {
           "rank": 1,
@@ -4094,7 +4094,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/hanan-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:55:48.164Z",
-      "notes": "Source 960x1440 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Hanan (wrestler)) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1440 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Hanan (wrestler)) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -4135,7 +4135,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/hazuki-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:55:49.142Z",
-      "notes": "Source 693x897 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Hazuki (wrestler)) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 693x897 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Hazuki (wrestler)) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -4176,7 +4176,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/hina-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:55:50.277Z",
-      "notes": "Source 960x1280 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Hina (wrestler)) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1280 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Hina (wrestler)) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -4217,7 +4217,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/itsuki-aoki-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:55:51.190Z",
-      "notes": "Source 960x1440 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Itsuki Aoki) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1440 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Itsuki Aoki) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -4258,7 +4258,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/kikyo-furusawa-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:55:52.179Z",
-      "notes": "Source 960x1440 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Kikyo Furusawa) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1440 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Kikyo Furusawa) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -4299,7 +4299,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/kiyoka-kotatsu-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:55:53.103Z",
-      "notes": "Source 960x1440 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Maya Fukuda) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1440 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Maya Fukuda) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -4340,7 +4340,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/koguma-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:55:54.039Z",
-      "notes": "Source 960x1200 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Koguma) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1200 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Koguma) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -4381,7 +4381,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/lady-c-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:55:54.997Z",
-      "notes": "Source 960x1278 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Lady C (wrestler)) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1278 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Lady C (wrestler)) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -4422,7 +4422,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/matoi-hamabe-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:55:56.003Z",
-      "notes": "Source 960x1200 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Matoi Hamabe) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1200 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Matoi Hamabe) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -4463,7 +4463,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/miyu-amasaki-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:55:56.992Z",
-      "notes": "Source 960x1269 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Miyu Amasaki) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1269 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Miyu Amasaki) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -4504,7 +4504,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/natsupoi-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:55:58.157Z",
-      "notes": "Source 960x1440 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Natsupoi) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1440 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Natsupoi) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -4545,7 +4545,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/ranna-yagami-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:55:59.111Z",
-      "notes": "Source 960x1440 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Ranna Yagami) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1440 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Ranna Yagami) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -4586,7 +4586,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/rian-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:56:00.277Z",
-      "notes": "Source 960x1280 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Rian (wrestler)) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1280 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Rian (wrestler)) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -4627,7 +4627,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/rina-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:56:01.237Z",
-      "notes": "Source 960x1264 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Rina (wrestler)) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1264 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Rina (wrestler)) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -4664,11 +4664,11 @@
       "licence": "CC BY 3.0",
       "rights_evidence": "COMMONS_FREE_LICENCE:CC BY 3.0",
       "identity_confidence": "high",
-      "status": "ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL",
-      "local_file": "docs/development/mpr10-1/portraits/staged-eligible/ruaka-portrait.webp",
-      "next_action": "Owner visual review on contact sheet before adoption into live bundle",
-      "checked_at": "2026-12-15T10:56:02.255Z",
-      "notes": "Source 960x864 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Ruaka (wrestler)) Commons pageimage",
+      "status": "NEEDS_CORRECTION",
+      "local_file": "",
+      "next_action": "Second-pass solo Commons or official promotion roster lookup; otherwise owner ZIP",
+      "checked_at": "2026-12-15T11:37:36.250665+00:00",
+      "notes": "Visual audit (A2): side-profile casual press photo, non-wrestling attire",
       "candidates": [
         {
           "rank": 1,
@@ -4709,7 +4709,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/saya-kamitani-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:56:03.144Z",
-      "notes": "Source 960x1278 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Saya Kamitani) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1278 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Saya Kamitani) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -4777,7 +4777,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/starlight-kid-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:56:05.320Z",
-      "notes": "Source 960x1114 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Starlight Kid) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1114 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Starlight Kid) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -4845,7 +4845,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/tomoka-inaba-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:56:08.513Z",
-      "notes": "Source 897x1102 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Tomoka Inaba) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 897x1102 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Tomoka Inaba) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -4886,7 +4886,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/utami-hayashishita-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:56:09.499Z",
-      "notes": "Source 960x1231 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Utami Hayashishita) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1231 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Utami Hayashishita) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -4927,7 +4927,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/waka-tsukiyama-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:56:10.669Z",
-      "notes": "Source 960x1441 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Waka Tsukiyama) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1441 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Waka Tsukiyama) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -4968,7 +4968,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/yuna-mizumori-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:56:11.615Z",
-      "notes": "Source 960x1440 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Yuna Mizumori) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1440 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Yuna Mizumori) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -5009,7 +5009,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/yuria-hime-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:56:12.581Z",
-      "notes": "Source 960x1440 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Yuria Hime) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1440 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Yuria Hime) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -5091,7 +5091,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/allie-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:57:28.304Z",
-      "notes": "Source 960x1440 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Allie (wrestler)) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1440 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Allie (wrestler)) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -5155,11 +5155,11 @@
       "licence": "CC BY 4.0",
       "rights_evidence": "COMMONS_FREE_LICENCE:CC BY 4.0",
       "identity_confidence": "high",
-      "status": "ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL",
-      "local_file": "docs/development/mpr10-1/portraits/staged-eligible/bde-portrait.webp",
-      "next_action": "Owner visual review on contact sheet before adoption into live bundle",
-      "checked_at": "2026-12-15T10:57:31.962Z",
-      "notes": "Source 652x869 (png); staged 480x624 WebP; Confirmed wrestling Wikipedia article (BDE (wrestler)) Commons pageimage",
+      "status": "NEEDS_CORRECTION",
+      "local_file": "",
+      "next_action": "Second-pass solo Commons or official promotion roster lookup; otherwise owner ZIP",
+      "checked_at": "2026-12-15T11:37:36.250733+00:00",
+      "notes": "Visual audit (A2): casual podcast mic headshot, non-wrestling attire",
       "candidates": [
         {
           "rank": 1,
@@ -5200,7 +5200,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/brian-myers-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:57:33.025Z",
-      "notes": "Source 664x897 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Brian Myers) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 664x897 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Brian Myers) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -5268,7 +5268,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/elayna-black-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:57:35.308Z",
-      "notes": "Source 960x1214 (png); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Elayna Black) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1214 (png); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Elayna Black) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -5309,7 +5309,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/elijah-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:57:36.581Z",
-      "notes": "Source 463x823 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Elias (wrestler)) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 463x823 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Elias (wrestler)) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -5350,7 +5350,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/fabian-aichner-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:57:37.486Z",
-      "notes": "Source 841x1028 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Giovanni Vinci) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 841x1028 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Giovanni Vinci) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -5472,7 +5472,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/joseph-sawyer-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:57:45.206Z",
-      "notes": "Source 960x1330 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Joe Gacy) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1330 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Joe Gacy) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -5513,7 +5513,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/kc-navarro-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:57:46.299Z",
-      "notes": "Source 960x1402 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (KC Navarro) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1402 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (KC Navarro) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -5554,7 +5554,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/lei-ying-lee-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:57:47.264Z",
-      "notes": "Source 420x572 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Lei Ying Lee) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 420x572 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Lei Ying Lee) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -5595,7 +5595,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/m-by-elegance-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:57:48.238Z",
-      "notes": "Source 237x331 (png); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Maggie Lee (wrestler)) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 237x331 (png); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Maggie Lee (wrestler)) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -5636,7 +5636,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/moose-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:57:49.085Z",
-      "notes": "Source 960x1433 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Moose (wrestler)) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1433 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Moose (wrestler)) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -5704,7 +5704,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/rosemary-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:57:52.849Z",
-      "notes": "Source 700x933 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Rosemary (wrestler)) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 700x933 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Rosemary (wrestler)) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -5772,7 +5772,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/the-home-town-man-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:57:56.465Z",
-      "notes": "Source 960x1440 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Cody Deaner) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1440 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Cody Deaner) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -5813,7 +5813,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/zoey-serrano-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:57:57.544Z",
-      "notes": "Source 960x1163 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Zoey Stark) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1163 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Zoey Stark) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -5934,7 +5934,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/axiom-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:56:51.183Z",
-      "notes": "Source 960x1388 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Axiom (wrestler)) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1388 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Axiom (wrestler)) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -5975,7 +5975,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/berto-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:56:52.089Z",
-      "notes": "Source 486x720 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Humberto Carrillo) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 486x720 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Humberto Carrillo) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -6012,11 +6012,11 @@
       "licence": "CC BY-SA 2.0",
       "rights_evidence": "COMMONS_FREE_LICENCE:CC BY-SA 2.0",
       "identity_confidence": "high",
-      "status": "ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL",
-      "local_file": "docs/development/mpr10-1/portraits/staged-eligible/bravo-americano-portrait.webp",
-      "next_action": "Owner visual review on contact sheet before adoption into live bundle",
-      "checked_at": "2026-12-15T10:56:53.114Z",
-      "notes": "Source 960x1498 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Tyler Bate) Commons pageimage",
+      "status": "NEEDS_CORRECTION",
+      "local_file": "",
+      "next_action": "Second-pass solo Commons or official promotion roster lookup; otherwise owner ZIP",
+      "checked_at": "2026-12-15T11:37:36.250793+00:00",
+      "notes": "Visual audit (A2): unmasked persona mismatch; needs masked Bravo Americano portrait",
       "candidates": [
         {
           "rank": 1,
@@ -6057,7 +6057,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/bronson-reed-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:56:53.956Z",
-      "notes": "Source 590x725 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Bronson Reed) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 590x725 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Bronson Reed) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -6148,11 +6148,11 @@
       "licence": "CC BY-SA 4.0",
       "rights_evidence": "COMMONS_FREE_LICENCE:CC BY-SA 4.0",
       "identity_confidence": "high",
-      "status": "ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL",
-      "local_file": "docs/development/mpr10-1/portraits/staged-eligible/el-grande-americano-portrait.webp",
-      "next_action": "Owner visual review on contact sheet before adoption into live bundle",
-      "checked_at": "2026-12-15T10:57:00.571Z",
-      "notes": "Source 539x979 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (El Grande Americano) Commons pageimage",
+      "status": "NEEDS_CORRECTION",
+      "local_file": "",
+      "next_action": "Second-pass solo Commons or official promotion roster lookup; otherwise owner ZIP",
+      "checked_at": "2026-12-15T11:37:36.250846+00:00",
+      "notes": "Visual audit (A2): blurry low-res action shot obstructed by ring ropes",
       "candidates": [
         {
           "rank": 1,
@@ -6193,7 +6193,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/elio-lefleur-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:57:01.530Z",
-      "notes": "Source 960x1197 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Aigle Blanc) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1197 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Aigle Blanc) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -6261,7 +6261,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/erik-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:57:04.989Z",
-      "notes": "Source 305x489 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Erik (wrestler)) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 305x489 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Erik (wrestler)) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -6302,7 +6302,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/fallon-henley-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:57:05.919Z",
-      "notes": "Source 341x455 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Fallon Henley) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 341x455 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Fallon Henley) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -6343,7 +6343,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/ivar-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:57:06.820Z",
-      "notes": "Source 834x1149 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Ivar (wrestler)) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 834x1149 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Ivar (wrestler)) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -6384,7 +6384,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/jacy-jayne-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:57:07.687Z",
-      "notes": "Source 683x823 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Jacy Jayne) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 683x823 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Jacy Jayne) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -6425,7 +6425,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/jd-mcdonagh-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:57:08.536Z",
-      "notes": "Source 861x1316 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (JD McDonagh) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 861x1316 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (JD McDonagh) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -6466,7 +6466,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/joaquin-wilde-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:57:09.418Z",
-      "notes": "Source 696x1161 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Joaquin Wilde) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 696x1161 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Joaquin Wilde) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -6534,7 +6534,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/kiana-james-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:57:11.888Z",
-      "notes": "Source 960x880 (jpeg); staged 480x624 WebP; Wikimedia Commons wrestling search match",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x880 (jpeg); staged 480x624 WebP; Wikimedia Commons wrestling search match",
       "candidates": [
         {
           "rank": 1,
@@ -6602,7 +6602,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/lash-legend-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:57:18.428Z",
-      "notes": "Source 960x1199 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Lash Legend) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1199 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Lash Legend) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -6643,7 +6643,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/nathan-frazer-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:57:19.392Z",
-      "notes": "Source 960x1280 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Nathan Frazer) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1280 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Nathan Frazer) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -6684,7 +6684,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/oba-femi-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:57:20.418Z",
-      "notes": "Source 960x1236 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Oba Femi) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1236 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Oba Femi) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -6725,7 +6725,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/omos-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:57:21.276Z",
-      "notes": "Source 960x1476 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Omos) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1476 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Omos) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -6762,11 +6762,11 @@
       "licence": "CC BY-SA 2.0",
       "rights_evidence": "COMMONS_FREE_LICENCE:CC BY-SA 2.0",
       "identity_confidence": "high",
-      "status": "ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL",
-      "local_file": "docs/development/mpr10-1/portraits/staged-eligible/rayo-americano-portrait.webp",
-      "next_action": "Owner visual review on contact sheet before adoption into live bundle",
-      "checked_at": "2026-12-15T10:57:22.288Z",
-      "notes": "Source 936x1528 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Pete Dunne) Commons pageimage",
+      "status": "NEEDS_CORRECTION",
+      "local_file": "",
+      "next_action": "Second-pass solo Commons or official promotion roster lookup; otherwise owner ZIP",
+      "checked_at": "2026-12-15T11:37:36.250899+00:00",
+      "notes": "Visual audit (A2): unmasked persona mismatch; needs masked Rayo Americano portrait",
       "candidates": [
         {
           "rank": 1,
@@ -6807,7 +6807,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/ricky-saints-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:57:23.291Z",
-      "notes": "Source 960x1200 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Ricky Starks) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1200 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Ricky Starks) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -6848,7 +6848,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/royce-keys-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:57:24.337Z",
-      "notes": "Source 960x1279 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Powerhouse Hobbs) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1279 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Powerhouse Hobbs) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -6889,7 +6889,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/talla-tonga-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:57:25.237Z",
-      "notes": "Source 256x410 (png); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Hikuleo (wrestler)) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 256x410 (png); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Hikuleo (wrestler)) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -7008,7 +7008,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/paul-heyman-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:50:36.067Z",
-      "notes": "Source 960x1275 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Paul Heyman) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1275 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Paul Heyman) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -7049,7 +7049,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/prince-nana-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:50:37.325Z",
-      "notes": "Source 960x960 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Prince Nana) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x960 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Prince Nana) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -7086,11 +7086,11 @@
       "licence": "CC0",
       "rights_evidence": "COMMONS_FREE_LICENCE:CC0",
       "identity_confidence": "high",
-      "status": "ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL",
-      "local_file": "docs/development/mpr10-1/portraits/staged-eligible/big-boom-a-j-portrait.webp",
-      "next_action": "Owner visual review on contact sheet before adoption into live bundle",
-      "checked_at": "2026-12-15T10:58:35.708Z",
-      "notes": "Source 960x922 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (A.J. & Big Justice) Commons pageimage",
+      "status": "NEEDS_CORRECTION",
+      "local_file": "",
+      "next_action": "Second-pass solo Commons or official promotion roster lookup; otherwise owner ZIP",
+      "checked_at": "2026-12-15T11:37:36.250993+00:00",
+      "notes": "Visual audit (A2): two-person casual hallway photo; needs solo portrait",
       "candidates": [
         {
           "rank": 1,
@@ -7131,7 +7131,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/aaron-solo-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:58:36.970Z",
-      "notes": "Source 960x1441 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Aaron Solo) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1441 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Aaron Solo) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -7199,7 +7199,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/action-andretti-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:58:39.274Z",
-      "notes": "Source 960x1274 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Action Andretti) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1274 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Action Andretti) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -7267,7 +7267,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/aero-star-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:58:41.632Z",
-      "notes": "Source 960x1440 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Aero Star) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1440 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Aero Star) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -7335,7 +7335,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/akari-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:58:45.002Z",
-      "notes": "Source 960x1440 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Akari (wrestler)) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1440 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Akari (wrestler)) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -7403,7 +7403,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/alex-windsor-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:58:47.802Z",
-      "notes": "Source 960x1284 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Alex Windsor) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1284 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Alex Windsor) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -7471,7 +7471,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/alexxis-falcon-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:58:52.330Z",
-      "notes": "Source 960x1156 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Alexxis Falcon) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1156 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Alexxis Falcon) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -7539,7 +7539,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/andrew-everett-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:58:57.144Z",
-      "notes": "Source 960x1306 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Andrew Everett) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1306 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Andrew Everett) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -7580,7 +7580,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/anna-jay-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:58:58.143Z",
-      "notes": "Source 960x1280 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Anna Jay) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1280 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Anna Jay) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -7621,7 +7621,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/anthony-ogogo-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:58:59.084Z",
-      "notes": "Source 746x900 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Anthony Ogogo) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 746x900 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Anthony Ogogo) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -7662,7 +7662,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/aron-stevens-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:59:00.274Z",
-      "notes": "Source 960x1378 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Aron Stevens) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1378 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Aron Stevens) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -7703,7 +7703,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/atlantis-jr-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:59:01.182Z",
-      "notes": "Source 929x865 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Atlantis Jr.) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 929x865 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Atlantis Jr.) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -7744,7 +7744,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/atticus-cogar-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:59:02.112Z",
-      "notes": "Source 960x1163 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Atticus Cogar) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1163 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Atticus Cogar) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -7785,7 +7785,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/bad-dude-tito-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:59:03.072Z",
-      "notes": "Source 960x1280 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Bad Dude Tito) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1280 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Bad Dude Tito) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -7826,7 +7826,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/big-damo-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:59:04.147Z",
-      "notes": "Source 622x708 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Killian Dain) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 622x708 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Killian Dain) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -7867,7 +7867,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/bishop-kaun-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:59:05.054Z",
-      "notes": "Source 960x1280 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Bishop Kaun) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1280 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Bishop Kaun) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -7945,7 +7945,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/buddy-matthews-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:59:09.876Z",
-      "notes": "Source 960x1343 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Buddy Matthews) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1343 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Buddy Matthews) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -8040,7 +8040,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/chase-owens-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:59:13.573Z",
-      "notes": "Source 960x1440 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Chase Owens) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1440 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Chase Owens) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -8081,7 +8081,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/dark-silueta-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:59:14.495Z",
-      "notes": "Source 960x640 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Silueta (wrestler)) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x640 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Silueta (wrestler)) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -8122,7 +8122,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/doc-gallows-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:59:16.304Z",
-      "notes": "Source 960x1349 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Doc Gallows) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1349 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Doc Gallows) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -8163,7 +8163,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/don-fale-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:59:17.202Z",
-      "notes": "Source 900x1200 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Bad Luck Fale) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 900x1200 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Bad Luck Fale) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -8204,7 +8204,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/donovan-dijak-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:59:18.296Z",
-      "notes": "Source 960x1707 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Dijak) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1707 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Dijak) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -8245,7 +8245,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/dralistico-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:59:19.212Z",
-      "notes": "Source 533x753 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Dral\u00edstico) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 533x753 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Dral\u00edstico) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -8282,11 +8282,11 @@
       "licence": "CC BY 2.0",
       "rights_evidence": "COMMONS_FREE_LICENCE:CC BY 2.0",
       "identity_confidence": "high",
-      "status": "ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL",
-      "local_file": "docs/development/mpr10-1/portraits/staged-eligible/el-clon-portrait.webp",
-      "next_action": "Owner visual review on contact sheet before adoption into live bundle",
-      "checked_at": "2026-12-15T10:59:20.062Z",
-      "notes": "Source 862x1146 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (El Clon) Commons pageimage",
+      "status": "NEEDS_CORRECTION",
+      "local_file": "",
+      "next_action": "Second-pass solo Commons or official promotion roster lookup; otherwise owner ZIP",
+      "checked_at": "2026-12-15T11:37:36.251109+00:00",
+      "notes": "Visual audit (A2): obsolete/wrong facepaint persona (Arez); needs masked El Clon portrait",
       "candidates": [
         {
           "rank": 1,
@@ -8327,7 +8327,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/el-hijo-de-dr-wagner-jr-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:59:21.091Z",
-      "notes": "Source 960x1493 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (El Hijo de Dr. Wagner Jr.) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1493 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (El Hijo de Dr. Wagner Jr.) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -8395,7 +8395,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/flash-morgan-webster-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:59:25.023Z",
-      "notes": "Source 771x956 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Flash Morgan Webster) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 771x956 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Flash Morgan Webster) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -8436,7 +8436,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/fred-rosser-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:59:25.991Z",
-      "notes": "Source 960x1279 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Fred Rosser) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1279 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Fred Rosser) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -8477,7 +8477,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/griff-garrison-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T10:59:27.015Z",
-      "notes": "Source 621x846 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Griff Garrison) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 621x846 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Griff Garrison) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -8514,11 +8514,11 @@
       "licence": "CC BY-SA 4.0",
       "rights_evidence": "COMMONS_FREE_LICENCE:CC BY-SA 4.0",
       "identity_confidence": "high",
-      "status": "ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL",
-      "local_file": "docs/development/mpr10-1/portraits/staged-eligible/gurv-sihra-portrait.webp",
-      "next_action": "Owner visual review on contact sheet before adoption into live bundle",
-      "checked_at": "2026-12-15T10:59:27.930Z",
-      "notes": "Source 960x1200 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (The Bollywood Boyz) Commons pageimage",
+      "status": "NEEDS_CORRECTION",
+      "local_file": "",
+      "next_action": "Second-pass solo Commons or official promotion roster lookup; otherwise owner ZIP",
+      "checked_at": "2026-12-15T11:37:36.251181+00:00",
+      "notes": "Visual audit (A2): two-person Bollywood Boyz tag-team photo; needs solo Gurv Sihra portrait",
       "candidates": [
         {
           "rank": 1,
@@ -8654,7 +8654,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/hi69-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T11:00:10.709Z",
-      "notes": "Source 482x708 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Hi69) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 482x708 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Hi69) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -8718,11 +8718,11 @@
       "licence": "CC BY-SA 4.0",
       "rights_evidence": "COMMONS_FREE_LICENCE:CC BY-SA 4.0",
       "identity_confidence": "high",
-      "status": "ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL",
-      "local_file": "docs/development/mpr10-1/portraits/staged-eligible/hologram-portrait.webp",
-      "next_action": "Owner visual review on contact sheet before adoption into live bundle",
-      "checked_at": "2026-12-15T11:00:13.083Z",
-      "notes": "Source 960x1433 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Hologram (wrestler)) Commons pageimage",
+      "status": "NEEDS_CORRECTION",
+      "local_file": "",
+      "next_action": "Second-pass solo Commons or official promotion roster lookup; otherwise owner ZIP",
+      "checked_at": "2026-12-15T11:37:36.251238+00:00",
+      "notes": "Visual audit (A2): blurry distant side-profile shot",
       "candidates": [
         {
           "rank": 1,
@@ -8763,7 +8763,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/hook-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T11:00:14.115Z",
-      "notes": "Source 611x919 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Hook (wrestler)) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 611x919 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Hook (wrestler)) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -8804,7 +8804,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/hyan-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T11:00:15.014Z",
-      "notes": "Source 864x1296 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Hyan) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 864x1296 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Hyan) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -8841,11 +8841,11 @@
       "licence": "CC BY-SA 4.0",
       "rights_evidence": "COMMONS_FREE_LICENCE:CC BY-SA 4.0",
       "identity_confidence": "high",
-      "status": "ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL",
-      "local_file": "docs/development/mpr10-1/portraits/staged-eligible/isiah-kassidy-portrait.webp",
-      "next_action": "Owner visual review on contact sheet before adoption into live bundle",
-      "checked_at": "2026-12-15T11:00:16.047Z",
-      "notes": "Source 960x1532 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Private Party (professional wrestling)) Commons pageimage",
+      "status": "NEEDS_CORRECTION",
+      "local_file": "",
+      "next_action": "Second-pass solo Commons or official promotion roster lookup; otherwise owner ZIP",
+      "checked_at": "2026-12-15T11:37:36.251414+00:00",
+      "notes": "Visual audit (A2): two-person Private Party tag-team photo; needs solo Isiah Kassidy portrait",
       "candidates": [
         {
           "rank": 1,
@@ -8882,11 +8882,11 @@
       "licence": "CC BY-SA 4.0",
       "rights_evidence": "COMMONS_FREE_LICENCE:CC BY-SA 4.0",
       "identity_confidence": "medium",
-      "status": "ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL",
-      "local_file": "docs/development/mpr10-1/portraits/staged-eligible/jacked-jameson-portrait.webp",
-      "next_action": "Owner visual review on contact sheet before adoption into live bundle",
-      "checked_at": "2026-12-15T11:00:17.021Z",
-      "notes": "Source 376x314 (jpeg); staged 480x624 WebP; Wikimedia Commons wrestling search match",
+      "status": "NEEDS_CORRECTION",
+      "local_file": "",
+      "next_action": "Second-pass solo Commons or official promotion roster lookup; otherwise owner ZIP",
+      "checked_at": "2026-12-15T11:37:36.251472+00:00",
+      "notes": "Visual audit (A2): multi-person Iron Savages group photo; needs solo Jacked Jameson portrait",
       "candidates": [
         {
           "rank": 1,
@@ -8927,7 +8927,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/jake-doyle-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T11:00:20.858Z",
-      "notes": "Source 368x492 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Jake Something) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 368x492 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Jake Something) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -8995,7 +8995,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/jesus-rodriguez-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T11:00:24.306Z",
-      "notes": "Source 960x898 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Ricardo Rodriguez (wrestler)) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x898 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Ricardo Rodriguez (wrestler)) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -9063,7 +9063,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/john-silver-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T11:00:27.758Z",
-      "notes": "Source 960x1208 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (John Silver (wrestler)) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1208 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (John Silver (wrestler)) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -9104,7 +9104,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/johnny-tv-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T11:00:28.769Z",
-      "notes": "Source 960x1209 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (John Morrison (wrestler)) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1209 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (John Morrison (wrestler)) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -9145,7 +9145,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/jordan-oliver-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T11:00:29.726Z",
-      "notes": "Source 574x766 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Jordan Oliver (professional wrestler)) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 574x766 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Jordan Oliver (professional wrestler)) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -9213,7 +9213,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/josh-barnett-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T11:00:33.469Z",
-      "notes": "Source 960x1200 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Josh Barnett) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1200 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Josh Barnett) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -9254,7 +9254,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/kaho-matsushita-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T11:00:34.461Z",
-      "notes": "Source 960x1280 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Kaho Matsushita) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1280 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Kaho Matsushita) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -9295,7 +9295,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/kamille-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T11:00:35.433Z",
-      "notes": "Source 960x1422 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Kamille (wrestler)) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1422 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Kamille (wrestler)) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -9336,7 +9336,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/karl-anderson-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T11:00:36.435Z",
-      "notes": "Source 600x900 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Karl Anderson) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 600x900 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Karl Anderson) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -9377,7 +9377,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/kazuyuki-fujita-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T11:00:37.456Z",
-      "notes": "Source 960x1280 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Kazuyuki Fujita) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1280 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Kazuyuki Fujita) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -9418,7 +9418,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/kenoh-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T11:00:38.403Z",
-      "notes": "Source 960x981 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Kenoh) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x981 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Kenoh) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -9459,7 +9459,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/kenta-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T11:00:39.333Z",
-      "notes": "Source 321x490 (png); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Kenta Kobayashi) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 321x490 (png); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Kenta Kobayashi) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -9500,7 +9500,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/kento-miyahara-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T11:00:40.241Z",
-      "notes": "Source 960x1440 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Kento Miyahara) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1440 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Kento Miyahara) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -9595,7 +9595,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/kratos-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T11:00:44.945Z",
-      "notes": "Source 960x1146 (jpeg); staged 480x624 WebP; Wikimedia Commons wrestling search match",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1146 (jpeg); staged 480x624 WebP; Wikimedia Commons wrestling search match",
       "candidates": [
         {
           "rank": 1,
@@ -9649,7 +9649,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/la-hiedra-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T11:00:48.967Z",
-      "notes": "Source 960x1787 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (La Hiedra) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1787 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (La Hiedra) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -9686,11 +9686,11 @@
       "licence": "CC BY-SA 2.0",
       "rights_evidence": "COMMONS_FREE_LICENCE:CC BY-SA 2.0",
       "identity_confidence": "high",
-      "status": "ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL",
-      "local_file": "docs/development/mpr10-1/portraits/staged-eligible/la-parkita-portrait.webp",
-      "next_action": "Owner visual review on contact sheet before adoption into live bundle",
-      "checked_at": "2026-12-15T11:00:49.867Z",
-      "notes": "Source 640x480 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (La Parkita) Commons pageimage",
+      "status": "NEEDS_CORRECTION",
+      "local_file": "",
+      "next_action": "Second-pass solo Commons or official promotion roster lookup; otherwise owner ZIP",
+      "checked_at": "2026-12-15T11:37:36.251577+00:00",
+      "notes": "Visual audit (A2): dark low-contrast distant ring shot",
       "candidates": [
         {
           "rank": 1,
@@ -9731,7 +9731,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/lance-archer-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T11:00:50.824Z",
-      "notes": "Source 960x1357 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Lance Archer) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1357 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Lance Archer) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -9772,7 +9772,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/leyton-buzzard-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T11:00:51.798Z",
-      "notes": "Source 844x1109 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Leyton Buzzard) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 844x1109 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Leyton Buzzard) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -9840,7 +9840,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/madoka-kikuta-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T11:00:54.194Z",
-      "notes": "Source 490x707 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Madoka Kikuta) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 490x707 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Madoka Kikuta) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -9949,7 +9949,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/maya-world-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T11:00:57.553Z",
-      "notes": "Source 960x1263 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Maya World) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1263 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Maya World) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -10031,7 +10031,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/mika-iwata-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T11:01:01.975Z",
-      "notes": "Source 960x1200 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Mika Iwata) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1200 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Mika Iwata) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -10072,7 +10072,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/mike-mondo-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T11:01:03.089Z",
-      "notes": "Source 960x1140 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Mike Mondo) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1140 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Mike Mondo) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -10113,7 +10113,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/miku-aono-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T11:01:37.401Z",
-      "notes": "Source 960x1228 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Miku Aono) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1228 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Miku Aono) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -10154,7 +10154,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/miyu-yamashita-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T11:01:38.748Z",
-      "notes": "Source 639x947 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Miyu Yamashita) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 639x947 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Miyu Yamashita) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -10195,7 +10195,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/mizuki-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T11:01:39.928Z",
-      "notes": "Source 672x755 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Mizuki (wrestler)) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 672x755 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Mizuki (wrestler)) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -10263,7 +10263,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/murder-clown-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T11:01:43.580Z",
-      "notes": "Source 732x549 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Murder Clown) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 732x549 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Murder Clown) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -10304,7 +10304,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/mvp-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T11:01:44.464Z",
-      "notes": "Source 960x1142 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Montel Vontavious Porter) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1142 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Montel Vontavious Porter) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -10345,7 +10345,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/naomichi-marufuji-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T11:01:45.465Z",
-      "notes": "Source 600x900 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Naomichi Marufuji) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 600x900 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Naomichi Marufuji) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -10386,7 +10386,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/natalia-markova-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T11:01:46.401Z",
-      "notes": "Source 960x1450 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Natalia Markova) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1450 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Natalia Markova) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -10481,7 +10481,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/octagon-jr-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T11:01:52.896Z",
-      "notes": "Source 960x1508 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Octag\u00f3n Jr.) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1508 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Octag\u00f3n Jr.) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -10518,11 +10518,11 @@
       "licence": "CC BY 2.0",
       "rights_evidence": "COMMONS_FREE_LICENCE:CC BY 2.0",
       "identity_confidence": "high",
-      "status": "ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL",
-      "local_file": "docs/development/mpr10-1/portraits/staged-eligible/odinson-portrait.webp",
-      "next_action": "Owner visual review on contact sheet before adoption into live bundle",
-      "checked_at": "2026-12-15T11:01:53.940Z",
-      "notes": "Source 960x1167 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Odinson (wrestler)) Commons pageimage",
+      "status": "NEEDS_CORRECTION",
+      "local_file": "",
+      "next_action": "Second-pass solo Commons or official promotion roster lookup; otherwise owner ZIP",
+      "checked_at": "2026-12-15T11:37:36.251639+00:00",
+      "notes": "Visual audit (A2): multi-person mid-air action splash",
       "candidates": [
         {
           "rank": 1,
@@ -10563,7 +10563,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/ortiz-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T11:01:54.916Z",
-      "notes": "Source 960x1091 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Ortiz (wrestler)) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1091 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Ortiz (wrestler)) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -10631,7 +10631,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/pagano-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T11:01:59.009Z",
-      "notes": "Source 643x891 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Pagano (wrestler)) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 643x891 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Pagano (wrestler)) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -10753,7 +10753,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/ricky-morton-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T11:02:06.231Z",
-      "notes": "Source 960x1440 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Ricky Morton) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1440 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Ricky Morton) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -10794,7 +10794,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/rush-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T11:02:07.204Z",
-      "notes": "Source 960x1170 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Rush (wrestler)) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1170 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Rush (wrestler)) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -10835,7 +10835,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/ryoya-tanaka-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T11:02:08.188Z",
-      "notes": "Source 960x1183 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Ryoya Tanaka) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x1183 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Ryoya Tanaka) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -10899,11 +10899,11 @@
       "licence": "CC BY-SA 2.0",
       "rights_evidence": "COMMONS_FREE_LICENCE:CC BY-SA 2.0",
       "identity_confidence": "high",
-      "status": "ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL",
-      "local_file": "docs/development/mpr10-1/portraits/staged-eligible/super-crazy-portrait.webp",
-      "next_action": "Owner visual review on contact sheet before adoption into live bundle",
-      "checked_at": "2026-12-15T11:02:10.556Z",
-      "notes": "Source 483x588 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Super Crazy) Commons pageimage",
+      "status": "NEEDS_CORRECTION",
+      "local_file": "",
+      "next_action": "Second-pass solo Commons or official promotion roster lookup; otherwise owner ZIP",
+      "checked_at": "2026-12-15T11:37:36.251685+00:00",
+      "notes": "Visual audit (A2): blurry distant top-down ring shot",
       "candidates": [
         {
           "rank": 1,
@@ -10944,7 +10944,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/suzume-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T11:02:11.778Z",
-      "notes": "Source 666x771 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Suzume (wrestler)) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 666x771 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Suzume (wrestler)) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -11012,7 +11012,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/tay-melo-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T11:02:15.824Z",
-      "notes": "Source 722x963 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Tay Melo) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 722x963 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Tay Melo) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -11080,7 +11080,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/titan-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T11:02:19.139Z",
-      "notes": "Source 960x959 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Tit\u00e1n (wrestler)) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 960x959 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Tit\u00e1n (wrestler)) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -11117,11 +11117,11 @@
       "licence": "CC BY-SA 4.0",
       "rights_evidence": "COMMONS_FREE_LICENCE:CC BY-SA 4.0",
       "identity_confidence": "high",
-      "status": "ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL",
-      "local_file": "docs/development/mpr10-1/portraits/staged-eligible/turbo-floyd-portrait.webp",
-      "next_action": "Owner visual review on contact sheet before adoption into live bundle",
-      "checked_at": "2026-12-15T11:02:20.260Z",
-      "notes": "Source 960x640 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (The Outrunners) Commons pageimage",
+      "status": "NEEDS_CORRECTION",
+      "local_file": "",
+      "next_action": "Second-pass solo Commons or official promotion roster lookup; otherwise owner ZIP",
+      "checked_at": "2026-12-15T11:37:36.251726+00:00",
+      "notes": "Visual audit (A2): distant side-profile mid-match action shot",
       "candidates": [
         {
           "rank": 1,
@@ -11158,11 +11158,11 @@
       "licence": "CC BY 2.0",
       "rights_evidence": "COMMONS_FREE_LICENCE:CC BY 2.0",
       "identity_confidence": "high",
-      "status": "ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL",
-      "local_file": "docs/development/mpr10-1/portraits/staged-eligible/tyler-breeze-portrait.webp",
-      "next_action": "Owner visual review on contact sheet before adoption into live bundle",
-      "checked_at": "2026-12-15T11:02:21.225Z",
-      "notes": "Source 960x1279 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Tyler Breeze) Commons pageimage",
+      "status": "NEEDS_CORRECTION",
+      "local_file": "",
+      "next_action": "Second-pass solo Commons or official promotion roster lookup; otherwise owner ZIP",
+      "checked_at": "2026-12-15T11:37:36.251773+00:00",
+      "notes": "Visual audit (A2): casual sweatshirt interview, non-wrestling attire",
       "candidates": [
         {
           "rank": 1,
@@ -11244,7 +11244,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/yuki-arai-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T11:02:25.609Z",
-      "notes": "Source 544x966 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Yuki Arai) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 544x966 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Yuki Arai) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -11285,7 +11285,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/yuki-ueno-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T11:02:26.622Z",
-      "notes": "Source 449x661 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Yuki Ueno) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 449x661 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Yuki Ueno) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -11326,7 +11326,7 @@
       "local_file": "docs/development/mpr10-1/portraits/staged-eligible/zack-gibson-portrait.webp",
       "next_action": "Owner visual review on contact sheet before adoption into live bundle",
       "checked_at": "2026-12-15T11:02:27.535Z",
-      "notes": "Source 793x1033 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Zack Gibson) Commons pageimage",
+      "notes": "Visual audit (A2): solo wrestling portrait reviewed clean; Source 793x1033 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Zack Gibson) Commons pageimage",
       "candidates": [
         {
           "rank": 1,
@@ -11363,11 +11363,11 @@
       "licence": "CC BY-SA 4.0",
       "rights_evidence": "COMMONS_FREE_LICENCE:CC BY-SA 4.0",
       "identity_confidence": "high",
-      "status": "ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL",
-      "local_file": "docs/development/mpr10-1/portraits/staged-eligible/zak-knight-portrait.webp",
-      "next_action": "Owner visual review on contact sheet before adoption into live bundle",
-      "checked_at": "2026-12-15T11:02:28.415Z",
-      "notes": "Source 835x1276 (jpeg); staged 480x624 WebP; Confirmed wrestling Wikipedia article (Zak Zodiac) Commons pageimage",
+      "status": "NEEDS_CORRECTION",
+      "local_file": "",
+      "next_action": "Second-pass solo Commons or official promotion roster lookup; otherwise owner ZIP",
+      "checked_at": "2026-12-15T11:37:36.251860+00:00",
+      "notes": "Visual audit (A2): casual open-refrigerator background; needs wrestling portrait",
       "candidates": [
         {
           "rank": 1,

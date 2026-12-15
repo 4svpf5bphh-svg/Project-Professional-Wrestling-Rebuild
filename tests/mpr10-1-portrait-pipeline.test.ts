@@ -7,6 +7,7 @@ import sharp from "sharp";
 import {
   classifyLicence,
   createStoredZip,
+  evaluateCandidateQuality,
   generateContactSheet,
   inspectImageBuffer,
   loadOrInitLedger,
@@ -247,5 +248,50 @@ test("ledger initialization preserves immutable 304/344/11 inventories and flags
   assert.deepEqual(
     fictional.map((e) => e.name).sort(),
     ["Aria Voss", "Iziah Hunter", "Rex Rhodes"],
+  );
+});
+
+test("hardened A2 candidate quality filter rejects engravings, stamps, masks-only, group shots, unrelated sports, and non-wrestling namesakes", () => {
+  // Engraving / stamp / drawing
+  assert.equal(
+    evaluateCandidateQuality({ wrestlerName: "Valkyria", fileTitle: "Valkyrie engraving 1890.jpg", description: "Illustration", width: 600, height: 800 }).accepted,
+    false,
+  );
+  assert.equal(
+    evaluateCandidateQuality({ wrestlerName: "Angel", fileTitle: "Angel postage stamp.jpg", description: "Stamp", width: 600, height: 800 }).accepted,
+    false,
+  );
+  // Mask without wearer
+  assert.equal(
+    evaluateCandidateQuality({ wrestlerName: "El Clon", fileTitle: "El Clon mask only.jpg", description: "Lucha mask display", width: 600, height: 800 }).accepted,
+    false,
+  );
+  // Multi-person tag team / group shot
+  assert.equal(
+    evaluateCandidateQuality({ wrestlerName: "Matthew Jackson", fileTitle: "The Young Bucks 2024.jpg", description: "AEW tag team", width: 800, height: 600, fromVerifiedWrestlingArticle: true }).accepted,
+    false,
+  );
+  assert.equal(
+    evaluateCandidateQuality({ wrestlerName: "Isiah Kassidy", fileTitle: "Private Party AEW.jpg", description: "Tag team", width: 800, height: 600, fromVerifiedWrestlingArticle: true }).accepted,
+    false,
+  );
+  assert.equal(
+    evaluateCandidateQuality({ wrestlerName: "Jacked Jameson", fileTitle: "Iron Savages trio.jpg", description: "ROH stable", width: 800, height: 600, fromVerifiedWrestlingArticle: true }).accepted,
+    false,
+  );
+  // Unrelated sport (NFL / college football)
+  assert.equal(
+    evaluateCandidateQuality({ wrestlerName: "Elijah Holyfield", fileTitle: "Elijah Holyfield Georgia Bulldogs football.jpg", description: "NCAA running back", width: 600, height: 800 }).accepted,
+    false,
+  );
+  // Single-word name without wrestling context
+  assert.equal(
+    evaluateCandidateQuality({ wrestlerName: "Oskar", fileTitle: "Oskar Schindler portrait.jpg", description: "Businessman", width: 600, height: 800 }).accepted,
+    false,
+  );
+  // Genuine solo wrestling portrait passes
+  assert.equal(
+    evaluateCandidateQuality({ wrestlerName: "Cara Noir", fileTitle: "Cara Noir Progress Wrestling 2022.jpg", description: "British professional wrestler Cara Noir", width: 600, height: 800 }).accepted,
+    true,
   );
 });
