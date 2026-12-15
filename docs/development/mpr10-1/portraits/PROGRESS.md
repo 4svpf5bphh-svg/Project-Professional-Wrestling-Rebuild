@@ -58,5 +58,8 @@
 14. **Batch 14 — External Verification 6/7**:
    - Cumulative external (300/344): {"VERIFIED_EXISTING":300,"PENDING":44}.
 
+15. **Batch 15 — External Verification 7/7**:
+   - Cumulative external (344/344): {"VERIFIED_EXISTING":344}.
+
 ## Next Unfinished Batch
-- External Verification 2/7–7/7 (294 remaining in batches of 50), then Legend Restorations (11), then Contact Sheets & final handover.
+- Legend Restorations (11 identities), then Contact Sheets & final handover.
