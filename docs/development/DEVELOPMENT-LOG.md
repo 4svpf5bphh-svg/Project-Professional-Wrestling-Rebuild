@@ -1,3 +1,7 @@
+## 2026-12-15 — MPR10.1-A Batch 3: P2 NXT (42 identities)
+
+Collected P2 NXT (42 identities): 13 freely licensed Commons portraits staged pending approval, 1 `CANDIDATE_LINK_ONLY`, 28 `NO_ASSET`. Cumulative: 62 staged eligible, 1 candidate-only, 3 `FICTIONAL_CUSTOM`, 1 `AMBIGUOUS_IDENTITY`, 41 `NO_ASSET`, 196 missing pending. Next: P2 STARDOM (32).
+
 ## 2026-12-15 — MPR10.1-A Batch 2: P2 NJPW (42 identities)
 
 Collected P2 NJPW (42 identities): 32 freely licensed Commons portraits staged as `480x624` WebP pending owner approval, 10 `NO_ASSET`. Cumulative: 49 staged eligible, 3 `FICTIONAL_CUSTOM`, 1 `AMBIGUOUS_IDENTITY`, 13 `NO_ASSET`, 238 missing pending. Next: P2 NXT (42).

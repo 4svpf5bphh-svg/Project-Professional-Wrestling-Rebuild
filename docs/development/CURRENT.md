@@ -1,3 +1,7 @@
+## 2026-12-15 — MPR10.1-A Batch 3: P2 NXT (42 identities)
+
+Completed Batch 3 (P2 NXT, 42 identities): 13 `ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL`, 1 `CANDIDATE_LINK_ONLY`, 28 `NO_ASSET`. Cumulative missing track (108/304): 62 `ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL`, 1 `CANDIDATE_LINK_ONLY`, 3 `FICTIONAL_CUSTOM`, 1 `AMBIGUOUS_IDENTITY`, 41 `NO_ASSET`, 196 missing pending; 344 external pending; 11 Legend restorations pending. See [progress ledger](mpr10-1/portraits/PROGRESS.md). Next: P2 STARDOM (32).
+
 ## 2026-12-15 — MPR10.1-A Batch 2: P2 NJPW (42 identities)
 
 Completed Batch 2 (P2 NJPW, 42 identities): 32 `ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL`, 10 `NO_ASSET`. Cumulative missing track (66/304 processed): 49 `ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL` staged outside live bundle, 3 `FICTIONAL_CUSTOM`, 1 `AMBIGUOUS_IDENTITY`, 13 `NO_ASSET`, 238 missing pending; 344 external pending; 11 Legend restorations pending. See [progress ledger](mpr10-1/portraits/PROGRESS.md). Next: P2 NXT (42).
