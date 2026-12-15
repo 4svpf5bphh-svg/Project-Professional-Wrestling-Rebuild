@@ -1,3 +1,5 @@
+> Historical V1 results. Superseded design: see [V2](FOUNDING-BALANCE-V2.md). Do not use V1 four-date or roster composition for integration.
+
 # MPR11 — offline founding balance candidate (owner review)
 15 December 2026. ChatGPT took over the isolated assignment after Gemini could not access files or execute. Parent 3a23a0f443e187a3d3145e64d28fc119cfff11bb, original main 039a76481412df289704a5710d1622dc20f74fec, authentic seed 20261019. Downloaded GitHub Actions artifact 16898534515 from successful run 49579816623; extracted authentic source locally. No private database, no gameplay changes, no merge, deployment or cron.
 
