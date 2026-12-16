@@ -19,8 +19,9 @@ type ContractTerm=52|104;
 const money=(n:number)=>Number.isSafeInteger(n)&&n>0&&n<=1_000_000;
 async function employer(tx:SqlRows,
  input:StaffEmploymentInput){
- const owner=await tx.query<{seed:string;cash:string;year:number;week:number;legacy_staff_ids:string[];alumni_staff:unknown;shared:boolean}>([
-  "SELECT w.seed::text AS seed,p.cash::text AS cash,w.year,w.week,",
+ const owner=await tx.query<{seed:string;cash:string;year:number;week:number;legacy_staff_ids:string[];alumni_staff:unknown;shared:boolean;preparation_week:number|null;founding:boolean}>([
+  "SELECT w.seed::text AS seed,p.cash::text AS cash,w.year,w.week,w.preparation_week,",
+  "EXISTS(SELECT FROM ppw_founding_promotions f WHERE (f.world_id,f.promotion_id,f.player_id,f.tenure_id)=(c.world_id,c.promotion_id,c.player_id,c.tenure_id)) AS founding,",
    sharedManagerMarketSql+" AS shared,",
    "ARRAY(SELECT staff_id FROM ppw_staff_legacy_identities",
    "WHERE world_id=w.world_id) AS legacy_staff_ids,",
@@ -45,6 +46,7 @@ export async function hireWorldStaff(pool:TransactionPool,
   commandType:"HIRE_WORLD_STAFF",requiresOpenWeek:true,
   execute:async tx=>{
    const m=await employer(tx,input);
+   if(m.preparation_week&&!m.founding)throw new Error("Only the founding managers can submit staff bids in preparation.");
    const member=worldStaffWithAlumni(m.seed,m.legacy_staff_ids,m.alumni_staff)
     .find(p=>p.staffId===input.staffId);
    if(!member)throw new Error("Unknown World staff candidate");
@@ -59,7 +61,7 @@ export async function hireWorldStaff(pool:TransactionPool,
    const initialMorale=Math.max(50,Math.min(90,Math.round(74+
     (input.weeklySalary-member.weeklySalary)/
      Math.max(100,member.weeklySalary)*32)));
-   if(m.shared){
+   if(m.shared||m.preparation_week){
     const queued=await tx.query<{role_slot:number}>(`
      WITH free_slot AS (
       SELECT s AS slot FROM generate_series(1,$13::integer) AS s
@@ -90,7 +92,7 @@ export async function hireWorldStaff(pool:TransactionPool,
     if(queued.length!==1)throw new Error("Staff member or department is unavailable, or the salary reserve is committed");
     return {accepted:true,pending:true,offerId:employmentId,staffId:member.staffId,
      name:member.name,role:member.role,roleSlot:queued[0]!.role_slot,weeklySalary:input.weeklySalary,morale:initialMorale,
-     termWeeks:input.termWeeks,expiresWeekIndex:current+input.termWeeks};
+     termWeeks:input.termWeeks,expiresWeekIndex:current+input.termWeeks-(m.preparation_week?1:0)};
    }
    const saved=await tx.query<{employment_id:string;role_slot:number}>([
     "WITH free_slot AS (",

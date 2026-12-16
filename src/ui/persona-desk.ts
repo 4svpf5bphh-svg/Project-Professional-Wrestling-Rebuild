@@ -90,6 +90,7 @@ export function mountPersonaDesk(root:HTMLElement,
  let inboxWorldRevision:number|null=null;
  let inboxStaff:NonNullable<View["staffContacts"]>=[];
  let companyInboxPreviouslyLoaded=false;
+ let staleConversation=false;
  let view:View|null=null,loading=false,error="",chosen:string|null=null,
  search="",answer:string|null=null,personId:string|undefined;
  let pane:"INBOX"|"THREAD"|"PROFILE"|"PEOPLE"|"STAFF_CONTACT"|"WORLD_THREAD"|"PROMISES"|"LOCKER_ROOM"=
@@ -291,7 +292,7 @@ export function mountPersonaDesk(root:HTMLElement,
      updateIncoming(selected,old=>({...old,read_week_index:now}));
     }
    }
-   chosen=null;search="";error="";
+   chosen=null;search="";error="";staleConversation=false;
   }
   catch(e){error=e instanceof Error?e.message:"Unable to load wrestler identity";}
   finally{loading=false;render();}
@@ -323,7 +324,7 @@ export function mountPersonaDesk(root:HTMLElement,
   try{
    const response=await port.decide({conversationId,decision,requestId,
     expectedRevision:revision}) as {status?:string};
-   if(response?.status==="STALE"){pendingDecision=null;
+   if(response?.status==="STALE"){pendingDecision=null;staleConversation=true;
     throw Error("The World changed. Refresh the conversation before replying.");
    }
    if(response?.status!=="APPLIED"&&response?.status!=="REPLAYED")
@@ -347,7 +348,7 @@ export function mountPersonaDesk(root:HTMLElement,
   try{
    const response=await port.proposeRest({personId:selected,weeks,requestId,
     expectedRevision:revision}) as {status?:string};
-   if(response?.status==="STALE"){pendingRest=null;
+   if(response?.status==="STALE"){pendingRest=null;staleConversation=true;
     throw Error("The World changed. Refresh the conversation before proposing rest.");
    }
    if(response?.status!=="APPLIED"&&response?.status!=="REPLAYED")
@@ -371,7 +372,7 @@ export function mountPersonaDesk(root:HTMLElement,
    const outcome=await port.request({personId:name,gimmickId:gimmick,
     requestId:pendingPitch.requestId,expectedRevision:revision}) as {
      status?:string;result?:{accepted:boolean;reason:string}};
-   if(outcome?.status==="STALE"){pendingPitch=null;
+   if(outcome?.status==="STALE"){pendingPitch=null;staleConversation=true;
     throw Error("The World changed. Refresh the character before pitching again.");
    }
    if((outcome?.status!=="APPLIED"&&outcome?.status!=="REPLAYED")||!outcome.result)
@@ -649,6 +650,7 @@ export function mountPersonaDesk(root:HTMLElement,
    exitBar.append(leave);root.append(exitBar);
   }
   if(error)root.append(el("p","ppw-alert ppw-error",error));
+  if(staleConversation)root.append(button("Refresh conversation",()=>void load(personId),loading));
   if(!view){root.append(button(loading?"Loading…":"Retry",()=>void load(personId),loading));return;}
   if(pane==="INBOX"||pane==="PEOPLE"||pane==="PROFILE"||pane==="PROMISES"||pane==="LOCKER_ROOM"){
    head.classList.add("ppw-backstage-art-header");

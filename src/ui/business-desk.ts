@@ -20,7 +20,7 @@ import {promotionBrand} from "./broadcast-identity.js";
 import {createPromotionLogo,fictionalPromotionLogoSources} from "./promotion-logo.js";
 import type {readBusinessWorkspace} from "../db/business-workspace.js";
 import {commercialCompanyName,COMMERCIAL_COMPANIES,broadcasterRatingTarget,partnerResponse,formatTvRating,
- commercialEntryRequirements,COMMERCIAL_TIER_RATING_TARGET}
+ commercialEntryRequirements,commercialRequiredShows,COMMERCIAL_TIER_RATING_TARGET}
  from "../domain/commercial-offers.js";
 import {commercialPartnerBrand} from "./commercial-partner-identity.js";
 import {assessPromotionSpendingPlan,type PromotionSpendingPlan}
@@ -286,7 +286,8 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     expectedRevision:view.worldRevision});
    const receipt=result as {status?:string;result?:{accepted?:boolean;pending?:boolean}};
    if(receipt.status==="STALE"){
-    error="The World changed before you signed. Review current offers.";await refresh();
+    await refresh();
+    if(!error)error="Your bid was not submitted because the World changed. Review the updated offers and submit again when ready.";
    }else if(receipt.status==="APPLIED"||receipt.status==="REPLAYED"){
     await refresh();commercialNotice=receipt.result?.pending?
      (view.preparationWeek?"Bid sealed until Week 1.":"Private commercial offer submitted for this World Lock."):
@@ -310,8 +311,8 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     requestId:crypto.randomUUID(),expectedRevision:view.worldRevision}) as
     {status?:string;result?:{networkResponse?:string}};
    if(response.status==="STALE"){
-    error="The World changed. Review your broadcaster's terms and try again.";
     await refresh();
+    if(!error)error="Your request was not submitted. Review your broadcaster's updated terms and try again.";
    }else if(response.status==="APPLIED"||response.status==="REPLAYED"){
     requestingDayFor=null;await refresh();
     commercialNotice=response.result?.networkResponse??
@@ -1984,6 +1985,12 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     if(audiencePanel.childElementCount>1)section.append(audiencePanel);
     const marketPanel=panel(kind==="BROADCAST"?"Network market":"Sponsorship market");
     const eligible=el("div","ppw-commercial-market-body");
+    if(kind==="BROADCAST"&&business.foundingBroadcastRecovery&&!current.some(d=>d.endWeekIndex>now)){
+     const count=business.foundingBroadcastRecovery.completedShows;
+     marketPanel.append(el("p","ppw-commercial-world-note",count<3?
+      "A missed opening TV deal is recoverable. Complete "+(3-count)+" more certified shows to meet the three-show regional TV entry requirement. Network crowd targets and exclusive availability still apply.":
+      "Regional networks can now consider your live-show record. Review the available terms below; the crowd targets and exclusive market still apply."));
+    }
     const brands=Object.entries(COMMERCIAL_COMPANIES)
      .filter(([code])=>code.startsWith(kind+"_"));
     // A signed deal gets priority over a catalogue of unavailable options.
@@ -2090,7 +2097,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
       if(!qualified&&requirements){
        const target=requirements.ratingRatio===undefined?null:
         (COMMERCIAL_TIER_RATING_TARGET[business.tier]??.25)*requirements.ratingRatio;
-       item.append(el("small","", "Entry requirements · "+requirements.shows+" certified shows, "+
+       item.append(el("small","", "Entry requirements · "+(commercialRequiredShows(code,!!business.foundingBroadcastRecovery)??requirements.shows)+" certified shows, "+
         requirements.crowd+" average crowd response"+
         (requirements.tiers?" · "+requirements.tiers.map(t=>t.toLowerCase()).join(" or ")+" tier":"")+
         (target!==null?" · "+target.toLocaleString("en-GB",{maximumFractionDigits:3})+

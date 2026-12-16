@@ -1341,7 +1341,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    if(custom||!edition)art.src=custom?ppvPosterUrl(custom.promotionId,view.showId,custom.id):stock;
    if(custom)art.style.objectFit=custom.fit==="fit"?"contain":"cover";
    art.alt="";art.decoding="async";
-   marquee.append(el("span","ppw-eyebrow","SELECTED SHOW · "+(premium?"PPV":"TV")),
+   marquee.append(el("span","ppw-eyebrow","SELECTED SHOW · "+(premium?"PPV":view.programme?.format==="TV"?"TV":"LIVE EVENT")),
     el("strong","",showName));
    const location=el("div","ppw-card-show-location");
    location.append(el("span","",(view.day===null?"Show day pending":

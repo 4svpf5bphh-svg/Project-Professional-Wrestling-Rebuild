@@ -1,4 +1,5 @@
 import {foundingCommercialReferenceSql,preparationMarketSql,humanCommercialOffers} from "./founding-commercial-reference.js";
+import {isFoundingBroadcastRecovery} from "../domain/commercial-offers.js";
 import {originalAnnualTier,promotionOperatingScale} from "../domain/living-career.js";
 import {productionVenueScale} from "../domain/event-financial-preview.js";
 import {rightHandColumn,rightHandView,type RightHandRow} from "./right-hand.js";
@@ -610,6 +611,8 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
     certified.reduce((n,show)=>n+Number(show.crowd_response),0)/
      certified.length*10)/10:null,
    commercialQualified:allQualified,
+   ...(!w.preparation_week&&isFoundingBroadcastRecovery({weeklyMediaIncome:finishingTv?.baselineIncome??weeklyMedia,foundingMediaReference:w.foundingMediaReference})?
+    {foundingBroadcastRecovery:{completedShows:certified.length}}:{}),
    competitorBroadcasts:competitorBroadcasts.map(e=>({
     promotionId:e.promotion_id,name:e.promotion_name,showName:e.show_name??"Weekly show",
     day:e.show_day,year:e.year,week:e.week,householdRating:Number(e.household_rating),

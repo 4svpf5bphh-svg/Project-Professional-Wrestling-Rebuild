@@ -76,7 +76,7 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort,initialPane:Staff
  }
  async function act(action:"HIRE"|"RELEASE"|"RENEW",identity:string,
   salary=0){
-  if(!view?.canEdit||saving)return;
+  if(!view||saving||(action==="HIRE"?!(view.canHire??view.canEdit):!view.canEdit))return;
   const requestId=crypto.randomUUID(),expectedRevision=view.worldRevision;
   saving=true;error="";notice="";render();
   try{
@@ -91,7 +91,7 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort,initialPane:Staff
    hydrate(await port.load());confirming="";renewing="";
    notice=response?.result?.accepted===false?
     response.result.reason??"This offer was declined.":
-    response?.result?.pending?"Private staff offer submitted for this World Lock.":
+    response?.result?.pending?(view?.preparationWeek?"Staff bid sealed until Week 1.":"Private staff offer submitted for this World Lock."):
     action==="HIRE"?"Staff contract signed. Weekly payroll now includes this employee.":
     action==="RENEW"?"Staff contract renewed on the agreed terms.":
     "Employee released. The buyout was charged once and the position is free.";
@@ -155,7 +155,9 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort,initialPane:Staff
    feedback.setAttribute("role","status");root.append(feedback);
   }
   if(!view){if(!loading)root.append(button("Retry",()=>void refresh()));return;}
-  if(!view.canEdit)root.append(el("p","ppw-staff-lock",
+  if(view.preparationWeek)root.append(el("p","ppw-staff-lock",
+   view.canHire?"Preparation: staff bids close at the end of preparation. Winning hires start in Week 1. Other staff instructions open in Week 1.":"Staff decisions open when competitive play begins."));
+  else if(!view.canEdit)root.append(el("p","ppw-staff-lock",
    "The booking deadline has passed. Staff contracts can be reviewed but not changed until the next week."));
   const overview=el("section","ppw-staff-office-overview");
   const cards=el("div","ppw-staff-overview-grid");
@@ -350,7 +352,7 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort,initialPane:Staff
    "No free candidates in this department. A rival may have hired them."));
   for(const bid of view.staffOffers??[]){
    if(bid.role!==department)continue;
-   const result=bid.status==="PENDING"?"Sealed until World Lock":
+   const result=bid.status==="PENDING"?(view.preparationWeek?"Sealed until Week 1":"Sealed until World Lock"):
     bid.status==="SIGNED"?"Signed":bid.status==="EXPIRED"?"Expired":"Unavailable at settlement";
    market.append(el("p","ppw-staff-note",bid.name+" · "+result));
   }
@@ -383,7 +385,7 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort,initialPane:Staff
    const controls=el("div","ppw-staff-market-actions");
    controls.append(amount,button("Offer contract",
     ()=>void act("HIRE",candidate.staffId,Number(amount.value)),
-    saving||!view.canEdit||roleFull||
+    saving||!(view.canHire??view.canEdit)||roleFull||
      (view.staffOffers??[]).some(b=>b.staffId===candidate.staffId&&b.status==="PENDING"),"primary"));
    card.append(identity,staffDossier(candidate),controls);candidates.append(card);
   }

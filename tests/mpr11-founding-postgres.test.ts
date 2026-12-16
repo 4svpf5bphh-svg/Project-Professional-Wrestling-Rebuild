@@ -11,6 +11,8 @@ import {readBusinessWorkspace} from "../src/db/business-workspace.js";
 import {readPlayerWorldOverview} from "../src/db/player-world-overview.js";
 import {saveRightHandPreference} from "../src/db/right-hand.js";
 import {advancePreparation,callInFavour} from "../src/db/founding-preparation.js";
+import {readStaffWorkspace} from "../src/db/staff-workspace.js";
+import {hireWorldStaff} from "../src/db/staff-employment.js";
 import {signCommercialDeal} from "../src/db/commercial-deals.js";
 import {readPrivatePortrait,savePrivatePortrait} from "../src/db/private-portraits.js";
 import {requestAdditionalDates} from "../src/db/contract-date-requests.js";
@@ -79,6 +81,20 @@ test("two founding tenures, a single sealed window and three later private seats
   assert.equal((await offer(a)).status,"APPLIED");
   assert.deepEqual((await readBusinessWorkspace(pool,b)).commercialBids,[]);
   assert.equal((await offer(b)).status,"APPLIED");
+  const aStaff=await readStaffWorkspace(pool,a),bStaff=await readStaffWorkspace(pool,b);
+  assert.equal(aStaff.canHire,true);
+  assert.equal(aStaff.canEdit,false);
+  const candidate=aStaff.market.find(m=>!aStaff.employees.some(e=>e.role===m.role)&&
+   !bStaff.employees.some(e=>e.role===m.role))!;
+  assert.ok(candidate,"A common vacant department is available in the founding rosters");
+  const staffBid=async(o:typeof a)=>hireWorldStaff(pool,{...o,...await mutation(o.playerId),
+   staffId:candidate.staffId,weeklySalary:candidate.weeklySalary,termWeeks:52});
+  const staffA=await staffBid(a);
+  assert.equal(staffA.status,"APPLIED");
+  assert.ok(staffA.status==="APPLIED"&&staffA.result.pending);
+  assert.deepEqual((await readStaffWorkspace(pool,b)).staffOffers,[]);
+  const staffB=await staffBid(b);
+  assert.ok(staffB.status==="APPLIED"&&staffB.result.pending);
   const costs=()=>query(`SELECT p.promotion_id,p.cash::int AS cash,
    p.weekly_fixed_overhead::int+(SELECT sum(c.weekly_guarantee)::int FROM ppw_contracts c WHERE c.world_id=p.world_id
    AND c.promotion_id=p.promotion_id AND c.contract_id NOT LIKE 'favour:%' AND status='SIGNED') AS debit,
@@ -93,6 +109,10 @@ test("two founding tenures, a single sealed window and three later private seats
    now.forEach((r,i)=>assert.equal(r.cash,Number(before[i]!.cash)-week*Number(before[i]!.debit)));
    assert.equal(now.reduce((n,r)=>n+Number(r.income),0),week===1?0:bid.weeklyIncome);
   }
+  assert.equal((await query("SELECT offer_id FROM ppw_sealed_staff_offers WHERE world_id=$1 AND status='SIGNED'")).length,1);
+  assert.equal((await query("SELECT offer_id FROM ppw_sealed_staff_offers WHERE world_id=$1 AND status='UNAVAILABLE'")).length,1);
+  const [staff]=await query("SELECT start_week_index,expires_week_index FROM ppw_staff_employments WHERE world_id=$1 AND employment_id IN(SELECT offer_id FROM ppw_sealed_staff_offers WHERE world_id=$1)");
+  assert.deepEqual(staff,{start_week_index:0,expires_week_index:51});
   const [deal]=await query("SELECT start_week_index,end_week_index FROM ppw_commercial_deals WHERE world_id=$1");
   assert.deepEqual(deal,{start_week_index:0,end_week_index:bid.termWeeks-1});
   assert.equal((await query("SELECT event_id FROM ppw_ledger_events WHERE world_id=$1 AND event_type='FOUNDING_PREPARATION_PAID'")).length,4);

@@ -29,7 +29,7 @@ export async function readStaffWorkspace(pool:TransactionPool,input:{
   throw new Error("Invalid Staff desk request");
  return withSqlClient(pool,async tx=>{
   const owners=await tx.query<{
-   year:number;week:number;revision:string|number;can_edit:boolean;
+   year:number;week:number;revision:string|number;can_edit:boolean;preparation_week:number|null;founding:boolean;
    allow_unfinished_fallback:boolean|null;allow_logistics_fallback:boolean|null;
    permitted_days:number[]|null;permitted_venue_ids:string[]|null;
    booker_notice:string|null;ai_head_booker:boolean;ai_head_booker_programmes:boolean;frozen_logistics:boolean|null;auto_renew_same_terms:boolean|null;
@@ -47,7 +47,8 @@ export async function readStaffWorkspace(pool:TransactionPool,input:{
    roster_depth:StaffMeetingFacts["rosterDepth"];budget_basis:BudgetBasis;
    right_hand:RightHandRow|null;tier:ShowTier;g:number|null;rv:{role:StaffRole;roleSlot:number;endedWeekIndex:number}[]|null;
   }>(`
-   SELECT w.year,w.week,w.revision,w.seed::text AS world_seed,
+   SELECT w.year,w.week,w.revision,w.seed::text AS world_seed,w.preparation_week,
+    EXISTS(SELECT FROM ppw_founding_promotions f WHERE (f.world_id,f.promotion_id,f.player_id,f.tenure_id)=(c.world_id,c.promotion_id,c.player_id,c.tenure_id)) AS founding,
     ${rightHandColumn("w","p.promotion_id","$2","'STAFF','MEDICAL'")},
     p.cash::text AS promotion_cash,p.tier,p.staff_grace_until_week_index AS g,
     (SELECT jsonb_agg(vacancies.vacancy) FROM (
@@ -495,7 +496,8 @@ export async function readStaffWorkspace(pool:TransactionPool,input:{
   return {...rightHandView(current.right_hand),year:current.year,week:current.week,tier:current.tier,staffCoverage,
    gorillaPolicy:current.gorilla_policy??"STICK_TO_CARD",
    staffOfficeTheme:current.staff_office_theme,
-   worldRevision:Number(current.revision),canEdit:current.can_edit,
+   worldRevision:Number(current.revision),canEdit:current.can_edit&&!current.preparation_week,
+   ...(current.preparation_week?{preparationWeek:current.preparation_week,canHire:current.can_edit&&current.founding}:{}),
    allowUnfinishedFallback:current.allow_unfinished_fallback===true,
    aiHeadBooker:current.ai_head_booker===true,aiHeadBookerProgrammes:current.ai_head_booker_programmes===true,...(current.booker_notice?{bookerNotice:current.booker_notice}:{}),autoRenewSameTerms:current.auto_renew_same_terms===true,
    talentManager:employed?{...employed,employmentId:current.employment_id!,

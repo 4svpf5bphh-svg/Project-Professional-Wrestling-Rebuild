@@ -209,6 +209,13 @@ export function foundingCommercialOffers(input:FoundingCommercialReference):Comm
   completedShows:0,averageCrowd:null,
  },true);
 }
+export const foundingRecoveryNetworks=["BROADCAST_BUFFER","BROADCAST_FIGHTLOCAL","BROADCAST_404"] as const;
+export function isFoundingBroadcastRecovery(e:Pick<CommercialEvidence,"weeklyMediaIncome"|"foundingMediaReference">){
+ return e.weeklyMediaIncome===0&&good(e.foundingMediaReference??null);
+}
+export function commercialRequiredShows(code:string,founderRecovery=false){
+ return founderRecovery&&foundingRecoveryNetworks.some(network=>network===code)?3:commercialEntryRequirements[code]?.shows;
+}
 export function commercialOffers(e:CommercialEvidence):CommercialOffer[]{
  return buildCommercialOffers(e,false);
 }
@@ -216,7 +223,9 @@ function buildCommercialOffers(e:CommercialEvidence,founding:boolean):Commercial
  const count=e.completedShows,crowd=e.averageCrowd??0,reach=e.mediaReach;
  // A zero-income founding company can earn replacement offers from its fixed
  // original negotiation reference, not from the previous signed premium.
- // All normal certified-show gates below still apply. No booked income.
+ // Three certified shows can unlock alternative regional partners for an
+ // unsigned founder. No cancellation bypass, altered quote or booked income.
+ const founderRecovery=!founding&&isFoundingBroadcastRecovery(e);
  const historical=e.weeklyMediaIncome===0&&good(e.foundingMediaReference??null)?
   e.foundingMediaReference!:e.weeklyMediaIncome;
  const sponsorBase=e.weeklySponsorIncome===0&&good(e.foundingSponsorReference??null)?
@@ -236,7 +245,7 @@ function buildCommercialOffers(e:CommercialEvidence,founding:boolean):Commercial
   reachPercent:number,termWeeks:13|26|52,description:string,obligation:string)=>{
   const entry=commercialEntryRequirements[code]!;
   if(founding?!foundingCodes.has(code):
-   count<entry.shows||crowd<entry.crowd||entry.tiers&&!entry.tiers.includes(e.tier)||
+   count<(commercialRequiredShows(code,founderRecovery)??entry.shows)||crowd<entry.crowd||entry.tiers&&!entry.tiers.includes(e.tier)||
    entry.ratingRatio!==undefined&&(!sample||ratio<entry.ratingRatio))return;
   const company=COMMERCIAL_COMPANIES[code]!;
   const progress=e.renewingBroadcaster?.offerCode===code&&kind==="BROADCAST"?

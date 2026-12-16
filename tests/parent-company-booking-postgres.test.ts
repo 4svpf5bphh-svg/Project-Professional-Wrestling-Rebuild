@@ -14,6 +14,7 @@ import {cardTalentAsActor,saveCardEditorAsActor,markPreparedShowReadyAsActor}
  from "../src/api/world-service.js";
 import {inspectWeekConflicts} from "../src/db/week-conflicts.js";
 import {consumeShowAppearances} from "../src/db/appearance-consumption.js";
+import {settleDepartedChampions} from "../src/db/championship-vacancies.js";
 
 const url=process.env.PPW_NEON_TEST_URL;
 test("parent-owned contracts are visibly bookable for named affiliates and consume original dates",{
@@ -122,6 +123,26 @@ test("parent-owned contracts are visibly bookable for named affiliates and consu
    {contract_id:"contract-24",remaining_dates:6,promotion_id:parent},
    {contract_id:"contract-48",remaining_dates:7,promotion_id:parent}
   ]);
+  // Same world, real parent contracts: a legitimate affiliate is not a departure.
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query("INSERT INTO ppw_tag_teams(world_id,team_id,name,status) VALUES($1,'affiliate-team','Affiliates','ACTIVE')",[world]);
+   await tx.query("INSERT INTO ppw_tag_team_members(world_id,team_id,person_id) VALUES($1,'affiliate-team','person-0'),($1,'affiliate-team','person-24')",[world]);
+   await tx.query(`INSERT INTO ppw_championships(world_id,promotion_id,championship_id,name,division,status,prestige,current_reign_id)
+    VALUES($1,$2,'affiliate-singles','Affiliate Crown','SINGLES','ACTIVE',75,'affiliate-s'),
+      ($1,$2,'affiliate-tag','Affiliate Tag Crown','TAG','ACTIVE',70,'affiliate-t')`,[world,child]);
+   await tx.query(`INSERT INTO ppw_championship_reigns(world_id,promotion_id,championship_id,reign_id,holder_type,person_id,status,start_week_index)
+    VALUES($1,$2,'affiliate-singles','affiliate-s','PERSON','person-0','ACTIVE',0)`,[world,child]);
+   await tx.query(`INSERT INTO ppw_championship_reigns(world_id,promotion_id,championship_id,reign_id,holder_type,team_id,status,start_week_index)
+    VALUES($1,$2,'affiliate-tag','affiliate-t','TEAM','affiliate-team','ACTIVE',0)`,[world,child]);
+   await settleDepartedChampions(tx,world,1,1);
+   const retained=await tx.query("SELECT reign_id FROM ppw_championship_reigns WHERE world_id=$1 AND status='ACTIVE' ORDER BY reign_id",[world]);
+   assert.deepEqual(retained.map(r=>r.reign_id),["affiliate-s","affiliate-t"]);
+   // Genuine expiration of the exclusive parent contract ends both reigns.
+   await tx.query("UPDATE ppw_contracts SET expires_week_index=0 WHERE world_id=$1 AND contract_id='contract-0'",[world]);
+   await settleDepartedChampions(tx,world,1,1);
+   const ended=await tx.query("SELECT end_reason FROM ppw_championship_reigns WHERE world_id=$1 AND status='ENDED'",[world]);
+   assert.deepEqual(ended.map(r=>r.end_reason),["EXCLUSIVE_DEPARTURE","EXCLUSIVE_DEPARTURE"]);
+  });
  }finally{
   await withWorldTransaction(db.pool,async tx=>{
    for(const table of [
@@ -129,7 +150,7 @@ test("parent-owned contracts are visibly bookable for named affiliates and consu
     "ppw_card_slots","ppw_booking_drafts","ppw_ledger_events",
     "ppw_promotion_controls","ppw_memberships",
     "ppw_wrestler_promotion_affiliations","ppw_portable_personas",
-    "ppw_tag_team_members","ppw_tag_teams",
+    "ppw_championship_reigns","ppw_tag_team_members","ppw_tag_teams",
     "ppw_contracts","ppw_championships","ppw_promotion_standings","ppw_people",
     "ppw_venues","ppw_promotion_market_states","ppw_promotions","ppw_markets"
    ])await tx.query("DELETE FROM "+table+" WHERE world_id=$1",[world]);

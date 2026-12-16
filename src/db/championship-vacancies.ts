@@ -71,17 +71,32 @@ export async function settleDepartedChampions(tx:SqlRows,worldId:string,year:num
    FROM ppw_championships c
    JOIN ppw_championship_reigns r ON (r.world_id,r.promotion_id,r.championship_id,r.reign_id)=
     (c.world_id,c.promotion_id,c.championship_id,c.current_reign_id)
+   JOIN ppw_promotions booking ON (booking.world_id,booking.promotion_id)=(r.world_id,r.promotion_id)
    LEFT JOIN LATERAL (
     SELECT p.person_id,p.status,
      NOT EXISTS(SELECT FROM ppw_contracts live
       WHERE live.world_id=r.world_id AND live.person_id=p.person_id
-       AND live.promotion_id=r.promotion_id AND live.status='SIGNED'
+       AND (live.promotion_id=r.promotion_id OR
+        (live.promotion_id=booking.parent_promotion_id AND EXISTS(
+         SELECT FROM ppw_wrestler_promotion_affiliations a
+         WHERE a.world_id=r.world_id AND a.person_id=p.person_id
+          AND a.promotion_id=r.promotion_id AND a.basis='PARENT_COMPANY')))
+       AND live.status='SIGNED'
        AND $2+1 BETWEEN live.start_week_index AND live.expires_week_index
-       AND (live.family='EXCLUSIVE' OR live.remaining_dates>0))
+       AND (live.remaining_dates>0 OR (live.family='EXCLUSIVE' AND live.remaining_dates IS NULL))
+       AND NOT EXISTS(SELECT FROM ppw_contracts conflict
+        WHERE conflict.world_id=live.world_id AND conflict.person_id=live.person_id
+         AND conflict.promotion_id<>live.promotion_id AND conflict.family='EXCLUSIVE'
+         AND conflict.status='SIGNED' AND $2+1 BETWEEN conflict.start_week_index AND conflict.expires_week_index))
      AND EXISTS(SELECT FROM ppw_contracts gone
       WHERE gone.world_id=r.world_id AND gone.person_id=p.person_id
        AND gone.family='EXCLUSIVE'
-       AND ((gone.promotion_id=r.promotion_id AND gone.expires_week_index=$2)
+       AND (((gone.promotion_id=r.promotion_id OR
+        (gone.promotion_id=booking.parent_promotion_id AND EXISTS(
+         SELECT FROM ppw_wrestler_promotion_affiliations a
+         WHERE a.world_id=r.world_id AND a.person_id=p.person_id
+          AND a.promotion_id=r.promotion_id AND a.basis='PARENT_COMPANY')))
+        AND gone.expires_week_index=$2)
         OR (gone.promotion_id<>r.promotion_id AND gone.status='SIGNED'
          AND $2+1 BETWEEN gone.start_week_index AND gone.expires_week_index))) AS departed
     FROM ppw_people p

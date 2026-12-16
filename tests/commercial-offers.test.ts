@@ -39,6 +39,21 @@ test("a documented loss of TV income opens only an earned short streaming bid",(
  assert.deepEqual(commercialOffers({...small,averageCrowd:51}),[]);
  assert.deepEqual(commercialOffers({...small,weeklyMediaIncome:null}),[]);
 });
+test("unsigned founding companies earn regional alternatives after three real shows, with unchanged terms",()=>{
+ const evidence={...settled,tier:"INDEPENDENT",mediaReach:25,weeklyMediaIncome:0,
+  foundingMediaReference:10000,completedShows:3,averageCrowd:67.5};
+ const alternatives=["BROADCAST_BUFFER","BROADCAST_FIGHTLOCAL","BROADCAST_404"];
+ const select=(e:typeof evidence)=>commercialOffers(e).filter(o=>alternatives.includes(o.code));
+ assert.deepEqual(select(evidence).map(o=>o.code),alternatives);
+ assert.deepEqual(select({...evidence,completedShows:2}),[]);
+ assert.deepEqual(select({...evidence,averageCrowd:49}),[]);
+ assert.deepEqual(select({...evidence,averageCrowd:52}).map(o=>o.code),["BROADCAST_BUFFER"]);
+ assert.deepEqual(select({...evidence,foundingMediaReference:0}),[]);
+ assert.deepEqual(select({...evidence,weeklyMediaIncome:10000}),[]);
+ assert.deepEqual(select({...evidence,tier:"NATIONAL"}),[]);
+ assert.deepEqual(select(evidence),select({...evidence,completedShows:7}),
+  "Earlier eligibility must not change the quotes or terms");
+});
 test("one earned broadcaster tradeoff and sensible sponsorship, with capped initial choices",()=>{
  const options=commercialOffers(settled);
  assert.deepEqual(options.map(x=>x.code),[

@@ -623,8 +623,8 @@ function renderResultsReport(root:HTMLElement,show:CompletedShowView,port:Result
   if(revealProgress)revealProgress.value=count;
  }
  function startProgressiveResults(){
-  const kind=show.bookingClass==="PREMIUM"?"PPV":"TV";
-  if(count===0&&cinematicScope&&show.bookingClass&&
+  const kind=show.bookingClass==="PREMIUM"?"PPV":show.audience?.format==="TV"?"TV":null;
+  if(kind&&count===0&&cinematicScope&&show.bookingClass&&
    !readRingsideProgress(cinematicScope,show.showId).introHandled&&broadcastIntrosEnabled(cinematicScope,kind)){
    writeRingsideProgress(cinematicScope,show.showId,{revealed:0,full:false,introHandled:true});
    const id=kind==="PPV"?premiumIntro(show.eventPosterStyle):televisionIntro(show.broadcastPackage);
