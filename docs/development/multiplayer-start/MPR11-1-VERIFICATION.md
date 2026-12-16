@@ -81,3 +81,5 @@ The earlier authentic Genesis run stopped in the suspension regression when `WRE
 The final local signed journey passed with an additional Crown Pro off-air reveal. The match was hidden until the manager selected Reveal next segment. [Off-air reveal at 430 px](mpr11-1-screens/revealed-live-results-430.png).
 
 The hosted signed WebKit Results fixture exposed a published recap that said “Gunther kept the title” alongside a redundant certified line. The rendering correction preserves published paragraphs verbatim and adds a separate certified note only for outcomes the recap omits. The focused fallback and Results checks cover both cases.
+
+The broader hosted smoke suite still expected a Media archive button. The 320 and 390 px tests now use the native disclosure's accessible label, verify focus stays in the workspace as the edition loads, then open the archive with Enter and Tab into the year field. Both widths passed locally. A separate 77-case Chromium compatibility run passed across World News, the archive, World Hub, the MPR10 player experience and Ringside.

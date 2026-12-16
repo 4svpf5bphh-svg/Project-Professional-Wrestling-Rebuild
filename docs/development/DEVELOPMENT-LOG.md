@@ -1,6 +1,6 @@
-## MPR11.1 published Results verification
+## MPR11.1 signed Results and archive verification
 
-The authentic Genesis workflow passed. The signed WebKit Results fixture exposed a duplicate retention line when the published recap used a shorthand title reference. Published editorial paragraphs now stay verbatim with separate certified notes for omitted facts. Results regression checks use the same approved report fixtures.
+The authentic Genesis workflow passed. The signed WebKit Results fixture exposed a duplicate retention line when the published recap used a shorthand title reference. Published editorial paragraphs now stay verbatim with separate certified notes for omitted facts. The signed WebKit gate passed after that change. The broader smoke fixture now verifies the Media archive's native disclosure and keyboard focus at 320 and 390 px. Both cases passed locally. See [verification](multiplayer-start/MPR11-1-VERIFICATION.md#hosted-fixture-correction).
 
 ## MPR11.1 hosted fixture verification
 

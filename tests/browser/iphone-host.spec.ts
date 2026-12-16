@@ -2361,8 +2361,13 @@ for(const width of [320,390]){
   const firstNewsLink=workspace.getByRole("navigation",{name:"World workspaces"}).getByRole("link",{name:"Industry",exact:true});
   await expect(firstNewsLink).toBeFocused();
   releaseNews();
-  await expect(workspace.getByRole("button",{name:"Browse published editions"})).toBeVisible();
+  const editions=workspace.getByLabel("Browse published editions");
+  await expect(editions).toBeVisible();
   await expect(firstNewsLink).toBeFocused();
+  await editions.focus();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Tab");
+  await expect(workspace.getByRole("spinbutton",{name:"Year"})).toBeFocused();
   await page.goBack();
   await expect(workspace).toHaveAttribute("aria-label","Wrestling World");
   await expect(workspace).toBeFocused();
