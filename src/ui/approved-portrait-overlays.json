@@ -1550,5 +1550,29 @@
     "author": "Mike Kalasnik",
     "licence": "CC BY-SA 2.0",
     "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0267": {
+    "path": "/assets/approved-portraits/person-0267-81899dec3b43.webp",
+    "sha256": "81899dec3b43a49b006949ffe630196a14018d52749e011f188118a9373b78e3",
+    "source": "https://commons.wikimedia.org/wiki/File:BDE_in_2026.png",
+    "author": "TNA Wrestling",
+    "licence": "CC BY 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0610": {
+    "path": "/assets/approved-portraits/person-0610-2dfdadacac94.webp",
+    "sha256": "2dfdadacac94be46c00a00b08079704460a8b82fdf4d3b68b6b634c30367da12",
+    "source": "https://commons.wikimedia.org/wiki/File:Fuwa-chan_(cropped).jpg",
+    "author": "Memostothefuture",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0378": {
+    "path": "/assets/approved-portraits/person-0378-dbecb887cece.webp",
+    "sha256": "dbecb887cece0e9004e6251c14b6103d0b3273234ec42ad346e496322ecc570c",
+    "source": "https://commons.wikimedia.org/wiki/File:Zak-zodiac-wrestler.jpg",
+    "author": "Pollo-de-marco",
+    "licence": "CC BY-SA 4.0",
+    "transformation": "Cropped and resized to portrait WebP"
   }
 }

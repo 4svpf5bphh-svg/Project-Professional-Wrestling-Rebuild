@@ -1,3 +1,7 @@
+## Retained wrestler portraits · licensed crops and promotion sources
+
+Integrated BDE, Fuwa-chan and Zak Knight using the archived Commons photos and the existing stable-ID overlay pipeline. Recorded 34 verified private-beta photos, their exact source links and the 56 outstanding identities. Reviewed all selected crops and checked exact and perceptual duplicates against the existing overlays. The [portrait handover](mpr10-1/portraits/RETAINED-PORTRAIT-REVIEW.md) records current network access and the private package.
+
 ## Retained wrestler portraits · isolated artwork checkpoint
 
 Reconciled all 94 retained stable IDs to the portrait audit. Integrated the owner-approved Super Crazy crop, verified zero overlap with the 18 private approvals, recorded 93 unresolved identities individually, and used existing stable IDs in the three portrait calls that previously received names alone. See [the handover](CURRENT.md#retained-wrestler-portraits--artwork-handover) for verification, the separate 18-file archive and outstanding access.

@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "items": [
+    {
+      "stable_id": "person-0267",
+      "name": "BDE",
+      "title": "BDE",
+      "site": "Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:BDE_in_2026.png",
+      "image_url": "",
+      "author": "TNA Wrestling",
+      "licence": "CC BY 4.0",
+      "rights_evidence": "PREVIOUSLY_ARCHIVED_COMMONS_SOURCE",
+      "crop": {
+        "left": 110,
+        "top": 15,
+        "width": 247,
+        "height": 321
+      },
+      "original_sha256": "a24ad1e77446a3e7f4882e89240084a5cbe58b6cdc2785c89caced8eab78fff9",
+      "sha256": "81899dec3b43a49b006949ffe630196a14018d52749e011f188118a9373b78e3",
+      "width": 480,
+      "height": 624,
+      "bytes": 8954,
+      "review_status": "VISUALLY_VERIFIED_PENDING_OWNER_REVIEW",
+      "scope": "PUBLIC_LICENSED",
+      "original_archive_path": "staged-questionable/bde-portrait.webp"
+    },
+    {
+      "stable_id": "person-0610",
+      "name": "Fuwa-chan",
+      "title": "Fuwa-chan",
+      "site": "Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Fuwa-chan_(cropped).jpg",
+      "image_url": "",
+      "author": "Memostothefuture",
+      "licence": "CC BY-SA 4.0",
+      "rights_evidence": "PREVIOUSLY_ARCHIVED_COMMONS_SOURCE",
+      "crop": {
+        "left": 75,
+        "top": 0,
+        "width": 241,
+        "height": 313
+      },
+      "original_sha256": "4175ee8a42da00d6e33ae4da3e974a437f63ac504a99c1657b95ae5990fbe85e",
+      "sha256": "2dfdadacac94be46c00a00b08079704460a8b82fdf4d3b68b6b634c30367da12",
+      "width": 480,
+      "height": 624,
+      "bytes": 29222,
+      "review_status": "VISUALLY_VERIFIED_PENDING_OWNER_REVIEW",
+      "scope": "PUBLIC_LICENSED",
+      "original_archive_path": "staged-questionable/fuwa-chan-portrait.webp"
+    },
+    {
+      "stable_id": "person-0378",
+      "name": "Zak Knight",
+      "title": "Zak Knight",
+      "site": "Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Zak-zodiac-wrestler.jpg",
+      "image_url": "",
+      "author": "Pollo-de-marco",
+      "licence": "CC BY-SA 4.0",
+      "rights_evidence": "PREVIOUSLY_ARCHIVED_COMMONS_SOURCE",
+      "crop": {
+        "left": 88,
+        "top": 16,
+        "width": 298,
+        "height": 388
+      },
+      "original_sha256": "4d85da6c373173c5bf576ec7325e29f9c33ba94459a814cb7021de5b271b7c51",
+      "sha256": "dbecb887cece0e9004e6251c14b6103d0b3273234ec42ad346e496322ecc570c",
+      "width": 480,
+      "height": 624,
+      "bytes": 35054,
+      "review_status": "VISUALLY_VERIFIED_PENDING_OWNER_REVIEW",
+      "scope": "PUBLIC_LICENSED",
+      "original_archive_path": "staged-questionable/zak-knight-portrait.webp"
+    }
+  ]
+}

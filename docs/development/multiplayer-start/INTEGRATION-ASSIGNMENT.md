@@ -33,4 +33,6 @@ Single agent, local focused tests first; no repeated planning/research, no unnec
 
 - [x] Reconcile the exact 94-person slate with the existing audit.
 - [x] Confirm zero overlap with the separate 18-file manifest and integrate the approved Super Crazy portrait.
-- [ ] Source and verify photos for the 93 wrestlers in the [portrait handover](../CURRENT.md#retained-wrestler-portraits--artwork-handover).
+- [x] Integrate the licensed BDE, Fuwa-chan and Zak Knight crops.
+- [x] Prepare 34 verified promotion portraits and a consolidated sheet for private-beta owner review.
+- [ ] Secure the private destination and source access documented in the [portrait handover](../mpr10-1/portraits/RETAINED-PORTRAIT-REVIEW.md). Find or retrieve suitable photos for the 56 outstanding identities.

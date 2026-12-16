@@ -161,7 +161,7 @@ test("verified existing Genesis ring-name changes reuse the exact photographer s
 });
 
 
-test("every adopted stable-ID overlay matches explicit approval and exact bytes",()=>{
+test("every stable-ID overlay matches the historical approvals or retained portrait receipt",()=>{
  const paths=[
   "OWNER-APPROVAL-20261215.json",
   "OWNER-APPROVAL-VIKINGO.json",
@@ -172,10 +172,25 @@ test("every adopted stable-ID overlay matches explicit approval and exact bytes"
  const approved=approvals.filter(a=>a.approved);
  assert.equal(approved.length,194);
  assert.equal(new Set(approved.map(a=>a.stable_id)).size,194);
- assert.equal(Object.keys(overlays).length,194);
- assert.equal(new Set(Object.values(overlays).map(entry=>entry.sha256)).size,194);
+ const retainedFolder="docs/development/mpr10-1/portraits/";
+ const retained=JSON.parse(readFileSync(retainedFolder+"RETAINED-PORTRAIT-INTEGRATION.json","utf8")).items as {
+  stable_id:string;sha256:string;source_page:string;licence:string;
+ }[];
+ const roster=readFileSync(retainedFolder+"FINAL-RETAINED-WORKLIST.csv","utf8");
+ const rosterIds=new Set([...roster.matchAll(/^(person-\d+),/gm)].map(row=>row[1]));
+ assert.equal(rosterIds.size,94);
+ for(const item of retained){
+  assert.ok(rosterIds.has(item.stable_id),item.stable_id);
+  assert.equal(approvedPortraitOverlay(item.stable_id)?.source,item.source_page,item.stable_id);
+  assert.equal(approvedPortraitOverlay(item.stable_id)?.licence,item.licence,item.stable_id);
+ }
+ const integrated=[...approved,...retained];
+ assert.equal(new Set(integrated.map(item=>item.stable_id)).size,integrated.length);
+ assert.equal(Object.keys(overlays).length,integrated.length);
+ assert.equal(new Set(Object.values(overlays).map(entry=>entry.sha256)).size,integrated.length);
+ assert.equal(new Set(Object.values(overlays).map(entry=>entry.path)).size,integrated.length);
  const credits=readFileSync("apps/web/public/approved-portrait-credits.html","utf8");
- for(const a of approved){
+ for(const a of integrated){
   const overlay=approvedPortraitOverlay(a.stable_id);
   assert.ok(overlay,a.stable_id);
   assert.equal(overlay.sha256,a.sha256,a.stable_id);

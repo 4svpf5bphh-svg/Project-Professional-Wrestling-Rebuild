@@ -1,14 +1,12 @@
 ## Retained wrestler portraits · artwork handover
 
-The artwork branch starts at beta checkpoint `d30a32dbc8c1ee550add902f4bf0bb23f2bf1108`. The [retained-roster slate](multiplayer-start/OWNER-DECISIONS.md) and the portrait audit match on all 94 stable IDs. The [worklist](mpr10-1/portraits/FINAL-RETAINED-WORKLIST.csv) records each identity, its latest source lead, and the remaining work.
+The [94-person worklist](mpr10-1/portraits/FINAL-RETAINED-WORKLIST.csv) reconciles all roster stable IDs. The public artwork branch now carries four retained-roster overlays. BDE, Fuwa-chan and Zak Knight were added after the Super Crazy checkpoint. The [licensed contact sheet](mpr10-1/portraits/contact-sheets/final-retained.webp) shows the packaged crops.
 
-Super Crazy (`person-0308`) has a visually verified, explicitly approved 480 × 624 WebP (31,658 bytes) integrated as the 194th overlay. The [contact sheet](mpr10-1/portraits/contact-sheets/final-retained.webp) shows the bundled crop. Its [source and checksum](mpr10-1/portraits/staged-eligible-manifest.json) identify Mike Kalasnik’s CC BY-SA 2.0 in-ring photograph from the beta’s checked-in Legend fallback. The owner ZIP overwrites the Legend path during a build, so the recorded source hash refers to the checkout at the beta checkpoint. The other 93 still need suitable retrievable photos. Wikimedia access received HTTP 403 and the published Cloud configuration rejected the requested domain grant.
+Thirty-four more official portraits are ready in a private-beta overlay patch and consolidated owner review sheet. The repository is public and their public reuse rights are unverified. The [sourcing and access handover](mpr10-1/portraits/RETAINED-PORTRAIT-REVIEW.md) records the required hosts, the failed change request and the 56 remaining identities. The worklist captures each official image URL that was found.
 
-The separate 18-WebP archive is tracked under the [existing owner import handover](mpr10-1/portraits/FINAL-OWNER-IMPORT.md). Its archive SHA-256 is `67c0c01644dc592e1e1b7fd55348bef57d60b3b0e51083e56fb5d9d54bad41f7`. The supplied private manifest confirms 18 unique approved stable IDs and zero overlap with the 94-person slate. The private manifest and artwork stay with the separate patch. Vikingo was added separately and is already among the 193 beta overlays.
+The [separate 18-WebP import](mpr10-1/portraits/FINAL-OWNER-IMPORT.md) remains tracked at archive SHA-256 `67c0c01644dc592e1e1b7fd55348bef57d60b3b0e51083e56fb5d9d54bad41f7`. The checkpoint's private manifest comparison recorded zero overlap with the 94 retained stable IDs. The original stable-ID portrait entries and roster data remain intact.
 
-The Contract Desk offer list and match and angle previews now pass their existing person IDs to the shared portrait resolver. No roster data, Neon queries, or release configuration changed.
-
-Verification passed 42 focused tests, including the authentic 643-person Genesis export and all ten founder pairs, TypeScript, and the release build. Local Chromium loaded the exact file in contract offers, match and angle previews at 320 and 390 px. The 193 prior overlays and their assets match the beta checkpoint, and all 194 overlay hashes and paths are unique.
+The public checkpoint passed 39 focused portrait and roster tests, TypeScript and the release build. The build verified all 197 overlay assets and all 95 original Legend assets.
 
 ## MPR11 visiting champions · 16 December 2026
 
