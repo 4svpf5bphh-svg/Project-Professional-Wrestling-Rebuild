@@ -1,3 +1,7 @@
+## Active assignment — MPR11.1 player experience
+
+Branch `multiplayer-start/mpr11-1-player-experience` only. [Implementation brief](multiplayer-start/MPR11-1-PLAYER-EXPERIENCE.md). Prepared for owner launch. All six corrections and the interference check are pending. Start with milestone 1. Earlier MPR11 artwork, roster and review tasks below are complete and historical. Preserve standing project safeguards. No production action.
+
 # Current handover · MPR11 integrated beta
 
 ## MPR11 final roster and portraits

@@ -1,3 +1,7 @@
+## Active assignment — MPR11.1 player experience
+
+Branch `multiplayer-start/mpr11-1-player-experience` only. [Implementation brief](docs/development/multiplayer-start/MPR11-1-PLAYER-EXPERIENCE.md). Prepared for owner launch. All six corrections and the interference check are pending. Start with milestone 1. Earlier MPR11 artwork, roster and review tasks below are complete and historical. Preserve standing project safeguards. No production action.
+
 # Current isolated assignment
 MPR11 integrated beta implementation; one writer only on explicit owner launch. Read docs/development/multiplayer-start/INTEGRATION-ASSIGNMENT.md and CURRENT.md. This branch contains verified MPR10.1 candidate and prior MPR11 work. No main/deployment/reset/cron. Older assignments below historical, not competing instructions.
 
