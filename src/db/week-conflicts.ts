@@ -1,3 +1,4 @@
+import {foundingHomeActiveSql,otherExclusiveSql,foundingGuestConflictSql} from "./founding-guest-rights.js";
 import {incidentRestrictedSql} from "./backstage-incident-availability.js";
 import {jointContractRightSql} from "./shared-supershow.js";
 import {guestRightExistsSql,guestRightSql} from "./talent-sharing.js";
@@ -14,7 +15,7 @@ export type WeekBlockerCode =
   | "MISSING_SHOW" | "MISSING_SCHEDULE" | "EMPTY_CARD" | "INVALID_CARD"
   | "VENUE_DAY_CONFLICT" | "WRESTLER_DAY_CONFLICT"
   | "VENUE_UNAVAILABLE" | "WRESTLER_UNAVAILABLE"
-  | "CONTRACT_UNAVAILABLE" | "WRESTLER_WEEK_CAPACITY";
+  | "CONTRACT_UNAVAILABLE" | "WRESTLER_WEEK_CAPACITY" | "FOUNDING_GUEST_TRAVEL_CONFLICT";
 export interface WeekBlocker {
   code:WeekBlockerCode;
   promotionIds:string[];
@@ -29,6 +30,7 @@ export interface WeekConflictReport {
   worldSeed:string;arbitrationClaims:ResourceClaim[];
   /** Unsettled uses of each signed deal, including shared parent deals. */
   reservedContractDates:Map<string,number>;
+  foundingGuestShows?:Map<string,Set<string>>;
   /** Hash over all current-week card/venue/contract evidence, not claims only. */
   stateFingerprint:string;
   /** Strict schedule, venue registry, signed date entitlement and capacity
@@ -113,6 +115,7 @@ export async function inspectWeekConflicts(tx:SqlRows,worldId:string):Promise<We
   const requested:Array<{promotionId:string;showId:string;day:number;personId:string;contractId:string;alreadyResolved:boolean;alreadyCompleted:boolean;bookingClass:"REGULAR"|"PREMIUM"}>=[];
   const venuesNeeded=new Set<string>();
   const reservedContractDates=new Map<string,number>();
+  const foundingGuestShows=new Map<string,Set<string>>();
   const arbitrationClaims:ResourceClaim[]=[];
   let venueEvidence:Array<{venue_id:string;status:string}>=[];
   let contractEvidence:Array<{
@@ -214,20 +217,21 @@ export async function inspectWeekConflicts(tx:SqlRows,worldId:string):Promise<We
     const rows=await tx.query<{
       request_position:number;
       person_status:string|null;weekly_service_capacity:number|null;
-      contract_status:string|null;family:string|null;guest_remaining:number|null;joint_right:boolean|null;
+      contract_status:string|null;family:string|null;guest_remaining:number|null;joint_right:boolean|null;founding_guest?:boolean;founding_travel?:boolean;
       remaining_dates:number|null;expires_week_index:number|null;
       exclusive_elsewhere:boolean;
     }>(
       `SELECT (req.position-1)::integer AS request_position,
            CASE WHEN ${incidentRestrictedSql("$1","req.person_id","$5")} THEN 'TEMPORARILY_UNAVAILABLE' ELSE p.status END AS person_status,p.weekly_service_capacity,
            c.status AS contract_status,c.family,c.remaining_dates,c.expires_week_index,
-           guest.remaining AS guest_remaining,
+           guest.remaining AS guest_remaining,(c.founding_home_contract_id IS NOT NULL) AS founding_guest,
+           CASE WHEN ${foundingGuestConflictSql("$1","req.person_id","$5","req.show_id")} THEN true END AS founding_travel,
            CASE WHEN c.promotion_id<>req.promotion_id THEN ${jointContractRightSql("c","req.promotion_id","req.show_id")} END AS joint_right,
-           EXISTS(SELECT 1 FROM ppw_contracts x
+           NOT ${foundingHomeActiveSql("c","$5")} OR EXISTS(SELECT 1 FROM ppw_contracts x
              WHERE x.world_id=$1 AND x.person_id=req.person_id
                AND x.promotion_id<>c.promotion_id AND x.status='SIGNED'
                AND x.family='EXCLUSIVE' AND x.start_week_index <= $5
-               AND x.expires_week_index >= $5) AS exclusive_elsewhere
+               AND x.expires_week_index >= $5 AND ${otherExclusiveSql("c","x")}) AS exclusive_elsewhere
          FROM unnest($2::text[],$3::text[],$4::text[],$6::text[]) WITH ORDINALITY AS req(promotion_id,person_id,contract_id,show_id,position)
          LEFT JOIN ppw_people p ON p.world_id=$1 AND p.person_id=req.person_id
          LEFT JOIN ppw_contracts c ON c.world_id=$1 AND c.contract_id=req.contract_id
@@ -311,6 +315,15 @@ export async function inspectWeekConflicts(tx:SqlRows,worldId:string):Promise<We
        family:info.family};
       item.bookings.push(a);neededByContract.set(key,item);
     }
+    for(const row of evidence){
+      if(row.founding_guest){
+        const people=foundingGuestShows.get(row.show_id)??new Set<string>();
+        people.add(row.person_id);
+        foundingGuestShows.set(row.show_id,people);
+      }
+      if(row.founding_travel)blockers.push({code:"FOUNDING_GUEST_TRAVEL_CONFLICT",
+       promotionIds:[row.promotion_id],showIds:[row.show_id],resourceId:row.person_id});
+    }
     for(const item of neededByContract.values()){
       if(item.balance===null)continue;
       const uncharged=item.bookings.filter(a=>!a.alreadyResolved);
@@ -352,6 +365,7 @@ export async function inspectWeekConflicts(tx:SqlRows,worldId:string):Promise<We
   })).digest("hex");
   return {year,week,sharedPending:states[0]!.shared_pending,activePromotions:activePromotionIds.size,submittedShows,
     inspectedSlots:slots.length,blockers,worldSeed,arbitrationClaims,reservedContractDates,stateFingerprint,
+    ...(foundingGuestShows.size?{foundingGuestShows}:{}),
     provisionalClear:activePromotionIds.size>0 &&
    blockers.length===0};
 }

@@ -87,6 +87,24 @@ test("playable derivation preserves every retained identity and protected right 
    assert.ok(!source.contracts.some(c=>c.personId===grant.personId&&c.status==="SIGNED"));
    assert.ok(!founders.some(f=>f.guests.some(g=>g.id===grant.personId)||f.grants.some(g=>g.personId===grant.personId)));
   }
+  const offered=founders.flatMap(f=>f.guests);
+  assert.equal(new Set(offered.map(g=>g.id)).size,8);
+  const menus=founders.map(f=>f.guests);
+  const mean=(menu,fn)=>menu.reduce((n,g)=>n+fn(g),0)/menu.length;
+  assert(Math.abs(mean(menus[0],g=>(g.recognition+g.popularity)/2)-
+   mean(menus[1],g=>(g.recognition+g.popularity)/2))<2);
+  assert(Math.abs(mean(menus[0],g=>g.maximum)-mean(menus[1],g=>g.maximum))<300);
+  for(const g of offered){
+   const p=actual.people.find(p=>p.id===g.id);
+   const home=actual.contracts.find(c=>c.id===g.homeContractId);
+   assert.deepEqual(p,source.people.find(p=>p.id===g.id));
+   assert.deepEqual(home,source.contracts.find(c=>c.id===g.homeContractId));
+   assert.deepEqual([home.personId,home.family,home.status,home.roleExpectation],
+    [g.id,'EXCLUSIVE','SIGNED','MAIN_EVENT']);
+   assert.deepEqual([g.terms.termWeeks,g.terms.dateEntitlement,g.terms.weeklyGuarantee,
+    g.terms.appearanceFee,g.terms.signingBonus,g.maximum],
+    [10,3,0,Math.round(g.market*.4),Math.round(g.market*.2),3*Math.round(g.market*.4)+Math.round(g.market*.2)]);
+  }
   for(const founder of founders){
    assert.equal(founder.grants.length,16);
    assert.equal(founder.guests.length,4);

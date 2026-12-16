@@ -15,6 +15,11 @@ import {readStaffWorkspace} from "../src/db/staff-workspace.js";
 import {hireWorldStaff} from "../src/db/staff-employment.js";
 import {signCommercialDeal} from "../src/db/commercial-deals.js";
 import {readPrivatePortrait,savePrivatePortrait} from "../src/db/private-portraits.js";
+import {proposeSameTermsRenewal} from "../src/db/contract-renewals.js";
+import {submitManualContractOffer} from "../src/db/manual-contract-offers.js";
+import {foundingGuestConflictSql,foundingDateUnavailableSql} from "../src/db/founding-guest-rights.js";
+import {expireAndRetainAiContracts} from "../src/db/ai-contract-continuity.js";
+import {withWorldTransaction} from "../src/db/transaction.js";
 import {requestAdditionalDates} from "../src/db/contract-date-requests.js";
 import {lockWorldWeek} from "../src/db/world-lock.js";
 import {issueWorldInvitation,redeemWorldInvitation,setWorldCapacity} from "../src/db/invited-access.js";
@@ -55,11 +60,35 @@ test("two founding tenures, a single sealed window and three later private seats
   const guest=async(playerId:string)=>(await readPlayerWorldOverview(pool,worldId,playerId))!.promotion!.founding!.guests[0]!;
   const ga=await guest(a.playerId),gb=await guest(b.playerId);
   assert.notEqual(ga.id,gb.id);
+  const homeContracts=()=>query(`SELECT to_jsonb(c) AS home FROM ppw_contracts c WHERE c.world_id=$1
+   AND c.promotion_id='promotion-002' ORDER BY c.contract_id`);
+  const initialHome=await homeContracts();
+  const setStatus=(personId:string,status:string)=>withSqlClient(pool,tx=>tx.query(
+   "UPDATE ppw_people SET status=$3 WHERE world_id=$1 AND person_id=$2",[worldId,personId,status]));
+  await setStatus(ga.id,"INJURED");
+  await assert.rejects(callInFavour(pool,{...a,...await mutation(a.playerId),personId:ga.id}),/no longer available/);
+  await setStatus(ga.id,"ACTIVE");
+  await withSqlClient(pool,tx=>tx.query(`UPDATE ppw_founding_promotions
+   SET guests=jsonb_set(guests,'{0,terms,appearanceFee}','1') WHERE world_id=$1 AND promotion_id=$2`,[worldId,a.promotionId]));
+  await assert.rejects(callInFavour(pool,{...a,...await mutation(a.playerId),personId:ga.id}),/no longer available/);
+  await withSqlClient(pool,tx=>tx.query(`UPDATE ppw_founding_promotions
+   SET guests=jsonb_set(guests,'{0,terms,appearanceFee}',to_jsonb($3::integer)) WHERE world_id=$1 AND promotion_id=$2`,
+   [worldId,a.promotionId,ga.terms.appearanceFee]));
   const request={...a,...await mutation(a.playerId),personId:ga.id};
   await assert.rejects(callInFavour(pool,{...request,personId:gb.id}),/available/);
-  assert.equal((await callInFavour(pool,request)).status,"APPLIED");
-  assert.equal((await callInFavour(pool,request)).status,"REPLAYED");
+  const duplicate={...request,requestId:randomUUID()};
+  const race=await Promise.all([request,duplicate].map(input=>callInFavour(pool,input)));
+  assert.deepEqual(race.map(r=>r.status).sort(),["APPLIED","STALE"]);
+  const winning=race[0]!.status==="APPLIED"?request:duplicate;
+  assert.equal((await callInFavour(pool,winning)).status,"REPLAYED");
   await assert.rejects(callInFavour(pool,{...request,...await mutation(a.playerId)}),/available/);
+  assert.deepEqual(await homeContracts(),initialHome);
+  const [signedGuest]=await query(`SELECT status,weekly_guarantee::int,appearance_fee::int,
+   signing_bonus::int,remaining_dates,expires_week_index,founding_home_contract_id
+   FROM ppw_contracts WHERE world_id=$1 AND contract_id LIKE 'favour:%'`);
+  assert.deepEqual(signedGuest,{status:"SIGNED",weekly_guarantee:0,appearance_fee:ga.terms.appearanceFee,
+   signing_bonus:ga.terms.signingBonus,remaining_dates:3,expires_week_index:9,
+   founding_home_contract_id:"contract-000159"});
   const portrait={...b,personId:String((await query("SELECT person_id FROM ppw_contracts WHERE world_id=$1 AND promotion_id='promotion-010' AND status='SIGNED' ORDER BY person_id LIMIT 1"))[0]!.person_id)};
   const photo=Buffer.from("bounded storage fixture");
   const upload={...portrait,...await mutation(b.playerId)};
@@ -121,6 +150,12 @@ test("two founding tenures, a single sealed window and three later private seats
   await assert.rejects(callInFavour(pool,{...b,...await mutation(b.playerId),personId:gb.id}),/available/);
   await assert.rejects(requestAdditionalDates(pool,{...a,...await mutation(a.playerId),
    contractId:"favour:"+a.promotionId+":"+ga.id,additionalDates:1}),/new contract/);
+  await assert.rejects(proposeSameTermsRenewal(pool,{...a,...await mutation(a.playerId),
+   contractId:"favour:"+a.promotionId+":"+ga.id}),/ends after Week 10/);
+  await assert.rejects(submitManualContractOffer(pool,{...a,...await mutation(a.playerId),personId:gb.id,
+   terms:{...gb.terms,family:"EXCLUSIVE",roleExpectation:"MAIN_EVENT",appearanceFee:0,
+    weeklyGuarantee:30_000,dateEntitlement:gb.terms.termWeeks}}),/overlap|exclusive/i);
+  assert.equal((await query("SELECT count(*)::int AS signed FROM ppw_founding_promotions WHERE world_id=$1 AND guest_id IS NOT NULL"))[0]!.signed,1);
   await setWorldCapacity(pool,await mutation(a.playerId),5);
   const inventory=()=>query("SELECT contract_id,status,remaining_dates FROM ppw_contracts WHERE world_id=$1 AND promotion_id>='promotion-011' ORDER BY contract_id");
   const originals=await inventory();
@@ -144,5 +179,54 @@ test("two founding tenures, a single sealed window and three later private seats
   assert.equal((await query("SELECT player_id FROM ppw_promotion_controls WHERE world_id=$1 AND active")).length,5);
   for(const playerId of late)assert.ok(!(await readPlayerWorldOverview(pool,worldId,playerId))?.promotion?.founding);
   assert.deepEqual(await inventory(),originals);
+  // Both booking orders use the same confirmed-card availability predicate.
+  // A separate signed browser test runs the production editor and World Lock.
+  const fixture=(sql:string,params:unknown[]=[])=>withSqlClient(pool,tx=>tx.query(sql,[worldId,...params]));
+  const homeId="contract-000159",guestId="favour:"+a.promotionId+":"+ga.id;
+  const venue=String((await query("SELECT venue_id FROM ppw_venues WHERE world_id=$1 ORDER BY venue_id LIMIT 1"))[0]!.venue_id);
+  const draft=async(id:string,promotion:string,week:number,day:number,contractId:string)=>{
+   await fixture(`INSERT INTO ppw_booking_drafts(world_id,draft_id,promotion_id,year,week,status,show_day,venue_id)
+    VALUES($1,$2,$3,1,$4,'DRAFT',$5,$6)`,[id,promotion,week,day,venue]);
+   await fixture(`INSERT INTO ppw_card_slots(world_id,draft_id,slot_id,position,kind,payload)
+    VALUES($1,$2,'cast',0,'SEGMENT',jsonb_build_object('participants',
+     jsonb_build_array(jsonb_build_object('personId',$3::text,'contractId',$4::text))))`,[id,ga.id,contractId]);
+  };
+  const confirm=(id:string,ready:boolean)=>fixture(
+   "UPDATE ppw_booking_drafts SET lock_ready_fingerprint=$3,lock_ready_by_player_id=$4 WHERE world_id=$1 AND draft_id=$2",
+   [id,ready?"a".repeat(64):null,ready?a.playerId:null]);
+  const conflict=async(id:string,week:number)=>Boolean((await fixture(
+   `SELECT ${foundingGuestConflictSql("$1","$2","$3","$4")} AS blocked`,[ga.id,week-1,id]))[0]!.blocked);
+  await draft("home-week-ten","promotion-002",10,4,homeId);
+  await draft("guest-week-ten",a.promotionId,10,4,guestId);
+  await confirm("home-week-ten",true);
+  assert.equal(await conflict("guest-week-ten",10),true);
+  await fixture("UPDATE ppw_booking_drafts SET show_day=5 WHERE world_id=$1 AND draft_id='guest-week-ten'");
+  assert.equal(await conflict("guest-week-ten",10),true);
+  await fixture("UPDATE ppw_booking_drafts SET show_day=6 WHERE world_id=$1 AND draft_id='guest-week-ten'");
+  assert.equal(await conflict("guest-week-ten",10),false);
+  await confirm("home-week-ten",false);
+  await confirm("guest-week-ten",true);
+  await fixture("UPDATE ppw_booking_drafts SET show_day=7 WHERE world_id=$1 AND draft_id='guest-week-ten'");
+  await fixture("UPDATE ppw_booking_drafts SET show_day=6 WHERE world_id=$1 AND draft_id='home-week-ten'");
+  assert.equal(await conflict("home-week-ten",10),true);
+  await draft("home-week-eleven","promotion-002",11,1,homeId);
+  assert.equal(await conflict("home-week-eleven",11),true);
+  await draft("guest-week-four",a.promotionId,4,7,guestId);
+  await draft("guest-week-seven",a.promotionId,7,7,guestId);
+  await confirm("guest-week-four",true);
+  await confirm("guest-week-seven",true);
+  const sold=async(id:string)=>Boolean((await fixture(`SELECT ${foundingDateUnavailableSql("f","$3")} AS blocked
+   FROM ppw_contracts f WHERE f.world_id=$1 AND f.contract_id=$2`,[guestId,id]))[0]!.blocked);
+  assert.equal(await sold("fourth"),true);
+  await confirm("guest-week-seven",false);
+  assert.equal(await sold("fourth"),false);
+  assert.equal((await fixture("SELECT remaining_dates FROM ppw_contracts WHERE world_id=$1 AND contract_id=$2",[guestId]))[0]!.remaining_dates,3);
+  await withWorldTransaction(pool,tx=>expireAndRetainAiContracts(tx,worldId,1,9));
+  assert.equal((await fixture("SELECT status FROM ppw_contracts WHERE world_id=$1 AND contract_id=$2",[guestId]))[0]!.status,"SIGNED");
+  await withWorldTransaction(pool,tx=>expireAndRetainAiContracts(tx,worldId,1,10));
+  assert.deepEqual(await fixture("SELECT status,remaining_dates FROM ppw_contracts WHERE world_id=$1 AND contract_id=$2",[guestId]),
+   [{status:"EXPIRED",remaining_dates:3}]);
+  assert.deepEqual(await homeContracts(),initialHome);
+
  }finally{await db.close();}
 });

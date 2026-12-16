@@ -1,4 +1,5 @@
 import {canAcceptTerms,marketWeeklyValue,validateOfferTerms,type OfferTerms} from "../domain/contract-economics.js";
+import {premiumFavourTerms} from "../domain/founding-favour.js";
 import {readContractCandidate} from "./manual-contract-offers.js";
 import {applyWorldCommand,canonicalCommandFingerprint} from "./world-commands.js";
 import {settleSealedCommercialOffers} from "./sealed-commercial-market.js";
@@ -6,7 +7,8 @@ import {settleSealedStaffOffers} from "./sealed-staff-market.js";
 import {unsuspendedSql} from "./world-access-authorization.js";
 import type {TransactionPool} from "./transaction.js";
 
-export type FoundingGuest={id:string;name:string;division:"MEN"|"WOMEN";terms:OfferTerms};
+export type FoundingGuest={id:string;name:string;division:"MEN"|"WOMEN";terms:OfferTerms;
+ homeContractId?:string;homePromotion?:string;market?:number;recognition?:number};
 export type FoundingOffice={
  guests:(FoundingGuest&{popularity?:number;inRingQuality?:number})[];
  guestId:string|null;bonus:number;weeklyCost:number;pending:number;
@@ -20,27 +22,40 @@ export function callInFavour(pool:TransactionPool,input:{
  return applyWorldCommand(pool,{...input,commandType:"CALL_IN_FAVOUR",requiresOpenWeek:true,
   requestFingerprint:canonicalCommandFingerprint({promotionId,personId}),
   async execute(tx){
-   const [row]=await tx.query<{guests:FoundingGuest[];character:string}>(`
-    SELECT f.guests,r.character FROM ppw_founding_promotions f
+   const [row]=await tx.query<{guest:FoundingGuest;character:string}>(`
+    SELECT offer.guest,r.character FROM ppw_founding_promotions f
     JOIN ppw_worlds w USING(world_id)
     JOIN ppw_promotion_controls c USING(world_id,promotion_id,player_id,tenure_id)
     JOIN ppw_memberships m USING(world_id,player_id)
     JOIN ppw_right_hand_preferences r USING(world_id,promotion_id,player_id)
-    WHERE f.world_id=$1 AND f.promotion_id=$2 AND f.player_id=$3 AND c.active
+    CROSS JOIN LATERAL jsonb_array_elements(f.guests) AS offer(guest)
+    WHERE offer.guest->>'id'=$4 AND f.world_id=$1 AND f.promotion_id=$2 AND f.player_id=$3 AND c.active
      AND m.status='ACTIVE' AND w.preparation_week IS NOT NULL AND f.guest_id IS NULL
-     AND ${unsuspendedSql("c.world_id","c.player_id")}`,[worldId,promotionId,playerId]);
-   const guest=row?.guests.find(g=>g.id===personId);
+     AND ${unsuspendedSql("c.world_id","c.player_id")}`,[worldId,promotionId,playerId,personId]);
+   const guest=row?.guest;
    if(!row||!guest)throw Error("Choose your Right Hand and an available founding guest during preparation.");
    const {person,commitments,status}=await readContractCandidate(tx,worldId,personId);
    const terms=guest.terms;
    validateOfferTerms(terms,0);
-   if(status!=="ACTIVE"||commitments.length||canAcceptTerms(person,terms,commitments,0)||
-    marketWeeklyValue(person)!==terms.appearanceFee)throw Error("This guest is no longer available on these terms.");
+   const market=marketWeeklyValue(person);
+   const home=guest.homeContractId;
+   const [incumbent]=commitments;
+   const expected=premiumFavourTerms(market,terms.creativeControl);
+   const valid=home
+    ?commitments.length===1&&incumbent?.contractId===home&&incumbent.family==="EXCLUSIVE"&&
+     incumbent.startWeekIndex<=0&&incumbent.expiresWeekIndex>=9&&guest.market===market&&
+     canonicalCommandFingerprint(terms)===canonicalCommandFingerprint(expected)
+    :!commitments.length&&!canAcceptTerms(person,terms,commitments,0)&&market===terms.appearanceFee;
+   if(status!=="ACTIVE"||!valid)throw Error("This guest is no longer available on these terms.");
    const contractId="favour:"+promotionId+":"+personId;
    const signed=await tx.query(`
     WITH paid AS (
      UPDATE ppw_promotions SET cash=cash-$5 WHERE world_id=$1 AND promotion_id=$2
       AND lifecycle='ACTIVE' AND administration_since_week IS NULL AND cash>=$5
+      AND ($12::text IS NULL OR EXISTS(SELECT 1 FROM ppw_contracts home
+       JOIN ppw_promotions p ON (p.world_id,p.promotion_id)=(home.world_id,home.promotion_id)
+       WHERE home.world_id=$1 AND home.contract_id=$12 AND home.person_id=$3
+        AND home.promotion_id<>$2 AND p.lifecycle='ACTIVE' AND home.creative_control=$11))
       AND NOT EXISTS(SELECT FROM ppw_contract_offers WHERE world_id=$1 AND person_id=$3 AND status='PENDING')
       AND NOT EXISTS(SELECT FROM ppw_medical_absences WHERE world_id=$1 AND person_id=$3 AND status='ACTIVE')
      RETURNING promotion_id
@@ -51,15 +66,16 @@ export function callInFavour(pool:TransactionPool,input:{
     ), signed AS (
      INSERT INTO ppw_contracts(world_id,contract_id,person_id,promotion_id,family,status,
       remaining_dates,start_week_index,expires_week_index,date_entitlement,weekly_guarantee,
-      appearance_fee,signing_bonus,role_expectation,creative_control)
-     SELECT $1,$4,$3,promotion_id,'LIMITED_NON_EXCLUSIVE','SIGNED',3,0,5,3,$6,$7,$5,
-      'SPECIAL_ATTRACTION','NONE' FROM booked RETURNING promotion_id
+      appearance_fee,signing_bonus,role_expectation,creative_control,founding_home_contract_id)
+     SELECT $1,$4,$3,promotion_id,'LIMITED_NON_EXCLUSIVE','SIGNED',$10,0,$9,$10,$6,$7,$5,
+      'SPECIAL_ATTRACTION',$11,$12 FROM booked RETURNING promotion_id
     )
     INSERT INTO ppw_ledger_events(world_id,year,week,event_type,payload)
     SELECT $1,1,1,'FOUNDING_FAVOUR_SIGNED',jsonb_build_object('promotionId',promotion_id,
      'personId',$3::text,'amount',$5::bigint,'adviser',$8::text,'contractId',$4::text)
     FROM signed RETURNING event_id`,[worldId,promotionId,personId,contractId,terms.signingBonus,
-     terms.weeklyGuarantee,terms.appearanceFee,row.character]);
+     terms.weeklyGuarantee,terms.appearanceFee,row.character,terms.termWeeks-1,terms.dateEntitlement,
+     terms.creativeControl,home??null]);
    if(!signed.length)throw Error("Check guest availability and your signing budget.");
    return {contractId,personId,terms};
   }
@@ -67,7 +83,7 @@ export function callInFavour(pool:TransactionPool,input:{
 }
 
 /** Both setup periods precede index zero. Only the two founders incur preparation
- * costs. The guest's six weekly guarantees begin with their competitive term. */
+ * costs. Any guest guarantee begins with the competitive term. */
 export function advancePreparation(pool:TransactionPool,worldId:string,week:number,expectedRevision:number){
  if(week!==1&&week!==2)throw Error("Invalid preparation week");
  return applyWorldCommand(pool,{worldId,playerId:"system",requestId:"founding-preparation:"+week,

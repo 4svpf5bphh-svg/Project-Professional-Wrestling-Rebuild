@@ -4405,6 +4405,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     EXPIRED:"Agreement ends before this show",NO_DATES:"No contracted dates left",
     INVALID_CONTRACT:"Contract terms unavailable",INACTIVE:"Wrestler is inactive",
     TEMPORARILY_UNAVAILABLE:"Unavailable for live appearances this week",
+    FOUNDING_GUEST_CONFLICT:"Confirmed booking or travel conflict. Try another date.",
     EXCLUSIVE_ELSEWHERE:"Exclusive to another promotion"
    };
    const otherWorkloads=new Map<string,Set<string>>();
@@ -4422,7 +4423,8 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
        (candidate.medicalWeeksRemaining===1?" week":" weeks")+" to clearance":
      candidate.available?
       contextReason??(candidate.invitedRunIn?"Invited appearance · run-in agreed":
-       candidate.guest?"Guest appearance · talent pact":candidate.remainingDates===null?"Unlimited dates":
+       candidate.guest?"Guest appearance · talent pact":candidate.foundingGuest?
+       "Right Hand guest · "+candidate.remainingDates+" dates left · confirm to reserve":candidate.remainingDates===null?"Unlimited dates":
        candidate.remainingDates===undefined?"Signed agreement":candidate.remainingDates+" dates remaining"):
       unavailableLabels[candidate.reason]??nice(candidate.reason);
     const entry=el("div","ppw-picker-wrestler");

@@ -1,3 +1,4 @@
+import {foundingHomeActiveSql} from "./founding-guest-rights.js";
 import {incidentRestrictedSql} from "./backstage-incident-availability.js";
 import {jointContractRightSql} from "./shared-supershow.js";
 import {guestRightExistsSql,guestRightSql,settleGuestAppearance} from "./talent-sharing.js";
@@ -75,6 +76,7 @@ export async function consumeShowAppearances(pool:TransactionPool,input:ConsumeA
              LEFT JOIN ppw_contracts c ON c.world_id=$1
                AND c.person_id=booked.person_id
                AND c.contract_id=booked.contract_id
+               AND ${foundingHomeActiveSql("c","$5")}
                AND (c.promotion_id=$2 OR EXISTS (
                 SELECT 1 FROM ppw_wrestler_promotion_affiliations a
                 JOIN ppw_promotions target ON target.world_id=a.world_id

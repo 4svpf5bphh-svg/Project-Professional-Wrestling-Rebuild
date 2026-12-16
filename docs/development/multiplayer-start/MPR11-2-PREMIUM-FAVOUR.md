@@ -11,3 +11,13 @@ Trace scripts/balance-founding-rosters.mjs, scripts/preview-founding-genesis.mjs
 ## Verification
 Use authentic retained Genesis and disposable PostgreSQL. All ten founder pairs: list actual four choices each, gender, home promotion, recognition/popularity, normal vs discounted costs, maximum commitment, comparable draw, distinct eligibility. Test both founders claiming, simultaneous claims, unavailable/medical, home booking before/after guest booking, same-day/travel conflicts, creative approval, skipped favour, stale offers, retry/idempotency, first-show opportunity, three dates spread over ten weeks, fourth rejected, expiry boundary Week 10/11, unspent dates, correct settlement, unchanged home contract, existing six-week save, normal exclusive signing still rejected, 3–5 seats privacy. Signed mobile 320/390/430: both assistants, dossier preview, terms, availability, conflict recovery, booking and expiry. Measure relevant DB queries/rows/bytes; no per-person lookup or paid provider calls. Focused tests then TypeScript/build and exact-tip full rebuild + authentic Genesis hosted gates; resolve attributable failures, preserve assertions. Reuse existing evidence rather than repeat unrelated audits. 
  Commit coherent milestones, update CURRENT.md and DEVELOPMENT-LOG.md with actual remote SHA, evidence, blockers and next action; continue until complete or genuinely blocked. No deployment, main merge, live Neon, production reset, cron activation, portrait sourcing or paid AI. Preserve private 38-portrait importer and all approved assets. Return actual menus, financial comparison, scheduling evidence, test results and remaining rehearsal blockers. Owner retains release authority. Physical iPhone and live AI validation belong to subsequent private rehearsal.
+
+
+## Checkpoint
+
+- [x] Authentic retained eligibility, disjoint menus and pricing for all ten founder pairs.
+- [x] Scoped signing, booking, settlement, expiry and mobile presentation implemented.
+- [ ] Record the signed ten-week availability and regression results.
+- [ ] Verify the integrated candidate in both hosted gates and update the handover.
+
+[Evidence](MPR11-2-EVIDENCE.md)

@@ -1,4 +1,10 @@
-## Active assignment — MPR11.1 player experience
+## Active assignment — MPR11.2 premium Right Hand favour
+
+Use only `multiplayer-start/mpr11-2-premium-favour` from its verified remote head. The owner launched this branch from `055b30c2ddad4ef9fa61c60423d50cf69788002e`. MPR11.1 is complete. The [assignment](multiplayer-start/MPR11-2-PREMIUM-FAVOUR.md) and [menu and finance evidence](multiplayer-start/MPR11-2-EVIDENCE.md) describe the ten-week, three-appearance feature. Migration 0250 adds the home-contract reference for fresh founding guest agreements.
+
+Implementation and authentic menu derivation are in place. Continue the signed Week 10 journey, record measured availability and workload, then verify hosted rebuild and authentic Genesis on the same remote commit. Release stays with the owner.
+
+## Historical handover — MPR11.1 player experience
 
 Branch `multiplayer-start/mpr11-1-player-experience` only. Both milestones are implemented. The signed two-founder journey passed through Week 9 on disposable PostgreSQL, including Week 7 broadcast recovery. [MPR11.1 verification](multiplayer-start/MPR11-1-VERIFICATION.md) records the interference matrix, matched SQL and mobile measurements, and screenshots.
 

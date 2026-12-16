@@ -131,7 +131,7 @@ export async function readPlayerWorldOverview(
     w.phase,w.revision,w.preparation_week,
     CASE WHEN w.preparation_week IS NOT NULL THEN (
      SELECT jsonb_build_object('guests',(
-       SELECT jsonb_agg(jsonb_strip_nulls(g.guest||jsonb_build_object(
+       SELECT jsonb_agg(jsonb_strip_nulls((g.guest-'homeContractId'-'maximum'-'reason')||jsonb_build_object(
         'popularity',person.popularity,'inRingQuality',person.in_ring_quality)) ORDER BY g.position)
        FROM jsonb_array_elements(f.guests) WITH ORDINALITY g(guest,position)
        LEFT JOIN ppw_people person ON person.world_id=f.world_id AND person.person_id=g.guest->>'id'

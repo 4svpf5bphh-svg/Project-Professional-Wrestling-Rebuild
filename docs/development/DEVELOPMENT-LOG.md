@@ -1,3 +1,7 @@
+## MPR11.2 premium Right Hand favour
+
+The authentic 567-person founding projection supports two disjoint AEW menus of two men and two women. The three-date commitment is $14,329–$17,052, with no weekly guarantee. Migration 0250 adds a single home-contract reference and preserves legacy six-week saves. A confirmed guest date goes through the existing card and settlement path. See [MPR11.2 evidence](multiplayer-start/MPR11-2-EVIDENCE.md) for the ten founder pairs and terms. Next action is the signed ten-week run and both exact-tip hosted gates.
+
 ## MPR11.1 final verification continuation
 
 The previous rebuild reached the signed Dynasty journey and failed on a stale assumption about the default newsroom. The championship unification is certified in Year 1 Week 7, while Media opens Week 8 after the next publication. The signed regression now checks the owner's spoiler boundary before revealing the certified results, confirms the latest edition, and reopens Week 7 from the published-editions picker. The visibility, gold styling and championship artwork assertions remain in place. [Previous rebuild](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/49811360001)

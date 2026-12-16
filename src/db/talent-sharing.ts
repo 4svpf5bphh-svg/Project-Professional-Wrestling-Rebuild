@@ -139,6 +139,7 @@ export async function changeTalentPact(pool:TransactionPool,scope:PartnerScope&{
      JOIN ppw_people s ON s.world_id=$1 AND s.person_id=term.person_id AND s.status='ACTIVE'
      JOIN LATERAL (SELECT c.contract_id,c.appearance_fee FROM ppw_contracts c
       WHERE c.world_id=s.world_id AND c.person_id=s.person_id AND c.promotion_id=term.lender
+       AND c.founding_home_contract_id IS NULL
        AND c.status='SIGNED' AND c.start_week_index<=$3 AND c.expires_week_index>=$4
        AND (c.family='EXCLUSIVE' OR c.remaining_dates>=term.dates)
        AND term.fee<=greatest(5000::bigint,3*c.appearance_fee)
@@ -261,7 +262,8 @@ export function guestRightSql(contract:string,borrower:string,week:string,show?:
  return `SELECT t.pact_id,t.version,t.lender,t.loan_fee,t.appearance_limit-t.used AS remaining,
    pact.programme='INVASION' AS invasion
   FROM ppw_talent_pacts pact JOIN ppw_talent_pact_terms t USING(world_id,pact_id,version)
-  WHERE pact.world_id=${contract}.world_id AND pact.status='ACTIVE'
+  WHERE ${contract}.founding_home_contract_id IS NULL
+   AND pact.world_id=${contract}.world_id AND pact.status='ACTIVE'
    AND ${week} BETWEEN pact.starts_week AND pact.ends_week AND t.borrower=${borrower}
    AND t.lender=${contract}.promotion_id AND t.person_id=${contract}.person_id
    AND t.contract_id=${contract}.contract_id AND t.appearance_fee=${contract}.appearance_fee

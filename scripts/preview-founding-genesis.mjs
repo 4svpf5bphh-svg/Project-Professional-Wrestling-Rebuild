@@ -3,6 +3,7 @@ import {seedCmllGenesisContracts} from '../src/domain/cmll-genesis-contracts.js'
 import {filterExcludedGenesisSource,OWNER_EXCLUDED_WRESTLER_IDS} from '../src/domain/owner-roster-exclusions.js';
 import assert from 'node:assert/strict';
 import {balanceFounders} from './balance-founding-rosters.mjs';
+import {premiumFoundingMenus} from './premium-founding-guests.mjs';
 import {foundingCommercialOffers} from '../src/domain/commercial-offers.js';
 import {canAcceptTerms} from '../src/domain/contract-economics.js';
 import {projectOriginalGenesis} from '../src/domain/original-genesis-projection.js';
@@ -33,23 +34,19 @@ export function deriveFoundingGenesis(raw,selected){
  assert.equal(createHash('sha256').update(JSON.stringify(raw)).digest('hex'),
   '3da0f52c7cd126858230025cccf4a2aae3fc9d71a20ef063733413f438d95d43',
   'Expected the reviewed fresh original-main 20261019 factory export');
- const {source:foundingSource,receipt}=assemble(raw,[...OWNER_EXCLUDED_WRESTLER_IDS],selected,['person-0434','person-0436']);
+ const {source:foundingSource,receipt}=assemble(raw,[...OWNER_EXCLUDED_WRESTLER_IDS],selected,
+  ['person-0434','person-0436'],true);
  const source=seedCmllGenesisContracts(foundingSource);
- const favours=new Set(receipt.founders.flatMap(f=>f.favourMenu.map(g=>g.id)));
- assert(!source.contracts.some(c=>c.status==='SIGNED'&&favours.has(c.personId)),'signed Right Hand favour conflict');
+ const menus=premiumFoundingMenus(source,receipt.founders.flatMap(f=>f.roster));
  projectOriginalGenesis(source);
- return {source,founders:receipt.founders.map(f=>({
+ return {source,founders:receipt.founders.map((f,i)=>({
   promotion:f.promotionId,bonus:f.newRecruitmentBonus,
   grants:source.contracts.filter(c=>c.promotionId===f.promotionId&&c.status==='SIGNED'),
-  guests:f.favourMenu.map(({id,name,division,market})=>({id,name,division,terms:{
-   family:'LIMITED_NON_EXCLUSIVE',roleExpectation:'SPECIAL_ATTRACTION',creativeControl:'NONE',
-   startWeekIndex:0,termWeeks:6,dateEntitlement:3,weeklyGuarantee:Math.round(market*.2),
-   appearanceFee:market,signingBonus:market
-  }}))
+  guests:menus[i]
  }))};
 }
 
-function assemble(raw,excluded,selected,reviewedProspects){
+function assemble(raw,excluded,selected,reviewedProspects,premium=false){
  assert.deepEqual(raw.world.currentDate,{year:1,week:1,day:1},'fresh factory only');
  assert.equal(raw.world.seed,20261019,'unreviewed factory seed');
  assert.equal(raw.people.length,643,'unreviewed factory population');
@@ -102,7 +99,7 @@ function assemble(raw,excluded,selected,reviewedProspects){
    const incumbent=row.sourceContractId?contractsById.get(row.sourceContractId):null;
    assert(incumbent?active.length===1&&active[0].id===incumbent.id&&
     incumbent.promotionId===promotion.id:active.length===0,'protected contract conflict');
-   // Selected roster and proposed guest ratings only; protected unchosen talent is untouched.
+   // Apply only the previously reviewed founding-roster ratings.
    person.recognition=row.recognition;person.popularity=row.popularity;
    const terms={...row.terms,creativeControl:incumbent?.creativeControl??row.terms.creativeControl};
    assert.equal(canAcceptTerms(econ(person),terms,active.map(commitment),0,incumbent?.id??null),null);
@@ -148,7 +145,7 @@ function assemble(raw,excluded,selected,reviewedProspects){
    preseasonCashBeforeDeals:promotion.cash-2*(weeklyGuarantees+basis.weeklyFixedOverhead),
    historicalTeamIds:core.heritageTeams.map((_,n)=>'founding:'+promotion.id+':team:'+(n+1)),
    releasedContractIds:core.releases.map(r=>r.contractId),
-   favourMenu:pair.favourMenus[i]});
+   favourMenu:premium?[]:pair.favourMenus[i]});
  }
  // Keep only roster affiliations backed by surviving legal contracts.
  // Parent brand rights must still be backed by their original parent contract.

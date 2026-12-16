@@ -4,6 +4,8 @@ on:
     paths:
       - ".github/workflows/verify-original-genesis.yml"
       - "db/migrations/0249_founding_preparation.sql"
+      - "db/migrations/0250_premium_founding_favour.sql"
+      - "scripts/premium-founding-guests.mjs"
       - "src/db/founding-preparation.ts"
       - "src/db/sealed-staff-market.ts"
       - "src/db/staff-employment.ts"
@@ -360,7 +362,7 @@ jobs:
             PPW_M8_EVIDENCE="$PPW_M8_EVIDENCE/webkit" node scripts/ppw.mjs playtest milestone17-genesis-partnership.spec.ts
           PPW_M8_BROWSER=webkit PPW_M8_DATABASE_URL="${PPW_M8_DATABASE_URL}_webkit" \
             PPW_M8_EVIDENCE="$PPW_M8_EVIDENCE/mpr9-webkit" node scripts/ppw.mjs playtest milestone17-mpr9-invitations.spec.ts
-      - name: Verify fresh founding tenures, competing bids, five seats and six competitive weeks
+      - name: Verify fresh founding tenures, competing bids, five seats and ten competitive weeks
         working-directory: rebuild
         env:
           PPW_M8_DATABASE_URL: postgres://ppw_test:ppw_test@127.0.0.1:5432/ppw_m8_founders

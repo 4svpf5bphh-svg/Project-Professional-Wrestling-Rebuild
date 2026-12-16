@@ -1,3 +1,4 @@
+import {cardSlotAppearanceSql} from "./founding-guest-rights.js";
 import {unsuspendedSql} from "./world-access-authorization.js";
 import {prepareHeadBooker,type HeadCard} from "./head-booker.js";
 import {inauguralPair} from "../domain/ai-world-card.js";
@@ -88,8 +89,12 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
     execute:async tx=>{
       const worlds=await tx.query<{year:number;week:number;phase:string;seed:string|number;
         show_economics_enabled:boolean;major_event_interval_weeks:number|null;
-        premium_plan_start_year:number}>(
-        "SELECT year,week,phase,seed,show_economics_enabled,major_event_interval_weeks,premium_plan_start_year FROM ppw_worlds WHERE world_id=$1",[input.worldId],
+        premium_plan_start_year:number;founding_guest_window:boolean}>(
+        `SELECT year,week,phase,seed,show_economics_enabled,major_event_interval_weeks,premium_plan_start_year,
+          CASE WHEN year=1 AND week<=11 THEN EXISTS(SELECT FROM ppw_contracts f
+           WHERE f.world_id=$1 AND f.founding_home_contract_id IS NOT NULL
+            AND f.status IN ('SIGNED','EXPIRED')) ELSE false END AS founding_guest_window
+         FROM ppw_worlds WHERE world_id=$1`,[input.worldId],
       );
       if(worlds.length!==1||worlds[0]!.phase!=="RESOLVING")
         throw new Error("Staff fallback requires World resolution");
@@ -355,6 +360,7 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
       for(const claim of before.arbitrationClaims){
         if(claim.kind==="VENUE")existing.set(claim.showId,{
           showId:claim.showId,day:claim.day,venueId:claim.resourceId,personIds:[],
+          promotionId:claim.promotionId,foundingGuestPeople:before.foundingGuestShows?.get(claim.showId),
         });
       }
       for(const claim of before.arbitrationClaims){
@@ -365,6 +371,25 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
         }
       }
       const booked=[...existing.values()];
+      // Only a confirmed guest on the adjacent Sunday/Monday can constrain
+      // an AI show at the edge of this week. Read the pair of dates in one
+      // World batch, with no payload transfer for ordinary Worlds.
+      if(year===1&&week<=11&&worlds[0]!.founding_guest_window){
+       const boundaries=await tx.query<{show_id:string;promotion_id:string;day:number;people:string[]}>(`
+        SELECT d.draft_id AS show_id,d.promotion_id,
+         CASE WHEN d.week<$2 THEN 0 ELSE 8 END AS day,array_agg(DISTINCT f.person_id) AS people
+        FROM ppw_contracts f JOIN ppw_booking_drafts d
+         ON (d.world_id,d.promotion_id)=(f.world_id,f.promotion_id)
+        WHERE f.world_id=$1 AND f.founding_home_contract_id IS NOT NULL AND f.status IN ('SIGNED','EXPIRED')
+         AND d.year=1 AND ((d.week=$2-1 AND d.show_day=7) OR (d.week=$2+1 AND d.show_day=1))
+         AND (d.status='SUBMITTED' OR (d.status='DRAFT' AND d.lock_ready_fingerprint IS NOT NULL))
+         AND EXISTS(SELECT 1 FROM ppw_card_slots s WHERE (s.world_id,s.draft_id)=(d.world_id,d.draft_id)
+          AND ${cardSlotAppearanceSql("s.payload","f.person_id")})
+        GROUP BY d.draft_id,d.promotion_id,d.week ORDER BY d.draft_id
+       `,[input.worldId,week]);
+       for(const d of boundaries)booked.push({showId:d.show_id,promotionId:d.promotion_id,day:d.day,
+        venueId:"",personIds:d.people,foundingGuestPeople:new Set(d.people)});
+      }
       const participants=all.filter(x=>x.status==="AI_MANAGED"||x.ai_head_booker).map(x=>x.promotion_id);
       const headCards:HeadCard[]=[],scheduledOffBooker:string[]=[];
       const bookers=new Map<string,Awaited<ReturnType<typeof prepareHeadBooker>>>();

@@ -545,7 +545,9 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
     if(port.openWrestler)body.append(btn("Wrestler profile ↗",
      ()=>port.openWrestler?.(c.personId)));
     if(c.contractId.startsWith("favour:"))body.append(el("p","ppw-contract-renew-hint",
-     "Right Hand favour · Three dates through Week 6. Negotiate a new deal for further appearances."));
+     "Right Hand favour · Three dates through Week "+(c.expiresWeekIndex+1)+
+     (c.expiresWeekIndex===9?". Home commitments and confirmed bookings have priority.":"." )+
+     " Further appearances require a new agreement."));
     const freeWeeks=c.maxAdditionalDates??Math.max(0,2*c.weeksRemaining-(c.remainingDates??0));
     const maxExtra=Math.max(0,Math.min(freeWeeks,
      104-(c.dateEntitlement??c.remainingDates??0)));

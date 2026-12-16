@@ -3,9 +3,12 @@
  * contract values, private promotions, SQL diagnostics or server internals.
  */
 export type BookingErrorCode=
- "DEADLINE"|"SCHEDULE"|"VENUE"|"TALENT"|"MATCH"|"ANGLE"|"PROGRAMME"|"CONSENT"|"DIVISION"|"ORDER"|"TITLE"|"BUDGET"|"CONFIRMED"|"CAREER_ANNOUNCEMENT"|"MANAGER_MATCH";
+ "DEADLINE"|"SCHEDULE"|"VENUE"|"TALENT"|"MATCH"|"ANGLE"|"PROGRAMME"|"CONSENT"|"DIVISION"|"ORDER"|"TITLE"|"BUDGET"|"CONFIRMED"|"CAREER_ANNOUNCEMENT"|"MANAGER_MATCH"|"GUEST_SCHEDULE"|"GUEST_DATES"|"GUEST_CONTENT";
 const messages:Readonly<Record<BookingErrorCode,string>>={
  DEADLINE:"The booking deadline has passed. Your show is now read-only.",
+ GUEST_SCHEDULE:"A wrestler has a confirmed booking or needs a travel day. Choose another date or replace them in the card.",
+ GUEST_DATES:"The guest agreement is unavailable or all its dates are used or reserved. Change the card or release a previously confirmed date.",
+ GUEST_CONTENT:"The founding guest agreement covers live non-title matches and promotional angles. Choose eligible content or replace the guest.",
  SCHEDULE:"This show conflicts with its calendar or an existing booking. Refresh Planner and review the week.",
  VENUE:"That venue or market is unavailable for this show. Choose another location or day.",
  TALENT:"One of your selected wrestlers is unavailable, out of dates or not eligible. Review the roster and booking card.",
@@ -26,6 +29,9 @@ export function bookingErrorMessage(code:unknown):string|null{
   messages[code as BookingErrorCode]:null;
 }
 export function bookingErrorCode(message:string):BookingErrorCode|null{
+ if(/has a confirmed booking or needs a travel day/.test(message))return "GUEST_SCHEDULE";
+ if(/^(All available guest dates are used or reserved\.|The guest agreement or its dates are unavailable\.)/.test(message))return "GUEST_DATES";
+ if(/^(Guest dates support non-title matches|The founding guest agreement covers live appearances only)/.test(message))return "GUEST_CONTENT";
  if(/World booking deadline passed|planning is closed|bookings? (?:are|is) closed|deadline.*passed|world lock.*closed/i.test(message))
   return "DEADLINE";
  if(/show must be planned|scheduled for the chosen week|already has a planned show|different show identity|too many weekly card drafts|weekly show and PPV|show type must match|show is no longer editable/i.test(message))
@@ -67,7 +73,7 @@ export function cardActionDomain(method:string):
  return "general";
 }
 export type DeskErrorCode="KP_BALANCE"|"ALREADY_OWNED"|"ART_PENDING"|"LEGEND_LOCKED"|
- "RENEWAL_ARRANGED"|"RENEWAL_VETO"|"RENEWAL_MANUAL"|"CONTRACT_EXPIRED"|"STORY_CHANGED"|
+ "FAVOUR_UNAVAILABLE"|"FAVOUR_FINAL"|"RENEWAL_ARRANGED"|"RENEWAL_VETO"|"RENEWAL_MANUAL"|"CONTRACT_EXPIRED"|"STORY_CHANGED"|
  "OFFER_PENDING"|"OFFER_OVERLAP"|"OFFER_MINIMUM"|"OFFER_START"|
  "OFFER_CAPACITY"|"OFFER_TERMS"|"RENEWAL_SOURCE"|"CAREER_PROJECT"|
  "SHARED_COST"|"SHARED_CARD"|"TALENT_PACT_TERMS"|"MEDIA_PLAY_LIMIT"|"MEDIA_PLAY_EVIDENCE"|
@@ -75,7 +81,10 @@ export type DeskErrorCode="KP_BALANCE"|"ALREADY_OWNED"|"ART_PENDING"|"LEGEND_LOC
  "PROGRAMME_ACTION"|"PROGRAMME_CLOSED"|"PROGRAMME_ACCESS"|"PROMOTER_TOPIC"|"PROMOTER_PENDING"|"PROMOTER_CLOSED";
 export function deskErrorCode(message:string,method:string):DeskErrorCode|null{
  const domain=cardActionDomain(method);
+ if(method==="callInFavour"&&/^(This guest is no longer available|Choose your Right Hand and an available founding guest|Check guest availability and your signing budget)/.test(message))
+  return "FAVOUR_UNAVAILABLE";
  if(domain==="contracts"){
+  if(/^(The founding guest agreement|Negotiate a new contract for further guest dates)/.test(message))return "FAVOUR_FINAL";
   if(/clear the let-expire instruction/i.test(message))return "RENEWAL_VETO";
   if(/renewal already arranged|renewal already reserved|next term is already signed or agreed/i.test(message))return "RENEWAL_ARRANGED";
   if(/manual negotiation required/i.test(message))return "RENEWAL_MANUAL";
@@ -134,6 +143,8 @@ export function deskErrorMessage(code:unknown):string|null{
   ALREADY_OWNED:"You already own this collectible or style. Check your personal collection.",
   ART_PENDING:"This collectible is awaiting approved artwork and cannot be purchased yet.",
   LEGEND_LOCKED:"This legend has not entered the shared World yet. Check the Vault clues.",
+  FAVOUR_UNAVAILABLE:"Check your preparation window, guest availability and signing budget. Refresh Home before choosing again.",
+  FAVOUR_FINAL:"The founding agreement ends after its original term. Further appearances require a separate contract.",
   RENEWAL_VETO:"Open the current contract and clear the expiry instruction before making a renewal offer.",
   RENEWAL_ARRANGED:"A renewal is already accepted. Reload Contracts to see the next agreement.",
   RENEWAL_MANUAL:"These renewal terms need a negotiated offer. Review the duration and payment before submitting.",

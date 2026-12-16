@@ -3,6 +3,7 @@ import {advancePlaytestWeek} from "../../src/db/manual-playtest-week.js";
 import {randomUUID} from "node:crypto";
 import {mkdir,readFile} from "node:fs/promises";
 import {resolve} from "node:path";
+import {bookingHistoryState} from "../../src/web/host-navigation.js";
 import {expect,test,type Page} from "@playwright/test";
 import {importFoundingGenesis} from "../../src/db/import-original-genesis.js";
 import {postgresPool,withSqlClient} from "../../src/db/postgres.js";
@@ -71,7 +72,7 @@ test("founding offices compete for partners and use all three guest dates",async
     expect(result.status,method+" "+JSON.stringify(result)).toBe("APPLIED");
     return result.result;
    }
-   type Talent={personId:string;contractId:string;name:string;division:string;available:boolean;guest?:boolean};
+   type Talent={personId:string;contractId:string;name:string;division:string;available:boolean;guest?:boolean;reason?:string};
    async function plan(owner:Owner,week:number,day:number){
     const planner=await card(owner,"planner");
     const home=planner.venues.find((v:{home:boolean})=>v.home)??planner.venues[0];
@@ -132,14 +133,21 @@ test("founding offices compete for partners and use all three guest dates",async
     await button(p,i?"Choose Syble":"Choose Brick").click();
     await expect(button(p,"Staff Office")).toBeVisible();
     await expect(p.locator(".ppw-favour-row").first()).toContainText(/Popularity .*In-ring/);
-    await expect(p.locator(".ppw-favour").filter({hasText:"Calling in a Favour"})).toContainText("three dates over six weeks");
+    const favour=p.locator(".ppw-favour").filter({hasText:"Calling in a Favour"});
+    await expect(favour).toContainText("three dates over ten competitive weeks");
+    await expect(favour).toContainText("Home commitments come first");
+    await expect(favour.locator(".ppw-favour-row")).toHaveCount(4);
+    await expect(favour).toContainText(/maximum.*normal appearance rate/);
     await p.getByRole("button",{name:/View dossier · /}).first().click();
     await expect(p.getByRole("dialog",{name:"Wrestler dossier"})).toBeVisible();
     expect((await session(p)).overview.promotion.founding.guestId).toBeNull();
     await p.keyboard.press("Escape");
     const first=p.getByRole("button",{name:/^Call /}).first();
     await expect(first).toBeVisible();
-    await capture(p,"preparation-"+p.viewportSize()!.width);
+    for(const width of [320,390,430]){
+     await p.setViewportSize({width,height:844});
+     await capture(p,"preparation-"+i+"-"+width);
+    }
     if(!i){
      const interest=await card(o,"wrestlerDirectory",{filter:{view:"MARKET",sort:"INTEREST",limit:25}});
      const best=await card(o,"wrestlerDirectory",{filter:{view:"MARKET",sort:"OPPORTUNITIES",limit:25}});
@@ -157,6 +165,7 @@ test("founding offices compete for partners and use all three guest dates",async
      await p.goto(host.origin+"/#/home");
     }
     await first.click();
+    await expect(p.getByRole("dialog")).toContainText(/maximum.*Weeks 1–10/);
     const start=host.samples.length;
     await button(p,"Sign guest").click();
     await expect(p.locator(".ppw-favour").filter({hasText:"Calling in a Favour"})).toContainText("· Signed");
@@ -231,10 +240,46 @@ test("founding offices compete for partners and use all three guest dates",async
     if(week%2)for(const [i,o] of owners.entries()){
      const day=tv.promotion_id===o.promotionId?Number(tv.airing_day):Number(tv.airing_day)%7+1;
      const {draftId,own}=await plan(o,week,day);
-     const guest=own.find(t=>t.personId===guests[i]);
-     expect(guest,"guest available in Week "+week).toBeTruthy();
-     const opponent=own.find(t=>t.division===guest!.division&&t.personId!==guest!.personId);
-     await book(o,draftId,guest!,opponent!);
+     if(week===1&&i===0){
+      const pending="premium-home-schedule-test";
+      const star=own.find(t=>t.personId===guests[0])!;
+      // A pre-existing confirmed home card can be present before the
+      // founding player opens the picker. Release this test fixture before
+      // publishing so the authentic AI continues to build its own shows.
+      await withSqlClient(db.pool,async tx=>{
+       await tx.query(`INSERT INTO ppw_booking_drafts(world_id,draft_id,promotion_id,year,week,status,show_day,venue_id,
+        lock_ready_by_player_id,lock_ready_fingerprint)
+        SELECT $1,$2,'promotion-002',1,1,'DRAFT',$3,d.venue_id,$4,repeat('a',64)
+         FROM ppw_booking_drafts d WHERE d.world_id=$1 AND d.draft_id=$5`,
+        [worldId,pending,day,managerId,draftId]);
+       await tx.query(`INSERT INTO ppw_card_slots(world_id,draft_id,slot_id,position,kind,payload)
+        VALUES($1,$2,'home',0,'SEGMENT',$3::jsonb)`,
+        [worldId,pending,JSON.stringify({kind:"PROMO",participants:[{personId:star.personId,contractId:"contract-000159"}]})]);
+      });
+      try{
+       const blocked=(await card(o,"talent",{showId:draftId})).talent.find((t:Talent)=>t.personId===star.personId);
+       expect(blocked).toMatchObject({available:false,reason:"FOUNDING_GUEST_CONFLICT"});
+       const opponent=own.find(t=>t.division===star.division&&t.personId!==star.personId)!;
+       const reject=await o.page.request.post(host.origin+"/api/card",{
+        headers:o.headers,data:{worldId,promotionId:o.promotionId,method:"save",showId:draftId,
+         requestId:randomUUID(),expectedRevision:(await session(o.page)).overview.world.revision,
+         runningOrder:["main"],matches:[{slotId:"main",payload:script(star,opponent)}],segments:[]}});
+       expect(reject.status()).toBe(400);
+       expect(await reject.json()).toEqual({error:"Request rejected",code:"GUEST_SCHEDULE"});
+      }finally{
+       await withSqlClient(db.pool,tx=>tx.query(
+        "DELETE FROM ppw_booking_drafts WHERE world_id=$1 AND draft_id=$2",[worldId,pending]));
+      }
+      expect((await card(o,"talent",{showId:draftId})).talent.find((t:Talent)=>t.personId===star.personId).available).toBe(true);
+      await o.page.evaluate(state=>history.pushState(state,"","#/card"),bookingHistoryState(worldId,o.promotionId,draftId));
+      await o.page.reload();
+      await expect(o.page.getByRole("navigation",{name:"Promotion navigation"})).toBeVisible();
+      await capture(o.page,"booking-recovered-"+o.page.viewportSize()!.width);
+     }
+     const first=week===3?own.find(t=>!guests.includes(t.personId)):own.find(t=>t.personId===guests[i]);
+     expect(first,"eligible selection in Week "+week).toBeTruthy();
+     const opponent=own.find(t=>t.division===first!.division&&t.personId!==first!.personId&&!guests.includes(t.personId));
+     await book(o,draftId,first!,opponent!);
     }
     expect((await session(page)).overview.world.week).toBe(week);
     await advance(week);
@@ -251,8 +296,7 @@ test("founding offices compete for partners and use all three guest dates",async
     }
     const contracts=await query("SELECT status,remaining_dates FROM ppw_contracts WHERE world_id=$1 AND contract_id LIKE 'favour:%'");
     expect(contracts).toHaveLength(2);
-    expect(contracts.every(c=>c.remaining_dates===3-Math.ceil(week/2))).toBeTruthy();
-    if(week===6)expect(contracts.every(c=>c.status==="EXPIRED")).toBeTruthy();
+    expect(contracts.every(c=>c.remaining_dates===(week<5?2:1)&&c.status==="SIGNED")).toBeTruthy();
    }
    const results=await query("SELECT promotion_id,week FROM ppw_completed_shows WHERE world_id=$1 AND promotion_id IN ('promotion-009','promotion-010') ORDER BY week");
    expect(results.map(r=>r.week)).toEqual([1,1,3,3,5,5]);
@@ -303,7 +347,7 @@ test("founding offices compete for partners and use all three guest dates",async
    // The signed operator has a 40-request window. Settle these two intervening
    // weeks through the same World Lock service in disposable PostgreSQL, then
    // use the signed operator again for the first broadcast after recovery.
-   async function settleRecoveryWeek(week:7|8){
+   async function settleRecoveryWeek(week:number){
     for(let i=0;i<8;i++){
      const result=await advancePlaytestWeek(db.pool,worldId,1,week);
      if(result.status==="PUBLISHED"){
@@ -323,12 +367,30 @@ test("founding offices compete for partners and use all three guest dates",async
      AND d.promotion_id=e.payload->>'promotionId' AND d.start_week_index=7 AND d.kind='BROADCAST'
     WHERE e.world_id=$1 AND e.year=1 AND e.week=8 AND e.event_type='PROMOTION_RECURRING_FINANCES'`);
    expect(incoming.some(r=>r.promotion_id===loser.promotionId&&r.matched===true)).toBe(true);
-   await regular(winner,9,Number(tv.airing_day));
-   await regular(loser,9,Number(replacement!.airing_day));
+   for(const [i,o] of owners.entries()){
+    const {draftId,own}=await plan(o,9,o===winner?Number(tv.airing_day):Number(replacement!.airing_day));
+    const guest=own.find(t=>t.personId===guests[i]);
+    expect(guest,"third date available in Week 9").toBeTruthy();
+    const opponent=own.find(t=>t.division===guest!.division&&t.personId!==guest!.personId);
+    await book(o,draftId,guest!,opponent!);
+   }
    await advance(9);
    const firstTv=(await query("SELECT promotion_id,audience_format,tv_household_rating FROM ppw_show_economics WHERE world_id=$1 AND year=1 AND week=9")).find(e=>e.promotion_id===loser.promotionId);
    expect(firstTv?.audience_format).toBe("TV");
    expect(Number(firstTv?.tv_household_rating)).toBeGreaterThan(0);
+   const balances=()=>query("SELECT status,remaining_dates FROM ppw_contracts WHERE world_id=$1 AND contract_id LIKE 'favour:%'");
+   expect(await balances()).toEqual([{status:"SIGNED",remaining_dates:0},{status:"SIGNED",remaining_dates:0}]);
+   await settleRecoveryWeek(10);
+   expect(await balances()).toEqual([{status:"EXPIRED",remaining_dates:0},{status:"EXPIRED",remaining_dates:0}]);
+   const receipts=await query(`SELECT d.week,c.person_id,c.founding_home_contract_id,h.family,h.status
+    FROM ppw_show_resolutions r JOIN ppw_booking_drafts d ON (r.world_id,r.show_id)=(d.world_id,d.draft_id)
+    JOIN ppw_contracts c ON (c.world_id,c.promotion_id)=(d.world_id,d.promotion_id)
+     AND c.founding_home_contract_id IS NOT NULL AND r.appearance_person_ids ? c.person_id
+    JOIN ppw_contracts h ON (h.world_id,h.contract_id)=(c.world_id,c.founding_home_contract_id)
+    WHERE r.world_id=$1 ORDER BY d.week,c.person_id`);
+   expect(receipts.map(r=>r.week)).toEqual([1,1,5,5,9,9]);
+   expect(receipts.every(r=>r.family==="EXCLUSIVE"&&r.status==="SIGNED")).toBe(true);
+   console.log("Premium guest dates",JSON.stringify(receipts));
    expect(host.providerRequests).toBe(0);
    console.log("Preparation advances",JSON.stringify(host.samples.filter(s=>s.path==="/api/playtest-week"&&s.status===200).slice(0,2)));
   }finally{await context.close();await host.close();}

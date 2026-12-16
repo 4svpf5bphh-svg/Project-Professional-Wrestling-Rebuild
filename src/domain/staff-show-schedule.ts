@@ -2,7 +2,13 @@ import {createHash} from "node:crypto";
 
 export interface ExistingShowBooking {
   showId:string;day:number;venueId:string;personIds:readonly string[];
+  promotionId?:string;foundingGuestPeople?:ReadonlySet<string>;
 }
+export function foundingTravelConflict(show:ExistingShowBooking,day:number,promotionId:string,personId:string){
+ return show.promotionId!==promotionId&&Math.abs(show.day-day)===1&&
+  show.foundingGuestPeople?.has(personId)===true&&show.personIds.includes(personId);
+}
+
 export interface StaffScheduleInput {
   worldId:string;worldSeed:string;year:number;week:number;
   promotionId:string;showId:string;
@@ -64,8 +70,10 @@ export function* staffFallbackSchedules(input:StaffScheduleInput):Generator<Staf
   });
   for(const {choice:candidate} of candidates){
     const conflicts=input.bookedShows.some(other=>other.showId!==showId &&
-      other.day===candidate.day &&
-      (other.venueId===candidate.venueId || other.personIds.some(id=>personIds.has(id))));
+      ((other.day===candidate.day &&
+       (other.venueId===candidate.venueId || other.personIds.some(id=>personIds.has(id))))||
+       (other.foundingGuestPeople&&[...personIds].some(id=>
+        foundingTravelConflict(other,candidate.day,promotionId,id)))));
     if(!conflicts)yield candidate;
   }
 }

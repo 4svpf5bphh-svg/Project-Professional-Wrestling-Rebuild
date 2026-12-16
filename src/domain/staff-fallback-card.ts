@@ -35,6 +35,7 @@ export function chooseEmergencyStaffCard(input:StaffFallbackCardInput):StaffCard
     throw new Error("Invalid emergency staff card scope");
   const used=new Map<string,number>();
   for(const show of input.bookedShows){
+    if(show.day<1||show.day>7)continue;
     for(const person of new Set(show.personIds))
       used.set(person,(used.get(person)??0)+1);
   }

@@ -137,6 +137,7 @@ async function contractMatches(tx:SqlRows,world:string,j:Joint,matches:readonly 
    c.contract_id,c.promotion_id,c.appearance_fee::double precision,c.creative_control,c.role_expectation
   FROM ppw_people s JOIN LATERAL (
    SELECT c.* FROM ppw_contracts c WHERE c.world_id=s.world_id AND c.person_id=s.person_id
+    AND c.founding_home_contract_id IS NULL
     AND c.promotion_id=ANY($2::text[]) AND c.status='SIGNED' AND $3 BETWEEN c.start_week_index AND c.expires_week_index
     AND (c.family='EXCLUSIVE' OR c.remaining_dates>0)
     AND NOT EXISTS(SELECT 1 FROM ppw_contracts other WHERE other.world_id=c.world_id
@@ -544,7 +545,7 @@ export async function prepareSharedSupershow(tx:SqlRows,world:string,normal:Week
 }
 
 export function jointContractRightSql(contract:string,promotion:string,show:string){
- return `EXISTS(SELECT 1 FROM ppw_shared_supershows j WHERE j.world_id=${contract}.world_id AND j.show_id=${show}
+ return `(${contract}.founding_home_contract_id IS NULL AND EXISTS(SELECT 1 FROM ppw_shared_supershows j WHERE j.world_id=${contract}.world_id AND j.show_id=${show}
   AND j.status IN ('SUBMITTED','CERTIFIED') AND j.promotion_a=${promotion}
-  AND j.promotion_b=${contract}.promotion_id)`;
+  AND j.promotion_b=${contract}.promotion_id))`;
 }

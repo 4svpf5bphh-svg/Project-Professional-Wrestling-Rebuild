@@ -1,3 +1,7 @@
+## MPR11.2 founding guest quotes
+
+The authentic five-founder pool produces this [ten-pair comparison](../multiplayer-start/MPR11-2-EVIDENCE.md#verified-menus-and-finances). Only the one-off founding benefit changes. Signed request workload and scheduling measurements follow the integrated disposable PostgreSQL playback.
+
 ## MPR11.1 newsroom and competition query measurements
 
 Matched Week 6 signed World reads reduced the initial Media projection from 123 to 12 SQL result rows across five statements. World Hub retained four statements and added a bounded published form projection. See [the measurement table](../multiplayer-start/MPR11-1-VERIFICATION.md#matched-measurements).

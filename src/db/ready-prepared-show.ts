@@ -1,3 +1,4 @@
+import {cardSlotAppearanceSql,foundingDateUnavailableSql,foundingHomeActiveSql,foundingSlotConflictSql} from "./founding-guest-rights.js";
 import {invalidStorySql} from "./story-commitments.js";
 import {championshipRuleError,type HeritageRule} from "../domain/championship-heritage-rule.js";
 import {TITLE_OPPORTUNITY_WEEKS} from "./tournament-title-opportunity.js";
@@ -48,8 +49,16 @@ export async function checkAndPrepareShow(tx:import("./world-operations.js").Sql
       );
       if(control.length!==1)throw new Error("Show is not an editable draft in the advance booking window");
       const draft=control[0]!;
-      const slots=await tx.query<{slot_id:string;position:number;kind:string;payload:unknown;invalid_story:boolean;invalid_interim_stakes:boolean;invalid_opportunity:boolean;heritage_rule:HeritageRule|null}>(
+      const slots=await tx.query<{slot_id:string;position:number;kind:string;payload:unknown;invalid_story:boolean;founding_conflict?:boolean;founding_dates?:boolean;invalid_interim_stakes:boolean;invalid_opportunity:boolean;heritage_rule:HeritageRule|null}>(
         `SELECT s.slot_id,s.position,s.kind,s.payload,
+          CASE WHEN ${foundingSlotConflictSql("$1","$2","(($4::integer-1)*52+$5::integer-1)","s.payload")} THEN true END AS founding_conflict,
+          CASE WHEN ($4::integer=1 AND $5::integer<=10) AND EXISTS (
+           SELECT 1 FROM ppw_contracts f WHERE f.world_id=$1 AND f.promotion_id=$3
+            AND f.founding_home_contract_id IS NOT NULL AND ${cardSlotAppearanceSql("s.payload","f.person_id")}
+            AND s.payload->'participants' @> jsonb_build_array(jsonb_build_object('contractId',f.contract_id))
+            AND (f.status<>'SIGNED' OR NOT ${foundingHomeActiveSql("f","($5::integer-1)")} OR
+             ${foundingDateUnavailableSql("f","$2")})
+          ) THEN true END AS founding_dates,
           ${invalidStorySql("$3","(($4::integer-1)*52+$5::integer-1)")} AS invalid_story,
           s.kind='MATCH' AND s.payload->>'championshipId' IS NOT NULL AND
            (((s.payload->>'championshipContest' IS NOT NULL) IS DISTINCT FROM EXISTS(
@@ -85,6 +94,8 @@ export async function checkAndPrepareShow(tx:import("./world-operations.js").Sql
           WHERE s.world_id=$1 AND s.draft_id=$2 ORDER BY s.position LIMIT 101`,
         [input.worldId,input.showId,input.promotionId,draft.year,draft.week],
       );
+      if(slots.some(s=>s.founding_dates))throw Error("The guest agreement or its dates are unavailable. Replace them or release a previously confirmed date.");
+      if(slots.some(s=>s.founding_conflict))throw Error("A wrestler has a confirmed booking or needs a travel day. Change the show date or replace them before confirming.");
       if(slots.some(s=>s.invalid_story))throw Error("Story terms changed. Review the title match and save it again.");
       if(slots.some(s=>s.invalid_interim_stakes))
        throw new Error("The title stakes have changed. Review and save this match before confirming the card.");

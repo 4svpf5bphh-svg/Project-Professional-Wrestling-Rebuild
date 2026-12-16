@@ -53,7 +53,7 @@ export async function prepareDelegatedSameTermsRenewals(tx:SqlRows,
    AND m.player_id=owner.player_id AND m.status='ACTIVE'
   JOIN ppw_promotions p ON p.world_id=c.world_id
    AND p.promotion_id=c.promotion_id AND p.lifecycle='ACTIVE'
-  WHERE c.world_id=$1 AND c.status='SIGNED'
+  WHERE c.world_id=$1 AND c.status='SIGNED' AND c.founding_home_contract_id IS NULL
    AND c.family<>'ONE_OFF'
    AND c.start_week_index <= $2
    AND c.expires_week_index BETWEEN $2::integer AND $2::integer+2

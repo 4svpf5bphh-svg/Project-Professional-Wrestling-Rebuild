@@ -6,7 +6,7 @@ import {stageAttraction,type Attraction} from "./ai-attractions.js";
 import type {InterimContestKind} from "./interim-championship.js";
 import {createHash} from "node:crypto";
 import {DeterministicRng,deterministicSeedFromText} from "../simulation/legacy/rng.js";
-import {staffFallbackSchedules,type ExistingShowBooking,type StaffScheduleChoice} from "./staff-show-schedule.js";
+import {foundingTravelConflict,staffFallbackSchedules,type ExistingShowBooking,type StaffScheduleChoice} from "./staff-show-schedule.js";
 import type {StaffWrestlerCandidate} from "./staff-fallback-card.js";
 import type {ShowProgramme} from "./show-delivery.js";
 import type {EventType,ShowTier} from "./legacy-show-economics.js";
@@ -254,7 +254,7 @@ export function chooseAiWorldCard(input:AiCardInput):AiCardResult{
    (!Number.isInteger(input.contractedDay)||input.contractedDay<1||input.contractedDay>7)))
    throw new Error("Invalid World AI card context");
  const used=new Map<string,number>();
- for(const x of input.bookedShows)for(const id of new Set(x.personIds))
+ for(const x of input.bookedShows)if(x.day>=1&&x.day<=7)for(const id of new Set(x.personIds))
   used.set(id,(used.get(id)??0)+1);
  const unique=new Map<string,AiRosterCandidate>();
  for(const p of input.roster){
@@ -277,6 +277,7 @@ export function chooseAiWorldCard(input:AiCardInput):AiCardResult{
  }
  // Keep the existing seeded order and try each date once. Another venue
  // on the same day cannot change who is available to wrestle.
+ const travelBookings=input.bookedShows.filter(show=>show.foundingGuestPeople?.size);
  const schedules=staffFallbackSchedules({
   worldId:input.worldId,worldSeed:input.worldSeed,year:input.year,week:input.week,
   promotionId:input.promotionId,showId:input.showId,
@@ -289,7 +290,8 @@ export function chooseAiWorldCard(input:AiCardInput):AiCardResult{
  for(const schedule of schedules){
   if(triedDays.has(schedule.day))continue;
   triedDays.add(schedule.day);
-  const available=eligible.filter(p=>!occupiedByDay.get(schedule.day)?.has(p.personId));
+  const available=eligible.filter(p=>!occupiedByDay.get(schedule.day)?.has(p.personId)&&
+   !travelBookings.some(show=>foundingTravelConflict(show,schedule.day,input.promotionId,p.personId)));
   const card=buildAiCard(input,schedule,available);
   if(card.status==="READY")return card;
  }

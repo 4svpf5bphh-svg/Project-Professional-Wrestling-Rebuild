@@ -1,3 +1,4 @@
+import {foundingSlotConflictSql,foundingSlotUsesGuestSql} from "./founding-guest-rights.js";
 import {unsuspendedSql} from "./world-access-authorization.js";
 import {invalidStorySql} from "./story-commitments.js";
 import type {TransactionPool} from "./transaction.js";
@@ -77,10 +78,16 @@ export async function finalizePreparedWorldShows(pool:TransactionPool,input:Fina
       );
       if(candidates.length>256)throw new Error("Prepared show candidate limit exceeded");
       const slots=candidates.length?await tx.query<{
-        draft_id:string;slot_id:string;position:number;kind:string;payload:unknown;invalid_story:boolean;
+        draft_id:string;slot_id:string;position:number;kind:string;payload:unknown;invalid_story:boolean;founding_conflict?:boolean;founding_needs_confirmation?:boolean;
       }>(
         `SELECT s.draft_id,s.slot_id,s.position,s.kind,s.payload,
-           ${invalidStorySql("d.promotion_id","((d.year-1)*52+d.week-1)")} AS invalid_story
+           ${invalidStorySql("d.promotion_id","((d.year-1)*52+d.week-1)")} AS invalid_story,
+           CASE WHEN d.year=1 AND d.week<=11 AND
+            ${foundingSlotConflictSql("d.world_id","d.draft_id","(d.week-1)","s.payload")}
+            THEN true END AS founding_conflict,
+           CASE WHEN d.year=1 AND d.week<=10 AND d.lock_ready_fingerprint IS NULL AND
+            ${foundingSlotUsesGuestSql("d.world_id","d.promotion_id","s.payload")}
+            THEN true END AS founding_needs_confirmation
            FROM ppw_card_slots s JOIN ppw_booking_drafts d USING(world_id,draft_id) WHERE s.world_id=$1 AND s.draft_id=ANY($2::text[])
            ORDER BY s.draft_id,s.position LIMIT 20001`,
         [input.worldId,candidates.map(c=>c.draft_id)],
@@ -115,7 +122,10 @@ export async function finalizePreparedWorldShows(pool:TransactionPool,input:Fina
         // Saved valid cards are accepted at World Lock even if Confirm was
         // never pressed. An explicit confirmation remains tamper-evident.
         const confirmed=d.lock_ready_fingerprint!==null;
-        const error=byShow.get(d.draft_id)?.some(s=>s.invalid_story)?"STORY_REVIEW_REQUIRED":validatePreparedDraft(evidence);
+        const showSlots=byShow.get(d.draft_id)??[];
+        const error=showSlots.some(s=>s.founding_conflict)?"FOUNDING_GUEST_SCHEDULE_CONFLICT":
+         showSlots.some(s=>s.founding_needs_confirmation)?"FOUNDING_GUEST_CONFIRMATION_REQUIRED":
+         showSlots.some(s=>s.invalid_story)?"STORY_REVIEW_REQUIRED":validatePreparedDraft(evidence);
         const permitted=d.controller_player_id!==null&&
           d.controller_player_id===d.assessment_owner &&
           (!confirmed||d.lock_ready_by_player_id===d.controller_player_id);

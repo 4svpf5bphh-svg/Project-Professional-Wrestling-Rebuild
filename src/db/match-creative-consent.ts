@@ -1,3 +1,4 @@
+import {foundingHomeActiveSql,otherExclusiveSql} from "./founding-guest-rights.js";
 import {incidentRestrictedSql} from "./backstage-incident-availability.js";
 import {verifyProposedTournamentFixture} from "./tournament-booking.js";
 import {guestRightExistsSql} from "./talent-sharing.js";
@@ -189,10 +190,10 @@ export async function requestMatchCreativeConsent(pool:TransactionPool,input:{
       "CASE WHEN renewal.terms IS NOT NULL THEN c.expires_week_index+1 ELSE c.start_week_index END AS start_week_index,",
       "CASE WHEN renewal.terms IS NOT NULL THEN c.expires_week_index+(renewal.terms->>'termWeeks')::integer ELSE c.expires_week_index END AS expires_week_index,",
       "p.status,p.booking_division,",
-      "EXISTS(SELECT 1 FROM ppw_contracts rival WHERE rival.world_id=c.world_id",
+      `NOT ${foundingHomeActiveSql("c","$5")} OR EXISTS(SELECT 1 FROM ppw_contracts rival WHERE rival.world_id=c.world_id`,
       "AND rival.person_id=c.person_id AND rival.promotion_id<>c.promotion_id",
       "AND rival.status='SIGNED' AND rival.family='EXCLUSIVE'",
-      "AND rival.expires_week_index>=$5) AS exclusive_elsewhere,",
+      `AND rival.expires_week_index>=$5 AND ${otherExclusiveSql("c","rival")}) AS exclusive_elsewhere,`,
       "EXISTS(SELECT 1 FROM ppw_medical_absences med WHERE med.world_id=c.world_id",
       "AND med.person_id=c.person_id AND med.status='ACTIVE'",
       "AND med.injured_week_index<$5 AND med.cleared_week_index>$5) AS injured",

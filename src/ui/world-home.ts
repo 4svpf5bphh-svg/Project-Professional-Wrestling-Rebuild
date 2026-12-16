@@ -1,3 +1,4 @@
+import {foundingFavourMaximum} from "../domain/founding-favour.js";
 import {createWrestlerPortrait} from "./wrestler-portrait.js";
 import {rightHandPanel} from "./right-hand.js";
 import {arenaPulseIcon as v22Icon} from "./arena-pulse-icons.js";
@@ -325,25 +326,34 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
    if(port.openShowtime)setup.append(v22Primary("Open Control Room",port.openShowtime));
    const panel=el("section","ppw-favour");
    panel.append(el("h2","sectionhead","Calling in a Favour"));
+   const premium=office.guests.some(g=>g.terms.termWeeks===10);
+   const guestNote="Home commitments come first. Check availability for your show date and confirm the card to reserve the appearance.";
    if(!promotion.rightHand){
-    panel.append(el("p","","Choose your Right Hand for preparation advice and an optional guest for the first three regular shows."),
+    panel.append(el("p","","Choose your Right Hand for preparation advice and an optional guest agreement."),
      v22Primary("Choose your Right Hand",()=>port.chooseAssistant?.()));
    }else if(guest){
     panel.append(el("strong","",guest.name+" · Signed"),
-     el("p","","Three dates in Weeks 1–6. Book them on your card when competition opens. Further dates require a new agreement."),
+     el("p","","Three dates in Weeks 1–"+guest.terms.termWeeks+". Book them on your card when competition opens."),
+     ...(premium?[el("p","",guestNote)]:[]),
      actionButton("","View contract",()=>port.openContract?.(guest.id,"favour:"+promotion.id+":"+guest.id)));
     if(port.openWrestler)panel.append(actionButton("","Open guest dossier",()=>port.openWrestler!(guest.id)));
    }else{
-    panel.append(el("p","",adviser+" can secure an optional guest for three dates over six weeks. Regular shows start in Weeks 1, 3 and 5. Unused dates expire after Week 6."));
+    panel.append(el("p","",premium?adviser+" can bring in one guest for three dates over ten competitive weeks. Unused dates expire after Week 10. You can continue preparation without signing.":
+     adviser+" can secure an optional guest for three dates over six weeks. Regular shows start in Weeks 1, 3 and 5. Unused dates expire after Week 6."));
+    if(premium)panel.append(el("p","",guestNote));
     for(const g of office.guests){
      const terms=g.terms;
      const price=v22Money(terms.signingBonus)+" to sign · "+v22Money(terms.weeklyGuarantee)+" per week · "+v22Money(terms.appearanceFee)+" per appearance";
+     const total=v22Money(foundingFavourMaximum(terms))+" maximum";
+     const market=g.market===undefined?null:v22Money(g.market)+" normal appearance rate";
      const row=el("article","ppw-favour-row");
      const face=el("div","ppw-favour-face",g.name.split(" ").slice(0,2).map(n=>n[0]).join(""));
      const img=createWrestlerPortrait(g.name,100,g.id);
      if(img){img.onerror=()=>img.remove();face.append(img);}
      const info=el("div","");
-     info.append(el("strong","",g.name),el("small","",g.division==="MEN"?"Men’s division":"Women’s division"),el("p","",price));
+     info.append(el("strong","",g.name),el("small","",(g.division==="MEN"?"Men’s division":"Women’s division")+
+      (g.homePromotion?" · "+g.homePromotion:"")),el("p","",price));
+     if(market)info.append(el("small","",total+" · "+market));
      const stats=[g.popularity!=null?"Popularity "+Math.round(g.popularity):null,
       g.inRingQuality!=null?"In-ring "+Math.round(g.inRingQuality):null].filter(Boolean);
      if(stats.length)info.append(el("small","",stats.join(" · ")));
@@ -354,7 +364,8 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
       options.append(dossier);
      }
      const sign=actionButton("","Call "+g.name,async()=>{
-      if(signing||!port.favour||!await confirmAction(price+". Three non-exclusive dates over six competitive weeks as a special attraction. This uses your only favour.",{title:"Sign "+g.name+"?",confirm:"Sign guest"}))return;
+      if(signing||!port.favour||!await confirmAction(premium?price+". "+total+". Three appearances in Weeks 1–10. Unused dates expire after Week 10. "+guestNote+" This uses your only favour.":
+       price+". Three non-exclusive dates over six competitive weeks as a special attraction. This uses your only favour.",{title:"Sign "+g.name+"?",confirm:"Sign guest"}))return;
       if(signing||!sign.isConnected)return;
       signing=true;sign.disabled=true;
       try{
@@ -367,6 +378,10 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
      sign.disabled=signing||deadlineDue;
      options.append(sign);row.append(face,info,options);panel.append(row);
     }
+   }
+   if(error){
+    const notice=el("p","ppw-access-error",error);
+    notice.setAttribute("role","alert");panel.prepend(notice);
    }
    root.append(hero,setup,panel);
    return;

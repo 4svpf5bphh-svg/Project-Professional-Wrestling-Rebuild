@@ -1,3 +1,4 @@
+import {foundingHomeActiveSql,otherExclusiveSql,foundingGuestOnCardSql,foundingGuestConflictSql,foundingDateUnavailableSql} from "./founding-guest-rights.js";
 import {openStorySql} from "./story-commitments.js";
 import type {StoryRecord} from "../domain/story-commitment.js";
 import {rightHandColumn,rightHandView,type RightHandRow} from "./right-hand.js";
@@ -125,7 +126,7 @@ type ContractRow={guest:boolean;invasion?:boolean|null;loan_fee:string|null;pers
  identity_style:string|null;identity_signature:string|null;identity_finisher:string|null;
  status:string|null;start_week_index:number|null;expires_week_index:number|null;
  incident_blocked?:boolean;med:number|null;appearance_fee:string|null;creative_control:string|null;
-  remaining_dates:number|null;exclusive_elsewhere:boolean;
+  remaining_dates:number|null;exclusive_elsewhere:boolean;founding_guest?:boolean;guest_conflict?:boolean;guest_dates_reserved?:boolean;
  working_connections:WorkingPairSnapshot[]|null};
 async function readShowScope(tx:SqlRows,id:CardEditorIdentity,
  includeTournament=false):Promise<ShowRow>{
@@ -385,7 +386,8 @@ export async function readShowCardEditor(pool:TransactionPool,id:CardEditorIdent
    "AND NOT EXISTS (SELECT 1 FROM ppw_contracts other",
    "WHERE other.world_id=contract.world_id AND other.person_id=contract.person_id",
    "AND other.promotion_id<>contract.promotion_id AND other.status='SIGNED'",
-   "AND other.family='EXCLUSIVE' AND other.expires_week_index>=$3)",
+   `AND other.family='EXCLUSIVE' AND other.expires_week_index>=$3 AND ${otherExclusiveSql("contract","other")})`,
+   `AND ${foundingHomeActiveSql("contract","$3")}`,
    "ORDER BY contract.start_week_index DESC,CASE WHEN contract.family='EXCLUSIVE' THEN 0 ELSE 1 END,",
    "contract.start_week_index DESC,contract.contract_id LIMIT 1) rights ON TRUE",
    "),'[]'::jsonb) AS cast",
@@ -472,7 +474,8 @@ export async function readShowCardEditor(pool:TransactionPool,id:CardEditorIdent
     " AND NOT EXISTS (SELECT 1 FROM ppw_contracts rival"+
     " WHERE rival.world_id=c.world_id AND rival.person_id=c.person_id"+
     " AND rival.promotion_id<>c.promotion_id AND rival.status='SIGNED'"+
-    " AND rival.family='EXCLUSIVE' AND rival.expires_week_index>=$4)"+
+    ` AND rival.family='EXCLUSIVE' AND rival.expires_week_index>=$4 AND ${otherExclusiveSql("c","rival")})`+
+    ` AND ${foundingHomeActiveSql("c","$4")}`+
     " ORDER BY c.start_week_index DESC,"+
     "CASE WHEN c.family='EXCLUSIVE' THEN 0 ELSE 1 END,c.contract_id LIMIT 1) rights ON TRUE"+
     " WHERE p.world_id=$1 AND p.person_id=ANY($2::text[])",
@@ -516,7 +519,8 @@ export async function readShowCardEditor(pool:TransactionPool,id:CardEditorIdent
    "AND NOT EXISTS(SELECT 1 FROM ppw_contracts other",
    "WHERE other.world_id=c.world_id AND other.person_id=c.person_id",
    "AND other.promotion_id<>c.promotion_id AND other.status='SIGNED'",
-   "AND other.family='EXCLUSIVE' AND other.expires_week_index>=$3)",
+   `AND other.family='EXCLUSIVE' AND other.expires_week_index>=$3 AND ${otherExclusiveSql("c","other")})`,
+   `AND ${foundingHomeActiveSql("c","$3")}`,
    "ORDER BY c.start_week_index DESC,CASE WHEN c.family='EXCLUSIVE' THEN 0 ELSE 1 END,",
    "c.contract_id LIMIT 1) rights ON TRUE",
    `WHERE NOT ${incidentRestrictedSql("u.world_id","m.person_id","$3")}`,
@@ -658,10 +662,13 @@ export async function readBookableCardTalent(pool:TransactionPool,id:CardEditorI
     "WHERE a.world_id=p.world_id AND a.person_id=p.person_id",
     "AND a.status='ACTIVE' AND a.injured_week_index<$5",
     "AND a.cleared_week_index>$5) AS med,",
-    "EXISTS(SELECT 1 FROM ppw_contracts other",
+    `${foundingGuestOnCardSql("c","$2")} AS founding_guest,`,
+    `${foundingGuestConflictSql("$1","c.person_id","$5","$10")} AS guest_conflict,`,
+    `${foundingDateUnavailableSql("c","$10")} AS guest_dates_reserved,`,
+    `NOT ${foundingHomeActiveSql("c","$5")} OR EXISTS(SELECT 1 FROM ppw_contracts other`,
     "WHERE other.world_id=c.world_id AND other.person_id=c.person_id",
     "AND other.promotion_id<>c.promotion_id AND other.status='SIGNED'",
-    "AND other.family='EXCLUSIVE' AND other.expires_week_index>=$5)",
+    `AND other.family='EXCLUSIVE' AND other.expires_week_index>=$5 AND ${otherExclusiveSql("c","other")})`,
     "AS exclusive_elsewhere",
     // Prefer an eligible agreement. Keep the best unavailable signed one so a
     // manager can see why a wrestler is missing for this particular event.
@@ -711,6 +718,7 @@ export async function readBookableCardTalent(pool:TransactionPool,id:CardEditorI
    const signatureName=c.identity_exists?c.identity_signature:baseline.signatureMoves[0]?.name??null;
    const finisherName=c.identity_exists?c.identity_finisher:baseline.finishingMoves[0]?.name??null;
    return {personId:c.person_id,contractId:c.contract_id,name:c.name,guest:c.guest,
+    ...(c.founding_guest&&{foundingGuest:true}),
     ...(c.invasion===true&&{invitedRunIn:true}),
     ringName,gimmickId:gimmick??null,primaryStyle:identityStyle,
     signatureMove:signatureName,finisherMove:finisherName,
@@ -719,10 +727,10 @@ export async function readBookableCardTalent(pool:TransactionPool,id:CardEditorI
     inRingQuality:c.in_ring_quality,matchCraft:c.match_craft,presentation:c.presentation,
     stamina:c.stamina,safety:c.safety,fatigue:c.fatigue,wear:c.wear,
     division:c.booking_division,...(c.manager_only?{managerOnly:true}:{}),available:rights.available&&
-     c.person_status==="ACTIVE"&&c.med===null&&!c.incident_blocked&&!c.exclusive_elsewhere,
+     c.person_status==="ACTIVE"&&c.med===null&&!c.incident_blocked&&!c.exclusive_elsewhere&&!c.guest_conflict&&!c.guest_dates_reserved,
     reason:c.incident_blocked?"TEMPORARILY_UNAVAILABLE":c.med!==null?"INJURED":
        c.person_status!=="ACTIVE"?"INACTIVE":
-      c.exclusive_elsewhere?"EXCLUSIVE_ELSEWHERE":rights.reason,
+      c.guest_conflict?"FOUNDING_GUEST_CONFLICT":c.guest_dates_reserved?"NO_DATES":c.exclusive_elsewhere?"EXCLUSIVE_ELSEWHERE":rights.reason,
     medicalWeeksRemaining:c.med===null?null:
       c.med-week,
      remainingDates:c.guest?null:c.remaining_dates,expiresWeekIndex:c.guest?null:c.expires_week_index,
@@ -970,10 +978,13 @@ export function cardWriter(input:SaveCardEditorInput,mode:"PLAYER"|"PREVIEW"|"LO
     "CASE WHEN renewal.terms IS NOT NULL THEN c.expires_week_index+1 ELSE c.start_week_index END AS start_week_index,",
     "CASE WHEN renewal.terms IS NOT NULL THEN c.expires_week_index+(renewal.terms->>'termWeeks')::integer ELSE c.expires_week_index END AS expires_week_index,",
     "CASE WHEN renewal.terms IS NOT NULL THEN CASE WHEN renewal.terms->>'family'='EXCLUSIVE' THEN NULL ELSE (renewal.terms->>'dateEntitlement')::integer END ELSE c.remaining_dates END AS remaining_dates,",
-    "EXISTS(SELECT 1 FROM ppw_contracts other WHERE",
+    `${foundingGuestOnCardSql("c","$2")} AS founding_guest,`,
+    `${foundingGuestConflictSql("$1","booked.person_id","$5","$7")} AS guest_conflict,`,
+    `${foundingDateUnavailableSql("c","$7")} AS guest_dates_reserved,`,
+    `NOT ${foundingHomeActiveSql("c","$5")} OR EXISTS(SELECT 1 FROM ppw_contracts other WHERE`,
     "other.world_id=$1 AND other.person_id=booked.person_id",
     "AND other.promotion_id<>c.promotion_id AND other.status='SIGNED'",
-    "AND other.family='EXCLUSIVE' AND other.expires_week_index>=$5)",
+    `AND other.family='EXCLUSIVE' AND other.expires_week_index>=$5 AND ${otherExclusiveSql("c","other")})`,
     "AS exclusive_elsewhere",
     "FROM unnest($3::text[],$4::text[]) AS booked(person_id,contract_id)",
     "LEFT JOIN ppw_contracts c ON c.world_id=$1",
@@ -994,6 +1005,8 @@ export function cardWriter(input:SaveCardEditorInput,mode:"PLAYER"|"PREVIEW"|"LO
    const byContract=new Map(rows.map(r=>[r.person_id+"\0"+r.contract_id,r]));
    for(const appearance of appearances){
     const c=byContract.get(appearance.personId+"\0"+appearance.contractId);
+    if(c?.guest_dates_reserved)throw Error("All available guest dates are used or reserved. Release a confirmed date or replace them.");
+    if(c?.guest_conflict)throw Error((c.name??"This wrestler")+" has a confirmed booking or needs a travel day. Change the show date or replace them in this slot.");
     if(c?.incident_blocked)throw Error("This wrestler is temporarily unavailable for the selected booking week");
     if(c?.med!==null&&
        c?.med!==undefined)
@@ -1011,7 +1024,11 @@ export function cardWriter(input:SaveCardEditorInput,mode:"PLAYER"|"PREVIEW"|"LO
    await titleOpportunityDefenders(tx,input,week,opportunityMatches.flatMap(({slotId,payload})=>
     payload.titleOpportunityDefence?[{id:payload.titleOpportunityId!,slotId,
      people:payload.participants.map(person=>person.personId)}]:[]));
-   const guests=new Set(rows.filter(r=>r.guest).map(r=>r.person_id));
+   const guests=new Set(rows.filter(r=>r.guest||r.founding_guest).map(r=>r.person_id));
+   if(rows.some(row=>row.founding_guest)&&segments.some(s=>
+    (s.payload as {kind?:unknown}).kind==="VIDEO_PACKAGE"&&
+    readCardParticipants(s.payload).some(p=>guests.has(p.personId))))
+    throw Error("The founding guest agreement covers live appearances only.");
    if(guests.size&&(
     segments.some(s=>appearancesFromSlots([s.payload]).some(p=>guests.has(p.personId))&&
       !["PROMO","INTERVIEW","CHALLENGE","CONFRONTATION","CELEBRATION","INTERRUPTION"].includes(
