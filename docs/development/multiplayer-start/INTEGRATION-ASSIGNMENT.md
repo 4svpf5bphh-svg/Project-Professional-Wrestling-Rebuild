@@ -28,3 +28,9 @@ Single agent, local focused tests first; no repeated planning/research, no unnec
 - [x] Private, bounded and removable dossier portraits, authenticated image retrieval and approved art protection.
 - [x] Signed 320/390 Chromium, two founders through Week 7, focused suites and database measurements.
 - Hosted gate status follows the exact remote SHA in GitHub Actions. See [evidence and handover](EVIDENCE.md) for both workflows and matched annual comparison. Keep owner-only decisions separate.
+
+## Retained portrait follow-up
+
+- [x] Reconcile the exact 94-person slate with the existing audit.
+- [x] Confirm zero overlap with the separate 18-file manifest and integrate the approved Super Crazy portrait.
+- [ ] Source and verify photos for the 93 wrestlers in the [portrait handover](../CURRENT.md#retained-wrestler-portraits--artwork-handover).

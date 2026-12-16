@@ -1542,5 +1542,13 @@
     "author": "Earl Gardner",
     "licence": "CC BY-SA 2.0",
     "transformation": "Cropped and resized to portrait WebP"
+  },
+  "person-0308": {
+    "path": "/assets/approved-portraits/person-0308-f8c2e3649b05.webp",
+    "sha256": "f8c2e3649b05dccfc18cbb78afa1f7a3b7e3d39c30be96bacfe926ead9366c65",
+    "source": "https://commons.wikimedia.org/wiki/File:Super_Crazy_2017.jpg",
+    "author": "Mike Kalasnik",
+    "licence": "CC BY-SA 2.0",
+    "transformation": "Cropped and resized to portrait WebP"
   }
 }

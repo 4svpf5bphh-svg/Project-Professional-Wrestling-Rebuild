@@ -162,13 +162,20 @@ test("verified existing Genesis ring-name changes reuse the exact photographer s
 
 
 test("every adopted stable-ID overlay matches explicit approval and exact bytes",()=>{
- const paths=["OWNER-APPROVAL-20261215.json","OWNER-APPROVAL-VIKINGO.json"];
+ const paths=[
+  "OWNER-APPROVAL-20261215.json",
+  "OWNER-APPROVAL-VIKINGO.json",
+  "OWNER-APPROVAL-FINAL-RETAINED.json"
+ ];
  const approvals=paths.flatMap(path=>JSON.parse(readFileSync("docs/development/mpr10-1/portraits/"+path,"utf8")).items) as {stable_id:string;sha256:string;approved:boolean}[];
  const overlays=JSON.parse(readFileSync("src/ui/approved-portrait-overlays.json","utf8")) as Record<string,{sha256:string;path:string}>;
- assert.equal(approvals.filter(a=>a.approved).length,193);
- assert.equal(Object.keys(overlays).length,193);
+ const approved=approvals.filter(a=>a.approved);
+ assert.equal(approved.length,194);
+ assert.equal(new Set(approved.map(a=>a.stable_id)).size,194);
+ assert.equal(Object.keys(overlays).length,194);
+ assert.equal(new Set(Object.values(overlays).map(entry=>entry.sha256)).size,194);
  const credits=readFileSync("apps/web/public/approved-portrait-credits.html","utf8");
- for(const a of approvals.filter(a=>a.approved)){
+ for(const a of approved){
   const overlay=approvedPortraitOverlay(a.stable_id);
   assert.ok(overlay,a.stable_id);
   assert.equal(overlay.sha256,a.sha256,a.stable_id);

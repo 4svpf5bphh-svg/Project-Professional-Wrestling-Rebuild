@@ -1,3 +1,7 @@
+## Retained wrestler portraits · isolated artwork checkpoint
+
+Reconciled all 94 retained stable IDs to the portrait audit. Integrated the owner-approved Super Crazy crop, verified zero overlap with the 18 private approvals, recorded 93 unresolved identities individually, and used existing stable IDs in the three portrait calls that previously received names alone. See [the handover](CURRENT.md#retained-wrestler-portraits--artwork-handover) for verification, the separate 18-file archive and outstanding access.
+
 ## MPR11 visiting champions · 16 December 2026
 
 The signed TV recovery, all ten starting pairs including the 94 retained people, WebKit, iPhone and affiliated title defence checks passed at 582c0c63. Run 49757861942 exposed a direct-contract regression in championship-creation-postgres.test.ts. Restore the existing home appearance rule and apply the additional conflict check only to inherited parent rights. Keep the original assertions for dates remaining, exhausted dates, affiliate defence and expiry. Check the hosted result for this tip before release. No changes to booking authority, live data, deployment or World Lock scheduling.

@@ -96,10 +96,10 @@ export function createMatchBroadcast(match:EditorMatch,
    const panel=document.createElement("div");panel.className="ppw-broadcast-side";
    panel.dataset.side=String(i+1);
    // Only a handful of on-screen portraits, even for large teams.
-   const visible=side.slice(0,dense?2:side.length);
+   const visible=match.teams[i].filter(person=>person!==null).slice(0,dense?2:side.length);
    const portraitRow=document.createElement("div");portraitRow.className="ppw-broadcast-portraits";
-   for(const personName of visible){
-    const photo=createWrestlerPortrait(personName,160);
+   for(const [index,person] of visible.entries()){
+    const photo=createWrestlerPortrait(side[index],160,person.personId);
     if(photo){photo.loading="lazy";photo.classList.add("ppw-broadcast-portrait");
      photo.onerror=()=>photo.remove();portraitRow.append(photo);}
    }
@@ -141,7 +141,7 @@ export function createAngleBroadcast(segment:EditorSegment,
   const name=nameFor(person);
   const performer=document.createElement("div");
   performer.className="ppw-angle-broadcast-person";
-  const photo=createWrestlerPortrait(name,160);
+  const photo=createWrestlerPortrait(name,160,person.personId);
   if(photo){photo.loading="lazy";photo.classList.add("ppw-broadcast-portrait");
    photo.onerror=()=>photo.remove();performer.append(photo);}
   performer.append(span("ppw-broadcast-side-name",name));headline.append(performer);

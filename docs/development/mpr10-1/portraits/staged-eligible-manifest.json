@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "updatedAt": "2026-12-15T11:46:31.040Z",
-  "count": 194,
+  "count": 195,
   "files": [
     {
       "stable_id": "person-0385",
@@ -3882,6 +3882,32 @@
       "identity_confidence": "high",
       "status": "ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL",
       "approved": false
+    },
+    {
+      "stable_id": "person-0308",
+      "name": "Super Crazy",
+      "track": "missing",
+      "preferred_filename": "super-crazy-portrait.webp",
+      "local_file": "docs/development/mpr10-1/portraits/staged-eligible/super-crazy-portrait.webp",
+      "sha256": "f8c2e3649b05dccfc18cbb78afa1f7a3b7e3d39c30be96bacfe926ead9366c65",
+      "width": 480,
+      "height": 624,
+      "bytes": 31658,
+      "status": "ELIGIBLE_LOCAL_FILE_PENDING_APPROVAL",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Super_Crazy_2017.jpg",
+      "author": "Mike Kalasnik",
+      "licence": "CC BY-SA 2.0",
+      "rights_evidence": "COMMONS_FREE_LICENCE:CC BY-SA 2.0",
+      "identity_confidence": "high",
+      "approved": false,
+      "original_path_at_base": "apps/web/public/assets/legends/super-crazy-0-portrait.webp",
+      "original_sha256": "fa3aee06c36f8b31163577110d6b675f77ba239f74fd58d7ead567b3d408ee71",
+      "crop": {
+        "left": 80,
+        "top": 54,
+        "width": 400,
+        "height": 520
+      }
     }
   ]
 }

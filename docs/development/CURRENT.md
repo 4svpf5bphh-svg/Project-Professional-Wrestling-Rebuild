@@ -1,3 +1,15 @@
+## Retained wrestler portraits · artwork handover
+
+The artwork branch starts at beta checkpoint `d30a32dbc8c1ee550add902f4bf0bb23f2bf1108`. The [retained-roster slate](multiplayer-start/OWNER-DECISIONS.md) and the portrait audit match on all 94 stable IDs. The [worklist](mpr10-1/portraits/FINAL-RETAINED-WORKLIST.csv) records each identity, its latest source lead, and the remaining work.
+
+Super Crazy (`person-0308`) has a visually verified, explicitly approved 480 × 624 WebP (31,658 bytes) integrated as the 194th overlay. The [contact sheet](mpr10-1/portraits/contact-sheets/final-retained.webp) shows the bundled crop. Its [source and checksum](mpr10-1/portraits/staged-eligible-manifest.json) identify Mike Kalasnik’s CC BY-SA 2.0 in-ring photograph from the beta’s checked-in Legend fallback. The owner ZIP overwrites the Legend path during a build, so the recorded source hash refers to the checkout at the beta checkpoint. The other 93 still need suitable retrievable photos. Wikimedia access received HTTP 403 and the published Cloud configuration rejected the requested domain grant.
+
+The separate 18-WebP archive is tracked under the [existing owner import handover](mpr10-1/portraits/FINAL-OWNER-IMPORT.md). Its archive SHA-256 is `67c0c01644dc592e1e1b7fd55348bef57d60b3b0e51083e56fb5d9d54bad41f7`. The supplied private manifest confirms 18 unique approved stable IDs and zero overlap with the 94-person slate. The private manifest and artwork stay with the separate patch. Vikingo was added separately and is already among the 193 beta overlays.
+
+The Contract Desk offer list and match and angle previews now pass their existing person IDs to the shared portrait resolver. No roster data, Neon queries, or release configuration changed.
+
+Verification passed 42 focused tests, including the authentic 643-person Genesis export and all ten founder pairs, TypeScript, and the release build. Local Chromium loaded the exact file in contract offers, match and angle previews at 320 and 390 px. The 193 prior overlays and their assets match the beta checkpoint, and all 194 overlay hashes and paths are unique.
+
 ## MPR11 visiting champions · 16 December 2026
 
 The signed TV recovery, all ten starting pairs including the 94 retained people, WebKit, iPhone and affiliated title defence checks passed at 582c0c63. Run 49757861942 exposed a direct-contract regression in championship-creation-postgres.test.ts. Restore the existing home appearance rule and apply the additional conflict check only to inherited parent rights. Keep the original assertions for dates remaining, exhausted dates, affiliate defence and expiry. Check the hosted result for this tip before release. No changes to booking authority, live data, deployment or World Lock scheduling.

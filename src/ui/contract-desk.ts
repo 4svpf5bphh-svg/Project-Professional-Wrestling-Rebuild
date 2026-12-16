@@ -288,7 +288,7 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
    }
    for(const o of view.offers){
     const row=el("div","ppw-contract-request");
-    const portrait=createWrestlerPortrait(o.person_name,160);
+    const portrait=createWrestlerPortrait(o.person_name,160,o.person_id);
     if(portrait){portrait.classList.add("ppw-contract-offer-portrait");
      portrait.onerror=()=>portrait.remove();row.append(portrait);}
     const copy=el("div","ppw-contract-offer-copy");
