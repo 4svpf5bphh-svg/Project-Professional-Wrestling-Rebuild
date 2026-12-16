@@ -46,7 +46,7 @@ type PersonRow={
  exclusive_to:string|null;other_contracts:number;active_contracts:number;
  future_contracts:number;next_future_start:number|null;
  future_exclusive_to:string|null;
- can_approach:boolean;pending_offer:boolean;estimated_value:number|null;
+ can_approach?:boolean;pending_offer:boolean;estimated_value:number|null;
  ct?:string[]|null;
  med:number|null;
  stamina:number|null;fatigue:number|null;weekly_service_capacity:number|null;commitments?:CompactSignedCommitment[]|null;
@@ -208,7 +208,8 @@ export async function readWrestlerDirectory(
     ${f.view==="MARKET"?"p.stamina,p.fatigue,p.weekly_service_capacity,contracts.commitments,p.biological_age,p.development_aptitude,":""}
     p.in_ring_quality,p.portable_gimmick_id AS gid,p.default_alignment,
     aligned.alignment AS active_alignment,
-    interest.score AS it,approach.allowed AS can_approach,
+    interest.score AS it,
+    ${f.view==="MARKET"?"approach.allowed AS can_approach,":""}
     ${f.view==="ROSTER"?"(SELECT a.cleared_week_index FROM ppw_medical_absences a "+
      "WHERE a.world_id=p.world_id AND a.person_id=p.person_id "+
      "AND a.status='ACTIVE' AND a.injured_week_index<$3 "+

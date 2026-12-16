@@ -6,7 +6,9 @@ Local verification passed the signed Dynasty journey on freshly migrated Postgre
 
 Hosted authentic Genesis passed on `475a665320a34094ec03ded52d1afc7d6e1f68d1`, including the 52-week calendar certification, signed two-manager partnerships, and the five-manager consent and handover checks. The rebuild passed Dynasty and then exposed a stale Right Hand assertion for pre-rotation prose. The Week 2 fixture now checks Brick's exact current advice and retains the certified 82 show and 92 match crowd-response checks. [Authentic Genesis](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/49826302632) · [Rebuild with the Right Hand failure](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/49826272137)
 
-The signed Right Hand journey and all six focused Right Hand tests passed locally against disposable PostgreSQL. The next rebuild includes both regression corrections.
+The signed Right Hand journey and all six focused Right Hand tests passed locally against disposable PostgreSQL. Both signed regressions passed on `2b5650a71df3d25a607a32ad6d8b750a8ccb82fe`. The WebKit job and signed iPhone refinement also passed. [Hosted rebuild](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/49830318658)
+
+That rebuild reproduced 21,025 SQL result bytes against the 20,500-byte Home-plus-roster limit in the 643-person mobile session. The signing eligibility flag now travels in Market rows only. Local PostgreSQL passed the original per-view ceilings and completed all six views in 15 queries, returning 86 rows and 46,928 SQL result bytes. Roster, Market and Industry integration checks and TypeScript also passed.
 
 ## MPR11.1 signed Results and archive verification
 
