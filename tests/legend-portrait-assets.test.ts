@@ -1,6 +1,8 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {existsSync,readFileSync} from "node:fs";
+import {createHash} from "node:crypto";
+import {approvedPortraitOverlay} from "../src/ui/approved-portrait-overlays.js";
 import {LEGEND_PORTRAIT_ASSETS,legendPortraitSource} from "../src/ui/legend-portrait-assets.js";
 import {LEGENDS_CATALOGUE} from "../src/domain/legends-catalogue.js";
 import {portraitSource} from "../src/ui/wrestler-portrait.js";
@@ -11,10 +13,17 @@ test("static Legend photographs follow immutable person IDs across roster transf
   assert.ok(LEGENDS_CATALOGUE.some(x=>x.id===id.split(":")[1]));
   assert.match(source,/^\/assets\/legends\/[a-z0-9-]+-portrait\.webp$/);
   assert.ok(existsSync("apps/web/public"+source),id+" must reference a real file");
-  assert.equal(legendPortraitSource(id),source);
-  assert.equal(portraitSource("Changed Ring Name",220,id),source);
+  const restored=approvedPortraitOverlay(id);
+  const resolved=restored?.path??source;
+  if(restored){
+   assert.ok(existsSync("apps/web/public"+resolved));
+   assert.equal(createHash("sha256").update(readFileSync("apps/web/public"+resolved)).digest("hex"),restored.sha256);
+  }
+  assert.equal(legendPortraitSource(id),resolved);
+  assert.equal(portraitSource("Changed Ring Name",220,id),resolved);
  }
  assert.equal(legendPortraitSource("unrelated-id"),null);
+ assert.equal(legendPortraitSource("person-0385"),null,"An approved ordinary portrait is not a Legend or a private-upload restriction");
  assert.equal(legendPortraitSource("legend:unknown:0"),null);
 });
 test("a two-person Road Warriors original produces two distinct identities together",()=>{

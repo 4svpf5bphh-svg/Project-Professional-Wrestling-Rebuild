@@ -1,5 +1,8 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {createHash} from "node:crypto";
+import {approvedPortraitOverlay} from "../src/ui/approved-portrait-overlays.js";
 import {portraitCredit,portraitSource} from "../src/ui/wrestler-portrait.js";
 test("verified wrestler portraits use credited Commons sources",()=>{
  for(const name of ["Roman Reigns","Cody Rhodes","Rhea Ripley","CM Punk","Will Ospreay","Jon Moxley","Bryan Danielson","Adam Page","AJ Styles","Kazuchika Okada","Mercedes Moné","Samoa Joe","Hiroshi Tanahashi","Bianca Belair","Sami Zayn","John Cena"]){
@@ -155,4 +158,22 @@ test("verified existing Genesis ring-name changes reuse the exact photographer s
   assert.equal(portraitSource(genesis),portraitSource(current),genesis);
  }
  assert.notDeepEqual(portraitCredit("Paige"),portraitCredit("Kenzie Paige"));
+});
+
+
+test("every adopted stable-ID overlay matches explicit approval and exact bytes",()=>{
+ const paths=["OWNER-APPROVAL-20261215.json","OWNER-APPROVAL-VIKINGO.json"];
+ const approvals=paths.flatMap(path=>JSON.parse(readFileSync("docs/development/mpr10-1/portraits/"+path,"utf8")).items) as {stable_id:string;sha256:string;approved:boolean}[];
+ const overlays=JSON.parse(readFileSync("src/ui/approved-portrait-overlays.json","utf8")) as Record<string,{sha256:string;path:string}>;
+ assert.equal(approvals.filter(a=>a.approved).length,193);
+ assert.equal(Object.keys(overlays).length,193);
+ const credits=readFileSync("apps/web/public/approved-portrait-credits.html","utf8");
+ for(const a of approvals.filter(a=>a.approved)){
+  const overlay=approvedPortraitOverlay(a.stable_id);
+  assert.ok(overlay,a.stable_id);
+  assert.equal(overlay.sha256,a.sha256,a.stable_id);
+  assert.ok(credits.includes(`id="${a.stable_id}"`),"Attribution entry: "+a.stable_id);
+  assert.equal(createHash("sha256").update(readFileSync("apps/web/public"+overlay.path)).digest("hex"),a.sha256,a.stable_id);
+  assert.equal(portraitSource("Unknown display name",220,a.stable_id),overlay.path,a.stable_id);
+ }
 });

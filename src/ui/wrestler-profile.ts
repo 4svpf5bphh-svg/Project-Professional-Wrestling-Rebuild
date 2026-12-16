@@ -1,4 +1,5 @@
 import {legendPortraitSource} from "./legend-portrait-assets.js";
+import {approvedPortraitOverlay} from "./approved-portrait-overlays.js";
 import {MAX_PRIVATE_PORTRAIT_INPUT,MAX_PRIVATE_PORTRAIT_SLOTS} from "../domain/private-portrait.js";
 import {careerLine,workingLine} from "../domain/career-episodes.js";
 import {factRows,disclosure} from "./talent-facts.js";
@@ -226,11 +227,12 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
    titles.append(belt,championshipNames);identity.append(titles);
   }
   hero.append(portrait,identity);
-  if(!custom&&portraitCredit(view.name)){
+  const approved=approvedPortraitOverlay(personId);
+  if(!custom&&(approved||portraitCredit(view.name))){
    // Required CC attribution stays accessible without the distracting
    // full-width credit line on every wrestler dossier.
    const credit=el("a","ppw-profile-photo-credit-icon","ⓘ") as HTMLAnchorElement;
-   credit.href="/portrait-credits.html";credit.target="_blank";
+   credit.href=approved?"/approved-portrait-credits.html#"+encodeURIComponent(personId):"/portrait-credits.html";credit.target="_blank";
    credit.rel="noopener noreferrer";credit.setAttribute("aria-label","Photograph credits and licences");
    hero.append(credit);
   }

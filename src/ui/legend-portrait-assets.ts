@@ -57,5 +57,6 @@ export const LEGEND_PORTRAIT_ASSETS: Readonly<Record<string,string>> = Object.fr
   ...(LEGENDS_EXPANSION_RELEASED?reviewedLegendPortraits():{}),
 });
 export function legendPortraitSource(personId?:string|null):string|null {
-  return personId ? approvedPortraitOverlay(personId)?.path ?? LEGEND_PORTRAIT_ASSETS[personId] ?? null : null;
+  return personId && Object.hasOwn(LEGEND_PORTRAIT_ASSETS,personId)
+    ? approvedPortraitOverlay(personId)?.path ?? LEGEND_PORTRAIT_ASSETS[personId] ?? null : null;
 }
