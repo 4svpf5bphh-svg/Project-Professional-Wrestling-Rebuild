@@ -1,6 +1,6 @@
 ## MPR11.1 milestone 2 · Make later weeks readable and competitive
 
-Implemented one-edition Media and archive reads, accessible result, reply and championship controls, deterministic fallback copy, and an active-human rival comparison. The run-in trace confirmed Standard and Hardcore compatibility and corrected the option shown for unsupported stipulations. Signed Week 9 recovery and matched Week 6 measurement evidence are recorded in [verification](multiplayer-start/MPR11-1-VERIFICATION.md). Check exact-tip hosted workflows before the owner opens beta preparation.
+Implemented one-edition Media and archive reads, accessible result, reply and championship controls, deterministic fallback copy, and an active-human rival comparison. The run-in trace confirmed Standard and Hardcore compatibility and corrected the option shown for unsupported stipulations. Signed Week 9 recovery and matched Week 6 measurement evidence are recorded in [verification](multiplayer-start/MPR11-1-VERIFICATION.md). The follow-up keeps the rival selector mounted through selection so it retains keyboard focus and adds a signed off-air result reveal. Check exact-tip hosted workflows before the owner opens beta preparation.
 
 ## MPR11.1 milestone 1 · Reach the first show
 

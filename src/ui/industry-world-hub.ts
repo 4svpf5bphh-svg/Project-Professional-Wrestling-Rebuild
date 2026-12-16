@@ -553,14 +553,8 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
   if(archiveFocus||choiceLabel){
    const target=archiveFocus??choiceLabel;
    archiveFocus=undefined;
-   if(root.classList.contains("ppw-v22-history")||root.querySelector(".ppw-public-comparison")){
-    const trigger=[...root.querySelectorAll<HTMLElement>("[data-choice-label]")]
-     .find(field=>field.dataset.choiceLabel===target)?.querySelector<HTMLElement>(".ppw-choice-trigger");
-    // The native dialog restores focus as it closes, after this render.
-    requestAnimationFrame(()=>{
-     if(trigger?.isConnected)trigger.focus({preventScroll:true});
-    });
-   }
+   if(root.classList.contains("ppw-v22-history"))Array.from(root.querySelectorAll<HTMLElement>("[data-choice-label]"))
+    .find(field=>field.dataset.choiceLabel===target)?.querySelector<HTMLElement>(".ppw-choice-trigger")?.focus({preventScroll:true});
   }
   if(keepFocus&&!focused.isConnected&&document.activeElement===document.body&&
    root.classList.contains("ppw-news-layout")){
@@ -693,8 +687,8 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
       comparison.setAttribute("aria-label","Competitive landscape");
       comparison.append(el("small","ppw-industry-kicker","YOUR COMPETITIVE LANDSCAPE"),
        el("h2","",rival.humanControlled?"Human rivalry":"Closest in media reach"));
-      if(rivals.length>1)comparison.append(archiveChoice("Human rival",rival.promotionId,
-       rivals.map(p=>[p.promotionId,p.name]),id=>{selectedHumanRival=id;render();}));
+      const details=el("div");
+      const broadcasts=view.broadcasts;
       const identity=(p:typeof own)=>{
        const side=el("div",""),brand=promotionBrand(p.name);
        const image=fictionalPromotionLogoSources[brand.key]?createPromotionLogo(brand.key,90):null;
@@ -703,25 +697,37 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
         el("small","",p.homeMarket??"Base unpublished"));
        return side;
       };
-      const matchup=el("div","ppw-public-pair");
-      matchup.append(identity(own),el("em","","VS"),identity(rival));comparison.append(matchup);
-      const ownFormVisible=!view.broadcasts.some(show=>ownUnopened(show.promotionId,show.showId));
-      for(const [label,a,b] of [["Reach rank",own.rank,rival.rank],
-       ["Media reach",own.mediaReach,rival.mediaReach],
-       ["Crowd / 100",ownFormVisible?own.publishedForm?.crowd:null,rival.publishedForm?.crowd],
-       ["Recent shows",own.publishedForm?.shows,rival.publishedForm?.shows]] as const){
-       const line=el("div","ppw-public-line");
-       line.append(el("strong","",String(a??"—")),el("span","",label),el("strong","",String(b??"—")));
-       comparison.append(line);
-      }
-      const last=view.broadcasts.find(show=>show.promotionId===rival.promotionId&&show.publicResults);
-      if(last){
-       const audience=last.audienceFormat==="TV"&&last.householdRating!=null?
-        "TV · "+formatTvRating(last.householdRating)+" rating":last.audienceFormat==="PPV"&&last.ppvBuys!=null?
-         "PPV · "+last.ppvBuys.toLocaleString("en-GB")+" buys":last.offAir?"Live event · Off air":last.audienceFormat===null?"Audience figures unavailable":"Audience pending";
-       comparison.append(el("small","ppw-industry-muted",last.showName+" · "+audience));
-       if(port.publicResults)comparison.append(btn("Read rival results",()=>void readRivalResult(rival.promotionId,last.showId)));
-      }
+      const showComparison=(rival:typeof own)=>{
+       details.replaceChildren();
+       const matchup=el("div","ppw-public-pair");
+       matchup.append(identity(own),el("em","","VS"),identity(rival));details.append(matchup);
+       const ownFormVisible=!broadcasts.some(show=>ownUnopened(show.promotionId,show.showId));
+       for(const [label,a,b] of [["Reach rank",own.rank,rival.rank],
+        ["Media reach",own.mediaReach,rival.mediaReach],
+        ["Crowd / 100",ownFormVisible?own.publishedForm?.crowd:null,rival.publishedForm?.crowd],
+        ["Recent shows",own.publishedForm?.shows,rival.publishedForm?.shows]] as const){
+        const line=el("div","ppw-public-line");
+        line.append(el("strong","",String(a??"—")),el("span","",label),el("strong","",String(b??"—")));
+        details.append(line);
+       }
+       const last=broadcasts.find(show=>show.promotionId===rival.promotionId&&show.publicResults);
+       if(last){
+        const audience=last.audienceFormat==="TV"&&last.householdRating!=null?
+         "TV · "+formatTvRating(last.householdRating)+" rating":last.audienceFormat==="PPV"&&last.ppvBuys!=null?
+          "PPV · "+last.ppvBuys.toLocaleString("en-GB")+" buys":last.offAir?"Live event · Off air":last.audienceFormat===null?"Audience figures unavailable":"Audience pending";
+        details.append(el("small","ppw-industry-muted",last.showName+" · "+audience));
+        if(port.publicResults)details.append(btn("Read rival results",()=>void readRivalResult(rival.promotionId,last.showId)));
+       }
+      };
+      if(rivals.length>1)comparison.append(createChoiceDialog("Human rival",rival.promotionId,
+       rivals.map(p=>({value:p.promotionId,label:p.name})),id=>{
+        const selected=rivals.find(p=>p.promotionId===id);
+        if(!selected)return;
+        selectedHumanRival=id;
+        showComparison(selected);
+       },false,true));
+      comparison.append(details);
+      showComparison(rival);
       const link=el("a","","Compare territories ›") as HTMLAnchorElement;
       link.href="#/business-territories";
       comparison.append(el("small","","12-week form · Only published results count."),link);

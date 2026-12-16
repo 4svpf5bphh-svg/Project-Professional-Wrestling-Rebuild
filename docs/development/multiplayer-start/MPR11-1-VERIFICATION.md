@@ -50,7 +50,7 @@ The Wire starts with 9 selected stories, down from 110 returned in the original 
 
 The two-founder signed Chromium journey passed at 320 and 430 CSS pixels. It covered setup, guest preview and signing, competing broadcaster bids, the first TV and live obligations, a fortnightly off week, six certified player shows, the Week 6 Wire and Week 1 archive, and the losing founder's Week 7 bid and first certified TV rating in Week 9. Both Ready commands left the World week unchanged. The disposable host observed zero server-side provider requests.
 
-The separate signed promoter exchange passed at 390 CSS pixels. Both managers saw the published reply and its parent. The reply disclosure measured at least 44 × 44 CSS pixels and remained actionable. Media and championship extent checks used 320 and 390 CSS pixels. TypeScript and the release build ran locally, and the build verified the existing approved media and portraits.
+The separate signed promoter exchange passed at 390 CSS pixels. Both managers saw the published reply and its parent. The reply disclosure measured at least 44 × 44 CSS pixels and remained actionable. Media and championship extent checks used 320 and 390 CSS pixels. The combined focused run passed 165 tests. The multi-manager selector keeps keyboard focus while switching between all four rival promotions at 320 CSS pixels. TypeScript and the release build ran locally, and the build verified the existing approved media and portraits.
 
 - [Preparation at 430 px](mpr11-1-screens/preparation-430.png)
 - [Market at 320 px](mpr11-1-screens/market-320.png)

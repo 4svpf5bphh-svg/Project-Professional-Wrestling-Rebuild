@@ -274,6 +274,14 @@ test("founding offices compete for partners and use all three guest dates",async
    await loser.page.goto(host.origin+"/#/industry");
    await expect(loser.page.getByRole("region",{name:"Competitive landscape"})).toContainText("Human manager");
    await capture(loser.page,"human-rival-"+loser.page.viewportSize()!.width);
+   // The losing founder's off-air card has a report without an intro film.
+   await loser.page.goto(host.origin+"/#/home");
+   await loser.page.locator(".ppw-home-recent-show:not([data-ppw-upcoming-show])").first().click();
+   await expect(loser.page.getByRole("heading",{name:"Show Results"})).toBeVisible();
+   await expect(loser.page.locator(".ppw-result-entry")).toHaveCount(0);
+   await loser.page.getByRole("button",{name:"Reveal next segment"}).click();
+   await expect(loser.page.locator(".ppw-result-entry")).toHaveCount(1);
+   await capture(loser.page,"revealed-live-results-"+loser.page.viewportSize()!.width);
    await page.goto(host.origin+"/#/news");
    await expect(page.locator(".ppw-news-edition-clock")).toHaveText("YEAR 1 · WEEK 6");
    await capture(page,"media-week-six-"+page.viewportSize()!.width);
