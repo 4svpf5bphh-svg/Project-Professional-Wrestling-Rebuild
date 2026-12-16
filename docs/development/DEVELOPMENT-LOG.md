@@ -1,3 +1,7 @@
+## MPR11.1 milestone 1 · Reach the first show
+
+Added signing-week Talent Market ordering, a shorter founding signup, private prep bid status and guest dossier previews, and calendar-driven Home show obligations. See [verification](multiplayer-start/MPR11-1-VERIFICATION.md). Milestone 2, signed evidence and exact-tip gates are in progress.
+
 ## Retained wrestler portraits · licensed crops and promotion sources
 
 ## 2026-12-16 · MPR11 final owner roster and private portraits

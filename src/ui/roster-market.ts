@@ -60,7 +60,7 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
  const focus=recruitmentFocus&&recruitmentFocus.personId.length<=200?
   recruitmentFocus:undefined;
  let filter:DirectoryFilter={view:initialView,search:focus?.name.slice(0,70)??"",division:"ALL",
-  availability:"ALL",role:"ALL",contract:"ALL",interest:"ALL",sort:initialView==="MARKET"?"INTEREST":"NAME",minPopularity:undefined,limit:25,offset:0};
+  availability:"ALL",role:"ALL",contract:"ALL",interest:"ALL",sort:initialView==="MARKET"?"OPPORTUNITIES":"NAME",minPopularity:undefined,limit:25,offset:0};
  let view:WrestlerDirectoryData|null=null,error="",success="",loading=false,
   // A failed network response keeps this wrestler's idempotent retry token,
   // but cannot reuse it for another wrestler's entirely different offer.
@@ -694,7 +694,7 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
    ["PAY_HIGH","Wage: highest"],["FEE_LOW","Appearance fee: lowest"],
    ["FEE_HIGH","Appearance fee: highest"]
   ] as const:[
-   ["INTEREST","Interest: strongest"],["NAME","Name"],
+   ["OPPORTUNITIES","Best opportunities"],["INTEREST","Interest: strongest"],["NAME","Name"],
    ["POPULARITY","Popularity"],["RECOGNITION","Recognition"],
    ["MOMENTUM","Momentum"],["OVERNESS","Overness"],["VALUE","Value: lowest"]
   ] as const;
@@ -710,7 +710,7 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
   }else{
    // Division already has direct chips. Retain a single compact sort control
    // and reveal additional filters only when the manager asks for them.
-   const sortField=createChoiceDialog("Sort by",filter.sort??"INTEREST",sortOptions.map(([value,label])=>({value,label})),
+   const sortField=createChoiceDialog("Sort by",filter.sort??"OPPORTUNITIES",sortOptions.map(([value,label])=>({value,label})),
     sort=>{restoreSortFocus=true;pick({sort:sort as DirectoryFilter["sort"]});});
    sortRow.append(sortField);
    const more=btn(quickFiltersOpen?"Less filters":"More filters",()=>{quickFiltersOpen=!quickFiltersOpen;render();root.querySelector<HTMLButtonElement>(".ppw-v22-filter-toggle")?.focus({preventScroll:true});});
@@ -785,7 +785,7 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
   refinements.append(advanced);
   const clear=btn("Clear filters",()=>{
    filter={...filter,search:"",division:"ALL",role:"ALL",contract:"ALL",
-    availability:"ALL",interest:"ALL",sort:filter.view==="ROSTER"?"NAME":"INTEREST",
+    availability:"ALL",interest:"ALL",sort:filter.view==="ROSTER"?"NAME":"OPPORTUNITIES",
     minPopularity:undefined,minOverness:undefined,
     minRecognition:undefined,minMomentum:undefined,
     minInRing:undefined,minCraft:undefined,minPresentation:undefined,offset:0};
@@ -952,7 +952,7 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
     context:filter.view,label}));
    const terms=el("div","ppw-market-summary");
    terms.append(el("span","ppw-directory-interest","Interest · "+p.interest.replaceAll("_"," ").toLowerCase()));
-   const marketSort=filter.sort??"INTEREST";
+   const marketSort=filter.sort??"OPPORTUNITIES";
    const marketMetric=marketSort==="VALUE"?"Value · "+(p.estimatedWeeklyValue==null?"—":money(p.estimatedWeeklyValue)+"/wk"):
     marketSort==="RECOGNITION"?"Recognition · "+(p.recognition==null?"—":Math.round(p.recognition)):
     marketSort==="POPULARITY"?"Popularity · "+(p.popularity==null?"—":Math.round(p.popularity)):

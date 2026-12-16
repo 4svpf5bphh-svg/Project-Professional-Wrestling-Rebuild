@@ -17,7 +17,7 @@ import {purchasedDateLimits,maxExclusiveTermWeeks,unpackSignedCommitments,expiri
 import {worldStaff} from "../domain/world-staff.js";
 import {weekDateRangeSql} from "./week-date-sql.js";
 export type DirectoryView="ROSTER"|"MARKET";
-export type DirectorySort="ROLE"|"NAME"|"POPULARITY"|"RECOGNITION"|"MOMENTUM"|"OVERNESS"|"VALUE"|"PAY_LOW"|"PAY_HIGH"|"FEE_LOW"|"FEE_HIGH"|"DATES_LOW"|"DATES_HIGH"|"EXPIRY"|"INTEREST";
+export type DirectorySort="ROLE"|"NAME"|"POPULARITY"|"RECOGNITION"|"MOMENTUM"|"OVERNESS"|"VALUE"|"PAY_LOW"|"PAY_HIGH"|"FEE_LOW"|"FEE_HIGH"|"DATES_LOW"|"DATES_HIGH"|"EXPIRY"|"INTEREST"|"OPPORTUNITIES";
 export type DirectoryDivision="ALL"|"MEN"|"WOMEN"|"MANAGERS";
 export type MarketAvailability="ALL"|"APPROACHABLE"|"FREE_AGENT"|"NON_EXCLUSIVE";
 export type DirectoryRole="ALL"|SignedRole;
@@ -46,7 +46,7 @@ type PersonRow={
  exclusive_to:string|null;other_contracts:number;active_contracts:number;
  future_contracts:number;next_future_start:number|null;
  future_exclusive_to:string|null;
- pending_offer:boolean;estimated_value:number|null;
+ can_approach:boolean;pending_offer:boolean;estimated_value:number|null;
  ct?:string[]|null;
  med:number|null;
  stamina:number|null;fatigue:number|null;weekly_service_capacity:number|null;commitments?:CompactSignedCommitment[]|null;
@@ -60,7 +60,7 @@ export function validateDirectoryFilter(f:DirectoryFilter){
   (f.role!==undefined&&f.role!=="ALL"&&!isSignedRole(f.role))||
   !["ALL","EXCLUSIVE","LIMITED_NON_EXCLUSIVE"].includes(f.contract??"ALL")||
   !["ALL","OPEN_PLUS","INTERESTED_PLUS"].includes(f.interest??"ALL")||
-  !["ROLE","NAME","POPULARITY","RECOGNITION","MOMENTUM","OVERNESS","VALUE","PAY_LOW","PAY_HIGH","FEE_LOW","FEE_HIGH","DATES_LOW","DATES_HIGH","EXPIRY","INTEREST"].includes(f.sort??"NAME")||
+  !["ROLE","NAME","POPULARITY","RECOGNITION","MOMENTUM","OVERNESS","VALUE","PAY_LOW","PAY_HIGH","FEE_LOW","FEE_HIGH","DATES_LOW","DATES_HIGH","EXPIRY","INTEREST","OPPORTUNITIES"].includes(f.sort??"NAME")||
   !Number.isSafeInteger(f.offset??0)||(f.offset??0)<0||(f.offset??0)>1000||
   !Number.isSafeInteger(f.limit??25)||(f.limit??25)<1||(f.limit??25)>40||
   typeof (f.search??"")!=="string"||(f.search??"").length>70)
@@ -70,9 +70,10 @@ export function validateDirectoryFilter(f:DirectoryFilter){
    throw new Error("Invalid talent attribute threshold");
  return {...f,search:(f.search??"").trim(),division:f.division??"ALL",
   availability:f.availability??"ALL",role:f.role??"ALL",contract:f.contract??"ALL",
-  interest:f.interest??"ALL",sort:f.sort??"NAME",
+  interest:f.interest??"ALL",sort:f.sort??(f.view==="MARKET"?"OPPORTUNITIES":"NAME"),
   offset:f.offset??0,limit:f.limit??25};
 }
+// Keep the signing-week test and expiring-exclusive window aligned with contract economics.
 const sortSql:Record<DirectorySort,string>={
  ROLE:"CASE "+directoryRoleSql+" WHEN 'MAIN_EVENT' THEN 0 WHEN 'UPPER_CARD' THEN 1 WHEN 'MID_CARD' THEN 2 WHEN 'LOWER_CARD' THEN 3 WHEN 'ENHANCEMENT_TALENT' THEN 4 WHEN 'DEVELOPMENTAL' THEN 5 WHEN 'SPECIAL_ATTRACTION' THEN 6 ELSE 7 END,p.popularity DESC,p.name ASC",
  RECOGNITION:"p.recognition DESC NULLS LAST,p.name ASC",
@@ -80,6 +81,7 @@ const sortSql:Record<DirectorySort,string>={
  DATES_HIGH:"mine.remaining_dates DESC NULLS LAST,p.name ASC",
  EXPIRY:"mine.expires_week_index ASC NULLS LAST,p.name ASC",
  INTEREST:"interest.score DESC,p.popularity DESC,p.name ASC",
+ OPPORTUNITIES:"approach.allowed DESC,pending_offer ASC,interest.score DESC,p.popularity DESC NULLS LAST,p.name ASC,p.person_id ASC",
  NAME:"p.name ASC,p.person_id ASC",
  POPULARITY:"p.popularity DESC NULLS LAST,p.name ASC,p.person_id ASC",
  MOMENTUM:"p.momentum DESC NULLS LAST,p.name ASC,p.person_id ASC",
@@ -206,7 +208,7 @@ export async function readWrestlerDirectory(
     ${f.view==="MARKET"?"p.stamina,p.fatigue,p.weekly_service_capacity,contracts.commitments,p.biological_age,p.development_aptitude,":""}
     p.in_ring_quality,p.portable_gimmick_id AS gid,p.default_alignment,
     aligned.alignment AS active_alignment,
-    interest.score AS it,
+    interest.score AS it,approach.allowed AS can_approach,
     ${f.view==="ROSTER"?"(SELECT a.cleared_week_index FROM ppw_medical_absences a "+
      "WHERE a.world_id=p.world_id AND a.person_id=p.person_id "+
      "AND a.status='ACTIVE' AND a.injured_week_index<$3 "+
@@ -259,8 +261,8 @@ export async function readWrestlerDirectory(
        AS exclusive_to,
      coalesce(bool_or(c.family='EXCLUSIVE' AND c.start_week_index<=$3+1
       AND c.expires_week_index>=$3+1),false) AS signing_week_exclusive,
-     coalesce(bool_or(c.family='EXCLUSIVE' AND c.start_week_index<=$3
-      AND c.expires_week_index BETWEEN $3+1 AND $3+${OUTSIDE_APPROACH_WEEKS-1}),false) AS expiring_exclusive,
+     min(c.expires_week_index) FILTER(WHERE c.family='EXCLUSIVE' AND c.start_week_index<=$3
+      AND c.expires_week_index >= $3+1) AS incumbent_end,
      count(*) FILTER(WHERE c.promotion_id<>$2
       AND c.start_week_index<=$3)::integer AS other_contracts,
      count(*) FILTER(WHERE c.start_week_index<=$3)::integer AS active_contracts,
@@ -270,11 +272,20 @@ export async function readWrestlerDirectory(
      (array_agg(c.promotion_id ORDER BY c.start_week_index,c.promotion_id)
       FILTER(WHERE c.family='EXCLUSIVE' AND c.start_week_index>$3))[1]
       AS future_exclusive_to
-     ${f.view==="MARKET"?`,jsonb_agg(jsonb_build_array(c.family='EXCLUSIVE',c.remaining_dates,c.start_week_index,c.expires_week_index)) AS commitments`:""}
+     ${f.view==="MARKET"?`,jsonb_agg(jsonb_build_array(c.family='EXCLUSIVE',c.remaining_dates,c.start_week_index,c.expires_week_index) ORDER BY c.expires_week_index,c.start_week_index) AS commitments`:""}
     FROM ${f.view==="MARKET"?"ppw_signed_service_windows":"ppw_contracts"} c WHERE c.world_id=p.world_id
      AND c.person_id=p.person_id AND c.status='SIGNED'
      AND c.expires_week_index >= $3
    ) contracts
+   CROSS JOIN LATERAL (
+    SELECT NOT contracts.signing_week_exclusive OR (
+     contracts.incumbent_end IS NOT NULL AND contracts.incumbent_end < $3+${OUTSIDE_APPROACH_WEEKS}
+     AND NOT EXISTS (
+      SELECT FROM jsonb_array_elements(${f.view==="MARKET"?"contracts.commitments":"'[]'::jsonb"}) AS service(commitment)
+      WHERE (commitment->>2)::integer <= contracts.incumbent_end+1
+       AND (commitment->>3)::integer >= contracts.incumbent_end+1
+     )) AS allowed
+   ) approach
    CROSS JOIN LATERAL (
     SELECT LEAST(100,GREATEST(0,round(
       58.0
@@ -301,13 +312,13 @@ export async function readWrestlerDirectory(
      THEN mine.role_expectation ELSE ${directoryRoleSql} END)=$14)
     AND ($15::text='ALL' OR mine.family=$15)
     AND ($16::text='ALL' OR ($16='OPEN_PLUS' AND
-      interest.score>=40 AND (contracts.exclusive_to IS NULL OR contracts.signing_week_exclusive IS FALSE OR contracts.expiring_exclusive)) OR
-      ($16='INTERESTED_PLUS' AND interest.score>=63 AND (contracts.exclusive_to IS NULL OR contracts.signing_week_exclusive IS FALSE OR contracts.expiring_exclusive)))
+      interest.score>=40 AND approach.allowed) OR
+      ($16='INTERESTED_PLUS' AND interest.score>=63 AND approach.allowed))
     AND (${f.view==="ROSTER"?
      "mine.contract_id IS NOT NULL AND $11::text IS NOT NULL":
      "mine.contract_id IS NULL"})
     ${f.view==="MARKET"?
-     "AND ($11::text='ALL' OR ($11='APPROACHABLE' AND (contracts.exclusive_to IS NULL OR contracts.signing_week_exclusive IS FALSE OR contracts.expiring_exclusive)) OR ($11='FREE_AGENT' AND contracts.active_contracts=0 AND contracts.future_contracts=0) OR ($11='NON_EXCLUSIVE' AND (contracts.exclusive_to IS NULL OR contracts.signing_week_exclusive IS FALSE) AND contracts.active_contracts>0))":
+     "AND ($11::text='ALL' OR ($11='APPROACHABLE' AND approach.allowed) OR ($11='FREE_AGENT' AND contracts.active_contracts=0 AND contracts.future_contracts=0) OR ($11='NON_EXCLUSIVE' AND (contracts.exclusive_to IS NULL OR contracts.signing_week_exclusive IS FALSE) AND contracts.active_contracts>0))":
      ""}
    ORDER BY ${sortSql[f.sort]}
    LIMIT $12 OFFSET $13`,
@@ -362,9 +373,8 @@ export async function readWrestlerDirectory(
     ...(p.aff?{affiliatedViaParent:true,contractOwnerName:p.aff}:{}),
     roleExpectation:p.role_expectation??null,
     ...(project!==undefined?{development:(typeof project==="boolean"?project:project.paused)?"PAUSED" as const:"ACTIVE" as const}:{}),
-    interest:p.contract_id==null&&p.exclusive_to&&p.exclusive_to!==who.promotionId&&
-     (f.view!=="MARKET"||exclusiveApproachWeek===null&&commitments.some(c=>c.family==="EXCLUSIVE"&&
-      c.startWeekIndex<=now+1&&c.expiresWeekIndex>=now+1))?"UNAVAILABLE":
+    interest:(f.view==="MARKET"?!p.can_approach:
+     p.contract_id==null&&p.exclusive_to&&p.exclusive_to!==who.promotionId)?"UNAVAILABLE":
      p.it===null?"UNKNOWN":p.it>=78?"KEEN":
      p.it>=63?"INTERESTED":p.it>=40?"OPEN_TO_TALKS":
      p.it>=22?"RELUCTANT":"NOT_INTERESTED",

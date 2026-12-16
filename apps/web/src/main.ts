@@ -1160,7 +1160,7 @@ window.addEventListener("ppw:open-backstage",event=>{
   openSection("backstage",undefined,personId,typeof conversationId==="string"?conversationId:undefined,validTopic);
 });
 
-async function loadSession(){
+async function loadSession(joinAfterName=false){
  const sequence=++sessionReadSequence;
  const previous=session;
  session=null;worldPosition=null;revisionProbe=null;shellWeekIndex=0;setActiveRightHand(null);
@@ -1239,7 +1239,7 @@ async function loadSession(){
   account.append(banner);
   updateShellUnread(session.overview);
   if(session.ownerName===null){showOwnerName();return;}
-  if(session.overview.membership!=="ACTIVE"){showJoin();return;}
+  if(session.overview.membership!=="ACTIVE"){await showJoin(joinAfterName);return;}
   if(!session.overview.promotion){showClaim();return;}
   if(session.unseenLegendReveal){
    // A human booker can return after another manager advances the World.
@@ -1412,7 +1412,9 @@ function showOwnerName(){
  submit.className="ppw-access-button";submit.textContent="Enter the wrestling world";
  form.append(name,submit);
  form.onsubmit=async e=>{
-  e.preventDefault();submit.disabled=true;
+  e.preventDefault();
+  if(submit.disabled)return;
+  submit.disabled=true;
   try{
    const saved=await command("/api/profile",{action:"SET_NAME",name:name.value},
     session!.csrfToken) as {displayName:string};
@@ -1420,7 +1422,7 @@ function showOwnerName(){
    const promotion=session!.overview.promotion;
    if(promotion&&!promotion.latestShow&&!(promotion.latestShows?.length))
     showFirstShowGuideFor(promotion.id);
-   await loadSession();
+   await loadSession(true);
   }catch(error){showError(card,error instanceof Error?error.message:"Name could not be saved");}
   finally{submit.disabled=false;}
  };
@@ -1439,10 +1441,17 @@ function showTakeoverBrand(promotionId:string,originalName:string){
  name.setAttribute("aria-label","Promotion name");
  const submit=document.createElement("button");submit.type="submit";
  submit.className="ppw-access-button";submit.textContent="Save promotion name";
- const keep=button("Keep "+originalName,()=>void loadSession());
+ const keep=button("Keep "+originalName,()=>{
+  if(keep.disabled||submit.disabled)return;
+  keep.disabled=submit.disabled=true;
+  void loadSession();
+ });
+ keep.className="ppw-pulse-secondary";
  form.append(name,submit,keep);
  form.onsubmit=async e=>{
-  e.preventDefault();submit.disabled=true;keep.disabled=true;
+  e.preventDefault();
+  if(submit.disabled||keep.disabled)return;
+  submit.disabled=true;keep.disabled=true;
   try{
    await command("/api/promotion-identity",{
     action:"RENAME",promotionId,name:name.value
@@ -1455,13 +1464,14 @@ function showTakeoverBrand(promotionId:string,originalName:string){
  };
  card.append(form);game.replaceChildren(card);
 }
-function showJoin(){
+async function showJoin(joinAfterName:boolean){
  if(!session)return;
  document.documentElement.dataset.ppwScreen="onboarding";
  const card=el("section","ppw-access-panel ppw-v22-access");
- const mark=ppwLogo("ppw-access-mark");mark.alt="";mark.setAttribute("aria-hidden","true");card.append(mark,controlHero("PPW / WORLD INVITATION","ENTER THE\nLOCKER ROOM","Private access. One shared wrestling World.","Join "+session.overview.world.name));
+ const mark=ppwLogo("ppw-access-mark");mark.alt="";mark.setAttribute("aria-hidden","true");card.append(mark,controlHero("PPW / WORLD INVITATION","JOIN THE\nWORLD","Choose a promotion once you join.","Join "+session.overview.world.name));
  card.append(el("p","ppw-access-muted","Your invitation is verified. Join "+session.overview.world.name+" to pick a promotion."));
- const join=button("Join World",async()=>{
+ const joinWorld=async()=>{
+  if(join.disabled)return;
   join.disabled=true;
   try{
    const outcome=await command("/api/join",{requestId:crypto.randomUUID(),
@@ -1477,9 +1487,12 @@ function showJoin(){
     refresh.className+=" ppw-access-refresh";card.append(refresh);
    }
   }
- });
+ };
+ const join=button("Join World",joinWorld);
  card.append(join);
  game.replaceChildren(card);
+ if(joinAfterName&&session.overview.world.preparationWeek&&session.overview.membership==="NONE")
+  await joinWorld();
 }
 function showClaim(){
  if(!session)return;
@@ -1491,7 +1504,7 @@ function showClaim(){
    button("Refresh World",()=>void loadSession()));
  }
  if(session.availablePromotions.some(p=>p.weekly))card.append(el("p","ppw-access-muted",
-  "Compare this week's guarantees before event costs and appearance fees. Meet a board target with 64+ confidence to compete for a higher-tier offer early next season. Both companies must be healthy."));
+  "Compare your roster, cash and weekly commitments before choosing a promotion."));
  let choosing=false;
  for(const p of session.availablePromotions){
   const item=el("div","ppw-access-promotion");

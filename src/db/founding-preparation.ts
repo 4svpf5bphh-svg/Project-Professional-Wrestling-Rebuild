@@ -7,7 +7,12 @@ import {unsuspendedSql} from "./world-access-authorization.js";
 import type {TransactionPool} from "./transaction.js";
 
 export type FoundingGuest={id:string;name:string;division:"MEN"|"WOMEN";terms:OfferTerms};
-export type FoundingOffice={guests:FoundingGuest[];guestId:string|null;bonus:number;weeklyCost:number;pending:number};
+export type FoundingOffice={
+ guests:(FoundingGuest&{popularity?:number;inRingQuality?:number})[];
+ guestId:string|null;bonus:number;weeklyCost:number;pending:number;
+ commercialPending?:("BROADCAST"|"SPONSOR")[];commercialSigned?:("BROADCAST"|"SPONSOR")[];
+ pendingStaff?:number;
+};
 export function callInFavour(pool:TransactionPool,input:{
  worldId:string;playerId:string;promotionId:string;personId:string;expectedRevision:number;requestId:string
 }){

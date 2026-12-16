@@ -22,7 +22,7 @@ test("founding offices compete for partners and use all three guest dates",async
  try{
   await importFoundingGenesis(db.pool,source,["promotion-009","promotion-010"],"CREATE_FRESH_FOUNDING_WORLD");
   const host=await startMilestone8Host(resolve("."),url,worldId,managerId,undefined,rivalManagerId,true);
-  const context=await browser.newContext({ignoreHTTPSErrors:true,isMobile:true,hasTouch:true,viewport:{width:320,height:844}});
+  const context=await browser.newContext({ignoreHTTPSErrors:true,isMobile:true,hasTouch:true,viewport:{width:430,height:844}});
   try{
    type Owner={page:Page;promotionId:string;headers:Record<string,string>};
    async function session(p:Page){
@@ -36,26 +36,18 @@ test("founding offices compete for partners and use all three guest dates",async
     await p.getByRole("textbox",{name:"Private access code"}).fill(accessCode);
     await p.getByRole("button",{name:"Sign in",exact:true}).click();
     await expect.poll(async()=>(await p.request.get(host.origin+"/api/session")).status()).toBe(200);
-    const signed=await session(p);
-    expect(signed.overview?.membership).toBe("NONE");
-    async function onboarding(route:string,state:Awaited<ReturnType<typeof session>>,extra:Record<string,unknown>={}){
-     const result=await p.request.post(host.origin+route,{
-      headers:{origin:host.origin,"x-ppw-csrf":state.csrfToken},
-      data:{requestId:randomUUID(),expectedRevision:state.overview.world.revision,...extra}
-     });
-     expect(result.ok()).toBe(true);
-     expect(await result.json()).toMatchObject({status:"APPLIED"});
-    }
-    await onboarding("/api/join",signed);
-    const joined=await session(p);
-    console.log("Picker sample",JSON.stringify(host.samples.at(-1)));
-    await p.reload();
     await p.getByRole("textbox",{name:"Your manager name"}).fill(playerId===managerId?"Genesis Promoter A":"Genesis Promoter B");
     await p.getByRole("button",{name:"Enter the wrestling world"}).click();
     await expect(p.locator(".ppw-access-promotion").first()).toBeVisible();
+    const joined=await session(p);
+    expect(joined.overview.membership).toBe("ACTIVE");
     expect(joined.availablePromotions).toHaveLength(playerId===managerId?2:1);
     const promotionId=joined.availablePromotions[0].id;
-    await onboarding("/api/claim",joined,{promotionId});
+    await p.getByRole("button",{name:"Run this promotion"}).first().click();
+    const keep=p.getByRole("button",{name:/^Keep /});
+    await expect(keep.or(p.getByRole("navigation",{name:"Promotion navigation"})).first()).toBeVisible();
+    if(await keep.isVisible())await keep.click();
+    await expect(p.getByRole("navigation",{name:"Promotion navigation"})).toBeVisible();
     const state=await session(p);
     expect(state.overview.promotion.id).toBe(promotionId);
     await p.reload();
@@ -136,7 +128,12 @@ test("founding offices compete for partners and use all three guest dates",async
     await p.reload();
     await button(p,"Choose your Right Hand").click();
     await button(p,i?"Choose Syble":"Choose Brick").click();
-    const first=p.locator(".ppw-favour-row button").first();
+    await expect(button(p,"Staff Office")).toBeVisible();
+    await p.getByRole("button",{name:/View dossier · /}).first().click();
+    await expect(p.getByRole("dialog",{name:"Wrestler dossier"})).toBeVisible();
+    expect((await session(p)).overview.promotion.founding.guestId).toBeNull();
+    await p.keyboard.press("Escape");
+    const first=p.getByRole("button",{name:/^Call /}).first();
     await expect(first).toBeVisible();
     await capture(p,"preparation-"+p.viewportSize()!.width);
     await first.click();
@@ -170,7 +167,7 @@ test("founding offices compete for partners and use all three guest dates",async
      expect((await p.request.get(host.origin+path)).status()).toBe(404);
      await p.reload();
     }
-    await button(p,"Meet broadcasters & sponsors").click();
+    await button(p,"Broadcasters & sponsors").click();
     const network=p.getByRole("button",{name:/^Bid for /}).first();
     await expect(network).toBeVisible();
     await network.evaluate(node=>node.scrollIntoView({block:"center",behavior:"instant"}));
@@ -182,6 +179,10 @@ test("founding offices compete for partners and use all three guest dates",async
     measure("Bid and Business",bidStart);
    }
    expect(guests[0]).not.toEqual(guests[1]);
+   for(const o of owners){
+    await o.page.goto(host.origin+"/#/home");
+    await expect(o.page.getByText(/Broadcast · Bid pending/)).toBeVisible();
+   }
    const forbidden=await lender.page.request.post(host.origin+"/api/playtest-week",{
     headers:lender.headers,data:{confirm:"ADVANCE_PREPARATION",week:1,expectedRevision:0}});
    expect(forbidden.status()).toBe(403);
@@ -193,6 +194,13 @@ test("founding offices compete for partners and use all three guest dates",async
    }
    await expect(button(page,"Advance Week")).toBeVisible();
    await capture(page,"week-one-control");
+   for(const o of owners){
+    await o.page.goto(host.origin+"/#/home");
+    await expect(o.page.getByRole("heading",{name:/^(TV|LIVE) SHOW DUE THIS WEEK$/})).toBeVisible();
+    await capture(o.page,"week-one-home-"+o.page.viewportSize()!.width);
+    await o.page.getByRole("button",{name:/Plan this week’s show/}).click();
+    await expect(o.page).toHaveURL(/#\/planner/);
+   }
    const query=(sql:string)=>withSqlClient(db.pool,tx=>tx.query(sql,[worldId]));
    const deals=await query("SELECT promotion_id,airing_day FROM ppw_commercial_deals WHERE world_id=$1");
    expect(deals).toHaveLength(1);

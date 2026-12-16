@@ -300,15 +300,33 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
     el("p","ppw-prep-cash",v22Money(promotion.cash)+" in the bank"),
     el("p","ppw-prep-copy",v22Money(office.weeklyCost)+" due this week for wages and overhead. Recruitment bonuses of "+
      v22Money(office.bonus)+" already paid."),
-    v22Primary(office.pending?office.pending+" sealed · Review bids":"Meet broadcasters & sponsors",port.commercials??port.business));
+    el("p","ppw-prep-copy","Booking opens in Week 1 after both preparation weeks. Staff and commercial bids settle as Week 1 opens."));
    const strip=el("div","dashstrip");
    strip.append(actionButton("","Roster",port.roster),actionButton("","Refresh World",()=>void load()));
    hero.append(strip);
+   const setup=el("section","ppw-favour");
+   setup.append(el("h2","sectionhead","Before the bell"));
+   const adviser=promotion.rightHand?.character==="BRICK"?"Brick":"Syble";
+   if(promotion.rightHand)setup.append(el("p","",adviser+" · "+(adviser==="Brick"?
+    "Boss, check who can carry the first card. A road agent can help shape it, and the right TV slot gets it seen.":
+    "Darling, compare the weekly money and commitments before you bid. Check where your roster needs cover.")));
+   const commercialStatus=(kind:"BROADCAST"|"SPONSOR")=>office.commercialSigned?.includes(kind)?"Secured":
+    office.commercialPending?.includes(kind)?"Bid pending":"Optional";
+   const prepActions=el("div","dashstrip");
+   const broadcast=commercialStatus("BROADCAST"),sponsor=commercialStatus("SPONSOR");
+   prepActions.append(
+    actionButton("","Broadcasters & sponsors",port.commercials??port.business),
+    actionButton("","Staff Office",port.staff));
+   setup.append(el("p","","Broadcast · "+broadcast+"  |  Sponsor · "+sponsor),
+    el("p","",office.pendingStaff?office.pendingStaff+" staff "+(office.pendingStaff===1?"bid pending":"bids pending"):"Staff recruitment · Optional"),prepActions);
+   const calendarActions=el("div","dashstrip");
+   calendarActions.append(actionButton("","Championships",port.championships),actionButton("","Calendar",port.calendar));
+   setup.append(calendarActions);
+   if(port.openShowtime)setup.append(v22Primary("Open Control Room",port.openShowtime));
    const panel=el("section","ppw-favour");
    panel.append(el("h2","sectionhead","Calling in a Favour"));
-   const adviser=promotion.rightHand?.character==="BRICK"?"Brick":"Syble";
    if(!promotion.rightHand){
-    panel.append(el("p","","Brick or Syble can bring in one special attraction for your first three regular shows."),
+    panel.append(el("p","","Choose your Right Hand for preparation advice and an optional guest for the first three regular shows."),
      v22Primary("Choose your Right Hand",()=>port.chooseAssistant?.()));
    }else if(guest){
     panel.append(el("strong","",guest.name+" · Signed"),
@@ -316,7 +334,7 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
      actionButton("","View contract",()=>port.openContract?.(guest.id,"favour:"+promotion.id+":"+guest.id)));
     if(port.openWrestler)panel.append(actionButton("","Open guest dossier",()=>port.openWrestler!(guest.id)));
    }else{
-    panel.append(el("p","",adviser+" can secure one guest for three appearances. Regular shows start in Weeks 1, 3 and 5. Unused dates expire after Week 6."));
+    panel.append(el("p","",adviser+" can secure an optional guest for three dates over six weeks. Regular shows start in Weeks 1, 3 and 5. Unused dates expire after Week 6."));
     for(const g of office.guests){
      const terms=g.terms;
      const price=v22Money(terms.signingBonus)+" to sign · "+v22Money(terms.weeklyGuarantee)+" per week · "+v22Money(terms.appearanceFee)+" per appearance";
@@ -326,6 +344,15 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
      if(img){img.onerror=()=>img.remove();face.append(img);}
      const info=el("div","");
      info.append(el("strong","",g.name),el("small","",g.division==="MEN"?"Men’s division":"Women’s division"),el("p","",price));
+     const stats=[g.popularity!=null?"Popularity "+Math.round(g.popularity):null,
+      g.inRingQuality!=null?"In-ring "+Math.round(g.inRingQuality):null].filter(Boolean);
+     if(stats.length)info.append(el("small","",stats.join(" · ")));
+     const options=el("div","ppw-favour-actions");
+     if(port.openWrestler){
+      const dossier=actionButton("","View dossier",()=>port.openWrestler!(g.id));
+      dossier.setAttribute("aria-label","View dossier · "+g.name);
+      options.append(dossier);
+     }
      const sign=actionButton("","Call "+g.name,async()=>{
       if(signing||!port.favour||!await confirmAction(price+". Three non-exclusive dates over six competitive weeks as a special attraction. This uses your only favour.",{title:"Sign "+g.name+"?",confirm:"Sign guest"}))return;
       if(signing||!sign.isConnected)return;
@@ -338,25 +365,23 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
       finally{signing=false;draw();}
      });
      sign.disabled=signing||deadlineDue;
-     row.append(face,info,sign);panel.append(row);
+     options.append(sign);row.append(face,info,options);panel.append(row);
     }
    }
-   const setup=el("section","ppw-favour");
-   setup.append(el("h2","sectionhead","Before the bell"),el("p","","Check your titles and fortnightly series. The operator opens Week 1 after preparation. Bids settle then and booking begins."));
-   const actions=el("div","dashstrip");
-   actions.append(actionButton("","Championships",port.championships),actionButton("","Calendar",port.calendar));
-   setup.append(actions);
-   if(port.openShowtime)setup.append(v22Primary("Open Control Room",port.openShowtime));
-   root.append(hero,panel,setup);
+   root.append(hero,setup,panel);
    return;
   }
-  const focus=unfinished??currentShows[0]??upcoming.find(show=>!show.ready)??upcoming[0];
-  const legacyNext=promotion?.nextShow;
+  const regularDue=promotion?.regularShowDue;
+  const needsRegular=regularDue&&!currentShows.some(show=>show.bookingClass==="REGULAR");
+  const focus=needsRegular?undefined:unfinished??currentShows[0]??
+   (regularDue===undefined?(upcoming.find(show=>!show.ready)??upcoming[0]):undefined);
+  const legacyNext=regularDue===undefined?promotion?.nextShow:null;
   const hero=el("section","hero ppw-home-hero");
-  hero.setAttribute("aria-label","Next show");
+  hero.setAttribute("aria-label",needsRegular?"Show due this week":"Next show");
   const format=focus?homeEventFormat(focus):null;
-  hero.append(el("span","tag",focus?"NEXT SHOW · "+format:legacyNext?"NEXT SHOW":"THIS WEEK"),
-   el("h2","showname"+(!focus&&!legacyNext?" v22-empty-show":""),focus?.showName.toUpperCase()??legacyNext?.showName.toUpperCase()??"NO SHOW SCHEDULED"));
+  hero.append(el("span","tag",focus?"NEXT SHOW · "+format:legacyNext?"NEXT SHOW":needsRegular?"BOOKING OBLIGATION":"THIS WEEK"),
+   el("h2","showname"+(!focus&&!legacyNext?" v22-empty-show":""),focus?.showName.toUpperCase()??legacyNext?.showName.toUpperCase()??(needsRegular?(regularDue.format==="TV"?"TV SHOW DUE THIS WEEK":"LIVE SHOW DUE THIS WEEK"):
+    regularDue===null?"OFF WEEK":"NO SHOW SCHEDULED")));
   const meta=el("div","meta");
   const phaseText=deadlineDue?"DEADLINE REACHED":world.phase==="OPEN"?"WORLD OPEN":
    world.phase==="LOCKED"?"CARDS LOCKED":world.phase==="UPDATING"?"WORLD UPDATING":"WORLD PROCESSING";
@@ -376,7 +401,8 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   const primary=bookingOpen?
    focus?v22Primary(focus.ready||focus.status==="SUBMITTED"?"Review confirmed card":focus.hasVenue?"Prepare card":"Choose venue",upcomingAction(focus)):
     legacyNext&&!legacyNext.ready?v22Primary("Prepare card",port.openUnfinishedCard??port.planner):
-    v22Primary("Plan a show",port.planner):
+    v22Primary(needsRegular?"Plan this week’s show":regularDue===null?"View show calendar":"Plan a show",
+     regularDue===null?port.calendar:port.planner):
    v22Primary("Check World status",()=>void load());
   if(!bookingOpen){primary.disabled=loading;primary.setAttribute("aria-label","Refresh World status");}
   if(bookingOpen)primary.setAttribute("aria-label",primary.textContent+" · BOOKING OPEN"+
@@ -393,7 +419,7 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   strip.append(calendar);hero.append(strip);root.append(hero);
   if(promotion&&port.chooseAssistant){
    const existing=promotion.rightHand;
-   const firstNight=existing&&bookingOpen&&!existing.items.length&&!existing.continuity&&
+   const firstNight=existing&&bookingOpen&&(needsRegular||focus||legacyNext)&&!existing.items.length&&!existing.continuity&&
     !promotion.latestShow&&!promotion.latestShows?.length&&!(focus?.ready||focus?.status==="SUBMITTED");
    const advice=firstNight?{
     ...existing,items:[{

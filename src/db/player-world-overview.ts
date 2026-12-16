@@ -1,3 +1,4 @@
+import {humanCalendarOffWeekSql} from "./premium-only-week.js";
 import type {FoundingOffice} from "./founding-preparation.js";
 import {currentRightHandSql,rightHandBrief,type RightHandRow} from "./right-hand.js";
 import type {RightHandBrief} from "../domain/right-hand.js";
@@ -49,6 +50,7 @@ export interface PlayerWorldOverview {
    competition?:PromotionCompetitionCard|null;
    nextShow?:{year:number;week:number;showName:string;ready:boolean;status:string}|null;
    upcomingShows?:HomeUpcomingShow[];
+   regularShowDue?:{format:"TV"|"LIVE"}|null;
    latestShow?:{year:number;week:number;showName:string;crowdResponse:number}|null;
    latestShows?:HomeCompletedShow[];
    weeklyRecap?:WeeklyRecap;
@@ -107,7 +109,7 @@ export async function readPlayerWorldOverview(
    server_epoch:string;membership_status:"ACTIVE"|"INACTIVE"|null;
    promotion_id:string|null;promotion_name:string|null;tier:string|null;
    home_market_name:string|null;prestige_style:string|null;prestige_metrics:unknown;
-   broadcast_package_style:string|null;
+   broadcast_package_style:string|null;regular_due:"TV"|"LIVE"|null;
    cash:string|number|null;debt:string|number|null;
    last_weekly_net:string|number|null;runway_weeks:number|null;
    financial_distress:string|null;
@@ -128,19 +130,35 @@ export async function readPlayerWorldOverview(
    SELECT w.world_id,w.name AS world_name,w.year,w.week,w.day,
     w.phase,w.revision,w.preparation_week,
     CASE WHEN w.preparation_week IS NOT NULL THEN (
-     SELECT jsonb_build_object('guests',f.guests,'guestId',f.guest_id,'bonus',f.recruitment_bonus,
+     SELECT jsonb_build_object('guests',(
+       SELECT jsonb_agg(jsonb_strip_nulls(g.guest||jsonb_build_object(
+        'popularity',person.popularity,'inRingQuality',person.in_ring_quality)) ORDER BY g.position)
+       FROM jsonb_array_elements(f.guests) WITH ORDINALITY g(guest,position)
+       LEFT JOIN ppw_people person ON person.world_id=f.world_id AND person.person_id=g.guest->>'id'
+      ),'guestId',f.guest_id,'bonus',f.recruitment_bonus,
       'weeklyCost',owned.weekly_fixed_overhead+(SELECT sum(weekly_guarantee) FROM ppw_contracts sc
        WHERE sc.world_id=f.world_id AND sc.promotion_id=f.promotion_id AND sc.status='SIGNED'
         AND 0 BETWEEN sc.start_week_index AND sc.expires_week_index AND sc.person_id IS DISTINCT FROM f.guest_id),
-      'pending',(SELECT count(*) FROM ppw_sealed_commercial_offers bid WHERE bid.world_id=f.world_id
+      'pending',bids.count,'commercialPending',bids.kinds,
+      'commercialSigned',ARRAY(SELECT DISTINCT deal.kind FROM ppw_commercial_deals deal
+       WHERE deal.world_id=f.world_id AND deal.promotion_id=f.promotion_id AND deal.status='ACTIVE'
+        AND 0 BETWEEN deal.start_week_index AND deal.end_week_index),
+      'pendingStaff',(SELECT count(*) FROM ppw_sealed_staff_offers bid WHERE bid.world_id=f.world_id
        AND bid.promotion_id=f.promotion_id AND bid.player_id=f.player_id AND bid.status='PENDING'))
-     FROM ppw_founding_promotions f WHERE f.world_id=w.world_id AND f.player_id=$2
+
+     FROM ppw_founding_promotions f
+     CROSS JOIN LATERAL (
+      SELECT count(*) AS count,coalesce(array_agg(DISTINCT b.kind),'{}') AS kinds
+      FROM ppw_sealed_commercial_offers b WHERE b.world_id=f.world_id AND b.promotion_id=f.promotion_id
+       AND b.player_id=f.player_id AND b.status='PENDING'
+     ) bids
+     WHERE f.world_id=w.world_id AND f.player_id=$2
       AND f.promotion_id=owned.promotion_id AND f.tenure_id=owned.tenure_id
     ) END AS founding,
     floor(extract(epoch FROM w.next_lock_at))::text AS next_lock_epoch,
     extract(epoch FROM clock_timestamp())::text AS server_epoch,
     m.status AS membership_status,
-    owned.promotion_id,owned.name AS promotion_name,owned.tier,owned.home_market_name,
+    owned.promotion_id,owned.name AS promotion_name,owned.tier,owned.home_market_name,owned.regular_due,
      showcase.style AS prestige_style,achievement.prestige_metrics,
      (SELECT style FROM ppw_kp_broadcast_packages WHERE player_id=$2)
       AS broadcast_package_style,
@@ -196,7 +214,13 @@ export async function readPlayerWorldOverview(
    LEFT JOIN LATERAL (
     SELECT c.tenure_id,p.weekly_fixed_overhead,p.promotion_id,p.name,p.tier,p.cash,p.debt,
      p.last_weekly_net,p.runway_weeks,p.financial_distress,
-     market.name AS home_market_name
+     market.name AS home_market_name,
+     CASE WHEN w.preparation_week IS NOT NULL OR ${humanCalendarOffWeekSql("w.year","w.week")} THEN NULL
+      WHEN EXISTS (SELECT FROM ppw_commercial_deals deal
+       WHERE deal.world_id=p.world_id AND deal.promotion_id=p.promotion_id AND deal.status='ACTIVE'
+        AND deal.kind='BROADCAST' AND deal.airing_day IS NOT NULL
+        AND (w.year-1)*52+w.week-1 BETWEEN deal.start_week_index AND deal.end_week_index)
+      THEN 'TV' ELSE 'LIVE' END AS regular_due
     FROM ppw_promotion_controls c JOIN ppw_promotions p
      ON p.world_id=c.world_id AND p.promotion_id=c.promotion_id
     LEFT JOIN ppw_markets market ON market.world_id=p.world_id
@@ -1109,7 +1133,7 @@ export async function readPlayerWorldOverview(
      {position:x.standing.position,total:x.standing.total}:null,
     nextShow:next?{year:next.year,week:next.week,showName:next.showName,
      ready:next.ready,status:next.status}:null,
-    upcomingShows,
+    upcomingShows,regularShowDue:x.regular_due?{format:x.regular_due}:null,
     latestShow:last?{year:last.year,week:last.week,showName:last.showName,
      crowdResponse:last.crowdResponse}:null,
     latestShows,...(x.weekly_recap?{weeklyRecap:x.weekly_recap}:{}),flagshipName:x.flagship_name??null,

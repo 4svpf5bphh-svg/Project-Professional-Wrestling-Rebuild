@@ -168,6 +168,7 @@ test("a premium-only booking never conceals the mandatory weekly-show reminder",
    "INSERT INTO ppw_booking_drafts(world_id,draft_id,promotion_id,year,week,booking_class)"+
    " VALUES($1,'premium-draft',$2,1,1,'PREMIUM')",[worldId,promotionId]));
   const onlyPremium=await readPlayerWorldOverview(db.pool,worldId,playerId);
+  assert.deepEqual(onlyPremium?.promotion?.regularShowDue,{format:"LIVE"});
   assert.equal(onlyPremium?.promotion?.attention.plannedShows,0,
    "The Home screen must still offer to plan this week's regular show");
   assert.equal(onlyPremium?.promotion?.attention.unpreparedShow,true,
@@ -200,6 +201,14 @@ test("a premium-only booking never conceals the mandatory weekly-show reminder",
    [worldId]));
   const withTelevision=await readPlayerWorldOverview(db.pool,worldId,playerId);
   assert.deepEqual(withTelevision?.promotion?.upcomingShows?.map(s=>s.broadcastFormat),["PPV","TV"]);
+  assert.deepEqual(withTelevision?.promotion?.regularShowDue,{format:"TV"});
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query(`INSERT INTO ppw_show_series(world_id,promotion_id,series_id,name,role,event_type,cadence_weeks,anchor_week,importance)
+    VALUES($1,$2,'fortnight','Fortnightly show','FLAGSHIP','REGULAR',2,0,50)`,[worldId,promotionId]);
+   await tx.query("UPDATE ppw_worlds SET week=2 WHERE world_id=$1",[worldId]);
+  });
+  assert.equal((await readPlayerWorldOverview(db.pool,worldId,playerId))?.promotion?.regularShowDue,null);
+  await withWorldTransaction(db.pool,tx=>tx.query("UPDATE ppw_worlds SET week=1 WHERE world_id=$1",[worldId]));
   await withWorldTransaction(db.pool,async tx=>{
    await tx.query(`INSERT INTO ppw_booking_drafts(world_id,draft_id,promotion_id,year,week,
     booking_class,status,show_name,show_day)
@@ -235,6 +244,7 @@ test("a premium-only booking never conceals the mandatory weekly-show reminder",
  }finally{
   await withWorldTransaction(db.pool,async tx=>{
    await tx.query("DELETE FROM ppw_show_economics WHERE world_id=$1",[worldId]);
+   await tx.query("DELETE FROM ppw_show_series WHERE world_id=$1",[worldId]);
    await tx.query("DELETE FROM ppw_completed_shows WHERE world_id=$1",[worldId]);
    await tx.query("DELETE FROM ppw_commercial_deals WHERE world_id=$1",[worldId]);
    await tx.query("DELETE FROM ppw_booking_drafts WHERE world_id=$1",[worldId]);

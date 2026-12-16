@@ -295,7 +295,8 @@ html[data-ppw-screen=backstage] body{background:#0b1724!important}
 #game .ppw-favour-face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
 #game .ppw-favour-row small{display:block;color:#92d8ed;margin:3px 0 5px}
 #game .ppw-favour-row p{font-size:13px;font-variant-numeric:tabular-nums}
-#game .ppw-favour-row button{grid-column:1/-1;width:100%;border:1px solid #5987a3;background:#133651;color:white}
+#game .ppw-favour-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+#game .ppw-favour-row button{flex:1 1 110px;min-height:44px;border:1px solid #5987a3;background:#133651;color:white}
 #game .ppw-favour button{min-height:44px;overflow-wrap:anywhere;white-space:normal}
 #game .ppw-favour-row button{border-radius:11px;font-weight:700}
 #game .ppw-favour .primary{width:100%}

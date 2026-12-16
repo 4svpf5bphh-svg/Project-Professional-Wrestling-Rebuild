@@ -83,10 +83,10 @@ test("Roster and talent market validate paging, offer rights and two-query direc
   })));
   assert.equal(young.offerBudget?.signedRosterExposure,expected.potentialTotal);
   const blocked=await readWrestlerDirectory(db.pool,{worldId:world,playerId:player,promotionId},
-   {view:"MARKET",search:"Wrestler 5"});
+   {view:"MARKET",personId:"person-5"});
   assert.equal(blocked.people[0]!.availability,"EXCLUSIVE_ELSEWHERE");
   const approachable=await readWrestlerDirectory(db.pool,{worldId:world,playerId:player,promotionId},
-   {view:"MARKET",search:"Wrestler 5",availability:"APPROACHABLE"});
+   {view:"MARKET",personId:"person-5",availability:"APPROACHABLE"});
   assert.ok(!approachable.people.some(x=>x.personId==="person-5"));
   const first=await readWrestlerDirectory(db.pool,{worldId:world,playerId:player,promotionId},
    {view:"MARKET",limit:5,sort:"POPULARITY"});
@@ -111,6 +111,21 @@ test("Roster and talent market validate paging, offer rights and two-query direc
    {view:"MARKET",limit:25,interest:"OPEN_PLUS"});
   assert.ok(openToTalks.people.every(x=>
    ["KEEN","INTERESTED","OPEN_TO_TALKS"].includes(x.interest)));
+  const who={worldId:world,playerId:player,promotionId};
+  const open=await readWrestlerDirectory(db.pool,who,{view:"MARKET",availability:"APPROACHABLE",limit:40});
+  assert.ok(open.people.length>=10);
+  const size=5;
+  const opportunityPages=await Promise.all([0,size].map(offset=>
+   readWrestlerDirectory(db.pool,who,{view:"MARKET",limit:size,offset})));
+  const opportunities=opportunityPages.flatMap(page=>page.people);
+  assert.equal(new Set(opportunities.map(p=>p.personId)).size,2*size);
+  assert.ok(opportunities.every(p=>p.interest!=="UNAVAILABLE"));
+  assert.deepEqual(new Set(opportunities.map(p=>p.personId)),
+   new Set(open.people.slice(0,10).map(p=>p.personId)));
+  assert.deepEqual((await readWrestlerDirectory(db.pool,who,{view:"MARKET",personId:"person-5",
+   availability:"APPROACHABLE"})).people,[]);
+  assert.equal((await readWrestlerDirectory(db.pool,who,{view:"MARKET",personId:"person-5"}))
+   .people[0]?.interest,"UNAVAILABLE");
   const interestMeter=new MeasuredQuerySession("talent-market-interest");
   const budgetPool:TransactionPool={async connect(){
    const client=await db.pool.connect();
@@ -229,12 +244,12 @@ test("Roster and talent market validate paging, offer rights and two-query direc
    [world]));
   const futureExclusive=await readWrestlerDirectory(db.pool,
    {worldId:world,playerId:player,promotionId},
-   {view:"MARKET",search:"Wrestler 5"});
+   {view:"MARKET",personId:"person-5"});
   assert.equal(futureExclusive.people.find(p=>p.personId==="person-5")?.availability,
    "FUTURE_EXCLUSIVE_ELSEWHERE");
   const free=await readWrestlerDirectory(db.pool,
    {worldId:world,playerId:player,promotionId},
-   {view:"MARKET",search:"Wrestler 5",availability:"FREE_AGENT"});
+   {view:"MARKET",personId:"person-5",availability:"FREE_AGENT"});
   assert.equal(free.people.some(p=>p.personId==="person-5"),false);
  }finally{
   await withWorldTransaction(db.pool,async tx=>{
