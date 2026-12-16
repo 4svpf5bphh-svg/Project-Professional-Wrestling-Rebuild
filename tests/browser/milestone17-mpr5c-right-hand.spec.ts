@@ -155,8 +155,11 @@ test("approved login and both managers' private weekly advice through the signed
   expect(resultReads).toBe(0);
   await reveal.click();
   await page.getByRole("button",{name:"After the Bell"}).click();
-  await expect(page.getByRole("region",{name:"Post-show review"})).toContainText("Brick");
-  await expect(page.getByRole("region",{name:"Post-show review"})).toContainText("One match got them much louder");
+  const review=page.getByRole("region",{name:"Post-show review"});
+  await expect(review).toContainText("Brick");
+  // The Week 2 briefing uses Brick's second weekly fallback variant.
+  await expect(review.locator(".ppw-right-hand-voice")).toHaveText(
+   "Boss, give the next opener one clear job. Take the cue from what held this crowd.");
   await page.getByRole("heading",{name:"The night in numbers"}).click();
   await expect(page.getByLabel("The night in numbers")).toContainText("82");
   await page.getByRole("button",{name:"Full show",exact:true}).click();

@@ -1,8 +1,12 @@
 ## MPR11.1 final verification continuation
 
-Rebuild [49811360001](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/49811360001) reached the signed Dynasty journey and failed on a stale assumption about the default newsroom. The championship unification is certified in Year 1 Week 7, while Media opens Week 8 after the next publication. The signed regression now checks the owner's spoiler boundary before revealing the certified results, confirms the latest edition, and reopens Week 7 from the published-editions picker. The visibility, gold styling and championship artwork assertions remain in place. The corrected candidate is awaiting hosted verification.
+The previous rebuild reached the signed Dynasty journey and failed on a stale assumption about the default newsroom. The championship unification is certified in Year 1 Week 7, while Media opens Week 8 after the next publication. The signed regression now checks the owner's spoiler boundary before revealing the certified results, confirms the latest edition, and reopens Week 7 from the published-editions picker. The visibility, gold styling and championship artwork assertions remain in place. [Previous rebuild](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/49811360001)
 
 Local verification passed the signed Dynasty journey on freshly migrated PostgreSQL 16 and five focused Chromium checks, including the newsroom and keyboard navigation at 320 and 390 px. TypeScript, the release build and the approved source and built media checks also passed.
+
+Hosted authentic Genesis passed on `475a665320a34094ec03ded52d1afc7d6e1f68d1`, including the 52-week calendar certification, signed two-manager partnerships, and the five-manager consent and handover checks. The rebuild passed Dynasty and then exposed a stale Right Hand assertion for pre-rotation prose. The Week 2 fixture now checks Brick's exact current advice and retains the certified 82 show and 92 match crowd-response checks. [Authentic Genesis](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/49826302632) · [Rebuild with the Right Hand failure](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/49826272137)
+
+The signed Right Hand journey and all six focused Right Hand tests passed locally against disposable PostgreSQL. The next rebuild includes both regression corrections.
 
 ## MPR11.1 signed Results and archive verification
 

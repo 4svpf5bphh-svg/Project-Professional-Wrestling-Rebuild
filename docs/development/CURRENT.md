@@ -2,7 +2,7 @@
 
 Branch `multiplayer-start/mpr11-1-player-experience` only. Both milestones are implemented. The signed two-founder journey passed through Week 9 on disposable PostgreSQL, including Week 7 broadcast recovery. [MPR11.1 verification](multiplayer-start/MPR11-1-VERIFICATION.md) records the interference matrix, matched SQL and mobile measurements, and screenshots.
 
-The signed Dynasty regression now verifies the Week 7 unification article through **Browse published editions** after Week 8 publishes. It also checks that the owner cannot see the Week 7 special before revealing the certified show, and verifies the article's gold label and championship thumbnail after reveal. Hosted verification of the corrected candidate is pending.
+The signed Dynasty regression verifies the Week 7 unification article through **Browse published editions** after Week 8 publishes, including spoiler protection, the gold label and championship thumbnail. It passed on `475a665320a34094ec03ded52d1afc7d6e1f68d1` alongside the authentic Genesis workflow. The rebuild then exposed a stale expectation for Brick's post-show advice. The signed Right Hand check now expects the deterministic Week 2 advice and still checks reveal gating, the reported crowd response and the single advice read. The full rebuild is pending. [Authentic Genesis](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/49826302632) · [Rebuild with the Right Hand failure](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/49826272137)
 
 Physical iPhone Safari, PWA installation and the private portrait import were outside MPR11.1 verification. The owner retains beta and release authority.
 
