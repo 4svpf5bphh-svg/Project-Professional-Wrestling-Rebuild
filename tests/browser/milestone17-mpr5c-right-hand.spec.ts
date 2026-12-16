@@ -52,7 +52,7 @@ test("approved login and both managers' private weekly advice through the signed
  };
  try{
   await page.goto(host.origin+"/#/home");
-  await expect(page.getByRole("heading",{name:"Enter the locker room"})).toBeVisible();
+  await expect(page.getByRole("heading",{name:"Manager access"})).toBeVisible();
   const player=page.getByLabel("Player ID",{exact:true});
   const code=page.getByLabel("Private access code",{exact:true});
   await expect(player).toHaveAttribute("autocomplete","username");

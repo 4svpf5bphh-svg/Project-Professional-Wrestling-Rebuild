@@ -176,7 +176,7 @@ test("iPhone signs in and opens every department through a single drawer",async(
   await route.fulfill({json:request.method==="overview"?overview:{}});
  });
  await page.goto("/#/home");
- await expect(page.getByRole("heading",{name:"Enter the locker room"})).toBeVisible();
+ await expect(page.getByRole("heading",{name:"Manager access"})).toBeVisible();
  const nav=page.getByRole("dialog",{name:"More"});
  await expect(nav).toBeHidden();
  await page.getByLabel("Player ID").fill("test-owner");
@@ -1009,14 +1009,14 @@ test("verified player can join, claim and reach World without bypassing session 
  }
  await page.route("**/api/card",async route=>route.fulfill({json:overview}));
  await page.goto("/#/home");
- await expect(page.getByRole("heading",{name:"Join Genesis"})).toBeVisible();
+ await expect(page.getByRole("heading",{name:"Join the World"})).toBeVisible();
  await expect(page.getByRole("dialog",{name:"More"})).toBeHidden();
  await page.getByRole("button",{name:"Join World"}).click();
- await expect(page.getByRole("heading",{name:"Pick a promotion"})).toBeVisible();
+ await expect(page.getByRole("heading",{name:"Choose your promotion"})).toBeVisible();
  await expect(page.getByText("Home territory · Chicago")).toBeVisible();
  await expect(page.getByText("43 signed wrestlers")).toBeVisible();
  await page.getByRole("button",{name:"Run this promotion"}).click();
- await expect(page.getByRole("heading",{name:"Make it yours"})).toBeVisible();
+ await expect(page.getByRole("heading",{name:"Name your promotion"})).toBeVisible();
  await page.getByRole("button",{name:"Keep AEW"}).click();
  await expect(page.locator(".ppw-home-phase-tag")).toBeVisible();
  await expect(page.getByRole("button",{name:"More",exact:true})).toBeVisible();
@@ -1910,16 +1910,16 @@ test("two-manager claim race keeps the losing iPhone out of private desks",async
  });
  await page.route("**/api/card",route=>route.fulfill({json:overview}));
  await page.goto("/#/home");
- await expect(page.getByRole("heading",{name:"Pick a promotion"})).toBeVisible();
+ await expect(page.getByRole("heading",{name:"Choose your promotion"})).toBeVisible();
  await expect(page.getByText("Home territory · Leeds")).toBeVisible();
  await page.getByRole("button",{name:"Run this promotion"}).click();
  await expect(page.getByText(/Another manager may have taken this company/)).toBeVisible();
- await expect(page.getByRole("heading",{name:"Pick a promotion"})).toBeVisible();
+ await expect(page.getByRole("heading",{name:"Choose your promotion"})).toBeVisible();
  expect(sessionReads,"Rejected claims must not enter or reload a private desk").toBe(1);
  await page.getByRole("button",{name:"Refresh available promotions"}).click();
- await expect(page.getByRole("heading",{name:"Pick a promotion"})).toBeVisible();
+ await expect(page.getByRole("heading",{name:"Choose your promotion"})).toBeVisible();
  await page.getByRole("button",{name:"Run this promotion"}).click();
- await expect(page.getByRole("heading",{name:"Make it yours"})).toBeVisible();
+ await expect(page.getByRole("heading",{name:"Name your promotion"})).toBeVisible();
  await page.getByRole("button",{name:"Keep Takeover Company"}).click();
  await expect(page.locator(".ppw-home-phase-tag")).toBeVisible();
  expect(attempts).toBe(2);

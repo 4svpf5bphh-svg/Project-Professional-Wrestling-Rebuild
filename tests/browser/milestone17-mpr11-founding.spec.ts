@@ -36,6 +36,7 @@ test("founding offices compete for partners and use all three guest dates",async
    async function claim(p:Page,playerId:string):Promise<Owner>{
     await p.goto(host.origin+"/#/home");
     if(playerId===managerId){
+     await expect(p.getByRole("heading",{name:"Manager access",exact:true})).toBeVisible();
      await expect(p.locator(".ppw-login-logo")).toHaveAttribute("src","/branding/arena-pulse/launch-logo.svg");
      await capture(p,"opening-login");
     }
@@ -43,8 +44,10 @@ test("founding offices compete for partners and use all three guest dates",async
     await p.getByRole("textbox",{name:"Private access code"}).fill(accessCode);
     await p.getByRole("button",{name:"Sign in",exact:true}).click();
     await expect.poll(async()=>(await p.request.get(host.origin+"/api/session")).status()).toBe(200);
+    await expect(p.getByRole("heading",{name:"Set your manager name",exact:true})).toBeVisible();
     await p.getByRole("textbox",{name:"Your manager name"}).fill(playerId===managerId?"Genesis Promoter A":"Genesis Promoter B");
     await p.getByRole("button",{name:"Enter the wrestling world"}).click();
+    await expect(p.getByRole("heading",{name:"Choose your promotion",exact:true})).toBeVisible();
     await expect(p.locator(".ppw-access-promotion").first()).toBeVisible();
     const joined=await session(p);
     expect(joined.overview.membership).toBe("ACTIVE");

@@ -49,7 +49,7 @@ async function signIn(page:Page,origin:string){
   await tap(control(page,"Join World"));
   await tap(page.locator(".ppw-access-promotion").filter({hasText:"Crown Wrestling"})
    .getByRole("button",{name:"Run this promotion"}));
-  await expect(page.getByRole("heading",{name:"Make it yours"})).toBeVisible();
+  await expect(page.getByRole("heading",{name:"Name your promotion"})).toBeVisible();
   const skip=control(page,/^Keep /).first();
   if(await skip.count())await tap(skip);
   else await tap(control(page,"Save promotion name"));
