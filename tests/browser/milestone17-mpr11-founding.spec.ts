@@ -1,4 +1,5 @@
 import sharp from "sharp";
+import {advancePlaytestWeek} from "../../src/db/manual-playtest-week.js";
 import {randomUUID} from "node:crypto";
 import {mkdir,readFile} from "node:fs/promises";
 import {resolve} from "node:path";
@@ -242,15 +243,29 @@ test("founding offices compete for partners and use all three guest dates",async
    }
    await regular(winner,7,Number(tv.airing_day));
    await regular(loser,7,Number(tv.airing_day)%7+1);
-   await advance(7);
+   // The signed operator has a 40-request window. Settle these two intervening
+   // weeks through the same World Lock service in disposable PostgreSQL, then
+   // use the signed operator again for the first broadcast after recovery.
+   async function settleRecoveryWeek(week:7|8){
+    for(let i=0;i<8;i++){
+     const result=await advancePlaytestWeek(db.pool,worldId,1,week);
+     if(result.status==="PUBLISHED"){
+      expect((await session(page)).overview.world.week).toBe(week+1);
+      return;
+     }
+     expect(result.status,JSON.stringify(result.blockers)).toBe("LIMIT_REACHED");
+    }
+    throw Error("Recovery week "+week+" did not publish");
+   }
+   await settleRecoveryWeek(7);
    const replacement=(await query("SELECT promotion_id,airing_day,offer_code,start_week_index,agreed_income FROM ppw_commercial_deals WHERE world_id=$1 AND start_week_index=7")).find(d=>d.promotion_id===loser.promotionId);
    expect(replacement?.offer_code).toBe(alternative.code);
-   await advance(8);
-   const incoming=await query(`SELECT e.payload->>'mediaIncome'=d.agreed_income::text AS matched
+   await settleRecoveryWeek(8);
+   const incoming=await query(`SELECT d.promotion_id,e.payload->>'mediaIncome'=d.agreed_income::text AS matched
     FROM ppw_ledger_events e JOIN ppw_commercial_deals d ON d.world_id=e.world_id
      AND d.promotion_id=e.payload->>'promotionId' AND d.start_week_index=7 AND d.kind='BROADCAST'
     WHERE e.world_id=$1 AND e.year=1 AND e.week=8 AND e.event_type='PROMOTION_RECURRING_FINANCES'`);
-   expect(incoming.some(r=>r.matched===true)).toBe(true);
+   expect(incoming.some(r=>r.promotion_id===loser.promotionId&&r.matched===true)).toBe(true);
    await regular(winner,9,Number(tv.airing_day));
    await regular(loser,9,Number(replacement!.airing_day));
    await advance(9);

@@ -1,5 +1,9 @@
 # Living World — reusable calibration evidence
 
+## 16 December 2026 · MPR11 recovery verification
+
+The nine-week browser exercise hit the manual operator limit in Week 9 during run 49752547103. Limit and query budgets remain unchanged. Weeks 7–8 now invoke the same resolution service in disposable PostgreSQL. They must be excluded from HTTP workload comparisons. The opening six weeks and Week 9 remain signed operator advances.
+
 ## 2026-12-15 · MPR11 signed preparation on genuine seed 20261019
 
 Measured the [two-manager journey](../multiplayer-start/EVIDENCE.md) against disposable loopback PostgreSQL. Representative requests from the 390 px controller and the two operator advances are shown below. Result bytes and response bytes are harness estimates. Driver change counts cover outer SQL operations only. Data-changing CTEs also write underlying rows. These figures do not measure Neon billing.

@@ -1,3 +1,7 @@
+## MPR11 retained roster and browser verification · 16 December 2026
+
+The owner confirmed retaining all 94 wrestlers. The ten-pair retained-rights test, five-seat test, 52-week annual simulation and signed WebKit job passed on d9e00437. In [49752547052](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/49752547052) ten TV fixtures lacked certified TV audience data. In [49752547103](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/49752547103) the compressed nine-week test reached the 40-request manual limit in Week 9. Supply the TV fixture evidence, prove off-air shows skip films, and use the existing disposable World Lock service for Weeks 7–8 between signed operator advances. Verify the losing founder's own payment and Week 9 audience. No change to production limits, finance, data or repository visibility. Check both new hosted runs before release review.
+
 ## 2026-12-16 · approved-art verification and attribution
 
 Original Legend test previously assumed originals always override; now checks retained original file plus exact approved restoration resolution and bytes. All 193 approved overlays have a per-ID byte/hash/credit regression check and accessible dedicated credits linked from dossiers. Original static Commons credits remain unchanged. Limit the Legend resolver to actual Legend IDs so existing signed ordinary talent keeps its private portrait eligibility. No new art or production operations.

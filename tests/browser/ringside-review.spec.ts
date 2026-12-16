@@ -1256,6 +1256,24 @@ const broadcastFilms=[
  {id:"vegas-lights",width:430,poster:"VEGAS_LIGHTS"},
 ];
 
+test("an off-air regular show reveals the first segment without a TV film",async({page})=>{
+ const live={...show,broadcastPackage:"ARENA_PULSE",audience:null};
+ const media:string[]=[];
+ page.on("request",request=>{
+  if(new URL(request.url()).pathname.startsWith("/cinematics/broadcast-v1/"))media.push(request.url());
+ });
+ await page.route("**/api/session",route=>route.fulfill({json:session}));
+ await page.route("**/api/card",route=>route.fulfill({json:route.request().postDataJSON().method==="resultsArchive"?
+  {items:[live],nextCursor:null}:live}));
+ await page.route("**/api/results-commentary",route=>route.fulfill({json:{status:"unavailable"}}));
+ await page.goto("/#/results");
+ await page.getByRole("button",{name:/Read ringside report/}).click();
+ await page.getByRole("button",{name:"Reveal next segment"}).click();
+ await expect(page.locator(".ppw-result-entry")).toHaveCount(1);
+ await expect(page.getByRole("dialog",{name:"Broadcast introduction"})).toHaveCount(0);
+ expect(media).toEqual([]);
+});
+
 for(const film of broadcastFilms){
  test(`Approved ${film.id} plays and brands Ringside at ${film.width}px`,async({page,context},info)=>{
   const height=844;
@@ -1266,6 +1284,7 @@ for(const film of broadcastFilms){
    film.width===320?"Saturday Night Wrestling\nInternational Championship Showcase":"Ascension";
   const promotionName=film.width===320?"International Professional Wrestling Alliance":"Crown Wrestling";
   const result={...show,showName,promotionName,bookingClass:film.poster?"PREMIUM":"REGULAR",
+   audience:!film.poster?{format:"TV",householdRating:.86,estimatedViewers:861000,ppvBuys:null}:undefined,
    eventPosterStyle:film.poster,broadcastPackage:film.tv,resultsSkin:"RETRO_BOOKER_02"};
   const media=new Set<string>();
   let views=0;

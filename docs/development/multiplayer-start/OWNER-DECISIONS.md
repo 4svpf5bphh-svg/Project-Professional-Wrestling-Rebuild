@@ -4,9 +4,9 @@
 
 193 overlays are already explicitly approved: 185 roster/manager photographs and eight restored Legends. They are incorporated using the exact artwork branch objects and SHA-256 records: [batch approval](../mpr10-1/portraits/OWNER-APPROVAL-20261215.json) and [Vikingo approval](../mpr10-1/portraits/OWNER-APPROVAL-VIKINGO.json). The eight restored Legends retain their existing unverified wider-publication rights metadata. There is no new owner approval needed for this batch. The separate 18-image owner ZIP is not uploaded to the public repository: its reuse rights are unverified. It needs verified rights or a suitable authorised private-artwork delivery path. Commercial clearance is distinct from a private pilot.
 
-## Proposed roster exclusions — not applied
+## Retained roster · confirmed 16 December 2026
 
-Six previously approved exact IDs are the only exclusions. The other 94 names below were proposed for portrait gaps, not determined to be expendable by gameplay. Recommendation: **retain all 94 for now** and allow fallback portraits. In particular, removing these NXT athletes would directly worsen the independently observed affiliate-depth problem; several other names are recognised roster members or useful free agents. Approve any additional names explicitly by stable ID; never treat missing portrait quality as automatic permission to remove talent.
+Keep the 94 wrestlers below in fresh Worlds. The original six approved exclusions remain unchanged. The ten-pair playable Genesis test verified all 94 and their unchosen rights in run 49752547103. No additional allocation or data migration is needed. Missing photos use the existing fallback.
 
 ### CMLL (5)
 
