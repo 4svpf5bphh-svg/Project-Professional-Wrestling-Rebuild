@@ -1,3 +1,9 @@
+## MPR11.1 final verification continuation
+
+Rebuild [49811360001](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/49811360001) reached the signed Dynasty journey and failed on a stale assumption about the default newsroom. The championship unification is certified in Year 1 Week 7, while Media opens Week 8 after the next publication. The signed regression now checks the owner's spoiler boundary before revealing the certified results, confirms the latest edition, and reopens Week 7 from the published-editions picker. The visibility, gold styling and championship artwork assertions remain in place. The corrected candidate is awaiting hosted verification.
+
+Local verification passed the signed Dynasty journey on freshly migrated PostgreSQL 16 and five focused Chromium checks, including the newsroom and keyboard navigation at 320 and 390 px. TypeScript, the release build and the approved source and built media checks also passed.
+
 ## MPR11.1 signed Results and archive verification
 
 The authentic Genesis workflow passed. The signed WebKit Results fixture exposed a duplicate retention line when the published recap used a shorthand title reference. Published editorial paragraphs now stay verbatim with separate certified notes for omitted facts. The signed WebKit gate passed after that change. The broader smoke fixture now verifies the Media archive's native disclosure and keyboard focus at 320 and 390 px. Both cases passed locally. See [verification](multiplayer-start/MPR11-1-VERIFICATION.md#hosted-fixture-correction).

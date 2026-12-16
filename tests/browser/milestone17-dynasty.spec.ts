@@ -79,6 +79,7 @@ test("Signed Dynasty advances from a genuinely injured champion through a tourna
   const owner=await login(page,managerId,promotionId,"Crown Wrestling");
   const rival=await login(otherPage,rivalManagerId,rivalPromotionId,"Atlas Wrestling");
   const go=(route:string)=>page.goto(host.origin+"/#/"+route);
+  const specialIssue=page.getByText("Unification special",{exact:true}).first();
   await go("contracts");
   const contractArt=page.locator(".ppw-contract-header .ppw-legacy-artwork");
   await expect.poll(()=>contractArt.evaluate((img:HTMLImageElement)=>img.naturalWidth)).toBe(1279);
@@ -196,9 +197,10 @@ test("Signed Dynasty advances from a genuinely injured champion through a tourna
     await capture(page,"dynasty-championships",page.getByRole("heading",{name:"Interim championship",exact:true}));
    }
    if(week===7){
-    // The unification article is intentionally withheld until its owner's
-    // certified show is deliberately revealed. Use the actual archive flow,
-    // not a localStorage shortcut or a relaxed championship assertion.
+    // Until the owner reveals the certified show, its edition must hide the result.
+    await go("news");
+    await expect(page.locator(".ppw-news-edition-clock")).toHaveText("YEAR 1 · WEEK 7");
+    await expect(specialIssue).toHaveCount(0);
     await go("results");
     const show=page.getByRole("button",{name:/Ascension.*Read ringside report/i}).first();
     await expect(show).toContainText("Y1 W7");
@@ -256,7 +258,14 @@ test("Signed Dynasty advances from a genuinely injured champion through a tourna
   await page.setViewportSize(previousViewport);
   await capture(page,"pc5-rivalry",page.locator(".ppw-rivalry-ledger"));
   await go("news");
-  const specialIssue=page.getByText("Unification special",{exact:true}).first();
+  const editionClock=page.locator(".ppw-news-edition-clock");
+  await expect(editionClock).toHaveText("YEAR 1 · WEEK 8");
+  await expect(specialIssue).toHaveCount(0);
+  await page.getByLabel("Browse published editions").click();
+  await page.getByRole("combobox",{name:"Week",exact:true}).selectOption("7");
+  await page.getByRole("button",{name:"Open edition",exact:true}).click();
+  await expect(editionClock).toHaveText("YEAR 1 · WEEK 7");
+  await expect(page.locator(".ppw-news-edition-label")).toHaveText("FROM THE ARCHIVE");
   await expect(specialIssue).toBeVisible();
   await expect(specialIssue).toHaveCSS("color","rgb(255, 219, 136)");
   await expect(specialIssue.locator("..").locator(".ppw-legacy-thumb")).toHaveAttribute("src",/news-title-news\.webp$/);

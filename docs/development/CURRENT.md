@@ -1,6 +1,10 @@
 ## Active assignment — MPR11.1 player experience
 
-Branch `multiplayer-start/mpr11-1-player-experience` only. [Implementation brief](multiplayer-start/MPR11-1-PLAYER-EXPERIENCE.md). Both MPR11.1 milestones are implemented on the owner-authorised branch from `32c076e1`. The signed two-founder journey passed through Week 9 on disposable PostgreSQL, including Week 7 broadcast recovery. [Verification](multiplayer-start/MPR11-1-VERIFICATION.md) contains the interference matrix, matched SQL and mobile measurements, and screenshots. The follow-up keeps keyboard focus in the multi-manager rival picker and adds signed live reveal coverage. The suspension fixture uses distinct casts and passed locally after a hosted availability failure. The authentic Genesis workflow passed. The Results follow-up addresses the WebKit fixture’s duplicate retention line while keeping the published paragraph intact. Check hosted workflows for the remote tip before opening the separate beta preparation phase. The production release decision stays with the owner.
+Branch `multiplayer-start/mpr11-1-player-experience` only. Both milestones are implemented. The signed two-founder journey passed through Week 9 on disposable PostgreSQL, including Week 7 broadcast recovery. [MPR11.1 verification](multiplayer-start/MPR11-1-VERIFICATION.md) records the interference matrix, matched SQL and mobile measurements, and screenshots.
+
+The signed Dynasty regression now verifies the Week 7 unification article through **Browse published editions** after Week 8 publishes. It also checks that the owner cannot see the Week 7 special before revealing the certified show, and verifies the article's gold label and championship thumbnail after reveal. Hosted verification of the corrected candidate is pending.
+
+Physical iPhone Safari, PWA installation and the private portrait import were outside MPR11.1 verification. The owner retains beta and release authority.
 
 ## MPR11 final roster and portraits · 16 December 2026
 
