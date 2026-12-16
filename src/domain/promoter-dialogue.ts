@@ -62,8 +62,20 @@ export function promoterVoice(identity:AiPromotionIdentity,variation:number){
  return styles[variation%styles.length]!;
 }
 
+/** Keep the public exchange varied even when no provider is available.
+ * Compare the actual opinion, not the changing target-name introduction. */
+export function distinctPromoterOpinion(lines:readonly string[],variation:number,visible:readonly string[]){
+ const normalized=(value:string)=>value.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
+ const used=visible.map(normalized);
+ for(let offset=0;offset<lines.length;offset++){
+  const line=lines[(variation+offset)%lines.length]!;
+  if(!used.some(text=>text.includes(normalized(line))))return line;
+ }
+ return undefined;
+}
+
 export function fallbackPromoterLine(identity:AiPromotionIdentity,target:string,
- topic:PromoterTopic,parent:PromoterStatement|null,variation:number){
+ topic:PromoterTopic,parent:PromoterStatement|null,variation:number,visible:readonly string[]=[]){
  const focus=topic.desk==="DIRT"?"the speculation":
   topic.id.startsWith("title:")?"the title picture":
   topic.id.startsWith("broadcast:")?"the TV chatter":
@@ -94,7 +106,8 @@ export function fallbackPromoterLine(identity:AiPromotionIdentity,target:string,
  const intro=parent?"I heard "+parent.authorName+"’s take. ":
   [target+" has my attention in "+focus+". ","I’ve followed "+focus+" around "+target+". ",
    "I can see the discussion "+target+" is getting in "+focus+". "][variation%3]!;
- return intro+lines[variation%lines.length]!;
+ const opinion=distinctPromoterOpinion(lines,variation,visible);
+ return opinion?intro+opinion:undefined;
 }
 
 const unsafe=/[<>"“”«»\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]|https?:|www\.|@[\p{L}\p{N}_]|\b(?:idiot|moron|scumbag|bastard|kill|threaten|rape|drugs?|abuse|fraud|corrupt|liar|backstage sources?|my sources?|private|leak\w*|insider|secret|prompt|authentication)\b/iu;

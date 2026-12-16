@@ -72,10 +72,15 @@ type Contract={promotion_id:string;promotion_name:string;family:string;
  appearance_fee:string|null;creative_control:string|null;
  booking_usage:BookingUsage|null;working_trust:number|null;rest_through:number|null};
 const authorised=async(tx:SqlRows,s:ProfileScope)=>{
- const row=await tx.query<{year:number;week:number;revision:string|number;seed:string|number;private_portrait:boolean;can_edit:boolean}>(
+ const row=await tx.query<{year:number;week:number;revision:string|number;seed:string|number;private_portrait:boolean;portrait_slots_used:number;can_edit:boolean}>(
   "SELECT w.year,w.week,w.revision,w.seed,EXISTS(SELECT FROM ppw_private_portraits image "+
   "WHERE image.world_id=w.world_id AND image.promotion_id=c.promotion_id AND image.person_id=$4 "+
-  "AND image.tenure_id=c.tenure_id) AS private_portrait,(w.phase='OPEN' AND w.next_lock_at>clock_timestamp()) AS can_edit"+
+  "AND image.tenure_id=c.tenure_id) AS private_portrait,"+
+  "(SELECT count(*)::int FROM ppw_private_portraits image WHERE image.world_id=w.world_id"+
+  " AND image.promotion_id=c.promotion_id AND image.tenure_id=c.tenure_id AND EXISTS"+
+  " (SELECT FROM ppw_contracts rights WHERE rights.world_id=image.world_id AND rights.promotion_id=image.promotion_id"+
+  " AND rights.person_id=image.person_id AND rights.status='SIGNED')) AS portrait_slots_used,"+
+  "(w.phase='OPEN' AND w.next_lock_at>clock_timestamp()) AS can_edit"+
   " FROM ppw_worlds w JOIN ppw_promotion_controls c ON c.world_id=w.world_id"+
   " AND c.promotion_id=$2 AND c.player_id=$3 AND c.active"+
   " JOIN ppw_memberships m ON m.world_id=c.world_id AND m.player_id=c.player_id"+
@@ -377,7 +382,7 @@ export async function readWrestlerProfile(pool:TransactionPool,s:ProfileScope){
    WHERE world_id=$1 AND person_id=$2 ORDER BY revision DESC LIMIT 11`,
    [s.worldId,s.personId]);
   return {personId:p.person_id,name:p.name,division:p.booking_division,
-   ...(own&&auth.can_edit?{canSetPortrait:true}:{}),
+   ...(own&&auth.can_edit?{canSetPortrait:true,privatePortraitSlotsUsed:auth.portrait_slots_used}:{}),
    ...(own&&auth.private_portrait?{privatePortrait:true}:{}),
    ...(p.wrestling_manager_skill!==null?{managerOnly:p.manager_only,managerSkill:p.wrestling_manager_skill}:{}),
    championships:normaliseCurrentTitles(p.championship_titles),

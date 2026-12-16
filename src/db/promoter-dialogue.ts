@@ -1,6 +1,6 @@
 import {createHash,randomUUID} from "node:crypto";
 import {aiPromotionIdentity,type AiPromotionIdentity} from "../domain/ai-promotion-strategy.js";
-import {fallbackPromoterLine,promoterChoices,promoterTopicEligible,promoterVoice,promoterWeek,
+import {distinctPromoterOpinion,fallbackPromoterLine,promoterChoices,promoterTopicEligible,promoterVoice,promoterWeek,
  PROMOTER_RESPONSE_WEEKS,type PromoterSelection,type PromoterStatement,type PromoterTopic} from "../domain/promoter-dialogue.js";
 import {approvedPromoterCharacter} from "../domain/universe-content-mapping.js";
 import {fictionalPromotionOwner} from "./owner-identities.js";
@@ -179,8 +179,10 @@ export async function publishPromoterWeek(tx:SqlRows,scope:Scope){
   const lead=parent?"I heard "+parent.authorName+" on "+target.name+". ":
    source.desk==="DIRT"?"I saw the speculation around "+target.name+". ":
    "I saw the coverage of "+target.name+". ";
-  const text=character?lead+character.opinions[cadence%character.opinions.length]:
-   fallbackPromoterLine(identity,target.name,source,parent,cadence);
+  const visible=[...newStatements.flatMap(s=>[s.text,...(s.parent?[s.parent.text]:[])]),...(parent?[parent.text]:[])];
+  const opinion=character?distinctPromoterOpinion(character.opinions,cadence,visible):undefined;
+  const text=opinion?lead+opinion:fallbackPromoterLine(identity,target.name,source,parent,cadence,visible);
+  if(!text)return;
   const record:PromoterStatement={
    id,year,week,threadId:parent?.threadId??id,authorType:"AI",ownerId:"ai:"+ownerKey(speaker.id),
    promotionId:speaker.id,promotionName:speaker.name,authorName,targetId:target.id,targetName:target.name,source,

@@ -1,5 +1,5 @@
 import {legendPortraitSource} from "./legend-portrait-assets.js";
-import {MAX_PRIVATE_PORTRAIT_INPUT} from "../domain/private-portrait.js";
+import {MAX_PRIVATE_PORTRAIT_INPUT,MAX_PRIVATE_PORTRAIT_SLOTS} from "../domain/private-portrait.js";
 import {careerLine,workingLine} from "../domain/career-episodes.js";
 import {factRows,disclosure} from "./talent-facts.js";
 import {contractRoleLabel} from "../domain/contract-roles.js";
@@ -238,9 +238,12 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
   if(view.canSetPortrait&&port.setPortrait&&!legendPortraitSource(personId)){
    const tools=document.createElement("details");tools.className="ppw-private-portrait";
    tools.append(el("summary","",custom?"Manage private portrait":"Add private portrait"),
-    el("p","","Visible only in your dossier while you manage this company. Use a photo you have permission to use. Up to 16 portraits per company."));
+    el("p","","Visible only in your dossier while you manage this company. Use a photo you have permission to use."));
+   const used=view.privatePortraitSlotsUsed;
+   const full=typeof used==="number"&&used>=MAX_PRIVATE_PORTRAIT_SLOTS&&!custom;
+   tools.append(el("p","",typeof used==="number"?used+" of "+MAX_PRIVATE_PORTRAIT_SLOTS+" private portrait slots used"+(full?" · Remove another portrait to free a slot.":"."):"Up to "+MAX_PRIVATE_PORTRAIT_SLOTS+" private portraits per company."));
    const picker=document.createElement("input");picker.type="file";picker.accept="image/jpeg,image/png,image/webp";
-   picker.setAttribute("aria-label","Choose private portrait");picker.disabled=saving;
+   picker.setAttribute("aria-label","Choose private portrait");picker.disabled=saving||full;
    picker.onchange=()=>{const file=picker.files?.[0];if(file)void changePortrait(file);};
    tools.append(el("p","","Still JPEG, PNG or WebP · 2 MiB max · 96–4096 px per side · up to 8 megapixels"),picker);
    if(custom){

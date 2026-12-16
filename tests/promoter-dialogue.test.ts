@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {promoterChoices,validatePromoterCopy,type PromoterStatement} from "../src/domain/promoter-dialogue.js";
+import {distinctPromoterOpinion,promoterChoices,validatePromoterCopy,type PromoterStatement} from "../src/domain/promoter-dialogue.js";
 import {acceptedPromoterEditorial,includePromoterEditorial} from "../src/domain/promoter-editorial.js";
 import {weeklyEditorialMessages,weeklyEditorialResponseFormat} from "../src/domain/weekly-world-editorial.js";
 
@@ -15,6 +15,11 @@ const statement:PromoterStatement={
 const valid={speaker:"frontier",target:"arena",source:"event:arena",parent:"root",
  text:"I like the sound of a bell, too. Arena Pro can keep the podium warm while we get on with the wrestling."};
 
+test("promoter fallback rotates the actual opinion rather than repeating it behind a different introduction",()=>{
+ const lines=["Pressure makes the spotlight matter.","I care about the crowd's reaction."];
+ assert.equal(distinctPromoterOpinion(lines,0,["I heard NXT. "+lines[0]]),lines[1]);
+ assert.equal(distinctPromoterOpinion(lines,0,lines),undefined);
+});
 test("original promoter opinion preserves provenance and rejects invented facts or abuse",()=>{
  assert.equal(validatePromoterCopy(valid,statement),valid.text);
  for(const override of [{speaker:"arena"},{target:"manager-secret"},{source:"other-source"},{parent:null},

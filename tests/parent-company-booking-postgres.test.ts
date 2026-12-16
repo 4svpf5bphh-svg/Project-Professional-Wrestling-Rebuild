@@ -15,6 +15,7 @@ import {cardTalentAsActor,saveCardEditorAsActor,markPreparedShowReadyAsActor}
 import {inspectWeekConflicts} from "../src/db/week-conflicts.js";
 import {consumeShowAppearances} from "../src/db/appearance-consumption.js";
 import {settleDepartedChampions} from "../src/db/championship-vacancies.js";
+import {settleCanonicalSinglesTitleContests} from "../src/db/championship-settlement.js";
 
 const url=process.env.PPW_NEON_TEST_URL;
 test("parent-owned contracts are visibly bookable for named affiliates and consume original dates",{
@@ -137,15 +138,30 @@ test("parent-owned contracts are visibly bookable for named affiliates and consu
    await settleDepartedChampions(tx,world,1,1);
    const retained=await tx.query("SELECT reign_id FROM ppw_championship_reigns WHERE world_id=$1 AND status='ACTIVE' ORDER BY reign_id",[world]);
    assert.deepEqual(retained.map(r=>r.reign_id),["affiliate-s","affiliate-t"]);
+   // Certified Week 2 defense uses both of the previously verified legal affiliates.
+   await tx.query(`INSERT INTO ppw_booking_drafts(world_id,draft_id,promotion_id,year,week,status)
+    VALUES($1,'affiliate-defense',$2,1,2,'SUBMITTED')`,[world,child]);
+   await tx.query(`INSERT INTO ppw_card_slots(world_id,draft_id,slot_id,position,kind,payload)
+    VALUES($1,'affiliate-defense','main',0,'MATCH',$2::jsonb)`,[world,JSON.stringify({...match(second),championshipId:"affiliate-singles"})]);
+   await tx.query(`INSERT INTO ppw_completed_shows(world_id,promotion_id,show_id,year,week,resolution_id,crowd_response,receipt_json,receipt_digest)
+    VALUES($1,$2,'affiliate-defense',1,2,'affiliate-defense-result',78,'{}'::jsonb,repeat('a',64))`,[world,child]);
+   await tx.query(`INSERT INTO ppw_completed_show_matches(world_id,show_id,match_id,position,crowd_response,actual_finish,actual_winner_side)
+    VALUES($1,'affiliate-defense','main',0,78,'CLEAN_PIN','A')`,[world]);
+   assert.deepEqual(await settleCanonicalSinglesTitleContests(tx,{
+    worldId:world,promotionId:child,showId:"affiliate-defense",resolutionId:"affiliate-defense-result",
+    year:1,week:2,crowdResponse:78,matches:[{matchId:"main",position:0,crowdResponse:78,actualFinish:"CLEAN_PIN",actualWinnerSide:"A"}],segments:[]
+   },[{slotId:"main",championshipId:"affiliate-singles",participants:["person-0","person-24"]}]),{contests:1,transfers:0});
+   assert.equal((await tx.query("SELECT defenses FROM ppw_championship_reigns WHERE world_id=$1 AND reign_id='affiliate-s'",[world]))[0]!.defenses,1);
    // Genuine expiration of the exclusive parent contract ends both reigns.
-   await tx.query("UPDATE ppw_contracts SET expires_week_index=0 WHERE world_id=$1 AND contract_id='contract-0'",[world]);
-   await settleDepartedChampions(tx,world,1,1);
+   await tx.query("UPDATE ppw_contracts SET expires_week_index=1 WHERE world_id=$1 AND contract_id='contract-0'",[world]);
+   await settleDepartedChampions(tx,world,1,2);
    const ended=await tx.query("SELECT end_reason FROM ppw_championship_reigns WHERE world_id=$1 AND status='ENDED'",[world]);
    assert.deepEqual(ended.map(r=>r.end_reason),["EXCLUSIVE_DEPARTURE","EXCLUSIVE_DEPARTURE"]);
   });
  }finally{
   await withWorldTransaction(db.pool,async tx=>{
    for(const table of [
+    "ppw_championship_contests","ppw_completed_show_matches","ppw_completed_shows",
     "ppw_show_resolutions","ppw_week_resource_clearances","ppw_command_receipts",
     "ppw_card_slots","ppw_booking_drafts","ppw_ledger_events",
     "ppw_promotion_controls","ppw_memberships",

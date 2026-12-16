@@ -156,6 +156,7 @@ test("founding offices compete for partners and use all three guest dates",async
      await input.setInputFiles({name:"sample.png",mimeType:"image/png",buffer:photo});
      const custom=p.locator(".ppw-profile-portrait img[src*='portrait=image']");
      await expect(custom).toHaveJSProperty("naturalWidth",240);
+     await expect(tools).toContainText("1 of 16 private portrait slots used");
      measure("Private portrait, dossier and image",uploadStart);
      const path=await custom.getAttribute("src");
      const other=await lender.page.request.get(host.origin+path);
@@ -221,6 +222,41 @@ test("founding offices compete for partners and use all three guest dates",async
    }
    const results=await query("SELECT promotion_id,week FROM ppw_completed_shows WHERE world_id=$1 AND promotion_id IN ('promotion-009','promotion-010') ORDER BY week");
    expect(results.map(r=>r.week)).toEqual([1,1,3,3,5,5]);
+   // The unsuccessful founder has genuinely completed three live shows.
+   // Prove an earned alternative is practical, not just a projected quote.
+   const loser=owners.find(o=>o.promotionId!==tv.promotion_id)!;
+   const winner=owners.find(o=>o.promotionId===tv.promotion_id)!;
+   const market=await card(loser,"business");
+   expect(market.foundingBroadcastRecovery).toEqual({completedShows:3});
+   expect(market.weeklyMediaIncome).toBe(0);
+   const alternative=market.commercialOffers.find((o:{code:string})=>
+    ["BROADCAST_BUFFER","BROADCAST_FIGHTLOCAL","BROADCAST_404"].includes(o.code));
+   expect(alternative,"Crowd "+market.recentAverageCrowd+"; available "+JSON.stringify(market.commercialOffers)).toBeTruthy();
+   const firstBid=await change(loser,"signCommercial",{offerCode:alternative.code});
+   expect(firstBid.pending).toBe(true);
+   async function regular(o:Owner,week:number,day:number){
+    const {draftId,own}=await plan(o,week,day);
+    const first=own.find(a=>own.some(b=>a.personId!==b.personId&&a.division===b.division))!;
+    const second=own.find(b=>first.personId!==b.personId&&first.division===b.division)!;
+    await book(o,draftId,first,second);
+   }
+   await regular(winner,7,Number(tv.airing_day));
+   await regular(loser,7,Number(tv.airing_day)%7+1);
+   await advance(7);
+   const replacement=(await query("SELECT promotion_id,airing_day,offer_code,start_week_index,agreed_income FROM ppw_commercial_deals WHERE world_id=$1 AND start_week_index=7")).find(d=>d.promotion_id===loser.promotionId);
+   expect(replacement?.offer_code).toBe(alternative.code);
+   await advance(8);
+   const incoming=await query(`SELECT e.payload->>'mediaIncome'=d.agreed_income::text AS matched
+    FROM ppw_ledger_events e JOIN ppw_commercial_deals d ON d.world_id=e.world_id
+     AND d.promotion_id=e.payload->>'promotionId' AND d.start_week_index=7 AND d.kind='BROADCAST'
+    WHERE e.world_id=$1 AND e.year=1 AND e.week=8 AND e.event_type='PROMOTION_RECURRING_FINANCES'`);
+   expect(incoming.some(r=>r.matched===true)).toBe(true);
+   await regular(winner,9,Number(tv.airing_day));
+   await regular(loser,9,Number(replacement!.airing_day));
+   await advance(9);
+   const firstTv=(await query("SELECT promotion_id,audience_format,tv_household_rating FROM ppw_show_economics WHERE world_id=$1 AND year=1 AND week=9")).find(e=>e.promotion_id===loser.promotionId);
+   expect(firstTv?.audience_format).toBe("TV");
+   expect(Number(firstTv?.tv_household_rating)).toBeGreaterThan(0);
    expect(host.providerRequests).toBe(0);
    console.log("Preparation advances",JSON.stringify(host.samples.filter(s=>s.path==="/api/playtest-week"&&s.status===200).slice(0,2)));
   }finally{await context.close();await host.close();}

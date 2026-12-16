@@ -16,10 +16,12 @@ export async function optimisePrivatePortrait(input:Buffer,type:string){
  const {image,metadata}=await decodeStill(input,type,8_000_000);
  if(Math.min(metadata.width,metadata.height)<96||Math.max(metadata.width,metadata.height)>4096)
   throw Error("Invalid dimensions");
- const thumbnail=await image.autoOrient().resize(240,312,{fit:"cover",position:"north",withoutEnlargement:true})
-  .webp({quality:78}).toBuffer();
- if(thumbnail.length>MAX_PRIVATE_PORTRAIT_BYTES)throw Error("Portrait too large");
- return thumbnail;
+ const fitted=image.autoOrient().resize(240,312,{fit:"cover",position:"north",withoutEnlargement:true});
+ for(const quality of [78,65,52]){
+  const thumbnail=await fitted.clone().webp({quality}).toBuffer();
+  if(thumbnail.length<=MAX_PRIVATE_PORTRAIT_BYTES)return thumbnail;
+ }
+ throw Error("Portrait too large");
 }
 
 export async function handlePrivatePortrait(req:Request,pool:TransactionPool,
@@ -40,7 +42,10 @@ export async function handlePrivatePortrait(req:Request,pool:TransactionPool,
  if(action==="upload"){
   if(Number(req.headers.get("content-length"))>MAX_PRIVATE_PORTRAIT_INPUT)return fail(413,"Choose an image up to 2 MiB.");
   try{image=await optimisePrivatePortrait(Buffer.from(await req.arrayBuffer()),req.headers.get("content-type")??"");}
-  catch{return fail(400,"Use a still JPEG, PNG or WebP, 96–4096 px per side, up to 8 megapixels and 2 MiB.");}
+  catch(error){
+   if(error instanceof Error&&error.message==="Portrait too large")return fail(413,"This photo still exceeds the 48 KiB portrait limit after compression. Crop the face more closely or use a less detailed image.");
+   return fail(400,"Use a still JPEG, PNG or WebP, 96–4096 px per side, up to 8 megapixels and 2 MiB.");
+  }
  }
  try{
   const result=await savePrivatePortrait(pool,{...scope,expectedRevision,requestId},image);
