@@ -8,7 +8,7 @@ const choice=(items:readonly string[],seed:string,salt:number)=>{
  for(const c of seed){hash^=c.charCodeAt(0);hash=Math.imul(hash,16777619)}
  return items[(hash>>>0)%items.length]!;
 };
-export function titleConsequence(title:BroadcastTitle|undefined){
+function titleConsequence(title:BroadcastTitle|undefined){
  if(!title)return "";
  if(title.changed)return title.winnerName+" won the "+title.name+
   (title.priorHolderName?", ending "+title.priorHolderName+"’s reign.":".");
@@ -16,6 +16,28 @@ export function titleConsequence(title:BroadcastTitle|undefined){
  if(title.winnerName===null||title.priorHolderName===title.winnerName)
   return title.priorHolderName+" retained the "+title.name+".";
  return title.priorHolderName+" kept the "+title.name+" despite the result.";
+}
+/** Published editorial stays verbatim. Add only the certified facts it leaves unstated. */
+export function missingCertifiedResultFacts(entry:ShowResultEntry,article:string):string[]{
+ const text=article.toLowerCase();
+ const title=entry.fallout?.title;
+ const spot=entry.fallout?.interference;
+ const titleMention=/\b(?:title|belt|championship|gold)\b(?!\s+(?:shot|chance|match|opportunity))/.test(text);
+ const titleReported=title?.changed?
+  /\b(?:new (?:world |tag |women's )?champion|changed hands)\b/.test(text)||
+   titleMention&&/\b(?:wins|won|captured|claimed|lifted|takes|took|dethrones|crowned)\b/.test(text):
+  title?.priorHolderName?
+   /\b(?:(?:remains|stays|remained|stayed|left as) champion|did not change hands)\b/.test(text)||
+    titleMention&&/\b(?:retained|retains|kept|keeps|defended|defends|holds on to|held on to)\b/.test(text):
+   /\bstays vacant|remains vacant\b/.test(text);
+ const name=spot?.personName?.toLowerCase();
+ const surname=name?.split(/\s+/).at(-1);
+ const actorNamed=!name||text.includes(name)||Boolean(surname&&surname.length>=4&&text.split(/[^\p{L}]+/u).includes(surname));
+ const interventionReported=actorNamed&&/\b(?:interfer\w*|run[- ]in|interven\w*|outside help|tipped the finish)\b/.test(text);
+ return [
+  title&&!titleReported?titleConsequence(title):null,
+  spot&&!interventionReported?certifiedInterferenceLine(spot,entry.outcome):null
+ ].filter((fact):fact is string=>Boolean(fact));
 }
 // A winning side alone cannot identify a fall victim in a tag or multi-way.
 function pinLine(context:ShowResultEntry["matchContext"],flash:boolean){

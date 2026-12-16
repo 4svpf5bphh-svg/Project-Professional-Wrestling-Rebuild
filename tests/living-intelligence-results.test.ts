@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {reviewCompletedEntry} from "../src/domain/show-broadcast-review.js";
-import {certifiedMatchFeature,shortResultColour} from "../src/domain/show-result-colour.js";
+import {certifiedMatchFeature,missingCertifiedResultFacts,shortResultColour} from "../src/domain/show-result-colour.js";
 import {writeFinalBellEditorial} from "../src/domain/show-broadcast-editorial.js";
 import type {ShowResultEntry,CompletedShowView} from "../src/db/show-results-view.js";
 const entry={slotId:"main",position:0,type:"MATCH",headline:"A victorious",summary:"A won by pinfall.",
@@ -41,4 +41,16 @@ test("a defended title and successful run-in appear once in the completed match 
  assert.match(article,/A got the decision/);
  assert.match(article,/changed the finish/);
  assert.match(reviewCompletedEntry(defence,"show").bulletins.join(" "),/Guest.*successfully defended/);
+});
+
+test("published shorthand covers a certified defence without adding the same fact again",()=>{
+ const defence=structuredClone(entry);
+ defence.outcome="DISQUALIFICATION";
+ defence.fallout!.title={name:"CWA World Championship",changed:false,winnerName:"A",priorHolderName:"Gunther"};
+ defence.fallout!.interference={personName:"Matt Vandagriff",outcome:"THWARTED"};
+ assert.deepEqual(missingCertifiedResultFacts(defence,"A won by disqualification. Gunther kept the title. Vandagriff’s run-in was stopped."),[]);
+ assert.deepEqual(missingCertifiedResultFacts(defence,"A won by disqualification."),[
+  "Gunther kept the CWA World Championship despite the result.",
+  "Matt Vandagriff tried to interfere and was stopped."
+ ]);
 });

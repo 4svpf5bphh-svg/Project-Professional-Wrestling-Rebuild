@@ -1,3 +1,7 @@
+## MPR11.1 published Results verification
+
+The authentic Genesis workflow passed. The signed WebKit Results fixture exposed a duplicate retention line when the published recap used a shorthand title reference. Published editorial paragraphs now stay verbatim with separate certified notes for omitted facts. Results regression checks use the same approved report fixtures.
+
 ## MPR11.1 hosted fixture verification
 
 The authentic Genesis gate exposed a suspended-manager fixture that cast the same wrestlers in two pre-confirmed shows. The test now reserves distinct eligible participants for Weeks 3 and 5. All three local invitation and suspension tests passed. The existing authentic workflow watches this regression for changes. The signed founding journey also passed locally with the off-air reveal. [Evidence](multiplayer-start/MPR11-1-VERIFICATION.md#hosted-fixture-correction).

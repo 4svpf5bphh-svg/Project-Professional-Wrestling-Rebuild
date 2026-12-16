@@ -1,4 +1,3 @@
-import {certifiedInterferenceLine} from "../domain/verified-broadcast-fallout.js";
 import {broadcastAngleStakesLine} from "../domain/broadcast-stakes.js";
 import {labelPressAction} from "./press-progress.js";
 import {rightHandHeading} from "./right-hand.js";
@@ -46,7 +45,7 @@ import {promotionBrand} from "./broadcast-identity.js";
 import {createPromotionLogo,fictionalPromotionLogoSources} from "./promotion-logo.js";
 import {matchOfTheNight,showCrowdFlow} from "../domain/show-crowd-flow.js";
 import {isNoWinnerMatchFinish,MATCH_FINISH_LABELS} from "../simulation/legacy/match-finishes.js";
-import {certifiedMatchFeature,shortResultColour,titleConsequence} from "../domain/show-result-colour.js";
+import {certifiedMatchFeature,missingCertifiedResultFacts,shortResultColour} from "../domain/show-result-colour.js";
 import {broadcastShowPulse,certifiedAudienceFeedback,reviewCompletedEntry}
  from "../domain/show-broadcast-review.js";
 
@@ -1211,17 +1210,10 @@ function renderSlotEditorial(entry:HTMLElement,slot:RingsideCopy["slots"][number
  if(!report||report.getAttribute("data-editorial")==="ready")return;
  report.setAttribute("data-editorial","ready");
  const paragraphs=slot.recap.split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean);
- const text=(entry.querySelector(".ppw-result-headline")?.textContent+" "+slot.headline+" "+slot.recap).toLowerCase();
- const title=result.fallout?.title;
- const spot=result.fallout?.interference;
- const facts=[
-  title&&!text.includes(title.name.toLowerCase())?titleConsequence(title):null,
-  spot&&(!/interfer|run[- ]in|interven|outside help|tipped the finish/i.test(text)||
-   spot.personName&&!text.includes(spot.personName.toLowerCase()))?certifiedInterferenceLine(spot,result.outcome):null
- ].filter((fact):fact is string=>Boolean(fact));
- paragraphs.push(...facts);
+ const text=slot.headline+" "+slot.recap;
  report.replaceChildren(node("h3","ppw-ringside-slot-headline",slot.headline),
   ...paragraphs.map(paragraph=>node("p","ppw-ringside-slot-paragraph",paragraph)));
+ report.after(...missingCertifiedResultFacts(result,text).map(fact=>node("p","ppw-ringside-audience-note",fact)));
 }
 function markRingsideFallback(root:HTMLElement,show:CompletedShowView){
  const region=root.querySelector<HTMLElement>(".ppw-ringside-dispatch");
