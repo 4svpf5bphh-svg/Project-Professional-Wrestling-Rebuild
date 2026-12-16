@@ -35,7 +35,8 @@ const updatingDraftCommands=new Set([
 const preparationCommands=new Set(["JOIN_WORLD","CLAIM_PROMOTION","ISSUE_WORLD_INVITATION",
  "SET_INVITED_CAPACITY","SIGN_COMMERCIAL_DEAL","HIRE_WORLD_STAFF","CALL_IN_FAVOUR","ADVANCE_PREPARATION",
  "CREATE_CHAMPIONSHIP","SET_CHAMPIONSHIP_HERITAGE","UPSERT_SHOW_SERIES","ARCHIVE_SHOW_SERIES",
- "SET_PROMOTION_HOUSE_STYLE","SET_PRIVATE_PORTRAIT","SET_SPENDING_PLAN"]);
+ "SET_PROMOTION_HOUSE_STYLE","SET_PRIVATE_PORTRAIT","SET_SPENDING_PLAN",
+ "SUBMIT_CONTRACT_OFFER","WITHDRAW_CONTRACT_OFFER"]);
 function assertCommand<T>(command: WorldCommand<T>): void {
   if (![command.worldId, command.playerId, command.requestId, command.commandType].every(s => s && s.length <= 200)) {
     throw new Error("Invalid command identity");

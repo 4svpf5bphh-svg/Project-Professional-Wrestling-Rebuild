@@ -54,6 +54,27 @@ export function rightHandHeading(character:RightHandCharacter,heading:string,wee
  return header;
 }
 
+export function foundingRightHandPanel(character:RightHandCharacter,preparationWeek:number,
+ topics:readonly {title:string;advice:string;label:string;open:()=>void}[]){
+ const panel=node("section","ppw-right-hand-panel ppw-prep-adviser");
+ panel.dataset.character=character.toLowerCase();
+ panel.setAttribute("aria-label","Right Hand preparation briefing");
+ const header=node("div","ppw-right-hand-header");
+ const copy=node("div");
+ copy.append(node("p","ppw-right-hand-kicker","Preparation Week "+preparationWeek+" briefing"),
+  node("h2","",characters[character].name));
+ header.append(portrait(character,"ppw-right-hand-avatar"),copy);
+ panel.append(header);
+ for(const [index,topic] of topics.entries()){
+  const detail=node("details","ppw-right-hand-advice");
+  detail.open=index===0;
+  detail.append(node("summary","",topic.title),node("p","ppw-right-hand-voice",topic.advice),
+   button(topic.label,topic.open));
+  panel.append(detail);
+ }
+ return panel;
+}
+
 type PanelOptions={
  heading?:string;
  compact?:boolean;

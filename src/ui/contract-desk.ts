@@ -311,6 +311,11 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
      copy.append(el("strong","ppw-contract-offer-value",
       "Potential full-term cost · "+money(cost.plannedFullTermCost)));
     }
+    if(view.preparationWeek&&typeof t.startWeekIndex==="number"){
+     const start=t.startWeekIndex;
+     copy.append(el("p","ppw-muted","Decision before competitive Week 1 · If accepted, starts Year "+
+      (Math.floor(start/52)+1)+" Week "+(start%52+1)+"."));
+    }
     const finalWeek=o.final_week_index;
     if(finalWeek!=null){
      copy.append(el("strong","ppw-contract-offer-status","BEST AND FINAL"),
@@ -551,10 +556,10 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
     const freeWeeks=c.maxAdditionalDates??Math.max(0,2*c.weeksRemaining-(c.remainingDates??0));
     const maxExtra=Math.max(0,Math.min(freeWeeks,
      104-(c.dateEntitlement??c.remainingDates??0)));
-    if(c.additionalDatesEligible&&!c.pendingNegotiation&&view!.canEdit&&maxExtra===0)
+    if(c.additionalDatesEligible&&!c.pendingNegotiation&&!view!.preparationWeek&&view!.canEdit&&maxExtra===0)
      body.append(el("p","ppw-contract-renew-hint",
       "No extra appearances fit before this agreement expires."+(c.letExpire?"":" Consider a renewal instead.")));
-    if(c.additionalDatesEligible&&!c.pendingNegotiation&&view!.canEdit&&maxExtra>0){
+    if(c.additionalDatesEligible&&!c.pendingNegotiation&&!view!.preparationWeek&&view!.canEdit&&maxExtra>0){
      const values=amounts.get(c.contractId)??{dates:Math.min(3,maxExtra),payment:0};
      values.dates=Math.min(values.dates,maxExtra);
      const section=el("div","ppw-contract-date-action");
@@ -595,7 +600,7 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
      "The next term has been agreed."+(c.nextTermStart===null?"":
       " It begins in Year "+(Math.floor(c.nextTermStart/52)+1)+" Week "+(c.nextTermStart%52+1)+".")+
       (c.reason==="NO_DATES"?" No appearances remain under the current term.":"")));
-    if(!c.renewalArranged&&c.family!=="ONE_OFF"&&c.startWeekIndex<=view!.currentWeekIndex&&c.weeksRemaining>0){
+    if(!view!.preparationWeek&&!c.renewalArranged&&c.family!=="ONE_OFF"&&c.startWeekIndex<=view!.currentWeekIndex&&c.weeksRemaining>0){
      const expiry="Year "+(Math.floor(c.expiresWeekIndex/52)+1)+", Week "+(c.expiresWeekIndex%52+1);
      const instruction=el("section","ppw-contract-expiry-instruction");
      instruction.append(el("h4","","Renewal instruction"),
@@ -608,7 +613,7 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
        "Expiry instruction saved. Any pending renewals for this deal were withdrawn."),!editable()));
      body.append(instruction);
     }
-    if(!c.letExpire&&c.renewalEligible&&!c.pendingRenewal&&view!.canEdit&&!negotiatedPending){
+    if(!view!.preparationWeek&&!c.letExpire&&c.renewalEligible&&!c.pendingRenewal&&view!.canEdit&&!negotiatedPending){
      if(c.sameTermsUnavailableReason)body.append(el("p","ppw-contract-renew-hint",
       c.sameTermsUnavailableReason));
      else body.append(btn("Offer same-terms renewal",()=>void action(

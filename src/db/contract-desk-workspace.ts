@@ -21,7 +21,7 @@ export async function readContractDesk(
 ){
  if(!worldId||!playerId||!promotionId)throw new Error("Invalid contract desk identity");
  return withSqlClient(pool,async tx=>{
-  const auth=await tx.query<{year:number;week:number;
+  const auth=await tx.query<{year:number;week:number;preparation_week:number|null;
    revision:string|number;can_edit:boolean;cash:string;
    world_seed:string;manager_id:string|null;
     weekly_media_income:string|null;weekly_sponsor_income:string|null;
@@ -29,7 +29,7 @@ export async function readContractDesk(
     plan_weekly_wage_limit:string|null;
     plan_show_talent_limit:string|null;plan_cash_reserve:string|null;
     has_talent_manager:boolean;right_hand:RightHandRow|null}>(`
-   SELECT w.year,w.week,w.revision,w.seed::text AS world_seed,p.cash::text,
+   SELECT w.year,w.week,w.preparation_week,w.revision,w.seed::text AS world_seed,p.cash::text,
     ${rightHandColumn("w","p.promotion_id","$2","'CONTRACT'")},
      (SELECT employee.staff_id FROM ppw_staff_employments employee
       WHERE employee.world_id=p.world_id AND employee.promotion_id=p.promotion_id
@@ -222,6 +222,7 @@ export async function readContractDesk(
   return {
    ...rightHandView(auth[0]!.right_hand),
    currentWeekIndex,year:auth[0]!.year,week:auth[0]!.week,
+   ...(auth[0]!.preparation_week&&{preparationWeek:auth[0]!.preparation_week}),
     talentBudget,hasTalentManager:auth[0]!.has_talent_manager,
     talentManager,
     renewalBudget:talentManager?{

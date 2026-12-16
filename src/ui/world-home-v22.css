@@ -285,9 +285,7 @@ html[data-ppw-screen=backstage] body{background:#0b1724!important}
 
 /* Opening office uses the same Arena Pulse hero and navigation. */
 #game .ppw-home[data-office] .ppw-preparation .showname{font-size:clamp(28px,8vw,42px);text-transform:uppercase}
-#game .ppw-preparation .ppw-prep-cash{font-weight:800;font-size:18px;margin:10px 0 4px}
-#game .ppw-preparation .ppw-prep-copy,#game .ppw-favour p{font-size:14px;line-height:1.46;margin:0;color:#dae7f2}
-#game .ppw-preparation .ppw-prep-copy{max-width:36ch;text-shadow:0 1px 3px #05121f}
+#game .ppw-favour p{font-size:14px;line-height:1.46;margin:0;color:#dae7f2}
 #game .ppw-favour{display:grid;gap:12px;min-width:0;margin:18px 0 10px}
 #game .ppw-favour .sectionhead{margin-bottom:0}
 #game .ppw-favour-row{display:grid;grid-template-columns:60px minmax(0,1fr);align-items:center;gap:10px 13px;padding:13px;border:1px solid #334b61;border-radius:16px;background:linear-gradient(125deg,#192e42,#0a1826)}
@@ -301,3 +299,19 @@ html[data-ppw-screen=backstage] body{background:#0b1724!important}
 #game .ppw-favour-row button{border-radius:11px;font-weight:700}
 #game .ppw-favour .primary{width:100%}
 #game .ppw-home[data-office].v22-home .ppw-preparation .primary{padding-block:9px;height:auto}
+
+
+#game .v22-home:has(.ppw-preparation) {padding-block-end:calc(105px + env(safe-area-inset-bottom))}
+#game .ppw-home[data-office].v22-home .ppw-preparation {min-height:122px;padding:18px 14px}
+#game .ppw-prep-finances,#game .ppw-prep-first {
+ padding:13px;border:1px solid #344e65;border-radius:14px;background:#142639;margin:10px 0 13px;
+}
+#game .ppw-prep-figures {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}
+#game .ppw-prep-figures > div {padding:8px;border-radius:8px;background:#0d1c2b}
+#game .ppw-prep-figures dt,#game .ppw-prep-finances small,#game .ppw-prep-status {
+ color:#b4ccdc;font-size:12px;line-height:1.35;
+}
+#game .ppw-prep-figures dd {margin:4px 0 0;color:#fff0c5;font-weight:850;font-size:clamp(16px,5vw,22px)}
+#game .ppw-prep-adviser {margin:12px 0 17px}
+#game .ppw-prep-adviser .ppw-right-hand-button {min-height:44px}
+#game .ppw-prep-tools {margin-block-start:12px}

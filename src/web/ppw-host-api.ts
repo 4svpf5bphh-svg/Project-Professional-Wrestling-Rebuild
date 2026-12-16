@@ -39,7 +39,7 @@ import {postShowVoiceEnabled} from "../db/postshow-voice-batches.js";
 import {readWeeklyWorldEditorialRuns} from "../db/weekly-world-editorial.js";
 import {readLegendPilot,armLegendPilot,cancelLegendPilot} from "../db/legend-reveal-pilot.js";
 import {readPlaytestKp,grantPlaytestKp} from "../db/admin-kp-playtest.js";
-import {getOwnerDisplayName,saveOwnerDisplayName,renameOwnedPromotion}
+import {normalisePromotionName,getOwnerDisplayName,saveOwnerDisplayName,renameOwnedPromotion}
  from "../db/owner-identities.js";
 import {readPremiumScrum,answerPremiumScrum,dismissPremiumScrum} from "../db/premium-media-scrum.js";
 import {availablePromotionsAsActor,claimPromotionAsActor,joinWorldAsActor,
@@ -849,8 +849,12 @@ async function handleSignedHost(req:Request,pool:TransactionPool,basePool:Transa
      requestId:b.requestId,expectedRevision:b.expectedRevision as number}));
    if(typeof b.promotionId!=="string"||b.promotionId.length>200||!b.promotionId)
     return json(400,{error:"Invalid promotion"});
+   if(b.foundingName!==undefined){
+    try{normalisePromotionName(b.foundingName);}
+    catch(error){return json(400,{error:error instanceof Error?error.message:"Invalid promotion name"});}
+   }
    return json(200,await claimPromotionAsActor(actor,{worldId:cfg.worldId,
-    promotionId:b.promotionId,requestId:b.requestId,
+    promotionId:b.promotionId,requestId:b.requestId,foundingName:b.foundingName,
     expectedRevision:b.expectedRevision as number}));
   }catch(e){
    const message=e instanceof Error?e.message:"";

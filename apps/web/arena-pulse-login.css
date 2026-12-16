@@ -35,14 +35,7 @@ html[data-ppw-screen="login"] #game {
  justify-content: space-between;
  gap: 8px;
 }
-.ppw-login-logo { width: 118px; height: auto; display: block; }
-.ppw-login-meta {
- color: #a8bece;
- font-size: 10px;
- letter-spacing: .13em;
- font-weight: 800;
- text-transform: uppercase;
-}
+.ppw-login-logo {width:min(210px,70%);height:auto;max-height:108px;object-fit:contain;display:block}
 .ppw-login-hero {
  position: relative;
  isolation: isolate;
@@ -62,22 +55,11 @@ html[data-ppw-screen="login"] #game {
  background: radial-gradient(ellipse at 100% 0%,#4bcbe65e,transparent 60%),
   linear-gradient(130deg,transparent 65%,#c9a05f20 66%,transparent 67%);
 }
-.ppw-login-hero .ppw-login-kicker {
- margin-bottom: 7px;
- color: #eac47d;
- font-size: 10px;
- letter-spacing: .17em;
- text-transform: uppercase;
- font-weight: 850;
-}
 .ppw-login-hero h1 {
  color: #f4f6fa;
  font: 950 clamp(27px, 8.5vw, 37px)/1.04 system-ui, sans-serif;
  text-transform: uppercase;
 }
-.ppw-login-hero h1 span { display: block; color: #eac47d; }
-.ppw-login-hero h1 span::after { content: "." / ""; }
-.ppw-login-hero p:last-child { color: #bdcdda; font-size: 13px; margin-top: 10px; }
 .ppw-login-form {
  margin-top: 18px;
  padding: 18px 15px;
@@ -140,8 +122,6 @@ html[data-ppw-screen="login"] #game .ppw-login .ppw-login-form input {
 #game .ppw-login :is(button,input):focus-visible { outline: 2px solid #51d9f3; outline-offset: 3px; }
 .ppw-login-form .ppw-login-error { color: #ffc89d; margin-top: 10px; font-size: 13px; }
 .ppw-login-error:empty { display: none; }
-.ppw-login .ppw-login-security { margin-top: 18px; color: #a8bece; font-size: 11px; text-align: center; }
-.ppw-login-footer { margin-top: 25px; text-align: center; }
 @media (max-width: 480px) {
  html[data-ppw-screen="login"] #game { padding: 0; }
  .ppw-login {
@@ -186,3 +166,15 @@ html[data-ppw-screen="login"] #game .ppw-login .ppw-login-form input {
 }
 .ppw-invitation-desk :is(input,select) { width: 100%; min-width: 0; }
 .ppw-invitation-desk .ppw-home-recovery-row { overflow-wrap: anywhere; }
+
+/* Shared Arena Pulse access surfaces. */
+.ppw-login-brand {justify-content:center}
+.ppw-login-hero {margin-top:10px;padding:13px 16px}
+.ppw-login-hero h1 {font-size:clamp(23px,7vw,31px)}
+.ppw-login-form {margin-top:12px}
+.ppw-login-form .ppw-login-instructions:empty {display:none}
+.ppw-login-access-options {margin:0 0 16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#game .ppw-login-form .ppw-login-access-options button:last-child {grid-column:1/-1}
+#game .ppw-login-form .ppw-login-access-options button[aria-pressed="true"] {
+ background:#214c60;border-color:#8ac6dd;color:#f0faff;
+}

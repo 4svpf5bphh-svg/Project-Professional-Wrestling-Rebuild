@@ -86,7 +86,7 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
    // Keep the old list and paging context separate from the refreshed offer.
    const facts=(data:WrestlerDirectoryData)=>{
     const p=data.people.find(x=>x.personId===personId);
-    const week=(draft.family==="EXCLUSIVE"?p?.exclusiveApproachWeek:null)??(data.currentWeekIndex+1);
+    const week=(draft.family==="EXCLUSIVE"?p?.exclusiveApproachWeek:null)??(data.currentWeekIndex+(data.preparationWeek?0:1));
     return {Availability:p?.availability.replaceAll("_"," ")??"Unavailable",
      Interest:p?.interest.replaceAll("_"," "),Start:"Y"+(Math.floor(week/52)+1)+" W"+(week%52+1),
      "Exclusive weeks":p?.exclusiveTermLimit,"Available dates":p?.offerDateLimits?.[(draft.family==="ONE_OFF"?1:draft.weeks)-1],
@@ -228,7 +228,8 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
    }
    if(status!=="APPLIED"&&status!=="REPLAYED")throw Error("Submission not confirmed. Retry the same terms to check.");
    pendingKey="";activeOffer=null;recovery=undefined;
-   success="Offer sent. Sealed until the weekly negotiation is resolved.";
+   success=view.preparationWeek?"Offer sent. It stays private until competitive Week 1 opens.":
+    "Offer sent. Sealed until the weekly negotiation is resolved.";
    await load();
   }catch(e){error=e instanceof Error?e.message:"Offer could not be sent";}
   finally{
@@ -250,7 +251,7 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
    popularity:prospect.popularity,recognition:prospect.recognition,
    morale:prospect.morale,careerStage:prospect.careerStage,
    age:prospect.age,developmentAptitude:prospect.developmentAptitude,
-   division:prospect.division,startWeekIndex:prospect.exclusiveApproachWeek??view!.currentWeekIndex+1,
+   division:prospect.division,startWeekIndex:prospect.exclusiveApproachWeek??view!.currentWeekIndex+(view!.preparationWeek?0:1),
    interest:prospect.interest as TalentOfferProfile["interest"],
    purchasedDateLimits:prospect.offerDateLimits,exclusiveTermLimit:prospect.exclusiveTermLimit,
    budget:view?.offerBudget
@@ -308,12 +309,13 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
   const updateCapacity=()=>{const fit=prospect?.offerDateLimits?.[(draft.family==="ONE_OFF"?1:draft.weeks)-1];
    capacityNote.textContent=draft.family==="EXCLUSIVE"?(prospect?.exclusiveTermLimit==null?"":prospect.exclusiveTermLimit===0?"Exclusive terms unavailable while another agreement is signed.":"Available exclusive term: up to "+prospect.exclusiveTermLimit+" weeks."):(fit==null?"":"Available purchased dates for this term: "+fit+"."+(draft.dates>fit?" Reduce the dates or choose another term.":""));};
   const updateTiming=()=>{
-   const start=draft.family==="EXCLUSIVE"?
-    prospect?.exclusiveApproachWeek??view!.currentWeekIndex+1:view!.currentWeekIndex+1;
+   const earliest=view!.currentWeekIndex+(view!.preparationWeek?0:1);
+   const start=draft.family==="EXCLUSIVE"?prospect?.exclusiveApproachWeek??earliest:earliest;
    const label="Year "+(Math.floor(start/52)+1)+" Week "+(start%52+1);
    signingWindowNote.textContent=draft.family==="ONE_OFF"?
     "One-night booking available in "+label+" if accepted.":
     "Starts "+label+" if accepted.";
+   if(view!.preparationWeek)signingWindowNote.textContent+=" Offers are decided together before the first competitive week.";
   };
   updateTiming();updateCapacity();editor.append(signingWindowNote,capacityNote);
   const termsMenu=el("section","ppw-directory-term-menu");

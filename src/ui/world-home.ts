@@ -1,6 +1,6 @@
 import {foundingFavourMaximum} from "../domain/founding-favour.js";
 import {createWrestlerPortrait} from "./wrestler-portrait.js";
-import {rightHandPanel} from "./right-hand.js";
+import {foundingRightHandPanel,rightHandPanel} from "./right-hand.js";
 import {arenaPulseIcon as v22Icon} from "./arena-pulse-icons.js";
 import {confirmAction} from "./confirm-action.js";
 import {careerApproaches} from "../domain/career-project.js";
@@ -301,41 +301,66 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
    const guest=office.guests.find(g=>g.id===office.guestId);
    const hero=el("section","hero ppw-home-hero ppw-preparation");
    hero.append(el("span","tag","PREPARATION · "+world.preparationWeek+" OF 2"),
-    el("h2","showname","Opening night"),
-    el("p","ppw-prep-cash",v22Money(promotion.cash)+" in the bank"),
-    el("p","ppw-prep-copy",v22Money(office.weeklyCost)+" due this week for wages and overhead. Recruitment bonuses of "+
-     v22Money(office.bonus)+" already paid."),
-    el("p","ppw-prep-copy","Booking opens in Week 1 after both preparation weeks. Staff and commercial bids settle as Week 1 opens."));
-   const strip=el("div","dashstrip");
-   strip.append(actionButton("","Roster",port.roster),actionButton("","Refresh World",()=>void load()));
-   hero.append(strip);
+    el("h2","showname","Opening night"));
+   const finances=el("section","ppw-favour ppw-prep-finances");
+   finances.append(el("h2","sectionhead","Preparation budget"));
+   const figures=el("dl","ppw-prep-figures");
+   for(const [label,amount] of [["Available cash",promotion.cash],["Weekly commitments",office.weeklyCost]] as const){
+    const figure=el("div");
+    figure.append(el("dt","",label),el("dd","",v22Money(amount)));figures.append(figure);
+   }
+   finances.append(figures);
+   if(office.bonus>0)finances.append(el("small","","Founding recruitment bonuses paid · "+v22Money(office.bonus)));
+   root.append(hero,finances);
+
+   const character=promotion.rightHand?.character;
+   if(!character){
+    const choose=el("section","ppw-favour ppw-prep-first");
+    choose.append(el("h2","sectionhead","Choose your Right Hand"),
+     el("p","","Pick Brick or Syble as your private adviser on money, signings, commercial deals and booking. They can also call in a one-time guest favour."),
+     v22Primary("Choose your Right Hand",()=>port.chooseAssistant?.()));
+    root.append(choose);
+    return;
+   }
+   const adviser=character==="BRICK"?"Brick":"Syble";
+   const brick=character==="BRICK";
+   const hasCommercial=(kind:"BROADCAST"|"SPONSOR")=>office.commercialSigned?.includes(kind)||
+    office.commercialPending?.includes(kind);
+   const commercialAction=port.commercials??port.business;
+   root.append(foundingRightHandPanel(character,world.preparationWeek,[
+    {title:"Finances",label:"Review finances",open:port.finances??port.business,
+     advice:brick?"Boss, set aside "+v22Money(office.weeklyCost)+" for this week’s wages and overhead. Then work out what you can pay for another name.":
+      "Darling, ring-fence "+v22Money(office.weeklyCost)+" for this week. Price any new deal across its whole term before you commit."},
+    {title:"Recruitment",label:"Open Talent Market",open:port.market,
+     advice:brick?"Check who can carry the first card. Buy dates for a gap you can point to. Offers are decided before Week 1.":
+      "Start with the division that needs cover. Compare the cost of purchased dates with a weekly guarantee. You’ll have an answer before Week 1."},
+    {title:"Broadcasters and sponsors",label:"Review commercial deals",open:commercialAction,
+     advice:hasCommercial("BROADCAST")&&hasCommercial("SPONSOR")?
+      (brick?"Both deals are in hand or bid for. Check the TV day against your roster.":"You’ve covered both desks. Review the schedule and leave room for the outcome of any sealed bids."):
+      (brick?"Pick a TV night your roster can work. Then check what a sponsor pays you each week.":"Compare reach, weekly income and the airing day before you bid. Keep a second choice in mind if another promoter wins.")},
+    {title:"Creative",label:"Review the calendar",open:port.calendar,
+     advice:brick?"Give your opening card one clear main event. Check who can work the date before you promise anyone a spot.":
+      "Give the crowd a reason to come back after Opening Night. Decide which story the main event starts and where you want it to go."},
+   ]));
+
    const setup=el("section","ppw-favour");
-   setup.append(el("h2","sectionhead","Before the bell"));
-   const adviser=promotion.rightHand?.character==="BRICK"?"Brick":"Syble";
-   if(promotion.rightHand)setup.append(el("p","",adviser+" · "+(adviser==="Brick"?
-    "Boss, check who can carry the first card. A road agent can help shape it, and the right TV slot gets it seen.":
-    "Darling, compare the weekly money and commitments before you bid. Check where your roster needs cover.")));
+   setup.append(el("h2","sectionhead",world.preparationWeek===1?"Set up your promotion":"Final preparation"),
+    el("p","",world.preparationWeek===1?"Review your deals and roster. You have one more preparation week before booking opens.":
+     "Confirm your plans before competitive Week 1. Pending recruitment, commercial and staff bids settle when preparation closes."));
    const commercialStatus=(kind:"BROADCAST"|"SPONSOR")=>office.commercialSigned?.includes(kind)?"Secured":
-    office.commercialPending?.includes(kind)?"Bid pending":"Optional";
-   const prepActions=el("div","dashstrip");
-   const broadcast=commercialStatus("BROADCAST"),sponsor=commercialStatus("SPONSOR");
-   prepActions.append(
-    actionButton("","Broadcasters & sponsors",port.commercials??port.business),
-    actionButton("","Staff Office",port.staff));
-   setup.append(el("p","","Broadcast · "+broadcast+"  |  Sponsor · "+sponsor),
-    el("p","",office.pendingStaff?office.pendingStaff+" staff "+(office.pendingStaff===1?"bid pending":"bids pending"):"Staff recruitment · Optional"),prepActions);
-   const calendarActions=el("div","dashstrip");
-   calendarActions.append(actionButton("","Championships",port.championships),actionButton("","Calendar",port.calendar));
-   setup.append(calendarActions);
-   if(port.openShowtime)setup.append(v22Primary("Open Control Room",port.openShowtime));
+    office.commercialPending?.includes(kind)?"Bid pending":"Open";
+   const options=el("div","dashstrip");
+   options.append(actionButton("","Broadcasters & sponsors",commercialAction),
+    actionButton("","Staff Office",port.staff),actionButton("","Talent Market",port.market),
+    actionButton("","Roster",port.roster),actionButton("","Championships",port.championships),
+    actionButton("","Calendar",port.calendar));
+   setup.append(el("small","ppw-prep-status","Broadcast · "+commercialStatus("BROADCAST")+"  /  Sponsor · "+commercialStatus("SPONSOR")+
+    (office.pendingStaff?"  /  Staff bids · "+office.pendingStaff:"")),options);
    const panel=el("section","ppw-favour");
    panel.append(el("h2","sectionhead","Calling in a Favour"));
    const premium=office.guests.some(g=>g.terms.termWeeks===10);
    const guestNote="Home commitments come first. Check availability for your show date and confirm the card to reserve the appearance.";
-   if(!promotion.rightHand){
-    panel.append(el("p","","Choose your Right Hand for preparation advice and an optional guest agreement."),
-     v22Primary("Choose your Right Hand",()=>port.chooseAssistant?.()));
-   }else if(guest){
+   if(guest){
     panel.append(el("strong","",guest.name+" · Signed"),
      el("p","","Three dates in Weeks 1–"+guest.terms.termWeeks+". Book them on your card when competition opens."),
      ...(premium?[el("p","",guestNote)]:[]),
@@ -383,7 +408,11 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
      options.append(sign);row.append(face,info,options);panel.append(row);
     }
    }
-   root.append(hero,setup,panel);
+   root.append(setup,panel);
+   const tools=el("div","dashstrip ppw-prep-tools");
+   tools.append(actionButton("","Refresh World",()=>void load()));
+   if(port.openShowtime)tools.append(actionButton("","Open Control Room",port.openShowtime));
+   root.append(tools);
    return;
   }
   const regularDue=promotion?.regularShowDue;

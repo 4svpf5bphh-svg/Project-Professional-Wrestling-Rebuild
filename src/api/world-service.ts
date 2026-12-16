@@ -341,7 +341,7 @@ export async function joinWorldAsActor(context:WorldApiContext,input:WorldMutati
   validateMutation(input);
   return joinWorld(context.pool,{...input,playerId:context.actor.playerId});
 }
-export async function claimPromotionAsActor(context:WorldApiContext,input:ClaimInput) {
+export async function claimPromotionAsActor(context:WorldApiContext,input:ClaimInput & {foundingName?:unknown}) {
   validate(context.actor.playerId,"actor");
   validateMutation(input);
   validate(input.promotionId,"promotion");

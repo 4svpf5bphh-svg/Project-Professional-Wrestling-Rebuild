@@ -72,7 +72,7 @@ export function cardActionDomain(method:string):
   return "business";
  return "general";
 }
-export type DeskErrorCode="KP_BALANCE"|"ALREADY_OWNED"|"ART_PENDING"|"LEGEND_LOCKED"|
+export type DeskErrorCode="CHALLENGE_PREPARATION"|"CHALLENGE_UNAVAILABLE"|"CONTRACT_PREPARATION"|"KP_BALANCE"|"ALREADY_OWNED"|"ART_PENDING"|"LEGEND_LOCKED"|
  "FAVOUR_UNAVAILABLE"|"FAVOUR_FINAL"|"RENEWAL_ARRANGED"|"RENEWAL_VETO"|"RENEWAL_MANUAL"|"CONTRACT_EXPIRED"|"STORY_CHANGED"|
  "OFFER_PENDING"|"OFFER_OVERLAP"|"OFFER_MINIMUM"|"OFFER_START"|
  "OFFER_CAPACITY"|"OFFER_TERMS"|"RENEWAL_SOURCE"|"CAREER_PROJECT"|
@@ -81,6 +81,13 @@ export type DeskErrorCode="KP_BALANCE"|"ALREADY_OWNED"|"ART_PENDING"|"LEGEND_LOC
  "PROGRAMME_ACTION"|"PROGRAMME_CLOSED"|"PROGRAMME_ACCESS"|"PROMOTER_TOPIC"|"PROMOTER_PENDING"|"PROMOTER_CLOSED";
 export function deskErrorCode(message:string,method:string):DeskErrorCode|null{
  const domain=cardActionDomain(method);
+ if(method==="changeRatingsChallenge"){
+  if(message==="Competitive play opens after both preparation weeks.")return "CHALLENGE_PREPARATION";
+  if(/^(Ratings War challenges require|World booking deadline passed|Choose another human-managed promotion|The challenge preview changed|This invitation or its exact preview|A promotion already has a challenge)/.test(message))
+   return "CHALLENGE_UNAVAILABLE";
+ }
+ if(domain==="contracts"&&/^(Existing contract negotiations reopen|Competitive play opens after both preparation weeks)/.test(message))
+  return "CONTRACT_PREPARATION";
  if(method==="callInFavour"&&/^(This guest is no longer available|Choose your Right Hand and an available founding guest|Check guest availability and your signing budget)/.test(message))
   return "FAVOUR_UNAVAILABLE";
  if(domain==="contracts"){
@@ -143,6 +150,9 @@ export function deskErrorMessage(code:unknown):string|null{
   ALREADY_OWNED:"You already own this collectible or style. Check your personal collection.",
   ART_PENDING:"This collectible is awaiting approved artwork and cannot be purchased yet.",
   LEGEND_LOCKED:"This legend has not entered the shared World yet. Check the Vault clues.",
+  CHALLENGE_PREPARATION:"Promoter challenges open in competitive Week 1, after both preparation weeks.",
+  CHALLENGE_UNAVAILABLE:"That challenge is unavailable. Refresh Promoter Relations to check the booking window, invitations and cooldown.",
+  CONTRACT_PREPARATION:"Existing contract negotiations reopen in competitive Week 1. You can still make new recruitment offers in Talent Market.",
   FAVOUR_UNAVAILABLE:"Check your preparation window, guest availability and signing budget. Refresh Home before choosing again.",
   FAVOUR_FINAL:"The founding agreement ends after its original term. Further appearances require a separate contract.",
   RENEWAL_VETO:"Open the current contract and clear the expiry instruction before making a renewal offer.",

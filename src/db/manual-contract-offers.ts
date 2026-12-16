@@ -78,7 +78,11 @@ export async function submitManualContractOffer(pool:TransactionPool,input:Manua
  execute:async tx=>{
   const owner=await tx.query<{promotion_id:string;administration_since_week:number|null}>(controllerSql,[input.worldId,input.playerId,input.promotionId]);
   if(owner.length!==1)throw new Error("Promotion access denied");
-  const world=await tx.query<{year:number;week:number}>(`SELECT year,week FROM ppw_worlds WHERE world_id=$1`,[input.worldId]);
+  const world=await tx.query<{year:number;week:number;preparation_week:number|null}>(
+   `SELECT year,week,preparation_week FROM ppw_worlds WHERE world_id=$1`,[input.worldId]);
+  const preparing=world[0]!.preparation_week!==null;
+  if(preparing&&(input.sourceContractId||input.finalOfferId))
+   throw new Error("Existing contract negotiations reopen in competitive Week 1.");
   const current=(world[0]!.year-1)*52+world[0]!.week-1;
   const final= input.finalOfferId? (await tx.query<{
    offer_id:string;source_contract_id:string|null;terms:OfferTerms;
@@ -96,6 +100,7 @@ export async function submitManualContractOffer(pool:TransactionPool,input:Manua
   if(final&&(["weeklyGuarantee","appearanceFee","signingBonus"] as const)
    .some(key=>terms[key]<final.terms[key]))throw new Error("A final offer can only improve the existing terms");
   validateOfferTerms(terms,current);
+  const earliestStart=preparing?current:current+1;
   if(owner[0]!.administration_since_week!==null&&terms.signingBonus>0&&
    (!final||terms.signingBonus>final.terms.signingBonus))
    throw new Error("Financial administration pauses new signing bonuses");
@@ -104,7 +109,7 @@ export async function submitManualContractOffer(pool:TransactionPool,input:Manua
   if(signed.some(c=>c.promotion_id===input.promotionId&&c.let_expire&&
    c.start_week_index<=current&&current<=c.expires_week_index&&
    (source===c.contract_id||(!source&&terms.family!=="ONE_OFF"&&
-    Math.max(terms.startWeekIndex,current+1)===c.expires_week_index+1))))
+    Math.max(terms.startWeekIndex,earliestStart)===c.expires_week_index+1))))
    throw new Error("Clear the let-expire instruction before renewing this contract");
   if(source){
    const sourceRow=signed.find(c=>c.contract_id===source&&!c.is_renewal);
@@ -124,7 +129,7 @@ export async function submitManualContractOffer(pool:TransactionPool,input:Manua
   if(!source&&!final&&terms.startWeekIndex!==current&&
    (terms.family!=="EXCLUSIVE"||terms.startWeekIndex!==expiringExclusiveStart(commitments,current)))
    throw new Error("Recruitment offer must start in the current week or after an eligible expiring exclusive");
-  const reason=canAcceptTerms(p,{...terms,startWeekIndex:Math.max(terms.startWeekIndex,current+1)},commitments,current);
+  const reason=canAcceptTerms(p,{...terms,startWeekIndex:Math.max(terms.startWeekIndex,earliestStart)},commitments,current);
   if(reason)throw new Error(reason);
   if(final){
    await tx.query(`UPDATE ppw_contract_offers SET terms=$3::jsonb,final_terms_revised=true
@@ -192,7 +197,20 @@ export async function resolvePersonContractOffers(pool:TransactionPool,input:Res
  execute:tx=>resolvePersonOffers(tx,input.worldId,input.personId)});
 }
 
-async function resolvePersonOffers(tx:SqlRows,worldId:string,personId:string,bundleId:string|null=null){
+/** Called inside the preparation rollover transaction, before Week 1 opens.
+ * Both preparation weeks share one sealed recruitment window.
+ */
+export async function settleFoundingRecruitment(tx:SqlRows,worldId:string){
+ const people=await tx.query<{person_id:string}>(`
+  SELECT DISTINCT bid.person_id FROM ppw_contract_offers bid
+  WHERE bid.world_id=$1 AND bid.status='PENDING' AND NOT bid.ai_bid
+   AND bid.source_contract_id IS NULL AND bid.final_week_index IS NULL
+   AND bid.submitted_week_index=0
+  ORDER BY bid.person_id`,[worldId]);
+ for(const {person_id} of people)await resolvePersonOffers(tx,worldId,person_id,null,true);
+}
+
+async function resolvePersonOffers(tx:SqlRows,worldId:string,personId:string,bundleId:string|null=null,preparing=false){
   const clock=await tx.query<{year:number;week:number;seed:string|number;offer_acceptance_threshold:number}>(`SELECT year,week,seed,offer_acceptance_threshold FROM ppw_worlds WHERE world_id=$1`,[worldId]);
   const current=(clock[0]!.year-1)*52+clock[0]!.week-1;
   const bids=await tx.query<PendingRow>(`SELECT o.offer_id,o.person_id,o.promotion_id,o.source_contract_id,
@@ -233,7 +251,9 @@ async function resolvePersonOffers(tx:SqlRows,worldId:string,personId:string,bun
    WHERE o.world_id=$1 AND o.person_id=$2 AND o.status='PENDING'
      AND ${unreservedPromotionSql("o.world_id","o.promotion_id")}
      AND coalesce(o.final_week_index,o.submitted_week_index)<=$3
-     AND o.ai_bundle_id IS NOT DISTINCT FROM $4::text ORDER BY o.offer_id`,[worldId,personId,current,bundleId]);
+     AND o.ai_bundle_id IS NOT DISTINCT FROM $4::text
+     ${preparing?"AND NOT o.ai_bid AND o.source_contract_id IS NULL AND o.final_week_index IS NULL AND o.submitted_week_index=0":""}
+   ORDER BY o.offer_id`,[worldId,personId,current,bundleId]);
   if(!bids.length)return {personId:personId,accepted:0,rejected:0};
   const people=await tx.query<ProfileRow>(peopleSql,[worldId,personId]);
   if(people.length!==1)throw new Error("Wrestler not found");
@@ -262,8 +282,9 @@ async function resolvePersonOffers(tx:SqlRows,worldId:string,personId:string,bun
   const contractsToSign:{id:string;promotion:string;person:string;terms:OfferTerms}[]=[];
   const renewals:{source:string;promotion:string;person:string;offerId:string;terms:OfferTerms}[]=[];
   const charges=new Map<string,number>();
+  const startAt=(t:OfferTerms,week:number)=>Math.max(t.startWeekIndex,week+(preparing?0:1));
   const validBid=(b:typeof rated[number],decisionWeek:number,commitments:ExistingCommitment[])=>{
-   const t=b.terms,start=Math.max(t.startWeekIndex,decisionWeek+1);
+   const t=b.terms,start=startAt(t,decisionWeek);
    if(!b.active||!b.ai_eligible)return "promotion unavailable";
    const weeklyCost=t.weeklyGuarantee+t.appearanceFee*t.dateEntitlement/t.termWeeks;
    if(b.ai_bid&&(weeklyCost>b.ai_expense_room*.24||4*weeklyCost+t.signingBonus>Number(b.cash)*.15))
@@ -289,12 +310,12 @@ async function resolvePersonOffers(tx:SqlRows,worldId:string,personId:string,bun
    Number(b.terms.family==="EXCLUSIVE")-Number(a.terms.family==="EXCLUSIVE"));
   const [leader,challenger]=competition;
   const window=(b:typeof rated[number],week:number):ExistingCommitment=>{
-   const t=b.terms,start=Math.max(t.startWeekIndex,week+1);
+   const t=b.terms,start=startAt(t,week);
    return {contractId:b.offer_id,family:t.family,status:"SIGNED",
     remainingDates:t.family==="EXCLUSIVE"?null:t.dateEntitlement,
     startWeekIndex:start,expiresWeekIndex:start+t.termWeeks-1};
   };
-  const finalists=competition.filter(b=>!b.delegated&&b.final_week_index===null&&!validBid(b,current+1,signed));
+  const finalists=preparing?[]:competition.filter(b=>!b.delegated&&b.final_week_index===null&&!validBid(b,current+1,signed));
   const closeFinal=leader&&challenger&&finalists.length===competition.length&&finalists.length>=2&&
    Math.abs(leader.score-challenger.score)<=3&&
    validBid(challenger,current,[...signed,window(leader,current)])&&
@@ -368,7 +389,7 @@ async function resolvePersonOffers(tx:SqlRows,worldId:string,personId:string,bun
      family text,start_week integer,term_weeks integer,entitlement integer,weekly bigint,
      appearance bigint,bonus bigint,role text,creative text)`,[worldId,JSON.stringify(contractsToSign.map(c=>({
       id:c.id,person:c.person,promotion:c.promotion,family:c.terms.family,
-      start_week:Math.max(c.terms.startWeekIndex,current+1),term_weeks:c.terms.termWeeks,
+      start_week:startAt(c.terms,current),term_weeks:c.terms.termWeeks,
       entitlement:c.terms.dateEntitlement,weekly:c.terms.weeklyGuarantee,
       appearance:c.terms.appearanceFee,bonus:c.terms.signingBonus,
       role:c.terms.roleExpectation,creative:c.terms.creativeControl})))]);

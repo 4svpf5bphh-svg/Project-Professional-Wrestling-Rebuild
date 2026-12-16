@@ -1,6 +1,6 @@
 import {canAcceptTerms,marketWeeklyValue,validateOfferTerms,type OfferTerms} from "../domain/contract-economics.js";
 import {premiumFavourTerms} from "../domain/founding-favour.js";
-import {readContractCandidate} from "./manual-contract-offers.js";
+import {readContractCandidate,settleFoundingRecruitment} from "./manual-contract-offers.js";
 import {applyWorldCommand,canonicalCommandFingerprint} from "./world-commands.js";
 import {settleSealedCommercialOffers} from "./sealed-commercial-market.js";
 import {settleSealedStaffOffers} from "./sealed-staff-market.js";
@@ -118,6 +118,7 @@ export function advancePreparation(pool:TransactionPool,worldId:string,week:numb
    if(week===2){
     await settleSealedCommercialOffers(tx,worldId,1,1,new Set(state.taken),new Map(),true);
     await settleSealedStaffOffers(tx,worldId,1,1,true);
+    await settleFoundingRecruitment(tx,worldId);
    }
    await tx.query(`UPDATE ppw_worlds SET preparation_week=$2,next_lock_at=clock_timestamp()+interval '1 day'
     WHERE world_id=$1`,[worldId,week===1?2:null]);

@@ -26,6 +26,7 @@ import "../bottom-navigation.css";
 import "../ringside-editorial.css";
 import "../phase16.css";
 import {promotionBrand} from "../../../src/ui/broadcast-identity.js";
+import {createPromotionLogo,fictionalPromotionLogoSources} from "../../../src/ui/promotion-logo.js";
 
 import "../ppw-brand.css";
 import "../promoter-journey.css";
@@ -235,11 +236,11 @@ function canReuseWorkspace(section:HostSection,maxAge?:number){
 const el=(tag:string,cls="",value="")=>{
  const x=document.createElement(tag);x.className=cls;x.textContent=value;return x;
 };
-/** Exact owner-selected raster logos power sign-in, the live shell and opening. */
-function ppwLogo(cls:string,variant:"hero"|"header"="hero"){
+/** Reuse the approved Arena Pulse launch mark and the existing compact shell logo. */
+function ppwLogo(cls:string,variant:"launch"|"header"="launch"){
  const img=document.createElement("img");img.className=cls;
  img.src=variant==="header"?"/branding/ppw-showcase-header.webp":
-  "/branding/ppw-showcase-hero.webp";
+  "/branding/arena-pulse/launch-logo.svg";
  img.alt="PPW";
  img.decoding="async";return img;
 }
@@ -732,6 +733,11 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
  document.querySelector(".ppw-launch-splash")?.remove();
  document.documentElement.dataset.ppwPromotion=promotionBrand(session.overview.promotion.name).key;
  let section=readHostSection(location.hash);
+ if(session.overview.world.preparationWeek&&promotion.founding&&!promotion.rightHand&&
+  ["business","commercials","staff","market","contracts"].includes(section)){
+  history.replaceState(null,"",hostSectionHash("home"));
+  section="home";
+ }
  if(section==="card"&&!readBookingHistory(history.state,session.worldId,session.overview.promotion.id)){
   history.replaceState(null,"",hostSectionHash("planner"));section="planner";
  }
@@ -1301,15 +1307,12 @@ function showLogin(){
  document.documentElement.dataset.ppwScreen="login";
  const card=el("section","ppw-login");
  const brand=el("header","ppw-login-brand");
- brand.append(ppwLogo("ppw-login-logo","header"),el("span","ppw-login-meta","Private world"));
+ brand.append(ppwLogo("ppw-login-logo"));
  const hero=el("div","ppw-login-hero");
- const title=el("h1","","Enter the ");
- title.append(el("span","","locker room"));
- hero.append(el("p","ppw-login-kicker","Your promotion. Your legacy."),title,
-  el("p","","One shared wrestling world. The business is yours to run."));
+ hero.append(el("h1","","Manager access"));
  const form=document.createElement("form");form.className="ppw-login-form";
  const formHead=el("div","ppw-login-form-head");
- formHead.append(el("h2","","Manager sign in"),el("span","ppw-login-meta","Secure access"));
+ formHead.append(el("h2","","Manager sign in"));
  const identity=document.createElement("input");
  identity.type="text";identity.name="username";identity.autocomplete="username";identity.maxLength=200;
  identity.placeholder="Your player ID";identity.required=true;identity.autocapitalize="none";identity.spellcheck=false;
@@ -1341,14 +1344,16 @@ function showLogin(){
   catch{secret.focus();secret.select();status.textContent="Copy the selected sign-in key.";}
  });
  keyCopy.className="ppw-pulse-secondary";keyCopy.hidden=true;
- const instructions=el("p","ppw-login-instructions","Enter your player ID and private access code.");
+ const invitationLabel=el("label","","Invitation code");invitationLabel.setAttribute("for",invitation.id);invitationLabel.hidden=true;
+ const instructions=el("p","ppw-login-instructions");
  const errorMessage=el("p","ppw-login-error");errorMessage.setAttribute("role","alert");
  const status=el("span","ppw-visually-hidden");status.setAttribute("role","status");
  const mode=(next:typeof accessMode)=>{
   accessMode=next;
+  for(const option of accessButtons)option.setAttribute("aria-pressed",String(option.dataset.accessMode===next));
   identity.hidden=idLabel.hidden=next!=="CONFIGURED";
   identity.required=next==="CONFIGURED";
-  invitation.hidden=keyCopy.hidden=next!=="ACTIVATE";
+  invitation.hidden=invitationLabel.hidden=keyCopy.hidden=next!=="ACTIVATE";
   invitation.required=next==="ACTIVATE";
   secret.readOnly=next==="ACTIVATE";
   secret.value=next==="ACTIVATE"?Array.from(crypto.getRandomValues(new Uint8Array(32)),
@@ -1358,23 +1363,27 @@ function showLogin(){
   secret.autocomplete=next==="ACTIVATE"?"new-password":"current-password";
   codeLabel.textContent=next==="CONFIGURED"?"Private access code":"Private sign-in key";
   submit.textContent=next==="ACTIVATE"?"Accept invitation":"Sign in";
-  instructions.textContent=next==="CONFIGURED"?"Enter your player ID and private access code.":
+  formHead.querySelector("h2")!.textContent=next==="ACTIVATE"?"Accept your invitation":"Manager sign in";
+  instructions.textContent=next==="CONFIGURED"?"":
    next==="ACTIVATE"?"Enter your invitation code. Save your generated sign-in key for future visits.":
    "Enter the sign-in key you saved when you accepted your invitation.";
   errorMessage.textContent="";
   (next==="ACTIVATE"?invitation:next==="INVITED"?secret:identity).focus();
  };
  const accessOptions=el("div","ppw-login-access-options");
+ const accessButtons:HTMLButtonElement[]=[];
  for(const [label,next] of [["Use player ID","CONFIGURED"],["Use sign-in key","INVITED"],
   ["I have an invitation","ACTIVATE"]] as const){
   const option=button(label,()=>mode(next));option.className="ppw-pulse-secondary";
-  accessOptions.append(option);
+  option.dataset.accessMode=next;option.setAttribute("aria-pressed",String(next===accessMode));
+  accessButtons.push(option);accessOptions.append(option);
  }
- form.append(formHead,instructions,idLabel,identity,invitation,codeLabel,password,keyCopy,submit,errorMessage,status,accessOptions);
+ form.append(accessOptions,formHead,instructions,idLabel,identity,invitationLabel,invitation,codeLabel,password,keyCopy,submit,errorMessage,status);
  form.onsubmit=async e=>{
   e.preventDefault();
   if(submit.disabled)return;
-  submit.disabled=toggle.disabled=true;
+  submit.disabled=toggle.disabled=keyCopy.disabled=true;
+  accessButtons.forEach(option=>{option.disabled=true;});
   form.setAttribute("aria-busy","true");status.textContent="Signing in…";errorMessage.textContent="";
   const accessCode=secret.value;
   setCodeVisibility(false);
@@ -1387,22 +1396,28 @@ function showLogin(){
   }catch(error){
    if(accessMode!=="ACTIVATE")secret.value="";
    errorMessage.textContent=error instanceof Error?error.message:"Sign in failed";
-   secret.focus();
+   (accessMode==="ACTIVATE"?invitation:secret).focus();
   }finally{
-   submit.disabled=toggle.disabled=false;
+   submit.disabled=toggle.disabled=keyCopy.disabled=false;
+   accessButtons.forEach(option=>{option.disabled=false;});
    form.removeAttribute("aria-busy");status.textContent="";
   }
  };
- card.append(brand,hero,form,el("p","ppw-login-security","Private access · Multiplayer world"),
-  el("footer","ppw-login-meta ppw-login-footer","Project Professional Wrestling"));
+ card.append(brand,hero,form);
  game.append(card);
+}
+function onboardingPanel(worldName:string,title:string,detail:string){
+ document.documentElement.dataset.ppwScreen="onboarding";
+ const card=el("section","ppw-access-panel ppw-v22-access");
+ const hero=controlHero(worldName,title,detail,title);
+ hero.prepend(ppwLogo("ppw-access-mark"));
+ card.append(hero);
+ return card;
 }
 /** First-time identity is a display name, never a replacement for the signed-in player ID. */
 function showOwnerName(){
  if(!session)return;
- document.documentElement.dataset.ppwScreen="onboarding";
- const card=el("section","ppw-access-panel ppw-v22-access");
- const mark=ppwLogo("ppw-access-mark");mark.alt="";mark.setAttribute("aria-hidden","true");card.append(mark,controlHero("PPW / NEW PROMOTER","YOUR\nIDENTITY","Your private sign-in stays unchanged.","What's your name?"));
+ const card=onboardingPanel(session.overview.world.name,"Set your manager name","This name appears on your promoter profile.");
  const form=document.createElement("form");form.className="ppw-access-form";
  const name=document.createElement("input");
  name.type="text";name.required=true;name.maxLength=48;
@@ -1431,10 +1446,7 @@ function showOwnerName(){
 /** Rebranding is optional and never alters the immutable promotion ID. */
 function showTakeoverBrand(promotionId:string,originalName:string){
  if(!session)return;
- document.documentElement.dataset.ppwScreen="onboarding";
- const card=el("section","ppw-access-panel ppw-v22-access");
- const mark=ppwLogo("ppw-access-mark");mark.alt="";mark.setAttribute("aria-hidden","true");card.append(mark,controlHero("PPW / YOUR PROMOTION","MAKE IT\nYOURS","Keep the original identity or choose a new name.","Make it yours"));
- card.append(el("p","ppw-access-muted","You are the owner of "+originalName+". Championships and history follow the same promotion."));
+ const card=onboardingPanel(session.overview.world.name,"Name your promotion","You can keep "+originalName+" or choose a new name.");
  const form=document.createElement("form");form.className="ppw-access-form";
  const name=document.createElement("input");name.type="text";name.maxLength=56;
  name.required=true;name.value=originalName;
@@ -1466,10 +1478,7 @@ function showTakeoverBrand(promotionId:string,originalName:string){
 }
 async function showJoin(joinAfterName:boolean){
  if(!session)return;
- document.documentElement.dataset.ppwScreen="onboarding";
- const card=el("section","ppw-access-panel ppw-v22-access");
- const mark=ppwLogo("ppw-access-mark");mark.alt="";mark.setAttribute("aria-hidden","true");card.append(mark,controlHero("PPW / WORLD INVITATION","JOIN THE\nWORLD","Choose a promotion once you join.","Join "+session.overview.world.name));
- card.append(el("p","ppw-access-muted","Your invitation is verified. Join "+session.overview.world.name+" to pick a promotion."));
+ const card=onboardingPanel(session.overview.world.name,"Join the World","Your invitation is verified. Join to choose a promotion.");
  const joinWorld=async()=>{
   if(join.disabled)return;
   join.disabled=true;
@@ -1496,18 +1505,25 @@ async function showJoin(joinAfterName:boolean){
 }
 function showClaim(){
  if(!session)return;
- document.documentElement.dataset.ppwScreen="onboarding";
- const card=el("section","ppw-access-panel ppw-v22-access");
- const mark=ppwLogo("ppw-access-mark");mark.alt="";mark.setAttribute("aria-hidden","true");card.append(mark,controlHero("PPW / CHOOSE YOUR PROMOTION","CHOOSE YOUR\nPROMOTION","One promotion per manager.","Pick a promotion"));
+ const founding=!!session.overview.world.preparationWeek;
+ const card=onboardingPanel(session.overview.world.name,"Choose your promotion",founding?
+  "Pick a roster and choose the name you’ll take into Opening Night.":"Compare the available promotions before taking over.");
  if(!session.availablePromotions.length){
   card.append(el("p","ppw-access-muted","There is no available manager seat. Ask the World owner about capacity or check again later."),
    button("Refresh World",()=>void loadSession()));
  }
- if(session.availablePromotions.some(p=>p.weekly))card.append(el("p","ppw-access-muted",
-  "Compare your roster, cash and weekly commitments before choosing a promotion."));
  let choosing=false;
  for(const p of session.availablePromotions){
-  const item=el("div","ppw-access-promotion");
+  const item=document.createElement("form");
+  item.className="ppw-access-promotion";
+  const brand=promotionBrand(p.name);
+  const crest=el("div","ppw-access-promotion-crest",brand.mark);
+  crest.setAttribute("aria-hidden","true");
+  if(fictionalPromotionLogoSources[brand.key]){
+   const logo=createPromotionLogo(brand.key,64);
+   if(logo){logo.onload=()=>crest.replaceChildren(logo);}
+  }
+  item.append(crest);
   const identity=el("div","ppw-access-promotion-info");
   identity.append(el("strong","",p.name),
    el("small","",p.tier.replaceAll("_"," ").toLowerCase()));
@@ -1515,17 +1531,17 @@ function showClaim(){
   if(p.homeMarketName)facts.append(el("span","","Home territory · "+p.homeMarketName));
   if(typeof p.rosterSize==="number"&&p.rosterSize>=0)
    facts.append(el("span","",p.rosterSize.toLocaleString("en-GB")+" signed wrestlers"));
-  if(p.standing>0)facts.append(el("span","","World standing · "+p.standing+" of "+p.promotionCount));
+  if(!founding&&p.standing>0)facts.append(el("span","","World standing · "+p.standing+" of "+p.promotionCount));
   if(p.handover)facts.append(el("span","","Take over the current roster, signed deals, finances and history."));
   if(typeof p.startingCash==="number")facts.append(el("span","",(p.handover?"Current cash":"Starting cash")+" · "+formatDollars(p.startingCash)));
   if(p.rosterHighlights?.length)facts.append(el("span","","Featured talent · "+p.rosterHighlights.join(", ")));
-  if(p.championships?.length)facts.append(el("span","","Championships · "+p.championships.join(", ")));
+  if(!founding&&p.championships?.length)facts.append(el("span","","Championships · "+p.championships.join(", ")));
   if(p.broadcastNetwork)facts.append(el("span","","Broadcast · Signed with "+commercialCompanyName(p.broadcastNetwork)));
   if(p.weekly){
    const q=p.weekly;
    const baseline=el("strong","ppw-access-margin","Weekly margin · "+(q.margin<0?"−":q.margin>0?"+":"")+formatDollars(Math.abs(q.margin)));
    baseline.dataset.risk=q.margin<0?"short":"covered";
-   identity.append(baseline);
+   if(!founding)identity.append(baseline);
    const budget=el("details","ppw-access-budget");
    budget.append(el("summary","","Weekly finances & obligations"),
     el("p","","Recurring income "+formatDollars(q.media+q.sponsor)+" · Media "+formatDollars(q.media)+
@@ -1537,20 +1553,37 @@ function showClaim(){
     el("p","",q.expiring+" wrestlers with deals ending in the next four weeks · "+
      (q.mandate?"Board · "+q.mandate.toLowerCase().replaceAll("_"," ")+" · "+q.qualified+"/"+q.target+" weeks":
      "New board goal · "+q.target+" qualifying weeks if chosen now")));
-   if(q.health)facts.append(el("span","","Financial health · "+q.health.toLowerCase().replaceAll("_"," ")));
+   if(!founding&&q.health)facts.append(el("span","","Financial health · "+q.health.toLowerCase().replaceAll("_"," ")));
    facts.append(budget);
-  }else if(!p.handover)facts.append(el("span","","Weekly margin unavailable · incomplete recurring figures."));
+  }
   if(facts.childElementCount)identity.append(facts);
   item.append(identity);
-  item.append(button("Run this promotion",async()=>{
+  const name=document.createElement("input");
+  if(founding){
+   const rename=document.createElement("details");
+   rename.className="ppw-access-rename";
+   rename.append(el("summary","","Use a different promotion name"));
+   name.id="founding-name-"+p.id;name.type="text";name.minLength=3;name.maxLength=56;
+   name.value=p.name;name.disabled=true;
+   rename.ontoggle=()=>{name.disabled=!rename.open;};
+   const label=el("label","","Promotion name");label.setAttribute("for",name.id);
+   rename.append(label,name);item.append(rename);
+  }
+  const submit=document.createElement("button");
+  submit.type="submit";submit.className="ppw-access-button";submit.textContent="Run this promotion";
+  item.append(submit);
+  item.onsubmit=async event=>{
+   event.preventDefault();
    if(choosing)return;
    choosing=true;
    card.querySelectorAll<HTMLButtonElement>("button").forEach(b=>{b.disabled=true;});
    try{
     const outcome=await command("/api/claim",{promotionId:p.id,requestId:crypto.randomUUID(),
-     expectedRevision:session!.overview.world.revision},session!.csrfToken);
+     expectedRevision:session!.overview.world.revision,
+     ...(founding&&name.closest("details")?.open&&{foundingName:name.value})},session!.csrfToken);
     requireSuccessfulPromotionClaim(outcome);
-    if(p.handover){
+    if(founding||p.handover){
+     if(founding)history.replaceState(null,"",hostSectionHash("home"));
      await loadSession();
     }else{
      showFirstShowGuideFor(p.id);
@@ -1559,13 +1592,15 @@ function showClaim(){
    }catch(e){
     choosing=false;
     card.querySelectorAll<HTMLButtonElement>("button").forEach(b=>{b.disabled=false;});
-    showError(card,e instanceof Error?e.message:"Claim failed");
+    showError(item,e instanceof Error?e.message:"Claim failed");
+    const alert=item.querySelector<HTMLElement>(".ppw-access-error");
+    if(alert){alert.tabIndex=-1;alert.focus();}
     if(!card.querySelector(".ppw-access-refresh")){
      const refresh=button("Refresh available promotions",()=>void loadSession());
      refresh.className+=" ppw-access-refresh";card.append(refresh);
     }
    }
-  }));
+  };
   card.append(item);
  }
  game.replaceChildren(card);

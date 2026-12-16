@@ -25,7 +25,6 @@ html:is([data-ppw-screen=wallet],[data-ppw-screen=kayfabe],[data-ppw-screen=noti
 #ppw-account-profile .ppw-access-form input,#game .ppw-v22-access input{width:100%;box-sizing:border-box;min-height:44px;background:#101a28;color:#edf5ff;border:1px solid #43596f;border-radius:9px;padding:10px;font:400 16px/1.25 system-ui}
 #ppw-account-profile .ppw-access-button,#game .ppw-v22-access .ppw-access-button{font:700 13px/1.2 system-ui!important;min-height:44px;border-radius:10px!important;padding:10px!important}
 #game .ppw-v22-access{width:100%;max-width:510px;margin:0 auto!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
-#game .ppw-v22-access>.ppw-access-mark{width:100px;height:auto;max-height:50px;object-fit:contain;margin:10px 0!important}
 #game .ppw-v22-access>.ppw-access-form{background:#14202c;border:1px solid #344759;border-radius:12px;padding:14px;display:grid;gap:10px}
 #game .ppw-v22-access .ppw-access-promotion{background:#14202c;border:1px solid #344759;border-radius:12px;padding:12px;margin:8px 0}
 #game .ppw-v22-access .ppw-access-promotion-info strong{font:700 15px/1.2 system-ui}
@@ -146,3 +145,47 @@ html[data-ppw-screen="onboarding"] body:has(#game .ppw-access-mark) #account .pp
 #game .ppw-game-settings .ppw-cinematic-previews{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 #game .ppw-game-settings .ppw-cinematic-preference{display:flex;align-items:center;gap:10px;min-height:44px}
 #game .ppw-game-settings .ppw-cinematic-preference input{flex:none;width:20px;height:20px}
+
+#game > .ppw-v22-access {padding-block:8px 24px!important}
+#game .ppw-v22-access .ppw-access-mark {
+ display:block;width:clamp(122px,38vw,165px);height:auto;min-height:0;max-height:74px;object-fit:contain;margin:0 0 10px;
+}
+#game .ppw-v22-access .ct-hero {
+ background:linear-gradient(90deg,#0b1725f5,#102539c7 68%,#16263794),
+  url("/branding/arena-pulse/home-arena.webp") center 40%/cover!important;
+ padding:16px!important;margin-bottom:12px!important;
+}
+#game .ppw-v22-access .ct-hero h1 {font-size:clamp(23px,7.3vw,33px)!important}
+#game .ppw-v22-access input {background:#0c1825!important;border-color:#527087!important;color:#eff7ff!important}
+#game .ppw-v22-access :is(.ppw-access-button,.ppw-pulse-secondary) {
+ min-height:44px;padding:9px 13px!important;font:750 13px/1.25 system-ui!important;
+ white-space:normal;border-radius:10px!important;
+}
+#game .ppw-v22-access .ppw-access-button {
+ background:linear-gradient(145deg,#f7dd9e,#ce9c4d)!important;color:#18212a!important;border-color:#e1b66d!important;
+}
+#game .ppw-v22-access .ppw-pulse-secondary {
+ background:#182e42!important;color:#edf6ff!important;border:1px solid #52738b!important;
+}
+#game .ppw-v22-access :is(button,input,summary):focus-visible {outline:2px solid #78e3f3;outline-offset:3px}
+#game .ppw-v22-access .ppw-access-promotion {
+ display:grid;grid-template-columns:46px minmax(0,1fr);gap:9px 11px;align-items:start;margin:0 0 10px;
+}
+#game .ppw-v22-access .ppw-access-promotion-crest {
+ width:46px;height:46px;display:grid;place-items:center;color:#ffdb91;font-weight:800;
+ border:1px solid #3d657b;border-radius:10px;background:linear-gradient(145deg,#1e3b4f,#101e2b);
+}
+#game .ppw-v22-access .ppw-access-promotion-crest img {width:100%;height:100%;object-fit:contain}
+#game .ppw-v22-access .ppw-access-promotion > :is(button,details,.ppw-access-error) {grid-column:1/-1;width:100%;min-width:0}
+#game .ppw-v22-access .ppw-access-promotion-info {min-width:0;display:grid;gap:3px;text-align:start}
+#game .ppw-v22-access .ppw-access-promotion-facts {display:grid;gap:3px;margin:4px 0 0;color:#bdd1df}
+#game .ppw-v22-access :is(.ppw-access-rename,.ppw-access-budget) > summary {
+ display:flex;align-items:center;min-height:44px;color:#a4e7f7;cursor:pointer;
+}
+#game .ppw-v22-access :is(.ppw-access-rename,.ppw-access-budget) > summary::before {content:"+";margin-inline-end:7px}
+#game .ppw-v22-access :is(.ppw-access-rename,.ppw-access-budget)[open] > summary::before {content:"−"}
+#game .ppw-v22-access .ppw-access-rename label {display:block;margin:0 0 5px;color:#bdd1df}
+html[data-ppw-screen="onboarding"] #account .ppw-shell-signout {
+ background:#182e42;border-color:#52738b;color:#edf6ff;
+}
+html[data-ppw-screen="onboarding"] #account .ppw-v22-wordmark {display:none}

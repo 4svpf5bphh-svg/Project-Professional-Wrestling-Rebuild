@@ -1,4 +1,13 @@
-## Active assignment — MPR11.2 premium Right Hand favour
+## Active assignment — MPR11.3 multiplayer rehearsal corrections
+
+Work on `multiplayer-start/mpr11-3-rehearsal-corrections` from released MPR11.2 commit `626492d113216ac5c04908518eb7fce66dfe7e8d`. Production deployment `dpl_5mdryfPmPffLBVBchd3pACsJ1ApR` is the rollback candidate. Keep both rehearsal accounts and the current World. The release needs no database migration.
+
+- [x] Traced support references `1fce3f7e683e` and `91652a7f242c` to the two preparation command restrictions. Ratings challenges open in competitive Week 1. New recruitment offers can be submitted and withdrawn in both preparation weeks and settle together before competitive Week 1. Existing-contract addenda and renewals open in competition. Opening Week 1 uses competitive index zero.
+- [x] Use the current Arena Pulse launch mark through onboarding. Founders can name their promotion in the same transaction as the claim. Home puts adviser selection first, then shows the chosen adviser's private preparation briefing and existing guest favour. Preparation finances reflect the payroll charged by the rollover. Marcus Kane uses the approved portrait and the promoter dialogs fit phone widths.
+- [x] The recovered MPR11.2 release staged the 38 private portraits, registry and credits alongside an exact Git tree, then built and verified every output file. The saved beta inputs reproduced all 38 deployed portrait bytes. Use the verified private-source packaging procedure and all 235 overlays for this release.
+- [ ] Verify the exact corrective tip through the existing hosted workflows. Production merge and deployment await one owner approval. Keep World Lock cron and automatic advancement disabled.
+
+## Historical handover — MPR11.2 premium Right Hand favour
 
 Use only `multiplayer-start/mpr11-2-premium-favour` from its verified remote head. The owner launched this branch from `055b30c2ddad4ef9fa61c60423d50cf69788002e`. MPR11.1 is complete. The [assignment](multiplayer-start/MPR11-2-PREMIUM-FAVOUR.md) and [menu and finance evidence](multiplayer-start/MPR11-2-EVIDENCE.md) describe the ten-week, three-appearance feature. Migration 0250 adds the home-contract reference for fresh founding guest agreements.
 

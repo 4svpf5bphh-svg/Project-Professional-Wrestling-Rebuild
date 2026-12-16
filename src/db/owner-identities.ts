@@ -4,6 +4,7 @@
  */
 import {withWorldTransaction,type TransactionPool} from "./transaction.js";
 import {withSqlClient} from "./postgres.js";
+import type {SqlRows} from "./world-operations.js";
 export function normaliseOwnerName(raw:unknown):string{
  if(typeof raw!=="string")throw new Error("Enter your manager name");
  const name=raw.trim().replace(/\s+/g," ");
@@ -65,31 +66,38 @@ export async function renameOwnedPromotion(pool:TransactionPool,scope:{
    FOR UPDATE OF p`,[worldId,playerId,promotionId]);
   const owned=owners[0];
   if(!owned||owners.length!==1)throw new Error("Only the current owner can rename a promotion");
-  if(name===owned.name)return {name,previousName:owned.name,changed:false};
-  const existing=await tx.query<{promotion_id:string}>(`
-   SELECT promotion_id FROM ppw_promotions
-   WHERE world_id=$1 AND lower(name)=lower($2) AND promotion_id<>$3 LIMIT 1`,
-   [worldId,name,promotionId]);
-  if(existing.length)throw new Error("Another promotion already uses that name");
-  await tx.query(`
-   UPDATE ppw_promotions SET name=$4
-   WHERE world_id=$1 AND promotion_id=$2 AND name=$3`,
-   [worldId,promotionId,owned.name,name]);
-  // Update the display names of company-branded titles in this owned promotion.
-  // Stable championship IDs, historical reigns, result receipts and prestige survive.
-  await tx.query(`
-   UPDATE ppw_championships
-   SET name=$4||substring(name FROM char_length($3)+1)
-   WHERE world_id=$1 AND promotion_id=$2
-    AND left(name,char_length($3)+1)=$3||' '`,
-   [worldId,promotionId,owned.name,name]);
-  await tx.query(`
-   INSERT INTO ppw_promotion_name_history(world_id,promotion_id,player_id,
-    previous_name,new_name,year,week)
-   VALUES($1,$2,$3,$4,$5,$6,$7)`,
-   [worldId,promotionId,playerId,owned.name,name,owned.year,owned.week]);
-  return {name,previousName:owned.name,changed:true};
+  return renamePromotionInTransaction(tx,{worldId,playerId,promotionId,name},owned);
  });
+}
+
+export async function renamePromotionInTransaction(tx:SqlRows,scope:{
+ worldId:string;playerId:string;promotionId:string;name:string;
+},owned:{name:string;year:number;week:number}){
+ const {worldId,playerId,promotionId,name}=scope;
+ if(name===owned.name)return {name,previousName:owned.name,changed:false};
+ const existing=await tx.query<{promotion_id:string}>(`
+  SELECT promotion_id FROM ppw_promotions
+  WHERE world_id=$1 AND lower(name)=lower($2) AND promotion_id<>$3 LIMIT 1`,
+  [worldId,name,promotionId]);
+ if(existing.length)throw new Error("Another promotion already uses that name");
+ await tx.query(`
+  UPDATE ppw_promotions SET name=$4
+  WHERE world_id=$1 AND promotion_id=$2 AND name=$3`,
+  [worldId,promotionId,owned.name,name]);
+ // Update the display names of company-branded titles in this owned promotion.
+ // Stable championship IDs, historical reigns, result receipts and prestige survive.
+ await tx.query(`
+  UPDATE ppw_championships
+  SET name=$4||substring(name FROM char_length($3)+1)
+  WHERE world_id=$1 AND promotion_id=$2
+   AND left(name,char_length($3)+1)=$3||' '`,
+  [worldId,promotionId,owned.name,name]);
+ await tx.query(`
+  INSERT INTO ppw_promotion_name_history(world_id,promotion_id,player_id,
+   previous_name,new_name,year,week)
+  VALUES($1,$2,$3,$4,$5,$6,$7)`,
+  [worldId,promotionId,playerId,owned.name,name,owned.year,owned.week]);
+ return {name,previousName:owned.name,changed:true};
 }
 /** Deterministic AI proprietor identity until a human claims the promotion.
  * Stable between sessions with no DB writes, polling or invented news receipts.

@@ -7,6 +7,7 @@ import {postgresPool,withSqlClient} from "../src/db/postgres.js";
 import {joinWorld} from "../src/db/membership-operations.js";
 import {submitPromotionClaim} from "../src/db/promotion-commands.js";
 import {listAvailablePromotions} from "../src/db/available-promotions.js";
+import type {OfferTerms} from "../src/domain/contract-economics.js";
 import {readBusinessWorkspace} from "../src/db/business-workspace.js";
 import {readPlayerWorldOverview} from "../src/db/player-world-overview.js";
 import {saveRightHandPreference} from "../src/db/right-hand.js";
@@ -16,7 +17,7 @@ import {hireWorldStaff} from "../src/db/staff-employment.js";
 import {signCommercialDeal} from "../src/db/commercial-deals.js";
 import {readPrivatePortrait,savePrivatePortrait} from "../src/db/private-portraits.js";
 import {proposeSameTermsRenewal} from "../src/db/contract-renewals.js";
-import {submitManualContractOffer} from "../src/db/manual-contract-offers.js";
+import {readPendingContractOffers,submitManualContractOffer,withdrawManualContractOffer} from "../src/db/manual-contract-offers.js";
 import {foundingGuestConflictSql,foundingDateUnavailableSql} from "../src/db/founding-guest-rights.js";
 import {creativeApprovalRequired,creativeReviewsInTransaction} from "../src/db/match-creative-consent.js";
 import {expireAndRetainAiContracts} from "../src/db/ai-contract-continuity.js";
@@ -48,11 +49,13 @@ test("two founding tenures, a single sealed window and three later private seats
   assert.equal((await listAvailablePromotions(pool,worldId)).length,2);
   const owners=pair.map((promotionId,i)=>({worldId,promotionId,playerId:"founder-"+i}));
   const [a,b]=owners;
-  const claim=async(playerId:string,promotionId:string)=>{
+  const claim=async(playerId:string,promotionId:string,foundingName?:string)=>{
    await joinWorld(pool,await mutation(playerId));
-   return submitPromotionClaim(pool,{...await mutation(playerId),promotionId});
+   return submitPromotionClaim(pool,{...await mutation(playerId),promotionId,foundingName});
   };
   await assert.rejects(claim(a.playerId,"promotion-011"),/founding/);
+  await assert.rejects(claim(a.playerId,a.promotionId,"Crown Pro"),/already uses that name/);
+  assert.equal((await listAvailablePromotions(pool,worldId)).length,2);
   for(const o of owners){
    assert.equal((await claim(o.playerId,o.promotionId)).status,"APPLIED");
    await saveRightHandPreference(pool,o,{character:o===a?"BRICK":"SYBLE",editorialOptIn:false});
@@ -126,6 +129,8 @@ test("two founding tenures, a single sealed window and three later private seats
   const quotes=(await readBusinessWorkspace(pool,a)).commercialOffers;
   assert.equal(quotes.length,15);
   const bid=quotes.find(q=>q.kind==="BROADCAST")!;
+  const sponsor=quotes.find(q=>q.kind==="SPONSOR")!;
+  assert.equal((await signCommercialDeal(pool,{...a,...await mutation(a.playerId),offerCode:sponsor.code})).status,"APPLIED");
   const offer=async(o:typeof a)=>signCommercialDeal(pool,{...o,...await mutation(o.playerId),offerCode:bid.code});
   assert.equal((await offer(a)).status,"APPLIED");
   assert.deepEqual((await readBusinessWorkspace(pool,b)).commercialBids,[]);
@@ -149,20 +154,51 @@ test("two founding tenures, a single sealed window and three later private seats
    AND c.promotion_id=p.promotion_id AND c.contract_id NOT LIKE 'favour:%' AND status='SIGNED') AS debit,
    p.weekly_media_income::int AS income FROM ppw_promotions p JOIN ppw_founding_promotions USING(world_id,promotion_id)
    WHERE world_id=$1 ORDER BY p.promotion_id`);
+  const [freeAgent]=await query(`SELECT p.person_id FROM ppw_people p WHERE p.world_id=$1
+   AND p.status='ACTIVE' AND p.booking_division='MEN' AND p.recognition>=55
+   AND NOT EXISTS(SELECT FROM ppw_contracts c WHERE (c.world_id,c.person_id)=(p.world_id,p.person_id))
+   ORDER BY p.person_id LIMIT 1`);
+  assert.ok(freeAgent);
+  const terms:OfferTerms={family:"EXCLUSIVE",roleExpectation:"MAIN_EVENT",creativeControl:"CONSULTATION",
+   startWeekIndex:0,termWeeks:26,dateEntitlement:26,weeklyGuarantee:28_000,appearanceFee:0,signingBonus:1_000};
+  const offerTalent=async(o:typeof a,weeklyGuarantee=terms.weeklyGuarantee)=>submitManualContractOffer(pool,
+   {...o,...await mutation(o.playerId),personId:String(freeAgent.person_id),terms:{...terms,weeklyGuarantee}});
+  await assert.rejects(submitManualContractOffer(pool,{...b,...await mutation(b.playerId),personId:"person-0386",
+   terms:{...terms,family:"LIMITED_NON_EXCLUSIVE",dateEntitlement:53}}),/purchased appearances/i);
+  assert.equal((await offerTalent(a)).status,"APPLIED");
+  assert.deepEqual(await readPendingContractOffers(pool,worldId,b.playerId,b.promotionId),[]);
   const before=await costs();
   for(const week of [1,2]){
    const rev=await revision();
    assert.equal((await advancePreparation(pool,worldId,week,rev)).status,"APPLIED");
    assert.equal((await advancePreparation(pool,worldId,week,rev)).status,"REPLAYED");
    const now=await costs();
-   now.forEach((r,i)=>assert.equal(r.cash,Number(before[i]!.cash)-week*Number(before[i]!.debit)));
+   const winners=await query(`SELECT promotion_id,start_week_index,expires_week_index FROM ppw_contracts
+    WHERE world_id=$1 AND contract_id LIKE 'offer:%'`);
+   assert.equal(winners.length,week-1);
+   now.forEach((r,i)=>assert.equal(r.cash,Number(before[i]!.cash)-week*Number(before[i]!.debit)-
+    (winners[0]?.promotion_id===r.promotion_id?terms.signingBonus:0)));
+   if(week===1){
+    assert.equal((await readPendingContractOffers(pool,worldId,a.playerId,a.promotionId)).length,1);
+    const pending=await offerTalent(b,29_000);
+    assert.equal(pending.status,"APPLIED");
+    if(pending.status!=="APPLIED")throw Error("Expected a pending offer");
+    assert.equal((await withdrawManualContractOffer(pool,{...b,...await mutation(b.playerId),offerId:pending.result.offerId})).status,"APPLIED");
+    assert.equal((await offerTalent(b,29_000)).status,"APPLIED");
+   }else{
+    assert.deepEqual(winners.map(x=>[x.start_week_index,x.expires_week_index]),[[0,25]]);
+    const statuses=await query("SELECT status FROM ppw_contract_offers WHERE world_id=$1 ORDER BY status");
+    assert.deepEqual(statuses.map(x=>x.status),["ACCEPTED","REJECTED","WITHDRAWN"]);
+   }
    assert.equal(now.reduce((n,r)=>n+Number(r.income),0),week===1?0:bid.weeklyIncome);
   }
   assert.equal((await query("SELECT offer_id FROM ppw_sealed_staff_offers WHERE world_id=$1 AND status='SIGNED'")).length,1);
   assert.equal((await query("SELECT offer_id FROM ppw_sealed_staff_offers WHERE world_id=$1 AND status='UNAVAILABLE'")).length,1);
   const [staff]=await query("SELECT start_week_index,expires_week_index FROM ppw_staff_employments WHERE world_id=$1 AND employment_id IN(SELECT offer_id FROM ppw_sealed_staff_offers WHERE world_id=$1)");
   assert.deepEqual(staff,{start_week_index:0,expires_week_index:51});
-  const [deal]=await query("SELECT start_week_index,end_week_index FROM ppw_commercial_deals WHERE world_id=$1");
+  const [sponsorDeal]=await query("SELECT start_week_index,end_week_index FROM ppw_commercial_deals WHERE world_id=$1 AND kind='SPONSOR'");
+  assert.deepEqual(sponsorDeal,{start_week_index:0,end_week_index:sponsor.termWeeks-1});
+  const [deal]=await query("SELECT start_week_index,end_week_index FROM ppw_commercial_deals WHERE world_id=$1 AND kind='BROADCAST'");
   assert.deepEqual(deal,{start_week_index:0,end_week_index:bid.termWeeks-1});
   assert.equal((await query("SELECT event_id FROM ppw_ledger_events WHERE world_id=$1 AND event_type='FOUNDING_PREPARATION_PAID'")).length,4);
   assert.equal((await query("SELECT show_id FROM ppw_completed_shows WHERE world_id=$1")).length,0);

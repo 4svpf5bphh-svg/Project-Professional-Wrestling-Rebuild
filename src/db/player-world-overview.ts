@@ -138,9 +138,12 @@ export async function readPlayerWorldOverview(
        FROM jsonb_array_elements(f.guests) WITH ORDINALITY g(guest,position)
        LEFT JOIN ppw_people person ON person.world_id=f.world_id AND person.person_id=g.guest->>'id'
       ),'guestId',f.guest_id,'bonus',f.recruitment_bonus,
-      'weeklyCost',owned.weekly_fixed_overhead+(SELECT sum(weekly_guarantee) FROM ppw_contracts sc
+      'weeklyCost',owned.weekly_fixed_overhead+coalesce((SELECT sum(weekly_guarantee) FROM ppw_contracts sc
        WHERE sc.world_id=f.world_id AND sc.promotion_id=f.promotion_id AND sc.status='SIGNED'
-        AND 0 BETWEEN sc.start_week_index AND sc.expires_week_index AND sc.person_id IS DISTINCT FROM f.guest_id),
+        AND 0 BETWEEN sc.start_week_index AND sc.expires_week_index AND sc.person_id IS DISTINCT FROM f.guest_id),0)
+       +coalesce((SELECT sum(s.weekly_salary) FROM ppw_staff_employments s
+        WHERE s.world_id=f.world_id AND s.promotion_id=f.promotion_id AND s.status='ACTIVE'
+         AND 0 BETWEEN s.start_week_index AND s.expires_week_index),0),
       'pending',bids.count,'commercialPending',bids.kinds,
       'commercialSigned',ARRAY(SELECT DISTINCT deal.kind FROM ppw_commercial_deals deal
        WHERE deal.world_id=f.world_id AND deal.promotion_id=f.promotion_id AND deal.status='ACTIVE'

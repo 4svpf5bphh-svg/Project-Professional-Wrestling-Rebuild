@@ -100,7 +100,7 @@ export async function readWrestlerDirectory(
  const f=validateDirectoryFilter(filter);
  return withSqlClient(pool,async tx=>{
   const auth=await tx.query<{year:number;week:number;revision:string|number;
-   seed:string|number;can_edit:boolean;
+   seed:string|number;can_edit:boolean;preparation_week?:number|null;
     cash:string;weekly_income:string|null;
     weekly_fixed_overhead:string|null;active_guarantees:string;
     signed_roster_exposure:string;staff_payroll:string;
@@ -109,6 +109,7 @@ export async function readWrestlerDirectory(
     next_tv:{name:string;weekIndex:number}|null;next_ppv:{name:string;weekIndex:number}|null;
     manager_id:string|null;projects?:Record<string,boolean|{paused:boolean;name:string;approach:string;mentor?:string|null;form?:[number,string][]}>|null}>(`
    SELECT w.year,w.week,w.revision,w.seed,
+    ${f.view==="MARKET"?"w.preparation_week,":""}
     owner.cash::text,
     CASE WHEN owner.weekly_media_income IS NULL OR owner.weekly_sponsor_income IS NULL
      THEN NULL ELSE (owner.weekly_media_income+owner.weekly_sponsor_income)::text
@@ -193,6 +194,9 @@ export async function readWrestlerDirectory(
    WHERE w.world_id=$1`,[who.worldId,who.playerId,who.promotionId,f.view==="MARKET"]);
   if(auth.length!==1)throw new Error("Wrestler directory access denied");
   const now=(auth[0]!.year-1)*52+auth[0]!.week-1;
+  const preparing=!!auth[0]!.preparation_week;
+  const signingWeek=preparing?"$3":"$3+1";
+  const earliestStart=now+(preparing?0:1);
   const manager=auth[0]!.manager_id?
    worldStaff(auth[0]!.seed).find(m=>m.staffId===auth[0]!.manager_id):null;
   // DISTINCT person identity: a second offer/contract must never create a
@@ -260,10 +264,10 @@ export async function readWrestlerDirectory(
     SELECT (array_agg(c.promotion_id ORDER BY c.promotion_id)
       FILTER(WHERE c.family='EXCLUSIVE' AND c.start_week_index<=$3))[1]
        AS exclusive_to,
-     coalesce(bool_or(c.family='EXCLUSIVE' AND c.start_week_index<=$3+1
-      AND c.expires_week_index>=$3+1),false) AS signing_week_exclusive,
+     coalesce(bool_or(c.family='EXCLUSIVE' AND c.start_week_index<=${signingWeek}
+      AND c.expires_week_index>=${signingWeek}),false) AS signing_week_exclusive,
      min(c.expires_week_index) FILTER(WHERE c.family='EXCLUSIVE' AND c.start_week_index<=$3
-      AND c.expires_week_index >= $3+1) AS incumbent_end,
+      AND c.expires_week_index >= ${signingWeek}) AS incumbent_end,
      count(*) FILTER(WHERE c.promotion_id<>$2
       AND c.start_week_index<=$3)::integer AS other_contracts,
      count(*) FILTER(WHERE c.start_week_index<=$3)::integer AS active_contracts,
@@ -329,7 +333,7 @@ export async function readWrestlerDirectory(
    f.role,f.contract,f.interest,f.minInRing??null,f.minOverness??null,...(f.personId?[f.personId]:[])]);
   const hasMore=rows.length>f.limit;
   return {year:auth[0]!.year,week:auth[0]!.week,
-   currentWeekIndex:now,worldRevision:Number(auth[0]!.revision),
+   currentWeekIndex:now,...(preparing&&{preparationWeek:auth[0]!.preparation_week}),worldRevision:Number(auth[0]!.revision),
    canEdit:auth[0]!.can_edit,view:f.view,offset:f.offset,
    offerBudget:f.view==="MARKET"?{
     hasTalentManager:!!auth[0]!.manager_id,
@@ -397,8 +401,8 @@ export async function readWrestlerDirectory(
     estimatedWeeklyValue:f.view==="MARKET"?p.estimated_value:null,
     ...(f.view==="MARKET"?{age:p.biological_age,developmentAptitude:p.development_aptitude,
      ...(exclusiveApproachWeek!==null&&{exclusiveApproachWeek}),
-     exclusiveTermLimit:maxExclusiveTermWeeks(exclusiveApproachWeek??now+1,commitments),offerDateLimits:p.stamina!=null&&p.fatigue!=null&&p.career_stage?
-     purchasedDateLimits({careerStage:p.career_stage as Stage,stamina:p.stamina,fatigue:p.fatigue,weeklyServiceCapacity:p.weekly_service_capacity},now+1,commitments,now):null}:{}),
+     exclusiveTermLimit:maxExclusiveTermWeeks(exclusiveApproachWeek??earliestStart,commitments),offerDateLimits:p.stamina!=null&&p.fatigue!=null&&p.career_stage?
+     purchasedDateLimits({careerStage:p.career_stage as Stage,stamina:p.stamina,fatigue:p.fatigue,weeklyServiceCapacity:p.weekly_service_capacity},earliestStart,commitments,now):null}:{}),
     // Availability only describes contract eligibility. It is NOT a promise
     // that a particular wrestler will accept terms at World resolution.
     availability:p.contract_id?

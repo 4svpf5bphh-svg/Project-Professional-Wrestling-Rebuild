@@ -25,11 +25,12 @@ const forClient=`c.challenge_id AS id,a.promotion_id AS "challengerId",a.name AS
  c.challenger_average::float8 AS "challengerAverage",c.opponent_average::float8 AS "opponentAverage"`;
 
 const readParties=(tx:SqlRows,scope:Scope)=>tx.query<{
- promotionId:string;name:string;worldRevision:number;year:number;week:number;canEdit:boolean;
+ promotionId:string;name:string;worldRevision:number;year:number;week:number;canEdit:boolean;preparing:boolean;
  eligible:{id:string;name:string}[];
 }>(`
  SELECT p.promotion_id AS "promotionId",p.name,w.revision::float8 AS "worldRevision",w.year,w.week,
-  (w.phase='OPEN' AND w.next_lock_at>clock_timestamp()) AS "canEdit",
+  (w.phase='OPEN' AND w.preparation_week IS NULL AND w.next_lock_at>clock_timestamp()) AS "canEdit",
+  w.preparation_week IS NOT NULL AS preparing,
   coalesce((
    SELECT jsonb_agg(jsonb_build_object('id',r.promotion_id,'name',r.name) ORDER BY r.name,r.promotion_id)
    FROM ppw_promotions r JOIN ppw_promotion_controls owner ON

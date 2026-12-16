@@ -1,4 +1,5 @@
 import sharp from "sharp";
+import {ratingsChallengePreview} from "../../src/domain/ratings-challenge.js";
 import {advancePlaytestWeek} from "../../src/db/manual-playtest-week.js";
 import {randomUUID} from "node:crypto";
 import {mkdir,readFile} from "node:fs/promises";
@@ -34,6 +35,10 @@ test("founding offices compete for partners and use all three guest dates",async
    }
    async function claim(p:Page,playerId:string):Promise<Owner>{
     await p.goto(host.origin+"/#/home");
+    if(playerId===managerId){
+     await expect(p.locator(".ppw-login-logo")).toHaveAttribute("src","/branding/arena-pulse/launch-logo.svg");
+     await capture(p,"opening-login");
+    }
     await p.getByRole("textbox",{name:"Player ID"}).fill(playerId);
     await p.getByRole("textbox",{name:"Private access code"}).fill(accessCode);
     await p.getByRole("button",{name:"Sign in",exact:true}).click();
@@ -45,13 +50,17 @@ test("founding offices compete for partners and use all three guest dates",async
     expect(joined.overview.membership).toBe("ACTIVE");
     expect(joined.availablePromotions).toHaveLength(playerId===managerId?2:1);
     const promotionId=joined.availablePromotions[0].id;
-    await p.getByRole("button",{name:"Run this promotion"}).first().click();
-    const keep=p.getByRole("button",{name:/^Keep /});
-    await expect(keep.or(p.getByRole("navigation",{name:"Promotion navigation"})).first()).toBeVisible();
-    if(await keep.isVisible())await keep.click();
+    const promotion=p.locator(".ppw-access-promotion").first();
+    if(playerId===managerId){
+     await promotion.getByText("Use a different promotion name").click();
+     await promotion.getByLabel("Promotion name").fill("Next Level Entertainment");
+     await capture(p,"opening-promotion-name");
+    }
+    await promotion.getByRole("button",{name:"Run this promotion"}).click();
     await expect(p.getByRole("navigation",{name:"Promotion navigation"})).toBeVisible();
     const state=await session(p);
     expect(state.overview.promotion.id).toBe(promotionId);
+    if(playerId===managerId)expect(state.overview.promotion.name).toBe("Next Level Entertainment");
     await p.reload();
     await expect(p.getByRole("navigation",{name:"Promotion navigation"})).toBeVisible();
     return {page:p,promotionId,headers:{origin:host.origin,"x-ppw-csrf":state.csrfToken}};
@@ -110,14 +119,14 @@ test("founding offices compete for partners and use all three guest dates",async
     expect(published).toBe(true);
     expect((await overview(borrower)).world.week).toBe(week+1);
    }
-   const capture=async(p:Page,name:string)=>{
+   async function capture(p:Page,name:string){
     expect(await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth),name).toBeLessThanOrEqual(1);
     if(process.env.PPW_M8_EVIDENCE){
      if(!name.startsWith("broadcast-"))await p.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));
      await mkdir(process.env.PPW_M8_EVIDENCE,{recursive:true});
      await p.screenshot({path:resolve(process.env.PPW_M8_EVIDENCE,name+".png"),fullPage:!name.startsWith("broadcast-")});
     }
-   };
+   }
    const button=(p:Page,name:string|RegExp)=>p.getByRole("button",{name,exact:true});
    const owners=[borrower,lender];
    const guests:string[]=[];
@@ -131,9 +140,16 @@ test("founding offices compete for partners and use all three guest dates",async
    for(const [i,o] of owners.entries()){
     const p=o.page;
     await p.reload();
+    await expect(button(p,"Staff Office")).toHaveCount(0);
+    await expect(button(p,"Choose your Right Hand")).toBeVisible();
+    if(!i)await capture(p,"opening-choose-right-hand");
     await button(p,"Choose your Right Hand").click();
     await button(p,i?"Choose Syble":"Choose Brick").click();
     await expect(button(p,"Staff Office")).toBeVisible();
+    const advice=p.getByRole("region",{name:"Right Hand preparation briefing"});
+    await expect(advice.getByRole("heading",{name:i?"Syble":"Brick"})).toBeVisible();
+    await expect(advice.locator("img")).toHaveJSProperty("complete",true);
+    expect(await advice.locator("img").evaluate((img:HTMLImageElement)=>img.naturalWidth)).toBeGreaterThan(0);
     await expect(p.locator(".ppw-favour-row").first()).toContainText(/Popularity .*In-ring/);
     const favour=p.locator(".ppw-favour").filter({hasText:"Calling in a Favour"});
     await expect(favour).toContainText("three dates over ten competitive weeks");
@@ -211,6 +227,55 @@ test("founding offices compete for partners and use all three guest dates",async
     measure("Bid and Business",bidStart);
    }
    expect(guests[0]).not.toEqual(guests[1]);
+   const crown=lender.page;
+   await crown.goto(host.origin+"/#/market");
+   await crown.getByLabel("Search wrestlers").fill("Tommaso Ciampa");
+   await button(crown,"Search").click();
+   const ciampa=crown.locator(".ppw-directory-card").filter({hasText:"Tommaso Ciampa"});
+   await ciampa.getByRole("button",{name:"Make contract offer"}).click();
+   await crown.getByRole("button",{name:/^Mid term/}).click();
+   await expect(crown.getByText(/Starts Year 1 Week 1 if accepted/)).toBeVisible();
+   await expect(crown.getByRole("button",{name:/Mid term.*26 weeks.*20 dates/})).toHaveAttribute("aria-pressed","true");
+   await capture(crown,"preparation-ciampa-offer");
+   await button(crown,"Submit offer").click();
+   await expect(crown.getByText(/Offer sent\. It stays private/)).toBeVisible();
+   expect((await card(lender,"contracts")).offers.find((o:{person_name:string})=>o.person_name==="Tommaso Ciampa").terms)
+    .toMatchObject({startWeekIndex:0,termWeeks:26,dateEntitlement:20});
+   expect((await card(borrower,"contracts")).offers).toHaveLength(0);
+   await expect(ciampa).toBeVisible();
+
+   const challenge={kind:"INVITE",opponentId:borrower.promotionId,metric:"CROWD",
+    preview:ratingsChallengePreview("Crown Pro","Next Level Entertainment","CROWD",0)};
+   await crown.goto(host.origin+"/#/ratings-war");
+   await button(crown,"Open challenges").click();
+   await expect(crown.getByText("Promoter challenges open in competitive Week 1, after both preparation weeks.")).toBeVisible();
+   await expect(button(crown,"Preview invitation")).toHaveCount(0);
+   const closed=await crown.request.post(host.origin+"/api/card",{
+    headers:lender.headers,data:{worldId,promotionId:lender.promotionId,method:"changeRatingsChallenge",
+     requestId:randomUUID(),expectedRevision:(await overview(lender)).world.revision,action:challenge}});
+   expect(closed.status()).toBe(400);
+   expect((await closed.json()).code).toBe("CHALLENGE_PREPARATION");
+
+   await crown.goto(host.origin+"/#/industry");
+   await expect(crown.getByText("Apex Alliance",{exact:true}).first()).toBeVisible();
+   await button(crown,"Promoter Relations").click();
+   const relations=crown.getByRole("dialog",{name:"Promoter Relations"});
+   await button(crown,"Promoters").click();
+   const apex=relations.locator(".ppw-relations-promoter-row").filter({hasText:"Apex Alliance"});
+   await expect(apex.locator("img")).toHaveAttribute("src","/branding/promoters/marcus-kane-portrait.webp");
+   await apex.getByRole("button",{name:"Dossier"}).click();
+   const dossier=crown.getByRole("dialog",{name:/Kane · Promoter dossier/});
+   await expect(dossier.locator("img")).toBeVisible();
+   for(const width of [320,390,430]){
+    await crown.setViewportSize({width,height:844});
+    const close=dossier.getByRole("button",{name:"Close"});
+    await expect(close).toBeInViewport();
+    expect(await close.evaluate(node=>getComputedStyle(node).whiteSpace)).toBe("nowrap");
+    await capture(crown,"apex-dossier-"+width);
+   }
+   await dossier.getByRole("button",{name:"Close"}).click();
+   await expect(apex.getByRole("button",{name:"Dossier"})).toBeFocused();
+   await relations.getByRole("button",{name:"Close"}).click();
    for(const o of owners){
     await o.page.goto(host.origin+"/#/home");
     await expect(o.page.getByText(/Broadcast · Bid pending/)).toBeVisible();
@@ -225,6 +290,16 @@ test("founding offices compete for partners and use all three guest dates",async
     await button(page,"Confirm advance").click();
    }
    await expect(button(page,"Advance Week")).toBeVisible();
+   const settled=(await card(lender,"contracts")).resolvedOffers.find((o:{name:string})=>o.name==="Tommaso Ciampa");
+   expect(settled.status).toBe("ACCEPTED");
+   expect((await card(lender,"contracts")).roster.find((o:{name:string})=>o.name==="Tommaso Ciampa"))
+    .toMatchObject({startWeekIndex:0,expiresWeekIndex:25,remainingDates:20});
+   const invitation=await change(lender,"changeRatingsChallenge",{action:challenge});
+   expect(invitation.status).toBe("INVITED");
+   const sent=await card(borrower,"ratingsChallenges");
+   expect(sent.rows).toEqual(expect.arrayContaining([expect.objectContaining({id:invitation.id,startWeek:2,endWeek:5})]));
+   const accepted=await change(borrower,"changeRatingsChallenge",{action:{kind:"ACCEPT",challengeId:invitation.id,preview:challenge.preview}});
+   expect(accepted.status).toBe("ACTIVE");
    await capture(page,"week-one-control");
    for(const o of owners){
     await o.page.goto(host.origin+"/#/home");

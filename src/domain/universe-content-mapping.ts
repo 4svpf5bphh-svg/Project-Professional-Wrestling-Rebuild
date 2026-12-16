@@ -293,7 +293,7 @@ export const CANONICAL_PROMOTION_PROPOSALS:readonly PromotionContentProposal[]=[
    proposedPromoterName:'Marcus "Mad Dog" Kane',
    proposedPromoterRole:"Independent Promoter (Fictional)",
    legalOwner:"Apex Alliance Wrestling (Fictional)",
-   requiredPortraitFile:"apps/web/public/branding/promoters/apex-alliance-promoter-portrait.webp",
+   requiredPortraitFile:"apps/web/public/branding/promoters/marcus-kane-portrait.webp",
    fictionalFallbackPromoter:"Blake Wolfe",
    fictionalFallbackRole:"Independent Promoter"
   },

@@ -303,14 +303,18 @@ export function openPromoterRelations(
       }:undefined
      });
     });
-    const portrait=dossier.portraitAssetPath?element("img"):null;
-    if(portrait&&dossier.portraitAssetPath){
-     portrait.className="ppw-relations-promoter-portrait";portrait.alt="";
-     portrait.loading="lazy";portrait.src=dossier.portraitAssetPath;
+    const avatar=element("div",dossier.monogram);
+    avatar.className="ppw-relations-promoter-avatar";avatar.setAttribute("aria-hidden","true");
+    if(dossier.portraitAssetPath){
+     const portrait=element("img");
+     portrait.alt="";portrait.loading="lazy";portrait.decoding="async";
+     portrait.onload=()=>avatar.querySelector("span")?.remove();
      portrait.onerror=()=>portrait.remove();
-     row.append(portrait);
+     const fallback=element("span",dossier.monogram);
+     avatar.replaceChildren(fallback,portrait);
+     portrait.src=dossier.portraitAssetPath;
     }
-    row.append(info,open);
+    row.append(avatar,info,open);
     list.append(row);
    }
    if(!rivals.length)list.append(element("p","No rival promotions listed yet."));

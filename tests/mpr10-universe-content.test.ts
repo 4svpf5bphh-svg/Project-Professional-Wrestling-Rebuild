@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import {existsSync} from "node:fs";
 import {
  approvedPromoterCharacter,
  CANONICAL_PROMOTION_PROPOSALS,
@@ -80,4 +81,17 @@ test("approved promoter dossier shares identities by brand and respects active h
  assert.equal(approvedPromoterCharacter("promotion-011","Revolution Championship Wrestling","AI",false)?.id,"jack-mercer");
  assert.equal(approvedPromoterCharacter("promotion-002","AEW","AI",false)?.id,
   approvedPromoterCharacter("promotion-007","ROH","AI",false)?.id);
+});
+
+
+test("approved AI promoter mappings resolve packaged portrait assets",()=>{
+ for(const {promotionId,canonicalName} of CANONICAL_PROMOTION_PROPOSALS){
+  const brand=promotionId==="promotion-010"?"Revolution Pro":canonicalName;
+  const character=approvedPromoterCharacter(promotionId,brand,"AI",false);
+  if(promotionId==="promotion-009"){assert.equal(character,undefined);continue;}
+  assert.ok(character,brand);
+  assert.ok(existsSync(new URL("../apps/web/public/branding/promoters/"+character.id+"-portrait.webp",import.meta.url)),brand);
+ }
+ for(const brand of ["Apex Alliance","Titan Combat"])
+  assert.equal(approvedPromoterCharacter("promotion-013",brand,"AI",false)?.id,"marcus-kane");
 });

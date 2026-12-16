@@ -52,7 +52,9 @@ export function mountRatingsChallenges(port:RatingsChallengePort){
      messages.textContent=error instanceof Error?error.message:"Challenge unavailable.";
     }finally{pending=false;}
    };
-   if(view.canEdit&&view.eligible.length){
+   if(view.preparing){
+    controls.append(node("p","Promoter challenges open in competitive Week 1, after both preparation weeks.","ppw-business-muted"));
+   }else if(view.canEdit&&view.eligible.length){
     const form=node("div","","ppw-business-filters");
     const select=(label:string,options:readonly {value:string;label:string}[])=>{
      const choice={value:options[0]!.value};
@@ -70,6 +72,7 @@ export function mountRatingsChallenges(port:RatingsChallengePort){
     }));
     controls.append(form);
    }else if(!view.eligible.length)controls.append(node("p","Another human-managed promotion can accept a challenge.","ppw-business-muted"));
+   else if(!view.canEdit)controls.append(node("p","Challenges reopen with the next booking window.","ppw-business-muted"));
    for(const group of ["Invitations","Active challenges","History"]){
     const rows=view.rows.filter(row=>(row.status==="INVITED"?"Invitations":row.status==="ACTIVE"?"Active challenges":"History")===group);
     if(rows.length)archive.append(node("h3",group));
