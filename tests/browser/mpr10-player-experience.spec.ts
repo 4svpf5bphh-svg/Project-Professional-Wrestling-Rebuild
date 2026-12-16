@@ -302,7 +302,8 @@ test("MPR10 C3 + A2 + B3: two-tab News, Rival Promoter Dossier (Industry & Relat
  await expect(rel).toBeVisible();
  await rel.getByRole("button",{name:"Promoters"}).click();
  await expect(rel).toContainText("Vince McMahon · WWE");
- await expect(rel.locator(".ppw-relations-promoter-portrait")).toHaveJSProperty("naturalWidth",480);
+ await expect(rel.locator(".ppw-relations-promoter-row").filter({hasText:"Vince McMahon · WWE"}).locator("img"))
+  .toHaveJSProperty("naturalWidth",480);
  await rel.getByRole("button",{name:"Dossier"}).click();
  await expect(page.getByRole("dialog",{name:/Vince McMahon · Promoter dossier/})).toBeVisible();
  await page.getByRole("dialog",{name:/Vince McMahon · Promoter dossier/}).getByRole("button",{name:"Close"}).click();
