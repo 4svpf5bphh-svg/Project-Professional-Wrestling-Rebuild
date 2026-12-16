@@ -1,6 +1,6 @@
 ## MPR11.2 founding guest quotes
 
-The authentic five-founder pool produces this [ten-pair comparison](../multiplayer-start/MPR11-2-EVIDENCE.md#verified-menus-and-finances). Only the one-off founding benefit changes. Signed request workload and scheduling measurements follow the integrated disposable PostgreSQL playback.
+The authentic five-founder pool produces this [ten-pair comparison](../multiplayer-start/MPR11-2-EVIDENCE.md#verified-menus-and-finances). Only the one-off founding benefit changes. [Signed workload and availability](../multiplayer-start/MPR11-2-EVIDENCE.md#signed-request-workload) use the same disposable Northstar Pro and Crown Pro fixture. Signing and Home retain 12 and 3 statements. The scheduled journey certified six appearances and zero paid provider calls.
 
 ## MPR11.1 newsroom and competition query measurements
 

@@ -2,7 +2,7 @@
 
 Use only `multiplayer-start/mpr11-2-premium-favour` from its verified remote head. The owner launched this branch from `055b30c2ddad4ef9fa61c60423d50cf69788002e`. MPR11.1 is complete. The [assignment](multiplayer-start/MPR11-2-PREMIUM-FAVOUR.md) and [menu and finance evidence](multiplayer-start/MPR11-2-EVIDENCE.md) describe the ten-week, three-appearance feature. Migration 0250 adds the home-contract reference for fresh founding guest agreements.
 
-Implementation and authentic menu derivation are in place. Continue the signed Week 10 journey, record measured availability and workload, then verify hosted rebuild and authentic Genesis on the same remote commit. Release stays with the owner.
+The first implementation checkpoint at remote `7b84cd234e680a517cecdf53ef3e0acfba2c625b` certified six guest appearances over Weeks 1, 5 and 9 and expired both terms on Week 10 rollover on local PostgreSQL. The follow-up shows remaining dates and the expiry status on the signed Home screen. The evidence records the two signings, the eight options' observed open nights and the measured SQL/HTTP sizes. Finish both hosted gates on the integrated tip before handing off. Release stays with the owner.
 
 ## Historical handover — MPR11.1 player experience
 

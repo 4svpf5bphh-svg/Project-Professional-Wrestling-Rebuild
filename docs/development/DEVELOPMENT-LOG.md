@@ -1,3 +1,7 @@
+## MPR11.2 signed booking and expiry evidence
+
+The first pushed implementation, `7b84cd234e680a517cecdf53ef3e0acfba2c625b`, certified Moxley and Swerve in Weeks 1, 5 and 9 and expired both guest deals before Week 11. Both AEW contracts remained signed. The follow-up adds private competitive Home status and validates expiry presentation at all three requested mobile widths. See [scheduling and query evidence](multiplayer-start/MPR11-2-EVIDENCE.md#booking). Hosted gates remain the final acceptance step.
+
 ## MPR11.2 premium Right Hand favour
 
 The authentic 567-person founding projection supports two disjoint AEW menus of two men and two women. The three-date commitment is $14,329–$17,052, with no weekly guarantee. Migration 0250 adds a single home-contract reference and preserves legacy six-week saves. A confirmed guest date goes through the existing card and settlement path. See [MPR11.2 evidence](multiplayer-start/MPR11-2-EVIDENCE.md) for the ten founder pairs and terms. Next action is the signed ten-week run and both exact-tip hosted gates.

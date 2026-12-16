@@ -18,6 +18,7 @@ import {readPrivatePortrait,savePrivatePortrait} from "../src/db/private-portrai
 import {proposeSameTermsRenewal} from "../src/db/contract-renewals.js";
 import {submitManualContractOffer} from "../src/db/manual-contract-offers.js";
 import {foundingGuestConflictSql,foundingDateUnavailableSql} from "../src/db/founding-guest-rights.js";
+import {creativeApprovalRequired,creativeReviewsInTransaction} from "../src/db/match-creative-consent.js";
 import {expireAndRetainAiContracts} from "../src/db/ai-contract-continuity.js";
 import {withWorldTransaction} from "../src/db/transaction.js";
 import {requestAdditionalDates} from "../src/db/contract-date-requests.js";
@@ -62,6 +63,12 @@ test("two founding tenures, a single sealed window and three later private seats
   assert.notEqual(ga.id,gb.id);
   const homeContracts=()=>query(`SELECT to_jsonb(c) AS home FROM ppw_contracts c WHERE c.world_id=$1
    AND c.promotion_id='promotion-002' ORDER BY c.contract_id`);
+  // A disposable protection fixture exercises the real consent path.
+  // The exported contracts and production data are untouched.
+  await query("UPDATE ppw_contracts SET creative_control='PROTECTED_FINISHES' WHERE world_id=$1 AND contract_id='contract-000159'");
+  await query(`UPDATE ppw_founding_promotions
+   SET guests=jsonb_set(guests,'{0,terms,creativeControl}','"PROTECTED_FINISHES"')
+   WHERE world_id=$1 AND promotion_id='promotion-009'`);
   const initialHome=await homeContracts();
   const setStatus=(personId:string,status:string)=>withSqlClient(pool,tx=>tx.query(
    "UPDATE ppw_people SET status=$3 WHERE world_id=$1 AND person_id=$2",[worldId,personId,status]));
@@ -84,11 +91,24 @@ test("two founding tenures, a single sealed window and three later private seats
   await assert.rejects(callInFavour(pool,{...request,...await mutation(a.playerId)}),/available/);
   assert.deepEqual(await homeContracts(),initialHome);
   const [signedGuest]=await query(`SELECT status,weekly_guarantee::int,appearance_fee::int,
-   signing_bonus::int,remaining_dates,expires_week_index,founding_home_contract_id
+   signing_bonus::int,remaining_dates,expires_week_index,founding_home_contract_id,creative_control
    FROM ppw_contracts WHERE world_id=$1 AND contract_id LIKE 'favour:%'`);
   assert.deepEqual(signedGuest,{status:"SIGNED",weekly_guarantee:0,appearance_fee:ga.terms.appearanceFee,
    signing_bonus:ga.terms.signingBonus,remaining_dates:3,expires_week_index:9,
-   founding_home_contract_id:"contract-000159"});
+   founding_home_contract_id:"contract-000159",creative_control:"PROTECTED_FINISHES"});
+  const [opponent]=await query(`SELECT c.person_id,c.contract_id FROM ppw_contracts c
+   JOIN ppw_people p USING(world_id,person_id) WHERE c.world_id=$1 AND c.promotion_id='promotion-009'
+    AND c.person_id<>'person-0175' AND p.booking_division='MEN' ORDER BY c.contract_id LIMIT 1`);
+  const participants=[{personId:ga.id,contractId:"favour:"+a.promotionId+":"+ga.id},
+   {personId:opponent!.person_id,contractId:opponent!.contract_id}];
+  const concerns=await withSqlClient(pool,tx=>creativeReviewsInTransaction(tx,worldId,[{
+   showId:"creative-test",promotionId:a.promotionId,weekIndex:0,slots:[{
+    slot_id:"main",kind:"MATCH",payload:{matchType:"SINGLES",family:"INDIVIDUAL",participants,
+     sides:participants.map((p,i)=>({sideId:i?"B":"A",participants:[p]})),
+     plannedLengthMinutes:14,scriptedWinnerSide:"B",plannedFinish:"CLEAN_PIN"}
+   }]
+  }]));
+  assert.ok(creativeApprovalRequired(concerns).some(c=>c.contractId===participants[0]!.contractId&&c.reason==="PROTECTED_LOSS"));
   const portrait={...b,personId:String((await query("SELECT person_id FROM ppw_contracts WHERE world_id=$1 AND promotion_id='promotion-010' AND status='SIGNED' ORDER BY person_id LIMIT 1"))[0]!.person_id)};
   const photo=Buffer.from("bounded storage fixture");
   const upload={...portrait,...await mutation(b.playerId)};
@@ -221,6 +241,21 @@ test("two founding tenures, a single sealed window and three later private seats
   await confirm("guest-week-seven",false);
   assert.equal(await sold("fourth"),false);
   assert.equal((await fixture("SELECT remaining_dates FROM ppw_contracts WHERE world_id=$1 AND contract_id=$2",[guestId]))[0]!.remaining_dates,3);
+  // MPR11.1 save fixture uses exactly the persisted six-week terms and
+  // no scoped marker. It must still pay its guarantee and end in Week 6.
+  const legacyPerson="person-0303",legacyId="favour:"+b.promotionId+":"+legacyPerson;
+  await fixture(`INSERT INTO ppw_contracts(world_id,contract_id,person_id,promotion_id,family,status,
+   remaining_dates,start_week_index,expires_week_index,date_entitlement,weekly_guarantee,
+   appearance_fee,signing_bonus,role_expectation,creative_control)
+   VALUES($1,$2,$3,$4,'LIMITED_NON_EXCLUSIVE','SIGNED',2,0,5,3,200,1000,1000,'SPECIAL_ATTRACTION','NONE')`,
+   [legacyId,legacyPerson,b.promotionId]);
+  const legacy=()=>fixture(`SELECT status,remaining_dates,expires_week_index,weekly_guarantee::int,
+   appearance_fee::int,founding_home_contract_id FROM ppw_contracts WHERE world_id=$1 AND contract_id=$2`,[legacyId]);
+  await withWorldTransaction(pool,tx=>expireAndRetainAiContracts(tx,worldId,1,5));
+  assert.deepEqual(await legacy(),[{status:"SIGNED",remaining_dates:2,expires_week_index:5,
+   weekly_guarantee:200,appearance_fee:1000,founding_home_contract_id:null}]);
+  await withWorldTransaction(pool,tx=>expireAndRetainAiContracts(tx,worldId,1,6));
+  assert.equal((await legacy())[0]!.status,"EXPIRED");
   await withWorldTransaction(pool,tx=>expireAndRetainAiContracts(tx,worldId,1,9));
   assert.equal((await fixture("SELECT status FROM ppw_contracts WHERE world_id=$1 AND contract_id=$2",[guestId]))[0]!.status,"SIGNED");
   await withWorldTransaction(pool,tx=>expireAndRetainAiContracts(tx,worldId,1,10));

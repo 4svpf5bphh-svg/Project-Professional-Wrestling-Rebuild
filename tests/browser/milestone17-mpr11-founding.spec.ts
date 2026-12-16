@@ -120,6 +120,7 @@ test("founding offices compete for partners and use all three guest dates",async
    const button=(p:Page,name:string|RegExp)=>p.getByRole("button",{name,exact:true});
    const owners=[borrower,lender];
    const guests:string[]=[];
+   const offered:{id:string;name:string}[]=[];
    const measure=(name:string,from:number)=>{
     const samples=host.samples.slice(from);
     expect(samples.length).toBeGreaterThan(0);
@@ -137,6 +138,7 @@ test("founding offices compete for partners and use all three guest dates",async
     await expect(favour).toContainText("three dates over ten competitive weeks");
     await expect(favour).toContainText("Home commitments come first");
     await expect(favour.locator(".ppw-favour-row")).toHaveCount(4);
+    offered.push(...(await session(p)).overview.promotion.founding.guests);
     await expect(favour).toContainText(/maximum.*normal appearance rate/);
     await p.getByRole("button",{name:/View dossier · /}).first().click();
     await expect(p.getByRole("dialog",{name:"Wrestler dossier"})).toBeVisible();
@@ -273,8 +275,11 @@ test("founding offices compete for partners and use all three guest dates",async
       expect((await card(o,"talent",{showId:draftId})).talent.find((t:Talent)=>t.personId===star.personId).available).toBe(true);
       await o.page.evaluate(state=>history.pushState(state,"","#/card"),bookingHistoryState(worldId,o.promotionId,draftId));
       await o.page.reload();
-      await expect(o.page.getByRole("navigation",{name:"Promotion navigation"})).toBeVisible();
-      await capture(o.page,"booking-recovered-"+o.page.viewportSize()!.width);
+      await expect(o.page.locator(".ppw-card-show-identity")).toBeVisible();
+      for(const width of [320,390,430]){
+       await o.page.setViewportSize({width,height:844});
+       await capture(o.page,"booking-recovered-"+width);
+      }
      }
      const first=week===3?own.find(t=>!guests.includes(t.personId)):own.find(t=>t.personId===guests[i]);
      expect(first,"eligible selection in Week "+week).toBeTruthy();
@@ -382,6 +387,16 @@ test("founding offices compete for partners and use all three guest dates",async
    expect(await balances()).toEqual([{status:"SIGNED",remaining_dates:0},{status:"SIGNED",remaining_dates:0}]);
    await settleRecoveryWeek(10);
    expect(await balances()).toEqual([{status:"EXPIRED",remaining_dates:0},{status:"EXPIRED",remaining_dates:0}]);
+   for(const o of owners){
+    await o.page.goto(host.origin+"/#/home");
+    await o.page.reload();
+    const agreement=o.page.getByRole("region",{name:"Right Hand guest agreement"});
+    await expect(agreement).toContainText("Agreement expired after Week 10. All three dates used.");
+    for(const width of [320,390,430]){
+     await o.page.setViewportSize({width,height:844});
+     await capture(o.page,"guest-expired-"+o.promotionId+"-"+width);
+    }
+   }
    const receipts=await query(`SELECT d.week,c.person_id,c.founding_home_contract_id,h.family,h.status
     FROM ppw_show_resolutions r JOIN ppw_booking_drafts d ON (r.world_id,r.show_id)=(d.world_id,d.draft_id)
     JOIN ppw_contracts c ON (c.world_id,c.promotion_id)=(d.world_id,d.promotion_id)
@@ -390,6 +405,28 @@ test("founding offices compete for partners and use all three guest dates",async
     WHERE r.world_id=$1 ORDER BY d.week,c.person_id`);
    expect(receipts.map(r=>r.week)).toEqual([1,1,5,5,9,9]);
    expect(receipts.every(r=>r.family==="EXCLUSIVE"&&r.status==="SIGNED")).toBe(true);
+   const paid=await query(`SELECT d.week,d.promotion_id,count(e.event_id)::int AS receipts,
+    min((e.payload->>'amount')::bigint)=totals.fees AS exact
+    FROM ppw_show_resolutions r JOIN ppw_booking_drafts d ON (r.world_id,r.show_id)=(d.world_id,d.draft_id)
+    JOIN LATERAL (SELECT sum(c.appearance_fee) AS fees FROM ppw_contracts c
+     WHERE c.world_id=d.world_id AND c.promotion_id=d.promotion_id AND r.appearance_person_ids ? c.person_id) totals ON true
+    LEFT JOIN ppw_ledger_events e ON e.world_id=d.world_id AND e.event_type='CONTRACT_APPEARANCE_FEES'
+     AND e.payload->>'showId'=d.draft_id AND e.payload->>'promotionId'=d.promotion_id
+    WHERE r.world_id=$1 AND d.promotion_id IN ('promotion-009','promotion-010')
+     AND r.appearance_person_ids ?| ARRAY['person-0175','person-0337']
+    GROUP BY d.week,d.promotion_id,totals.fees ORDER BY d.week,d.promotion_id`);
+   expect(paid).toHaveLength(6);
+   expect(paid.every(r=>r.receipts===1&&r.exact===true)).toBe(true);
+   const homeDates=await query(`SELECT d.week,d.show_day,r.appearance_person_ids FROM ppw_show_resolutions r
+    JOIN ppw_booking_drafts d ON (r.world_id,r.show_id)=(d.world_id,d.draft_id)
+    WHERE r.world_id=$1 AND d.promotion_id NOT IN ('promotion-009','promotion-010')`);
+   const opportunity=offered.map(g=>({name:g.name,open:[1,3,5,7,9].map(week=>({week,
+    days:[1,2,3,4,5,6,7].filter(day=>homeDates.every(r=>
+     !(r.appearance_person_ids as string[]).includes(g.id)||Math.abs((Number(r.week)-week)*7+Number(r.show_day)-day)>1))
+   }))}));
+   expect(opportunity).toHaveLength(8);
+   expect(opportunity.every(g=>g.open[0]!.days.length>0&&g.open.filter(w=>w.days.length>0).length>=3)).toBe(true);
+   console.log("Home calendar opportunities",JSON.stringify(opportunity));
    console.log("Premium guest dates",JSON.stringify(receipts));
    expect(host.providerRequests).toBe(0);
    console.log("Preparation advances",JSON.stringify(host.samples.filter(s=>s.path==="/api/playtest-week"&&s.status===200).slice(0,2)));

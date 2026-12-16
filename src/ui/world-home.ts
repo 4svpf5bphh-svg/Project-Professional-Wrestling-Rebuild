@@ -259,7 +259,11 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
  function draw(){
   clearClock();root.classList.add("ppw-home","v22-home");root.replaceChildren();
   root.dataset.office="";
-  if(error)root.append(el("p","ppw-alert ppw-error",error));
+  if(error){
+   const feedback=el("p","ppw-alert ppw-error",error);
+   feedback.setAttribute("role","alert");
+   root.append(feedback);
+  }
   if(!loaded){
    root.append(el("p","ppw-home-small",loading?
     "Getting your promotion up to date…":"No promotion details are available."));
@@ -379,10 +383,6 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
      options.append(sign);row.append(face,info,options);panel.append(row);
     }
    }
-   if(error){
-    const notice=el("p","ppw-access-error",error);
-    notice.setAttribute("role","alert");panel.prepend(notice);
-   }
    root.append(hero,setup,panel);
    return;
   }
@@ -475,6 +475,24 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   if(!promotion){
    root.append(el("p","ppw-home-small","Choose a promotion to take charge of talent, bookings and business."));
    return;
+  }
+
+  const foundingGuest=promotion.foundingGuest;
+  if(foundingGuest){
+   const guestPanel=el("section","panel ppw-favour");
+   guestPanel.setAttribute("aria-label","Right Hand guest agreement");
+   const dates=foundingGuest.remaining+" "+(foundingGuest.remaining===1?"date":"dates");
+   guestPanel.append(el("h2","sectionhead",foundingGuest.name+" · Right Hand guest"));
+   guestPanel.append(el("p","",foundingGuest.expired?
+    "Agreement expired after Week 10."+(foundingGuest.remaining?" "+dates+" unused.":" All three dates used."):
+    dates+" remaining through Week 10. Home commitments come first."));
+   if(foundingGuest.expired){
+    if(port.openWrestler)guestPanel.append(actionButton("","View guest dossier",()=>port.openWrestler!(foundingGuest.personId)));
+   }else{
+    guestPanel.append(actionButton("","View guest agreement",()=>port.openContract?.(foundingGuest.personId,
+     "favour:"+promotion.id+":"+foundingGuest.personId)));
+   }
+   root.append(guestPanel);
   }
 
   const priorities=el("section","ppw-home-priorities");

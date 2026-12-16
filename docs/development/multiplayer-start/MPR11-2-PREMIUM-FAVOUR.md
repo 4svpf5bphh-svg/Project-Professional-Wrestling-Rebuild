@@ -17,7 +17,7 @@ Use authentic retained Genesis and disposable PostgreSQL. All ten founder pairs:
 
 - [x] Authentic retained eligibility, disjoint menus and pricing for all ten founder pairs.
 - [x] Scoped signing, booking, settlement, expiry and mobile presentation implemented.
-- [ ] Record the signed ten-week availability and regression results.
+- [x] Record the signed ten-week availability and targeted disposable PostgreSQL coverage.
 - [ ] Verify the integrated candidate in both hosted gates and update the handover.
 
 [Evidence](MPR11-2-EVIDENCE.md)
