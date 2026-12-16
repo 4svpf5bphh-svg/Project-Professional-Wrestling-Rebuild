@@ -85,6 +85,7 @@ test("Industry publishes real rival broadcasts but not private unsubmitted cards
   const rival=hub.promotions.find(x=>x.promotionId==="promotion-1")!;
   assert.equal(rival.recentShowCount,1);
   assert.equal(rival.recentAverageCrowd,84);
+  assert.deepEqual(rival.publishedForm,{shows:0,crowd:null});
   assert.equal(rival.publicIdentity,"Star-driven wrestling",
    "Public rival identity is derived from its already persisted AI preferences");
   assert.equal(hub.promotions.find(x=>x.isYours)?.publicIdentity,null,
@@ -176,6 +177,23 @@ test("Industry publishes real rival broadcasts but not private unsubmitted cards
   assert.deepEqual(rollover.broadcasts.map(s=>s.showName),["Year-End Rival Night"]);
   assert.equal(rollover.promotions.find(x=>x.promotionId==="promotion-1")!.recentAverageCrowd,91);
   assert.ok(!JSON.stringify(rollover).includes("PRIVATE FUTURE PLANS"));
+  assert.deepEqual(rollover.promotions.filter(p=>p.humanControlled).map(p=>p.promotionId),[promotion]);
+  for(let seat=1;seat<=4;seat++){
+   const manager=player+"-"+seat;
+   await withWorldTransaction(db.pool,async tx=>{
+    await tx.query("INSERT INTO ppw_players(player_id) VALUES($1)",[manager]);
+    await tx.query("INSERT INTO ppw_memberships(world_id,player_id,status) VALUES($1,$2,'ACTIVE')",[world,manager]);
+    await tx.query("INSERT INTO ppw_promotion_controls(world_id,player_id,promotion_id) VALUES($1,$2,$3)",
+     [world,manager,"promotion-"+seat]);
+   });
+   const shared=await readIndustryWorldHub(db.pool,{worldId:world,promotionId:promotion,playerId:player});
+   assert.equal(shared.promotions.filter(p=>p.humanControlled&&!p.isYours).length,seat);
+  }
+  await withWorldTransaction(db.pool,tx=>tx.query("UPDATE ppw_memberships SET status='INACTIVE' WHERE world_id=$1 AND player_id=$2",
+   [world,player+"-3"]));
+  const remaining=await readIndustryWorldHub(db.pool,{worldId:world,promotionId:promotion,playerId:player});
+  assert.deepEqual(new Set(remaining.promotions.filter(p=>p.humanControlled&&!p.isYours).map(p=>p.promotionId)),
+   new Set(["promotion-1","promotion-2","promotion-4"]));
   await assert.rejects(readIndustryWorldHub(db.pool,{
    worldId:world,promotionId:promotion,playerId:"outsider"}),/access denied/);
  }finally{
@@ -185,7 +203,7 @@ test("Industry publishes real rival broadcasts but not private unsubmitted cards
     "ppw_contracts","ppw_championships","ppw_people",
     "ppw_venues","ppw_promotion_market_states","ppw_promotions","ppw_markets"])
     await tx.query("DELETE FROM "+table+" WHERE world_id=$1",[world]);
-   await tx.query("DELETE FROM ppw_players WHERE player_id=$1",[player]);
+   await tx.query("DELETE FROM ppw_players WHERE player_id=$1 OR player_id LIKE $1||'-%'",[player]);
    await tx.query("DELETE FROM ppw_worlds WHERE world_id=$1",[world]);
   }).finally(()=>db.close());
  }

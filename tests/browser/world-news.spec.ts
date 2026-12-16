@@ -194,10 +194,10 @@ test("iPhone World News awards, official and dirt sheets render on demand and ne
  await expect(page.getByText("A certified classic")).toHaveCount(0);
  await expect(page.getByText("SECRET PRIVATE CONTRACT")).toHaveCount(0);
  await page.getByRole("button",{name:"Official News"}).click();
- expect(calls).toEqual(["industry","industryNews"]);
+ expect(calls).toEqual(["industry","industryNews","industryNews"]);
   await expect(page.getByRole("button",{name:"Hot Tag",exact:true})).toHaveCount(0);
   await expect(page.locator(".ppw-news-official .ppw-hot-tag-thread").first()).toBeVisible();
-  expect(calls).toEqual(["industry","industryNews"]);
+  expect(calls).toEqual(["industry","industryNews","industryNews"]);
  // The owned, certified angle opens the regular creative desk with the
  // real wrestler selected. Rival-company posts never grant this action.
  const owned=page.locator(".ppw-news-official .ppw-news-story").filter({hasText:"Alice turns at Fight Night"}).locator(".ppw-hot-tag-thread");
@@ -209,7 +209,7 @@ test("iPhone World News awards, official and dirt sheets render on demand and ne
  await expect(page.locator(".ppw-programme-create-fold")).toHaveAttribute("open","");
  await expect(page.getByRole("button",{name:/^Side [AB] participant/}).first())
   .toContainText("Alice");
- expect(calls).toEqual(["industry","industryNews","programmes"]);
+ expect(calls).toEqual(["industry","industryNews","industryNews","programmes"]);
 });
 
 test("World News reuses one edition until the signed revision changes or access fails",async({page})=>{
@@ -249,7 +249,8 @@ test("World News reuses one edition until the signed revision changes or access 
  await page.clock.fastForward(1501);
  await dirt.click();
  await expect(page.locator(".ppw-news-dirt")).toBeVisible();
- expect(calls.splice(0)).toEqual(["revision"]);
+ await expect(page.getByText(/No (?:fresh dirt-sheet stories|new rumours)/)).toBeVisible();
+ expect(calls.splice(0)).toEqual(["revision","industryNews"]);
  await official.click();
  await expect(edition(6)).toBeVisible();
  expect(calls.splice(0)).toEqual([]);

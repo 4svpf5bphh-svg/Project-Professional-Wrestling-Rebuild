@@ -1,3 +1,4 @@
+import {stipulationAllowsRunIn,stipulationLabel} from "../domain/match-stipulations.js";
 import {characterManagerScene} from "../domain/character-managers.js";
 import {createAnimatedEventPoster} from "./animated-event-poster.js";
 import {openNotebook} from "./bookers-notebook.js";
@@ -585,7 +586,8 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   const changes:string[]=[];
   if(next.plannedFinish!==match.plannedFinish&&assignedIds(match).length)
    changes.push("change the finish to "+nice(next.plannedFinish));
-  if(match.interference&&!next.interference)changes.push("remove the run-in");
+  if(match.interference&&!next.interference)
+   changes.push("remove the booked run-in because "+stipulationLabel(stipulation)+" does not allow outside interference");
   if(next.plannedLengthMinutes!==match.plannedLengthMinutes&&assignedIds(match).length)
    changes.push("extend the match to "+next.plannedLengthMinutes+" minutes");
   if(next.elimination&&!match.elimination&&assignedIds(match).length)
@@ -2780,7 +2782,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     body.append(controls);
     // One direct run-in choice in Script, never another nested accordion.
     // An existing authored run-in always exposes its fields on reopening.
-    if(!noWinner&&(m.format==="SINGLES"||m.format==="TAG")){
+    if(!noWinner&&(m.format==="SINGLES"||m.format==="TAG")&&stipulationAllowsRunIn(m.stipulation??"STANDARD")){
      const run=el("section","ppw-run-in");
      const active=Boolean(m.interference)||openRunIns.has(slotId);
      const heading=el("div","ppw-run-in-header");
@@ -2828,6 +2830,8 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
       }
      }
      body.append(run);
+    }else if(!noWinner&&(m.format==="SINGLES"||m.format==="TAG")){
+     body.append(el("p","ppw-angle-guidance","Outside run-ins are available under Standard and Hardcore / No DQ rules."));
     }
     if(m.format!=="SINGLES"){
      const snapshots=new Map<string,ConditionSnapshot>();

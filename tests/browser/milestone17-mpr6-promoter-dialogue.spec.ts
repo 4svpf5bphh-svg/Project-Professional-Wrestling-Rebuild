@@ -170,7 +170,11 @@ test("signed owners choose exact public words and see the same certified promote
   await news(guest);
   const humanReply=page.locator("[data-promoter-statement]").filter({hasText:replyText}).first();
   await expect(humanReply).toContainText("Charlie King");
-  await humanReply.getByText("In reply to Jamie Mercer",{exact:true}).click();
+  const parent=humanReply.getByText("In reply to Jamie Mercer",{exact:true});
+  const bounds=await parent.boundingBox();
+  expect(bounds?.width).toBeGreaterThanOrEqual(44);
+  expect(bounds?.height).toBeGreaterThanOrEqual(44);
+  await parent.click();
   await expect(humanReply.locator("details blockquote")).toHaveText(aText);
   await humanReply.screenshot({path:await file("promoter-thread-390"),animations:"disabled"});
   expect(host.providerRequests).toBe(0);

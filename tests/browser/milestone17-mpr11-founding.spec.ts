@@ -13,6 +13,7 @@ import {accessCode,disposableDatabaseUrl,managerId,rivalManagerId} from "../fixt
 const sourcePath=process.env.PPW_MPR11_GENESIS;
 test.skip(!sourcePath||!process.env.PPW_M8_DATABASE_URL,"Requires an authentic original-main export and fresh disposable PostgreSQL.");
 test("founding offices compete for partners and use all three guest dates",async({page,browser})=>{
+ test.setTimeout(420_000);
  const source=JSON.parse(await readFile(sourcePath!,"utf8")) as OriginalGenesisSource;
  expect(source.people).toHaveLength(643);
  expect(source.promotions).toHaveLength(13);
@@ -110,6 +111,7 @@ test("founding offices compete for partners and use all three guest dates",async
    const capture=async(p:Page,name:string)=>{
     expect(await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth),name).toBeLessThanOrEqual(1);
     if(process.env.PPW_M8_EVIDENCE){
+     if(!name.startsWith("broadcast-"))await p.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));
      await mkdir(process.env.PPW_M8_EVIDENCE,{recursive:true});
      await p.screenshot({path:resolve(process.env.PPW_M8_EVIDENCE,name+".png"),fullPage:!name.startsWith("broadcast-")});
     }
@@ -129,6 +131,8 @@ test("founding offices compete for partners and use all three guest dates",async
     await button(p,"Choose your Right Hand").click();
     await button(p,i?"Choose Syble":"Choose Brick").click();
     await expect(button(p,"Staff Office")).toBeVisible();
+    await expect(p.locator(".ppw-favour-row").first()).toContainText(/Popularity .*In-ring/);
+    await expect(p.locator(".ppw-favour").filter({hasText:"Calling in a Favour"})).toContainText("three dates over six weeks");
     await p.getByRole("button",{name:/View dossier · /}).first().click();
     await expect(p.getByRole("dialog",{name:"Wrestler dossier"})).toBeVisible();
     expect((await session(p)).overview.promotion.founding.guestId).toBeNull();
@@ -136,10 +140,26 @@ test("founding offices compete for partners and use all three guest dates",async
     const first=p.getByRole("button",{name:/^Call /}).first();
     await expect(first).toBeVisible();
     await capture(p,"preparation-"+p.viewportSize()!.width);
+    if(!i){
+     const interest=await card(o,"wrestlerDirectory",{filter:{view:"MARKET",sort:"INTEREST",limit:25}});
+     const best=await card(o,"wrestlerDirectory",{filter:{view:"MARKET",sort:"OPPORTUNITIES",limit:25}});
+     const blocked=(people:{interest:string}[])=>people.filter(candidate=>candidate.interest==="UNAVAILABLE").length;
+     expect(blocked(interest.people)).toBeGreaterThan(blocked(best.people));
+     console.log("Opening market",JSON.stringify({
+      firstElevenBlocked:blocked(interest.people.slice(0,11)),explicitInterestBlocked:blocked(interest.people),
+      bestOpportunitiesBlocked:blocked(best.people)
+     }));
+     expect(best.people.slice(0,11).every((candidate:{interest:string})=>candidate.interest!=="UNAVAILABLE")).toBe(true);
+     await p.goto(host.origin+"/#/market");
+     await expect(p.getByRole("button",{name:/Best opportunities/})).toBeVisible();
+     await expect(p.locator(".ppw-directory-card").first()).toBeVisible();
+     await capture(p,"market-"+p.viewportSize()!.width);
+     await p.goto(host.origin+"/#/home");
+    }
     await first.click();
     const start=host.samples.length;
     await button(p,"Sign guest").click();
-    await expect(p.locator(".ppw-favour").first()).toContainText("· Signed");
+    await expect(p.locator(".ppw-favour").filter({hasText:"Calling in a Favour"})).toContainText("· Signed");
     measure("Favour and Home",start);
     const guest=(await session(p)).overview.promotion.founding.guestId;
     expect(guest).toBeTruthy();guests.push(guest);
@@ -196,6 +216,7 @@ test("founding offices compete for partners and use all three guest dates",async
    await capture(page,"week-one-control");
    for(const o of owners){
     await o.page.goto(host.origin+"/#/home");
+    await o.page.reload();
     await expect(o.page.getByRole("heading",{name:/^(TV|LIVE) SHOW DUE THIS WEEK$/})).toBeVisible();
     await capture(o.page,"week-one-home-"+o.page.viewportSize()!.width);
     await o.page.getByRole("button",{name:/Plan this week’s show/}).click();
@@ -218,6 +239,10 @@ test("founding offices compete for partners and use all three guest dates",async
     expect((await session(page)).overview.world.week).toBe(week);
     await advance(week);
     if(week===1){
+     await page.goto(host.origin+"/#/home");
+     await page.reload();
+     await expect(page.getByRole("heading",{name:"OFF WEEK"})).toBeVisible();
+     await capture(page,"week-two-off-week");
      const paid=await query(`SELECT e.payload->>'mediaIncome'=d.agreed_income::text AS matched
       FROM ppw_ledger_events e JOIN ppw_commercial_deals d ON d.world_id=e.world_id
        AND d.promotion_id=e.payload->>'promotionId' AND d.start_week_index=0 AND d.kind='BROADCAST'
@@ -241,6 +266,22 @@ test("founding offices compete for partners and use all three guest dates",async
    const alternative=market.commercialOffers.find((o:{code:string})=>
     ["BROADCAST_BUFFER","BROADCAST_FIGHTLOCAL","BROADCAST_404"].includes(o.code));
    expect(alternative,"Crowd "+market.recentAverageCrowd+"; available "+JSON.stringify(market.commercialOffers)).toBeTruthy();
+   for(const o of owners){
+    await o.page.goto(host.origin+"/#/home");
+    await o.page.reload();
+    await expect(o.page.getByRole("heading",{name:o===winner?"TV SHOW DUE THIS WEEK":"LIVE SHOW DUE THIS WEEK"})).toBeVisible();
+   }
+   await loser.page.goto(host.origin+"/#/industry");
+   await expect(loser.page.getByRole("region",{name:"Competitive landscape"})).toContainText("Human manager");
+   await capture(loser.page,"human-rival-"+loser.page.viewportSize()!.width);
+   await page.goto(host.origin+"/#/news");
+   await expect(page.locator(".ppw-news-edition-clock")).toHaveText("YEAR 1 · WEEK 6");
+   await capture(page,"media-week-six-"+page.viewportSize()!.width);
+   await page.getByLabel("Browse published editions").click();
+   await page.getByRole("combobox",{name:"Week",exact:true}).selectOption("1");
+   await button(page,"Open edition").click();
+   await expect(page.locator(".ppw-news-edition-clock")).toHaveText("YEAR 1 · WEEK 1");
+   await capture(page,"media-week-one-archive-"+page.viewportSize()!.width);
    const firstBid=await change(loser,"signCommercial",{offerCode:alternative.code});
    expect(firstBid.pending).toBe(true);
    async function regular(o:Owner,week:number,day:number){

@@ -55,7 +55,7 @@ test("official stories describe events while dirt sheet claims remain explicitly
  assert.equal(new Set(out.map(x=>x.key)).size,out.length,
   "Official stories and speculation need distinct durable IDs");
  assert.ok(out.filter(x=>x.desk==="OFFICIAL").every(x=>x.certainty==="CONFIRMED"));
- assert.ok(rumour.some(x=>/not been established|has not been corroborated|no confrontation behind the curtain has been established|not been independently verified|the desk's theory/i.test(x.summary)));
+ assert.ok(rumour.some(x=>/not been established|has not been corroborated|no confrontation behind the curtain has been established|not been independently verified|the desk is speculating/i.test(x.summary)));
  assert.ok(out.some(x=>x.sourceKind==="MATCH"&&/Fight Night/.test(x.title)));
  assert.ok(out.every(x=>!/earns the replay/.test(x.title)));
  assert.ok(out.every(x=>!x.summary.includes("/100")),
@@ -157,7 +157,7 @@ test("one completely invented and explicitly unverified rumour complements a rea
  assert.equal(wild?.desk,"DIRT");
  assert.ok(wild?.title);
  assert.match(wild?.summary??"",
-  /the desk's theory:.*(?:could|would|imagine|what if|fantasy)/i);
+  /could|would|imagine|what if|fantasy/i);
  assert.equal(stories.filter(x=>x.desk==="DIRT").length,2,
   "At most one result-anchored report and one explicitly disputed tabloid claim per World week");
  assert.ok(!JSON.stringify(stories).includes("NEVER LEAK"));
@@ -209,7 +209,19 @@ test("accepted World contract signings are official news, with no private offer 
  assert.deepEqual(composeConfirmedSigningNews([]),[]);
 });
 
- test("wild gossip spans playful wrestling culture and stays speculative",()=>{
+ test("weekly rumour premises alternate and attack scenes use the correct article",()=>{
+ const verified=[pub("s1","human",80),pub("s2","ai",90)];
+ const editions=[3,4,5].map(index=>composeWorldNews([b1,b2],angles,verified,[],names,[],new Map(),index));
+ for(const edition of editions){
+  assert.doesNotMatch(JSON.stringify(edition),/shared a attack|desk's theory: Our theory/i);
+ }
+ const pitches=editions.map(stories=>stories.find(s=>s.key.startsWith("wild:"))?.title);
+ assert.ok(pitches.every(Boolean));
+ assert.notEqual(pitches[0],pitches[1]);assert.notEqual(pitches[1],pitches[2]);
+ assert.deepEqual(editions[1],composeWorldNews([b1,b2],angles,verified,[],names,[],new Map(),4));
+});
+
+test("wild gossip spans playful wrestling culture and stays speculative",()=>{
  const titles=new Set<string>();let absurd=0;
  for(let i=0;i<64;i++){
   const story=composeWorldNews([{...b1,show_id:"variety:"+i}],[],[pub("variety:"+i,"human",80)],[],names).find(s=>s.key.startsWith("wild:"));

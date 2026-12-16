@@ -2,13 +2,13 @@ import {describeNoWinnerFinish,matchSideBillings,matchWinnerBilling} from "./sho
 import {finishPropLabel} from "./bookable-match.js";
 /** Succinct, result-compatible match colour when a Groq report is unavailable. */
 import type {ShowResultEntry} from "../db/show-results-view.js";
-import type {BroadcastTitle} from "./verified-broadcast-fallout.js";
+import {certifiedInterferenceLine,type BroadcastTitle} from "./verified-broadcast-fallout.js";
 const choice=(items:readonly string[],seed:string,salt:number)=>{
  let hash=(2166136261^salt)>>>0;
  for(const c of seed){hash^=c.charCodeAt(0);hash=Math.imul(hash,16777619)}
  return items[(hash>>>0)%items.length]!;
 };
-function titleConsequence(title:BroadcastTitle|undefined){
+export function titleConsequence(title:BroadcastTitle|undefined){
  if(!title)return "";
  if(title.changed)return title.winnerName+" won the "+title.name+
   (title.priorHolderName?", ending "+title.priorHolderName+"’s reign.":".");
@@ -63,11 +63,7 @@ export function shortResultColour(entry:ShowResultEntry,showId:string):string{
   case "OVER_THE_TOP_ROPE":story=winner+" survived the final elimination.";break;
   default:story=entry.summary;
  }
- const runIn=entry.fallout?.interference;
- const intervention=runIn?.outcome==="SUCCESS"?
-  (runIn.personName??"A ringside participant")+" made a decisive intervention at ringside.":
-  runIn?.outcome==="THWARTED"?
-   "An attempted ringside intervention was stopped before it could decide the finish.":"";
+ const intervention=certifiedInterferenceLine(entry.fallout?.interference,entry.outcome);
  return [intervention,story,titleConsequence(entry.fallout?.title),mood].filter(Boolean).join(" ");
 }
 
@@ -87,21 +83,18 @@ export function certifiedMatchFeature(entry:ShowResultEntry,showId:string){
  const hot=entry.crowdResponse>=75;
  const stars=fallout?.ratingStars??0;
  const bout=matchContext?matchSideBillings(matchContext).join(" vs "):null;
- const titleLine=title?(title.changed?title.winnerName+(title.division==="TAG"?" take ":" takes ")+title.name:
-  title.priorHolderName?title.priorHolderName+(title.division==="TAG"?" hold on to ":" holds on to ")+title.name:
-  title.name+" stays vacant"):null;
  const none=finish==="TIME_LIMIT_DRAW"&&bout?bout+" reaches the time limit":
   finish==="DOUBLE_DISQUALIFICATION"?"The referee throws it out":
   finish==="DOUBLE_COUNT_OUT"?"Neither side beats the count":
   finish==="INJURY_STOPPAGE"?"A medical stoppage ends the match":entry.headline||"No decision in the ring";
- const headline=titleLine??(!winner?none:
+ const headline=!winner?none:
   flash?say("steals the fall","steal the fall"):finish==="SUBMISSION"?say("finds the submission","find the submission"):
   finish==="DISQUALIFICATION"?say("takes a contentious decision","take a contentious decision"):
   finish==="FOREIGN_OBJECT"?say("gets away with it","get away with it"):
   clean&&has("HOT_TAG")?say("makes the tag count","make the tag count"):
   finish==="INJURY_STOPPAGE"?say("wins after the stoppage","win after the stoppage"):
   clean&&has("NEAR_FALL")?say("scores the deciding fall","score the deciding fall"):
-  clean?say("scores the three-count","score the three-count"):entry.headline);
+  clean?say("scores the three-count","score the three-count"):entry.headline;
  const finishLine=!winner?describeNoWinnerFinish(finish,matchContext?.format.startsWith("Iron Man"))??entry.summary:
   clean||flash?pinLine(matchContext,flash)??entry.summary:
   finish==="SUBMISSION"?winner+" won by submission.":
@@ -115,10 +108,7 @@ export function certifiedMatchFeature(entry:ShowResultEntry,showId:string){
   finish==="OVER_THE_TOP_ROPE"?winner+" survived the final elimination.":
   finish==="INJURY_STOPPAGE"?"The referee called for the bell after the injury. "+winner+" took the result.":
   entry.summary;
- const runIn=fallout?.interference;
- const intervention=runIn?.outcome==="SUCCESS"?
-  (runIn.personName??"The ringside interference")+" tipped the finish.":
-  runIn?.outcome==="THWARTED"?(runIn.personName??"A ringside intruder")+" tried to get involved and was stopped.":"";
+ const intervention=certifiedInterferenceLine(fallout?.interference,finish);
  const exceptional=stars>=4.75;
  const judgement=exceptional&&hot?choice([
   "This was a match of exceptional quality, and the response matched it.","The wrestling set an exceptional standard; the crowd gave it the reception it deserved."

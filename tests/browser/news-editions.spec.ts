@@ -31,7 +31,7 @@ for(const width of [320,390]){
  test(`Both News desks distinguish certified This Week from previous weeks at ${width}px`,
  async({page},info)=>{
   await page.setViewportSize({width,height:width===320?568:844});
-  const calls:string[]=[];
+  const calls:{method:string;desk?:string;edition?:{year:number;week:number}}[]=[];
   await page.addInitScript(showIds=>{
    for(const id of showIds)localStorage.setItem("ppw-ringside:v1:"+JSON.stringify(["world","manager",id]),
     JSON.stringify({revealed:2,full:true}));
@@ -41,15 +41,16 @@ for(const width of [320,390]){
    overview,availablePromotions:[],unseenLegendReveal:false
   });
   await page.route("**/api/card",r=>{
-   const method=r.request().postDataJSON().method as string;
-   calls.push(method);
+   const {method,desk,edition}=r.request().postDataJSON();
+   calls.push({method,desk,edition});
    if(method==="industry")return r.fulfill({json:{
     worldName:"Genesis",year:3,week:1,worldRevision:5,ownPromotionId:"home",
     ownPromotionName:"CWA",promotions:[],headlines:[],broadcasts:[]
    }});
    if(method==="industryNews")return r.fulfill({json:{
-    latestEdition:{year:2,week:52},awards:[],annualAwards:[],
+    latestEdition:{year:2,week:52},selectedEdition:edition??{year:2,week:52},awards:[],annualAwards:[],
     voices:[],stories:[...stories,{...stories[0]!,id:"duplicate-editorial-source"}]
+     .filter(s=>s.desk===desk&&s.year===(edition?.year??2)&&s.week===(edition?.week??52))
    }});
    return r.fulfill({json:{}});
   });
@@ -65,11 +66,8 @@ for(const width of [320,390]){
     .toHaveText("YEAR 2 · WEEK 52");
    await expect(news.locator(".ppw-news-edition-current")).toContainText(current);
    await expect(news.locator(".ppw-news-edition-current")).not.toContainText(older);
-   await expect(news.locator(".ppw-news-previous-weeks")).toHaveAttribute("open","");
-   await expect(news.locator(".ppw-news-previous-summary")).toHaveText("PREVIOUS WEEKS");
-   await expect(news.locator(".ppw-news-previous-clock")).toHaveText("YEAR 2 · WEEK 51");
-   await expect(news.locator(".ppw-news-previous-weeks")).toContainText(older);
-   await expect(news.locator(".ppw-hot-tag-thread")).toHaveCount(2);
+   await expect(news.getByText(older)).toHaveCount(0);
+   expect(calls.filter(call=>call.edition)).toHaveLength(desk==="Official News"?0:1);
    if(desk==="Official News"){
     const article=news.locator(".ppw-news-story.ppw-news-lead").first();
     const contrast=await article.evaluate(root=>{
@@ -99,12 +97,19 @@ for(const width of [320,390]){
     await expect(article.locator(".ppw-legacy-thumb")).toHaveAttribute("src",/news-title-news\.webp$/);
     await expect(digest.locator(".ppw-news-brief").filter({hasText:"Alix Vale answers a challenge"}).locator(".ppw-legacy-thumb")).toHaveAttribute("src",/news-programme-update\.webp$/);
     await digest.getByText("Alix Vale answers a challenge").click();
-    await expect(digest.getByRole("link",{name:"Read results"})).toHaveAttribute("href","#/results");
+    const read=digest.getByRole("link",{name:"Read results"});
+    await expect(read).toHaveAttribute("href","#/results");
+    const bounds=await read.boundingBox();
+    expect(bounds?.width).toBeGreaterThanOrEqual(44);expect(bounds?.height).toBeGreaterThanOrEqual(44);
+    await read.scrollIntoViewIfNeeded();
+    expect(await read.evaluate(link=>{
+     const {x,y,width,height}=link.getBoundingClientRect();
+     return [4,height/2,height-4].every(offset=>link.contains(document.elementFromPoint(x+width/2,y+offset)));
+    })).toBe(true);
     await expect(article).toContainText("Winter Crown");
     await expect(article.getByText("A certified title change.")).toHaveCount(0);
     await expect(article.getByText("Editorial opinion")).toHaveCount(0);
     await expect(article.getByText("The desk expects a difficult first defence.")).toBeVisible();
-    await expect(news.locator(".ppw-news-previous-weeks").getByText("Editorial opinion")).toHaveCount(0);
    }else{
     await expect(news.getByText("Could the new champion face a colder reception after Winter Crown?")).toBeVisible();
     await expect(news.locator(".ppw-news-edition-current .ppw-news-lead .ppw-hot-tag-thread")).toBeVisible();
@@ -116,8 +121,18 @@ for(const width of [320,390]){
    const safe=await page.evaluate(()=>
     document.documentElement.scrollWidth-innerWidth);
    expect(safe,`No ${desk} iPhone horizontal overflow`).toBeLessThanOrEqual(1);
+   await news.getByLabel("Browse published editions").click();
+   await news.getByRole("combobox",{name:"Week",exact:true}).selectOption("51");
+   await news.getByRole("button",{name:"Open edition"}).click();
+   await expect(news.locator(".ppw-news-edition-label")).toHaveText("FROM THE ARCHIVE");
+   await expect(news.locator(".ppw-news-edition-current")).toContainText(older);
+   await expect(news.getByText(current,{exact:true})).toHaveCount(0);
+   await news.getByLabel("Browse published editions").click();
+   await news.getByRole("button",{name:"Latest edition"}).click();
+   await expect(news.locator(".ppw-news-edition-label")).toHaveText("THIS WEEK");
   }
-  expect(calls,
-   "Chronology is client-side over the existing single cached News read").toEqual(["industry","industryNews"]);
+  expect(calls.filter(call=>call.method==="industryNews").map(call=>[call.desk,call.edition?.week]))
+   .toEqual([["OFFICIAL",undefined],["OFFICIAL",51],["OFFICIAL",undefined],
+    ["DIRT",undefined],["DIRT",51],["DIRT",undefined]]);
  });
 }

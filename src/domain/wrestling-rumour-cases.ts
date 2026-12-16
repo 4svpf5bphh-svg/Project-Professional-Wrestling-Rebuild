@@ -43,3 +43,10 @@ export function rumourFollowup(c:RumourCase,year:number,week:number,evidence:Wor
   summary:(evidence.title+". "+framing[c.veracity]+" "+angle+
    " The earlier rumour was “"+c.headline+"”").slice(0,600)};
 }
+
+/** Alternate premise groups between editions so the same premise cannot lead twice in a row. */
+export function weeklyRumourPremise(seed:number,count:number,weekIndex?:number):number{
+ if(weekIndex===undefined||count<2)return seed%count;
+ const parity=weekIndex%2;
+ return parity+2*(seed%Math.floor((count+1-parity)/2));
+}

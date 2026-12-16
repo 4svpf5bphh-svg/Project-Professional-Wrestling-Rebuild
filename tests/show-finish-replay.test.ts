@@ -98,10 +98,10 @@ test("offline main-event copy carries certified title defence and actual ringsid
   interference:{personName:"Manager",outcome:"SUCCESS"}};
  const story=shortResultColour(entry,"title-main");
  assert.match(story,/Alice retained the CWA Intercontinental Championship/);
- assert.match(story,/Manager made a decisive intervention/);
+ assert.match(story,/Manager successfully interfered/);
  assert.doesNotMatch(story,/kendo|ring bell|steel chair|screwdriver/i);
  entry.fallout.interference!.outcome="ABORTED";
- assert.doesNotMatch(shortResultColour(entry,"title-main"),/decisive intervention/i);
+ assert.doesNotMatch(shortResultColour(entry,"title-main"),/Manager.*interfer/i);
 });
 
 test("offline title fallout distinguishes winning the match from retaining the championship",async()=>{

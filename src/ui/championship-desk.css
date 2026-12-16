@@ -312,3 +312,8 @@
 .ppw-belt-crowned .ppw-belt-current-display{
  background:linear-gradient(110deg,#c6a46b20,#c6a46b03);
 }
+
+#game .ppw-championship-desk :is(.ppw-title-holder,.ppw-title-status,.ppw-title-search,.ppw-v22-title-refine > summary){
+ min-width:44px;min-height:44px;
+}
+#game .ppw-championship-desk .ppw-v22-title-refine > summary{align-content:center}

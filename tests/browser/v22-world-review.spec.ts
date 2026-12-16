@@ -38,3 +38,41 @@ test("V22 World running app captures six actual authenticated screens",async({pa
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth),name).toBeLessThanOrEqual(1);
  }
 });
+
+test("the closest AI gives way to human rivals and all four other managers can be selected",async({page})=>{
+ await page.setViewportSize({width:320,height:844});
+ let activeHumans=0;
+ const company=(promotionId:string,name:string,mediaReach:number,rank:number,isYours=false,humanControlled=false)=>({
+  promotionId,name,mediaReach,rank,isYours,humanControlled,managementMode:humanControlled?"HUMAN":"AI",
+  tier:"INDEPENDENT",recentShowCount:0,publishedForm:{shows:0,crowd:null}
+ });
+ await page.route("**/api/session",r=>r.fulfill({json:{worldId:"world",playerId:"owner",csrfToken:"opaque",
+  overview:{...overview,promotion:{...overview.promotion,id:"promotion-009",name:"Northstar Pro"}},
+  availablePromotions:[]}}));
+ await page.route("**/api/card",r=>r.fulfill({json:{
+  worldName:"PPW",year:1,week:38,phase:"OPEN",ownPromotionId:"promotion-009",ownPromotionName:"Northstar Pro",
+  promotions:[company("promotion-012","Northstar Championship Wrestling",37,1),
+   company("promotion-009","Northstar Pro",35,2,true,true),
+   company("promotion-010","Crown Pro",33,3,false,activeHumans>=1),
+   company("promotion-011","Revolution Championship Wrestling",27,4,false,activeHumans>=2),
+   company("promotion-013","Apex Alliance",24,5,false,activeHumans>=3),
+   company("promotion-014","Fourth Rival Promotion",20,6,false,activeHumans>=4)],
+  broadcasts:[],headlines:[]
+ }}));
+ await page.goto("/#/industry");
+ const comparison=page.getByRole("region",{name:"Competitive landscape"});
+ await expect(comparison).toContainText("Northstar Championship Wrestling");
+ await expect(comparison).toContainText("AI promotion");
+ activeHumans=1;await page.reload();
+ await expect(comparison).toContainText("Crown Pro");
+ await expect(comparison).toContainText("Human manager");
+ activeHumans=4;await page.reload();
+ for(const name of ["Revolution Championship Wrestling","Apex Alliance","Fourth Rival Promotion","Crown Pro"]){
+  const picker=comparison.getByRole("button",{name:/Human rival · /});
+  await picker.click();
+  await page.getByRole("dialog",{name:"Human rival"}).getByRole("button",{name,exact:true}).click();
+  await expect(comparison.locator(".ppw-public-pair")).toContainText(name);
+  await expect(picker).toBeFocused();
+ }
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+});

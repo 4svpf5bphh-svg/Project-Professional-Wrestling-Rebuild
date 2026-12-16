@@ -1,3 +1,4 @@
+import {stipulationAllowsRunIn} from "../domain/match-stipulations.js";
 import {readStoryTerms,type StoryClause} from "../domain/story-commitment.js";
 import {readInterimContestKind,type InterimContestKind} from "../domain/interim-championship.js";
 import {readMatchPsychology,acceptsDirective,type MatchPsychology} from "../domain/booking-psychology.js";
@@ -151,7 +152,7 @@ export function changeMatchStipulation(match:EditorMatch,
   ...(keepFinish?{}:{plannedFinish:defaultStipulationFinish(stipulation),
    directive:match.directive&&acceptsDirective(match.directive,defaultStipulationFinish(stipulation))?match.directive:undefined,
    cheatingWrestlerId:undefined,finishProp:undefined,refereeSpot:undefined}),
-  ...(stipulation==="STANDARD"||stipulation==="HARDCORE"?{}:{interference:undefined})};
+  ...(stipulationAllowsRunIn(stipulation)?{}:{interference:undefined})};
 }
 export function bookedMatchHeadline(match:EditorMatch,
  nameFor:(participant:PersonPick|null)=>string,teamName?:(side:EditorMatch["teams"][number])=>string|undefined):string{

@@ -1,5 +1,5 @@
-import {broadcastAngleStakesLine} from "../domain/broadcast-stakes.js";
 import {certifiedInterferenceLine} from "../domain/verified-broadcast-fallout.js";
+import {broadcastAngleStakesLine} from "../domain/broadcast-stakes.js";
 import {labelPressAction} from "./press-progress.js";
 import {rightHandHeading} from "./right-hand.js";
 import type {RightHandBrief} from "../domain/right-hand.js";
@@ -46,7 +46,7 @@ import {promotionBrand} from "./broadcast-identity.js";
 import {createPromotionLogo,fictionalPromotionLogoSources} from "./promotion-logo.js";
 import {matchOfTheNight,showCrowdFlow} from "../domain/show-crowd-flow.js";
 import {isNoWinnerMatchFinish,MATCH_FINISH_LABELS} from "../simulation/legacy/match-finishes.js";
-import {certifiedMatchFeature,shortResultColour} from "../domain/show-result-colour.js";
+import {certifiedMatchFeature,shortResultColour,titleConsequence} from "../domain/show-result-colour.js";
 import {broadcastShowPulse,certifiedAudienceFeedback,reviewCompletedEntry}
  from "../domain/show-broadcast-review.js";
 
@@ -155,7 +155,7 @@ function angleThermometer(score:number){
  wrap.append(tube,words);return wrap;
 }
 function renderCertifiedEntry(entry:ShowResultEntry,show:CompletedShowView,cinematicScope?:CinematicScope){
- const review=reviewCompletedEntry(entry,show.showId);
+ const review=reviewCompletedEntry(entry,show.showId,false);
  const details=document.createElement("details");
  details.className="ppw-result-entry "+(entry.type==="MATCH"?
   "ppw-result-match":"ppw-result-angle")+
@@ -213,8 +213,6 @@ function renderCertifiedEntry(entry:ShowResultEntry,show:CompletedShowView,cinem
  // including when another request holds the editorial claim.
  narrative.textContent=shortResultColour(entry,show.showId);
  append(body,narrative);
- const intervention=certifiedInterferenceLine(entry.fallout?.interference,entry.outcome);
- if(intervention)body.append(node("p","ppw-ringside-audience-note",intervention));
  if(entry.segmentContext?.stakes)
   body.append(node("p","ppw-ringside-audience-note",broadcastAngleStakesLine(entry.segmentContext.stakes)));
  const afterBell=entry.fallout?.afterBell;
@@ -559,7 +557,8 @@ function renderResultsReport(root:HTMLElement,show:CompletedShowView,port:Result
   if(review){
    for(const slot of review.slots){
     const entry=entries.get(slot.slotId);
-    if(entry)renderSlotEditorial(entry,slot);
+    const result=show.entries.find(item=>item.slotId===slot.slotId);
+    if(entry&&result)renderSlotEditorial(entry,slot,result);
    }
    if(fullyRevealed)insertRingsideEditorial(root,show,review);
   }else if(fullyRevealed){
@@ -590,7 +589,7 @@ function renderResultsReport(root:HTMLElement,show:CompletedShowView,port:Result
   const details=renderCertifiedEntry(entry,show,cinematicScope);
   details.dataset.slotId=entry.slotId;
   const copy=commentary.copy?.slots[count];
-  if(copy)renderSlotEditorial(details,copy);
+  if(copy)renderSlotEditorial(details,copy,entry);
   entries.set(entry.slotId,details);
   timeline.append(details);count++;
   return details;
@@ -1207,11 +1206,20 @@ function insertRingsideEditorial(root:HTMLElement,show:CompletedShowView,copy:Ri
   }
  }
 }
-function renderSlotEditorial(entry:HTMLElement,slot:RingsideCopy["slots"][number]){
+function renderSlotEditorial(entry:HTMLElement,slot:RingsideCopy["slots"][number],result:ShowResultEntry){
  const report=entry.querySelector(".ppw-ringside-slot");
  if(!report||report.getAttribute("data-editorial")==="ready")return;
  report.setAttribute("data-editorial","ready");
  const paragraphs=slot.recap.split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean);
+ const text=(entry.querySelector(".ppw-result-headline")?.textContent+" "+slot.headline+" "+slot.recap).toLowerCase();
+ const title=result.fallout?.title;
+ const spot=result.fallout?.interference;
+ const facts=[
+  title&&!text.includes(title.name.toLowerCase())?titleConsequence(title):null,
+  spot&&(!/interfer|run[- ]in|interven|outside help|tipped the finish/i.test(text)||
+   spot.personName&&!text.includes(spot.personName.toLowerCase()))?certifiedInterferenceLine(spot,result.outcome):null
+ ].filter((fact):fact is string=>Boolean(fact));
+ paragraphs.push(...facts);
  report.replaceChildren(node("h3","ppw-ringside-slot-headline",slot.headline),
   ...paragraphs.map(paragraph=>node("p","ppw-ringside-slot-paragraph",paragraph)));
 }

@@ -17,7 +17,7 @@ import {readCardParticipants} from "../domain/card-participants.js";
 import {readCanonicalMatchLayout} from "../domain/match-sides.js";
 import {readMatchStipulation,stipulationLabel} from "../domain/match-stipulations.js";
 import {publishCertifiedWorldHeritage} from "./world-honours.js";
-import type {RumourSubject} from "../domain/wrestling-rumour-cases.js";
+import {weeklyRumourPremise,type RumourSubject} from "../domain/wrestling-rumour-cases.js";
 import {continueWorldRumours} from "./world-rumour-continuity.js";
 import {composePostPressFollowthrough}
  from "../domain/post-press-followthrough.js";
@@ -209,7 +209,7 @@ export function composeWorldNews(bouts:readonly Bout[],angles:readonly Angle[],
  shows:readonly Broadcast[],changes:readonly TitleChange[],
  names:ReadonlyMap<string,string>,
  tournamentFinals:readonly TournamentFinal[]=[],
- careerStages:ReadonlyMap<string,string>=new Map()):WorldNewsStory[]{
+ careerStages:ReadonlyMap<string,string>=new Map(),weekIndex?:number):WorldNewsStory[]{
  const official:WorldNewsStory[]=[],dirt:WorldNewsStory[]=[];
  const add=(desk:"OFFICIAL"|"DIRT",s:Broadcast,key:string,title:string,
   summary:string,sourceKind:WorldNewsStory["sourceKind"],rumourSubject?:RumourSubject)=>{
@@ -400,7 +400,7 @@ export function composeWorldNews(bouts:readonly Bout[],angles:readonly Angle[],
    hot.kind==="STABLE_EXIT"?"Who gets the last word after "+hot.show_name+"?":
     hot.kind==="TURN"?"Who backs "+star+" after "+hot.show_name+"?":
      star+" and "+other+" have plenty left to say",
-   star+" and "+other+" shared a "+name(hot.kind).toLowerCase()+" scene at "+hot.show_name+". "+
+   star+" and "+other+" shared "+(/^[AEIOU]/.test(hot.kind)?"an ":"a ")+name(hot.kind).toLowerCase()+" scene at "+hot.show_name+". "+
    (hot.kind==="STABLE_EXIT"?"The fun theory is that the faction gives the departing member's spot to the last person they would want there.":
     hot.kind==="TURN"?"If the turn sticks, every old ally on that entrance ramp becomes a potential problem.":
      "Our theory? Give them one microphone between them and see who gets to finish a sentence."),
@@ -460,8 +460,8 @@ export function composeWorldNews(bouts:readonly Bout[],angles:readonly Angle[],
     ]:[])
    ];
    const premiseSeed=Math.imul(seed^(seed>>>16),0x45d9f3b)>>>0;
-   const [headline,summary]=pitches[premiseSeed%pitches.length]!;
-   add("DIRT",talk,"wild:"+talk.show_id,headline!,"The desk's theory: "+summary!,"EVENT");
+   const [headline,summary]=pitches[weeklyRumourPremise(premiseSeed,pitches.length,weekIndex)]!;
+   add("DIRT",talk,"wild:"+talk.show_id,headline!,summary!+" The desk is speculating.","EVENT");
   }
  }
  // A maximum of two fictional dirt stories, persisted with official facts
@@ -691,7 +691,7 @@ export async function publishCertifiedWorldNews(tx:SqlRows,worldId:string,year:n
    title:"Wrestling enters the "+era.name,
    summary:era.name+" began in Year "+year+", Week "+week+".",
   }]:[];
- const weeklyStories=[...eraNews,...jointNews,...announced,...careerNews,...composeWorldNews(bouts,angles,shows,titles,names,tournamentFinals,stages)];
+ const weeklyStories=[...eraNews,...jointNews,...announced,...careerNews,...composeWorldNews(bouts,angles,shows,titles,names,tournamentFinals,stages,(year-1)*52+week-1)];
  // Last week's PUBLIC, already published press words only. This indexed,
  // World-Lock-only read never touches private drafts, wrestler DMs or the
  // user's News screen. The two-human case is bounded to four source rows.

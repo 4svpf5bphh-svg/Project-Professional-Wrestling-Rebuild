@@ -65,7 +65,7 @@ import {readGorillaWorkspace,saveGorillaShowInstructions,
 import {hireWorldTalentManager,releaseWorldTalentManager,hireWorldStaff,releaseWorldStaff,renewWorldStaff,type StaffEmploymentInput}
  from "../db/staff-employment.js";
 import {readIndustryWorldHub,readIndustryFeaturedTalent} from "../db/industry-world-hub.js";
-import {readIndustryWorldNews} from "../db/industry-news.js";
+import {readIndustryWorldNews,type NewsRequest} from "../db/industry-news.js";
 import {readWorldTalentRankings,searchPublicWorldCareers} from "../db/world-records.js";
 import {readLegendsVault,markLegendRevealSeen} from "../db/legends-vault.js";
 import {readWorldHeritage,readOlderWorldMoments,type WorldMomentCursor}
@@ -238,10 +238,10 @@ export async function industryFeaturedAsActor(context:WorldApiContext,
 }
 /** Independently loaded public World News, with no rival creative access. */
 export async function industryNewsAsActor(context:WorldApiContext,
- worldId:string,promotionId:string){
+ worldId:string,promotionId:string,request?:NewsRequest){
  validate(context.actor.playerId,"actor");validate(worldId,"World");
  validate(promotionId,"promotion");
- return readIndustryWorldNews(context.pool,{worldId,promotionId,
+ return readIndustryWorldNews(context.pool,{...request,worldId,promotionId,
   playerId:context.actor.playerId});
 }
 /** A lazily loaded, public-per-World Legends Vault with account-owned cards. */

@@ -42,6 +42,8 @@ export function rightHandAdvice(e:RightHandEvidence,character:RightHandCharacter
  weekIndex:number,alternates:readonly string[]=[],archived=false):RightHandAdvice[]{
  const brick=character==="BRICK";
  const items:RightHandAdvice[]=[];
+ const rhythm=weekIndex%3;
+ const rotation=(first:string,second:string,third:string)=>[first,second,third][rhythm]!;
  function add(category:RightHandCategory,target:Target,title:string,detail:string,
   brickCopy:string,sybleCopy:string,alternate?:[string,string],personId?:string){
   const voice=alternate&&alternates.includes(category)?alternate[brick?0:1]:brick?brickCopy:sybleCopy;
@@ -61,12 +63,21 @@ export function rightHandAdvice(e:RightHandEvidence,character:RightHandCharacter
   add("CONTRACT",c,noDates?"Review remaining dates":"Review a renewal",
    c.name+(noDates?" has no remaining dates.":" is signed through "+weekLabel(c.expires)+".")+
     " Current terms are "+dollars(c.wage)+" per week and "+dollars(c.fee)+" per appearance.",
-   noDates?"If you need "+c.name+" for the next chapter, price the extra dates before you write the match in ink.":
-    "Work out what you need "+c.name+" to do over the next few months. Then put a price on that job.",
-   noDates?"Decide whether the next programme justifies extra dates for "+c.name+". Compare the cost with using someone already available.":
-    "Before you negotiate with "+c.name+", compare the cost of keeping them with the coverage you already have on the roster.",
-   ["Price the next few appearances first. Give "+c.name+" a longer deal only if there's a role beyond those dates.",
-    "Map the dates you expect to need from "+c.name+" and use that plan to judge the commitment."],c.person);
+   noDates?rotation(
+    "Boss, price an extra date before you put "+c.name+" back on the poster.",
+    "Check whether the next chapter needs "+c.name+" or whether someone with dates can carry it, boss.",
+    "Leave a spare plan on the card, boss. Work out how many dates the programme needs before you make an offer."):
+    rotation("Boss, outline the next job for "+c.name+" before you put a price on it.",
+     "Check who could step into "+c.name+"’s place if talks stall, boss.",
+     "Count the dates you’d actually book, boss. A longer term needs a job beyond the next match."),
+   noDates?rotation(
+    "Darling, price the next appearance against the value of keeping the programme together.",
+    "Compare the extra dates with the talent you can already use, darling.",
+    "Keep the card flexible, darling. Confirm how many dates the programme needs before you commit."):
+    rotation("Darling, compare the cost of renewal with the coverage you already have.",
+     "Plan likely appearances across the term, darling. Use them to compare offers.",
+     "Model the guarantee and appearance spend separately, darling. Leave room if negotiations take another week."),
+   undefined,c.person);
  }
  if(e.BOOK){
   const b=e.BOOK;
@@ -138,11 +149,15 @@ export function rightHandAdvice(e:RightHandEvidence,character:RightHandCharacter
  if(e.FINANCE){
   const f=e.FINANCE;
   add("FINANCE",f,"Check spending room",
-   f.net!==null&&f.net<0?"Last week's net was −"+dollars(Math.abs(f.net))+".":"The promotion has a financial health warning.",
-   "Keep enough back to run the next show. Check recurring wages and event costs before taking on another bill.",
-   "Separate one-off event costs from weekly commitments before adjusting the spending plan. Protect the choices you need for the next card.",
-   ["Check which costs come back next week. Save the cuts for bills you can change without weakening the card.",
-    "Check the recurring commitments first and compare them with dependable income before taking on new costs."]);
+   (f.net===null?(f.health==="HEALTHY"?"No completed weekly total yet.":"Financial health · "+f.health.toLowerCase().replaceAll("_"," ")+"."):
+    "Last week’s net "+(f.net<0?"−":"")+dollars(Math.abs(f.net))+".")+
+    " Cash available "+dollars(f.cash)+".",
+   rotation("Keep the next show funded, boss. Add up the guarantee bill and venue hire before taking on a new cost.",
+    "Check the bills that come back next week, boss. Start with a cost you can trim without weakening the card.",
+    "Boss, price the appearances you’ll actually use and leave enough cash to put the show on."),
+   rotation("Separate event costs from recurring commitments, darling. Check how much cash the next card needs.",
+    "Darling, compare recurring costs with income you can count on before adding a new guarantee.",
+    "Set aside the next venue and appearance costs first, darling. Use the remaining cash to judge new offers."));
  }
  if(e.RESULTS){
   const show=e.RESULTS;
@@ -152,15 +167,25 @@ export function rightHandAdvice(e:RightHandEvidence,character:RightHandCharacter
    "The certified crowd response was "+num(show.crowd)+
     (show.best===null?".":", with the strongest "+bestKind+" at "+num(show.best)+".")+
     (show.highlight?.cast.length?" Listed cast: "+show.highlight.cast.map(p=>p.name).join(", ")+".":""),
-   gap>=8?"One "+bestKind+" got them much louder than the show as a whole. Look at where it sat and what the rest of the card asked the crowd to sit through.":
-    "Read the card as a whole. Keep the ideas that held the room and give the next main event a clear reason for people to come back.",
-   gap>=8?"Compare the strongest "+bestKind+" with the rest of the card. Check whether its placement gave the next segment a chance to hold that attention.":
-    "Look at what carried attention across the card, then pick one hook to build on for next week's audience.",
-   show.attendance!==null&&show.demand!==null&&show.attendance<show.demand?
-    ["Check the difference between the gate and the forecast before you make the next show dearer.",
-     "Compare actual attendance with the forecast before changing your venue or ticket strategy."]:undefined);
+   rotation(gap>=8?"That "+bestKind+" beat the rest of the card, boss. Check what came right after it.":
+    "Boss, pick the moment that gives the crowd a reason to come back.",
+    "Boss, give the next opener one clear job. Take the cue from what held this crowd.",
+    "Look at what the crowd stayed with, boss. Give the next main event a reason to matter."),
+   rotation(gap>=8?"Darling, compare the strongest "+bestKind+" with what followed it.":
+    "Choose one hook from this show to carry into the next card, darling.",
+    show.attendance!==null&&show.demand!==null&&show.attendance<show.demand?
+     "Darling, compare the gate with forecast demand before adjusting the venue or ticket price.":
+     "Darling, check how the opening and closing moments contributed to the overall response.",
+    "Turn the strongest "+bestKind+" into an advertised reason to return, darling."));
  }
- return items;
+ const priority=(item:RightHandAdvice)=>{
+  if(item.category==="MEDICAL")return 0;
+  if(item.category==="FINANCE"&&e.FINANCE?.health!=="HEALTHY")return 1;
+  if(item.category==="CONTRACT"&&e.CONTRACT?.dates===0)return 2;
+  if(item.category==="BOOK"||item.category==="VENUE")return 3;
+  return 4;
+ };
+ return items.sort((a,b)=>priority(a)-priority(b));
 }
 
 export function rightHandContinuityCopy(continuity:RightHandContinuity|undefined,character:RightHandCharacter){

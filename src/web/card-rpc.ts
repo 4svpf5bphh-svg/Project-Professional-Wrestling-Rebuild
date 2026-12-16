@@ -129,7 +129,11 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
  if(method==="ratingsChallenges")return readRatingsChallenges(context.pool,partnerScope);
  if(method==="changeRatingsChallenge")return changeRatingsChallenge(context.pool,partnerScope,{
   requestId:id("requestId"),expectedRevision:Number(p.expectedRevision),action:p.action});
- if(method==="industryNews")return industryNewsAsActor(context,worldId,promotionId);
+ if(method==="industryNews")return industryNewsAsActor(context,worldId,promotionId,{
+  desk:(p.desk??"OFFICIAL") as import("../db/industry-news.js").NewsRequest["desk"],
+  edition:p.edition as import("../db/industry-news.js").NewsRequest["edition"],
+  page:p.page as number|undefined
+ });
  if(method==="confirmPromoterStatement")return confirmPromoterStatement(context.pool,partnerScope,{
   year:p.year as number,week:p.week as number,storyId:id("storyId"),targetId:id("targetId"),
   parentId:p.parentId===null?null:id("parentId"),option:p.option as number,

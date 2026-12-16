@@ -1,6 +1,6 @@
 ## Active assignment — MPR11.1 player experience
 
-Branch `multiplayer-start/mpr11-1-player-experience` only. [Implementation brief](multiplayer-start/MPR11-1-PLAYER-EXPERIENCE.md). Owner launched from `32c076e1`. Milestone 1 implements Best opportunities, founder preparation and server-backed Home show obligations. Start Milestone 2 with the bounded Media edition read, then fallback prose, human rivals and the booked interference trace. Signed browser and matched database evidence continue in [verification](multiplayer-start/MPR11-1-VERIFICATION.md).
+Branch `multiplayer-start/mpr11-1-player-experience` only. [Implementation brief](multiplayer-start/MPR11-1-PLAYER-EXPERIENCE.md). Both MPR11.1 milestones are implemented on the owner-authorised branch from `32c076e1`. The signed two-founder journey passed through Week 9 on disposable PostgreSQL, including Week 7 broadcast recovery. [Verification](multiplayer-start/MPR11-1-VERIFICATION.md) contains the interference matrix, matched SQL and mobile measurements, and screenshots. Check hosted workflows for the remote tip before opening the separate beta preparation phase. The production release decision stays with the owner.
 
 ## MPR11 final roster and portraits · 16 December 2026
 

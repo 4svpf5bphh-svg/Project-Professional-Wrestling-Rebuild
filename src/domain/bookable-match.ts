@@ -11,7 +11,7 @@ import {isBookableMatchFinish,isNoWinnerMatchFinish} from "../simulation/legacy/
 import {normalizeMatchStyle} from "../simulation/legacy/match-style.js";
 import {readBookedInterference} from "../simulation/legacy/match-interference.js";
 import {readMatchStipulation,permittedStipulationFinishes,
- defaultStipulationFinish,stipulationMinimumMinutes,type MatchStipulation} from "./match-stipulations.js";
+ defaultStipulationFinish,stipulationAllowsRunIn,stipulationMinimumMinutes,type MatchStipulation} from "./match-stipulations.js";
 
 /** Strictly bounded, booker-directed finish props. Existing match JSON stores
  * presentation choices; the original scoring and contract rules still decide. */
@@ -153,7 +153,7 @@ export function normalizeBookableMatch(input:unknown):BookableMatch{
   (format==="TAG"&&!layout.sides.every(s=>s.participants.length===2))))
   throw new Error("Tournament bouts require singles or two-on-two tags");
  if(raw.interference!==undefined&&
-  !["STANDARD","HARDCORE"].includes(stipulation))
+  !stipulationAllowsRunIn(stipulation))
   throw new Error("This stipulated match cannot contain an outside run-in");
  const interference=raw.interference===undefined?null:readBookedInterference(raw);
  if(interference&&(layout.participants.some(p=>p.personId===interference.personId)||

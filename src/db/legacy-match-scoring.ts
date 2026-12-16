@@ -1,3 +1,4 @@
+import {stipulationAllowsRunIn} from "../domain/match-stipulations.js";
 import {showProgramme} from "../domain/show-delivery.js";
 import type {ShowTier} from "../domain/legacy-show-economics.js";
 import {broadcastAgreementSql} from "./show-programme-sql.js";
@@ -499,7 +500,7 @@ export async function previewArchivedShowMatchScoresInTransaction(
           modifier+=sideSum/pairCount*2/layout.sides.length;
         }
         const interruption=readBookedInterference(slot.payload);
-        if(!["STANDARD","HARDCORE"].includes(stipulated)&&interruption)
+        if(!stipulationAllowsRunIn(stipulated)&&interruption)
          throw new Error("Stipulated matches forbid outside interference");
         if(format==="MULTI_TEAM"&&interruption)
           throw new Error("Multi-team interference is not yet bookable");
@@ -546,7 +547,7 @@ export async function previewArchivedShowMatchScoresInTransaction(
       const scoringBooking=isNoWinnerMatchFinish(authoredFinish)?normalizeBookableMatch(raw):raw;
       if(!permittedStipulationFinishes(stipulated,format).includes(authoredFinish))
        throw new Error("Illegal finish for stipulated singles match");
-      if(!["STANDARD","HARDCORE"].includes(stipulated)&&raw.interference!==undefined)
+      if(!stipulationAllowsRunIn(stipulated)&&raw.interference!==undefined)
        throw new Error("Stipulated singles cannot book outside interference");
       const scoringFinish=stipulationScoringFinish(authoredFinish);
       const baseline=adaptBookedSinglesMatch(

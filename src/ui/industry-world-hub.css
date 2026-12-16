@@ -802,3 +802,16 @@ html body #game dialog.ppw-promoter-dialog .ppw-promoter-choice .ppw-choice-opti
 .ppw-promoter-byline{display:flex;align-items:center;gap:9px;min-width:0}
 .ppw-promoter-statement-portrait{width:30px;height:36px;object-fit:cover;object-position:center 24%;border-radius:6px;flex:none}
 .ppw-hot-tag-avatar .ppw-promoter-statement-portrait{width:100%;height:100%}
+
+.ppw-news-results-link{display:inline-flex;align-items:center;min-width:44px;min-height:44px}
+.ppw-promoter-parent > summary{min-width:44px;min-height:44px;align-content:center}
+.ppw-news-edition-picker{flex:0 0 auto}
+#game .ppw-news .ppw-news-edition-banner:has(.ppw-news-edition-picker[open]){flex-wrap:wrap}
+.ppw-news-edition-picker[open]{flex-basis:100%}
+.ppw-news-edition-picker > summary{min-height:44px;align-content:center;cursor:pointer}
+.ppw-news-edition-picker form,.ppw-news-pagination{display:flex;flex-wrap:wrap;align-items:end;gap:8px}
+.ppw-news-edition-picker label{display:grid;gap:4px}
+.ppw-news-edition-picker input,.ppw-news-edition-picker select{
+ min-height:44px;max-width:7rem;font-size:16px;color:#ecf7ff;background:#152739;
+ border:1px solid #6d899f;border-radius:8px;padding:5px 9px;
+}

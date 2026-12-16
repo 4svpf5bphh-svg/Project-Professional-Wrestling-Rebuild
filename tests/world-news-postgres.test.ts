@@ -881,3 +881,45 @@ test("Terra keeps a quiet week on deterministic Wire without reserving a request
   assert.match(evidence.diagnostic,/NO_SUBSTANTIAL_PUBLIC_STORY/);
  }finally{await db.close();}
 });
+
+test("edition reads are bounded and can page across many seasons",{
+ skip:!url?"No disposable PostgreSQL":false
+},async()=>{
+ const worldId="archive-"+randomUUID(),playerId="reader-"+randomUUID(),promotionId="archive-reader";
+ const db=postgresPool(url!,2),who={worldId,playerId,promotionId,desk:"OFFICIAL" as const};
+ try{
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query("INSERT INTO ppw_worlds(world_id,name,seed,ruleset_version,year,week) VALUES($1,'Archive',81,'test',21,1)",[worldId]);
+   await tx.query("INSERT INTO ppw_players(player_id) VALUES($1)",[playerId]);
+   await tx.query("INSERT INTO ppw_memberships(world_id,player_id,status) VALUES($1,$2,'ACTIVE')",[worldId,playerId]);
+   await tx.query("INSERT INTO ppw_promotions(world_id,promotion_id,name,tier) VALUES($1,$2,'Archive Reader','LOCAL')",[worldId,promotionId]);
+   await tx.query("INSERT INTO ppw_promotion_controls(world_id,player_id,promotion_id) VALUES($1,$2,$3)",[worldId,playerId,promotionId]);
+   await tx.query(`INSERT INTO ppw_world_news_weeks(world_id,year,week)
+    SELECT $1,y,w FROM generate_series(1,20) y CROSS JOIN generate_series(1,52) w`,[worldId]);
+   await tx.query(`INSERT INTO ppw_world_news_items(world_id,year,week,story_key,desk,certainty,
+    promotion_id,promotion_name,title,summary,source_kind)
+    SELECT $1,year,week,'story-'||item,'OFFICIAL','CONFIRMED',$2,'Archive Reader','Title '||item,'Public fact '||item,'EVENT'
+    FROM ppw_world_news_weeks CROSS JOIN generate_series(1,33) item
+    WHERE world_id=$1 AND ((year,week)=(1,52) OR (year,week)=(20,52))`,[worldId,promotionId]);
+  });
+  const latest=await readIndustryWorldNews(db.pool,who);
+  assert.deepEqual(latest.selectedEdition,{year:20,week:52});
+  assert.equal(latest.stories.length,16);
+  assert.equal(latest.hasNextPage,true);
+  const old={...who,edition:{year:1,week:52}};
+  const archive=await Promise.all([1,2,3].map(page=>readIndustryWorldNews(db.pool,{...old,page})));
+  assert.deepEqual(archive.map(({stories,hasNextPage})=>[stories.length,hasNextPage]),[[16,true],[16,true],[1,false]]);
+  assert.equal(new Set(archive.flatMap(edition=>edition.stories.map(story=>story.id))).size,33);
+  assert.ok(archive.every(edition=>edition.stories.every(story=>story.year===1&&story.week===52)));
+  const quiet=await readIndustryWorldNews(db.pool,{...who,edition:{year:2,week:1}});
+  assert.deepEqual(quiet.selectedEdition,{year:2,week:1});
+  assert.deepEqual(quiet.stories,[]);
+  await assert.rejects(readIndustryWorldNews(db.pool,{...who,edition:{year:2,week:53}}),/Invalid news edition/);
+ }finally{
+  await withWorldTransaction(db.pool,async tx=>{
+   for(const table of ["ppw_world_news_items","ppw_world_news_weeks","ppw_promotion_controls","ppw_memberships","ppw_promotions","ppw_worlds"])
+    await tx.query("DELETE FROM "+table+" WHERE world_id=$1",[worldId]);
+   await tx.query("DELETE FROM ppw_players WHERE player_id=$1",[playerId]);
+  }).finally(()=>db.close());
+ }
+});

@@ -290,7 +290,7 @@ function industryPort(root:HTMLElement,scope:Scope,
    search:(lender,search,partnerPromotionId)=>call("partnerTalent",{lender,search,partnerPromotionId}),
    change:(action,expectedRevision,requestId,partnerPromotionId)=>call("talentPact",{action,expectedRevision,requestId,partnerPromotionId})
   },
-  news:()=>call("industryNews"),
+  news:request=>call("industryNews",{...request}),
   confirmPromoterStatement:choice=>call("confirmPromoterStatement",{...choice}),
   heritage:()=>call("worldHeritage"),
   legends:()=>call("legendsVault"),

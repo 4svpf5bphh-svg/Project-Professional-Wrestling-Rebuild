@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {newEditorMatch,restoreEditorMatch,assignPerformer,changeWinner,
  resizeMatch,moveElimination,moveRunningOrder,buildBookedMatch,assignBookedTeam,FORMATS,
- editorMatchStyle,changeMatchIntent,changeMatchStyle,editorStyleLoad,bookedMatchHeadline,
+ editorMatchStyle,changeMatchIntent,changeMatchStyle,changeMatchStipulation,editorStyleLoad,bookedMatchHeadline,
  bookedStyleReadiness,bookedConditionReport}
  from "../src/ui/card-editor-model.js";
 import {readCanonicalMatchLayout,requireSupportedScoringLayout}
@@ -210,4 +210,21 @@ test("a directed dirty finish round-trips through the original match editor with
  assert.equal(booked.finishProp,"SCREWDRIVER");
  assert.equal(booked.refereeSpot,"REF_BUMP");
  assert.deepEqual(buildBookedMatch(restoreEditorMatch("weapon",booked)),booked);
+});
+
+test("Standard and Hardcore preserve a booked run-in through save and reopen",()=>{
+ let match=newEditorMatch("match","SINGLES");
+ match=assignPerformer(match,0,0,{personId:"a",contractId:"a-deal"});
+ match=assignPerformer(match,1,0,{personId:"b",contractId:"b-deal"});
+ match={...changeWinner(match,0),interference:{personId:"guest",contractId:"guest-deal",aidedSide:"A",plannedOutcome:"SUCCESS"}};
+ const hardcore=changeMatchStipulation(match,"HARDCORE");
+ assert.deepEqual(restoreEditorMatch("match",buildBookedMatch(hardcore)).interference,match.interference);
+ assert.deepEqual(changeMatchStipulation(hardcore,"STANDARD").interference,match.interference);
+ for(const stipulation of ["LADDER","TLC","TABLES","FALLS_COUNT_ANYWHERE","LAST_MAN_STANDING","CASKET","I_QUIT","STEEL_CAGE"] as const){
+  const changed=changeMatchStipulation(match,stipulation);
+  assert.equal(changed.interference,undefined);
+  assert.deepEqual(changed.teams,match.teams);
+  assert.equal(changed.winnerSide,match.winnerSide);
+  assert.throws(()=>buildBookedMatch({...changed,interference:match.interference}),/outside run-in/);
+ }
 });

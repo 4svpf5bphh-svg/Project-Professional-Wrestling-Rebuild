@@ -112,11 +112,11 @@ function finishColour(outcome:string,key:string):string{
  };
  return pick(lines[outcome]??["The official finish is on the record."],key,12);
 }
-function falloutLines(entry:ShowResultEntry):string[]{
+function falloutLines(entry:ShowResultEntry,includeResultFacts:boolean):string[]{
  const f=entry.fallout;
  if(!f)return [];
  const lines:string[]=[];
- if(f.interference){
+ if(f.interference&&(includeResultFacts||f.interference.outcome==="ABORTED")){
   const actor=f.interference.personName??"The scheduled outside participant";
   if(f.interference.outcome==="SUCCESS")
    lines.push(actor+" carried out the booked run-in. Outside help affected the presentation of the finish.");
@@ -126,7 +126,7 @@ function falloutLines(entry:ShowResultEntry):string[]{
  }
  if(f.eliminations.length)
   lines.push("Recorded elimination order: "+f.eliminations.join(" → ")+".");
- if(f.title){
+ if(f.title&&includeResultFacts){
   const t=f.title;
   if(t.changed)lines.push("NEW CHAMPION: "+t.winnerName+" captured the "+
    t.name+(t.priorHolderName?" from "+t.priorHolderName:"")+".");
@@ -241,7 +241,7 @@ export function certifiedAudienceFeedback(entry:ShowResultEntry):string|null{
   observed+" This audience tends to respond to ongoing stories.":observed;
 }
 
-export function reviewCompletedEntry(entry:ShowResultEntry,showId:string):BroadcastReview{
+export function reviewCompletedEntry(entry:ShowResultEntry,showId:string,includeResultFacts=true):BroadcastReview{
  const key=showId+":"+entry.slotId;
  const tone=broadcastTone(entry.crowdResponse);
  const isAngle=entry.type==="SEGMENT";
@@ -251,7 +251,7 @@ export function reviewCompletedEntry(entry:ShowResultEntry,showId:string):Broadc
  const reactionText=reaction(entry.crowdResponse,key);
  const opinion=verdict(tone,key,isAngle);
  let paragraphs:string[]=[];
- const bulletins=falloutLines(entry);
+ const bulletins=falloutLines(entry,includeResultFacts);
  if(isAngle){
   if(entry.outcome==="REFUSED")headline="Didn't go to plan: "+entry.headline;
   else if(entry.outcome==="INTERRUPTED")headline="Cut short: "+entry.headline;

@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {certifiedMatchFeature} from "../src/domain/show-result-colour.js";
+import {reviewCompletedEntry} from "../src/domain/show-broadcast-review.js";
+import {certifiedMatchFeature,shortResultColour} from "../src/domain/show-result-colour.js";
 import {writeFinalBellEditorial} from "../src/domain/show-broadcast-editorial.js";
 import type {ShowResultEntry,CompletedShowView} from "../src/db/show-results-view.js";
 const entry={slotId:"main",position:0,type:"MATCH",headline:"A victorious",summary:"A won by pinfall.",
@@ -25,4 +26,19 @@ test("final bell highlights exceptional wrestling without replacing title stakes
  assert.match(writeFinalBellEditorial(show).headline,/sets the standard/);
  const title=structuredClone(entry);title.fallout!.title={name:"World Title",changed:true,winnerName:"A",priorHolderName:"B"};
  assert.match(writeFinalBellEditorial({...show,entries:[title]}).headline,/A takes the World Title/);
+});
+
+test("a defended title and successful run-in appear once in the completed match article",()=>{
+ const defence=structuredClone(entry);
+ defence.outcome="PROTECTED_FINISH";
+ defence.fallout!.title={name:"World Title",changed:false,winnerName:"A",priorHolderName:"A"};
+ defence.fallout!.interference={personName:"Guest",outcome:"SUCCESS",alteredFinish:true};
+ const heading=certifiedMatchFeature(defence,"show").headline;
+ const advice=reviewCompletedEntry(defence,"show",false);
+ const article=[heading,shortResultColour(defence,"show"),...advice.bulletins].join(" ");
+ assert.equal([...article.matchAll(/Guest/g)].length,1);
+ assert.equal([...article.matchAll(/retained the World Title/g)].length,1);
+ assert.match(article,/A got the decision/);
+ assert.match(article,/changed the finish/);
+ assert.match(reviewCompletedEntry(defence,"show").bulletins.join(" "),/Guest.*successfully defended/);
 });

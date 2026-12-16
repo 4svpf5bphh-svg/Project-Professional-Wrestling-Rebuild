@@ -126,6 +126,17 @@ test("Roster and talent market validate paging, offer rights and two-query direc
    availability:"APPROACHABLE"})).people,[]);
   assert.equal((await readWrestlerDirectory(db.pool,who,{view:"MARKET",personId:"person-5"}))
    .people[0]?.interest,"UNAVAILABLE");
+  const mixedFilter={view:"MARKET" as const,search:"Wrestler 1",limit:15};
+  const [mixedFirst,mixedNext,allMixed]=await Promise.all([
+   readWrestlerDirectory(db.pool,who,mixedFilter),
+   readWrestlerDirectory(db.pool,who,{...mixedFilter,offset:15}),
+   readWrestlerDirectory(db.pool,who,{...mixedFilter,limit:40})
+  ]);
+  const mixed=[...mixedFirst.people,...mixedNext.people];
+  assert.deepEqual(mixed.map(p=>p.personId),allMixed.people.map(p=>p.personId));
+  assert.equal(new Set(mixed.map(p=>p.personId)).size,mixed.length);
+  assert.ok(mixedNext.people.some(p=>p.interest==="UNAVAILABLE"));
+  assert.ok(mixedNext.people.some(p=>p.interest!=="UNAVAILABLE"));
   const interestMeter=new MeasuredQuerySession("talent-market-interest");
   const budgetPool:TransactionPool={async connect(){
    const client=await db.pool.connect();

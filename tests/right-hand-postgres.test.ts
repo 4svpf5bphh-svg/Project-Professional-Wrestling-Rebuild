@@ -35,6 +35,24 @@ test("Brick and Syble express the same factual priorities and actions",()=>{
  assert.equal(openAiIncentiveRoute({},"synthetic","ADVICE").config,undefined);
 });
 
+test("Brick and Syble vary repeated risks while keeping the same certified facts",()=>{
+ const evidence:RightHandEvidence={
+  FINANCE:{id:"finance",health:"AT_RISK",cash:12340,net:-950},
+  CONTRACT:{id:"terms",person:"worker",name:"Alix Vale",dates:0,expires:9,wage:60,fee:40},
+  RESULTS:{id:"show",crowd:72,attendance:200,demand:250,capacity:300,best:83,bestKind:"MATCH"}
+ };
+ for(const character of ["BRICK","SYBLE"] as const){
+  const editions=[4,5,6].map(week=>rightHandAdvice(evidence,character,week));
+  assert.deepEqual(editions[1],rightHandAdvice(evidence,character,5));
+  for(const category of ["FINANCE","CONTRACT","RESULTS"]){
+   const items=editions.map(edition=>edition.find(item=>item.category===category)!);
+   assert.equal(new Set(items.map(item=>item.copy)).size,3);
+   assert.equal(new Set(items.map(item=>item.detail)).size,1);
+  }
+  assert.match(editions[0]![0]!.detail,/950.*12,340/);
+ }
+});
+
 test("weekly briefs stay private through publication, match live facts and remember signed renewals",{skip:!url},async()=>{
  const db=postgresPool(url!,4),worldId="right-hand-"+randomUUID();
  const owner={worldId,promotionId:"home",playerId:"player-"+worldId};

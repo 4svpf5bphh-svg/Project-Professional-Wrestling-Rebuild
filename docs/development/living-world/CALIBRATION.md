@@ -1,3 +1,7 @@
+## MPR11.1 newsroom and competition query measurements
+
+Matched Week 6 signed World reads reduced the initial Media projection from 123 to 12 SQL result rows across five statements. World Hub retained four statements and added a bounded published form projection. See [the measurement table](../multiplayer-start/MPR11-1-VERIFICATION.md#matched-measurements).
+
 # Living World — reusable calibration evidence
 
 ## 16 December 2026 · MPR11 fresh roster and CMLL opening checks

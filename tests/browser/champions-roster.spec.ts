@@ -84,7 +84,11 @@ test("Title totals respect promotion, filters and both championship holders",asy
  await page.getByRole("button",{name:"World Championships",exact:true}).click();
  await expect(summary).toHaveText("1 of 3 championships · 1 active");
  await search.clear();
- await page.getByText("Filters & scope totals", {exact:true}).click();
+ const refine=page.getByText("Filters & scope totals",{exact:true});
+ const refineBounds=await refine.boundingBox();
+ expect(refineBounds?.width).toBeGreaterThanOrEqual(44);
+ expect(refineBounds?.height).toBeGreaterThanOrEqual(44);
+ await refine.click();
  await page.getByLabel("Filter championship level").selectOption("SECONDARY");
  await expect(summary).toHaveText("1 of 3 championships · 0 active");
  await page.getByLabel("Filter championship status").selectOption("ACTIVE");
@@ -126,6 +130,11 @@ for(const width of [320,390]){
   await own.locator("summary").click();
   await expect(own.getByRole("heading",{name:"Title contenders"})).toBeVisible();
   await expect(own.locator(".ppw-belt-contender")).toHaveCount(2);
+  for(const holder of await own.locator(".ppw-title-holder").all()){
+   const bounds=await holder.boundingBox();
+   expect(bounds?.width).toBeGreaterThanOrEqual(44);
+   expect(bounds?.height).toBeGreaterThanOrEqual(44);
+  }
   await expect(own.locator(".ppw-belt-contender").first()).toContainText(
    "#1");
   await expect(own.locator(".ppw-belt-contender").first()).toContainText(

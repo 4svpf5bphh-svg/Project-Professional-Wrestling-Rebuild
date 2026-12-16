@@ -66,6 +66,9 @@ export function readMatchStipulation(value:unknown,format:string):MatchStipulati
   throw new Error("This stipulation is not permitted for the chosen match format");
  return actual as MatchStipulation;
 }
+export function stipulationAllowsRunIn(value:MatchStipulation):boolean{
+ return value==="STANDARD"||value==="HARDCORE";
+}
 export function stipulationLabel(value:MatchStipulation):string{
  return MATCH_STIPULATIONS.find(x=>x.value===value)!.label;
 }
