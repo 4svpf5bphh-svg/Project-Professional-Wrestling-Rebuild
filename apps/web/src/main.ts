@@ -1409,7 +1409,8 @@ function showLogin(){
 function onboardingPanel(worldName:string,title:string,detail:string){
  document.documentElement.dataset.ppwScreen="onboarding";
  const card=el("section","ppw-access-panel ppw-v22-access");
- const hero=controlHero(worldName,title,detail,title);
+ const hero=controlHero(worldName,title,detail);
+ hero.querySelector("h1")?.removeAttribute("aria-label");
  hero.prepend(ppwLogo("ppw-access-mark"));
  card.append(hero);
  return card;
