@@ -18,6 +18,8 @@ on:
       - "tests/mpr11-founding-postgres.test.ts"
       - "tests/browser/milestone17-mpr11-founding.spec.ts"
       - "src/domain/owner-roster-exclusions.ts"
+      - "src/domain/cmll-genesis-contracts.ts"
+      - "src/domain/contract-economics.ts"
       - "src/domain/commercial-ai-market.ts"
       - "src/db/weekly-commercial-settlement.ts"
       - "tests/commercial-deals-postgres.test.ts"
@@ -231,12 +233,10 @@ jobs:
           FROM ppw_people WHERE world_id=:'world_id';
           SQL
           )"
-          test "$COUNTS" = "637|2|2|0|0"
-          IDENTITIES="$(psql -h localhost -U ppw_test -d ppw_test -At -v world_id="$WORLD" <<'SQL'
-          WITH excluded(id) AS (
-           VALUES ('person-0003'),('person-0245'),('person-0554'),('person-0555'),
-            ('person-0266'),('person-0398')
-          )
+          test "$COUNTS" = "567|2|2|0|0"
+          EXCLUDED="$(npx tsx --eval 'import {OWNER_EXCLUDED_WRESTLER_IDS} from "./src/domain/owner-roster-exclusions.ts"; console.log(JSON.stringify([...OWNER_EXCLUDED_WRESTLER_IDS]));')"
+          IDENTITIES="$(psql -h localhost -U ppw_test -d ppw_test -At -v world_id="$WORLD" -v excluded="$EXCLUDED" <<'SQL'
+          WITH excluded(id) AS (SELECT jsonb_array_elements_text(:'excluded'::jsonb))
           SELECT
            (SELECT count(*) FROM ppw_people WHERE world_id=:'world_id' AND person_id IN (SELECT id FROM excluded)),
            (SELECT count(*) FROM ppw_contracts WHERE world_id=:'world_id' AND person_id IN (SELECT id FROM excluded)),
@@ -311,7 +311,7 @@ jobs:
             -v world_id="$WORLD" -c "SELECT count(*) FROM ppw_people
              WHERE biological_age IS NOT NULL AND career_experience IS NOT NULL
                AND development_aptitude IS NOT NULL" )"
-          test "$COUNT" = "637"
+          test "$COUNT" = "567"
       - name: Log in two independent bookers and open authentic private workspaces
         working-directory: rebuild
         env:

@@ -1,12 +1,22 @@
 # Owner decisions before a private beta reset
 
+## Current slate · final owner ZIP integration
+
+The supplied `PPW-MPR11-Beta-Inputs.zip` governs the fresh roster and private
+artwork. The exact 76 exclusions are defined in
+[src/domain/owner-roster-exclusions.ts](../../../src/domain/owner-roster-exclusions.ts).
+The owner confirmed preserving all 21 CMLL incumbent deals and adding five,
+for 26. The existing 197 public overlays and 38 additional private portraits
+are documented in the [private import procedure](PRIVATE-PORTRAIT-IMPORT.md).
+The 94-person list below records the earlier owner decision.
+
 ## Artwork
 
 193 overlays are already explicitly approved: 185 roster/manager photographs and eight restored Legends. They are incorporated using the exact artwork branch objects and SHA-256 records: [batch approval](../mpr10-1/portraits/OWNER-APPROVAL-20261215.json) and [Vikingo approval](../mpr10-1/portraits/OWNER-APPROVAL-VIKINGO.json). The eight restored Legends retain their existing unverified wider-publication rights metadata. There is no new owner approval needed for this batch. The separate 18-image owner ZIP is not uploaded to the public repository: its reuse rights are unverified. It needs verified rights or a suitable authorised private-artwork delivery path. Commercial clearance is distinct from a private pilot.
 
-## Retained roster · confirmed 16 December 2026
+## Historical 94-person slate · initial decision on 16 December 2026
 
-Keep the 94 wrestlers below in fresh Worlds. The original six approved exclusions remain unchanged. The ten-pair playable Genesis test verified all 94 and their unchosen rights in run 49752547103. No additional allocation or data migration is needed. Missing photos use the existing fallback.
+The earlier decision kept the 94 wrestlers below in fresh Worlds, with the original six approved exclusions. The ten-pair playable Genesis test verified all 94 and their unchosen rights in run 49752547103. No additional allocation or data migration is needed. Missing photos use the existing fallback.
 
 ### CMLL (5)
 

@@ -1,3 +1,18 @@
+## MPR11 final roster and portraits · 16 December 2026
+
+Resume `artwork/mpr11-final-roster-and-portraits` from the verified remote tip.
+The final owner ZIP supersedes the earlier 94-person retention slate and any
+further portrait sourcing. Ordinary and founding fresh Genesis include 567
+wrestlers after exactly 76 exclusions. All ten founder pairs and the five-seat
+PostgreSQL journey passed. CMLL retains its 21 incumbent deals and opens with
+26 after the five priced 13-week, five-date agreements. The 197 public
+overlays are preserved. A private source snapshot imported 38 owner portraits
+and passed the 235-overlay release and mobile checks. See the [roster and
+verification handover](multiplayer-start/EVIDENCE.md#final-roster-and-portraits--owner-directed-mpr11-integration)
+and [private import procedure](multiplayer-start/PRIVATE-PORTRAIT-IMPORT.md).
+Existing Worlds stay on their original records. Release and the real reset
+remain separate owner decisions.
+
 ## Retained wrestler portraits · artwork handover
 
 The [94-person worklist](mpr10-1/portraits/FINAL-RETAINED-WORKLIST.csv) reconciles all roster stable IDs. The public artwork branch now carries four retained-roster overlays. BDE, Fuwa-chan and Zak Knight were added after the Super Crazy checkpoint. The [licensed contact sheet](mpr10-1/portraits/contact-sheets/final-retained.webp) shows the packaged crops.

@@ -1,5 +1,15 @@
 # Current handover · MPR11 integrated beta
 
+## MPR11 final roster and portraits
+
+The active owner-directed artwork integration is
+`artwork/mpr11-final-roster-and-portraits` from `5c293c12`. Read [CURRENT](CURRENT.md),
+the [MPR11 handover](multiplayer-start/EVIDENCE.md) and the
+[private artwork runbook](multiplayer-start/PRIVATE-PORTRAIT-IMPORT.md).
+The checked-in artwork is the 197-overlay baseline. Prepare the 38-photo
+private source snapshot with the original owner ZIP. The earlier MPR10
+instructions below are historical.
+
 Follow [CURRENT](CURRENT.md), the [active assignment](multiplayer-start/INTEGRATION-ASSIGNMENT.md) and [MPR11 evidence](multiplayer-start/EVIDENCE.md) on `multiplayer-start/founding-roster-audit`. Earlier handovers below are historical.
 
 # PPW start/resume — MPR10.1 final integration

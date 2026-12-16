@@ -1,5 +1,18 @@
 ## Retained wrestler portraits · licensed crops and promotion sources
 
+## 2026-12-16 · MPR11 final owner roster and private portraits
+
+Added the reusable private ZIP importer from the `5c293c12` artwork checkpoint.
+It verified 18 complete and 20 priority portraits and preserved the existing
+197 overlays. Extended fresh Genesis to 76 exact exclusions with 567 remaining
+source people. Preserved historical populations in original-source recovery.
+Applied five eligible CMLL grants using the existing market and cost
+calculations. CMLL starts at the owner-confirmed 26. All ten founding
+combinations, five-seat PostgreSQL, five ordinary AI weeks, focused contract
+and portrait tests, mobile Chromium, TypeScript and local release builds passed.
+The [handover](multiplayer-start/EVIDENCE.md#final-roster-and-portraits--owner-directed-mpr11-integration)
+records the measured results and links the private preparation commands.
+
 Integrated BDE, Fuwa-chan and Zak Knight using the archived Commons photos and the existing stable-ID overlay pipeline. Recorded 34 verified private-beta photos, their exact source links and the 56 outstanding identities. Reviewed all selected crops and checked exact and perceptual duplicates against the existing overlays. The [portrait handover](mpr10-1/portraits/RETAINED-PORTRAIT-REVIEW.md) records current network access and the private package.
 
 ## Retained wrestler portraits · isolated artwork checkpoint

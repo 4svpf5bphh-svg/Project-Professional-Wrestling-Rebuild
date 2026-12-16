@@ -8,7 +8,9 @@ import {projectOriginalGenesis,type OriginalGenesisSource}
  from "../domain/original-genesis-projection.js";
 
 import {CANONICAL_GENESIS_ORIGINAL_POPULATION,CANONICAL_GENESIS_PLAYABLE_POPULATION,
- filterExcludedGenesisSource} from "../domain/owner-roster-exclusions.js";
+ LEGACY_GENESIS_PLAYABLE_POPULATION,LEGACY_OWNER_EXCLUDED_WRESTLER_IDS,filterExcludedGenesisSource} from "../domain/owner-roster-exclusions.js";
+
+import {seedCmllGenesisContracts} from "../domain/cmll-genesis-contracts.js";
 
 export async function reconcileOriginalMainGenesis(
  pool:TransactionPool,source:OriginalGenesisSource,
@@ -35,9 +37,12 @@ export async function reconcileOriginalMainGenesis(
    w.year!==1||w.week!==1||w.phase!=="OPEN")
    throw new Error("Only the exact matching untouched Week-1 rebuild World may be reconciled");
 
-  const reduced=w.talent_population_target===CANONICAL_GENESIS_PLAYABLE_POPULATION;
-  const g=reduced?projectOriginalGenesis(filterExcludedGenesisSource(source)):full;
-  if(reduced&&g.people.length!==CANONICAL_GENESIS_PLAYABLE_POPULATION)
+  const target=w.talent_population_target;
+  const g=target===CANONICAL_GENESIS_PLAYABLE_POPULATION
+   ?projectOriginalGenesis(seedCmllGenesisContracts(filterExcludedGenesisSource(source)))
+   :target===LEGACY_GENESIS_PLAYABLE_POPULATION
+    ?projectOriginalGenesis(filterExcludedGenesisSource(source,LEGACY_OWNER_EXCLUDED_WRESTLER_IDS)):full;
+  if(g!==full&&g.people.length!==target)
    throw new Error("Fresh Genesis source does not match the saved population target");
 
   // A receipt in an old database does not certify complete Genesis content.

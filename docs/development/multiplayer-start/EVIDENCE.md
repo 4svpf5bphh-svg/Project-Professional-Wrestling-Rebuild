@@ -1,5 +1,104 @@
 # MPR11 integrated beta · verification and handover
 
+## Final roster and portraits · owner-directed MPR11 integration
+
+Resume `artwork/mpr11-final-roster-and-portraits`, branched from the verified
+artwork tip `5c293c1262b1ca110834789292bf7d1fbe074993`. The owner ZIP
+supersedes the earlier 94-person retention and sourcing instructions. Apply
+[the private import procedure](PRIVATE-PORTRAIT-IMPORT.md) in the owner workspace.
+The public branch contains the reusable importer and the approved fresh Genesis
+decisions. Release, deployment and any real World reset require separate owner
+authorisation.
+
+### Authentic Genesis · seed 20261019
+
+All 70 supplied IDs matched the factory by stable ID and name. The six older
+exclusions are included in the total of 76. The fresh pool contains 567
+wrestlers (386 men and 181 women), plus the two existing manager-only seeds.
+The 94-person audit slate splits into 70 exclusions and 24 retained wrestlers.
+The 24 have four existing public overlays and 20 new private overlays.
+The complete 18-photo batch covers 16 other roster people and two Legends.
+
+The table counts unique wrestlers with opening booking rights per promotion,
+including limited dates and explicit parent affiliations. A shared wrestler
+can appear in multiple rows. For any selected founding pair, each selected
+independent opens at 16 (10 men, six women). The other rows apply in ordinary
+Genesis and to the unselected promotions in each of the ten checked pairs.
+
+| Promotion | Men | Women | Total |
+| --- | ---: | ---: | ---: |
+| WWE | 92 | 43 | 135 |
+| AEW | 45 | 19 | 64 |
+| NJPW | 50 | 0 | 50 |
+| NXT | 27 | 10 | 37 |
+| TNA Wrestling | 20 | 15 | 35 |
+| CMLL | 17 | 9 | 26 |
+| ROH | 17 | 9 | 26 |
+| STARDOM | 0 | 42 | 42 |
+| Northstar Pro | 12 | 6 | 18 |
+| Crown Pro | 12 | 5 | 17 |
+| Revolution Championship Wrestling | 12 | 5 | 17 |
+| Northstar Championship Wrestling | 12 | 6 | 18 |
+| Apex Alliance | 12 | 6 | 18 |
+
+The imported World had 440 contracts, 355 affiliations, 567 personas, 12 tag
+teams with 24 memberships, 13 standings and 26 inaugural vacancies. The fresh
+source carries no faction membership or staff-succession rows. The ordinary
+staff succession regression passed. All remaining original IDs and unchosen
+contract terms matched the source after the exact exclusions. The two parent
+companies' rights passed the affiliate booking and date-consumption test.
+
+### CMLL contracts
+
+The owner confirmed a starting roster of 26 after verifying that all 21
+incumbent deals survive the exclusion slate. The five new contracts are
+`LIMITED_NON_EXCLUSIVE`, Weeks 1–13 inclusive, with five appearances each.
+All five were active and had no signed rights or conflicts with the founding
+allocation, two developmental prospects or the Right Hand menus.
+
+| Wrestler | Role | Weekly guarantee | Per appearance |
+| --- | --- | ---: | ---: |
+| Dark Silueta | Lower Card | $1,756 | $5,894 |
+| Atlantis Jr. | Mid Card | $1,613 | $5,416 |
+| India Sioux | Mid Card | $2,134 | $6,638 |
+| Flip Gordon | Mid Card | $1,779 | $5,972 |
+| Titán | Upper Card | $1,581 | $5,306 |
+
+India Sioux clears the acceptance threshold at the existing competitive market
+rate. Titán clears it at Upper Card using the standard market rate. Week-one
+cash is $5,631,706 with zero debt. The five agreements add $8,863 weekly wages
+and up to $146,130 in date fees, with zero signing bonuses, for a $261,349
+maximum. All existing and added contracts plus 13 weeks of fixed overhead
+total $2,690,077 in the conservative cash check, leaving $2,941,629 before
+any revenue. The check does not require forecast event income. Ordinary
+competitive recruitment continues to use the established bidder limits.
+
+### Local verification
+
+- All ten founding pairs derived from the authentic pinned export and passed
+  full Genesis projection. The PostgreSQL founding journey passed through the
+  fifth seat, including tenure protection, protected AI rights and competing
+  bids. PostgreSQL also passed ordinary Genesis, contract settlement,
+  affiliate booking, championship creation and retired-staff succession.
+- The ordinary fresh World published all five opening weeks in disposable
+  PostgreSQL. All 13 promotions certified each week. Across 48 shows there
+  were 203 matches. NXT booked 4–5 matches on each scheduled card, CMLL
+  3/2/3, TNA 4–5, NJPW 5–6 and STARDOM five. CMLL used a new India Sioux
+  date and closed Week 5 with $5,433,140 and zero debt. Its Week 3 card was
+  two matches. The opening run measures short-term viability.
+- The original owner ZIP passed dry run, apply and identical repeat. All
+  source hashes and 235 private-bundle overlay hashes passed, with all 197
+  public overlays and 95 original Legend assets retained. Chromium verified
+  all 38 images through the dossier renderer at 320, 390, 430 and 1024 px.
+  The check covered image decode, layout bounds, credit links and stable-ID
+  resolution, including both Legend overrides. The smallest supplied crop
+  is 141 × 188. The build preserves the input resolution limit.
+- Focused local suites, TypeScript and the public and private release builds
+  passed. Exact-tip hosted checks are tracked on the integration branch.
+
+
+## Earlier founding integration evidence
+
 Single writer on `multiplayer-start/founding-roster-audit`, continuing from `458b310e00d2a348e4c25873373aa3aa14a58db2`. The [checkpoint rebuild](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/49640462944) passed both jobs after the 0248 repair. That push did not trigger authentic Genesis. The earlier syntax failure belongs to its parent.
 
 ## How to resume

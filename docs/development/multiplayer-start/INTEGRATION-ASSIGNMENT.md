@@ -1,9 +1,19 @@
 # MPR11 integrated beta assignment — single writer, owner launch only
 
+## Final owner ZIP integration · 16 December 2026
+
+The approved ZIP supersedes the 94-person retention and sourcing instructions
+below. Use `artwork/mpr11-final-roster-and-portraits`, based on `5c293c12`.
+The [final evidence](EVIDENCE.md#final-roster-and-portraits--owner-directed-mpr11-integration)
+covers the 76 exact fresh-only exclusions, 567-person source population, five
+CMLL grants and confirmed 26-person CMLL roster, all ten founding pairs, and
+five-seat compatibility. Retain the original owner ZIP in private storage
+and follow the [private importer runbook](PRIVATE-PORTRAIT-IMPORT.md).
+
 Starting branch: multiplayer-start/founding-roster-audit, exact remote HEAD. Merge parents MPR10.1 c86725c5280d5c33a5212f462acb9c7a12d5aaca and MPR11 4992097eea45dd1eac5dcc000dcac6b9f9fa1d57. Read this file, AGENTS and CURRENT first. Do not redo roster research or commercial systems. No production/main merge/deploy/reset/cron/paid upgrades. Preserve original gameplay, simulation, human creative control and measured Neon efficiency.
 
 ## Reuse completed foundations
-- Authentic seed 20261019; ten two-founder pairs, 16-person rosters (10 men/6 women, 2 male headline, 1 female headline, 2 teams, 2 enhancement, 1 prospect). Marginal draw difference accepted. Existing scripts balance-founding-rosters.mjs and preview-founding-genesis.mjs. Owner confirmed keeping the remaining 94 on 16 December. Only the six previously approved exclusions apply to fresh Worlds. Preserve existing live saves and standard fresh Genesis behavior.
+- Authentic seed 20261019; ten two-founder pairs, 16-person rosters (10 men/6 women, 2 male headline, 1 female headline, 2 teams, 2 enhancement, 1 prospect). Marginal draw difference accepted. Existing scripts balance-founding-rosters.mjs and preview-founding-genesis.mjs. The prior 94-person retention decision is superseded by the owner ZIP. The fresh filter now applies 76 exact IDs. Preserve existing live saves and standard fresh Genesis behavior.
 - Approved common $6m before recruitment bonuses, $109791 weekly overhead, reach 33, $72612/$43316 media/sponsor quote references, not booked income. 34 partners (16 TV/18 sponsors), eight/seven opening options; shared sealed inventory, exclusive partners, normal expiry and cancellation. Nullable replay-safe migration 0248. Keep the MPR10.1 AI affordability rule.
 - Right Hand: Brick/Syble, one choice from four distinct free agents (2 men/2 women) per eligible founder; three appearances in six competitive weeks, first three fortnightly regular shows. No early PPV assumed; normal expiry/availability/pricing; extension only through ordinary recruitment.
 - MPR10.1 both mandatory gates passed 49627733153/49627733209; matched annual run 49621838738: World closing cash $219745890 versus released $224037953, TNA $9656204. Combined catalogue economics still require one matched annual sanity check. MPR11 migration rehearsal repaired in 4992097; combined exact-tip tests pending.
@@ -35,4 +45,4 @@ Single agent, local focused tests first; no repeated planning/research, no unnec
 - [x] Confirm zero overlap with the separate 18-file manifest and integrate the approved Super Crazy portrait.
 - [x] Integrate the licensed BDE, Fuwa-chan and Zak Knight crops.
 - [x] Prepare 34 verified promotion portraits and a consolidated sheet for private-beta owner review.
-- [ ] Secure the private destination and source access documented in the [portrait handover](../mpr10-1/portraits/RETAINED-PORTRAIT-REVIEW.md). Find or retrieve suitable photos for the 56 outstanding identities.
+- [x] Verify the final owner ZIP in a private source snapshot. The 24 retained wrestlers from the earlier 94-person slate now have four public overlays and 20 private priority overlays.

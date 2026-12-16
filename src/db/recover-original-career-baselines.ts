@@ -12,7 +12,7 @@ import {projectOriginalGenesis,type OriginalGenesisSource}
  from "../domain/original-genesis-projection.js";
 
 import {CANONICAL_GENESIS_ORIGINAL_POPULATION,CANONICAL_GENESIS_PLAYABLE_POPULATION,
- filterExcludedGenesisSource} from "../domain/owner-roster-exclusions.js";
+ LEGACY_GENESIS_PLAYABLE_POPULATION,LEGACY_OWNER_EXCLUDED_WRESTLER_IDS,filterExcludedGenesisSource} from "../domain/owner-roster-exclusions.js";
 
 export async function recoverOriginalMainCareerBaselines(
  pool:TransactionPool,source:OriginalGenesisSource,
@@ -36,10 +36,12 @@ export async function recoverOriginalMainCareerBaselines(
    w.ruleset_version!==full.world.rulesetVersion||
    !w.show_economics_enabled||w.phase!=="OPEN")
    throw new Error("An open, authenticated original-main rebuild World is required");
-  const reduced=w.talent_population_target===CANONICAL_GENESIS_PLAYABLE_POPULATION;
-  const genesis=reduced?projectOriginalGenesis(filterExcludedGenesisSource(source)):full;
+  const target=w.talent_population_target;
+  const exclusions=target===LEGACY_GENESIS_PLAYABLE_POPULATION?LEGACY_OWNER_EXCLUDED_WRESTLER_IDS:undefined;
+  const reduced=target===CANONICAL_GENESIS_PLAYABLE_POPULATION||exclusions!==undefined;
+  const genesis=reduced?projectOriginalGenesis(filterExcludedGenesisSource(source,exclusions)):full;
   const population=genesis.people.length;
-  if(reduced&&population!==CANONICAL_GENESIS_PLAYABLE_POPULATION)
+  if(reduced&&population!==target)
    throw new Error("Fresh Genesis source does not match the saved population target");
   const weekIndex=(w.year-1)*52+w.week-1;
   const historic=await tx.query<{person_id:string;name:string;

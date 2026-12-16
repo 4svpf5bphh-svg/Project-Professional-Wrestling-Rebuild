@@ -34,7 +34,7 @@ test("two founding tenures, a single sealed window and three later private seats
  try{
   await assert.rejects(importFoundingGenesis(pool,source,[pair[0],"promotion-001"],"CREATE_FRESH_FOUNDING_WORLD"));
   const imported=await bootstrap();
-  assert.equal(imported.people,637);
+  assert.equal(imported.people,567);
   assert.equal(imported.standings,13);
   assert.equal(imported.championships,26);
   await assert.rejects(bootstrap(),/duplicate key/);

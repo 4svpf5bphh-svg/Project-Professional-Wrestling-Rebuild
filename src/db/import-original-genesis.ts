@@ -8,7 +8,8 @@ import type {TransactionPool} from "./transaction.js";
 import {withWorldTransaction} from "./transaction.js";
 import {projectOriginalGenesis,type OriginalGenesisSource} from "../domain/original-genesis-projection.js";
 
-import {CANONICAL_GENESIS_PLAYABLE_POPULATION,filterExcludedGenesisSource} from "../domain/owner-roster-exclusions.js";
+import {seedCmllGenesisContracts} from "../domain/cmll-genesis-contracts.js";
+import {CANONICAL_GENESIS_ORIGINAL_POPULATION,CANONICAL_GENESIS_PLAYABLE_POPULATION,filterExcludedGenesisSource} from "../domain/owner-roster-exclusions.js";
 
 import {authenticShowSeries} from "../domain/show-calendar.js";
 
@@ -22,13 +23,15 @@ export async function importFoundingGenesis(pool:TransactionPool,raw:OriginalGen
 }
 
 export function importOriginalGenesis(pool:TransactionPool,source:OriginalGenesisSource){
- return insertGenesis(pool,source);
+ const filtered=filterExcludedGenesisSource(source);
+ const authentic=source.people.length===CANONICAL_GENESIS_ORIGINAL_POPULATION&&source.promotions.length===13;
+ return insertGenesis(pool,authentic?seedCmllGenesisContracts(filtered):filtered);
 }
 
 async function insertGenesis(pool:TransactionPool,source:OriginalGenesisSource,
  founders?:ReturnType<typeof import("../../scripts/preview-founding-genesis.mjs").deriveFoundingGenesis>["founders"]){
  // Verify the complete input BEFORE acquiring a PostgreSQL connection.
- const g=projectOriginalGenesis(filterExcludedGenesisSource(source));
+ const g=projectOriginalGenesis(source);
  const canonical=g.people.length===CANONICAL_GENESIS_PLAYABLE_POPULATION&&g.promotions.length===13;
  const series=canonical?g.promotions.flatMap(p=>
   p.mode==="AI"?(authenticShowSeries(p.id,p.name,p.eventCadenceWeeks,g.world.majorEventIntervalWeeks)??[])

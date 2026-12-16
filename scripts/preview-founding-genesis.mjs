@@ -1,5 +1,6 @@
 import {createHash} from 'node:crypto';
-import {OWNER_EXCLUDED_WRESTLER_IDS} from '../src/domain/owner-roster-exclusions.js';
+import {seedCmllGenesisContracts} from '../src/domain/cmll-genesis-contracts.js';
+import {filterExcludedGenesisSource,OWNER_EXCLUDED_WRESTLER_IDS} from '../src/domain/owner-roster-exclusions.js';
 import assert from 'node:assert/strict';
 import {balanceFounders} from './balance-founding-rosters.mjs';
 import {foundingCommercialOffers} from '../src/domain/commercial-offers.js';
@@ -27,12 +28,16 @@ export function previewFoundingGenesis(raw,excluded,selected){
 }
 
 // Only the reviewed factory export is eligible for the opt-in founding import.
-// The other 94 provisional exclusions stay in the World and on their contracts.
+// Apply the same owner-approved exclusion slate as ordinary Genesis.
 export function deriveFoundingGenesis(raw,selected){
  assert.equal(createHash('sha256').update(JSON.stringify(raw)).digest('hex'),
   '3da0f52c7cd126858230025cccf4a2aae3fc9d71a20ef063733413f438d95d43',
   'Expected the reviewed fresh original-main 20261019 factory export');
- const {source,receipt}=assemble(raw,[...OWNER_EXCLUDED_WRESTLER_IDS],selected,['person-0434','person-0436']);
+ const {source:foundingSource,receipt}=assemble(raw,[...OWNER_EXCLUDED_WRESTLER_IDS],selected,['person-0434','person-0436']);
+ const source=seedCmllGenesisContracts(foundingSource);
+ const favours=new Set(receipt.founders.flatMap(f=>f.favourMenu.map(g=>g.id)));
+ assert(!source.contracts.some(c=>c.status==='SIGNED'&&favours.has(c.personId)),'signed Right Hand favour conflict');
+ projectOriginalGenesis(source);
  return {source,founders:receipt.founders.map(f=>({
   promotion:f.promotionId,bonus:f.newRecruitmentBonus,
   grants:source.contracts.filter(c=>c.promotionId===f.promotionId&&c.status==='SIGNED'),
@@ -50,11 +55,14 @@ function assemble(raw,excluded,selected,reviewedProspects){
  assert.equal(raw.people.length,643,'unreviewed factory population');
  assert.equal(selected.length,2,'two founders only');
  assert.equal(new Set(selected).size,2,'distinct founders');
- const source=structuredClone(raw), worldId=source.world.id;
+ const original=structuredClone(raw),cut=new Set(excluded);
+ const source=filterExcludedGenesisSource(original,cut),worldId=source.world.id;
+ source.teams??=[];
+ source.teamMemberships??=[];
  const result=balanceFounders(raw,excluded,reviewedProspects);
  const pair=result.pairs.find(p=>p.promotions.every(id=>selected.includes(id)));
  assert(pair,'ineligible founding pair');
- const chosen=new Set(pair.promotions),cut=new Set(excluded);
+ const chosen=new Set(pair.promotions);
  const eligible=source.promotions.filter(p=>result.cores.some(c=>c.id===p.id));
  const basis={
   cashBeforeRecruitment:6000000,weeklyFixedOverhead:result.sharedBasis.weeklyFixedOverhead,
@@ -65,22 +73,11 @@ function assemble(raw,excluded,selected,reviewedProspects){
  // Every independent founder has the same quote inputs, not an existing TV/sponsor payment.
  const quoteOptions=foundingCommercialOffers(basis);
  const originalPeople=new Map(source.people.map(p=>[p.id,p]));
- const originalContracts=source.contracts;
+ const retainedIds=new Set(originalPeople.keys());
+ const originalContracts=original.contracts;
  const originalSigned=originalContracts.filter(c=>c.status==='SIGNED');
- const teams=source.teams??[],members=source.teamMemberships??[];
- const remainingPeople=source.people.filter(p=>!cut.has(p.id));
- const retainedIds=new Set(remainingPeople.map(p=>p.id));
- const survivingMembers=members.filter(m=>retainedIds.has(m.personId));
- const teamIds=new Set(teams.filter(t=>t.status!=='ACTIVE'||
-  survivingMembers.filter(m=>m.teamId===t.id&&m.active).length>=2).map(t=>t.id));
- source.people=remainingPeople;
- source.teams=teams.filter(t=>teamIds.has(t.id));
- source.teamMemberships=survivingMembers.filter(m=>teamIds.has(m.teamId));
- if(source.personas!==undefined)source.personas=source.personas.filter(p=>retainedIds.has(p.personId));
- // New selected roster records replace only selected companies' factory signed obligations.
- // Unchosen companies' retained contracts remain byte-for-byte unchanged.
- source.contracts=originalContracts.filter(c=>retainedIds.has(c.personId)&&
-  !(chosen.has(c.promotionId)&&c.status==='SIGNED'));
+ // Only the selected companies' factory signed obligations are replaced.
+ source.contracts=source.contracts.filter(c=>!(chosen.has(c.promotionId)&&c.status==='SIGNED'));
  const contractsById=new Map(originalContracts.map(c=>[c.id,c]));
  const allContractIds=new Set(source.contracts.map(c=>c.id));
  const allTeamIds=new Set(source.teams.map(t=>t.id));

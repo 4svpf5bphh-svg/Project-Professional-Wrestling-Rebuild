@@ -67,14 +67,26 @@ test('reject historical worlds, protected promotion choices and invalid exclusio
  assert.throws(()=>previewFoundingGenesis(source,excluded.slice(1),ids.slice(0,2)),/exclusion list/);
 });
 
-test("playable derivation preserves all 94 unapproved exclusions and unchosen rights across ten pairs",async()=>{
+test("playable derivation preserves every retained identity and protected right across all ten pairs",async()=>{
  const {deriveFoundingGenesis}=await import('../scripts/preview-founding-genesis.mjs');
  const {OWNER_EXCLUDED_WRESTLER_IDS:cut}=await import('../src/domain/owner-roster-exclusions.js');
  for(const first of ids)for(const second of ids.filter(id=>id>first)){
   const pair=[first,second],{source:actual,founders}=deriveFoundingGenesis(source,pair);
   assert.deepEqual(actual.people.map(p=>p.id),source.people.filter(p=>!cut.has(p.id)).map(p=>p.id));
-  const protectedContract=c=>!cut.has(c.personId)&&!pair.includes(c.promotionId);
+  const protectedContract=c=>!cut.has(c.personId)&&!pair.includes(c.promotionId)&&!c.id.startsWith("genesis:cmll:");
   assert.deepEqual(actual.contracts.filter(protectedContract),source.contracts.filter(protectedContract));
+  const cmll=actual.contracts.filter(c=>c.promotionId==="promotion-006"&&c.status==="SIGNED");
+  assert.equal(new Set(cmll.map(c=>c.personId)).size,26);
+  const grants=cmll.filter(c=>c.id.startsWith("genesis:cmll:"));
+  assert.deepEqual(grants.map(c=>c.personId).sort(),
+   ["person-0213","person-0309","person-0311","person-0545","person-0560"]);
+  for(const grant of grants){
+   assert.equal(actual.people.find(p=>p.id===grant.personId).careerStage,"PRIME");
+   assert.deepEqual([grant.family,grant.exclusivity,grant.startDate.week,grant.endDate.week,grant.dateEntitlement,grant.datesUsed],
+    ["LIMITED_NON_EXCLUSIVE","NON_EXCLUSIVE",1,13,5,0]);
+   assert.ok(!source.contracts.some(c=>c.personId===grant.personId&&c.status==="SIGNED"));
+   assert.ok(!founders.some(f=>f.guests.some(g=>g.id===grant.personId)||f.grants.some(g=>g.personId===grant.personId)));
+  }
   for(const founder of founders){
    assert.equal(founder.grants.length,16);
    assert.equal(founder.guests.length,4);
@@ -84,4 +96,33 @@ test("playable derivation preserves all 94 unapproved exclusions and unchosen ri
  const edited=structuredClone(source);
  edited.contracts[0].signingBonus++;
  assert.throws(()=>deriveFoundingGenesis(edited,ids.slice(0,2)),/reviewed fresh/);
+});
+
+test("CMLL Genesis grants respect service rights and full-term cash coverage",async()=>{
+ const {seedCmllGenesisContracts}=await import('../src/domain/cmll-genesis-contracts.js');
+ const {filterExcludedGenesisSource}=await import('../src/domain/owner-roster-exclusions.js');
+ const prepared=filterExcludedGenesisSource(source);
+ const seeded=seedCmllGenesisContracts(prepared);
+ assert.equal(seeded.contracts.length,prepared.contracts.length+5);
+ assert.deepEqual(seeded.promotions,prepared.promotions);
+ assert.deepEqual(seeded.contracts.slice(0,prepared.contracts.length),prepared.contracts);
+ assert.equal(seedCmllGenesisContracts(seeded),seeded);
+ const funded=structuredClone(prepared);
+ const cmll=byId(funded.promotions,"promotion-006");
+ cmll.cash=0;
+ assert.equal(seedCmllGenesisContracts(funded),funded);
+ const protectedSource=structuredClone(prepared);
+ protectedSource.contracts.push({
+  ...prepared.contracts.find(c=>c.family==="EXCLUSIVE"),
+  id:"protected-cmll-candidate",
+  personId:"person-0545",
+  promotionId:"promotion-001",
+ });
+ const protectedGrants=seedCmllGenesisContracts(protectedSource).contracts
+  .filter(c=>c.id.startsWith("genesis:cmll:"));
+ assert.equal(protectedGrants.length,4);
+ assert.ok(protectedGrants.every(c=>c.personId!=="person-0545"));
+ const historical=structuredClone(prepared);
+ historical.world.currentDate.week=2;
+ assert.equal(seedCmllGenesisContracts(historical),historical);
 });

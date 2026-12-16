@@ -1,5 +1,15 @@
 # Living World — reusable calibration evidence
 
+## 16 December 2026 · MPR11 fresh roster and CMLL opening checks
+
+Fresh seed 20261019 imported 567 wrestlers and preserved all 21 opening CMLL
+contracts. The five owner-selected deals add a maximum $261,349 over 13 weeks.
+Existing CMLL cash covers the existing and new obligations and fixed overhead
+across the term, with $2,941,629 before revenue in the conservative check.
+The ordinary AI World published five weeks, 48 shows and 203 matches. CMLL
+closed Week 5 at $5,433,140 cash and zero debt. See the [promotion roster and
+finance evidence](../multiplayer-start/EVIDENCE.md#cmll-contracts).
+
 ## 16 December 2026 · MPR11 championship continuity
 
 Run 49757861942 passed affiliate rollover and defence but wrongly ended a direct visiting reign with two dates left. Restrict the rival-exclusive check to inherited rights in the existing settlement query. No extra queries, writes, migrations or economic tuning. Run 49757861982 passed the Week 9 recovery scenario.

@@ -86,6 +86,15 @@ export function marketWeeklyValue(p:PersonEconomics):number {
  requireEconomics(p);
  return priceRecordedMarketEvidence(p);
 }
+/** Existing AI limited-deal price brackets, shared with fresh Genesis. */
+export function limitedRecruitmentRates(market:number, role:Role, competitive:boolean){
+ if(competitive)return {
+  weeklyGuarantee:Math.round(market*(role==="ENHANCEMENT_TALENT"||role==="LOWER_CARD"?.48:.36)),
+  appearanceFee:Math.round(market*1.12),
+ };
+ const rate=role==="ENHANCEMENT_TALENT"?.77:role==="DEVELOPMENTAL"?.85:1;
+ return {weeklyGuarantee:Math.round(market*.28*rate),appearanceFee:Math.round(market*.94*rate)};
+}
 /** Negotiation references the whole term. An appearance fee is paid only
  * when the date is used, while a guarantee is due every signed week. */
 export function renewalMarketRates(input:{

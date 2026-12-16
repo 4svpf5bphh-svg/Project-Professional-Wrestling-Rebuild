@@ -4,6 +4,7 @@ import {
   CANONICAL_GENESIS_PLAYABLE_POPULATION,
   OWNER_EXCLUDED_WRESTLER_IDS,
   OWNER_EXCLUDED_WRESTLERS,
+  LEGACY_OWNER_EXCLUDED_WRESTLER_IDS,
   isOwnerExcludedWrestlerId,
   filterExcludedGenesisSource,
 } from "../src/domain/owner-roster-exclusions.js";
@@ -51,6 +52,7 @@ function makeGenesisFixture(): OriginalGenesisSource {
     makePerson("person-0555", "Valkyria", "WOMEN"),
     makePerson("person-0266", "AJ Francis", "MEN"),
     makePerson("person-0398", "Elijah Holyfield", "MEN"),
+    makePerson("person-0033", "EK Prosper", "MEN"),
     // Retained identities (including both Young Bucks and Lyra Valkyria!)
     makePerson("person-0200", "Matthew Jackson", "MEN"),
     makePerson("person-0355", "Nicholas Jackson", "MEN"),
@@ -149,9 +151,9 @@ function makeGenesisFixture(): OriginalGenesisSource {
   };
 }
 
-test("exact six owner-excluded stable IDs are enforced while retaining Young Bucks and Lyra Valkyria", () => {
-  assert.equal(OWNER_EXCLUDED_WRESTLERS.length, 6);
-  assert.equal(CANONICAL_GENESIS_PLAYABLE_POPULATION, 637);
+test("76 exact owner exclusions preserve the six earlier IDs while retaining Young Bucks and Lyra Valkyria", () => {
+  assert.equal(OWNER_EXCLUDED_WRESTLERS.length, 76);
+  assert.equal(CANONICAL_GENESIS_PLAYABLE_POPULATION, 567);
   for (const id of ["person-0003", "person-0245", "person-0554", "person-0555", "person-0266", "person-0398"]) {
     assert.equal(isOwnerExcludedWrestlerId(id), true, id);
   }
@@ -160,13 +162,14 @@ test("exact six owner-excluded stable IDs are enforced while retaining Young Buc
   assert.equal(isOwnerExcludedWrestlerId("person-0100"), false);
 });
 
-test("fresh import filtering omits all six excluded IDs and dependent records with zero dangling references", () => {
+test("fresh import filtering omits exclusions present in the source and dependent records with zero dangling references", () => {
   const source = makeGenesisFixture();
-  assert.equal(projectOriginalGenesis(source).people.length, 10);
+  assert.equal(projectOriginalGenesis(source).people.length, 11);
   const projected = projectOriginalGenesis(filterExcludedGenesisSource(source));
   const survivingIds = new Set(projected.people.map((p) => p.id));
 
   assert.equal(projected.people.length, 4);
+  assert.ok(filterExcludedGenesisSource(source, LEGACY_OWNER_EXCLUDED_WRESTLER_IDS).people.some(p => p.id === "person-0033"));
   for (const excluded of OWNER_EXCLUDED_WRESTLER_IDS) {
     assert.equal(survivingIds.has(excluded), false, `excluded ${excluded} must be omitted`);
   }
@@ -191,7 +194,7 @@ test("fresh import filtering omits all six excluded IDs and dependent records wi
   );
 });
 
-test("playtest readiness accepts canonical 637-person post-exclusion Genesis world", () => {
+test("playtest readiness accepts canonical 567-person post-exclusion Genesis world", () => {
   const res = assessPlaytestPopulation({
     worldId: "world-1",
     year: 1,
@@ -199,7 +202,7 @@ test("playtest readiness accepts canonical 637-person post-exclusion Genesis wor
     phase: "OPEN",
     promotions: 13,
     activePromotions: 13,
-    wrestlers: 637,
+    wrestlers: 567,
     signedContracts: 250,
     venues: 20,
     markets: 6,
@@ -210,7 +213,7 @@ test("playtest readiness accepts canonical 637-person post-exclusion Genesis wor
     women: 160,
     protectedRealPromotions: 8,
     activeTagTeams: 15,
-    activePersonas: 637,
+    activePersonas: 567,
     genesisImports: 1,
     viableParentRosters: 2,
   });

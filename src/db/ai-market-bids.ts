@@ -1,6 +1,6 @@
 import {contractRole,suggestedContractRole,type ContractRole} from "../domain/contract-roles.js";
 import {createHash} from "node:crypto";
-import {canAcceptTerms,marketWeeklyValue,maxPurchasedDates,minimumExclusiveWeeklyGuarantee,
+import {canAcceptTerms,marketWeeklyValue,limitedRecruitmentRates,maxPurchasedDates,minimumExclusiveWeeklyGuarantee,
  OUTSIDE_APPROACH_WEEKS,type ExistingCommitment,type OfferTerms,type PersonEconomics} from "../domain/contract-economics.js";
 import {marketOfferScore} from "../domain/market-offer-score.js";
 import type {Philosophy} from "../domain/promotion-house-style.js";
@@ -309,10 +309,9 @@ export async function queueAiMarketBids(tx:SqlRows,worldId:string,index:number,s
      Math.ceil(26/Math.max(1,club.cadence)*.78):12,maxDates);
     const rate=role==="ENHANCEMENT_TALENT"?.77:role==="DEVELOPMENTAL"?.85:1;
     const limited:OfferTerms={...exclusive,family:"LIMITED_NON_EXCLUSIVE",startWeekIndex:limitedStart,dateEntitlement:dates,
-     weeklyGuarantee:Math.round(price*.28*rate),appearanceFee:Math.round(price*.94*rate)};
+     ...limitedRecruitmentRates(price,role,false)};
     const limitedCompetitive:OfferTerms={...limited,dateEntitlement:Math.min(dates,maxDates),
-     weeklyGuarantee:Math.round(price*(role==="ENHANCEMENT_TALENT"||role==="LOWER_CARD"?.48:.36)),
-     appearanceFee:Math.round(price*1.12),
+     ...limitedRecruitmentRates(price,role,true),
      signingBonus:external?Math.round(price):0};
     const id="ai-market:"+createHash("sha256").update(JSON.stringify(
      [club.promotion_id,candidate.person_id,week])).digest("hex").slice(0,32);
