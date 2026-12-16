@@ -107,7 +107,7 @@ export async function readPlayerWorldOverview(
  return withSqlClient(pool,async tx=>{
   const rows=await tx.query<{
    world_id:string;world_name:string;year:number;week:number;day:number;
-   preparation_week:number|null;founding:FoundingOffice|null;founding_guest:FoundingGuestStatus|null;phase:string;revision:string|number;next_lock_epoch:string;
+   preparation_week:number|null;founding:FoundingOffice|FoundingGuestStatus|null;phase:string;revision:string|number;next_lock_epoch:string;
    server_epoch:string;membership_status:"ACTIVE"|"INACTIVE"|null;
    promotion_id:string|null;promotion_name:string|null;tier:string|null;
    home_market_name:string|null;prestige_style:string|null;prestige_metrics:unknown;
@@ -156,8 +156,7 @@ export async function readPlayerWorldOverview(
      ) bids
      WHERE f.world_id=w.world_id AND f.player_id=$2
       AND f.promotion_id=owned.promotion_id AND f.tenure_id=owned.tenure_id
-    ) END AS founding,
-    CASE WHEN w.preparation_week IS NULL AND w.year=1 AND w.week<=11 THEN (
+    ) WHEN w.year=1 AND w.week<=11 THEN (
      SELECT jsonb_build_object('personId',f.guest_id,'name',person.name,
       'remaining',guest.remaining_dates,'expired',guest.status<>'SIGNED')
      FROM ppw_founding_promotions f
@@ -168,7 +167,7 @@ export async function readPlayerWorldOverview(
      JOIN ppw_people person ON (person.world_id,person.person_id)=(f.world_id,f.guest_id)
      WHERE (f.world_id,f.promotion_id,f.tenure_id,f.player_id)=
       (w.world_id,owned.promotion_id,owned.tenure_id,$2)
-    ) END AS founding_guest,
+    ) END AS founding,
     floor(extract(epoch FROM w.next_lock_at))::text AS next_lock_epoch,
     extract(epoch FROM clock_timestamp())::text AS server_epoch,
     m.status AS membership_status,
@@ -1155,8 +1154,7 @@ export async function readPlayerWorldOverview(
     cash:Number(x.cash),debt:Number(x.debt),
     lastWeeklyNet:x.last_weekly_net===null?null:Number(x.last_weekly_net),
     runwayWeeks:x.runway_weeks,financialDistress:x.financial_distress,
-    ...(x.founding?{founding:x.founding}:{}),
-    ...(x.founding_guest?{foundingGuest:x.founding_guest}:{}),
+    ...(x.founding?"guests" in x.founding?{founding:x.founding}:{foundingGuest:x.founding}:{}),
     ...(x.right_hand?{rightHand:rightHandBrief(x.right_hand)}:{}),
     attention:{
     ...(x.office?.marketResults?{marketResults:x.office.marketResults}:{}),kpClaimAvailable:x.kp_claim_available===true,

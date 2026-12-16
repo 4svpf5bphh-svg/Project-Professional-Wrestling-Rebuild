@@ -1,3 +1,7 @@
+## MPR11.2 founding Home payload
+
+The 643-person mobile budget test exposed an extra null SQL property on ordinary Worlds. The preparation office and competitive guest status now share Home's existing founding result field. The two stages remain scoped to the same founder tenure. The corrected 643-person test passed at 15 statements, 86 rows and 46,928 SQL result bytes, matching the prior full-session measurement. TypeScript and 12 focused budget and HTTP tests passed.
+
 ## MPR11.2 signed booking and expiry evidence
 
 The first pushed implementation, `7b84cd234e680a517cecdf53ef3e0acfba2c625b`, certified Moxley and Swerve in Weeks 1, 5 and 9 and expired both guest deals before Week 11. Both AEW contracts remained signed. The follow-up adds private competitive Home status and validates expiry presentation at all three requested mobile widths. See [scheduling and query evidence](multiplayer-start/MPR11-2-EVIDENCE.md#booking). Hosted gates remain the final acceptance step.
