@@ -258,6 +258,9 @@ test("a suspended manager's confirmed cards certify through an intervening off-w
    const planner=await card("planner") as {venues:{home:boolean;marketId:string;venueId:string}[];
     weeks:{week:number;scheduled:{eventType:string;seriesId:string}[]}[]};
    const venue=planner.venues.find(v=>v.home)??planner.venues[0]!;
+   // Pre-confirm both cards with separate casts. An injury on the first
+   // card cannot make the second card's cast unavailable during suspension.
+   const booked=new Set<string>();
    for(const week of [3,5]){
     const regular=planner.weeks.find(w=>w.week===week)?.scheduled.find(s=>s.eventType==="REGULAR");
     assert.ok(regular,"Fixture has a regular booking in week "+week);
@@ -265,9 +268,10 @@ test("a suspended manager's confirmed cards certify through an intervening off-w
      marketId:venue.marketId,venueId:venue.venueId,ticketStrategy:"STANDARD",eventType:"REGULAR",showSeriesId:regular.seriesId});
     const talent=await card("talent",{showId:draftId}) as {talent:{available:boolean;guest?:boolean;
      personId:string;contractId:string;division:string}[]};
-    const participants=talent.talent.filter(p=>p.available&&!p.guest&&p.division==="MEN").slice(0,2)
-     .map(({personId,contractId})=>({personId,contractId}));
+    const participants=talent.talent.filter(p=>p.available&&!p.guest&&p.division==="MEN"&&!booked.has(p.personId))
+     .slice(0,2).map(({personId,contractId})=>({personId,contractId}));
     assert.equal(participants.length,2);
+    for(const participant of participants)booked.add(participant.personId);
     await apply("save",{showId:draftId,runningOrder:["main"],segments:[],matches:[{slotId:"main",payload:{
      matchType:"SINGLES",family:"INDIVIDUAL",participants,scriptedWinnerSide:"A",plannedFinish:"CLEAN_PIN",
      sides:participants.map((p,k)=>({sideId:k?"B":"A",participants:[p]})),plannedLengthMinutes:14,
@@ -287,7 +291,7 @@ test("a suspended manager's confirmed cards certify through an intervening off-w
    let published=false;
    for(let step=0;step<12;step++){
     const run=await driveWorldResolution(db.pool,{worldId,resolutionId:"frozen-resolution-"+week,maxStages:6,manualRecovery:true});
-    assert.notEqual(run.status,"BLOCKED",run.blockers.join(","));
+    assert.notEqual(run.status,"BLOCKED","Week "+week+": "+run.blockers.join(","));
     if(run.status==="PUBLISHED"){published=true;break;}
    }
    assert.ok(published);

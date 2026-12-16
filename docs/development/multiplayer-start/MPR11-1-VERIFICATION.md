@@ -73,3 +73,9 @@ The cold newsroom opened with three authenticated HTTP requests at each width, i
 - [Week 6 Wire at 390 px](mpr11-1-screens/news-390.png)
 - [Week 1 archive at 320 px](mpr11-1-screens/media-week-one-archive-320.png)
 - [Human rivalry at 390 px](mpr11-1-screens/industry-390.png)
+
+### Hosted fixture correction
+
+The earlier authentic Genesis run stopped in the suspension regression when `WRESTLER_UNAVAILABLE` blocked certification. The synthetic fixture booked the same pair in both future cards. The revised fixture pre-confirms Week 3 and Week 5 with distinct eligible casts and still checks that the departing manager's existing cards certify across the intervening off week. All three invitation and suspension regressions passed on disposable PostgreSQL with the genuine import. The existing authentic workflow now triggers when this test changes.
+
+The final local signed journey passed with an additional Crown Pro off-air reveal. The match was hidden until the manager selected Reveal next segment. [Off-air reveal at 430 px](mpr11-1-screens/revealed-live-results-430.png).

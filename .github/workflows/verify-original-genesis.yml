@@ -16,6 +16,7 @@ on:
       - "scripts/preview-founding-genesis.mjs"
       - "scripts/balance-founding-rosters.mjs"
       - "tests/mpr11-founding-postgres.test.ts"
+      - "tests/invited-multiplayer-postgres.test.ts"
       - "tests/browser/milestone17-mpr11-founding.spec.ts"
       - "src/domain/owner-roster-exclusions.ts"
       - "src/domain/cmll-genesis-contracts.ts"

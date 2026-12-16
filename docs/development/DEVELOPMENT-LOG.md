@@ -1,3 +1,7 @@
+## MPR11.1 hosted fixture verification
+
+The authentic Genesis gate exposed a suspended-manager fixture that cast the same wrestlers in two pre-confirmed shows. The test now reserves distinct eligible participants for Weeks 3 and 5. All three local invitation and suspension tests passed. The existing authentic workflow watches this regression for changes. The signed founding journey also passed locally with the off-air reveal. [Evidence](multiplayer-start/MPR11-1-VERIFICATION.md#hosted-fixture-correction).
+
 ## MPR11.1 milestone 2 · Make later weeks readable and competitive
 
 Implemented one-edition Media and archive reads, accessible result, reply and championship controls, deterministic fallback copy, and an active-human rival comparison. The run-in trace confirmed Standard and Hardcore compatibility and corrected the option shown for unsupported stipulations. Signed Week 9 recovery and matched Week 6 measurement evidence are recorded in [verification](multiplayer-start/MPR11-1-VERIFICATION.md). The follow-up keeps the rival selector mounted through selection so it retains keyboard focus and adds a signed off-air result reveal. Check exact-tip hosted workflows before the owner opens beta preparation.
