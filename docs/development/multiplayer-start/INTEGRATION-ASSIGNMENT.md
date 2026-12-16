@@ -20,6 +20,7 @@ Single agent, local focused tests first; no repeated planning/research, no unnec
 
 ## Integrated implementation record · 15 December 2026
 
+- Preserve a direct home title while signed dates remain after a rival signing. Check inherited parent rights separately at rollover. See the two championship PostgreSQL regressions and CURRENT.
 - [x] Fresh authorised pair, reviewed source and immutable terms, ordinary import and populated replay.
 - [x] Two manual preparation weeks, real costs and one shared sealed settlement before competitive Week 1.
 - [x] Right Hand choice, limited guest rights, booking and expiry through the third regular show.

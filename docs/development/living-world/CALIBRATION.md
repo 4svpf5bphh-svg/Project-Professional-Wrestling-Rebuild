@@ -1,5 +1,9 @@
 # Living World — reusable calibration evidence
 
+## 16 December 2026 · MPR11 championship continuity
+
+Run 49757861942 passed affiliate rollover and defence but wrongly ended a direct visiting reign with two dates left. Restrict the rival-exclusive check to inherited rights in the existing settlement query. No extra queries, writes, migrations or economic tuning. Run 49757861982 passed the Week 9 recovery scenario.
+
 ## 16 December 2026 · MPR11 recovery verification
 
 The nine-week browser exercise hit the manual operator limit in Week 9 during run 49752547103. Limit and query budgets remain unchanged. Weeks 7–8 now invoke the same resolution service in disposable PostgreSQL. They must be excluded from HTTP workload comparisons. The opening six weeks and Week 9 remain signed operator advances.
