@@ -173,7 +173,7 @@ html[data-ppw-screen="login"] #game .ppw-login .ppw-login-form input {
 .ppw-login-hero h1 {font-size:clamp(23px,7vw,31px)}
 .ppw-login-form {margin-top:12px}
 .ppw-login-form .ppw-login-instructions:empty {display:none}
-.ppw-login-access-options {margin:0 0 16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.ppw-login-access-options {margin:16px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 #game .ppw-login-form .ppw-login-access-options button:last-child {grid-column:1/-1}
 #game .ppw-login-form .ppw-login-access-options button[aria-pressed="true"] {
  background:#214c60;border-color:#8ac6dd;color:#f0faff;

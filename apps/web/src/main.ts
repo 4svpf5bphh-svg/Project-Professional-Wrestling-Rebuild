@@ -1378,7 +1378,7 @@ function showLogin(){
   option.dataset.accessMode=next;option.setAttribute("aria-pressed",String(next===accessMode));
   accessButtons.push(option);accessOptions.append(option);
  }
- form.append(accessOptions,formHead,instructions,idLabel,identity,invitationLabel,invitation,codeLabel,password,keyCopy,submit,errorMessage,status);
+ form.append(formHead,instructions,idLabel,identity,invitationLabel,invitation,codeLabel,password,keyCopy,submit,errorMessage,status,accessOptions);
  form.onsubmit=async e=>{
   e.preventDefault();
   if(submit.disabled)return;
