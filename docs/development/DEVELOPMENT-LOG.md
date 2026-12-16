@@ -1,3 +1,7 @@
+## MPR11.2 hosted founding browser revision reads
+
+Authentic Genesis run 49868877656 passed export, retention, the annual calendar and the Chromium and WebKit partnership and invitation checks. The added Week 9 signing and appearance coverage reached the hosted test's session request ceiling under rapid playback. The signed test now reads revisions from the authenticated overview, as the Home workspace does. All earlier assertions, production limits and version guards are preserved. [Hosted diagnostic](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/49868877656)
+
 ## MPR11.2 founding Home payload
 
 The 643-person mobile budget test exposed an extra null SQL property on ordinary Worlds. The preparation office and competitive guest status now share Home's existing founding result field. The two stages remain scoped to the same founder tenure. The corrected 643-person test passed at 15 statements, 86 rows and 46,928 SQL result bytes, matching the prior full-session measurement. TypeScript and 12 focused budget and HTTP tests passed.

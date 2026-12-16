@@ -29,7 +29,7 @@ test("founding offices compete for partners and use all three guest dates",async
    type Owner={page:Page;promotionId:string;headers:Record<string,string>};
    async function session(p:Page){
     const response=await p.request.get(host.origin+"/api/session");
-    expect(response.ok()).toBe(true);
+    expect(response.ok(),"Session returned "+response.status()).toBe(true);
     return response.json();
    }
    async function claim(p:Page,playerId:string):Promise<Owner>{
@@ -66,9 +66,10 @@ test("founding offices compete for partners and use all three guest dates",async
     expect(response.ok(),method+" "+JSON.stringify(result)).toBe(true);
     return result;
    }
+   const overview=(owner:Owner)=>card(owner,"overview");
    async function change(owner:Owner,method:string,extra:Record<string,unknown>){
     const result=await card(owner,method,{requestId:randomUUID(),
-     expectedRevision:(await session(owner.page)).overview.world.revision,...extra});
+     expectedRevision:(await overview(owner)).world.revision,...extra});
     expect(result.status,method+" "+JSON.stringify(result)).toBe("APPLIED");
     return result.result;
    }
@@ -107,7 +108,7 @@ test("founding offices compete for partners and use all three guest dates",async
      expect(body,JSON.stringify(body)).toMatchObject({status:"LIMIT_REACHED"});
     }
     expect(published).toBe(true);
-    expect((await session(page)).overview.world.week).toBe(week+1);
+    expect((await overview(borrower)).world.week).toBe(week+1);
    }
    const capture=async(p:Page,name:string)=>{
     expect(await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth),name).toBeLessThanOrEqual(1);
@@ -264,7 +265,7 @@ test("founding offices compete for partners and use all three guest dates",async
        const opponent=own.find(t=>t.division===star.division&&t.personId!==star.personId)!;
        const reject=await o.page.request.post(host.origin+"/api/card",{
         headers:o.headers,data:{worldId,promotionId:o.promotionId,method:"save",showId:draftId,
-         requestId:randomUUID(),expectedRevision:(await session(o.page)).overview.world.revision,
+         requestId:randomUUID(),expectedRevision:(await overview(o)).world.revision,
          runningOrder:["main"],matches:[{slotId:"main",payload:script(star,opponent)}],segments:[]}});
        expect(reject.status()).toBe(400);
        expect(await reject.json()).toEqual({error:"Request rejected",code:"GUEST_SCHEDULE"});
@@ -286,7 +287,7 @@ test("founding offices compete for partners and use all three guest dates",async
      const opponent=own.find(t=>t.division===first!.division&&t.personId!==first!.personId&&!guests.includes(t.personId));
      await book(o,draftId,first!,opponent!);
     }
-    expect((await session(page)).overview.world.week).toBe(week);
+    expect((await overview(borrower)).world.week).toBe(week);
     await advance(week);
     if(week===1){
      await page.goto(host.origin+"/#/home");
@@ -356,7 +357,7 @@ test("founding offices compete for partners and use all three guest dates",async
     for(let i=0;i<8;i++){
      const result=await advancePlaytestWeek(db.pool,worldId,1,week);
      if(result.status==="PUBLISHED"){
-      expect((await session(page)).overview.world.week).toBe(week+1);
+      expect((await overview(borrower)).world.week).toBe(week+1);
       return;
      }
      expect(result.status,JSON.stringify(result.blockers)).toBe("LIMIT_REACHED");
