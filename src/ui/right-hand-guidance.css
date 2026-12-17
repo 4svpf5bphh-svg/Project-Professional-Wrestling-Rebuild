@@ -43,3 +43,14 @@
 }
 .ppw-mentor-actions > button:first-child { background: #92e2f1; color: #0c2130; border-color: #92e2f1; }
 .ppw-mentor-actions > button:disabled { cursor: wait; opacity: .72; }
+.ppw-mentor-dialog { width:min(27rem,calc(100% - 1.75rem));padding:clamp(1rem,5vw,1.4rem); }
+.ppw-mentor-dialog header { align-items:flex-start;gap:.9rem; }
+.ppw-mentor-dialog header > div { min-width:0;overflow-wrap:anywhere; }
+.ppw-mentor-dialog > p { margin:1rem 0; }
+.ppw-mentor-actions { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem; }
+.ppw-mentor-actions > button { white-space:normal;overflow-wrap:anywhere; }
+.ppw-relations > header { display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5rem; }
+.ppw-relations > header > .ppw-right-hand-button {
+ grid-row:2;grid-column:1/-1;justify-self:start;white-space:normal;text-align:left;
+}
+.ppw-relations > header > button:last-child { grid-row:1;grid-column:2; }

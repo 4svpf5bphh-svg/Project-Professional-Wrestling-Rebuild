@@ -1,4 +1,3 @@
-import sharp from "sharp";
 import {ratingsChallengePreview} from "../../src/domain/ratings-challenge.js";
 import {advancePlaytestWeek} from "../../src/db/manual-playtest-week.js";
 import {randomUUID} from "node:crypto";
@@ -217,26 +216,12 @@ test("founding offices compete for partners and use all three guest dates",async
     expect(guest).toBeTruthy();guests.push(guest);
     if(!i){
      await button(p,"Open guest dossier").click();
-     const tools=p.locator(".ppw-private-portrait");
-     await tools.locator("summary").click();
-     const input=tools.locator("input");
-     // Disposable decoder fixture, never committed or used as game artwork.
-     const photo=await sharp({create:{width:240,height:320,channels:3,background:"#172535"}}).png().toBuffer();
-     const uploadStart=host.samples.length;
-     await input.setInputFiles({name:"sample.png",mimeType:"image/png",buffer:photo});
-     const custom=p.locator(".ppw-profile-portrait img[src*='portrait=image']");
-     await expect(custom).toHaveJSProperty("naturalWidth",240);
-     await expect(tools).toContainText("1 of 16 private portrait slots used");
-     measure("Private portrait, dossier and image",uploadStart);
-     const path=await custom.getAttribute("src");
-     const other=await lender.page.request.get(host.origin+path);
-     expect(other.status()).toBe(404);
-     const altered=await p.request.get(host.origin+path!.replace(worldId,"other-world"));
-     expect(altered.status()).toBe(404);
-     await tools.locator("summary").click();
-     await button(p,"Remove private portrait").click();
-     await expect(p.getByText("Private portrait removed.")).toBeVisible();
-     expect((await p.request.get(host.origin+path)).status()).toBe(404);
+     await expect(p.locator(".ppw-profile-portrait img").first()).toBeVisible();
+     await expect(p.locator(".ppw-private-portrait")).toHaveCount(0);
+     for(const width of [320,390,430,1100]){
+      await p.setViewportSize({width,height:844});
+      await capture(p,"authentic-guest-dossier-"+width);
+     }
      await p.reload();
     }
     await button(p,"Broadcasters & sponsors").click();
@@ -293,7 +278,12 @@ test("founding offices compete for partners and use all three guest dates",async
    await expect(crown.getByText("Apex Alliance",{exact:true}).first()).toBeVisible();
    await button(crown,"Promoter Relations").click();
    const relations=crown.getByRole("dialog",{name:"Promoter Relations"});
-   await briefing(crown,"Promoter Relations","syble");
+   await briefing(crown,"Promoter Relations","syble","Don’t show again");
+   const relationsHelp=relations.getByRole("button",{name:"Right Hand help",exact:true});
+   await relationsHelp.tap();
+   await expect(mentor(crown)).toBeVisible();
+   await crown.keyboard.press("Escape");
+   await expect(relationsHelp).toBeFocused();
    await button(crown,"Promoters").click();
    const apex=relations.locator(".ppw-relations-promoter-row").filter({hasText:"Apex Alliance"});
    await expect(apex.locator("img")).toHaveAttribute("src","/branding/promoters/marcus-kane-portrait.webp");
@@ -387,6 +377,7 @@ test("founding offices compete for partners and use all three guest dates",async
      expect(await opening.evaluate(node=>node.scrollWidth<=node.clientWidth+1)).toBe(true);
      await capture(o.page,"opening-night-"+o.promotionId+"-"+width);
     }
+    expect(await opening.locator(".ppw-opening-outcomes details[open]").count()).toBe(4);
     await opening.getByRole("heading",{name:"Your sealed bids"}).evaluate(node=>node.scrollIntoView({block:"start"}));
     await capture(o.page,"opening-night-outcomes-"+o.promotionId);
     await opening.getByRole("button",{name:"Close"}).click();

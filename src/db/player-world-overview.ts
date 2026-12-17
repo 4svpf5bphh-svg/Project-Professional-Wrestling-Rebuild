@@ -1,3 +1,4 @@
+import {guidancePreferencesSql} from "./right-hand-guidance.js";
 import {kpPublicationEligibleSql} from "./kayfabe-points.js";
 import type {GuidancePreferences} from "../domain/right-hand-guidance.js";
 import type {OpeningReport,OpeningStory} from "./opening-night.js";
@@ -207,7 +208,7 @@ export async function readPlayerWorldOverview(
       'sharedDarkRecovery',CASE WHEN owned.promotion_id IS NOT NULL AND w.phase='RESOLVING' AND
        ${beforeWeekClearanceSql("w.world_id","w.year","w.week")} THEN true END,
       'guidance',CASE WHEN owned.promotion_id IS NOT NULL THEN (
-       SELECT player.right_hand_guidance FROM ppw_players player WHERE player.player_id=$2
+       SELECT ${guidancePreferencesSql("player","m")} FROM ppw_players player WHERE player.player_id=$2
       ) END,
       'marketResults',CASE WHEN owned.promotion_id IS NOT NULL THEN (
        SELECT jsonb_agg(to_jsonb(result)) FROM (

@@ -115,7 +115,7 @@ export async function submitManualContractOffer(pool:TransactionPool,input:Manua
    const sourceRow=signed.find(c=>c.contract_id===source&&!c.is_renewal);
    if(!sourceRow||sourceRow.promotion_id!==input.promotionId||sourceRow.family==="ONE_OFF"
     ||sourceRow.expires_week_index<current)throw new Error("Invalid renewal source contract");
-   if(source.startsWith("favour:")&&sourceRow.expires_week_index===9)throw Error("The founding guest agreement cannot be renewed.");
+   if(source.startsWith("favour:"))throw Error("The founding guest agreement cannot be renewed.");
    if(terms.startWeekIndex!==sourceRow.expires_week_index+1)
     throw new Error("Renewal must start after the current contract expires");
    // The original paid term is not overwritten before its final week.

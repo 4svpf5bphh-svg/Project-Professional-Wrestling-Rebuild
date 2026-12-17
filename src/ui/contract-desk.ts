@@ -600,7 +600,7 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
      "The next term has been agreed."+(c.nextTermStart===null?"":
       " It begins in Year "+(Math.floor(c.nextTermStart/52)+1)+" Week "+(c.nextTermStart%52+1)+".")+
       (c.reason==="NO_DATES"?" No appearances remain under the current term.":"")));
-    if(!view!.preparationWeek&&!c.renewalArranged&&c.family!=="ONE_OFF"&&c.startWeekIndex<=view!.currentWeekIndex&&c.weeksRemaining>0){
+    if(!view!.preparationWeek&&!c.contractId.startsWith("favour:")&&!c.renewalArranged&&c.family!=="ONE_OFF"&&c.startWeekIndex<=view!.currentWeekIndex&&c.weeksRemaining>0){
      const expiry="Year "+(Math.floor(c.expiresWeekIndex/52)+1)+", Week "+(c.expiresWeekIndex%52+1);
      const instruction=el("section","ppw-contract-expiry-instruction");
      instruction.append(el("h4","","Renewal instruction"),

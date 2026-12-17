@@ -74,7 +74,7 @@ export async function expireAndRetainAiContracts(tx:SqlRows,worldId:string,year:
  ), decisions AS (
   SELECT e.*,
    (e.management_mode='AI' AND e.lifecycle='ACTIVE' AND
-    NOT e.owner_claimed AND (e.contract_id NOT LIKE 'favour:%' OR $2<>9) AND e.family IN ('EXCLUSIVE','LIMITED_NON_EXCLUSIVE')
+    NOT e.owner_claimed AND e.contract_id NOT LIKE 'favour:%' AND e.family IN ('EXCLUSIVE','LIMITED_NON_EXCLUSIVE')
     AND e.talent_status<>'RETIRED' AND e.booking_division IN ('MEN','WOMEN')
     AND e.division_rank<=CASE WHEN e.booking_division='WOMEN'
       THEN CASE WHEN e.financial_distress IN ('CRISIS','DISTRESSED') THEN 6 ELSE 8 END

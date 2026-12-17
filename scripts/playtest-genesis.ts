@@ -41,7 +41,7 @@ async function main(){
   throw new Error("Fresh Genesis source must be a local JSON file under 16 MB");
  const raw=await readFile(args.source,"utf8");
  const input=JSON.parse(raw) as OriginalGenesisSource;
- if(!input||input.world?.id!==args.worldId)
+ if(!input?.world||(!args.founders&&input.world.id!==args.worldId))
   throw new Error("Original Genesis source does not match the isolated World");
  const checked=projectOriginalGenesis(input);
  const locked=checked.promotions.filter(p=>p.takeoverEligibility==="LOCKED");
@@ -57,7 +57,7 @@ async function main(){
  const db=postgresPool(dsn,2);
  try{
   const created=args.founders&&foundingApproval==="CREATE_FRESH_FOUNDING_WORLD"?
-   await importFoundingGenesis(db.pool,input,args.founders,foundingApproval):
+   await importFoundingGenesis(db.pool,input,args.founders,foundingApproval,args.worldId):
    await importOriginalGenesis(db.pool,input);
   console.log(JSON.stringify({status:"GENESIS_CREATED",databaseHost:uri.hostname,
    ...(args.founders?{founders:args.founders,preparationWeek:1}:{}),

@@ -57,12 +57,13 @@ test("offline beta KP reset clears one account, retires receipts and keeps certi
  const db=postgresPool(url!,3);
  const {betaKpReset}=await import("../src/db/beta-kp-reset.js");
  const {claimKayfabeWeek,readKayfabeWorkspace,KP_CATALOGUE}=await import("../src/db/kayfabe-points.js");
- const {readLegendsVault}=await import("../src/db/legends-vault.js");
+ const {saveRightHandGuidance}=await import("../src/db/right-hand-guidance.js");
+ const {readLegendsVault,markLegendRevealSeen}=await import("../src/db/legends-vault.js");
  const {readPlayerWorldOverview}=await import("../src/db/player-world-overview.js");
  const {readStaffWorkspace}=await import("../src/db/staff-workspace.js");
  const {readBusinessWorkspace}=await import("../src/db/business-workspace.js");
  const {saveOwnerDisplayName}=await import("../src/db/owner-identities.js");
- const {importOriginalGenesis}=await import("../src/db/import-original-genesis.js");
+ const {importOriginalGenesis,importFoundingGenesis}=await import("../src/db/import-original-genesis.js");
  const {originalGenesisFixture}=await import("./fixtures/original-genesis.js");
  const a={worldId,playerId,promotionId:"promotion-0"};
  const b={worldId,playerId:friendId,promotionId:"promotion-1"};
@@ -125,6 +126,10 @@ test("offline beta KP reset clears one account, retires receipts and keeps certi
    to_jsonb(g) AS playtest
    FROM ppw_kp_wallets w JOIN ppw_kp_promotion_styles s USING(player_id)
    JOIN ppw_kp_playtest_grants g USING(player_id) WHERE w.player_id=$1`,[friendId]);
+  await saveRightHandGuidance(db.pool,worldId,playerId,a.promotionId,{topic:"preparation",decision:"dismissed"});
+  await saveRightHandGuidance(db.pool,worldId,playerId,a.promotionId,{enabled:false});
+  await applyKayfabeAction(db.pool,b,{kind:"COLLECT_LEGEND",legendId:"jerry-lynn",requestId:"friend-collect"});
+  const friendVaultBefore=await readLegendsVault(db.pool,b);
   const sharedBefore=await shared(),friendBefore=await friend();
   await assert.rejects(betaKpReset(db.pool,{...target,displayName:"Wrong Owner"}),/identity/);
   const dry=await betaKpReset(db.pool,target);
@@ -165,6 +170,39 @@ test("offline beta KP reset clears one account, retires receipts and keeps certi
   assert.equal((await claimKayfabeWeek(db.pool,a)).awarded,0);
   await assert.rejects(applyKayfabeAction(db.pool,a,brand),/retired/);
   await assert.rejects(applyKayfabeAction(db.pool,a,creation),/retired/);
+  assert.deepEqual(await readLegendsVault(db.pool,b),friendVaultBefore);
+  const freshWorld="fresh-beta-"+id;
+  const sourceFile=process.env.PPW_MPR11_GENESIS;
+  const source=sourceFile?JSON.parse((await import("node:fs")).readFileSync(sourceFile,"utf8")):originalGenesisFixture(freshWorld,72);
+  const seats=sourceFile?["promotion-009","promotion-010"] as const:[a.promotionId,b.promotionId] as const;
+  if(sourceFile)await importFoundingGenesis(db.pool,source,seats,"CREATE_FRESH_FOUNDING_WORLD",freshWorld);
+  else await importOriginalGenesis(db.pool,source);
+  await query("INSERT INTO ppw_memberships(world_id,player_id,status) VALUES($1,$2,'ACTIVE'),($1,$3,'ACTIVE')",
+   [freshWorld,playerId,friendId]);
+  const {submitPromotionClaim}=await import("../src/db/promotion-commands.js");
+  for(const [index,account] of [playerId,friendId].entries()){
+   const [state]=await query("SELECT revision FROM ppw_worlds WHERE world_id=$1",[freshWorld]);
+   const claimed=await submitPromotionClaim(db.pool,{worldId:freshWorld,promotionId:seats[index]!,playerId:account,
+    expectedRevision:Number(state!.revision),requestId:randomUUID()});
+   assert.equal(claimed.status,"APPLIED");
+  }
+  const freshOwner={worldId:freshWorld,playerId,promotionId:seats[0]};
+  const freshOverview=await readPlayerWorldOverview(db.pool,freshWorld,playerId);
+  assert.deepEqual(freshOverview?.rightHandGuidance,{enabled:false});
+  assert.deepEqual((await readPlayerWorldOverview(db.pool,worldId,playerId))?.rightHandGuidance,
+   {enabled:false,seen:{preparation:"dismissed"}});
+  assert.equal(freshOverview?.world.week,1);
+  if(sourceFile)assert.equal(freshOverview?.world.preparationWeek,1);
+  const freshVault=await readLegendsVault(db.pool,freshOwner);
+  assert.ok(freshVault.entries.every(e=>!e.unlocked&&!e.collected&&!e.cardAsset&&!e.revealSeen&&!e.collectibleReady));
+  if(sourceFile)assert.ok(freshVault.entries.every(e=>e.name===null&&e.id.startsWith("mystery-")));
+  const ownedFriend=await readLegendsVault(db.pool,{worldId:freshWorld,playerId:friendId,promotionId:seats[1]});
+  assert.ok(ownedFriend.entries.some(e=>e.id==="jerry-lynn"&&e.collected&&e.cardAsset&&!e.unlocked));
+  await assert.rejects(markLegendRevealSeen(db.pool,freshOwner,"jerry-lynn"),/not unlocked/);
+  await assert.rejects(applyKayfabeAction(db.pool,freshOwner,{kind:"COLLECT_LEGEND",legendId:"jerry-lynn",
+   requestId:"new-world-purchase"}),/Legend must enter your World/);
+  assert.equal((await claimKayfabeWeek(db.pool,freshOwner)).awarded,0);
+  assert.equal((await grantPlaytestKp(db.pool,freshWorld,playerId)).credited,0);
   await certify(3);
   assert.equal((await claimKayfabeWeek(db.pool,a)).awarded,100);
   assert.equal((await claimKayfabeWeek(db.pool,a)).awarded,0);

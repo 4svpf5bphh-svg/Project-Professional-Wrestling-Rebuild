@@ -377,6 +377,8 @@ jobs:
           PPW_M8_REDUCED_MOTION: '1'
         run: |
           node --import tsx --test tests/founding-genesis-preview.test.mjs tests/mpr11-founding-postgres.test.ts
+          PPW_NEON_TEST_URL=postgres://ppw_test:ppw_test@127.0.0.1:5432/ppw_test \
+            node --import tsx --test tests/admin-kp-playtest-postgres.test.ts
           PPW_M8_DATABASE_URL="${PPW_M8_DATABASE_URL}_signed" node scripts/ppw.mjs playtest milestone17-mpr11-founding.spec.ts
       - name: Verify signed Opening Night and the guest term on mobile WebKit
         working-directory: rebuild

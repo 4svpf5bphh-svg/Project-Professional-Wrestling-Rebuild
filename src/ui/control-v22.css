@@ -189,3 +189,7 @@ html[data-ppw-screen="onboarding"] #account .ppw-shell-signout {
  background:#182e42;border-color:#52738b;color:#edf6ff;
 }
 html[data-ppw-screen="onboarding"] #account .ppw-v22-wordmark {display:none}
+#game .ppw-game-settings .ppw-cinematic-previews .ppw-pulse-secondary {
+ min-width:0;padding:9px;border:1px solid #507a94;border-radius:9px;
+ background:#1b354b;color:#edfaff;overflow-wrap:anywhere;
+}

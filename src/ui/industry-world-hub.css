@@ -58,7 +58,9 @@
 .ppw-industry-company-standing{display:grid;justify-items:end;gap:3px;color:#e9faff;
  font-size:22px;font-weight:900;font-variant-numeric:tabular-nums}
 .ppw-industry-company-standing small{font-size:9px;letter-spacing:.04em;color:#98bbd6}
-.ppw-industry-company-body{padding:5px 14px 16px;border-top:1px solid #37516b}
+#game .ppw-industry .ppw-industry-company-body{
+ padding:5px 14px 16px;border-top:1px solid #37516b;background:#102030;
+}
 .ppw-industry-company-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
  gap:7px;padding:14px 0}
 .ppw-industry-company-metric{display:grid;gap:7px;padding:10px 8px;
@@ -86,7 +88,14 @@
 .ppw-industry-featured{border-top:1px solid rgba(127,179,215,.25);
  padding-top:13px;margin-top:13px;display:grid;gap:8px}
 .ppw-industry-featured h3{font-size:14px;letter-spacing:.025em;margin:1px 0 5px;color:#b7e8ff}
-.ppw-industry-featured .ppw-wrestler-card{margin:0;min-height:0}
+#game .ppw-industry .ppw-industry-featured .ppw-wrestler-card{
+ margin:0;min-height:0;background:linear-gradient(135deg,#20384a,#142635);
+ border-color:#426078;box-shadow:none;
+}
+#game .ppw-industry .ppw-industry-featured .ppw-wrestler-card::before{
+ background:linear-gradient(90deg,#72c8d9,#294a61);opacity:.55;
+}
+#game .ppw-industry .ppw-industry-featured .ppw-wrestler-card[data-champion=true]{border-color:#b69a63}
 .ppw-industry-featured .ppw-wrestler-name{font-size:15px}
 .ppw-industry-featured .ppw-wrestler-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
 .ppw-industry-featured .ppw-wrestler-identity{line-height:1.35}

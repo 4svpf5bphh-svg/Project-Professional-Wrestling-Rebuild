@@ -1,3 +1,7 @@
+import {setBoardMandate} from "../src/db/board-seasons.js";
+import {setContractExpiryInstruction} from "../src/db/contract-expiry-instructions.js";
+import {readContractDesk} from "../src/db/contract-desk-workspace.js";
+import {readWrestlerProfile} from "../src/db/wrestler-profile.js";
 import assert from "node:assert/strict";
 import {randomBytes,randomUUID} from "node:crypto";
 import {readFileSync} from "node:fs";
@@ -62,6 +66,14 @@ test("two founding tenures, a single sealed window and three later private seats
    assert.equal((await claim(o.playerId,o.promotionId)).status,"APPLIED");
    await saveRightHandPreference(pool,o,{character:o===a?"BRICK":"SYBLE",editorialOptIn:false});
   }
+  const audience={...a,...await mutation(a.playerId),objective:"AUDIENCE" as const};
+  assert.equal((await setBoardMandate(pool,audience)).status,"APPLIED");
+  assert.equal((await setBoardMandate(pool,audience)).status,"REPLAYED");
+  await assert.rejects(setBoardMandate(pool,{...b,...await mutation(a.playerId),objective:"AUDIENCE"}),/Only your promotion/);
+  assert.equal((await setBoardMandate(pool,{...b,...await mutation(b.playerId),objective:"OPERATING_SURPLUS"})).status,"APPLIED");
+  await assert.rejects(setBoardMandate(pool,{...a,...await mutation(a.playerId),objective:"OPERATING_SURPLUS"}),/already chose/);
+  assert.deepEqual(await query("SELECT objective,qualified_weeks FROM ppw_board_seasons WHERE world_id=$1 ORDER BY promotion_id"),
+   [{objective:"AUDIENCE",qualified_weeks:0},{objective:"OPERATING_SURPLUS",qualified_weeks:0}]);
   await assert.rejects(lockWorldWeek(pool,{worldId,requestId:randomUUID(),expectedRevision:await revision(),manualPreview:true}),/preparation/);
   const guest=async(playerId:string)=>(await readPlayerWorldOverview(pool,worldId,playerId))!.promotion!.founding!.guests[0]!;
   const ga=await guest(a.playerId),gb=await guest(b.playerId);
@@ -118,6 +130,17 @@ test("two founding tenures, a single sealed window and three later private seats
   const photo=Buffer.from("bounded storage fixture");
   const upload={...portrait,...await mutation(b.playerId)};
   await assert.rejects(savePrivatePortrait(pool,{...upload,playerId:a.playerId},photo),/denied/);
+  await assert.rejects(savePrivatePortrait(pool,upload,photo),/Portrait access denied/);
+  await assert.rejects(savePrivatePortrait(pool,upload,null),/Portrait access denied/);
+  assert.equal((await readWrestlerProfile(pool,portrait)).canSetPortrait,undefined);
+  await withSqlClient(pool,tx=>tx.query(`INSERT INTO ppw_private_portraits(world_id,promotion_id,slot,person_id,tenure_id,image)
+   SELECT world_id,promotion_id,1,$2,tenure_id,$3 FROM ppw_promotion_controls
+   WHERE world_id=$1 AND promotion_id=$4`,[worldId,portrait.personId,photo,b.promotionId]));
+  assert.equal(await readPrivatePortrait(pool,portrait),undefined);
+  assert.equal((await readWrestlerProfile(pool,portrait)).privatePortrait,undefined);
+  const markProvenance=(sql:string)=>withSqlClient(pool,tx=>tx.query(sql,[worldId,portrait.personId]));
+  await markProvenance("UPDATE ppw_people SET generated_talent=true WHERE world_id=$1 AND person_id=$2");
+  assert.equal((await readWrestlerProfile(pool,portrait)).canSetPortrait,true);
   assert.equal((await savePrivatePortrait(pool,upload,photo)).status,"APPLIED");
   assert.equal((await savePrivatePortrait(pool,upload,photo)).status,"REPLAYED");
   assert.deepEqual(await readPrivatePortrait(pool,portrait),photo);
@@ -128,6 +151,12 @@ test("two founding tenures, a single sealed window and three later private seats
   assert.equal((await readBusinessWorkspace(pool,b)).commercialOffers.length,0);
   await assert.rejects(callInFavour(pool,{...b,...await mutation(b.playerId),personId:gb.id}),/available/);
   await withSqlClient(pool,tx=>tx.query("UPDATE ppw_promotion_controls SET tenure_id=$2 WHERE world_id=$1 AND promotion_id='promotion-010'",[worldId,original]));
+  await markProvenance("UPDATE ppw_people SET generated_talent=false WHERE world_id=$1 AND person_id=$2");
+  await withSqlClient(pool,tx=>tx.query(`INSERT INTO ppw_kp_created_talent(world_id,person_id,creator_player_id,created_year)
+   VALUES($1,$2,$3,1)`,[worldId,portrait.personId,a.playerId]));
+  assert.equal((await readWrestlerProfile(pool,portrait)).canSetPortrait,true);
+  assert.equal(await readPrivatePortrait(pool,{...portrait,playerId:a.playerId}),undefined);
+  await markProvenance("DELETE FROM ppw_kp_created_talent WHERE world_id=$1 AND person_id=$2");
   const quotes=(await readBusinessWorkspace(pool,a)).commercialOffers;
   assert.equal(quotes.length,15);
   const bid=quotes.find(q=>q.kind==="BROADCAST")!;
@@ -226,6 +255,12 @@ test("two founding tenures, a single sealed window and three later private seats
   await assert.rejects(callInFavour(pool,{...b,...await mutation(b.playerId),personId:gb.id}),/available/);
   await assert.rejects(requestAdditionalDates(pool,{...a,...await mutation(a.playerId),
    contractId:"favour:"+a.promotionId+":"+ga.id,additionalDates:1}),/new contract/);
+  const favourId="favour:"+a.promotionId+":"+ga.id;
+  await assert.rejects(setContractExpiryInstruction(pool,{...a,...await mutation(a.playerId),contractId:favourId,
+   letExpire:true}),/Current contract unavailable/);
+  assert.equal((await readContractDesk(pool,worldId,a.playerId,a.promotionId)).roster.find(c=>c.contractId===favourId)?.renewalEligible,false);
+  assert.deepEqual(await query("SELECT qualified_weeks FROM ppw_board_seasons WHERE world_id=$1 ORDER BY promotion_id"),
+   [{qualified_weeks:0},{qualified_weeks:0}]);
   await assert.rejects(proposeSameTermsRenewal(pool,{...a,...await mutation(a.playerId),
    contractId:"favour:"+a.promotionId+":"+ga.id}),/ends after Week 10/);
   await assert.rejects(submitManualContractOffer(pool,{...a,...await mutation(a.playerId),personId:gb.id,

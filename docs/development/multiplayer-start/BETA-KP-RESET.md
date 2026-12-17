@@ -12,7 +12,7 @@ a trusted operator connection in `PPW_BETA_KP_RESET_DATABASE_URL`.
    and database. Keep the beta closed to writes during the operation. Check the
    owner’s account and keep the other manager’s ID out of the reset command.
 2. Take a recovery point for the intended database. Rehearse additive migrations
-   0251–0253 on a disposable copy. Apply them under the eventual launch approval
+   0251–0254 on a disposable copy. Apply them under the eventual launch approval
    before running this procedure. Keep the recovery point and the exact
    migration and application revisions.
 3. Run the dry run below, inspect its identity, wallet balance and scoped counts,
@@ -25,7 +25,12 @@ a trusted operator connection in `PPW_BETA_KP_RESET_DATABASE_URL`.
    same owner account ID. Retain the rehearsal World records referenced by KP
    grants and shared creations. Keep the weekly grant records when moving data
    between branches. A recent UTC-day grant still consumes that day’s award.
-   Game Settings and manager identity remain on the account. Review the signed
+   Game Settings and manager identity remain on the account. Prior briefing
+   acknowledgements stay in their original World. The founding importer
+   checks the reviewed export before assigning the confirmed target ID.
+   Pass that new ID to both `--world` and `--confirm-world`, and set
+   `PPW_PLAYTEST_WORLD_ID` to the same ID. Use the untouched reviewed source
+   export and the separately approved founding pair. Review the signed
    wallet and collection before opening beta.
 
 ## Dry run and apply

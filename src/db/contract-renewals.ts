@@ -35,7 +35,7 @@ export async function proposeSameTermsRenewal(pool:TransactionPool,input:Renewal
     [input.worldId,input.promotionId,input.contractId]);
    if(rows.length!==1)throw new Error("Contract not found");
    const c=rows[0]!;
-   if(input.contractId.startsWith("favour:")&&c.expires_week_index===9)
+   if(input.contractId.startsWith("favour:"))
     throw Error("The founding guest agreement ends after Week 10. Use a new contract for future dates.");
    const clocks=await tx.query<{year:number;week:number}>(`SELECT year,week FROM ppw_worlds WHERE world_id=$1`,[input.worldId]);
    const week=(clocks[0]!.year-1)*52+clocks[0]!.week-1;

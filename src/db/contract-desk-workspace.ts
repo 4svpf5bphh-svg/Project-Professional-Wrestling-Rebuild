@@ -199,6 +199,7 @@ export async function readContractDesk(
    // the duplicate "renew now" alarm but cannot pretend a contract is signed.
    const pendingTerms=awaitingRenewalOfferIds.has(c.contract_id)||
     awaitingSameTermsIds.has(c.contract_id)||queuedRenewals.has(c.contract_id);
+   if(c.contract_id.startsWith("favour:"))return {...entry,renewalEligible:false};
    if(c.let_expire)return {...entry,needsAttention:entry.reason==="NO_DATES",renewalEligible:false};
    return c.next_term_start!==null?{...entry,expiringSoon:false,
     needsAttention:entry.reason==="NO_DATES",renewalEligible:false}:

@@ -1,3 +1,7 @@
+## MPR11.5 preparation UI and fresh-beta checkpoint
+
+Enabled both founder board mandates before Week 1. Updated the opening recap, guest agreements, Staff Meeting, house style, and Relations dialogs. Scoped stored guidance acknowledgements to the World, made discovery autoplay the default and restricted private portrait overrides to eligible contracted original game creations. Discretionary dark-week controls are absent on ordinary Home. Exceptional shared recovery and the operator lock remain available. A fresh founding import can use a separately confirmed new World ID after authenticating the original export. [Acceptance evidence](multiplayer-start/MPR11-5-EVIDENCE.md)
+
 ## MPR11.5 owner-approved assignment prepared — 17 December 2026
 
 The owner tested both human promotions in released MPR11.4 and approved an integrated correction, living-world, promoter relations/media play and multiplayer rivalry achievement milestone. [Full assignment](multiplayer-start/MPR11-5-FINAL-MULTIPLAYER-POLISH.md). Planning only; no code changes, production mutations or tests. Base is released d947e37; Business Codex implements on the isolated branch when the owner launches.

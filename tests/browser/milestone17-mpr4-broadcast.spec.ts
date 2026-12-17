@@ -23,7 +23,7 @@ async function login(page:Page,origin:string,playerId:string){
  await expect(page.locator(".ppw-shell-brand strong")).toBeVisible();
 }
 
-test("signed Legend discoveries play once for the opted-in manager",async({page},info)=>{
+test("signed Legend discoveries autoplay once and respect a saved opt-out",async({page},info)=>{
  const database=disposableDatabaseUrl(process.env.PPW_M8_DATABASE_URL).href;
  const world="mpr4-legend-"+randomUUID();
  const db=postgresPool(database);
@@ -92,7 +92,7 @@ test("signed Legend discoveries play once for the opted-in manager",async({page}
    let settings=await profile();
    const autoplay=settings.getByRole("checkbox",{name:"Autoplay Legend discoveries"});
    const offers=settings.getByRole("checkbox",{name:"Offer milestone videos"});
-   await expect(autoplay).not.toBeChecked();
+   await expect(autoplay).toBeChecked();
    await offers.uncheck();
    await expect(autoplay).toBeDisabled();
    await offers.check();
@@ -137,29 +137,30 @@ test("signed Legend discoveries play once for the opted-in manager",async({page}
    await expect(reveal(malenko.name)).toHaveCount(0);
    expect(await seenRows()).toEqual([{legend_id:malenko.id,player_id:managerId}]);
 
-   // Same browser and origin, but a second player with the default off.
+   // A different player starts with their own preference and reveal.
+   // Save an explicit opt-out before the next discovery.
    await login(page,host.origin,rivalManagerId);
+   await expect(film).toBeVisible();
+   await film.getByRole("button",{name:"Skip cinematic"}).click();
    await expect(finale(malenko.name)).toBeVisible();
-   expect(filmRequests).toBe(requestsAfterFirstFilm);
+   await expect.poll(()=>filmRequests).toBeGreaterThan(requestsAfterFirstFilm);
    await finale(malenko.name).click();
    await expect(reveal(malenko.name)).toHaveCount(0);
    settings=await profile();
-   await expect(settings.getByRole("checkbox",{name:"Autoplay Legend discoveries"})).not.toBeChecked();
-   await settings.getByRole("checkbox",{name:"Autoplay Legend discoveries"}).check();
+   await settings.getByRole("checkbox",{name:"Autoplay Legend discoveries"}).uncheck();
    await settings.getByRole("button",{name:"‹ Back",exact:true}).click();
 
+   const requestsBeforeRaven=filmRequests;
    await certify(raven.id,4);
+   await page.reload();
+   await expect(finale(raven.name)).toBeVisible();
+   expect(filmRequests).toBe(requestsBeforeRaven);
    await page.emulateMedia({reducedMotion:"reduce"});
    await page.reload();
    await expect(finale(raven.name)).toBeVisible();
    await expect(reveal(raven.name)).toHaveAttribute("data-motion","reduced");
-   expect(filmRequests).toBe(requestsAfterFirstFilm);
+   expect(filmRequests).toBe(requestsBeforeRaven);
    await page.emulateMedia({reducedMotion:"no-preference"});
-   await page.evaluate(()=>localStorage.removeItem("test-reject-legend"));
-   await page.reload();
-   await expect(film).toBeVisible();
-   await expect.poll(()=>filmRequests).toBeGreaterThan(requestsAfterFirstFilm);
-   await film.getByRole("button",{name:"Skip cinematic"}).click();
    await expect(finale(raven.name)).toBeFocused();
    await finale(raven.name).click();
    await expect(reveal(raven.name)).toHaveCount(0);

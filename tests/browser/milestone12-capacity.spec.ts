@@ -72,7 +72,7 @@ test("a locked weekly capacity conflict waits for fresh consent from two signed 
    const approve=async(manager:Page)=>{
     await manager.getByRole("button",{name:"Check World status"}).tap();
     await expect(manager.getByText("WORLD PROCESSING",{exact:true})).toBeVisible();
-    await manager.getByText("Shared World readiness",{exact:true}).tap();
+    await manager.getByText("Booking conflict recovery",{exact:true}).tap();
     await manager.getByRole("button",{name:"Approve dark week for Atlas Wrestling"}).tap();
     await manager.getByRole("dialog",{name:"Approve a dark week?"}).getByRole("button",{name:"Approve dark week",exact:true}).tap();
     await expect(manager.getByRole("button",{name:"Withdraw approval for Atlas Wrestling"})).toBeVisible();
@@ -90,7 +90,7 @@ test("a locked weekly capacity conflict waits for fresh consent from two signed 
    const evidence=process.env.PPW_M8_EVIDENCE;
    if(evidence){
     await mkdir(evidence,{recursive:true});
-    await page.getByText("Shared World readiness",{exact:true}).scrollIntoViewIfNeeded();
+    await page.getByText("Booking conflict recovery",{exact:true}).scrollIntoViewIfNeeded();
     await page.screenshot({path:resolve(evidence,"locked-recovery-consent.png"),animations:"disabled"});
    }
    await page.goto(host.origin+"/#/admin");

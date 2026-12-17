@@ -15,11 +15,11 @@ import {authenticShowSeries} from "../domain/show-calendar.js";
 
 /** Trusted bootstrap only. No client manifests, user IDs, prices or overwrite path. */
 export async function importFoundingGenesis(pool:TransactionPool,raw:OriginalGenesisSource,
- selected:readonly [string,string],authorization:"CREATE_FRESH_FOUNDING_WORLD"){
+ selected:readonly [string,string],authorization:"CREATE_FRESH_FOUNDING_WORLD",worldId=raw.world.id){
  if(authorization!=="CREATE_FRESH_FOUNDING_WORLD")throw Error("Explicit fresh founding authorisation required");
  const {deriveFoundingGenesis}=await import("../../scripts/preview-founding-genesis.mjs");
  const {source,founders}=deriveFoundingGenesis(raw,selected);
- return insertGenesis(pool,source,founders);
+ return insertGenesis(pool,source,founders,worldId);
 }
 
 export function importOriginalGenesis(pool:TransactionPool,source:OriginalGenesisSource){
@@ -29,9 +29,11 @@ export function importOriginalGenesis(pool:TransactionPool,source:OriginalGenesi
 }
 
 async function insertGenesis(pool:TransactionPool,source:OriginalGenesisSource,
- founders?:ReturnType<typeof import("../../scripts/preview-founding-genesis.mjs").deriveFoundingGenesis>["founders"]){
+ founders?:ReturnType<typeof import("../../scripts/preview-founding-genesis.mjs").deriveFoundingGenesis>["founders"],worldId=source.world.id){
  // Verify the complete input BEFORE acquiring a PostgreSQL connection.
  const g=projectOriginalGenesis(source);
+ if(!/^[a-zA-Z0-9_.:-]{1,100}$/.test(worldId))throw Error("Invalid target World identity");
+ g.world.id=worldId;
  const canonical=g.people.length===CANONICAL_GENESIS_PLAYABLE_POPULATION&&g.promotions.length===13;
  const series=canonical?g.promotions.flatMap(p=>
   p.mode==="AI"?(authenticShowSeries(p.id,p.name,p.eventCadenceWeeks,g.world.majorEventIntervalWeeks)??[])

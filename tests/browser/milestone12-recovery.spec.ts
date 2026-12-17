@@ -89,19 +89,17 @@ test("signed managers settle sealed bids and mutually choose a dark week before 
    for(const manager of signers){
     await manager.reload();
     await manager.getByText("Shared World readiness",{exact:true}).tap();
-    for(const name of ["Crown Wrestling","Atlas Wrestling"]){
-     await manager.getByRole("button",{name:"Approve dark week for "+name}).tap();
-     await manager.getByRole("dialog",{name:"Approve a dark week?"}).getByRole("button",{name:"Approve dark week",exact:true}).tap();
-     await expect(manager.getByRole("button",{name:"Withdraw approval for "+name})).toBeVisible();
+    await expect(manager.getByRole("button",{name:/Approve dark week/})).toHaveCount(0);
+    const [,promotion,headers]=bookers.find(([signer])=>signer===manager)!;
+    for(const targetPromotionId of [promotionId,rivalPromotionId]){
+     const response=await card(manager,promotion,headers,"setSharedDarkWeek",{
+      targetPromotionId,approve:true,expectedRevision:Number((await world()).revision),
+      requestId:"manual-recovery-vote-"+promotion+"-"+targetPromotionId,
+     });
+     expect(await response.json()).toMatchObject({status:"APPLIED"});
     }
    }
-   await expect(signers[1]!.getByText("Both managers approved a dark week",{exact:true})).toHaveCount(2);
-   const evidenceDir=process.env.PPW_M8_EVIDENCE;
-   if(evidenceDir){
-    await mkdir(evidenceDir,{recursive:true});
-    await signers[1]!.getByText("Shared World readiness",{exact:true}).scrollIntoViewIfNeeded();
-    await signers[1]!.screenshot({path:resolve(evidenceDir,"mutual-dark-week.png"),animations:"disabled"});
-   }
+   expect(await world()).toMatchObject({week:4,phase:"OPEN"});
    await page.goto(host.origin+"/#/admin");
    await page.getByRole("button",{name:"Advance Week",exact:true}).tap();
    await page.getByRole("dialog",{name:"Advance the shared World?"}).getByRole("button",{name:"Advance Week",exact:true}).click();

@@ -36,7 +36,7 @@ function legendAutoplayEnabled(scope:CinematicScope){
   const saved=localStorage.getItem("ppw-legend-autoplay:"+key);
   if(saved!==null)return saved==="on";
  }catch{}
- return legendPreferences.get(key)??false;
+ return legendPreferences.get(key)??true;
 }
 function setLegendAutoplay(scope:CinematicScope,enabled:boolean){
  const key=scopeKey(scope);
@@ -288,6 +288,7 @@ export function cinematicPreferences(scope:CinematicScope){
     if(panel.isConnected&&fallback)notice.textContent="The film could not play. Your game is unchanged.";
    });
   });
+  preview.className="ppw-pulse-secondary";
   previews.append(preview);
  }
  const notice=el("p","ppw-cinematic-note");notice.setAttribute("role","status");

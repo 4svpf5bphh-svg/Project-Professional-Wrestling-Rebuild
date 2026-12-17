@@ -799,7 +799,11 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
   promotionId:session.overview.promotion.id,showId:"",
   csrfToken:session.csrfToken,
   onWorkspaceRead:method=>{if(activeMentor?.root===view)activeMentor.read(method);},
-  mentorSubscreen:(dialog,topic,trigger)=>{if(mentorOptions)mentorSubscreen(dialog,topic,trigger,mentorOptions);},
+  mentorSubscreen:(dialog,topic,trigger)=>{
+   if(mentorOptions)mentorSubscreen(dialog,topic,trigger,{
+    ...mentorOptions,active:()=>session===currentSession&&!drawerExpanded&&dialog.open&&dialog.isConnected,
+   });
+  },
   observeWorld:position=>session!==currentSession||!view.isConnected||observeWorld(position,view)};
  document.documentElement.dataset.ppwScreen=section;
  account.querySelector(".ppw-shell-brand strong")?.classList.toggle("ppw-home-promotion-name",section==="home");

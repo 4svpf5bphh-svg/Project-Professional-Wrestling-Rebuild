@@ -549,9 +549,9 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort,initialPane:Staff
    agendaItems.push({row:followUp,priority:needsAttention?0:1});
   }
   if(office.financialAdvice){
-   const finance=rowFor("finances");
+   const finance=el("section","ppw-staff-meeting-brief");
    const shortfall=office.financialAdvice.operatingRoom<0;
-   finance.append(el("summary","",rightHandLabel(activeRightHandCharacter(view?.rightHand),"Spending room")),
+   finance.append(el("h4","",rightHandLabel(activeRightHandCharacter(view?.rightHand),"Spending room")),
     el("p","",office.financialAdvice.summary));
    if(port.openBusiness)finance.append(button("Review spending policy",()=>port.openBusiness?.()));
    urgent ||= shortfall;

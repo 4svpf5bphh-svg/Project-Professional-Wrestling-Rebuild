@@ -54,7 +54,7 @@ export async function prepareDelegatedSameTermsRenewals(tx:SqlRows,
   JOIN ppw_promotions p ON p.world_id=c.world_id
    AND p.promotion_id=c.promotion_id AND p.lifecycle='ACTIVE'
   WHERE c.world_id=$1 AND c.status='SIGNED' AND c.founding_home_contract_id IS NULL
-   AND c.family<>'ONE_OFF'
+   AND c.family<>'ONE_OFF' AND c.contract_id NOT LIKE 'favour:%'
    AND c.start_week_index <= $2
    AND c.expires_week_index BETWEEN $2::integer AND $2::integer+2
    AND NOT EXISTS (${agreedNextTermSql("c")})

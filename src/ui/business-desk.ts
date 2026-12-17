@@ -188,7 +188,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
  }
  let spendingDraft:PromotionSpendingPlan|null=null,spendingBusy=false,spendingNotice="";
  let selectedBudget:BudgetRisk|null=null;
- let styleBusy=false,styleOpen=false;
+ let styleBusy=false;
  let styleReceipt:{requestId:string;fingerprint:string}|undefined;
  async function refresh(){
   loading=true;draw();
@@ -1173,9 +1173,8 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     "Your in-ring identity emerges from completed matches."));
    if(port.setHouseStyle){
     const style=view.houseStyle;
-    const panel=document.createElement("details");panel.className="ppw-business-standing-card ppw-house-style";
-    panel.open=styleOpen;panel.ontoggle=()=>{styleOpen=panel.open;};
-    panel.append(el("summary","","House style"));
+    const panel=el("section","ppw-business-standing-card ppw-house-style");
+    panel.append(el("h3","","House style"));
     const current=style?.current??BALANCED_HOUSE_STYLE;
     const styleDescriptions={workrate:"Technical execution",entertainment:"Recognisable stars",
      traditional:"Established stories",alternative:"Spectacle and risk"};

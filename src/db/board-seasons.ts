@@ -1,4 +1,5 @@
-import {applyWorldCommand} from "./world-commands.js";
+import {applyWorldCommand,canonicalCommandFingerprint} from "./world-commands.js";
+import {unsuspendedSql} from "./world-access-authorization.js";
 import type {TransactionPool} from "./transaction.js";
 import type {SqlRows} from "./world-operations.js";
 
@@ -31,6 +32,7 @@ export function setBoardMandate(pool:TransactionPool,input:{
 }){
  if(input.objective!==null&&!BOARD_OBJECTIVES.includes(input.objective))throw new Error("Choose a board mandate");
  return applyWorldCommand(pool,{...input,commandType:"SET_BOARD_MANDATE",requiresOpenWeek:true,
+  requestFingerprint:canonicalCommandFingerprint([input.promotionId,input.objective]),
   execute:async tx=>{
    const [owner]=await tx.query<{year:number;week:number;tier:string;distress:string|null;
     prior_confidence:number|null;audience:number|null}>(`
@@ -44,7 +46,8 @@ export function setBoardMandate(pool:TransactionPool,input:{
     LEFT JOIN ppw_board_seasons prior
      ON (prior.world_id,prior.promotion_id,prior.year)=(p.world_id,p.promotion_id,w.year-1)
     CROSS JOIN LATERAL (SELECT (${boardCrowdFormSql}) AS audience) form
-    WHERE w.world_id=$1`,[input.worldId,input.promotionId,input.playerId]);
+    WHERE w.world_id=$1 AND ${unsuspendedSql("c.world_id","c.player_id")}`,
+    [input.worldId,input.promotionId,input.playerId]);
    if(!owner)throw new Error("Only your promotion can choose its board mandate");
    if(input.objective===null){
     const withdrew=await tx.query(`UPDATE ppw_board_seasons SET status='WITHDRAWN'

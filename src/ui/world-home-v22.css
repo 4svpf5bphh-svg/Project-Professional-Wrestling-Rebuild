@@ -315,3 +315,7 @@ html[data-ppw-screen=backstage] body{background:#0b1724!important}
 #game .ppw-prep-adviser {margin:12px 0 17px}
 #game .ppw-prep-adviser .ppw-right-hand-button {min-height:44px}
 #game .ppw-prep-tools {margin-block-start:12px}
+#game .ppw-favour .ppw-pulse-secondary {
+ justify-self:start;min-height:44px;padding:9px 14px;border:1px solid #5987a3;
+ border-radius:11px;background:#1b354b;color:#edfaff;font-weight:750;
+}

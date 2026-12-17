@@ -9,8 +9,9 @@ import type {SqlRows} from "./world-operations.js";
 export type LegendVaultScope={worldId:string;promotionId:string;playerId:string};
 const valid=(s:string)=>typeof s==="string"&&s.length>0&&s.length<=200;
 async function assertVaultMember(tx:SqlRows,s:LegendVaultScope){
- const rows=await tx.query<{year:number;week:number}>(`
-  SELECT w.year,w.week FROM ppw_worlds w
+ const rows=await tx.query<{year:number;week:number;founding:boolean}>(`
+  SELECT w.year,w.week,EXISTS(SELECT FROM ppw_founding_promotions f
+   WHERE f.world_id=w.world_id) AS founding FROM ppw_worlds w
   JOIN ppw_promotion_controls c ON c.world_id=w.world_id
    AND c.player_id=$2 AND c.promotion_id=$3 AND c.active
   JOIN ppw_memberships m ON m.world_id=w.world_id AND m.player_id=c.player_id
@@ -53,7 +54,7 @@ export async function readLegendsVault(pool:TransactionPool,scope:LegendVaultSco
     // An account may own a card from another World. Keep a secret manager's
     // local identity shrouded until this World certifies the debut.
     const inCollection=collected.has(d.id)&&(isUnlocked||!managerOnly||d.visibility!=="SECRET");
-    const identified=isUnlocked||inCollection||d.visibility==="KNOWN";
+    const identified=isUnlocked||inCollection||(!world.founding&&d.visibility==="KNOWN");
     // Settlement owns milestone eligibility. A locked catalogue entry remains
     // identical when its hidden metric crosses the debut threshold.
     return {

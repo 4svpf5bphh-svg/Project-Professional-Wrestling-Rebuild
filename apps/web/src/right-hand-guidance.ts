@@ -38,7 +38,7 @@ function control(label:string,action:()=>void){
  return b;
 }
 function openBriefing(topic:GuidanceTopic,options:MentorOptions,trigger:HTMLElement,manual:boolean,parent?:HTMLDialogElement){
- if(!options.active()||document.querySelector(".ppw-mentor-dialog[open]")||
+ if(!options.active()||!trigger.isConnected||document.querySelector(".ppw-mentor-dialog[open]")||
   [...document.querySelectorAll("dialog[open]")].some(dialog=>dialog!==parent))return;
  const [title,brick,syble]=rightHandGuidance[topic];
  const dialog=document.createElement("dialog");
@@ -87,7 +87,11 @@ function openBriefing(topic:GuidanceTopic,options:MentorOptions,trigger:HTMLElem
   dialog.remove();
   if(trigger.isConnected)trigger.focus({preventScroll:true});
  },{once:true});
- (parent??document.body).append(dialog);dialog.showModal();
+ const closeWithParent=()=>dialog.close();
+ parent?.addEventListener("close",closeWithParent,{once:true});
+ dialog.addEventListener("close",()=>parent?.removeEventListener("close",closeWithParent),{once:true});
+ document.body.append(dialog);
+ dialog.showModal();
 }
 
 export function mentorVisit(root:HTMLElement,section:HostSection,options:MentorOptions,trigger:HTMLElement,input:{

@@ -21,7 +21,7 @@ export async function setContractExpiryInstruction(pool:TransactionPool,input:{
     JOIN ppw_memberships m ON m.world_id=owner.world_id AND m.player_id=owner.player_id AND m.status='ACTIVE'
     JOIN ppw_promotions p ON p.world_id=c.world_id AND p.promotion_id=c.promotion_id AND p.lifecycle='ACTIVE'
     WHERE c.world_id=$1 AND c.promotion_id=$2 AND c.contract_id=$3
-     AND c.status='SIGNED' AND c.family<>'ONE_OFF'
+     AND c.status='SIGNED' AND c.family<>'ONE_OFF' AND c.contract_id NOT LIKE 'favour:%'
      AND (w.year-1)*52+w.week-1 BETWEEN c.start_week_index AND c.expires_week_index
    `,[input.worldId,input.promotionId,input.contractId,input.playerId]);
    if(!contract)throw new Error("Current contract unavailable or promotion access denied");

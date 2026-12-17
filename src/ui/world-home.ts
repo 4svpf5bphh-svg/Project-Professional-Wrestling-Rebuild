@@ -366,11 +366,13 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
    const premium=office.guests.some(g=>g.terms.termWeeks===10);
    const guestNote="Home commitments come first. Check availability for your show date and confirm the card to reserve the appearance.";
    if(guest){
+    const actions=el("div","ppw-favour-actions");
+    if(port.openContract)actions.append(actionButton("ppw-pulse-secondary","View contract",
+     ()=>port.openContract!(guest.id,"favour:"+promotion.id+":"+guest.id)));
+    if(port.openWrestler)actions.append(actionButton("ppw-pulse-secondary","Open guest dossier",()=>port.openWrestler!(guest.id)));
     panel.append(el("strong","",guest.name+" · Signed"),
      el("p","","Three dates in Weeks 1–"+guest.terms.termWeeks+". Book them on your card when competition opens."),
-     ...(premium?[el("p","",guestNote)]:[]),
-     actionButton("","View contract",()=>port.openContract?.(guest.id,"favour:"+promotion.id+":"+guest.id)));
-    if(port.openWrestler)panel.append(actionButton("","Open guest dossier",()=>port.openWrestler!(guest.id)));
+     ...(premium?[el("p","",guestNote)]:[]),actions);
    }else{
     panel.append(el("p","",premium?adviser+" can bring in one guest for three dates over ten competitive weeks. Unused dates expire after Week 10. You can continue preparation without signing.":
      adviser+" can secure an optional guest for three dates over six weeks. Regular shows start in Weeks 1, 3 and 5. Unused dates expire after Week 6."));
@@ -525,9 +527,9 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
     "Agreement expired after Week 10."+(foundingGuest.remaining?" "+dates+" unused.":" All three dates used."):
     dates+" remaining through Week 10. Home commitments come first."));
    if(foundingGuest.expired){
-    if(port.openWrestler)guestPanel.append(actionButton("","View guest dossier",()=>port.openWrestler!(foundingGuest.personId)));
-   }else{
-    guestPanel.append(actionButton("","View guest agreement",()=>port.openContract?.(foundingGuest.personId,
+    if(port.openWrestler)guestPanel.append(actionButton("ppw-pulse-secondary","View guest dossier",()=>port.openWrestler!(foundingGuest.personId)));
+   }else if(port.openContract){
+    guestPanel.append(actionButton("ppw-pulse-secondary","View guest agreement",()=>port.openContract?.(foundingGuest.personId,
      "favour:"+promotion.id+":"+foundingGuest.personId)));
    }
    root.append(guestPanel);
@@ -552,28 +554,24 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
    root.append(deck);
   }
 
-  if(overview.sharedWeekReadiness?.length&&port.setSharedDarkWeek){
+  if(overview.sharedWeekReadiness?.length){
    const panel=el("details","panel ppw-home-recovery") as HTMLDetailsElement;
    const managers=overview.sharedWeekReadiness;
-   const unanimous=(manager:typeof managers[number])=>
-    manager.approvals===managers.length&&managers.every(voter=>voter.available);
-   const readyCount=managers.filter(manager=>
-    manager.scheduledOff||manager.ready||manager.submitted||(!overview?.sharedDarkRecovery&&unanimous(manager))).length;
+   const recovery=overview.sharedDarkRecovery&&port.setSharedDarkWeek;
+   const readyCount=managers.filter(manager=>manager.scheduledOff||manager.ready||manager.submitted).length;
    const summary=el("summary","ppw-home-recovery-summary");
-   summary.append(el("strong","","Shared World readiness"),
+   summary.append(el("strong","",recovery?"Booking conflict recovery":"Shared World readiness"),
     el("small","",readyCount+" of "+overview.sharedWeekReadiness.length+" promotions ready"));
    panel.append(summary);
    const feedback=el("p","ppw-home-small");feedback.setAttribute("role","status");
    for(const manager of managers){
     const row=el("div","ppw-home-recovery-row");
     row.append(el("strong","",manager.name),el("p","ppw-home-small",
-     manager.scheduledOff?"Scheduled off-week":overview.sharedDarkRecovery&&manager.approvals>0?
-     "Recovery votes saved. Current booking conflicts will be checked before recovery.":unanimous(manager)?(managers.length===2?"Both managers approved a dark week":"All managers approved a dark week"):manager.ready?"Card confirmed":
+     manager.scheduledOff?"Scheduled off-week":recovery&&manager.approvals>0?
+     "Recovery votes saved. Current booking conflicts will be checked before recovery.":manager.ready?"Card confirmed":
      !manager.available?"Manager unavailable":"Card needs attention"));
-    if(manager.approvedByYou||(!manager.scheduledOff&&!manager.confirmed&&
-     managers.every(voter=>voter.available)&&
-     ((bookingOpen&&!manager.ready&&!manager.submitted)||
-      (overview.sharedDarkRecovery&&(!manager.submitted||managers.length===2))))){
+    if(recovery&&(manager.approvedByYou||(!manager.scheduledOff&&!manager.confirmed&&
+     managers.every(voter=>voter.available)&&(!manager.submitted||managers.length===2)))){
      const approve=!manager.approvedByYou;
      const action=actionButton("primary",approve?"Approve dark week":"Withdraw approval",async()=>{
       if(approve&&!await confirmAction("All "+managers.length+" managers must agree. "+manager.name+
@@ -582,7 +580,7 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
       if(!action.isConnected)return;
       action.disabled=true;
       try{
-       const result=await port.setSharedDarkWeek!({targetPromotionId:manager.promotionId,approve,
+       const result=await recovery({targetPromotionId:manager.promotionId,approve,
         requestId:crypto.randomUUID(),expectedRevision:world.revision});
        const stale=(result as {status?:string}).status==="STALE";
        await load();

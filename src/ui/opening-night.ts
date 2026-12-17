@@ -99,7 +99,7 @@ export function openingNight(overview:PlayerWorldOverview,port:WorldHomePort,boo
   for(const category of ["TALENT","STAFF","BROADCAST","SPONSOR"] as const){
    const bids=opening.bids.filter(bid=>bid.category===category);
    const detail=el("details");
-   detail.open=category==="BROADCAST"||category==="TALENT";
+   detail.open=true;
    detail.append(el("summary",bidLabels[category]+(bids.length?" · "+bids.length:" · No bid")));
    if(bids.length){
     const list=el("ul");

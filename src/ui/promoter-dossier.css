@@ -12,7 +12,7 @@
 }
 .ppw-promoter-dossier::backdrop{background:rgba(4,8,16,.78)}
 .ppw-promoter-dossier[open]{gap:0}
-.ppw-promoter-dossier .ppw-promoter-dossier .ppw-promoter-dossier-head{
+.ppw-promoter-dossier > .ppw-promoter-dossier-head{
  position:sticky;top:0;z-index:1;
  display:grid;
  grid-template-columns:56px minmax(0,1fr) max-content;
@@ -52,7 +52,7 @@
  font-size:19px;
  line-height:1.18;
  color:#fff6e2;
- overflow-wrap:break-word;
+ overflow-wrap:anywhere;
 }
 .ppw-promoter-dossier-role{margin:0;font-size:12px;color:#c2d4e8;line-height:1.3}
 .ppw-promoter-dossier .ppw-promoter-dossier-close{min-height:44px;min-width:60px;padding:8px 12px;font-size:12px;white-space:nowrap;overflow-wrap:normal}
@@ -126,6 +126,6 @@
 .ppw-promoter-dossier-muted,.ppw-promoter-dossier-privacy{margin:0;font-size:11px;line-height:1.45;color:#93aec9}
 @media(max-width:375px){
  .ppw-promoter-dossier-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
- .ppw-promoter-dossier .ppw-promoter-dossier-head{grid-template-columns:46px minmax(0,1fr) max-content;gap:9px;padding:11px}
+ .ppw-promoter-dossier .ppw-promoter-dossier-head{grid-template-columns:46px minmax(0,1fr) max-content;gap:9px;padding:13px}
  .ppw-promoter-dossier-avatar{width:46px;height:46px;font-size:15px}
 }

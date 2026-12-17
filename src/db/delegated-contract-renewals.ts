@@ -28,7 +28,7 @@ function readTasks(tx:SqlRows,worldId:string,week:number){
   SELECT q.request_id,q.promotion_id,c.person_id,q.contract_id,q.strategy,
    q.max_weekly_guarantee::text,q.max_appearance_fee::text,manager.staff_id,w.seed::text,
    (owner.player_id IS NOT NULL AND membership.status='ACTIVE' AND company.lifecycle='ACTIVE'
-    AND c.status='SIGNED' AND c.family<>'ONE_OFF' AND person.status IN ('ACTIVE','INJURED')
+    AND c.status='SIGNED' AND c.family<>'ONE_OFF' AND c.contract_id NOT LIKE 'favour:%' AND person.status IN ('ACTIVE','INJURED')
     AND c.start_week_index=q.source_start_week_index
     AND $2 BETWEEN c.start_week_index AND c.expires_week_index
     AND NOT EXISTS (${agreedNextTermSql("c")})

@@ -1,3 +1,4 @@
+import {portraitProvenanceSql} from "./private-portraits.js";
 import {careerEpisodesSql,workingChangeSql,type CareerEpisode,type WorkingChange} from "./career-episodes.js";
 import {bookingEvidenceCtes,bookingUsageSql,MEANINGFUL_BOOKING_WEEKS} from "./meaningful-booking-sql.js";
 import {earnedBookingStanding,type BookingUsage} from "../domain/meaningful-booking.js";
@@ -39,7 +40,7 @@ type Person={
  championship_titles:string[]|null;
  person_id:string;name:string;status:string;booking_division:string|null;
  career_stage:string|null;biological_age:number|null;
- career_experience:number|null;development_aptitude:number|null;generated_talent:boolean;debut_week_index:number|null;
+ career_experience:number|null;development_aptitude:number|null;generated_talent:boolean;portrait_provenance:boolean;debut_week_index:number|null;
  popularity:number|null;recognition:number|null;
  momentum:number|null;overness:number;gimmick_reception:number;
  morale:number|null;in_ring_quality:number|null;
@@ -76,10 +77,13 @@ const authorised=async(tx:SqlRows,s:ProfileScope)=>{
   "SELECT w.year,w.week,w.revision,w.seed,EXISTS(SELECT FROM ppw_private_portraits image "+
   "WHERE image.world_id=w.world_id AND image.promotion_id=c.promotion_id AND image.person_id=$4 "+
   "AND image.tenure_id=c.tenure_id) AS private_portrait,"+
-  "(SELECT count(*)::int FROM ppw_private_portraits image WHERE image.world_id=w.world_id"+
+  "(SELECT count(*)::int FROM ppw_private_portraits image"+
+  " JOIN ppw_people person USING(world_id,person_id) WHERE image.world_id=w.world_id"+
+  ` AND ${portraitProvenanceSql("person")}`+
   " AND image.promotion_id=c.promotion_id AND image.tenure_id=c.tenure_id AND EXISTS"+
   " (SELECT FROM ppw_contracts rights WHERE rights.world_id=image.world_id AND rights.promotion_id=image.promotion_id"+
-  " AND rights.person_id=image.person_id AND rights.status='SIGNED')) AS portrait_slots_used,"+
+  " AND rights.person_id=image.person_id AND rights.status='SIGNED'"+
+  " AND (w.year-1)*52+w.week-1 BETWEEN rights.start_week_index AND rights.expires_week_index)) AS portrait_slots_used,"+
   "(w.phase='OPEN' AND w.next_lock_at>clock_timestamp()) AS can_edit"+
   " FROM ppw_worlds w JOIN ppw_promotion_controls c ON c.world_id=w.world_id"+
   " AND c.promotion_id=$2 AND c.player_id=$3 AND c.active"+
@@ -93,6 +97,7 @@ const authorised=async(tx:SqlRows,s:ProfileScope)=>{
 const personSql=(includeDossier=false)=>String.raw`
  SELECT p.person_id,p.name,p.status,p.booking_division,p.manager_only,p.wrestling_manager_skill,p.career_stage,
   p.biological_age,p.career_experience,p.development_aptitude,p.generated_talent,p.debut_week_index,
+  ${portraitProvenanceSql("p")} AS portrait_provenance,
   p.popularity,p.recognition,p.momentum,
   COALESCE(p.overness,COALESCE(p.popularity,50)*0.55+
     COALESCE(p.momentum,50)*0.45) AS overness,
@@ -382,8 +387,8 @@ export async function readWrestlerProfile(pool:TransactionPool,s:ProfileScope){
    WHERE world_id=$1 AND person_id=$2 ORDER BY revision DESC LIMIT 11`,
    [s.worldId,s.personId]);
   return {personId:p.person_id,name:p.name,division:p.booking_division,
-   ...(own&&auth.can_edit?{canSetPortrait:true,privatePortraitSlotsUsed:auth.portrait_slots_used}:{}),
-   ...(own&&auth.private_portrait?{privatePortrait:true}:{}),
+   ...(own&&p.portrait_provenance&&auth.can_edit?{canSetPortrait:true,privatePortraitSlotsUsed:auth.portrait_slots_used}:{}),
+   ...(own&&p.portrait_provenance&&auth.private_portrait?{privatePortrait:true}:{}),
    ...(p.wrestling_manager_skill!==null?{managerOnly:p.manager_only,managerSkill:p.wrestling_manager_skill}:{}),
    championships:normaliseCurrentTitles(p.championship_titles),
    status:p.status,careerStage:p.career_stage,
