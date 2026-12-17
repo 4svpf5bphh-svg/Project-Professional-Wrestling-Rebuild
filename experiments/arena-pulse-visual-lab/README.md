@@ -1,21 +1,21 @@
-# Arena Pulse Visual Experience Lab
+# Arena Pulse Visual Experience Lab V2
 
-A standalone browser playground for PPW. The eight demos run on fictional fixtures and approved artwork copied from this checkout.
+Download [the single-file V2 lab](preview/arena-pulse-v2.html) with GitHub’s **Download raw file** button. Save it and open it in a browser that runs local HTML. The [standalone static package](preview/arena-pulse-v2.zip) is the delivery for the isolated Vercel project.
 
-## Run the lab
+## Compare the two versions
 
-Download [the offline HTML](preview/arena-pulse-offline.html) and open it in a browser. On GitHub, use **Download raw file**. It contains the artwork, font, CSS and scripts. A restrictive file viewer may display source or block JavaScript. In that case, save the file and use a regular browser, or use an authorized static preview.
+Start in **Broadcast Studio**. Pick the world championship, switch to Cinematic PPV, and tap **Compare with V1**. The switch keeps your match, styling selections and current replay beat. Replay pauses so you can compare the shot. **Return to V2** brings back the new composition. The unmodified [original offline build](preview/arena-pulse-offline.html) also remains available.
 
-Use **Settings** to enable sound, reduce motion or set visual quality. The Arena Builder camera test records a short timed sample in the selected renderer. Run the same venue, camera, attendance and quality in both modes for a comparison. Keep the tab in the foreground.
+In **Watch Show**, play from the start or tap a segment. The grudge match, surprise appearance and championship finale are the most useful sequence to watch together. In **Arena Builder**, use the same camera, lighting, attendance and venue for both renderers. Run each test to completion with the tab in front. Change visual quality in **Settings**. Reduced motion suppresses timed camera movement.
 
-## Build and verify
+[Comparison gallery](v2-evidence/README.md) · [Creative and technical assessment](V2.md) · [Original assessment](ASSESSMENT.md)
 
-From this directory run `node build.mjs`. This copies the approved sources into `dist/media` and builds both `dist/index.html` and `dist/arena-pulse-offline.html`. Source assets are resolved relative to the repository. The build has zero package installs. Barlow Condensed 5.3.1 is bundled under the SIL Open Font License.
+## Build and test
 
-Run `node verify.mjs` from this directory with the repository's existing Playwright installation. Set `LAB_CHROMIUM` to a system Chromium executable if its bundled browser is unavailable. Set `LAB_WEBKIT=1` to include an installed Playwright WebKit. Set `LAB_CAPTURE=1` to write screenshots to `dist/evidence`.
+From this directory with the repository’s development tools installed, run `npm ci` for the lab-local Three.js dependency and `node build.mjs`. The build uses esbuild from the repository’s Vite toolchain. It creates the site at `dist/index.html`, adjacent media, plates, renderer and licences, and the optional portable file at `dist/arena-pulse-v2.html`. The Three.js module is loaded on demand. The standalone HTML embeds the module and all images.
 
-## Prepare an iPhone preview
+Run `node verify.mjs` with Playwright Chromium installed. Set `LAB_CHROMIUM` to use an available system executable. Set `LAB_CAPTURE=1` for images in `dist/evidence`. `LAB_WEBKIT=1` adds a Playwright WebKit run when installed. The committed WebP camera plates allow normal builds without GPU access. To regenerate them after changing geometry, run `node bake.mjs` with a WebGL2-capable Chromium and the repository's Sharp dependency. Barlow Condensed uses the SIL Open Font License. Three.js uses MIT.
 
-After owner approval, extract the [static package](preview/arena-pulse-static.zip) on an isolated HTTPS static host and point its document root at the extracted package. It contains an `index.html` and its adjacent `media/` directory. Allow compression for HTML and revalidation on the HTML and media paths. Use an access-controlled preview if these PPW assets should stay private. On iPhone, open the preview URL in Safari, enable sound inside the lab, and compare both Arena Builder renderers at the same settings. Keep the PPW production domain, deployment configuration and databases outside the preview.
+## Isolated preview handoff
 
-[Assessment and measurements](ASSESSMENT.md) · [Screenshots](evidence/README.md)
+After separate authorization, extract the V2 ZIP and use its root as static output in the existing isolated preview project. The archive contains only the site and licences. Serve JavaScript with a JavaScript MIME type. Revalidate the HTML, module and stable media paths on release. A short cache lifetime and ETags allow repeat visits to reuse unchanged assets. The lab needs no secrets, functions, database or authentication configuration. Check playback, full-screen availability, audio unlocking and thermal behavior on the target iPhone.

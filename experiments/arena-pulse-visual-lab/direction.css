@@ -236,3 +236,7 @@
   .story-5 .desk-cast,.story-6 .desk-cast{bottom:8%}
   .story-5 .desk-copy,.story-6 .desk-copy{width:43%}
 }
+
+/* The second line continues the interview without replaying the entrance. */
+.is-playing .episode.follow-up :is(.feature,.caption,.rig i,.house){animation:none}
+.is-playing .episode.follow-up .reaction{animation:lower-in .22s both}

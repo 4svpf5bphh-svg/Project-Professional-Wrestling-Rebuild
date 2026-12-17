@@ -94,7 +94,7 @@ function episodeV2() {
   if(item.teams&&!beat) return packageScene({...item,promotion:show.promotion,title:item.kind,main:false,stipulation:item.title},item.belt?1:0,false,'COLLISION • '+(segment+1)+' / 8');
   if(item.person) {
     const interview=segment===3;
-    return '<div class="episode '+(interview?'interview':'return')+'">'+
+    return '<div class="episode '+(interview?'interview':'return')+(beat?' follow-up':'')+'">'+
       (interview?img(art+'backstage.webp','','venue-art'):plates(1,1))+lightRig()+bug+
       '<div class="feature">'+cutout(item.person)+'</div>'+titleCard(item.kind,item.person.name,beat?item.moment:item.title)+
       (beat?'<div class="reaction">'+esc(item.crowd)+'</div>':'')+'</div>';

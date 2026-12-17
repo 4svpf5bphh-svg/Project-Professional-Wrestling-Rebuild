@@ -1,0 +1,44 @@
+Built V2 with lazy Three.js and 34 approved source assets
+{
+  "label": "chromium",
+  "samples": [
+    {
+      "quality": "medium",
+      "measured": "Three.js · 48 frames · 11.9 fps window · 1.95 ms/frame CPU",
+      "display": "Three.js · 891×482 · 30 fps target · scaled"
+    },
+    {
+      "quality": "medium",
+      "measured": "Layered 2.5D · 121 frames · 30.1 fps window · 0.07 ms/frame CPU",
+      "display": "Layered 2.5D · 30 fps target"
+    },
+    {
+      "quality": "high",
+      "measured": "Three.js · 21 frames · 5.2 fps window · 4.10 ms/frame CPU",
+      "display": "Three.js · 1382×748 · 60 fps target · scaled"
+    },
+    {
+      "quality": "high",
+      "measured": "Layered 2.5D · 241 frames · 60.0 fps window · 0.07 ms/frame CPU",
+      "display": "Layered 2.5D · 60 fps target"
+    }
+  ],
+  "browserVersion": "156.0.8078.79",
+  "cold": {
+    "entries": 13,
+    "bodyBytes": 944933,
+    "transferBytes": 948833
+  },
+  "warm": {
+    "entries": 13,
+    "bodyBytes": 944933,
+    "transferBytes": 0
+  },
+  "advanced": "3D · 76 frames · 30 fps window · 0.24 ms/frame CPU",
+  "lightweight": "2D · 76 frames · 30 fps window · 0.20 ms/frame CPU",
+  "twoDPlate": "LAYERED 2D · 1238×520 · 10,998 TRIANGLES · 1.0 MS CPU · PLATE 72.3 MS",
+  "recovery": "verified",
+  "staticHtml": 187872,
+  "gzipHtml": 86260,
+  "portableHtml": 5992001
+}
