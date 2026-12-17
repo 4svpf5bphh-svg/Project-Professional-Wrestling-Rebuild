@@ -72,7 +72,7 @@ export function cardActionDomain(method:string):
   return "business";
  return "general";
 }
-export type DeskErrorCode="CHALLENGE_PREPARATION"|"CHALLENGE_UNAVAILABLE"|"CONTRACT_PREPARATION"|"KP_BALANCE"|"ALREADY_OWNED"|"ART_PENDING"|"LEGEND_LOCKED"|
+export type DeskErrorCode="CHALLENGE_PREPARATION"|"CHALLENGE_UNAVAILABLE"|"CONTRACT_PREPARATION"|"KP_RETIRED"|"KP_BALANCE"|"ALREADY_OWNED"|"ART_PENDING"|"LEGEND_LOCKED"|
  "FAVOUR_UNAVAILABLE"|"FAVOUR_FINAL"|"RENEWAL_ARRANGED"|"RENEWAL_VETO"|"RENEWAL_MANUAL"|"CONTRACT_EXPIRED"|"STORY_CHANGED"|
  "OFFER_PENDING"|"OFFER_OVERLAP"|"OFFER_MINIMUM"|"OFFER_START"|
  "OFFER_CAPACITY"|"OFFER_TERMS"|"RENEWAL_SOURCE"|"CAREER_PROJECT"|
@@ -138,6 +138,7 @@ export function deskErrorCode(message:string,method:string):DeskErrorCode|null{
  if(method==="saveCareerProject"&&/career approach|career project slots|project is no longer open/i.test(message))return "CAREER_PROJECT";
  if(method==="chooseBackstageStoryFollowUp"&&/story chapter can no longer|already received a reply|storyline has already/i.test(message))return "STORY_CHANGED";
  if(domain!=="kayfabe"&&domain!=="legends")return null;
+ if(message==="Kayfabe receipt was retired by the beta KP reset")return "KP_RETIRED";
  if(/not enough Kayfabe Points/i.test(message))return "KP_BALANCE";
  if(/already own.*(?:card|style)|already own this legend/i.test(message))return "ALREADY_OWNED";
  if(/artwork.*cleared|card is not yet available/i.test(message))return "ART_PENDING";
@@ -146,6 +147,7 @@ export function deskErrorCode(message:string,method:string):DeskErrorCode|null{
 }
 export function deskErrorMessage(code:unknown):string|null{
  const map:Record<DeskErrorCode,string>={
+  KP_RETIRED:"This transaction belongs to the previous KP balance. Open your wallet for the current balance.",
   KP_BALANCE:"Not enough Kayfabe Points. Earn more from certified shows and try again.",
   ALREADY_OWNED:"You already own this collectible or style. Check your personal collection.",
   ART_PENDING:"This collectible is awaiting approved artwork and cannot be purchased yet.",

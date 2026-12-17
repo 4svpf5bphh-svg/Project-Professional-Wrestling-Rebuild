@@ -103,7 +103,7 @@ async function hostAccess(pool:TransactionPool,cfg:InviteConfig,actor:AccessSess
 }
 // These cold/default reads and commands already have stable round-trip budgets.
 const inlineReadMethods=new Set(["notebook","industryNews","business","planner","staff","ratingsChallenges","previewRestructure"]);
-const inlineCommandMethods=new Set(["confirmPromoterStatement","setSpendingPlan","setFeaturedAct","setSportingGoal",
+const inlineCommandMethods=new Set(["setRightHandGuidance","confirmPromoterStatement","setSpendingPlan","setFeaturedAct","setSportingGoal",
  "setBoardMandate","signCommercial","requestBroadcastDay","setHouseStyle"]);
 const invitationId=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 function sameOrigin(req:Request){

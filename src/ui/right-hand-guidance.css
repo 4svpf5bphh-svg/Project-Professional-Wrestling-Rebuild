@@ -1,0 +1,45 @@
+.ppw-mentor-dialog {
+ box-sizing: border-box;
+ width: min(27rem,calc(100% - 1.5rem));
+ max-height: 80dvh;
+ overflow: auto;
+ overscroll-behavior: contain;
+ border: 1px solid #628295;
+ border-radius: 16px;
+ padding: 1rem;
+ background: #132033;
+ color: #f1f5fb;
+}
+.ppw-mentor-dialog::backdrop { background: #040b16c9; }
+.ppw-mentor-dialog header { display: flex; align-items: center; gap: .7rem; }
+.ppw-mentor-dialog header p { margin: 0 0 .2rem; color: #8ce2f5; font-size: .85rem; font-weight: 700; }
+.ppw-mentor-dialog h2 { margin: 0; font-size: 1.2rem; line-height: 1.15; }
+.ppw-mentor-dialog img {
+ width: 49px; height: 60px; flex: 0 0 49px;
+ border-radius: 9px; object-fit: cover;
+}
+.ppw-mentor-dialog > p { margin: .8rem 0; line-height: 1.48; }
+.ppw-mentor-dialog [role=alert] { color: #ffd08e; }
+.ppw-mentor-actions { display: flex; flex-wrap: wrap; gap: .45rem; }
+.ppw-mentor-actions > button { min-height: 44px; }
+.ppw-mentor-actions > button:first-child { background: #92e2f1; color: #0c2130; border-color: #92e2f1; }
+.ppw-mentor-dialog :focus-visible { outline: 2px solid #ffce74; outline-offset: 3px; }
+#account .ppw-shell-assistance { min-width: 44px; min-height: 44px; font-weight: 850; }
+#account .ppw-shell-assistance[hidden] { display: none; }
+.ppw-guidance-setting { display: flex; align-items: center; gap: .65rem; min-height: 44px; }
+.ppw-guidance-setting input { width: 20px; height: 20px; margin: 0; }
+.ppw-mentor-actions > button,.ppw-relations header > .ppw-right-hand-button {
+ appearance: none;
+ cursor: pointer;
+ font: inherit;
+ font-size: .875rem;
+ font-weight: 750;
+ min-height: 44px;
+ padding: .5rem .75rem;
+ color: #edfaff;
+ border: 1px solid #507a94;
+ border-radius: 9px;
+ background: #1b354b;
+}
+.ppw-mentor-actions > button:first-child { background: #92e2f1; color: #0c2130; border-color: #92e2f1; }
+.ppw-mentor-actions > button:disabled { cursor: wait; opacity: .72; }

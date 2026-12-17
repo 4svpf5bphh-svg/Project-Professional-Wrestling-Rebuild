@@ -1,3 +1,5 @@
+import {isGuidanceTopic} from "../domain/right-hand-guidance.js";
+import {saveRightHandGuidance} from "../db/right-hand-guidance.js";
 import {callInFavour} from "../db/founding-preparation.js";
 import {previewHeadBooker} from "../db/head-booker.js";
 import {readNotebook} from "../db/bookers-notebook-sql.js";
@@ -100,6 +102,14 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
   if(!isRightHandCharacter(p.character)||typeof p.editorialOptIn!=="boolean")
    throw Error("Invalid assistant preference");
   return saveRightHandPreference(context.pool,partnerScope,{character:p.character,editorialOptIn:p.editorialOptIn});
+ }
+ if(method==="setRightHandGuidance"){
+  const scope=[context.pool,worldId,context.actor.playerId,promotionId] as const;
+  if(typeof p.enabled==="boolean"&&p.topic===undefined&&p.decision===undefined)
+   return saveRightHandGuidance(...scope,{enabled:p.enabled});
+  if(p.enabled===undefined&&isGuidanceTopic(p.topic)&&(p.decision==="read"||p.decision==="dismissed"))
+   return saveRightHandGuidance(...scope,{topic:p.topic,decision:p.decision});
+  throw new Error("Invalid Right Hand guidance preference");
  }
  if(method==="rightHandHistory")return readRightHandHistory(context.pool,partnerScope);
  if(method==="rightHandResults")return readRightHandResults(context.pool,partnerScope,id("showId"));

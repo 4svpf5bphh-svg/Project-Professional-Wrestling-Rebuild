@@ -17,6 +17,10 @@ import {derivePromoterAchievements,EMPTY_PROMOTER_COUNTERS,
  type PromoterAchievementCounters,type AchievementMetric}
  from "../domain/promoter-achievements.js";
 
+export const kpPublicationEligibleSql=(issue:string,player:string)=>`NOT EXISTS(
+ SELECT FROM ppw_kp_account_resets reset WHERE reset.player_id=${player}
+  AND coalesce(${issue}.published_at,'-infinity'::timestamptz)<=reset.completed_at)`;
+
 export const KP_WEEKLY_AWARD=100;
 export const KP_STAFF_ALIAS_COST=350;
 export const KP_CREATE_TALENT_COST=3000;
@@ -176,8 +180,8 @@ export async function readKayfabeWorkspace(pool:TransactionPool,s:KpScope){
    WHERE e.world_id=$1 AND e.promotion_id=$2 AND e.status='ACTIVE'
    ORDER BY e.role LIMIT 8`,[s.worldId,s.promotionId,s.playerId]);
   const achievementData=await queryPromoterCounters(tx,s);
-  const weeks=await tx.query<{year:number;week:number;played:boolean;claimed:boolean;daily_claimed:boolean}>(`
-   SELECT n.year,n.week,
+  const weeks=await tx.query<{year:number;week:number;played:boolean;claimed:boolean;daily_claimed:boolean;eligible:boolean}>(`
+   SELECT n.year,n.week,${kpPublicationEligibleSql("n","$3")} AS eligible,
     EXISTS(SELECT 1 FROM ppw_completed_shows c
      WHERE c.world_id=n.world_id AND c.promotion_id=$2
       AND c.year=n.year AND c.week=n.week) AS played,
@@ -198,8 +202,9 @@ export async function readKayfabeWorkspace(pool:TransactionPool,s:KpScope){
    lifetimeSpent:Number(money?.lifetime_spent??0),worldYear:world.year,week:world.week,
    promotionName:world.name,weeklyAward:KP_WEEKLY_AWARD,
    claim:last?{year:last.year,week:last.week,played:last.played,
-    eligible:last.played&&!last.claimed&&!last.daily_claimed,
-    alreadyClaimed:last.claimed,dailyCapReached:last.daily_claimed}:null,
+    eligible:last.played&&last.eligible&&!last.claimed&&!last.daily_claimed,
+    alreadyClaimed:last.claimed,dailyCapReached:last.daily_claimed,
+    ...(!last.eligible?{beforeBetaReset:true as const}:{})}:null,
    entitlements:items.map(i=>i.sku),activeBrand:style[0]?.style??null,
    activeBadge:achievementData.activeBadge,
    activeEventPoster:eventPosterByStyle(money?.event_poster)?.style??null,
@@ -219,13 +224,14 @@ export async function claimKayfabeWeek(pool:TransactionPool,s:KpScope){
  return withWorldTransaction(pool,async tx=>{
   await assertOwner(tx,s);
   const balance=await lockWallet(tx,s.playerId);
-  const last=await tx.query<{year:number;week:number;played:boolean}>(`
-   SELECT n.year,n.week,EXISTS(SELECT 1 FROM ppw_completed_shows c
+  const last=await tx.query<{year:number;week:number;played:boolean;eligible:boolean}>(`
+   SELECT n.year,n.week,${kpPublicationEligibleSql("n","$3")} AS eligible,EXISTS(SELECT 1 FROM ppw_completed_shows c
     WHERE c.world_id=n.world_id AND c.promotion_id=$2
      AND c.year=n.year AND c.week=n.week) AS played
    FROM ppw_world_news_weeks n WHERE n.world_id=$1
-   ORDER BY n.year DESC,n.week DESC LIMIT 1`,[s.worldId,s.promotionId]);
+   ORDER BY n.year DESC,n.week DESC LIMIT 1`,[s.worldId,s.promotionId,s.playerId]);
   if(!last[0]?.played)return {awarded:0,balance,reason:"No completed certified show for your promotion"};
+  if(!last[0].eligible)return {awarded:0,balance,reason:"This publication predates your beta KP reset"};
   const grants=await tx.query<{amount:number}>(`
    INSERT INTO ppw_kp_week_grants(player_id,world_id,year,week,amount)
    VALUES($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING RETURNING amount`,
@@ -245,12 +251,13 @@ export async function applyKayfabeAction(pool:TransactionPool,s:KpScope,action:K
  return withWorldTransaction(pool,async tx=>{
   const owner=await assertOwner(tx,s),balance=await lockWallet(tx,s.playerId);
   const hash=createHash("sha256").update(JSON.stringify(action)).digest("hex");
-  const old=await tx.query<{kind:string;payload_hash:string;outcome:Record<string,unknown>}>(`
-   SELECT kind,payload_hash,outcome FROM ppw_kp_receipts
+  const old=await tx.query<{kind:string;payload_hash:string;outcome:Record<string,unknown>;retired_by_reset:string|null}>(`
+   SELECT kind,payload_hash,outcome,retired_by_reset FROM ppw_kp_receipts
    WHERE player_id=$1 AND request_id=$2`,[s.playerId,action.requestId]);
   if(old.length){
    if(old[0]!.kind!==action.kind||old[0]!.payload_hash!==hash)
     throw new Error("Kayfabe request ID was used for a different action");
+   if(old[0]!.retired_by_reset)throw new Error("Kayfabe receipt was retired by the beta KP reset");
    return {replayed:true,...old[0]!.outcome};
   }
   let price=0,outcome:Record<string,unknown>={};

@@ -1,3 +1,7 @@
+## MPR11.4 integrated Opening Night and new-manager guidance
+
+Added signed first-visit guidance in both adviser voices, persistent account-scoped preferences and manual help. Prepared a digest-confirmed offline KP reset with private backups, preserved grant guards and retired purchase receipts. The disposable rehearsal retained the other manager’s KP and shared show, roster and contract history. Local verification includes repeat migrations 0251–0253, authentic fresh and legacy preparation, earned rewards after reset, and the unchanged mobile read budget. Both hosted workflows exercise the integrated candidate. [Evidence](multiplayer-start/MPR11-4-EVIDENCE.md) · [KP runbook](multiplayer-start/BETA-KP-RESET.md)
+
 ## MPR11.4 single preparation lock and Opening Night
 
 Fresh founders now settle one shared sealed window before Week 1. A released preparation 2 save settles its remaining obligations without replaying its paid first period. The unchanged founder payroll formula charges fixed overhead, eligible guarantees and existing staff once. The cash difference from the released two-period path is one period of those same commitments. Public news shares confirmed signings and commercial announcements. The private debrief contains each founder’s own decisions, and the existing certification gate continues to control results and KP. Two authentic and legacy PostgreSQL cases passed. Integrated signed captures and hosted verification follow the remaining workstreams.

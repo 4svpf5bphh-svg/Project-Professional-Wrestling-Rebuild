@@ -4,6 +4,7 @@
  */
 import {postgresPool} from "../src/db/postgres.js";
 import {withWorldTransaction} from "../src/db/transaction.js";
+import {advancePreparation} from "../src/db/founding-preparation.js";
 import {lockWorldWeek} from "../src/db/world-lock.js";
 import {inspectWorldResolutionReadiness,planNextWorldResolutionAction,
  driveWorldResolution} from "../src/db/world-resolution-pipeline.js";
@@ -54,6 +55,12 @@ async function main(){
    configuredWorld:process.env.PPW_PLAYTEST_WORLD_ID,
    actualHost:parsed.hostname
   },clock);
+  if(before.preparation){
+   const opening=await advancePreparation(db.pool,args.worldId,before.preparation.week,clock.revision,true);
+   if(opening.status==="STALE")throw new Error("World changed before the preparation deadline lock");
+   console.log(JSON.stringify({status:"OPENING_NIGHT",year:1,week:1,phase:"OPEN"}));
+   return;
+  }
   const resolutionId=oneShotResolutionId(args.worldId,clock.year,clock.week);
   if(clock.phase==="OPEN"){
    const lock=await lockWorldWeek(db.pool,{

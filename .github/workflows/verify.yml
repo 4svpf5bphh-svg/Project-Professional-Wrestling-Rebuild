@@ -1130,6 +1130,14 @@ jobs:
           psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0249_founding_preparation.sql
           psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0250_premium_founding_favour.sql
           psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0250_premium_founding_favour.sql
+      - name: Rehearse Opening Night, private guidance and beta KP migrations twice
+        env:
+          PGPASSWORD: ppw_test
+        run: |
+          for migration in db/migrations/025[1-3]_*.sql; do
+            psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f "$migration"
+            psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f "$migration"
+          done
       - name: Play the signed business and multiplayer journeys against disposable PostgreSQL
         env:
           PGPASSWORD: ppw_test

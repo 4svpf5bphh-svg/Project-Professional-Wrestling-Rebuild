@@ -137,6 +137,7 @@ export function mountKayfabeDesk(root:HTMLElement,port:KayfabePort){
     el("p","ppw-kp-muted",last.alreadyClaimed?
      "Already collected for this completed week.":
      !last.played?"No completed show by your promotion that week.":
+     last.beforeBetaReset?"This show predates your beta KP balance.":
      last.dailyCapReached?"You have reached today's account-wide limit.":
      "Certified show reward available."));
    grant.append(btn("Claim "+format(view.weeklyAward),

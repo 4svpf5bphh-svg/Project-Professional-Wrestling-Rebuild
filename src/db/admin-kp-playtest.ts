@@ -13,7 +13,7 @@ export async function readPlaytestKp(pool:TransactionPool,worldId:string,playerI
   const rows=await tx.query<{balance:string;granted:boolean}>(`
    SELECT COALESCE(w.balance,0)::text AS balance,
     EXISTS(SELECT 1 FROM ppw_kp_playtest_grants g
-      WHERE g.world_id=$1 AND g.player_id=$2) AS granted
+      WHERE g.world_id=$1 AND g.player_id=$2) OR EXISTS(SELECT FROM ppw_kp_account_resets r WHERE r.player_id=$2) AS granted
    FROM ppw_promotion_controls c
    JOIN ppw_memberships m ON m.world_id=c.world_id
     AND m.player_id=c.player_id AND m.status='ACTIVE'
@@ -37,10 +37,10 @@ export async function grantPlaytestKp(pool:TransactionPool,worldId:string,player
    SELECT balance::text FROM ppw_kp_wallets WHERE player_id=$1 FOR UPDATE`,[playerId]);
   const balance=Number(current[0]?.balance);
   if(!Number.isSafeInteger(balance)||balance<0)throw new Error("Invalid wallet");
-  const receipt=await tx.query<{amount:string}>(`
-   SELECT amount::text FROM ppw_kp_playtest_grants
-   WHERE world_id=$1 AND player_id=$2`,[worldId,playerId]);
-  if(receipt.length)return {balance,credited:0,alreadyGranted:true,target:TARGET};
+  const [guard]=await tx.query<{granted:boolean}>(`
+   SELECT EXISTS(SELECT FROM ppw_kp_playtest_grants WHERE world_id=$1 AND player_id=$2)
+    OR EXISTS(SELECT FROM ppw_kp_account_resets WHERE player_id=$2) AS granted`,[worldId,playerId]);
+  if(guard!.granted)return {balance,credited:0,alreadyGranted:true,target:TARGET};
   const credited=Math.max(0,TARGET-balance);
   await tx.query(`
    INSERT INTO ppw_kp_playtest_grants(world_id,player_id,previous_balance,amount)

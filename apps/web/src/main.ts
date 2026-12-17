@@ -1,3 +1,5 @@
+import {mentorVisit,mentorSubscreen} from "./right-hand-guidance.js";
+import type {GuidanceAction,GuidancePreferences} from "../../../src/domain/right-hand-guidance.js";
 import {chooseRightHand,setActiveRightHand,showRightHandHistory} from "../../../src/ui/right-hand.js";
 import type {RightHandBrief,RightHandPreference} from "../../../src/domain/right-hand.js";
 import {mountWorldHomePage} from "../../../src/web/home-browser.js";
@@ -56,6 +58,7 @@ import {formatDollars} from "../../../src/ui/money-format.js";
 import {confirmAction} from "../../../src/ui/confirm-action.js";
 
 type SessionView={
+ guidance?:GuidancePreferences;
  accessGeneration?:number;controlTenure?:string|null;
  worldId:string;playerId:string;ownerName?:string|null;csrfToken:string;
  overview:PlayerWorldOverview;
@@ -723,9 +726,18 @@ function showFirstShowGuideFor(promotionId:string){
  const {year,week}=session.overview.world;
  if(!readGuide(key))storeGuide(key,{start:(year-1)*52+week,visited:[],done:false});
 }
+let activeMentor:ReturnType<typeof mentorVisit>=null;
+function saveGuidance(current:SessionView,action:GuidanceAction){
+ const call=createCardClient({worldId:current.worldId,promotionId:current.overview.promotion!.id,
+  showId:"",csrfToken:current.csrfToken});
+ return call("setRightHandGuidance",action).then(saved=>{current.guidance=saved as GuidancePreferences;});
+}
+
 function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
  if(!session?.overview?.promotion)return;
  const currentSession=session,promotion=session.overview.promotion;
+ activeMentor?.stop();activeMentor=null;
+ for(const dialog of document.querySelectorAll<HTMLDialogElement>(".ppw-mentor-dialog[open]"))dialog.close();
  closeCinematic();closeAccountProfile();
  for(const dialog of document.querySelectorAll<HTMLDialogElement>(
   "#game dialog[open], body > dialog:is(.ppw-choice-dialog,.ppw-v22-sort-sheet,.ppw-v22-compare-dialog,.ppw-right-hand-dialog)[open]"))
@@ -770,9 +782,24 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
  pendingBackstageThread=null;
  clearLegendRevealPortal();
  document.querySelectorAll(".ppw-profile-overlay").forEach(overlay=>overlay.remove());
+ const help=account.querySelector<HTMLButtonElement>(".ppw-shell-assistance");
+ const character=promotion.rightHand?.character;
+ const mentorOptions=character?{
+  character,preferences:()=>currentSession.guidance??{},save:(action:GuidanceAction)=>saveGuidance(currentSession,action),
+  active:()=>session===currentSession&&!drawerExpanded&&readHostSection(location.hash)===section,
+ }:null;
+ const installMentor=(root:HTMLElement,ready=false)=>{
+  const drillDown=section==="card"||location.hash===plannerCardHash||!!backstageThread||
+   section==="results"&&!!readResultsHistory(history.state,currentSession.worldId,promotion.id);
+  activeMentor=help&&mentorOptions?mentorVisit(root,section,mentorOptions,help,
+   {ready,manualOnly:drillDown,preparing:()=>!!currentSession.overview.world.preparationWeek}):null;
+  if(help)help.hidden=!activeMentor;
+ };
  const scope:CardSessionScope={worldId:session.worldId,playerId:session.playerId,
   promotionId:session.overview.promotion.id,showId:"",
   csrfToken:session.csrfToken,
+  onWorkspaceRead:method=>{if(activeMentor?.root===view)activeMentor.read(method);},
+  mentorSubscreen:(dialog,topic,trigger)=>{if(mentorOptions)mentorSubscreen(dialog,topic,trigger,mentorOptions);},
   observeWorld:position=>session!==currentSession||!view.isConnected||observeWorld(position,view)};
  document.documentElement.dataset.ppwScreen=section;
  account.querySelector(".ppw-shell-brand strong")?.classList.toggle("ppw-home-promotion-name",section==="home");
@@ -784,6 +811,7 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
   const view=worldWorkspace.root;
   view.setAttribute("aria-label",HOST_SECTIONS.find(entry=>entry.id===section)!.label);
   worldWorkspace.mounted.navigate(location.hash);
+  installMentor(view,section!=="news");
   restoreHostScroll(view,priorScroll);if(moveFocus)view.focus({preventScroll:true});return;
  }
  worldWorkspace=null;
@@ -791,12 +819,14 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
   const view=businessWorkspace.root;
   view.setAttribute("aria-label",HOST_SECTIONS.find(entry=>entry.id===section)!.label);
   businessWorkspace.mounted.navigate(desks.businessPaneForHash(location.hash));
+  installMentor(view,true);
   restoreHostScroll(view,priorScroll);if(moveFocus)view.focus({preventScroll:true});return;
  }
  businessWorkspace=null;
  const retained=hostVisit?retainedVisits.get(hostVisit.id):undefined;
  if(retained&&retained.section===section&&retained.scope===hostVisit?.scope&&!backstageThread){
   game.replaceChildren(retained.root);
+  installMentor(retained.root,true);
   restoreHostScroll(retained.root,priorScroll);
   if(moveFocus)retained.root.focus({preventScroll:true});
   return;
@@ -813,6 +843,7 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
  // Mount synchronously. Native document transitions can retain old page
  // snapshots above new buttons during rapid mobile navigation.
  game.replaceChildren(view);
+ installMentor(view,section==="settings"||section==="home"&&!!initialOverview||section==="notifications");
  if(!reduced&&section!=="card")view.classList.add("ppw-route-arrive");
  const back=()=>returnToPreviousScreen();
  const openShowtime=session.canManualAdvance?()=>openSection("admin"):undefined;
@@ -913,6 +944,18 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
     el("p","","AI advice is included when available. Your own promotion's advice stays separate from other managers."),
     button(promotion.rightHand?"Change assistant preference":"Choose your right hand",chooseAssistant));
    if(promotion.rightHand)assistant.append(button("Past briefings",openAssistantHistory));
+   const helpSetting=el("label","ppw-guidance-setting");
+   const toggle=document.createElement("input");toggle.type="checkbox";toggle.checked=currentSession.guidance?.enabled!==false;
+   const settingError=el("p");settingError.setAttribute("role","alert");
+   helpSetting.append(toggle,document.createTextNode("Automatic Right Hand briefings"));
+   assistant.append(helpSetting,settingError);
+   toggle.onchange=async()=>{
+    const enabled=toggle.checked;
+    toggle.disabled=true;settingError.textContent="";
+    try{await saveGuidance(currentSession,{enabled});}
+    catch{toggle.checked=!enabled;settingError.textContent="Couldn’t save your preference. Try again.";}
+    finally{toggle.disabled=false;}
+   };
    const presentation=cinematicPreferences({worldId:currentSession.worldId,playerId:currentSession.playerId});
    presentation.prepend(el("p","","Video preferences apply to this player on this device. Disable the TV and PPV introductions or milestone videos individually."));
    presentation.append(button("Replay opening cinematic",()=>playCinematic("opening")));
@@ -954,6 +997,7 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
      const world=currentSession.overview.world;
      if(year!==world.year||week!==world.week||preparation!==world.preparationWeek)invalidateWorkspaceCaches();
      world.preparationWeek=preparation;
+     activeMentor?.read("");
      updateShellPeriod(year,week);
     },
     benchmarkOnly:!session.canManualAdvance&&!!session.canAiBenchmark,
@@ -1207,6 +1251,7 @@ async function loadSession(joinAfterName=false){
    playerId:incoming.playerId,displayName:incoming.ownerName
   };
   session=incoming;
+  incoming.guidance=incoming.overview?.rightHandGuidance;
   if(!session||!session.csrfToken||!session.worldId||!session.overview)
    throw new Error("Incomplete game session");
   setActiveRightHand(session.overview.promotion?.rightHand?.character??null);
@@ -1231,7 +1276,10 @@ async function loadSession(joinAfterName=false){
   if(session.overview.membership==="ACTIVE"&&session.overview.promotion){
    const kp=button("★ KP",()=>openSection("wallet"));
    kp.className="ppw-shell-kp";kp.setAttribute("aria-label","Open your KP wallet");
-   actions.append(kp);
+   const help=button("?",()=>activeMentor?.manual());
+   help.className="ppw-shell-icon ppw-shell-assistance";
+   help.setAttribute("aria-label","Right Hand help");help.setAttribute("aria-haspopup","dialog");help.hidden=true;
+   actions.append(kp,help);
    if(session.ownerName!==null){
     const inbox=button("",()=>openSection("notifications"));
     inbox.className="ppw-shell-inbox ppw-shell-icon";inbox.append(accountGlyph("bell"));
@@ -1289,7 +1337,7 @@ function presentOpening(){
   scene.setAttribute("aria-label","PPW opening");
   const artwork=document.createElement("img");artwork.className="ppw-launch-logo";
   artwork.src="/branding/arena-pulse/launch-logo.svg";artwork.alt="PPW — Project Professional Wrestling";artwork.decoding="async";
-  const finish=()=>{if(scene.open)scene.close();scene.remove();document.querySelector<HTMLElement>("#game > .ppw-workspace")?.focus({preventScroll:true});};
+  const finish=()=>{if(scene.open)scene.close();scene.remove();document.querySelector<HTMLElement>("#game > .ppw-workspace")?.focus({preventScroll:true});activeMentor?.read("overview");};
   const enter=button("Enter PPW →",finish);enter.className="ppw-launch-enter";
   scene.append(el("div","ppw-launch-note","THE PROMOTER EXPERIENCE"),artwork,el("div","ppw-launch-edition","ARENA PULSE EDITION"),el("h1","ppw-launch-tagline","Your promotion.\nYour wrestling world."),el("p","ppw-launch-subline","The next great show starts here."),enter);
   document.body.append(scene);

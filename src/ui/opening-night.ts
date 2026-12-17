@@ -27,11 +27,13 @@ function bidSummary(bid:OpeningBid){
   return bid.category==="TALENT"?"Rejected. No other opening bid for this wrestler was accepted.":
    bid.status==="EXPIRED"?"Bid expired":"Bid unsuccessful";
  }
- if(bid.category!=="TALENT")return "Signed · "+money.format(bid.amount??0)+" / week · "+bid.weeks+" weeks";
- const start=bid.start??0;
- return "Signed · Week "+(start+1)+" start · "+bid.weeks+" weeks · "+bid.dates+
-  " dates · "+money.format(bid.guarantee??0)+" / week · "+money.format(bid.appearance??0)+
-  " / appearance · "+money.format(bid.bonus??0)+" signing bonus";
+ const formatWeekly=(value:number|undefined)=>value===undefined?null:money.format(value)+" / week";
+ const term=bid.weeks===undefined?null:bid.weeks+" weeks";
+ if(bid.category!=="TALENT")return ["Signed",formatWeekly(bid.amount),term].filter(Boolean).join(" · ");
+ return ["Signed",bid.start===undefined?null:"Week "+(bid.start+1)+" start",term,
+  bid.family==="EXCLUSIVE"?"Exclusive":bid.dates===undefined?null:bid.dates+" dates",
+  formatWeekly(bid.guarantee),bid.appearance?money.format(bid.appearance)+" / appearance":null,
+  bid.bonus?money.format(bid.bonus)+" signing bonus":null].filter(Boolean).join(" · ");
 }
 
 export function openingNight(overview:PlayerWorldOverview,port:WorldHomePort,book:()=>void){
@@ -81,7 +83,10 @@ export function openingNight(overview:PlayerWorldOverview,port:WorldHomePort,boo
     (misses?"The bids we missed can wait until we have opening-night evidence. ":"")+
     "We’re working with "+cash+". "+(tv?"Give viewers a reason to tune in again next week.":"Sell the live crowd a story they’ll want to follow."):
    "Cash after preparation and signings: "+cash+".";
-  briefing.append(heading,el("p",advice),el("small","Preparation payroll paid · "+payroll));
+  const memo=el("div","","ppw-opening-memo");
+  memo.append(heading,el("p",advice),el("small","Preparation payroll paid · "+payroll),
+   button("Review Roster",take(port.roster)));
+  briefing.append(memo);
 
   const decisions=el("section","","ppw-opening-outcomes");
   decisions.append(el("h3","Your sealed bids"));

@@ -303,6 +303,11 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
    const hero=el("section","hero ppw-home-hero ppw-preparation");
    hero.append(el("span","tag","PREPARATION · WEEK 1 OPENS NEXT"),
     el("h2","showname","Opening night"));
+   if(world.nextLockEpoch>0)hero.append(el("p","ppw-home-countdown",deadlineDue?
+    "Preparation deadline reached. Waiting for World Lock.":
+    "Bids close "+new Date(world.nextLockEpoch*1000).toLocaleString(undefined,{
+     weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short",
+    })+"."));
    const finances=el("section","ppw-favour ppw-prep-finances");
    finances.append(el("h2","sectionhead","Preparation budget"));
    const figures=el("dl","ppw-prep-figures");

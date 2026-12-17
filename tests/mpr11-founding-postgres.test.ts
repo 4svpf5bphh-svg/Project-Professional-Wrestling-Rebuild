@@ -180,6 +180,9 @@ test("two founding tenures, a single sealed window and three later private seats
   assert.equal((await readIndustryWorldNews(pool,{...a,desk:"OFFICIAL"})).openingEdition,undefined);
   const before=await costs();
   const rev=await revision();
+  assert.equal((await advancePreparation(pool,worldId,1,rev-1)).status,"STALE");
+  await assert.rejects(advancePreparation(pool,worldId,1,rev,true),/deadline not reached/);
+  assert.equal(await revision(),rev);
   assert.equal((await advancePreparation(pool,worldId,1,rev)).status,"APPLIED");
   assert.equal((await advancePreparation(pool,worldId,1,rev)).status,"REPLAYED");
   await assert.rejects(advancePreparation(pool,worldId,2,await revision()),/founding managers/);

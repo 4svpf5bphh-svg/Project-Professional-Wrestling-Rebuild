@@ -1,3 +1,4 @@
+import type {GuidanceTopic} from "../domain/right-hand-guidance.js";
 import {bookingErrorMessage,deskErrorMessage,cardActionDomain,actionStatusMessage} from "./card-error-feedback.js";
 /** Browser transport for the authenticated PPW booking and results surface.
  * The hosting app supplies a CSRF token from the verified session.
@@ -12,6 +13,8 @@ export interface CardSessionScope {
  readCsrfToken?:()=>string|undefined;
  /** Cache-backed projections report their authoritative World snapshot. */
  observeWorld?:(position:WorldPosition)=>boolean;
+ onWorkspaceRead?:(method:string)=>void;
+ mentorSubscreen?:(root:HTMLDialogElement,topic:GuidanceTopic,trigger:HTMLElement)=>void;
 }
 function worldPosition(method:string,response:Record<string,unknown>):WorldPosition|undefined{
  const value=method==="overview"?response.world as Record<string,unknown>|undefined:response;
@@ -38,6 +41,7 @@ export function createCardClient(scope:CardSessionScope,
   throw new Error("Invalid optional booking draft");
  return async function call(method:string,extra:Record<string,unknown>={}){
   const result=await request(method,extra);
+  scope.onWorkspaceRead?.(method);
   if(!scope.observeWorld||!worldReads.has(method))return result;
   const position=worldPosition(method,result);
   if(!position||scope.observeWorld(position))return result;
@@ -50,7 +54,7 @@ export function createCardClient(scope:CardSessionScope,
   return latest;
  };
  async function request(method:string,extra:Record<string,unknown>){
-  if(!["overview","callInFavour","setRightHand","rightHandHistory","rightHandResults","setSharedDarkWeek","dismissAttention","dismissAttentionBatch","load","talent","previewHeadBooker","save","ready","creativeConsent","results","programmes","startProgramme","endProgramme","saveProgrammeCreativeIntent","planProgrammeFinale","chooseProgrammeDirection","standingProgrammeConsent","stables","createStable",
+  if(!["overview","callInFavour","setRightHand","setRightHandGuidance","rightHandHistory","rightHandResults","setSharedDarkWeek","dismissAttention","dismissAttentionBatch","load","talent","previewHeadBooker","save","ready","creativeConsent","results","programmes","startProgramme","endProgramme","saveProgrammeCreativeIntent","planProgrammeFinale","chooseProgrammeDirection","standingProgrammeConsent","stables","createStable",
    "addStableMember","removeStableMember","disbandStable","setStableRole","stableChoices",
    "workingConnections","persona","requestPersona","backstage","markBackstageRead",
    "markBackstageWorldRead","chooseBackstageStoryFollowUp","respondBackstageNetwork","respondBackstageStaff","respondBackstageDisagreement","respondBackstageFreeAgent","respondPartnerMediation","respondBackstageCurveball",

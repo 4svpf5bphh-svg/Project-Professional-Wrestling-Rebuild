@@ -170,7 +170,7 @@ export async function readIndustryWorldNews(pool:TransactionPool,input:{
     [...(single?params:[...params.slice(0,3),auth[0]!.year,auth[0]!.week]),playerId,promotionId]);
   const headlines=single&&desk!=="DIRT"&&page===1&&selected?
    await readIndustryHeadlines(tx,[...params,playerId]):[];
-  return {headlines,...(auth[0]!.opening_news?{openingEdition:auth[0]!.opening_news.filter(story=>!desk||story.desk===desk)}:{}),ownShowIds:single?auth[0]!.own_show_ids:[],selectedEdition:edition??selected,hasNextPage:single&&items.length>storyPageSize,
+  return {headlines,...(page===1&&auth[0]!.opening_news?{openingEdition:auth[0]!.opening_news.filter(story=>!desk||story.desk===desk)}:{}),ownShowIds:single?auth[0]!.own_show_ids:[],selectedEdition:edition??selected,hasNextPage:single&&items.length>storyPageSize,
    promoters:auth[0]!.promoters,publicStatementWindow:{
     open:auth[0]!.open,revision:Number(auth[0]!.revision),bookingWeek:promoterWeek(auth[0]!.year,auth[0]!.week),
     pending:auth[0]!.pending,

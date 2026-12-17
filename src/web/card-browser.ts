@@ -278,6 +278,7 @@ function industryPort(root:HTMLElement,scope:Scope,
   cinematicScope:cinematicScope(scope),
   load:()=>call("industry"),
   promoterRelations:{
+   mentor:scope.mentorSubscreen,
    load:partnerPromotionId=>call("talentSharing",{partnerPromotionId}),
    loadShared:partnerPromotionId=>call("sharedSupershow",{partnerPromotionId}),
    changeShared:(action,expectedRevision,requestId,partnerPromotionId)=>call("sharedSupershowAction",{action,expectedRevision,requestId,partnerPromotionId}),

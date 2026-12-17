@@ -1294,7 +1294,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
      if(seenStories.has(signature))return false;
      seenStories.add(signature);return true;
     });
-   if(!hot&&!newsBusy&&!newsError&&!upcomingResults.size&&!published.length&&(!official||!currentHeadlines.length))
+   if(!hot&&!news?.openingEdition?.length&&!newsBusy&&!newsError&&!upcomingResults.size&&!published.length&&(!official||!currentHeadlines.length))
     section.append(el("p","ppw-industry-empty",official?
      "No major certified headlines yet. The next completed World week will publish its highlights.":
      "No new rumours from the locker room this week. The next World Lock may give the wrestling press something to argue about."));
@@ -1544,7 +1544,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
     }
    }
    if(hot&&edition&&!section.querySelector(".ppw-v22-hot-story"))section.append(el("p","ppw-industry-empty","No published fan reactions in this edition."));
-   if(edition){
+   if(edition&&!news?.openingEdition?.length){
     arrangeNewsEditions(section,edition,view,official,newsEditionControls(newsIssue,news?.latestEdition??newsIssue));
     if(newsPage>1||edition.hasNextPage){
      const pagination=el("nav","ppw-news-pagination");pagination.setAttribute("aria-label","Stories in this edition");
@@ -1564,7 +1564,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
      article.append(el("small","ppw-industry-muted",story.certainty==="CONFIRMED"?"Confirmed":"Editorial speculation"),el("h3","",story.title),el("p","",story.summary));
      opening.append(article);
     }
-    masthead.after(opening);
+    section.append(opening);
    }
    const newsTop=backToTop(masthead);
    newsTop.hidden=(published.length+(official?view.headlines.length:0)+(official?edition?.awards.length??0:0))<3;

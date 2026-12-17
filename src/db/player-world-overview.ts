@@ -1,3 +1,5 @@
+import {kpPublicationEligibleSql} from "./kayfabe-points.js";
+import type {GuidancePreferences} from "../domain/right-hand-guidance.js";
 import type {OpeningReport,OpeningStory} from "./opening-night.js";
 import {humanCalendarOffWeekSql} from "./premium-only-week.js";
 import type {FoundingOffice} from "./founding-preparation.js";
@@ -45,6 +47,7 @@ export interface PlayerWorldOverview {
  membership:"ACTIVE"|"INACTIVE"|"NONE";
  sharedWeekReadiness?:SharedWeekReadiness[];
  sharedDarkRecovery?:boolean;
+ rightHandGuidance?:GuidancePreferences;
  promotion:null|{id:string;name:string;tier:string;homeMarketName:string|null;cash:number;debt:number;
     milestoneFrame?:"GOLD"|"PLATINUM"|null;
     promoterPrestige?:{rank:string;earnedCount:number;total:number;prestigeScore:number};
@@ -128,7 +131,7 @@ export async function readPlayerWorldOverview(
    standing:unknown;upcoming_shows:HomeUpcomingShow[]|null;latest_shows:unknown;flagship_name:string|null;
    office:{development?:OfficeCareerProject;medical?:OfficeMedicalHold;programme?:OfficeProgramme;
     promise?:OfficePromise;sharedWeekReadiness?:SharedWeekReadiness[];sharedDarkRecovery?:true;
-    marketResults?:MarketResultNotice[]}|null;
+    marketResults?:MarketResultNotice[];guidance?:GuidancePreferences}|null;
    cp:PromotionCompetitionCard|null;weekly_recap:WeeklyRecap|null;right_hand:RightHandRow|null;
   }>(`
    SELECT w.world_id,w.name AS world_name,w.year,w.week,w.day,
@@ -203,6 +206,9 @@ export async function readPlayerWorldOverview(
       ) END,
       'sharedDarkRecovery',CASE WHEN owned.promotion_id IS NOT NULL AND w.phase='RESOLVING' AND
        ${beforeWeekClearanceSql("w.world_id","w.year","w.week")} THEN true END,
+      'guidance',CASE WHEN owned.promotion_id IS NOT NULL THEN (
+       SELECT player.right_hand_guidance FROM ppw_players player WHERE player.player_id=$2
+      ) END,
       'marketResults',CASE WHEN owned.promotion_id IS NOT NULL THEN (
        SELECT jsonb_agg(to_jsonb(result)) FROM (
         SELECT bids.id,bids.name,bids.category,bids.status
@@ -1016,11 +1022,11 @@ export async function readPlayerWorldOverview(
    LEFT JOIN LATERAL (
     SELECT EXISTS (
      SELECT 1 FROM (
-      SELECT n.year,n.week FROM ppw_world_news_weeks n
+      SELECT n.year,n.week,n.published_at FROM ppw_world_news_weeks n
       WHERE n.world_id=w.world_id
       ORDER BY n.year DESC,n.week DESC LIMIT 1
      ) last_week
-     WHERE EXISTS (
+     WHERE ${kpPublicationEligibleSql("last_week","$2")} AND EXISTS (
       SELECT 1 FROM ppw_completed_shows c
       WHERE c.world_id=w.world_id AND c.promotion_id=owned.promotion_id
        AND c.year=last_week.year AND c.week=last_week.week
@@ -1134,6 +1140,7 @@ export async function readPlayerWorldOverview(
   return {
    ...(x.office?.sharedWeekReadiness?{sharedWeekReadiness:x.office.sharedWeekReadiness,
     ...(x.office.sharedDarkRecovery?{sharedDarkRecovery:true}:{})}:{}),
+   ...(x.office?.guidance?{rightHandGuidance:x.office.guidance}:{}),
    world:{id:x.world_id,name:x.world_name,
     year:x.year,week:x.week,day:x.day,phase:x.phase,
     ...(x.preparation_week?{preparationWeek:x.preparation_week}:{}),

@@ -88,6 +88,13 @@ test("approved login and both managers' private weekly advice through the signed
    await shot(page,"choice-"+width);
   }
   await choice.getByRole("button",{name:"Choose Brick"}).click();
+  await page.locator(".ppw-mentor-dialog[open]").getByRole("button",{name:"Continue",exact:true}).click();
+  await page.goto(host.origin+"/#/settings");
+  await page.locator(".ppw-mentor-dialog[open]").getByRole("button",{name:"Continue",exact:true}).click();
+  const pageGuidance=page.getByRole("checkbox",{name:"Automatic Right Hand briefings"});
+  await pageGuidance.uncheck();
+  await expect(pageGuidance).toBeEnabled();
+  await page.goto(host.origin+"/#/home");
   await expect(panel(page)).toContainText("Brick");
   await guest.goto(host.origin+"/#/home");
   await guest.getByLabel("Player ID",{exact:true}).fill(rivalManagerId);
@@ -96,6 +103,13 @@ test("approved login and both managers' private weekly advice through the signed
   await expect(guest.locator(".ppw-shell-brand strong")).toHaveText("Atlas Wrestling");
   await guest.getByRole("button",{name:"Choose your right hand"}).click();
   await guest.getByRole("button",{name:"Choose Syble"}).click();
+  await guest.locator(".ppw-mentor-dialog[open]").getByRole("button",{name:"Continue",exact:true}).click();
+  await guest.goto(host.origin+"/#/settings");
+  await guest.locator(".ppw-mentor-dialog[open]").getByRole("button",{name:"Continue",exact:true}).click();
+  const guestGuidance=guest.getByRole("checkbox",{name:"Automatic Right Hand briefings"});
+  await guestGuidance.uncheck();
+  await expect(guestGuidance).toBeEnabled();
+  await guest.goto(host.origin+"/#/home");
   await expect(panel(guest)).toContainText("Syble");
 
   await withWorldTransaction(db.pool,async tx=>{

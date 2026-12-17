@@ -1187,3 +1187,12 @@ The authentic workload used seed 20261019 and 13 promotions. Normal lock at two 
 ## MPR10 recruitment and delegation pilot
 
 Three matched 26-week original-main fixtures used Northstar Pro and a fixed 13-show venue calendar. Cash reconciled across 39 promotions. The disciplined policy signed three new talents and retained 11 incumbents. The parallel Talent Manager policy signed the same three talents and activated all 12 renewals through the existing staff queue. The star roster used 29 purchased dates and earned a higher mean match rating with lower closing cash. The calendar reached the end of both originally imported contract cohorts. Annual standing and longer-term roster continuity are outside the pilot. The measured figures, terms and reproducible command are in the [assessment](../mpr10/FINANCIAL-ASSESSMENT.md).
+
+
+## MPR11.4 single preparation lock
+
+The matched authentic Northstar Pro/Crown Pro fixture retained the sealed-market
+terms and moved from two preparation payrolls to one. Available cash rises by
+$133,172 and $135,821 respectively, the measured payroll for one period for
+each founder. The ordinary matched 643-person mobile read still uses 15 statements,
+86 result rows and 46,952 serialized result bytes. [Opening Night evidence](../multiplayer-start/MPR11-4-EVIDENCE.md)

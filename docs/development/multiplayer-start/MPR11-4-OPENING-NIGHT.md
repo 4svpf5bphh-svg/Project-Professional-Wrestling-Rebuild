@@ -32,3 +32,13 @@
 Work in coherent milestones A+B then C+D, push tested checkpoints with CURRENT.md and DEVELOPMENT-LOG; use existing local targeted Postgres/TypeScript/unit/browser and query budgets (643-person benchmark baseline 15 reads / 86 rows / ~46.95KB; don't inflate limits). Run both mandatory hosted Genesis and Verify rebuild workflows on integrated exact tip once, resolve meaningful failures without weakening asserts. Test signed two-player paths through opening and guest term, ordinary save continuity, news/award/claim dedupe, private/public boundaries, KB/SQL budget, media archive, mobile. Reuse authentic fixtures and final candidate package; preserve all 197 checked-in + 38 private approved overlays (235 total), company/promoter portraits and existing cinematics; no new assets. The private MPR11.3 release ZIP is held by owner/ChatGPT outside Git, not needed to implement; never copy private images into public Git. Exact release must use staged private-source workflow and explicit main Git metadata; Vercel Git-only skip guard is intentional. No merge or release by Codex.
 
 Handoff: exact remote commit, concise change summary, verified acceptance matrix, actual mobile captures, any decisions/blockers and rollback-safe KP reset procedure with no secret values. Do not stop after planning, intermediate check, or routine failure once owner launches implementation. No production actions until explicitly separately authorised.
+
+
+## Candidate handover
+
+- [x] A · One preparation lock and legacy preparation continuity.
+- [x] B · Opening Night, private founder recap and public opening edition.
+- [x] C · Signed per-account first-visit guidance and manual help.
+- [x] D · Offline target-only KP reset rehearsal and owner procedure.
+
+[Acceptance matrix and measurements](MPR11-4-EVIDENCE.md) · [KP reset runbook](BETA-KP-RESET.md)

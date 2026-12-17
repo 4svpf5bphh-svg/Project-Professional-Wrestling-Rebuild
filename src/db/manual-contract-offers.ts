@@ -1,4 +1,4 @@
-import {unreservedPromotionSql} from "./world-access-authorization.js";
+import {unreservedPromotionSql,unsuspendedSql} from "./world-access-authorization.js";
 import {type Philosophy} from "../domain/promotion-house-style.js";
 import type {SqlRows} from "./world-operations.js";
 import {marketOfferScore} from "../domain/market-offer-score.js";
@@ -215,7 +215,11 @@ async function resolvePersonOffers(tx:SqlRows,worldId:string,personId:string,bun
   const current=(clock[0]!.year-1)*52+clock[0]!.week-1;
   const bids=await tx.query<PendingRow>(`SELECT o.offer_id,o.person_id,o.promotion_id,o.source_contract_id,
    o.submitted_week_index,o.terms,o.final_week_index,p.tier,p.media_reach,p.cash::text,p.booking_philosophy,p.home_market_id,
-   (p.lifecycle='ACTIVE') AS active,o.ai_bid,
+   (p.lifecycle='ACTIVE' ${preparing?`AND EXISTS(
+    SELECT FROM ppw_founding_promotions f JOIN ppw_promotion_controls c USING(world_id,promotion_id,player_id,tenure_id)
+    JOIN ppw_memberships m USING(world_id,player_id)
+    WHERE f.world_id=o.world_id AND f.promotion_id=o.promotion_id AND c.active
+     AND m.status='ACTIVE' AND ${unsuspendedSql("c.world_id","c.player_id")})`:""}) AS active,o.ai_bid,
    CASE WHEN o.ai_bid THEN p.management_mode='AI' AND p.financial_distress='HEALTHY'
     AND NOT EXISTS(SELECT 1 FROM ppw_promotion_controls c
      WHERE c.world_id=o.world_id AND c.promotion_id=o.promotion_id AND c.active)
@@ -249,7 +253,7 @@ async function resolvePersonOffers(tx:SqlRows,worldId:string,personId:string,bun
     annual.world_id=o.world_id AND annual.promotion_id=o.promotion_id
     AND annual.person_id=o.person_id
    WHERE o.world_id=$1 AND o.person_id=$2 AND o.status='PENDING'
-     AND ${unreservedPromotionSql("o.world_id","o.promotion_id")}
+     ${preparing?"":"AND "+unreservedPromotionSql("o.world_id","o.promotion_id")}
      AND coalesce(o.final_week_index,o.submitted_week_index)<=$3
      AND o.ai_bundle_id IS NOT DISTINCT FROM $4::text
      ${preparing?"AND NOT o.ai_bid AND o.source_contract_id IS NULL AND o.final_week_index IS NULL AND o.submitted_week_index=0":""}

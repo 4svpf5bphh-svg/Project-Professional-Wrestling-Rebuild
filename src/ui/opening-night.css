@@ -48,7 +48,7 @@
 .ppw-opening-brief,.ppw-opening-outcomes,.ppw-opening-press { padding: .9rem 1rem; border-bottom: 1px solid #32445a; }
 .ppw-opening-brief { display: grid; grid-template-columns: 1fr; gap: .4rem .75rem; background: #172436; }
 .ppw-opening-brief:has(img) { grid-template-columns: 48px minmax(0,1fr); }
-.ppw-opening-brief img { grid-row: span 3; width: 48px; height: 58px; object-fit: cover; border-radius: 8px; }
+.ppw-opening-brief img { width: 48px; height: 58px; object-fit: cover; border-radius: 8px; }
 .ppw-opening-brief small,.ppw-opening-outcomes li span { color: #c2d1df; }
 .ppw-opening-outcomes details { border-bottom: 1px solid #32445a; padding-bottom: .3rem; }
 .ppw-opening-outcomes details:last-child { border: 0; }
@@ -57,3 +57,24 @@
 .ppw-opening-outcomes li { display: grid; gap: .2rem; margin-bottom: .4rem; border-left: 2px solid #9a8052; padding-left: .65rem; }
 .ppw-opening-outcomes li[data-outcome=signed] { border-color: #72d7de; }
 .ppw-opening-press { display: grid; gap: .45rem; justify-items: start; }
+.ppw-opening-dialog button,.ppw-opening-card button {
+ appearance: none;
+ cursor: pointer;
+ font: inherit;
+ font-size: .875rem;
+ font-weight: 750;
+ min-height: 44px;
+ padding: .55rem .8rem;
+ border: 1px solid #507a94;
+ border-radius: 9px;
+ background: #1b354b;
+ color: #edfaff;
+}
+.ppw-opening-dialog .ppw-v22-primary {
+ background: linear-gradient(#ffdc91,#f1bc5e);
+ color: #201a16;
+ border-color: #e9bd67;
+}
+.ppw-opening-dialog button:hover,.ppw-opening-card button:hover { border-color: #9dedfc; }
+
+.ppw-opening-memo { display: grid; gap: .4rem; justify-items: start; }

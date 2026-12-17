@@ -129,10 +129,27 @@ test("founding offices compete for partners and use all three guest dates",async
     if(process.env.PPW_M8_EVIDENCE){
      if(!name.startsWith("broadcast-"))await p.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));
      await mkdir(process.env.PPW_M8_EVIDENCE,{recursive:true});
-     await p.screenshot({path:resolve(process.env.PPW_M8_EVIDENCE,name+".png"),fullPage:!name.startsWith("broadcast-")});
+     await p.screenshot({path:resolve(process.env.PPW_M8_EVIDENCE,name+".png"),fullPage:! /^(broadcast-|opening-night-|mentor-)/.test(name)});
     }
    }
    const button=(p:Page,name:string|RegExp)=>p.getByRole("button",{name,exact:true});
+   const mentor=(p:Page)=>p.locator(".ppw-mentor-dialog[open]");
+   async function briefing(p:Page,title:string,character:"brick"|"syble",choice="Continue"){
+    const dialog=mentor(p);
+    await expect(dialog.getByRole("heading",{name:title,exact:true})).toBeVisible();
+    await expect(dialog.locator("img")).toHaveAttribute("src","/branding/arena-pulse/right-hand-"+character+".webp");
+    await expect(dialog.getByRole("button",{name:"Continue"})).toBeFocused();
+    for(const width of [320,390,430]){
+     await p.setViewportSize({width,height:844});
+     expect(await dialog.evaluate(node=>node.scrollWidth<=node.clientWidth+1)).toBeTruthy();
+     if(title==="Opening preparation"||title==="Broadcast deals"||title==="Sponsorship")
+      await capture(p,"mentor-"+title.toLowerCase().replaceAll(" ","-")+"-"+character+"-"+width);
+    }
+    if(choice==="Escape")await p.keyboard.press("Escape");
+    else await dialog.getByRole("button",{name:choice,exact:true}).click();
+    await expect(dialog).toHaveCount(0);
+   }
+
    const owners=[borrower,lender];
    const guests:string[]=[];
    const offered:{id:string;name:string}[]=[];
@@ -150,6 +167,7 @@ test("founding offices compete for partners and use all three guest dates",async
     if(!i)await capture(p,"opening-choose-right-hand");
     await button(p,"Choose your Right Hand").click();
     await button(p,i?"Choose Syble":"Choose Brick").click();
+    await briefing(p,"Opening preparation",i?"syble":"brick",i?"Escape":"Don’t show again");
     await expect(button(p,"Staff Office")).toBeVisible();
     const advice=p.getByRole("region",{name:"Right Hand preparation briefing"});
     await expect(advice.getByRole("heading",{name:i?"Syble":"Brick"})).toBeVisible();
@@ -183,6 +201,7 @@ test("founding offices compete for partners and use all three guest dates",async
      }));
      expect(best.people.slice(0,11).every((candidate:{interest:string})=>candidate.interest!=="UNAVAILABLE")).toBe(true);
      await p.goto(host.origin+"/#/market");
+     await briefing(p,"Talent Market","brick","Escape");
      await expect(p.getByRole("button",{name:/Best opportunities/})).toBeVisible();
      await expect(p.locator(".ppw-directory-card").first()).toBeVisible();
      await capture(p,"market-"+p.viewportSize()!.width);
@@ -221,6 +240,12 @@ test("founding offices compete for partners and use all three guest dates",async
      await p.reload();
     }
     await button(p,"Broadcasters & sponsors").click();
+    await briefing(p,"Broadcast deals",i?"syble":"brick");
+    if(!i){
+     await p.getByRole("tab",{name:"Sponsors"}).click();
+     await briefing(p,"Sponsorship","brick","Don’t show again");
+     await p.getByRole("tab",{name:"Networks & streaming"}).click();
+    }
     const network=p.getByRole("button",{name:/^Bid for /}).first();
     await expect(network).toBeVisible();
     await network.evaluate(node=>node.scrollIntoView({block:"center",behavior:"instant"}));
@@ -234,6 +259,7 @@ test("founding offices compete for partners and use all three guest dates",async
    expect(guests[0]).not.toEqual(guests[1]);
    const crown=lender.page;
    await crown.goto(host.origin+"/#/market");
+   await briefing(crown,"Talent Market","syble");
    await crown.getByLabel("Search wrestlers").fill("Tommaso Ciampa");
    await button(crown,"Search").click();
    const ciampa=crown.locator(".ppw-directory-card").filter({hasText:"Tommaso Ciampa"});
@@ -252,6 +278,7 @@ test("founding offices compete for partners and use all three guest dates",async
    const challenge={kind:"INVITE",opponentId:borrower.promotionId,metric:"CROWD",
     preview:ratingsChallengePreview("Crown Pro","Next Level Entertainment","CROWD",0)};
    await crown.goto(host.origin+"/#/ratings-war");
+   await briefing(crown,"Standing & Ratings","syble");
    await button(crown,"Open challenges").click();
    await expect(crown.getByText("Promoter challenges open in competitive Week 1, when preparation closes.")).toBeVisible();
    await expect(button(crown,"Preview invitation")).toHaveCount(0);
@@ -262,9 +289,11 @@ test("founding offices compete for partners and use all three guest dates",async
    expect((await closed.json()).code).toBe("CHALLENGE_PREPARATION");
 
    await crown.goto(host.origin+"/#/industry");
+   await briefing(crown,"Wrestling World","syble");
    await expect(crown.getByText("Apex Alliance",{exact:true}).first()).toBeVisible();
    await button(crown,"Promoter Relations").click();
    const relations=crown.getByRole("dialog",{name:"Promoter Relations"});
+   await briefing(crown,"Promoter Relations","syble");
    await button(crown,"Promoters").click();
    const apex=relations.locator(".ppw-relations-promoter-row").filter({hasText:"Apex Alliance"});
    await expect(apex.locator("img")).toHaveAttribute("src","/branding/promoters/marcus-kane-portrait.webp");
@@ -281,6 +310,46 @@ test("founding offices compete for partners and use all three guest dates",async
    await dossier.getByRole("button",{name:"Close"}).click();
    await expect(apex.getByRole("button",{name:"Dossier"})).toBeFocused();
    await relations.getByRole("button",{name:"Close"}).click();
+   for(const [i,o] of owners.entries()){
+    const p=o.page;
+    await p.goto(host.origin+"/#/settings");
+    await briefing(p,"Game Settings",i?"syble":"brick");
+    const setting=p.getByRole("checkbox",{name:"Automatic Right Hand briefings"});
+    const stored=await overview(o);
+    expect(stored.rightHandGuidance.seen.preparation).toBe(i?"read":"dismissed");
+    expect(stored.rightHandGuidance.seen.sponsor).toBe(i?undefined:"dismissed");
+    await setting.uncheck();
+    await expect(setting).toBeEnabled();
+    if(!i){
+     await p.goto(host.origin+"/#/roster");
+     const help=p.getByRole("button",{name:"Right Hand help",exact:true});
+     await expect(p.getByRole("region",{name:"Roster availability on this page"})).toBeVisible();
+     await expect(mentor(p)).toHaveCount(0);
+     await help.click();
+     await expect(mentor(p).getByRole("heading",{name:"Roster"})).toBeVisible();
+     await p.keyboard.press("Escape");
+     await expect(help).toBeFocused();
+     await p.goto(host.origin+"/#/settings");
+     await setting.check();
+     await expect(setting).toBeEnabled();
+     await p.goto(host.origin+"/#/roster");
+     await briefing(p,"Roster","brick");
+     await p.goto(host.origin+"/#/settings");
+     await setting.uncheck();
+     await expect(setting).toBeEnabled();
+     const fresh=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width:390,height:844}});
+     try{
+      const device=await fresh.newPage();await device.goto(host.origin+"/#/home");
+      await device.getByRole("textbox",{name:"Player ID"}).fill(managerId);
+      await device.getByRole("textbox",{name:"Private access code"}).fill(accessCode);
+      await device.getByRole("button",{name:"Sign in",exact:true}).click();
+      await expect(device.getByRole("navigation",{name:"Promotion navigation"})).toBeVisible();
+      const updated=await session(device);
+      expect(updated.overview.rightHandGuidance).toMatchObject({enabled:false,seen:{preparation:"dismissed",sponsor:"dismissed",roster:"read"}});
+      await expect(mentor(device)).toHaveCount(0);
+     }finally{await fresh.close();}
+    }
+   }
    for(const o of owners){
     await o.page.goto(host.origin+"/#/home");
     await expect(o.page.getByText(/Broadcast · Bid pending/)).toBeVisible();
@@ -329,6 +398,10 @@ test("founding offices compete for partners and use all three guest dates",async
     await expect(o.page).toHaveURL(/#\/planner/);
    }
    const query=(sql:string)=>withSqlClient(db.pool,tx=>tx.query(sql,[worldId]));
+   await page.goto(host.origin+"/#/news");
+   await expect(page.getByRole("heading",{name:"Opening Night · Year 1, Week 1"})).toBeVisible();
+   await expect(page.getByRole("heading",{name:/Tommaso Ciampa signs with/})).toBeVisible();
+   await capture(page,"opening-night-wire");
    const deals=await query("SELECT promotion_id,airing_day FROM ppw_commercial_deals WHERE world_id=$1");
    expect(deals).toHaveLength(1);
    const tv=deals[0]!;
@@ -393,6 +466,19 @@ test("founding offices compete for partners and use all three guest dates",async
        AND d.promotion_id=e.payload->>'promotionId' AND d.start_week_index=0 AND d.kind='BROADCAST'
       WHERE e.world_id=$1 AND e.week=1 AND e.event_type='PROMOTION_RECURRING_FINANCES'`);
      expect(paid).toEqual([{matched:true}]);
+     const formats=await query(`SELECT e.promotion_id,e.audience_format,e.tv_household_rating,
+      e.attendance,e.gate_revenue FROM ppw_show_economics e WHERE world_id=$1 AND year=1 AND week=1
+       AND e.promotion_id IN ('promotion-009','promotion-010') ORDER BY e.promotion_id`);
+     expect(formats).toHaveLength(2);
+     for(const event of formats){
+      expect(event.audience_format).toBe(event.promotion_id===tv.promotion_id?"TV":null);
+      expect(Number(event.attendance)).toBeGreaterThan(0);
+      expect(Number(event.gate_revenue)).toBeGreaterThan(0);
+      if(event.promotion_id!==tv.promotion_id)expect(event.tv_household_rating).toBeNull();
+     }
+     const articles=await query(`SELECT story_key FROM ppw_world_news_items
+      WHERE world_id=$1 AND year=1 AND week=1 AND title LIKE 'Tommaso Ciampa signs with%'`);
+     expect(articles).toHaveLength(1);
     }
     const contracts=await query("SELECT status,remaining_dates FROM ppw_contracts WHERE world_id=$1 AND contract_id LIKE 'favour:%'");
     expect(contracts).toHaveLength(2);

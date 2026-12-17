@@ -85,19 +85,21 @@ export function callInFavour(pool:TransactionPool,input:{
 
 /** Preparation precedes index zero. A legacy save in period 2 pays only
  * its remaining obligation. Only the founders incur preparation costs. Any guest guarantee begins with the competitive term. */
-export function advancePreparation(pool:TransactionPool,worldId:string,week:number,expectedRevision:number){
+export function advancePreparation(pool:TransactionPool,worldId:string,week:number,expectedRevision:number,requireDeadline=false){
  if(week!==1&&week!==2)throw Error("Invalid preparation week");
  return applyWorldCommand(pool,{worldId,playerId:"system",requestId:"founding-preparation:"+week,
   expectedRevision,commandType:"ADVANCE_PREPARATION",
   async execute(tx){
-   const [state]=await tx.query<{ready:number;taken:string[]}>(`
+   const [state]=await tx.query<{ready:number;taken:string[];due:boolean}>(`
     -- Both seats must have been claimed. A later suspension ends eligibility for
     -- further choices without stranding the operator in preparation.
     SELECT (SELECT count(*)::integer FROM ppw_founding_promotions f
      WHERE f.world_id=w.world_id AND f.tenure_id IS NOT NULL) AS ready,
+     w.next_lock_at<=clock_timestamp() AS due,
      ARRAY(SELECT offer_code FROM ppw_commercial_deals WHERE world_id=w.world_id AND status='ACTIVE') AS taken
     FROM ppw_worlds w WHERE w.world_id=$1 AND w.preparation_week=$2 AND w.phase='OPEN'`,[worldId,week]);
    if(state?.ready!==2)throw Error("Refresh Home and check both founding managers have claimed their companies.");
+   if(requireDeadline&&!state.due)throw Error("World deadline not reached");
    const paid=await tx.query(`
     WITH costs AS (
      SELECT f.promotion_id,coalesce((SELECT sum(weekly_guarantee) FROM ppw_contracts c

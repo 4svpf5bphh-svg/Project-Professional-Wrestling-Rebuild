@@ -1,3 +1,4 @@
+import type {GuidanceTopic} from "../domain/right-hand-guidance.js";
 import {mountSharedSupershow,type SharedSupershowPort} from "./shared-supershow.js";
 import type {readStrategicMedia} from "../db/strategic-media.js";
 import type {readTalentSharing} from "../db/talent-sharing.js";
@@ -21,6 +22,7 @@ type TalentChoice={personId:string;name:string};
 type TalentOffer=TalentChoice&{lender:string;dates:number;fee:number;invitedShowId?:string|null};
 const programmes={EXCHANGE:"Talent exchange",EXCURSION:"Development excursion",INVASION:"Invited invasion"} as const;
 export interface PromoterRelationsPort extends SharedSupershowPort{
+ mentor?:(root:HTMLDialogElement,topic:GuidanceTopic,trigger:HTMLElement)=>void;
  load(partnerPromotionId?:string):Promise<Relations>;
  loadMedia():Promise<Awaited<ReturnType<typeof readStrategicMedia>>>;
  playMedia(action:Record<string,unknown>,revision:number,requestId:string):Promise<{status:string;revision:number}>;
@@ -433,5 +435,8 @@ export function openPromoterRelations(
    body.append(button(pact.cancellation==="PARTNER"?"Agree to cancel":"Request cancellation",()=>void act("CANCEL")));
   }
  }
- void refresh().then(()=>{if(initial==="MEDIA")void showMedia();});
+ void refresh().then(async()=>{
+  if(initial==="MEDIA")await showMedia();
+  if(view&&panel.open)port.mentor?.(panel,"relations",close);
+ });
 }

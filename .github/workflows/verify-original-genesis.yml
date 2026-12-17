@@ -5,6 +5,10 @@ on:
       - ".github/workflows/verify-original-genesis.yml"
       - "db/migrations/0249_founding_preparation.sql"
       - "db/migrations/0250_premium_founding_favour.sql"
+      - "db/migrations/025[1-3]_*.sql"
+      - "src/db/opening-night.ts"
+      - "src/ui/opening-night.*"
+      - "apps/web/src/right-hand-guidance.ts"
       - "scripts/premium-founding-guests.mjs"
       - "src/db/founding-preparation.ts"
       - "src/db/sealed-staff-market.ts"
@@ -203,6 +207,7 @@ jobs:
           PGPASSWORD=ppw_test createdb -h localhost -U ppw_test -T ppw_test ppw_test_authentic_annual
           PGPASSWORD=ppw_test createdb -h localhost -U ppw_test -T ppw_test ppw_m8_founders
           PGPASSWORD=ppw_test createdb -h localhost -U ppw_test -T ppw_test ppw_m8_founders_signed
+          PGPASSWORD=ppw_test createdb -h localhost -U ppw_test -T ppw_test ppw_m8_founders_webkit
       - name: Import authentic source into disposable World and certify playtest population
         working-directory: rebuild
         env:
@@ -373,6 +378,8 @@ jobs:
         run: |
           node --import tsx --test tests/founding-genesis-preview.test.mjs tests/mpr11-founding-postgres.test.ts
           PPW_M8_DATABASE_URL="${PPW_M8_DATABASE_URL}_signed" node scripts/ppw.mjs playtest milestone17-mpr11-founding.spec.ts
+          PPW_M8_BROWSER=webkit PPW_M8_DATABASE_URL="${PPW_M8_DATABASE_URL}_webkit" \
+            PPW_M8_EVIDENCE="$PPW_M8_EVIDENCE/webkit" node scripts/ppw.mjs playtest milestone17-mpr11-founding.spec.ts
       - name: Retain signed Genesis partnership captures
         if: always()
         uses: actions/upload-artifact@v4

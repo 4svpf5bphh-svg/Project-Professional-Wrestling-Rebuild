@@ -9,6 +9,7 @@ export type OpeningBid={
  amount?:number;
  weeks?:number;
  start?:number;
+ family?:"EXCLUSIVE"|"LIMITED_NON_EXCLUSIVE"|"ONE_OFF";
  dates?:number;
  guarantee?:number;
  appearance?:number;
@@ -45,7 +46,7 @@ export async function recordOpeningNight(tx:SqlRows,worldId:string){
    SELECT t.promotion_id,t.offer_id,'TALENT' AS category,t.status,
     jsonb_strip_nulls(jsonb_build_object('category','TALENT','name',t.name,'status',t.status,
     'start',c.start_week_index,'weeks',c.expires_week_index-c.start_week_index+1,
-    'dates',c.date_entitlement,'guarantee',c.weekly_guarantee,'appearance',c.appearance_fee,
+    'family',c.family,'dates',c.date_entitlement,'guarantee',c.weekly_guarantee,'appearance',c.appearance_fee,
     'bonus',c.signing_bonus,'rival',rival.name)) AS bid
    FROM talent t LEFT JOIN ppw_contracts c ON c.world_id=$1 AND c.contract_id='offer:'||t.offer_id
    LEFT JOIN LATERAL (
