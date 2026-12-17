@@ -367,7 +367,7 @@ jobs:
             PPW_M8_EVIDENCE="$PPW_M8_EVIDENCE/webkit" node scripts/ppw.mjs playtest milestone17-genesis-partnership.spec.ts
           PPW_M8_BROWSER=webkit PPW_M8_DATABASE_URL="${PPW_M8_DATABASE_URL}_webkit" \
             PPW_M8_EVIDENCE="$PPW_M8_EVIDENCE/mpr9-webkit" node scripts/ppw.mjs playtest milestone17-mpr9-invitations.spec.ts
-      - name: Verify fresh founding tenures, competing bids, five seats and ten competitive weeks
+      - name: Verify founding tenures, five seats and ten signed competitive weeks on Chromium
         working-directory: rebuild
         env:
           PPW_M8_DATABASE_URL: postgres://ppw_test:ppw_test@127.0.0.1:5432/ppw_m8_founders
@@ -378,8 +378,15 @@ jobs:
         run: |
           node --import tsx --test tests/founding-genesis-preview.test.mjs tests/mpr11-founding-postgres.test.ts
           PPW_M8_DATABASE_URL="${PPW_M8_DATABASE_URL}_signed" node scripts/ppw.mjs playtest milestone17-mpr11-founding.spec.ts
-          PPW_M8_BROWSER=webkit PPW_M8_DATABASE_URL="${PPW_M8_DATABASE_URL}_webkit" \
-            PPW_M8_EVIDENCE="$PPW_M8_EVIDENCE/webkit" node scripts/ppw.mjs playtest milestone17-mpr11-founding.spec.ts
+      - name: Verify signed Opening Night and the guest term on mobile WebKit
+        working-directory: rebuild
+        env:
+          PPW_M8_BROWSER: webkit
+          PPW_M8_DATABASE_URL: postgres://ppw_test:ppw_test@127.0.0.1:5432/ppw_m8_founders_webkit
+          PPW_MPR11_GENESIS: ${{ runner.temp }}/fresh-original-main-genesis.json
+          PPW_M8_EVIDENCE: ${{ runner.temp }}/ppw-genesis-partnership/mpr11/webkit
+          PPW_M8_REDUCED_MOTION: '1'
+        run: node scripts/ppw.mjs playtest milestone17-mpr11-founding.spec.ts
       - name: Retain signed Genesis partnership captures
         if: always()
         uses: actions/upload-artifact@v4

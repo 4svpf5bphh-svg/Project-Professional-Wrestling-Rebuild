@@ -20,7 +20,7 @@ function baseSession(rightHandCharacter:"BRICK"|"SYBLE"="SYBLE"){
    expiringTalent:false,backstageUnreadCount:0,pendingContractOffers:false,plannedShows:1}};
  return {
   worldId:"mpr10-world",playerId:"owner-1",ownerName:"Test Promoter",csrfToken:"csrf-mpr10",
-  overview:{world,membership:"ACTIVE",promotion},availablePromotions:[]
+  overview:{world,membership:"ACTIVE",promotion,rightHandGuidance:{enabled:false}},availablePromotions:[]
  };
 }
 
