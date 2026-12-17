@@ -739,7 +739,9 @@ export async function publishCertifiedWorldNews(tx:SqlRows,worldId:string,year:n
  const challenges=begun[0]!.challenges?await settleRatingsChallenges(tx,worldId,weekIndex):[];
  const opening=(certified[0]!.opening_news??[]).map(story=>({...story,showId:"",sourceKind:"EVENT" as const}));
  const openingKeys=new Set(opening.map(story=>story.key));
- const stories=[...challenges,...opening,...publicSignings.filter(story=>!openingKeys.has(story.key)),...programmes,...rumourEdition,...pressFollowups,...media];
+ const sharedSigningKeys=new Set(opening.filter(s=>s.key.startsWith("opening:shared-signing:"))
+  .flatMap(s=>s.key.slice("opening:shared-signing:".length).split(",").map(eventId=>"signing:"+eventId)));
+ const stories=[...challenges,...opening,...publicSignings.filter(story=>!openingKeys.has(story.key)&&!sharedSigningKeys.has(story.key)),...programmes,...rumourEdition,...pressFollowups,...media];
  if(awards.length)await tx.query(`
   INSERT INTO ppw_world_news_awards(world_id,year,week,kind,
    promotion_id,promotion_name,show_id,show_name,slot_id,title,

@@ -34,3 +34,20 @@ and 13 promotions. All writes were to disposable loopback PostgreSQL.
 Workstream C includes the opening edition and Dirt Sheets corrections
 from the rehearsal screenshot list. Workstreams D and E remain pending
 at this checkpoint.
+
+## C checkpoint
+
+The opening market uses the ordinary finite inventory and the existing AI
+award caps. VaultVision+ and Warpath Energy have incumbent opening offers
+outside the founder catalogue. The test scenario awarded both to an
+established AI promotion and still awarded exactly one of the two founders’
+contested broadcast bids. Week 1 credited the signed weekly terms. Existing
+baseline income remains for companies without a named agreement. Opening
+receipts do not certify a card or create a weekly award. Incumbent AI
+commercial, free-agent and staffing decisions are bounded and share the
+preparation transaction. A matched first-year finance and certification
+report is pending.
+
+The opening edition publishes public terms of participation, including
+shared non-exclusive recruitment, without transferring rival bids or wage
+terms. The regular Week 1 archive removes duplicate signing receipt keys.

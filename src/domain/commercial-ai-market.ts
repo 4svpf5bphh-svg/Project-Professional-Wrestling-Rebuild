@@ -5,7 +5,7 @@
  */
 import {seededPromotionRank,type ArbitrationContext} from "./resource-arbitration.js";
 import {EXPANDED_COMMERCIAL_PARTNERS} from "./commercial-expansion.js";
-import {commercialOffers,COMMERCIAL_COMPANIES,
+import {commercialOffers,incumbentOpeningOffers,COMMERCIAL_COMPANIES,
  certifiedPremiumSponsorLift,certifiedCircuitSponsorLift,type CommercialEvidence,
  type CommercialKind,type CommercialOffer} from "./commercial-offers.js";
 
@@ -78,9 +78,9 @@ export function acceptableAiCommercialOffer(p:CommercialEvidence&{
 }
 
 export function awardAiCommercialPartners<T extends AiCommercialCandidate>(
- candidates:readonly T[],occupied:ReadonlySet<string>,context:ArbitrationContext
+ candidates:readonly T[],occupied:ReadonlySet<string>,context:ArbitrationContext,opening=false
 ):AiCommercialAward<T>[]{
- const qualified=candidates.map(p=>({promotion:p,offers:commercialOffers(p)}));
+ const qualified=candidates.map(p=>({promotion:p,offers:opening?incumbentOpeningOffers(p):commercialOffers(p)}));
  const awards:AiCommercialAward<T>[]=[];
  for(const kind of ["BROADCAST","SPONSOR"] as const){
   for(const code of priorities[kind]){
@@ -88,7 +88,8 @@ export function awardAiCommercialPartners<T extends AiCommercialCandidate>(
    const bidders=qualified.flatMap(({promotion,offers})=>{
     if(promotion.active_kinds.includes(kind))return [];
     const offer=offers.find(o=>o.code===code&&acceptableAiCommercialOffer(promotion,o));
-    return offer?[{promotion,offer,score:commercialPartnerFit(promotion,code)}]:[];
+    return offer?[{promotion,offer,score:opening?
+     (tierRank[promotion.tier]??0)*100+(promotion.mediaReach??0):commercialPartnerFit(promotion,code)}]:[];
    });
    if(!bidders.length)continue;
    bidders.sort((a,b)=>b.score-a.score||

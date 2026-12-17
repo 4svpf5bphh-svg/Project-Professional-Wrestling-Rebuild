@@ -170,7 +170,12 @@ export async function readPlayerWorldOverview(
       THEN jsonb_build_object(
        'guest',CASE WHEN guest.contract_id IS NOT NULL THEN jsonb_build_object('personId',f.guest_id,'name',person.name,
         'remaining',guest.remaining_dates,'expired',guest.status<>'SIGNED') END,
-       'opening',CASE WHEN w.week=1 THEN f.opening_report||jsonb_build_object('headlines',w.opening_news) END) END
+       'opening',CASE WHEN w.week=1 THEN f.opening_report||jsonb_build_object('headlines',(
+        SELECT coalesce(jsonb_agg(headline),'[]'::jsonb) FROM (
+         SELECT headline FROM jsonb_array_elements(w.opening_news) headline
+         WHERE headline->>'desk'='OFFICIAL' AND headline->>'promotionId'<>f.promotion_id LIMIT 5
+        ) public_headlines
+       )) END) END
      FROM ppw_founding_promotions f
      LEFT JOIN ppw_contracts guest ON (guest.world_id,guest.promotion_id,guest.person_id)=
       (f.world_id,f.promotion_id,f.guest_id)

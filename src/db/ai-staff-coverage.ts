@@ -49,9 +49,10 @@ export async function settleAiStaffCoverage(
  year:number,
  week:number,
  worldSeed:string,
+ opening=false,
 ):Promise<{renewed:number;hired:number}>{
  const weekIndex=(year-1)*52+week-1;
- if((weekIndex+1)%4!==0)return {renewed:0,hired:0};
+ if(!opening&&(weekIndex+1)%4!==0)return {renewed:0,hired:0};
 
  const [state]=await tx.query<{
   legacy_ids:string[];
@@ -123,7 +124,7 @@ export async function settleAiStaffCoverage(
   role_slot:number;weekly_salary:number;morale:number;
  }[]=[];
 
- const nextWeekIndex=weekIndex+1;
+ const nextWeekIndex=opening?0:weekIndex+1;
  const rankContext={worldId,worldSeed,year,week};
 
  for(const promo of state.promotions){
@@ -133,7 +134,7 @@ export async function settleAiStaffCoverage(
   const myStaff=activeByPromo.get(promo.promotion_id)??[];
   let payroll=myStaff.reduce((sum,e)=>sum+Number(e.weekly_salary),0);
 
-  for(const emp of myStaff){
+  for(const emp of opening?[]:myStaff){
    const salary=Number(emp.weekly_salary);
    if(emp.expires_week_index<=weekIndex+4&&cash>=Math.max(25_000,salary*12)){
     renewals.push({
@@ -149,12 +150,12 @@ export async function settleAiStaffCoverage(
   const targets=TIER_STAFF_TARGETS[promo.tier];
   let hiredForPromo=0;
   for(const [role,requiredCount] of Object.entries(targets) as [StaffRole,number][]){
-   if(hiredForPromo>=3)break;
+   if(opening?hires.length>=2||hiredForPromo>=1:hiredForPromo>=3)break;
    const required=requiredCount??0;
    if(required<=0)continue;
    const occupiedSlots=new Set(myStaff.filter(e=>e.role===role).map(e=>e.role_slot));
    for(let slot=1;slot<=required;slot++){
-    if(hiredForPromo>=3)break;
+    if(opening?hires.length>=2||hiredForPromo>=1:hiredForPromo>=3)break;
     if(occupiedSlots.has(slot))continue;
     const pool=freeByRole.get(role)??[];
     if(pool.length<=HUMAN_RESERVE_FLOOR[role])break;
@@ -175,7 +176,7 @@ export async function settleAiStaffCoverage(
     payroll+=chosen.weeklySalary;
     hiredForPromo++;
     hires.push({
-     employment_id:"ai-staff-"+randomUUID(),
+     employment_id:opening?"opening-staff:"+promo.promotion_id+":"+role+":"+slot:"ai-staff-"+randomUUID(),
      staff_id:chosen.staffId,
      promotion_id:promo.promotion_id,
      role,

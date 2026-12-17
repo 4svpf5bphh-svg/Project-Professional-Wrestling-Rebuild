@@ -1559,9 +1559,11 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
    if(!hot&&news?.openingEdition?.length){
     const opening=el("section","ppw-news-issue");
     opening.append(el("h2","ppw-news-voices-heading","Opening Night · Year 1, Week 1"));
-    for(const story of news.openingEdition){
-     const article=el("article","ppw-news-story");
-     article.append(el("small","ppw-industry-muted",story.certainty==="CONFIRMED"?"Confirmed":"Editorial speculation"),el("h3","",story.title),el("p","",story.summary));
+    opening.append(el("p","ppw-news-edition-context","Preparation coverage"));
+    for(const [index,story] of news.openingEdition.entries()){
+     const article=el("article","ppw-news-story"+(index===0?" ppw-news-lead":""));
+     article.append(el("small","ppw-news-desk",story.certainty==="CONFIRMED"?"PPW Wire · Confirmed":"Dirt Sheets · Speculation"),
+      el("h3","ppw-news-story-title",story.title),el("p","",story.summary));
      opening.append(article);
     }
     section.append(opening);

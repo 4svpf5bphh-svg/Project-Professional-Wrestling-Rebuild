@@ -2,7 +2,9 @@ import {canAcceptTerms,marketWeeklyValue,validateOfferTerms,type OfferTerms} fro
 import {premiumFavourTerms} from "../domain/founding-favour.js";
 import {readContractCandidate,settleFoundingRecruitment} from "./manual-contract-offers.js";
 import {applyWorldCommand,canonicalCommandFingerprint} from "./world-commands.js";
-import {settleSealedCommercialOffers} from "./sealed-commercial-market.js";
+import {negotiateCommercialMarket} from "./weekly-commercial-settlement.js";
+import {queueAiMarketBids} from "./ai-market-bids.js";
+import {settleAiStaffCoverage} from "./ai-staff-coverage.js";
 import {settleSealedStaffOffers} from "./sealed-staff-market.js";
 import {recordOpeningNight} from "./opening-night.js";
 import {unsuspendedSql} from "./world-access-authorization.js";
@@ -90,13 +92,13 @@ export function advancePreparation(pool:TransactionPool,worldId:string,week:numb
  return applyWorldCommand(pool,{worldId,playerId:"system",requestId:"founding-preparation:"+week,
   expectedRevision,commandType:"ADVANCE_PREPARATION",
   async execute(tx){
-   const [state]=await tx.query<{ready:number;taken:string[];due:boolean}>(`
+   const [state]=await tx.query<{ready:number;seed:string;due:boolean}>(`
     -- Both seats must have been claimed. A later suspension ends eligibility for
     -- further choices without stranding the operator in preparation.
     SELECT (SELECT count(*)::integer FROM ppw_founding_promotions f
      WHERE f.world_id=w.world_id AND f.tenure_id IS NOT NULL) AS ready,
      w.next_lock_at<=clock_timestamp() AS due,
-     ARRAY(SELECT offer_code FROM ppw_commercial_deals WHERE world_id=w.world_id AND status='ACTIVE') AS taken
+     w.seed::text AS seed
     FROM ppw_worlds w WHERE w.world_id=$1 AND w.preparation_week=$2 AND w.phase='OPEN'`,[worldId,week]);
    if(state?.ready!==2)throw Error("Refresh Home and check both founding managers have claimed their companies.");
    if(requireDeadline&&!state.due)throw Error("World deadline not reached");
@@ -118,9 +120,11 @@ export function advancePreparation(pool:TransactionPool,worldId:string,week:numb
      'promotionId',promotion_id,'fixedOverhead',weekly_fixed_overhead,'guarantees',wages,
      'staffCost',staff,'amount',weekly_fixed_overhead+wages+staff) FROM debits RETURNING event_id`,[worldId,week]);
    if(paid.length!==2)throw Error("Incomplete preparation payroll");
-   await settleSealedCommercialOffers(tx,worldId,1,1,new Set(state.taken),new Map(),true);
+   await negotiateCommercialMarket(tx,worldId,1,1,true);
    await settleSealedStaffOffers(tx,worldId,1,1,true);
    await settleFoundingRecruitment(tx,worldId);
+   await settleAiStaffCoverage(tx,worldId,1,1,state.seed,true);
+   if(await queueAiMarketBids(tx,worldId,-1,state.seed,true))await settleFoundingRecruitment(tx,worldId,true);
    await recordOpeningNight(tx,worldId);
    await tx.query(`UPDATE ppw_worlds SET preparation_week=NULL,next_lock_at=clock_timestamp()+interval '1 day'
     WHERE world_id=$1`,[worldId]);

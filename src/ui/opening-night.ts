@@ -23,7 +23,10 @@ const signed=(bid:OpeningBid)=>bid.status==="SIGNED"||bid.status==="ACCEPTED";
 function bidSummary(bid:OpeningBid){
  if(!signed(bid)){
   if(bid.status==="WITHDRAWN")return "Withdrawn";
+  if(bid.reason==="offer utility below acceptance threshold")return "Rejected. The wrestler declined this package.";
+  if(bid.reason?.includes("dates")||bid.reason?.includes("capacity"))return "Rejected. The requested dates do not fit the wrestler’s availability.";
   if(bid.rival)return "Rejected. "+bid.rival+" signed them.";
+  if(bid.reason==="signing bonus exceeds current cash")return "Rejected. The signing bonus exceeded your available cash.";
   return bid.category==="TALENT"?"Rejected. No other opening bid for this wrestler was accepted.":
    bid.status==="EXPIRED"?"Bid expired":"Bid unsuccessful";
  }

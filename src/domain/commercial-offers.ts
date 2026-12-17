@@ -219,7 +219,15 @@ export function commercialRequiredShows(code:string,founderRecovery=false){
 export function commercialOffers(e:CommercialEvidence):CommercialOffer[]{
  return buildCommercialOffers(e,false);
 }
-function buildCommercialOffers(e:CommercialEvidence,founding:boolean):CommercialOffer[]{
+/** Opening market for established incumbents with inherited recurring rights.
+ * These two long-term partners are outside the founding offer catalogue. */
+export function incumbentOpeningOffers(e:CommercialEvidence):CommercialOffer[]{
+ if(!["RISING","NATIONAL","GLOBAL"].includes(e.tier)||!good(e.mediaReach))return [];
+ return buildCommercialOffers(e,false,true).filter(offer=>
+  offer.kind==="BROADCAST"?good(e.weeklyMediaIncome):good(e.weeklySponsorIncome));
+}
+const incumbentOpeningCodes=new Set(["BROADCAST_ARCHIVE","SPONSOR_PARTNER"]);
+function buildCommercialOffers(e:CommercialEvidence,founding:boolean,incumbentOpening=false):CommercialOffer[]{
  const count=e.completedShows,crowd=e.averageCrowd??0,reach=e.mediaReach;
  // A zero-income founding company can earn replacement offers from its fixed
  // original negotiation reference, not from the previous signed premium.
@@ -244,7 +252,7 @@ function buildCommercialOffers(e:CommercialEvidence,founding:boolean):Commercial
  const add=(code:string,kind:CommercialKind,base:number,percent:number,
   reachPercent:number,termWeeks:13|26|52,description:string,obligation:string)=>{
   const entry=commercialEntryRequirements[code]!;
-  if(founding?!foundingCodes.has(code):
+  if(incumbentOpening?!incumbentOpeningCodes.has(code):founding?!foundingCodes.has(code):
    count<(commercialRequiredShows(code,founderRecovery)??entry.shows)||crowd<entry.crowd||entry.tiers&&!entry.tiers.includes(e.tier)||
    entry.ratingRatio!==undefined&&(!sample||ratio<entry.ratingRatio))return;
   const company=COMMERCIAL_COMPANIES[code]!;

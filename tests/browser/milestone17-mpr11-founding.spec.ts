@@ -400,8 +400,13 @@ test("founding offices compete for partners and use all three guest dates",async
     await page.setViewportSize({width,height:844});
     await capture(page,"opening-night-wire-"+width);
    }
-   const deals=await query("SELECT promotion_id,airing_day FROM ppw_commercial_deals WHERE world_id=$1");
+   const deals=await query("SELECT promotion_id,airing_day FROM ppw_commercial_deals WHERE world_id=$1 AND source<>'AI' AND kind='BROADCAST'");
    expect(deals).toHaveLength(1);
+   const preparedAi=await query("SELECT kind,offer_code,start_week_index FROM ppw_commercial_deals WHERE world_id=$1 AND source='AI' ORDER BY kind");
+   expect(preparedAi).toEqual([
+    {kind:"BROADCAST",offer_code:"BROADCAST_ARCHIVE",start_week_index:0},
+    {kind:"SPONSOR",offer_code:"SPONSOR_PARTNER",start_week_index:0},
+   ]);
    const tv=deals[0]!;
    expect((await query("SELECT count(*)::int n FROM ppw_people WHERE world_id=$1 AND manager_only"))[0]!.n).toBe(2);
    for(let week=1;week<=6;week++){
@@ -463,7 +468,7 @@ test("founding offices compete for partners and use all three guest dates",async
       FROM ppw_ledger_events e JOIN ppw_commercial_deals d ON d.world_id=e.world_id
        AND d.promotion_id=e.payload->>'promotionId' AND d.start_week_index=0 AND d.kind='BROADCAST'
       WHERE e.world_id=$1 AND e.week=1 AND e.event_type='PROMOTION_RECURRING_FINANCES'`);
-     expect(paid).toEqual([{matched:true}]);
+     expect(paid).toEqual([{matched:true},{matched:true}]);
      const formats=await query(`SELECT e.promotion_id,e.audience_format,e.tv_household_rating,
       e.attendance,e.gate_revenue FROM ppw_show_economics e WHERE world_id=$1 AND year=1 AND week=1
        AND e.promotion_id IN ('promotion-009','promotion-010') ORDER BY e.promotion_id`);

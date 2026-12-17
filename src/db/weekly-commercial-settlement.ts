@@ -202,6 +202,20 @@ export async function settleCommercialWorldWeek(tx:SqlRows,worldId:string,
   FROM jsonb_to_recordset($4::jsonb) AS deal(promotion_id text,kind text,
    deal_id text,offer_code text)
  `,[worldId,year,week,JSON.stringify(expired)]);
+ const aiDeals=await negotiateCommercialMarket(tx,worldId,year,week);
+ if(expired.length||aiDeals||gained.length||bonuses.length)await tx.query(`
+  INSERT INTO ppw_ledger_events(world_id,year,week,event_type,payload)
+  VALUES($1,$2,$3,'COMMERCIAL_WEEK_SETTLED',
+   jsonb_build_object('expired',$4::integer,'newAiDeals',$5::integer,'earnedMarkets',$6::integer))
+ `,[worldId,year,week,expired.length,aiDeals,gained.length]);
+ return {expired:expired.length,aiDeals:aiDeals,earnedMarkets:gained.length,
+  bonusPromotions:bonuses.length};
+}
+
+/** Run the named contract market from a World Lock or the single preparation
+ * lock, using the same inventory and insert/write path. */
+export async function negotiateCommercialMarket(tx:SqlRows,worldId:string,year:number,week:number,opening=false){
+ const weekIndex=(year-1)*52+week-1,nextWeek=opening?0:weekIndex+1;
  // One bounded set of AI promotions; recent verified shows only. Separate
  // human-controlled companies are never entered into automatic agreements.
  const owners=await tx.query<CommercialEvidence&{
@@ -310,13 +324,13 @@ export async function settleCommercialWorldWeek(tx:SqlRows,worldId:string,
  const context={worldId,worldSeed:market!.world_seed,year,week};
  const candidates=owners.map(o=>({...o,currentWeekIndex:nextWeek,
   active_kinds:o.canOfferBroadcast?o.active_kinds:[...o.active_kinds,"BROADCAST"]}));
- if(market!.sealed){
-  const initialAiBids=new Map(awardAiCommercialPartners(candidates,taken,context).map(({promotion,offer})=>[
+ if(market!.sealed||opening){
+  const initialAiBids=new Map((opening?[]:awardAiCommercialPartners(candidates,taken,context)).map(({promotion,offer})=>[
    offer.code,{score:commercialPartnerFit(promotion,offer.code),promotionId:promotion.promotion_id}
   ]));
-  await settleSealedCommercialOffers(tx,worldId,year,week,taken,initialAiBids);
+  await settleSealedCommercialOffers(tx,worldId,year,week,taken,initialAiBids,opening);
  }
- for(const {promotion:p,offer:choice} of awardAiCommercialPartners(candidates,taken,context)){
+ for(const {promotion:p,offer:choice} of awardAiCommercialPartners(candidates,taken,context,opening)){
   const kind=choice.kind;
   const partner=COMMERCIAL_COMPANIES[choice.code];
   const baseline=kind==="BROADCAST"?p.weeklyMediaIncome:p.weeklySponsorIncome;
@@ -375,11 +389,5 @@ export async function settleCommercialWorldWeek(tx:SqlRows,worldId:string,
    WHERE p.world_id=$1 AND p.promotion_id=ai.promotion_id
   `,[worldId,nextWeek]);
  }
- if(expired.length||proposals.length||gained.length||bonuses.length)await tx.query(`
-  INSERT INTO ppw_ledger_events(world_id,year,week,event_type,payload)
-  VALUES($1,$2,$3,'COMMERCIAL_WEEK_SETTLED',
-   jsonb_build_object('expired',$4::integer,'newAiDeals',$5::integer,'earnedMarkets',$6::integer))
- `,[worldId,year,week,expired.length,proposals.length,gained.length]);
- return {expired:expired.length,aiDeals:proposals.length,earnedMarkets:gained.length,
-  bonusPromotions:bonuses.length};
+ return proposals.length;
 }

@@ -200,22 +200,22 @@ export async function resolvePersonContractOffers(pool:TransactionPool,input:Res
 /** Called inside the preparation rollover transaction, before Week 1 opens.
  * All founding bids settle in the same sealed recruitment window.
  */
-export async function settleFoundingRecruitment(tx:SqlRows,worldId:string){
+export async function settleFoundingRecruitment(tx:SqlRows,worldId:string,ai=false){
  const people=await tx.query<{person_id:string}>(`
   SELECT DISTINCT bid.person_id FROM ppw_contract_offers bid
-  WHERE bid.world_id=$1 AND bid.status='PENDING' AND NOT bid.ai_bid
+  WHERE bid.world_id=$1 AND bid.status='PENDING' AND bid.ai_bid=$2 AND bid.ai_bundle_id IS NULL
    AND bid.source_contract_id IS NULL AND bid.final_week_index IS NULL
    AND bid.submitted_week_index=0
-  ORDER BY bid.person_id`,[worldId]);
- for(const {person_id} of people)await resolvePersonOffers(tx,worldId,person_id,null,true);
+  ORDER BY bid.person_id`,[worldId,ai]);
+ for(const {person_id} of people)await resolvePersonOffers(tx,worldId,person_id,null,ai?"AI":"HUMAN");
 }
 
-async function resolvePersonOffers(tx:SqlRows,worldId:string,personId:string,bundleId:string|null=null,preparing=false){
+async function resolvePersonOffers(tx:SqlRows,worldId:string,personId:string,bundleId:string|null=null,preparing:false|"AI"|"HUMAN"=false){
   const clock=await tx.query<{year:number;week:number;seed:string|number;offer_acceptance_threshold:number}>(`SELECT year,week,seed,offer_acceptance_threshold FROM ppw_worlds WHERE world_id=$1`,[worldId]);
   const current=(clock[0]!.year-1)*52+clock[0]!.week-1;
   const bids=await tx.query<PendingRow>(`SELECT o.offer_id,o.person_id,o.promotion_id,o.source_contract_id,
    o.submitted_week_index,o.terms,o.final_week_index,p.tier,p.media_reach,p.cash::text,p.booking_philosophy,p.home_market_id,
-   (p.lifecycle='ACTIVE' ${preparing?`AND EXISTS(
+   (p.lifecycle='ACTIVE' ${preparing==="HUMAN"?`AND EXISTS(
     SELECT FROM ppw_founding_promotions f JOIN ppw_promotion_controls c USING(world_id,promotion_id,player_id,tenure_id)
     JOIN ppw_memberships m USING(world_id,player_id)
     WHERE f.world_id=o.world_id AND f.promotion_id=o.promotion_id AND c.active
@@ -228,10 +228,10 @@ async function resolvePersonOffers(tx:SqlRows,worldId:string,personId:string,bun
     coalesce(p.weekly_fixed_overhead,0)-coalesce((SELECT sum(c.weekly_guarantee+
      c.appearance_fee::numeric*coalesce(c.remaining_dates,0)/greatest(1,c.expires_week_index-$3))
      FROM ppw_contracts c WHERE c.world_id=o.world_id AND c.promotion_id=o.promotion_id
-      AND c.status='SIGNED' AND $3+1 BETWEEN c.start_week_index AND c.expires_week_index),0)-
+      AND c.status='SIGNED' AND ($3+${preparing?0:1}) BETWEEN c.start_week_index AND c.expires_week_index),0)-
     coalesce((SELECT sum(e.weekly_salary) FROM ppw_staff_employments e
      WHERE e.world_id=o.world_id AND e.promotion_id=o.promotion_id
-      AND e.status='ACTIVE' AND $3+1 BETWEEN e.start_week_index AND e.expires_week_index),0)+
+      AND e.status='ACTIVE' AND ($3+${preparing?0:1}) BETWEEN e.start_week_index AND e.expires_week_index),0)+
     coalesce((SELECT CASE WHEN sum(ev.incremental_cash)>0 THEN sum(ev.incremental_cash)/4.0*.55
       ELSE sum(ev.incremental_cash)/4.0*.8 END
      FROM ppw_show_economics ev WHERE ev.world_id=o.world_id AND ev.promotion_id=o.promotion_id
@@ -256,7 +256,7 @@ async function resolvePersonOffers(tx:SqlRows,worldId:string,personId:string,bun
      ${preparing?"":"AND "+unreservedPromotionSql("o.world_id","o.promotion_id")}
      AND coalesce(o.final_week_index,o.submitted_week_index)<=$3
      AND o.ai_bundle_id IS NOT DISTINCT FROM $4::text
-     ${preparing?"AND NOT o.ai_bid AND o.source_contract_id IS NULL AND o.final_week_index IS NULL AND o.submitted_week_index=0":""}
+     ${preparing?`AND o.ai_bid=${preparing==="AI"} AND o.source_contract_id IS NULL AND o.final_week_index IS NULL AND o.submitted_week_index=0`:""}
    ORDER BY o.offer_id`,[worldId,personId,current,bundleId]);
   if(!bids.length)return {personId:personId,accepted:0,rejected:0};
   const people=await tx.query<ProfileRow>(peopleSql,[worldId,personId]);
@@ -302,7 +302,7 @@ async function resolvePersonOffers(tx:SqlRows,worldId:string,personId:string,bun
     c.start_week_index<=decisionWeek&&decisionWeek<=c.expires_week_index&&
     (c===source||(!b.source_contract_id&&t.family!=="ONE_OFF"&&start===c.expires_week_index+1))))
     return "promotion instructed the contract to expire";
-   if(b.source_contract_id&&(!source||source.status!=="SIGNED"||source.expires_week_index<decisionWeek
+   if(b.source_contract_id&&(!source||source.contract_id.startsWith("favour:")||source.status!=="SIGNED"||source.expires_week_index<decisionWeek
     ||t.startWeekIndex!==source.expires_week_index+1||t.family==="ONE_OFF"))
     return "renewal source is no longer available";
    return canAcceptTerms(p,{...t,startWeekIndex:start},commitments,decisionWeek);

@@ -39,7 +39,7 @@ function affordable(club:Club,terms:OfferTerms,replacing?:OfferTerms){
 
 /** Open the next week's offers from roster and certified accounts alone.
  * The planner never selects human terms, private cards or rival wages. */
-export async function queueAiMarketBids(tx:SqlRows,worldId:string,index:number,seed:string){
+export async function queueAiMarketBids(tx:SqlRows,worldId:string,index:number,seed:string,opening=false){
  const week=index+1;
  const clubs=await tx.query<Club>(`
   WITH staffing AS (
@@ -227,9 +227,11 @@ export async function queueAiMarketBids(tx:SqlRows,worldId:string,index:number,s
     AND c.status='SIGNED' AND c.expires_week_index>=$2
   ) service ON true
  `,[worldId,week,OUTSIDE_APPROACH_WEEKS,ready.map(c=>c.promotion_id)]);
+ const firstStart=week+(opening?0:1);
  const bids:{offer_id:string;person_id:string;promotion_id:string;source_contract_id:string|null;terms:OfferTerms;ai_bundle_id:string|null}[]=[];
  const byId=new Map(candidates.map(p=>[p.person_id,p]));
  for(const club of ready){
+  if(opening&&bids.length>=2)break;
   const target=ORIGINAL_ROSTER_TARGET[club.tier];
   const roster={size:club.size,target,women:club.women,topPopularity:club.top};
   const identity=aiPromotionIdentity({riskTolerance:club.risk,matchQualityPreference:club.craft,starPreference:club.stars});
@@ -246,6 +248,7 @@ export async function queueAiMarketBids(tx:SqlRows,worldId:string,index:number,s
    ENHANCEMENT_TALENT:1.25,DEVELOPMENTAL:1.35,SPECIAL_ATTRACTION:.38,
   };
   const possible=candidates.flatMap(candidate=>{
+   if(opening&&candidate.commitments.length)return [];
    const p=candidate.profile;
    const legacy={person_id:candidate.person_id,booking_division:candidate.booking_division,
     career_stage:p.careerStage,recognition:p.recognition,popularity:p.popularity,
@@ -286,8 +289,8 @@ export async function queueAiMarketBids(tx:SqlRows,worldId:string,index:number,s
   function packageFor(candidate:Candidate,incumbent:Candidate["commitments"][number]|undefined,bundleId:string|null){
    try{
     const p=candidate.profile,price=marketWeeklyValue(p);
-    const expiring=candidate.commitments.reduce((end,c)=>Math.max(end,c.expiresWeekIndex),week);
-    const start=incumbent?incumbent.expiresWeekIndex+1:Math.max(week+1,expiring+1);
+    const expiring=candidate.commitments.reduce((end,c)=>Math.max(end,c.expiresWeekIndex),firstStart-1);
+    const start=incumbent?incumbent.expiresWeekIndex+1:Math.max(firstStart,expiring+1);
     const draw=p.popularity*.6+p.recognition*.4;
     const role=suggestedContractRole({draw,craft:p.matchCraft,stage:p.careerStage});
     const external=candidate.commitments.length>0&&!incumbent;
@@ -301,7 +304,7 @@ export async function queueAiMarketBids(tx:SqlRows,worldId:string,index:number,s
      weeklyGuarantee:Math.max(minimumExclusiveWeeklyGuarantee(price),Math.round(price*(external ? 1.04 : .96))),
      signingBonus:Math.round(price*1.5)};
     const limitedStart=incumbent?start:candidate.commitments.filter(c=>c.family==="EXCLUSIVE")
-     .reduce((available,c)=>Math.max(available,c.expiresWeekIndex+1),week+1);
+     .reduce((available,c)=>Math.max(available,c.expiresWeekIndex+1),firstStart);
     const maxDates=maxPurchasedDates(p,limitedStart,26,candidate.commitments,week);
     const dates=Math.min(role==="SPECIAL_ATTRACTION"?5:
      role==="ENHANCEMENT_TALENT"?Math.ceil(13/Math.max(1,club.cadence)):

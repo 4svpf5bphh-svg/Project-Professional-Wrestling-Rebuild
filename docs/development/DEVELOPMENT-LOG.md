@@ -1,3 +1,7 @@
+## MPR11.5 offseason market and opening edition
+
+Established AI promotions enter the opening market for one broadcaster and one sponsor from outside the founders’ offer catalogue. Existing eligibility, portfolio ownership and recurring income paths apply. Eligible AI roster additions and a bounded staff intake can settle before competition. Opening coverage draws on real market outcomes and public standings. Non-exclusive shared signings get one story. The private founder recap is still scoped to each owner. [Evidence](multiplayer-start/MPR11-5-EVIDENCE.md)
+
 ## MPR11.5 preparation UI and fresh-beta checkpoint
 
 Enabled both founder board mandates before Week 1. Updated the opening recap, guest agreements, Staff Meeting, house style, and Relations dialogs. Scoped stored guidance acknowledgements to the World, made discovery autoplay the default and restricted private portrait overrides to eligible contracted original game creations. Discretionary dark-week controls are absent on ordinary Home. Exceptional shared recovery and the operator lock remain available. A fresh founding import can use a separately confirmed new World ID after authenticating the original export. [Acceptance evidence](multiplayer-start/MPR11-5-EVIDENCE.md)
