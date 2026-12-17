@@ -54,6 +54,8 @@ test("founding offices compete for partners and use all three guest dates",async
     expect(joined.availablePromotions).toHaveLength(playerId===managerId?2:1);
     const promotionId=joined.availablePromotions[0].id;
     const promotion=p.locator(".ppw-access-promotion").first();
+    await expect(promotion.locator(".ppw-access-margin")).toHaveCount(0);
+    await expect(promotion).not.toContainText("Weekly margin unavailable");
     if(playerId===managerId){
      await promotion.getByText("Use a different promotion name").click();
      await promotion.getByLabel("Promotion name").fill("Next Level Entertainment");

@@ -1556,7 +1556,7 @@ function showClaim(){
      "New board goal · "+q.target+" qualifying weeks if chosen now")));
    if(!founding&&q.health)facts.append(el("span","","Financial health · "+q.health.toLowerCase().replaceAll("_"," ")));
    facts.append(budget);
-  }
+  }else if(!founding&&!p.handover)facts.append(el("span","","Weekly margin unavailable · incomplete recurring figures."));
   if(facts.childElementCount)identity.append(facts);
   item.append(identity);
   const name=document.createElement("input");

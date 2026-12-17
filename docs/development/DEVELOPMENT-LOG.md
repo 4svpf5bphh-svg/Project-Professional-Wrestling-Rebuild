@@ -1,3 +1,7 @@
+## MPR11.3 signed ordinary-manager comparison recovery
+
+The broad hosted run 49924296640 passed all preceding checks, including the WebKit job, but exposed the missing ordinary promotion-comparison disclosure for incomplete recurring finances. Restored that existing fallback only outside founding and takeover contexts. The unchanged signed premium first-show test passed locally, including the incomplete-margin assertion, booking and certified results, with captures at 320, 390, 430 and 1280 pixels. Founding regression explicitly prohibits a weekly margin or unavailable-margin label. No database or financial calculation changes.
+
 ## MPR11.3 live rehearsal corrections
 
 Production logs showed generic application rejections for the Crown Pro challenge and Ciampa offer. Both routes reached the preparation command gate. Recruitment now uses one private window across both preparation weeks. The existing contract resolver applies the normal economic and scheduling checks and settles before Week 1 opens, after the last preparation payroll. A 26-week, 20-date Ciampa agreement starts at index 0 and expires at index 25. Challenges retain the competitive start rule and show their opening date during preparation.
