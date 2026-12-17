@@ -1,0 +1,22 @@
+Built 2 HTML entry points with 24 approved assets in /workspace/Project-Professional-Wrestling-Rebuild/experiments/arena-pulse-visual-lab/dist
+{
+  "label": "chromium",
+  "browserVersion": "156.0.8078.79",
+  "cold": {
+    "entries": 10,
+    "bodyBytes": 427797,
+    "transferBytes": 430797
+  },
+  "warm": {
+    "entries": 10,
+    "bodyBytes": 427797,
+    "transferBytes": 0
+  },
+  "advanced": "3D · 75 frames · 30 fps window · 0.28 ms/frame CPU",
+  "lightweight": "2D · 76 frames · 30 fps window · 0.19 ms/frame CPU",
+  "twoDPlate": "LAYERED 2D · 1238×520 · 10,998 TRIANGLES · 1.0 MS CPU · PLATE 47.2 MS",
+  "recovery": "verified",
+  "staticHtml": 152556,
+  "gzipHtml": 76409,
+  "portableHtml": 1215463
+}

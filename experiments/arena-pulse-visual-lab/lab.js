@@ -82,11 +82,13 @@ function watchScene() {
   const item=show.segments[segment];
   const summary=segment===show.segments.length-1;
   const finish=item.winner&&beat===2;
-  return '<div class="watch-look'+(summary?' watch-summary':'')+'">'+(item.image?img(item.image,'','stage-bg'):'')+
+  const winners=finish ? item.teams.find(team=>team.map(person=>person.name).join(' & ')===item.winner) : null;
+  return '<div class="watch-look'+(summary?' watch-summary':'')+(finish?' watch-finish':'')+'">'+(item.image?img(item.image,'','stage-bg'):'')+
     '<div class="broadcast-head">'+brand(show.promotion)+kicker(String(segment+1).padStart(2,'0')+' / '+show.segments.length)+'</div>'+
     '<div class="watch-title">'+kicker(item.kind)+'<h2>'+esc(item.title)+'</h2>'+
     (segment===0?'<p>'+esc(show.venue)+'</p>':'')+'</div>'+
     (summary?showSummary():item.teams&&beat===0?matchup(item.teams):item.person?'<div class="watch-person">'+personImage(item.person)+'</div>':'')+
+    (winners?'<div class="finish-portraits">'+winners.map(personImage).join('')+'</div>':'')+
     (finish?'<div class="result-strip"><div>'+kicker('WINNER')+'<h3>'+esc(item.winner)+'</h3><p>'+esc(item.finish)+'</p>'+
       (item.titleChange?'<strong>'+esc(item.titleChange)+'</strong>':'')+'</div><aside>MATCH RATING<b>'+item.rating+'</b></aside></div>':
       beat>0?'<div class="watch-call"><strong>'+esc(item.moment)+'</strong>'+
@@ -309,7 +311,7 @@ function refreshScene(play=false) {
   if(route==='arena') {
     if(!arenaController) {
       stage.innerHTML=arenaSceneMarkup();
-      arenaController=mountArena($('.arena-view',stage),()=>state.arena);
+      arenaController=mountArena($('.arena-view',stage),$('[data-arena-benchmark]',main),()=>state.arena);
     }
     const {venue,fill,camera}=state.arena;
     const current=venues[venue];
@@ -415,6 +417,7 @@ main.addEventListener('click',async event=>{
 main.addEventListener('change',event=>{
   const {target}=event;
   const value=Number(target.value);
+  if(route==='arena' && target.dataset.select) arenaController.stop();
   switch(target.dataset.select) {
     case 'card': state.studio.card=value;break;
     case 'broadcast': state.studio.treatment=value;break;
@@ -439,7 +442,6 @@ main.addEventListener('change',event=>{
     case 'event': state.sound.event=value;updateSoundMeter();return;
     default: return;
   }
-  if(route==='arena') arenaController.stop();
   refreshScene(true);
 });
 main.addEventListener('input',({target})=>{

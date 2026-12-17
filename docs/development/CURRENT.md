@@ -1,6 +1,6 @@
 ## Arena Pulse Visual Experience Lab
 
-Isolated branch `experiments/arena-pulse-visual-lab` from released main `c567c34d`. The standalone fixture-driven laboratory implements eight working demonstration areas. The application sources and build are under [the lab](../../experiments/arena-pulse-visual-lab/README.md). Browser verification, portable packages and the assessment are the delivery checkpoint. Preserve the production application and World, and obtain separate approval for a hosted preview.
+Isolated branch `experiments/arena-pulse-visual-lab` from released main `c567c34d`. The standalone fixture-driven laboratory implements eight working demonstration areas. The application sources and build are under [the lab](../../experiments/arena-pulse-visual-lab/README.md). The packaged static and offline builds include a Chromium-verified delivery and 13 screenshots. [Assessment and continuation](../../experiments/arena-pulse-visual-lab/ASSESSMENT.md). Safari and physical iPhone verification remain open. Preserve the production application and World, and obtain separate approval for a hosted preview.
 
 ## Active assignment — MPR11.5 Final Multiplayer Polish & Rivalry
 

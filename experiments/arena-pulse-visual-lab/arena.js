@@ -164,7 +164,7 @@ function createGL(canvas) {
   };
 }
 
-function mountArena(stage, getState) {
+function mountArena(stage, bench, getState) {
   const owner = new AbortController();
   const options = {signal:owner.signal};
   const canvas=stage.querySelector('.arena-webgl');
@@ -177,7 +177,6 @@ function mountArena(stage, getState) {
   let gpu, scene, dataKey, cachedPlate, start=0, last=0, raf=0, frames=0, measured=[], average=0;
   let glStatus = '';
   let flatBuildMs=0;
-  const bench= stage.parentElement.querySelector('[data-arena-benchmark]');
   function setup() {
     try { gpu=createGL(canvas); glStatus=''; if(scene) gpu.upload(scene.vertices); }
     catch { glStatus=' · WebGL unavailable'; }
