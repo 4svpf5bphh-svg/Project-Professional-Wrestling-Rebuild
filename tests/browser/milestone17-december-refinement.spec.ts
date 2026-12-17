@@ -141,7 +141,14 @@ test("signed December workspaces retain records, private contacts, business rout
     if(!baseline){
      await expect(page.getByRole("button",{name:"← Business",exact:true})).toHaveCount(1);
      await expect(page.getByRole("button",{name:"← Back",exact:true})).toHaveCount(0);
-     expect((await style.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+     const houseStyle=page.locator("section.ppw-house-style");
+     await expect(houseStyle.getByRole("heading",{name:"House style",exact:true})).toBeVisible();
+     const shares=houseStyle.getByRole("slider");
+     await expect(shares).toHaveCount(4);
+     for(const share of await shares.all()){
+      await expect(share).toBeVisible();
+      expect((await share.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+     }
     }
     await capture("business-standing");
     await page.goto(host.origin+"/#/career");

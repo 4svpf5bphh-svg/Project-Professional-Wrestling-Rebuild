@@ -28,6 +28,8 @@ on:
       - "tests/mpr11-5-rivalry-postgres.test.ts"
       - "tests/invited-multiplayer-postgres.test.ts"
       - "tests/browser/milestone17-mpr11-founding.spec.ts"
+      - "tests/browser/milestone17-mpr4-broadcast.spec.ts"
+      - "tests/browser/milestone17-december-refinement.spec.ts"
       - "src/domain/owner-roster-exclusions.ts"
       - "src/domain/cmll-genesis-contracts.ts"
       - "src/domain/contract-economics.ts"

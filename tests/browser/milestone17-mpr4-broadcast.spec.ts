@@ -139,11 +139,13 @@ test("signed Legend discoveries autoplay once and respect a saved opt-out",async
 
    // A different player starts with their own preference and reveal.
    // Save an explicit opt-out before the next discovery.
+   await page.evaluate(()=>localStorage.removeItem("test-reject-legend"));
    await login(page,host.origin,rivalManagerId);
    await expect(film).toBeVisible();
-   await film.getByRole("button",{name:"Skip cinematic"}).click();
-   await expect(finale(malenko.name)).toBeVisible();
    await expect.poll(()=>filmRequests).toBeGreaterThan(requestsAfterFirstFilm);
+   await expect.poll(()=>film.locator("video").evaluate(el=>(el as HTMLVideoElement).readyState)).toBeGreaterThanOrEqual(2);
+   await film.getByRole("button",{name:"Skip cinematic"}).click();
+   await expect(finale(malenko.name)).toBeFocused();
    await finale(malenko.name).click();
    await expect(reveal(malenko.name)).toHaveCount(0);
    settings=await profile();
@@ -161,7 +163,10 @@ test("signed Legend discoveries autoplay once and respect a saved opt-out",async
    await expect(reveal(raven.name)).toHaveAttribute("data-motion","reduced");
    expect(filmRequests).toBe(requestsBeforeRaven);
    await page.emulateMedia({reducedMotion:"no-preference"});
+   await page.reload();
+   await expect(reveal(raven.name)).toHaveAttribute("data-motion","full");
    await expect(finale(raven.name)).toBeFocused();
+   expect(filmRequests).toBe(requestsBeforeRaven);
    await finale(raven.name).click();
    await expect(reveal(raven.name)).toHaveCount(0);
 

@@ -115,6 +115,17 @@ iPhone cases. The final efficiency sweep confines pending and due promise
 lookups to the six-week maximum in migration 0255. The lookup can use the
 existing World/period index and excludes accrued World history.
 
+At `2b3e7df8923ddfa77974ade52b93a2d829245e24`, the full PostgreSQL suite
+passed again, as did the optional 156-week World Lock replay. The matched
+annual result below repeated exactly with zero provider requests. Hosted
+Genesis passed in both engines and retained its [signed mobile captures](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/50111274765/artifacts/17143218046).
+Two later signed fixture corrections verify the new House Style layout
+without an expander and measure the 44 px slider targets. The Legend fixture
+separates the simulated browser rejection from the second account’s default
+autoplay, proves actual video data arrives before Skip, and checks finale
+focus with the opt-out saved in both motion settings. Both corrected tests
+passed in signed Chromium.
+
 For restart or owner review, use `git ls-remote origin
 refs/heads/multiplayer-start/mpr11-5-final-multiplayer-polish` and match that
 SHA to both [hosted workflows](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions?query=branch%3Amultiplayer-start%2Fmpr11-5-final-multiplayer-polish).
