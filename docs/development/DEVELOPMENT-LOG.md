@@ -1,3 +1,7 @@
+## MPR11.4 mobile opening presentation
+
+The 320, 390 and 430 px Chromium review found the Home button rule was overriding the gold Opening Night action’s dark text. The reveal now uses the app’s body-level dialog pattern, shows the bid totals near the opening date and asserts the action’s rendered foreground. The complete local ten-week signed founder journey, signed Right Hand regression, 335 PostgreSQL tests and 1,603 unit tests passed during integration. [Evidence](multiplayer-start/MPR11-4-EVIDENCE.md)
+
 ## MPR11.4 integrated Opening Night and new-manager guidance
 
 Added signed first-visit guidance in both adviser voices, persistent account-scoped preferences and manual help. Prepared a digest-confirmed offline KP reset with private backups, preserved grant guards and retired purchase receipts. The disposable rehearsal retained the other manager’s KP and shared show, roster and contract history. Local verification includes repeat migrations 0251–0253, authentic fresh and legacy preparation, earned rewards after reset, and the unchanged mobile read budget. Both hosted workflows exercise the integrated candidate. [Evidence](multiplayer-start/MPR11-4-EVIDENCE.md) · [KP runbook](multiplayer-start/BETA-KP-RESET.md)

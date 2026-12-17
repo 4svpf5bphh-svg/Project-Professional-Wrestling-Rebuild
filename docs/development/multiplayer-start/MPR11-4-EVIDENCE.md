@@ -34,9 +34,14 @@ provider calls. These are application and local SQL measurements.
 
 ## Visual and build evidence
 
-The signed capture suite uses 320, 390 and 430 px viewports for Brick, Syble,
+Local checks passed 1,603 unit tests, 335 PostgreSQL tests, seven authentic
+founding cases, the full ten-week Chromium founder journey and the signed
+Right Hand regression. The signed capture suite uses 320, 390 and 430 px viewports for Brick, Syble,
 Opening Night on TV and live, and opening/archived news. Check the uploaded
-`ppw-genesis-partnership` artifact for Chromium and WebKit. The
-private 38-portrait ZIP remains with the owner for the separately staged beta
+`ppw-genesis-partnership` artifact for Chromium and WebKit. Chromium contact sheets show widths 320, 390 and 430 px from left to right.
+[TV and house-show reveal](mpr11-4-screens/opening-night-chromium.webp) ·
+[Brick and Syble on Broadcast](mpr11-4-screens/right-hand-chromium.webp)
+
+The private 38-portrait ZIP remains with the owner for the separately staged beta
 package. The public candidate verifies 197 overlays, 95 original Legend
 assets and the existing Arena Pulse media. [Authentic Genesis workflow](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/workflows/verify-original-genesis.yml?query=branch%3Amultiplayer-start%2Fmpr11-4-opening-night) · [Verify rebuild workflow](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/workflows/verify.yml?query=branch%3Amultiplayer-start%2Fmpr11-4-opening-night)

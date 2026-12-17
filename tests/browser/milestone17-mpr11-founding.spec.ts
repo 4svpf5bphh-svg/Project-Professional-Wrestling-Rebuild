@@ -379,12 +379,16 @@ test("founding offices compete for partners and use all three guest dates",async
     const opening=o.page.getByRole("dialog",{name:"Opening Night"});
     await expect(opening).toBeVisible();
     await expect(opening.getByText(/YEAR 1 · WEEK 1/)).toBeVisible();
-    await expect(opening.getByRole("button",{name:"Plan your opening show"})).toBeVisible();
+    const primary=opening.getByRole("button",{name:"Plan your opening show"});
+    await expect(primary).toBeVisible();
+    await expect(primary).toHaveCSS("color","rgb(32, 26, 22)");
     for(const width of [320,390,430]){
      await o.page.setViewportSize({width,height:844});
      expect(await opening.evaluate(node=>node.scrollWidth<=node.clientWidth+1)).toBe(true);
      await capture(o.page,"opening-night-"+o.promotionId+"-"+width);
     }
+    await opening.getByRole("heading",{name:"Your sealed bids"}).evaluate(node=>node.scrollIntoView({block:"start"}));
+    await capture(o.page,"opening-night-outcomes-"+o.promotionId);
     await opening.getByRole("button",{name:"Close"}).click();
     await expect(o.page.getByRole("button",{name:"View Opening Night"})).toBeFocused();
     await o.page.reload();
@@ -401,7 +405,10 @@ test("founding offices compete for partners and use all three guest dates",async
    await page.goto(host.origin+"/#/news");
    await expect(page.getByRole("heading",{name:"Opening Night · Year 1, Week 1"})).toBeVisible();
    await expect(page.getByRole("heading",{name:/Tommaso Ciampa signs with/})).toBeVisible();
-   await capture(page,"opening-night-wire");
+   for(const width of [320,390,430]){
+    await page.setViewportSize({width,height:844});
+    await capture(page,"opening-night-wire-"+width);
+   }
    const deals=await query("SELECT promotion_id,airing_day FROM ppw_commercial_deals WHERE world_id=$1");
    expect(deals).toHaveLength(1);
    const tv=deals[0]!;

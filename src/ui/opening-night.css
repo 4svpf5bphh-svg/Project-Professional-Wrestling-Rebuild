@@ -45,6 +45,7 @@
 .ppw-opening-masthead .ppw-opening-kicker { color: #f4cf84; font-size: .76rem; font-weight: 800; letter-spacing: .12em; }
 .ppw-opening-promotion { font-weight: 800; }
 .ppw-opening-date { color: #9ce8fa; font-weight: 700; }
+.ppw-opening-settlement { color: #f3d3a0; font-size: .85rem; font-weight: 700; }
 .ppw-opening-brief,.ppw-opening-outcomes,.ppw-opening-press { padding: .9rem 1rem; border-bottom: 1px solid #32445a; }
 .ppw-opening-brief { display: grid; grid-template-columns: 1fr; gap: .4rem .75rem; background: #172436; }
 .ppw-opening-brief:has(img) { grid-template-columns: 48px minmax(0,1fr); }

@@ -740,7 +740,7 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
  for(const dialog of document.querySelectorAll<HTMLDialogElement>(".ppw-mentor-dialog[open]"))dialog.close();
  closeCinematic();closeAccountProfile();
  for(const dialog of document.querySelectorAll<HTMLDialogElement>(
-  "#game dialog[open], body > dialog:is(.ppw-choice-dialog,.ppw-v22-sort-sheet,.ppw-v22-compare-dialog,.ppw-right-hand-dialog)[open]"))
+  "#game dialog[open], body > dialog:is(.ppw-choice-dialog,.ppw-v22-sort-sheet,.ppw-v22-compare-dialog,.ppw-right-hand-dialog,.ppw-opening-dialog)[open]"))
   dialog.close();
  document.querySelector(".ppw-launch-splash")?.remove();
  document.documentElement.dataset.ppwPromotion=promotionBrand(session.overview.promotion.name).key;

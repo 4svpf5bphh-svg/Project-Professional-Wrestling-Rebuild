@@ -65,6 +65,14 @@ export function openingNight(overview:PlayerWorldOverview,port:WorldHomePort,boo
   hero.append(button("Close",close),logo,el("p","YEAR 1 · WEEK 1","ppw-opening-kicker"),title,
    el("p",promotion.name,"ppw-opening-promotion"),el("p",format,"ppw-opening-date"));
   if(!tv)hero.append(el("p","The opening show goes ahead on live gates. Qualifying shows can unlock future broadcast offers."));
+  const gains=opening.bids.filter(signed).length;
+  const misses=opening.bids.filter(bid=>!signed(bid)&&bid.status!=="WITHDRAWN").length;
+  const summary=opening.bidCount>opening.bids.length?opening.bidCount+" sealed bids decided":
+   opening.bidCount?[gains+" signed",misses+" unsuccessful",
+    ...opening.bids.some(bid=>bid.status==="WITHDRAWN")?
+     [opening.bids.filter(bid=>bid.status==="WITHDRAWN").length+" withdrawn"]:[]].join(" · "):
+   "No sealed bids submitted";
+  hero.append(el("p",summary,"ppw-opening-settlement"));
   const primary=button(regular?"Open your card":"Plan your opening show",take(book),true);
   if(canOpen)hero.append(primary);
 
@@ -72,8 +80,6 @@ export function openingNight(overview:PlayerWorldOverview,port:WorldHomePort,boo
   const heading=el("h3",character?(character==="BRICK"?"Brick":"Syble")+"’s debrief":"Preparation budget");
   if(character)briefing.append(rightHandPortrait(character,"ppw-right-hand-avatar"));
   const cash=money.format(opening.cash),payroll=money.format(opening.payroll);
-  const gains=opening.bids.filter(signed).length;
-  const misses=opening.bids.some(b=>!signed(b)&&b.status!=="WITHDRAWN");
   const advice=character==="BRICK"?
    (gains?"Boss, put the new deals to work. ":"Boss, start with the roster you’ve got. ")+
    (misses?"Leave the bids that fell through at the desk. ":"")+
@@ -122,7 +128,7 @@ export function openingNight(overview:PlayerWorldOverview,port:WorldHomePort,boo
    dialog.remove();
    if(replay.isConnected)replay.focus({preventScroll:true});
   },{once:true});
-  card.append(dialog);
+  document.body.append(dialog);
   dialog.showModal();
   sessionSeen.add(autoKey);
   try{localStorage.setItem(key,"1");}catch{/* Browser storage is optional. */}
