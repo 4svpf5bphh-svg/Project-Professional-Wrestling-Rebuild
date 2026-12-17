@@ -1,3 +1,7 @@
+## MPR11.4 authentic partnership fixture preference
+
+The hosted authentic ordinary-manager journey reached the shared supershow, then its first Industry briefing covered the Promoter Relations trigger after reload. The fixture now saves the signed automatic-guidance preference alongside the two adviser choices. The loan, partnership and supershow assertions are unchanged. The hosted WebKit locker-room fixture also seeds an established adviser. Its shared fixture and the career and certified debrief fixtures now opt out of automatic briefings while keeping the existing signed advice checks. The dedicated first-visit fixture runs with fresh account preferences. The two-founder journey checks automatic briefings and account preferences in both browser engines.
+
 ## MPR11.4 mobile opening presentation
 
 The 320, 390 and 430 px Chromium review found the Home button rule was overriding the gold Opening Night action’s dark text. The reveal now uses the app’s body-level dialog pattern, shows the bid totals near the opening date and asserts the action’s rendered foreground. The complete local ten-week signed founder journey, signed Right Hand regression, 335 PostgreSQL tests and 1,603 unit tests passed during integration. [Evidence](multiplayer-start/MPR11-4-EVIDENCE.md)

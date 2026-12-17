@@ -1,3 +1,4 @@
+import {saveRightHandGuidance} from "../../src/db/right-hand-guidance.js";
 import {createHash,randomUUID} from "node:crypto";
 import {mkdir} from "node:fs/promises";
 import {join,resolve} from "node:path";
@@ -164,6 +165,7 @@ test("signed After the Bell gives Brick and Syble the certified crowd and manage
    VALUES($1,$2,$3,$4) ON CONFLICT (world_id,promotion_id,player_id) DO UPDATE SET character=excluded.character
   `,[worldId,promotionId,managerId,name]));
   await character("BRICK");
+  await saveRightHandGuidance(db.pool,worldId,managerId,promotionId,{enabled:false});
   // Synthetic certified-receipt fixture. No simulation or provider request is
   // needed to inspect the private reveal, projection and responsive controls.
   await withWorldTransaction(db.pool,async tx=>{

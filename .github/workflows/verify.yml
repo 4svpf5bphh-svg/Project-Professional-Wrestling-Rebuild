@@ -1169,7 +1169,11 @@ jobs:
           PPW_M8_BROWSER_WORLD=verify-solo-playtest PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-decisions" node scripts/ppw.mjs playtest milestone8-authenticated.spec.ts
           PPW_M8_EXISTING_WORLD=verify-solo-playtest PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-cosmetics" node scripts/ppw.mjs playtest milestone8-visual.spec.ts
           node scripts/ppw.mjs playtest milestone8-multiplayer.spec.ts
-          PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-player-experience/right-hand" node scripts/ppw.mjs playtest milestone17-mpr5c-right-hand.spec.ts
+          # Account-scoped guidance in the returning-manager fixtures cannot
+          # stand in for the first visit of either newly signed manager.
+          createdb -h localhost -U ppw_test -T ppw_test ppw_m8_first_visit
+          PPW_M8_DATABASE_URL="${PPW_M8_DATABASE_URL%/*}/ppw_m8_first_visit" \
+            PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-player-experience/right-hand" node scripts/ppw.mjs playtest milestone17-mpr5c-right-hand.spec.ts
           PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-player-experience/promoter-dialogue" node scripts/ppw.mjs playtest milestone17-mpr6-promoter-dialogue.spec.ts
           node scripts/ppw.mjs playtest milestone17-mpr1-delivery.spec.ts
           node scripts/ppw.mjs playtest milestone17-world-freshness.spec.ts

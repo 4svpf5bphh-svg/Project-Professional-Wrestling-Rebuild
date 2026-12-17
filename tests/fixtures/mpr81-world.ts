@@ -1,3 +1,4 @@
+import {saveRightHandGuidance} from "../../src/db/right-hand-guidance.js";
 import {createHash} from "node:crypto";
 import {withWorldTransaction,type TransactionPool} from "../../src/db/transaction.js";
 import {worldStaff} from "../../src/domain/world-staff.js";
@@ -8,6 +9,9 @@ export async function seedFidelityWorld(pool:TransactionPool,worldId:string){
  disposableDatabaseUrl(process.env.PPW_M8_DATABASE_URL);
  await seedMilestone8World(pool,worldId,{commercial:true,secondManager:true});
  await saveRightHandPreference(pool,{worldId,promotionId,playerId:managerId},{character:"BRICK",editorialOptIn:false});
+ // Established fixture manager. Keep the in-desk advice enabled while
+ // exercising contracts and locker-room interactions after onboarding.
+ await saveRightHandGuidance(pool,worldId,managerId,promotionId,{enabled:false});
  await withWorldTransaction(pool,async tx=>{
   const args=[worldId,promotionId];
   await tx.query("UPDATE ppw_venues SET capacity=12500 WHERE world_id=$1 AND venue_id='arena-1'",[worldId]);

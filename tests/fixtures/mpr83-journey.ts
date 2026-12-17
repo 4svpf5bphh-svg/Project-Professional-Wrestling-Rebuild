@@ -1,3 +1,4 @@
+import {saveRightHandGuidance} from "../../src/db/right-hand-guidance.js";
 import {randomUUID} from "node:crypto";
 import {mkdir} from "node:fs/promises";
 import {resolve} from "node:path";
@@ -16,6 +17,7 @@ export function signedJourney(kind:"LAST_CHANCE"|"RETURN_MATCH"|"CONSENT"|"WAIT"
   const sql=(query:string)=>withSqlClient(db.pool,tx=>tx.query(query,[worldId]));
   await seedMilestone8World(db.pool,worldId,{commercial:true});
   await saveRightHandPreference(db.pool,{worldId,promotionId,playerId:managerId},{character:"BRICK",editorialOptIn:false});
+  await saveRightHandGuidance(db.pool,worldId,managerId,promotionId,{enabled:false});
   if(kind==="CONSENT"){
    await sql("UPDATE ppw_contracts SET creative_control=CASE WHEN person_id='samoa-joe' THEN 'FULL_APPROVAL' ELSE 'PROTECTED_FINISHES' END WHERE world_id=$1 AND person_id IN ('samoa-joe','will-ospreay')");
    await sql(`UPDATE ppw_people SET morale=CASE WHEN person_id='samoa-joe' THEN 99 ELSE 2 END,

@@ -97,6 +97,14 @@ test("claimed Genesis promotions can loan, book and certify together",async({pag
       character,editorialOptIn:false}
     });
     expect(response.ok()).toBe(true);
+    // This journey verifies weekly advice, loans and shared creative.
+    // The separate founding journey exercises first-visit guidance.
+    const guidance=await owner.page.request.post(host.origin+"/api/card",{
+     headers:owner.headers,data:{worldId,promotionId:owner.promotionId,
+      method:"setRightHandGuidance",enabled:false},
+    });
+    expect(guidance.ok()).toBe(true);
+    expect(await guidance.json()).toEqual({enabled:false});
     await owner.page.goto(host.origin+"/#/calendar");
     const advice=owner.page.getByRole("region",{name:"Annual PPV planning"});
     await expect(advice.getByRole("heading",{name:character==="BRICK"?"Brick":"Syble"})).toBeVisible();
