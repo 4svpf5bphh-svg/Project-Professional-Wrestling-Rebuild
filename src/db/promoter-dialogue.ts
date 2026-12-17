@@ -59,6 +59,8 @@ export async function confirmPromoterStatement(pool:TransactionPool,scope:OwnerS
     [scope.worldId,scope.playerId,scope.promotionId,targetId]);
    if(!owner)throw Error("Owner permission required");
    const current=promoterWeek(owner.year,owner.week),age=current-promoterWeek(year,week);
+   if((await tx.query(`SELECT FROM ppw_media_plays WHERE world_id=$1 AND promotion_id=$2 AND played_week=$3`,
+    [scope.worldId,scope.promotionId,current])).length)throw Error("Your promotion already made its media play this week");
    if(current!==bookingWeek||age<1||age>PROMOTER_RESPONSE_WEEKS)throw Error("This public topic has expired");
    let source:PromoterTopic;
    let parent:PromoterStatement|null=null;

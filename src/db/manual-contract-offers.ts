@@ -1,3 +1,4 @@
+import {recordContestedRecruitment} from "./multiplayer-rivalry.js";
 import {unreservedPromotionSql,unsuspendedSql} from "./world-access-authorization.js";
 import {type Philosophy} from "../domain/promotion-house-style.js";
 import type {SqlRows} from "./world-operations.js";
@@ -425,6 +426,16 @@ async function resolvePersonOffers(tx:SqlRows,worldId:string,personId:string,bun
       payload:JSON.stringify({offerId:d.id,personId:personId,
       promotionId:rated.find(b=>b.offer_id===d.id)!.promotion_id,
       signingBonus:rated.find(b=>b.offer_id===d.id)!.terms.signingBonus})})))]);
+  const contested=accepted.flatMap(result=>{
+   const winner=rated.find(b=>b.offer_id===result.id)!;
+   if(winner.ai_bid||winner.terms.family!=="EXCLUSIVE"||winner.source_contract_id)return [];
+   return competition.filter(other=>!other.ai_bid&&other.promotion_id!==winner.promotion_id&&
+    other.terms.family==="EXCLUSIVE"&&!other.source_contract_id&&
+    decisions.some(decision=>decision.id===other.offer_id&&decision.status==="REJECTED")&&
+    !!canAcceptTerms(p,{...other.terms,startWeekIndex:startAt(other.terms,current)},[...existing.map(commitment),window(winner,current)],current))
+    .map(rival=>({offer:result.id,winner:winner.promotion_id,rival:rival.promotion_id}));
+  });
+  await recordContestedRecruitment(tx,worldId,current,contested);
   return {personId:personId,accepted:accepted.length,rejected:decisions.length-accepted.length,
    decisions};
 }

@@ -1,7 +1,8 @@
+import {mediaChoices,readPromoterMedia,recordPromoterMedia} from "./promoter-media-plays.js";
 import type {SqlRows} from "./world-operations.js";
 import {withSqlClient} from "./postgres.js";
 import type {TransactionPool} from "./transaction.js";
-import {applyWorldCommand} from "./world-commands.js";
+import {applyWorldCommand,canonicalCommandFingerprint} from "./world-commands.js";
 import {readHumanPartners,type PartnerScope} from "./human-promotion-partners.js";
 import {publishedShowSql} from "./published-show-sql.js";
 import {broadcastHourSql} from "./broadcast-slot-sql.js";
@@ -53,7 +54,7 @@ export async function readStrategicMedia(pool:TransactionPool,scope:PartnerScope
      'ratingChange',CASE WHEN m.outcome IS NOT NULL THEN (SELECT e.tv_campaign_rating_change FROM ppw_show_economics e
        WHERE e.world_id=m.world_id AND e.show_id=m.target_show_id AND e.promotion_id=m.promotion_id) END)
      ORDER BY m.played_week DESC)
-     FROM ppw_media_plays m WHERE m.world_id=$1 AND m.promotion_id=$2 AND m.played_week BETWEEN $5-4 AND $5),'[]') AS recent,
+     FROM ppw_media_plays m WHERE m.world_id=$1 AND m.promotion_id=$2 AND m.played_week BETWEEN $5-4 AND $5 AND m.kind<>'PRESS'),'[]') AS recent,
     coalesce((SELECT jsonb_agg(to_jsonb(show)) FROM(
      SELECT d.draft_id AS id,coalesce(d.show_name,'Weekly TV') AS name,d.show_day AS day,
       ${nextBroadcastHour} AS hour
@@ -65,14 +66,34 @@ export async function readStrategicMedia(pool:TransactionPool,scope:PartnerScope
     ' · '||round(e.average_match_rating::numeric,2)::text||' ★' AS label
    ${sourceSql} ORDER BY e.year DESC,e.week DESC,e.show_id LIMIT 18`,
    [scope.worldId,scope.promotionId,...evidenceScope(own.week_index)]);
+  const press=await readPromoterMedia(tx,scope.worldId,scope.promotionId);
+  const author=press.authors.find(p=>p.id===scope.promotionId&&p.playerId===scope.playerId);
   return {open:own.open,revision:own.revision,weekIndex:own.week_index,
-   recent:campaign!.recent,upcomingTv:campaign!.tv,weeklyOverhead:campaign!.overhead,sources};
+   recent:campaign!.recent,upcomingTv:campaign!.tv,weeklyOverhead:campaign!.overhead,sources,
+   press:{author:author?.author,index:press.index,used:press.used,history:press.history,relationships:press.relationships,
+    options:author?mediaChoices(press,author).map(({parent,...option})=>option):[]}};
  });
 }
 
 export async function submitMediaPlay(pool:TransactionPool,scope:PartnerScope&{
- requestId:string;expectedRevision:number;kind:unknown;personA?:unknown;personB?:unknown;evidenceShow?:unknown;targetShow?:unknown;
+ requestId:string;expectedRevision:number;kind:unknown;personA?:unknown;personB?:unknown;evidenceShow?:unknown;targetShow?:unknown;pressOption?:unknown;preview?:unknown;
 }){
+ if(scope.kind==="PRESS"){
+  if(!validId(scope.pressOption)||typeof scope.preview!=="string"||scope.preview.length>600)
+   throw Error("Choose and confirm a public statement");
+  return applyWorldCommand(pool,{...scope,requiresOpenWeek:true,commandType:"SUBMIT_PRESS_PLAY",
+   requestFingerprint:canonicalCommandFingerprint([scope.promotionId,scope.pressOption,scope.preview]),
+   execute:async tx=>{
+    await readHumanPartners(tx,scope);
+    const snapshot=await readPromoterMedia(tx,scope.worldId,scope.promotionId);
+    if(snapshot.used)throw Error("Your promotion already used this period’s Media Play");
+    const author=snapshot.authors.find(p=>p.id===scope.promotionId&&p.playerId===scope.playerId);
+    const option=author&&mediaChoices(snapshot,author).find(o=>o.id===scope.pressOption);
+    const target=option&&snapshot.authors.find(p=>p.id===option.targetId);
+    if(!author||!option||!target||option.text!==scope.preview)throw Error("Choose a current public option and confirm its preview again");
+    return recordPromoterMedia(tx,scope.worldId,author,option,target,snapshot.index);
+   }});
+ }
  const {personA,personB,evidenceShow}=scope;
  const gambit=isTelevisionGambit(scope.kind)?scope.kind:null;
  if(!gambit&&!kinds.includes(scope.kind as typeof kinds[number]))throw Error("Choose a media play");
@@ -84,6 +105,13 @@ export async function submitMediaPlay(pool:TransactionPool,scope:PartnerScope&{
   execute:async tx=>{
    const {own}=await readHumanPartners(tx,scope);
    const world=scope.worldId,promo=scope.promotionId,week=own.week_index;
+   if((await tx.query(`SELECT FROM ppw_promoter_statements WHERE world_id=$1 AND promotion_id=$2
+    AND (year,week)=($3,$4) AND author_player_id=$5 AND media_week IS NULL AND state IN ('PENDING','PUBLISHED')`,
+    [world,promo,Math.floor(week/52)+1,week%52+1,scope.playerId])).length)
+    throw Error("Your promotion already confirmed a public statement this week");
+   if((promise||gambit)&&(await tx.query(`SELECT FROM ppw_media_plays WHERE world_id=$1 AND promotion_id=$2
+    AND kind='PRESS' AND outcome IS NULL AND due_week>=$3`,[world,promo,week])).length)
+    throw Error("Settle your outstanding public promise before advertising another");
    const target=gambit?(await tx.query<{day:number;hour:number;cost_base:number;cash:number}>(`
     SELECT d.show_day AS day,d.hour,coalesce(p.weekly_fixed_overhead,0)::float8 AS cost_base,p.cash::float8
     FROM ppw_promotions p JOIN ppw_worlds w ON w.world_id=p.world_id AND w.show_economics_enabled
@@ -167,7 +195,7 @@ export async function resolveStrategicMedia(tx:SqlRows,worldId:string,year:numbe
   LEFT JOIN ppw_booking_drafts booked ON booked.world_id=tv.world_id AND booked.draft_id=tv.show_id
   LEFT JOIN ppw_promotions rival ON rival.world_id=e.world_id AND rival.promotion_id=e.promotion_id
   LEFT JOIN ppw_booking_drafts d ON d.world_id=e.world_id AND d.draft_id=e.show_id
-  WHERE a.world_id=$1 AND a.due_week BETWEEN $4 AND $4+1 AND a.outcome IS NULL
+  WHERE a.world_id=$1 AND a.due_week BETWEEN $4 AND $4+1 AND a.outcome IS NULL AND a.kind<>'PRESS'
   ORDER BY a.promotion_id,a.played_week LIMIT 8`,[worldId,year,week,index]);
  const stories:WorldNewsStory[]=[];
  const outcomes=[];

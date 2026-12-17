@@ -47,7 +47,8 @@ export async function captureFoundationsSeason(pool:TransactionPool,world:string
     SELECT payload->>'promotionId' AS promotion_id,
      sum((payload->>'mediaIncome')::bigint) AS media,
      sum((payload->>'sponsorIncome')::bigint) AS sponsor,
-     sum((payload->>'fixedOverhead')::bigint) AS overhead,sum((payload->>'staffCost')::bigint) AS staff,
+     sum((payload->>'fixedOverhead')::bigint) FILTER(WHERE event_type='PROMOTION_RECURRING_FINANCES') AS overhead,
+     sum((payload->>'staffCost')::bigint) FILTER(WHERE event_type='PROMOTION_RECURRING_FINANCES') AS staff,
      coalesce(sum((payload->>'net')::bigint) FILTER(WHERE event_type='PROMOTION_RECURRING_FINANCES'),0) AS recurring_net,
      sum((payload->>'incrementalCash')::bigint) FILTER(WHERE event_type='SHOW_EVENT_ECONOMICS') AS event_cash,
      sum((payload->>'merchandiseGross')::bigint) FILTER(WHERE event_type='PROMOTION_RECURRING_FINANCES') AS remote_merchandise_gross,
@@ -63,7 +64,9 @@ export async function captureFoundationsSeason(pool:TransactionPool,world:string
       WHEN 'CONTRACT_EXTRA_DATES_ACCEPTED' THEN (payload->>'additionalPayment')::bigint
       WHEN 'CONTRACT_TERMINATED_DURING_RESTRUCTURING' THEN (payload->>'settlement')::bigint
       WHEN 'STAFF_BUYOUT' THEN (payload->>'amount')::bigint
-      WHEN 'DOJO_STIPEND_PAID' THEN (payload->>'amount')::bigint END,0)) AS one_off_cost
+      WHEN 'DOJO_STIPEND_PAID' THEN (payload->>'amount')::bigint
+      WHEN 'FOUNDING_PREPARATION_PAID' THEN (payload->>'amount')::bigint
+      WHEN 'FOUNDING_FAVOUR_SIGNED' THEN (payload->>'amount')::bigint END,0)) AS one_off_cost
     FROM ppw_ledger_events WHERE world_id=$1 AND year=1 AND payload ? 'promotionId' GROUP BY 1
    )
    SELECT p.promotion_id,p.tier,p.lifecycle,p.financial_distress,p.cash,p.debt,

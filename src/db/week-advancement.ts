@@ -1,3 +1,5 @@
+import {settleMultiplayerRivalry} from "./multiplayer-rivalry.js";
+import {publishAiMediaPlays,settlePromoterMediaPromises} from "./promoter-media-plays.js";
 import {unreservedPromotionSql} from "./world-access-authorization.js";
 import {finalizeAtPublishedBoundary} from "./promotion-handover.js";
 import {closeTalentPactAfterWeek} from "./talent-sharing.js";
@@ -341,7 +343,10 @@ export async function advanceResolvedWorldWeek(pool:TransactionPool,input:Advanc
       // batched and runs only on first/each eighth certified World week
       // and the annual transition; all outcomes stay in this World txn.
       await reviewWorldPromotionCompetition(tx,input.worldId,year,week);
+      await settlePromoterMediaPromises(tx,input.worldId,year,week);
       await publishPromoterWeek(tx,{worldId:input.worldId,year,week});
+      await settleMultiplayerRivalry(tx,input.worldId,year,week);
+      await publishAiMediaPlays(tx,input.worldId,String(states[0]!.seed),weekIndex+1);
       // Apply accepted renewals only at the end of the paid current term.
       await tx.query(`UPDATE ppw_contracts c SET
           start_week_index=c.expires_week_index+1,

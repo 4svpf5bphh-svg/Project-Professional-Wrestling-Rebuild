@@ -1652,6 +1652,19 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
      "No certified same-slot TV challenger yet. Select a broadcaster "+
       "below to compare public TV standings."));
    section.append(compare);
+   if(view.humanRatings?.length){
+    const record=el("section","ppw-business-standing-card");
+    record.append(el("h3","","Multiplayer rivalry record"));
+    for(const peer of view.humanRatings){
+     const row=el("div","ppw-ratings-rivalry-record");
+     row.append(el("strong","",peer.name),
+      el("p","",peer.wins+" wins · "+peer.losses+" losses · "+peer.draws+" draws"),
+      el("small","ppw-business-muted",peer.lastWeek===null?"No comparable TV weeks yet":
+       peer.streak===0?"Current streak · Draw":Math.abs(peer.streak)+(peer.streak>0?" consecutive wins":" consecutive losses")));
+     record.append(row);
+    }
+    section.append(record);
+   }
    if(own&&slotRivals.length>=2){
     const clash=el("section","ppw-ratings-circuit");
     clash.append(el("h3","","Your broadcast slot"));

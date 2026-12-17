@@ -1,3 +1,6 @@
+import {signCommercialDeal} from "../src/db/commercial-deals.js";
+import {submitManualContractOffer,readContractCandidate} from "../src/db/manual-contract-offers.js";
+import {marketWeeklyValue} from "../src/domain/contract-economics.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
@@ -5,7 +8,11 @@ import type {OriginalGenesisSource} from "../src/domain/original-genesis-project
 import {createHash,randomUUID} from "node:crypto";
 import {postgresPool} from "../src/db/postgres.js";
 import {type TransactionPool,withWorldTransaction} from "../src/db/transaction.js";
-import {importOriginalGenesis} from "../src/db/import-original-genesis.js";
+import {advancePreparation} from "../src/db/founding-preparation.js";
+import {joinWorld} from "../src/db/membership-operations.js";
+import {submitPromotionClaim} from "../src/db/promotion-commands.js";
+import {setStaffContinuity} from "../src/db/staff-continuity.js";
+import {importFoundingGenesis,importOriginalGenesis} from "../src/db/import-original-genesis.js";
 import {originalGenesisFixture} from "./fixtures/original-genesis.js";
 import {lockWorldWeek} from "../src/db/world-lock.js";
 import {driveWorldResolution} from "../src/db/world-resolution-pipeline.js";
@@ -49,6 +56,8 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
  const stockCompanies=Number(process.env.PPW_BALANCE_COMPANIES??8);
  assert.ok(stockCompanies===2||stockCompanies===8);
  const originalPath=process.env.PPW_BALANCE_GENESIS;
+ const founding=process.env.PPW_BALANCE_FOUNDING==="1";
+ if(founding)assert.ok(originalPath&&weeks===52,"Founding comparison requires the reviewed Genesis and one complete year");
  const foundations=process.env.PPW_BALANCE_FOUNDATIONS;
  const mpr1Mature=process.env.PPW_BALANCE_MPR1_MATURE==="1";
  const ratingsInjury=process.env.PPW_BALANCE_RATINGS_INJURY==="1";
@@ -136,8 +145,52 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
    });
   }
   if(foundations==="tiers")applyLivingWorldTierFixture(fixture);
-  await importOriginalGenesis(db.pool,fixture);
-  ownsWorld=true;
+  if(founding){
+   const pair=["promotion-009","promotion-010"] as const;
+   await importFoundingGenesis(db.pool,fixture,pair,"CREATE_FRESH_FOUNDING_WORLD");
+   ownsWorld=true;
+   const revision=async()=>withWorldTransaction(db.pool,async tx=>Number((await tx.query(
+    "SELECT revision FROM ppw_worlds WHERE world_id=$1",[world]))[0]!.revision));
+   const command=async(promotionId:string)=>({worldId:world,promotionId,playerId:"annual:"+promotionId,
+    requestId:randomUUID(),expectedRevision:await revision()});
+   for(const promotionId of pair){
+    assert.equal((await joinWorld(db.pool,await command(promotionId))).status,"APPLIED");
+    assert.equal((await submitPromotionClaim(db.pool,await command(promotionId))).status,"APPLIED");
+   }
+   const prospects=await withWorldTransaction(db.pool,tx=>tx.query<{person_id:string}>(`
+    SELECT p.person_id FROM ppw_people p WHERE p.world_id=$1 AND p.status='ACTIVE' AND p.booking_division='MEN'
+     AND NOT p.manager_only AND p.popularity BETWEEN 48 AND 66 AND NOT EXISTS(
+      SELECT FROM ppw_contracts c WHERE c.world_id=p.world_id AND c.person_id=p.person_id AND c.status='SIGNED')
+    ORDER BY p.match_craft DESC,p.person_id LIMIT 8`,[world]));
+   assert.equal(prospects.length,8);
+   for(const [i,prospect] of prospects.entries()){
+    const promotionId=pair[Math.floor(i/4)]!;
+    const {person}=await withWorldTransaction(db.pool,tx=>readContractCandidate(tx,world,prospect.person_id));
+    const price=marketWeeklyValue(person);
+    const bid=await submitManualContractOffer(db.pool,{...await command(promotionId),personId:prospect.person_id,
+     terms:{family:"LIMITED_NON_EXCLUSIVE",roleExpectation:"MID_CARD",creativeControl:"NONE",startWeekIndex:0,
+      termWeeks:52,dateEntitlement:26,weeklyGuarantee:Math.round(price*.6),appearanceFee:Math.round(price),
+      signingBonus:Math.round(price)}});
+    assert.equal(bid.status,"APPLIED");
+   }
+   for(const [i,promotionId] of pair.entries()){
+    for(const codes of [["BROADCAST_STABLE","BROADCAST_GROWTH"],["SPONSOR_LOCAL","SPONSOR_GEAR"]])
+     assert.equal((await signCommercialDeal(db.pool,{...await command(promotionId),offerCode:codes[i]!})).status,"APPLIED");
+   }
+   assert.equal((await advancePreparation(db.pool,world,1,await revision())).status,"APPLIED");
+   for(const promotionId of pair)assert.equal((await setStaffContinuity(db.pool,{
+    ...await command(promotionId),aiHeadBooker:true,allowUnfinishedFallback:false,
+   })).status,"APPLIED");
+   const opening=await withWorldTransaction(db.pool,tx=>tx.query(`
+    SELECT p.promotion_id,p.cash::text,p.weekly_media_income::text,p.weekly_sponsor_income::text,
+     ARRAY(SELECT offer_code FROM ppw_commercial_deals d WHERE d.world_id=p.world_id AND d.promotion_id=p.promotion_id
+      AND d.start_week_index=0 ORDER BY kind) AS opening_partners
+    FROM ppw_promotions p WHERE p.world_id=$1 ORDER BY p.promotion_id`,[world]));
+   console.log("Founding opening accounts",JSON.stringify(opening));
+  }else{
+   await importOriginalGenesis(db.pool,fixture);
+   ownsWorld=true;
+  }
   if(mpr1Mature)await withWorldTransaction(db.pool,async tx=>{
    await tx.query("UPDATE ppw_worlds SET week=$2+1 WHERE world_id=$1",[world,calendarOffset]);
    await tx.query(`UPDATE ppw_contracts SET expires_week_index=expires_week_index+$2
@@ -429,6 +482,13 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
    }
    assert.ok(incumbent.cash>disrupted.cash,"Recovery must preserve the strong incumbent's advantage");
   }
+  if(founding){
+   const season=await captureFoundationsSeason(db.pool,world,fixture);
+   console.log("Founding matched annual finance",JSON.stringify(season.finance));
+   console.log("Founding matched annual booking",JSON.stringify(await captureMpr6BookingEvidence(db.pool,world)));
+   assert.ok(season.finance.every(row=>row.unreconciled_events===0&&row.cash_residual===0));
+   assert.equal(blockedFetch.mock.callCount(),0);
+  }
   if(process.env.PPW_BALANCE_MPR1==="1"){
    console.log("MPR1 season",JSON.stringify(await captureMpr1Season(db.pool,world)));
    if(original)console.log("Ratings and injury season",JSON.stringify(
@@ -486,6 +546,11 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
     "Authentic annual show accounts and cash reconcile to the ledger");
    assert.equal(blockedFetch.mock.callCount(),0);
    for(const row of calendar){
+    if(founding&&["promotion-009","promotion-010"].includes(row.promotion_id)){
+     assert.equal(row.regular,26,"The founders retain their certified fortnightly schedule");
+     assert.equal(row.next_season,null,"The AI planner does not write a human company’s next season");
+     continue;
+    }
     const promotion=fixture.promotions.find(p=>p.id===row.promotion_id)!;
     const series=authenticShowSeries(promotion.id,promotion.name,promotion.eventCadenceWeeks,
      fixture.ruleset.majorEventIntervalWeeks)!;

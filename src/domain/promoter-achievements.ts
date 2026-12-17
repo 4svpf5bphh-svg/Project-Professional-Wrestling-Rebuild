@@ -7,7 +7,8 @@ export const PROMOTER_ACHIEVEMENT_CATEGORIES={
  MATCHES:{label:"Matchmaking",icon:"✦",subtitle:"Great wrestling earns its own reputation"},
  CREATIVE:{label:"Creative Legacy",icon:"◆",subtitle:"Rivalries and moments that moved the audience"},
  BUSINESS:{label:"Business",icon:"$",subtitle:"An ambitious promotion still has bills to pay"},
- TITLES:{label:"Championships",icon:"♛",subtitle:"A title should mean something"}
+ TITLES:{label:"Championships",icon:"♛",subtitle:"A title should mean something"},
+ MULTIPLAYER:{label:"Multiplayer Rivalry",icon:"◆",subtitle:"Results and public rivalries against other managers"}
 } as const;
 export type AchievementCategory=keyof typeof PROMOTER_ACHIEVEMENT_CATEGORIES;
 export type AchievementTier="FOUNDATION"|"SILVER"|"GOLD"|"ICON";
@@ -78,19 +79,42 @@ export const PROMOTER_ACHIEVEMENT_DEFINITIONS:readonly Definition[]=[
  D("FIRST_TITLE_ERA","Changing Of The Guard","Complete a documented championship reign.","TITLES","completedTitleReigns",1,"completed title reigns","SILVER"),
  D("FIVE_TITLE_ERAS","The Title Historian","Document the end of five championship reigns.","TITLES","completedTitleReigns",5,"completed title reigns","GOLD")
 ] as const;
+export const RIVALRY_TROPHIES=[
+ ["FIRST_SHOT","The First Shot","Win a settled, mutually exclusive recruitment contest against a human rival, then reach a certified week together.","FOUNDATION"],
+ ["RATINGS_WAR","Ratings War","Win a comparable certified regular TV week against a human rival.","FOUNDATION"],
+ ["PEOPLES_CHOICE","The People’s Choice","Earn the stronger crowd response on comparable certified weekly cards against a human rival.","FOUNDATION"],
+ ["HOTTER_THAN_YOU","Hotter Than You","Win four consecutive comparable TV weeks against the same human rival. An off-week earns nothing and a draw breaks the streak.","SILVER"],
+ ["BOX_OFFICE_BATTLE","Box Office Battle","Outdraw a human rival on the same competitive week’s first certified PPV for each company. Both gates must be positive.","SILVER"],
+ ["ANYTHING_YOU_CAN_DO","Anything You Can Do","Earn a higher certified regular-card match average in five distinct comparable weeks against the same human rival.","SILVER"],
+ ["KING_OF_THE_INDIES","King of the Indies","Lead every participating human independent on published prestige in 13 weeks with at least two certified independent cards.","GOLD"],
+ ["BRAGGING_RIGHTS","Bragging Rights","Finish a full 52-week season above a human rival on published prestige under the same tenures. Every scheduled regular week must be certified.","GOLD"],
+ ["THE_COMEBACK","The Comeback","Overtake a human rival on published prestige after trailing in 13 consecutive weeks when both promotions certified a regular card.","GOLD"],
+ ["CONQUER_THE_WORLD","Conquer the World","Earn promotion to Global at the end of a certified season before your human co-founder. Your original founding tenure must still be active.","ICON"],
+ ["WAR_OF_WORDS","War of Words","Publish a reply to a human rival’s public statement during competitive play.","FOUNDATION"],
+ ["BACK_IT_UP","Back It Up","Deliver a certified public TV, show quality or standings promise against a human rival.","SILVER"],
+ ["PUBLIC_ENEMY","Public Enemy No. 1","Publish three different competitive comments directed at the same human rival in a 13-week span, at least six weeks apart from first to last. The rival must engage too.","GOLD"],
+ ["SILENCED_THE_CRITICS","Silenced the Critics","Win a comparable weekly crowd response within four competitive weeks of a factual public criticism from that human rival.","SILVER"],
+] as const;
+export type RivalryTrophyKey=typeof RIVALRY_TROPHIES[number][0];
+export type RivalryTrophyProgress=Partial<Record<RivalryTrophyKey,number>>;
 export interface PromoterAchievement{
  key:string;label:string;description:string;category:AchievementCategory;
- tier:AchievementTier;metric:AchievementMetric;progress:number;target:number;
+ tier:AchievementTier;metric:AchievementMetric|RivalryTrophyKey;progress:number;target:number;
  earned:boolean;unit:string;percent:number;
 }
 const weights:Record<AchievementTier,number>={FOUNDATION:1,SILVER:2,GOLD:4,ICON:7};
-export function derivePromoterAchievements(input:PromoterAchievementCounters){
+export function derivePromoterAchievements(input:PromoterAchievementCounters,rivalry:RivalryTrophyProgress={}){
  const achievements:PromoterAchievement[]=PROMOTER_ACHIEVEMENT_DEFINITIONS.map(d=>{
   const raw=input[d.metric];
   const value=Number.isFinite(raw)?Math.max(0,Math.floor(raw)):0;
   return {...d,earned:value>=d.target,progress:Math.min(value,d.target),
    percent:Math.min(100,Math.round(value/d.target*100))};
  });
+ for(const [key,label,description,tier] of RIVALRY_TROPHIES){
+  const earned=rivalry[key]===1;
+  achievements.push({key,label,description,tier,category:"MULTIPLAYER",metric:key,
+   earned,target:1,progress:earned?1:0,unit:"rivalry trophy",percent:earned?100:0});
+ }
  const earnedCount=achievements.filter(a=>a.earned).length;
  const prestigeScore=achievements.reduce((sum,a)=>sum+(a.earned?weights[a.tier]:0),0);
  const rank=prestigeScore>=85?"HALL OF FAME":prestigeScore>=45?"MAIN EVENT":

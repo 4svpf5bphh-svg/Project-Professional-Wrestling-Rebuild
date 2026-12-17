@@ -1,3 +1,4 @@
+import {publishAiMediaPlays} from "./promoter-media-plays.js";
 import {canAcceptTerms,marketWeeklyValue,validateOfferTerms,type OfferTerms} from "../domain/contract-economics.js";
 import {premiumFavourTerms} from "../domain/founding-favour.js";
 import {readContractCandidate,settleFoundingRecruitment} from "./manual-contract-offers.js";
@@ -126,6 +127,7 @@ export function advancePreparation(pool:TransactionPool,worldId:string,week:numb
    await settleAiStaffCoverage(tx,worldId,1,1,state.seed,true);
    if(await queueAiMarketBids(tx,worldId,-1,state.seed,true))await settleFoundingRecruitment(tx,worldId,true);
    await recordOpeningNight(tx,worldId);
+   await publishAiMediaPlays(tx,worldId,state.seed,-1);
    await tx.query(`UPDATE ppw_worlds SET preparation_week=NULL,next_lock_at=clock_timestamp()+interval '1 day'
     WHERE world_id=$1`,[worldId]);
    return {completedPreparation:week};

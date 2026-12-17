@@ -219,6 +219,9 @@ test("two founding tenures, a single sealed window and three later private seats
   const winners=await query(`SELECT promotion_id,start_week_index,expires_week_index FROM ppw_contracts
    WHERE world_id=$1 AND contract_id IN(SELECT 'offer:'||offer_id FROM ppw_contract_offers WHERE world_id=$1 AND NOT ai_bid)`);
   assert.deepEqual(winners.map(x=>[x.start_week_index,x.expires_week_index]),[[0,25]]);
+  const recruitment=await query("SELECT winner_id,rival_id FROM ppw_multiplayer_recruitment_wins WHERE world_id=$1");
+  assert.deepEqual(recruitment,[{winner_id:winners[0]!.promotion_id,
+   rival_id:winners[0]!.promotion_id===a.promotionId?b.promotionId:a.promotionId}]);
   now.forEach((r,i)=>assert.equal(r.cash,Number(before[i]!.cash)-Number(before[i]!.debit)-
    (winners[0]?.promotion_id===r.promotion_id?terms.signingBonus:0)));
   const statuses=await query("SELECT status FROM ppw_contract_offers WHERE world_id=$1 AND NOT ai_bid ORDER BY status");

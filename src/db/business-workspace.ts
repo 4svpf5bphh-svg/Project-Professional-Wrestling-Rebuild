@@ -1,3 +1,4 @@
+import {humanRatingsRivalrySql,type HumanRatingsRivalry} from "./multiplayer-rivalry.js";
 import {foundingCommercialReferenceSql,preparationMarketSql,humanCommercialOffers} from "./founding-commercial-reference.js";
 import {isFoundingBroadcastRecovery} from "../domain/commercial-offers.js";
 import {originalAnnualTier,promotionOperatingScale} from "../domain/living-career.js";
@@ -82,11 +83,13 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
    commercial_bids:CommercialMarketReceipt[];mandate_cancellation:string|null;
    house_style?:HouseStyleTransition|null;booking_philosophy?:Philosophy|null;
    sporting_goal:{kind:SportingGoalKind;startWeekIndex:number;targetWeeks:number;completedWeeks:number}|null;
+   human_ratings:HumanRatingsRivalry[]|null;
    world_partner_claims:{offerCode:string;promotionId:string;promotionName:string;
     airingDay:number|null;airingHour:number|null;startWeekIndex:number;
     endWeekIndex:number;kind:"BROADCAST"|"SPONSOR"}[];
   }>(`
    SELECT w.year,w.week,w.revision,w.phase,
+    (${humanRatingsRivalrySql("w.world_id","p.promotion_id","$2")}) AS human_ratings,
     ${rightHandColumn("w","p.promotion_id","$2","'FINANCE'")},(w.preparation_week IS NOT NULL OR ${sharedManagerMarketSql}) AS shared,p.name,p.tier,p.cash::text,p.debt::text,
     (SELECT k.style FROM ppw_kp_promotion_styles k WHERE k.world_id=p.world_id
      AND k.promotion_id=p.promotion_id AND k.player_id=$2) AS kp_style,
@@ -529,6 +532,7 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
    ...(w.preparation_week?{preparationWeek:w.preparation_week}:{}),
    name:w.name,tier:w.tier,year:w.year,week:w.week,phase:w.phase,
    competition:w.cp??null,
+   ...(w.human_ratings?.length?{humanRatings:w.human_ratings}:{}),
    kpBrandStyle:w.kp_style,creativeIdentity,
    ...(w.house_style?{houseStyle:{current:effectiveHouseStyle(w.house_style,now),target:w.house_style.target,
     weeksRemaining:Math.max(0,w.house_style.week+HOUSE_STYLE_WEEKS-now)}}:{}),

@@ -46,8 +46,9 @@ export async function readIndustryWorldNews(pool:TransactionPool,input:{
       FROM ppw_promoter_statements s
       LEFT JOIN ppw_weekly_world_editorial b ON b.world_id=s.world_id AND b.year=s.year AND b.week=s.week
       WHERE s.world_id=w.world_id AND s.state='PUBLISHED'
-       ${single?"AND (s.year,s.week)=(issue.year,issue.week)":
-        "AND "+weekDateRangeSql("s","greatest(0,(w.year-1)*52+w.week-13)","(latest.year-1)*52+latest.week-1")}
+       ${single?"AND ((s.year,s.week)=(issue.year,issue.week) OR ($4::int IS NULL AND s.media_week IS NOT NULL AND (s.year,s.week)=(w.year,w.week)))":
+        "AND ("+weekDateRangeSql("s","greatest(0,(w.year-1)*52+w.week-13)","(latest.year-1)*52+latest.week-1")+
+        " OR (s.media_week IS NOT NULL AND (s.year,s.week)=(w.year,w.week)))"}
       ORDER BY s.year DESC,s.week DESC,s.statement_id LIMIT 48
      ) recent),'[]') AS promoters,
     (SELECT jsonb_build_object('id',s.statement_id,'text',s.statement->>'text','year',s.year,'week',s.week)

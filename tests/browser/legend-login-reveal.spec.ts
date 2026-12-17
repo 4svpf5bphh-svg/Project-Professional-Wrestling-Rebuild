@@ -76,7 +76,7 @@ for(const width of [320,390]){
  });
 }
 
-test("Legend autoplay preferences and attempts are independent across Worlds in the same browser",async({page})=>{
+test("Legend autoplay follows the account while reveal attempts are independent across Worlds",async({page})=>{
  let worldId="first-world",unlocked=false;
  let filmRequests=0;
  await page.route(url=>url.pathname==="/cinematics/legend.mp4",route=>{filmRequests++;return route.abort();});
@@ -96,16 +96,17 @@ test("Legend autoplay preferences and attempts are independent across Worlds in 
  });
  const setting=page.getByRole("checkbox",{name:"Autoplay Legend discoveries"});
  const reveal=page.getByRole("dialog",{name:"Legend unlocked: Dean Malenko"});
- async function preferences(){
+ async function preferences(expected:boolean,enabled=expected){
   await page.getByRole("button",{name:"Promoter profile",exact:true}).click();
   await page.getByRole("dialog",{name:"Promoter profile"}).getByRole("button",{name:"Game Settings",exact:true}).click();
-  await expect(setting).not.toBeChecked();
-  await setting.check();
+  if(expected)await expect(setting).toBeChecked();
+  else await expect(setting).not.toBeChecked();
+  await setting.setChecked(enabled);
   await page.locator(".ppw-game-settings").getByRole("button",{name:"‹ Back",exact:true}).click();
   await expect(page.locator(".ppw-game-settings")).toHaveCount(0);
  }
  await page.goto("/#/industry/legends");
- await preferences();
+ await preferences(true);
  unlocked=true;
  await page.reload();
  await expect.poll(()=>filmRequests).toBe(1);
@@ -114,10 +115,20 @@ test("Legend autoplay preferences and attempts are independent across Worlds in 
  await expect(reveal.getByRole("button",{name:/Continue/})).toBeVisible();
  expect(filmRequests).toBe(1);
 
- worldId="second-world";unlocked=false;
+ unlocked=false;
  await page.reload();
- await expect(reveal).toHaveCount(0);
- await preferences();
+ await preferences(true,false);
+ worldId="second-world";
+ await page.reload();
+ await preferences(false);
+ unlocked=true;
+ await page.reload();
+ await expect(reveal).toBeVisible();
+ expect(filmRequests).toBe(1);
+
+ worldId="third-world";unlocked=false;
+ await page.reload();
+ await preferences(false,true);
  unlocked=true;
  await page.reload();
  await expect.poll(()=>filmRequests).toBe(2);

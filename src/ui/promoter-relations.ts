@@ -1,3 +1,4 @@
+import {pressCategories,pressDate,type PressCategory,type PressOption} from "../domain/promoter-media-plays.js";
 import type {GuidanceTopic} from "../domain/right-hand-guidance.js";
 import {mountSharedSupershow,type SharedSupershowPort} from "./shared-supershow.js";
 import type {readStrategicMedia} from "../db/strategic-media.js";
@@ -137,6 +138,9 @@ export function openPromoterRelations(
  let sharedMounted=false;
  let media:Awaited<ReturnType<typeof readStrategicMedia>>|undefined;
  let mediaKind="";
+ let pressCategory:PressCategory|"LEGACY"="PROMOTE";
+ let pressChoice="";
+
  let televisionTarget="";
  let subjectA:TalentChoice|undefined;
  let subjectB:TalentChoice|undefined;
@@ -154,6 +158,17 @@ export function openPromoterRelations(
    if(focused)body.querySelector<HTMLButtonElement>('[data-relations-tab="MEDIA"]')?.focus({preventScroll:true});
   }
  }
+ async function publishPress(choice:PressOption){
+  if(!media||busy)return;
+  busy=true;error="";render();
+  try{
+   const result=await port.playMedia({kind:"PRESS",pressOption:choice.id,preview:choice.text},
+    media.revision,crypto.randomUUID());
+   error=result.status==="STALE"?"The World changed. Review the new preview.":"Statement published.";
+   media=await port.loadMedia();
+  }catch(e){error=e instanceof Error?e.message:"The statement could not be published";}
+  finally{busy=false;render();}
+ }
  async function publishMedia(){
   if(!media||busy)return;
   busy=true;error="";render();
@@ -167,8 +182,7 @@ export function openPromoterRelations(
  }
  function renderMedia(){
   if(!view)return;
-  body.append(element("h3","Media plays"),element("p",
-   "Make a public play once per week. For example, advertise a match challenge and deliver it by the deadline to boost demand. A missed promise can cost demand. You can use this desk without a human partner."));
+  body.append(element("h3","Media Plays"));
   if(!media){body.append(busy?element("p","Opening the press desk…"):button("Retry",()=>void showMedia()));return;}
   const labels:{[kind:string]:string}={SURPRISE:"Plant buzz about a surprise win",CHALLENGE:"Issue a match challenge",
    MISDIRECTION:"Plant a title-match rumour",PUBLIC_RECORD:"Cite a rival’s PPV results",
@@ -189,8 +203,62 @@ export function openPromoterRelations(
     element("p",play.outcome&&!isTelevisionGambit(play.kind)?state.textContent+" · "+detail:detail),state);
    timeline.append(row);
   }
-  if(media.recent.length)body.append(timeline);
-  if(!media.open||media.recent.some(p=>p.playedWeek===media!.weekIndex))return;
+  for(const entry of media.press?.history??[]){
+   const row=element("article");row.className="ppw-tv-history";
+   row.append(element("strong",pressCategories[entry.category]),
+    element("p",entry.text),element("small",pressDate(entry.playedWeek)));
+   if(entry.promise)row.append(element("p",entry.promise),
+    element("small",entry.outcome==="DELIVERED"?"Delivered":entry.outcome==="MISSED"?"Missed":
+     entry.outcome==="VOID"?"Void · no comparable evidence":"Pending · due "+pressDate(entry.dueWeek)));
+   timeline.append(row);
+  }
+  if(timeline.childElementCount)body.append(timeline);
+  if(media.press?.relationships?.length){
+   const record=element("section");
+   record.append(element("h4","Public relations"));
+   for(const rival of media.press.relationships){
+    const entry=element("p",rival.name+" · "+(rival.score<=-2?"Heated":rival.score>=2?"Cordial":"Neutral")+
+     " · "+rival.interactions+" recent public "+(rival.interactions===1?"interaction":"interactions"));
+    record.append(entry);
+   }
+   body.append(record);
+  }
+  if(!media.open)return;
+  const press=media.press;
+  if(press?.used||media.recent.some(p=>p.playedWeek===media!.weekIndex)){
+   body.append(element("p","Your promotion has used its Media Play for this period."));
+   return;
+  }
+  if(press){
+   const categories=(Object.keys(pressCategories) as PressCategory[]).filter(category=>
+    press.options.some(option=>option.category===category));
+   if(!categories.includes("PROMISE")&&press.index>=0&&!press.history.some(entry=>entry.promise&&!entry.outcome))
+    body.append(element("small","Public promises need a scheduled event, an eligible prospect or a comparable rival."));
+   const menu:{value:string;label:string}[]=categories.map(category=>({value:category as string,label:pressCategories[category]}));
+   if(press.index>=0)menu.push({value:"LEGACY",label:"Match and broadcast campaigns"});
+   body.append(element("p","One optional play · "+pressDate(press.index)),
+    createChoiceDialog("Media category",pressCategory,menu,value=>{
+     pressCategory=value as typeof pressCategory;pressChoice="";render();
+    },busy));
+   if(pressCategory!=="LEGACY"){
+    const available=press.options.filter(choice=>choice.category===pressCategory);
+    body.append(createChoiceDialog("Public angle",pressChoice,
+     available.map(choice=>({value:choice.id,label:choice.label})),value=>{pressChoice=value;render();},busy));
+    const choice=available.find(option=>option.id===pressChoice);
+    if(choice){
+     const preview=element("article");
+     preview.className="ppw-relations-statement-preview";
+     preview.append(element("h4",press.author+" · "+pressDate(press.index)),element("blockquote",choice.text));
+     if(choice.evidence&&choice.evidence!==view.own.name)preview.append(element("p",choice.evidence));
+     if(choice.promise)preview.append(element("p",choice.promise.label),element("small",
+      "Your Right Hand · Delivery adds 1% next-show demand, a miss costs 1% and a void carries no effect."));
+     else preview.append(element("small",choice.category==="SPECULATION"?"Public teaser":"Public statement"));
+     const publish=button("Publish statement",()=>void publishPress(choice));
+     publish.dataset.action="primary";preview.append(publish);body.append(preview);
+    }
+    return;
+   }
+  }
   const tvReady=!!media.upcomingTv?.length&&!media.recent.some(p=>isTelevisionGambit(p.kind)&&
    p.playedWeek>media!.weekIndex-4);
   body.append(createChoiceDialog("Media play",mediaKind,Object.entries(labels)

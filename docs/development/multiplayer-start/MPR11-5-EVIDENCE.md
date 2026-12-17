@@ -51,3 +51,67 @@ report is pending.
 The opening edition publishes public terms of participation, including
 shared non-exclusive recruitment, without transferring rival bids or wage
 terms. The regular Week 1 archive removes duplicate signing receipt keys.
+
+## Integrated media and rivalry
+
+The five Media Plays categories share the existing one-play competitive
+allowance. Preparation uses index -1 and ends when competitive Week 1
+starts. The author confirms typed copy from the current preview. Public
+statement receipts include the selected author, date, target and grounded
+copy. The media history shows the promise deadline and verdict. The last
+13 weeks of public exchanges give the relationship display a clamped score
+from -5 to +5, with shots at -1 and bridge-building at +1. The score affects
+presentation only. Certified promise verdicts use the existing demand
+effect with +1% for delivered, -1% for missed and zero for void. TV and
+quality promises compare like formats and require rival evidence. A
+sellout compares genuine attendance against capacity. A star promise
+requires a four-star certified main event featuring the named prospect.
+A standings promise compares published prestige at its six-week deadline.
+
+Rivalry trophies add 37 possible prestige points through the existing
+weights. The complete rivalry catalogue alone reaches Headliner (22),
+below Main Event (45), and the legacy 47 can still reach Hall of Fame (85).
+Thresholds and existing earned progress stay in place. Ratings War
+counts one regular TV comparison per pair and week with explicit draws.
+A draw breaks a winning or losing streak. An off-week adds no result.
+Premium comparisons use one PPV per promotion in the same week. Past
+receipts keep their actual tenures. The displayed record pairs the
+current tenures. Already earned trophies remain on the account in that
+World. The last four press trophies use one genuine reply (Foundation),
+one delivered comparative promise (Silver), reciprocal engagement and
+three different types of competitive remarks across at least six weeks
+(Gold), and a comparable crowd win after a factual criticism in the
+previous four competitive weeks (Silver). These awards have no direct KP
+payout.
+
+Local targeted integrated checks passed 18/18. They include a populated
+account reset and authentic fresh World, two foundings and five seats,
+the existing mobile workload and mature saves, plus promise delivery
+and void, real recruitment receipts, public statement exchange,
+tenure rotation, prize persistence, reversals and explicit draws.
+The public release bundle and 1,603 unit tests passed. The founding
+journey at the C checkpoint completed ten competitive weeks on signed
+Chromium. The integrated journey adds the signed board mandates, the
+public preparation preview at 320/390/430 and desktop, and a second
+non-exclusive Ciampa signing. Keep the two final hosted run results
+attached to the exact branch SHA when reviewing readiness.
+
+The annual replay reuses the real 52-week harness. Two founders claim
+their companies, sign distinct public commercial agreements, hire four
+affordable rotation wrestlers each through the ordinary sealed market,
+and delegate booking to the existing Head Booker. The earlier no-deal
+probes surfaced a late roster and venue affordability problem on both
+revisions. Compare the matched managed case independently from that
+probe. The finance reporter includes the founding preparation payroll and
+guest signing costs when balancing the ledger. Set `PPW_BALANCE_FOUNDING=1`,
+`PPW_BALANCE_SEED=20261019`, `PPW_BALANCE_WEEKS=52`, and
+`PPW_BALANCE_GENESIS` to the verified original-main export and run
+`node scripts/ppw.mjs verify three-years` against its own migrated
+disposable PostgreSQL database. Preserve the matching fixture when
+running against the released revision.
+
+The private 38 overlays remain with the owner. The candidate retains the
+197 checked-in overlays, 95 original Legends, promoter portraits and
+approved films. Any beta rollout, production migration or reset requires
+separate authorization. The reset launch steps remain in the [beta
+runbook](BETA-KP-RESET.md).

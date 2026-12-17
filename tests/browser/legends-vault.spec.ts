@@ -5,6 +5,7 @@ const overview={world:{revision:4,name:"PPW",year:2,week:1,phase:"OPEN",
  cash:1000000,debt:0,lastWeeklyNet:10,financialDistress:"HEALTHY"}};
 test("Legends Vault lazy-loads, shows static mystery clues and replays offline unlock without a second nav",async({page},info)=>{
  await page.setViewportSize({width:390,height:844});
+ await page.addInitScript(()=>localStorage.setItem('ppw-legend-autoplay:account:"owner"',"off"));
  const called:string[]=[];
  let acknowledged=false;
  await page.route("**/api/session",route=>route.fulfill({json:{
@@ -91,6 +92,7 @@ test("Legends Vault lazy-loads, shows static mystery clues and replays offline u
 
 test("Undertaker pilot reuses the exact bundled real-photo card in reveal, Vault, paid cabinet and full viewer",async({page})=>{
  await page.setViewportSize({width:390,height:844});
+ await page.addInitScript(()=>localStorage.setItem('ppw-legend-autoplay:account:"owner"',"off"));
  const card="/assets/legends/undertaker-immortal-card.webp";
  let seen=false,collected=false,collects=0;
  await page.route("**/api/session",route=>route.fulfill({json:{
@@ -157,6 +159,7 @@ test("Undertaker pilot reuses the exact bundled real-photo card in reveal, Vault
 
 test("new Phase 14 Midnight Express card remains the same image in reveal, Vault, paid album and full viewer",async({page})=>{
  await page.setViewportSize({width:390,height:844});
+ await page.addInitScript(()=>localStorage.setItem('ppw-legend-autoplay:account:"owner"',"off"));
  const card="/assets/legends/the-midnight-express-legend-card.webp";
  let seen=false,collected=false,collects=0;
  const persons=["legend:the-midnight-express:0","legend:the-midnight-express:1"];
@@ -211,6 +214,7 @@ test("new Phase 14 Midnight Express card remains the same image in reveal, Vault
 
 test("historically unlocked Trish, Taz and Jerry Lynn show the original collectible artwork without a new unlock",async({page})=>{
  await page.setViewportSize({width:390,height:844});
+ await page.addInitScript(()=>localStorage.setItem('ppw-legend-autoplay:account:"owner"',"off"));
  const items=[
   {id:"trish-stratus",name:"Trish Stratus",tier:"LEGEND",division:"WOMEN",
    card:"/assets/legends/trish-stratus-legend-card.webp",person:"legend:trish-stratus:0",price:1400},

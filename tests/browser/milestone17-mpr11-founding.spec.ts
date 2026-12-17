@@ -86,6 +86,13 @@ test("founding offices compete for partners and use all three guest dates",async
     expect(result.status,method+" "+JSON.stringify(result)).toBe("APPLIED");
     return result.result;
    }
+   await change(borrower,"setBoardMandate",{objective:"AUDIENCE"});
+   await change(lender,"setBoardMandate",{objective:"OPERATING_SURPLUS"});
+   for(const [index,o] of [borrower,lender].entries()){
+    expect((await card(o,"business")).board).toMatchObject({
+     objective:index?"OPERATING_SURPLUS":"AUDIENCE",qualifiedWeeks:0,
+    });
+   }
    type Talent={personId:string;contractId:string;name:string;division:string;available:boolean;guest?:boolean;reason?:string};
    async function plan(owner:Owner,week:number,day:number){
     const planner=await card(owner,"planner");
@@ -255,9 +262,12 @@ test("founding offices compete for partners and use all three guest dates",async
    await capture(crown,"preparation-ciampa-offer");
    await button(crown,"Submit offer").click();
    await expect(crown.getByText(/Offer sent\. It stays private/)).toBeVisible();
-   expect((await card(lender,"contracts")).offers.find((o:{person_name:string})=>o.person_name==="Tommaso Ciampa").terms)
-    .toMatchObject({startWeekIndex:0,termWeeks:26,dateEntitlement:20});
+   const ciampaOffer=(await card(lender,"contracts")).offers.find((o:{person_name:string})=>o.person_name==="Tommaso Ciampa");
+   expect(ciampaOffer.terms).toMatchObject({startWeekIndex:0,termWeeks:26,dateEntitlement:20});
    expect((await card(borrower,"contracts")).offers).toHaveLength(0);
+   await change(borrower,"submitContractOffer",{personId:ciampaOffer.person_id,
+    terms:{...ciampaOffer.terms,dateEntitlement:18}});
+   expect((await card(lender,"contracts")).offers).toHaveLength(1);
    await expect(ciampa).toBeVisible();
 
    const challenge={kind:"INVITE",opponentId:borrower.promotionId,metric:"CROWD",
@@ -284,6 +294,18 @@ test("founding offices compete for partners and use all three guest dates",async
    await expect(mentor(crown)).toBeVisible();
    await crown.keyboard.press("Escape");
    await expect(relationsHelp).toBeFocused();
+   await relations.getByRole("button",{name:"Media plays",exact:true}).click();
+   await relations.getByRole("button",{name:"Public angle · Choose"}).click();
+   await crown.getByRole("dialog",{name:"Public angle",exact:true}).getByRole("button",{name:"Set out your ambition"}).click();
+   await expect(relations.getByText(/Judge us by what happens in the ring/)).toBeVisible();
+   for(const width of [320,390,430,1100]){
+    await crown.setViewportSize({width,height:844});
+    expect(await relations.evaluate(node=>node.scrollWidth<=node.clientWidth+1)).toBe(true);
+    await capture(crown,"preparation-media-play-"+width);
+   }
+   await relations.getByRole("button",{name:"Publish statement"}).click();
+   await expect(relations.getByText("Statement published.",{exact:true})).toBeVisible();
+   expect((await card(lender,"strategicMedia")).press.used).toBe(true);
    await button(crown,"Promoters").click();
    const apex=relations.locator(".ppw-relations-promoter-row").filter({hasText:"Apex Alliance"});
    await expect(apex.locator("img")).toHaveAttribute("src","/branding/promoters/marcus-kane-portrait.webp");
@@ -395,7 +417,12 @@ test("founding offices compete for partners and use all three guest dates",async
    const query=(sql:string)=>withSqlClient(db.pool,tx=>tx.query(sql,[worldId]));
    await page.goto(host.origin+"/#/news");
    await expect(page.getByRole("heading",{name:"Opening Night · Year 1, Week 1"})).toBeVisible();
-   await expect(page.getByRole("heading",{name:/Tommaso Ciampa signs with/})).toBeVisible();
+   await expect(page.getByRole("heading",{name:/Tommaso Ciampa signs with/})).toHaveCount(1);
+   await expect(page.getByText(/Tommaso Ciampa signed non-exclusive agreements with/)).toBeVisible();
+   const ciampaDeals=await query(`SELECT c.date_entitlement,c.family FROM ppw_contracts c JOIN ppw_people n USING(world_id,person_id)
+    WHERE c.world_id=$1 AND n.name='Tommaso Ciampa' AND c.contract_id LIKE 'offer:%' ORDER BY c.date_entitlement`);
+   expect(ciampaDeals).toEqual([18,20].map(date_entitlement=>({date_entitlement,family:"LIMITED_NON_EXCLUSIVE"})));
+   expect((await card(lender,"strategicMedia")).press.used).toBe(false);
    for(const width of [320,390,430]){
     await page.setViewportSize({width,height:844});
     await capture(page,"opening-night-wire-"+width);

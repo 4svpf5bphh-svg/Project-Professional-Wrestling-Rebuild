@@ -23,6 +23,8 @@ for(const id of ids){
    const art=item.cardAsset!;
    expect(art).toMatch(/^\/assets\/legends\/.+-card\.webp$/);
    await page.setViewportSize({width,height:width===320?568:844});
+   // Keep the full-motion, film-free ceremony under review.
+   await page.addInitScript(()=>localStorage.setItem('ppw-legend-autoplay:account:"owner"',"off"));
    let seen=false,collected=false,seenWrites=0,kpWrites=0;
    const methods:string[]=[];
    await page.route("**/api/session",route=>route.fulfill({json:{

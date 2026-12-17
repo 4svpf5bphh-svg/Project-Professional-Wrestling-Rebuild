@@ -13,7 +13,6 @@ const memory=new Set<string>();
 const localPreferences=new Map<string,boolean>();
 const legendPreferences=new Map<string,boolean>();
 const broadcastPreferences=new Map<string,boolean>();
-const scopeKey=(scope:CinematicScope)=>JSON.stringify([scope.worldId,scope.playerId]);
 const broadcastPreferenceKey=(scope:CinematicScope,kind:BroadcastIntroKind)=>
  "ppw-broadcast-intro-preference:"+JSON.stringify([scope.worldId,scope.playerId,kind]);
 const seenKey=(scope:CinematicScope,kind:CinematicKind,event:readonly(string|number)[])=>
@@ -21,27 +20,51 @@ const seenKey=(scope:CinematicScope,kind:CinematicKind,event:readonly(string|num
 export function cinematicScope(scope:{worldId:string;playerId?:string}):CinematicScope|undefined{
  return scope.worldId&&scope.playerId?{worldId:scope.worldId,playerId:scope.playerId}:undefined;
 }
+function readAccountFilmPreference(prefix:string,scope:CinematicScope,memory:Map<string,boolean>){
+ const key=prefix+"account:"+JSON.stringify(scope.playerId);
+ try{
+  const saved=localStorage.getItem(key);
+  if(saved==="on"||saved==="off")return saved==="on";
+  const remembered=memory.get(scope.playerId);
+  if(remembered!==undefined)return remembered;
+  // Existing builds saved selections per World. Keep the current World’s
+  // choice when present. An explicit opt-out elsewhere carries forward
+  // when the account enters a new World on this device.
+  const current=localStorage.getItem(prefix+JSON.stringify([scope.worldId,scope.playerId]));
+  let legacy=current==="on"||current==="off"?current:null;
+  if(legacy===null){
+   for(let i=0;i<localStorage.length;i++){
+    const item=localStorage.key(i);
+    if(!item?.startsWith(prefix+"["))continue;
+    let tuple:unknown;
+    try{tuple=JSON.parse(item.slice(prefix.length));}catch{continue;}
+    if(!Array.isArray(tuple)||tuple.length!==2||tuple[1]!==scope.playerId)continue;
+    const value=localStorage.getItem(item);
+    if(value==="off"){legacy=value;break;}
+    if(value==="on")legacy=value;
+   }
+  }
+  memory.set(scope.playerId,legacy!=="off");
+  if(legacy!==null)localStorage.setItem(key,legacy);
+ }catch{/* Browser storage is optional. */}
+ return memory.get(scope.playerId)??true;
+}
+function saveAccountFilmPreference(prefix:string,scope:CinematicScope,memory:Map<string,boolean>,enabled:boolean){
+ memory.set(scope.playerId,enabled);
+ try{localStorage.setItem(prefix+"account:"+JSON.stringify(scope.playerId),enabled?"on":"off");}
+ catch{/* Browser storage is optional. */}
+}
 export function cinematicsEnabled(scope:CinematicScope){
- const key=scopeKey(scope);
- try{const saved=localStorage.getItem("ppw-cinematic-preference:"+key);if(saved!==null)return saved!=="off";}catch{}
- return localPreferences.get(key)??true;
+ return readAccountFilmPreference("ppw-cinematic-preference:",scope,localPreferences);
 }
 export function setCinematicsEnabled(scope:CinematicScope,enabled:boolean){
- const key=scopeKey(scope);localPreferences.set(key,enabled);
- try{localStorage.setItem("ppw-cinematic-preference:"+key,enabled?"on":"off");}catch{}
+ saveAccountFilmPreference("ppw-cinematic-preference:",scope,localPreferences,enabled);
 }
 function legendAutoplayEnabled(scope:CinematicScope){
- const key=scopeKey(scope);
- try{
-  const saved=localStorage.getItem("ppw-legend-autoplay:"+key);
-  if(saved!==null)return saved==="on";
- }catch{}
- return legendPreferences.get(key)??true;
+ return readAccountFilmPreference("ppw-legend-autoplay:",scope,legendPreferences);
 }
 function setLegendAutoplay(scope:CinematicScope,enabled:boolean){
- const key=scopeKey(scope);
- legendPreferences.set(key,enabled);
- try{localStorage.setItem("ppw-legend-autoplay:"+key,enabled?"on":"off");}catch{}
+ saveAccountFilmPreference("ppw-legend-autoplay:",scope,legendPreferences,enabled);
 }
 export function broadcastIntrosEnabled(scope:CinematicScope,kind:BroadcastIntroKind){
  const key=broadcastPreferenceKey(scope,kind);

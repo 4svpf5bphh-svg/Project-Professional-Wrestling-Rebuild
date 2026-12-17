@@ -1,3 +1,4 @@
+import type {RivalryTrophyProgress} from "../domain/promoter-achievements.js";
 /** Account-scoped earned Kayfabe Points. Never modifies game outcomes or talent stats.
  * A created wrestler enters the ordinary shared free-agent market, never the buyer's roster.
  */
@@ -127,9 +128,9 @@ async function lockWallet(tx:SqlRows,id:string){
 /** One request over certified records, shared by the KP preview and full
  *  Trophy Room. Indexes remain World/promotion scoped; no per-card queries. */
 async function queryPromoterCounters(tx:SqlRows,s:KpScope){
- const result=await tx.query<Record<AchievementMetric,string>&{badge_style:string|null;kp_balance:string|null}>(
+ const result=await tx.query<Record<AchievementMetric,string>&{badge_style:string|null;kp_balance:string|null;rivalry:RivalryTrophyProgress|null}>(
   promoterAchievementCountersSql("$1","$2",
-   "(SELECT style FROM ppw_kp_badge_styles WHERE player_id=$3) AS badge_style, (SELECT balance::text FROM ppw_kp_wallets WHERE player_id=$3) AS kp_balance"),
+   "(SELECT style FROM ppw_kp_badge_styles WHERE player_id=$3) AS badge_style, (SELECT balance::text FROM ppw_kp_wallets WHERE player_id=$3) AS kp_balance","$3"),
   [s.worldId,s.promotionId,s.playerId]);
  const stats={...EMPTY_PROMOTER_COUNTERS};
  const row=result[0];
@@ -137,15 +138,15 @@ async function queryPromoterCounters(tx:SqlRows,s:KpScope){
   const value=Number(row?.[key]??0);
   stats[key]=Number.isFinite(value)&&value>=0?value:0;
  }
- return {stats,activeBadge:row?.badge_style??null,kpBalance:Number(row?.kp_balance??0)};
+ return {stats,rivalry:row?.rivalry??{},activeBadge:row?.badge_style??null,kpBalance:Number(row?.kp_balance??0)};
 }
 /** Only executed when Trophy Room is deliberately opened. Never polls. */
 export async function readPromoterAchievementWorkspace(pool:TransactionPool,s:KpScope){
  if(!Object.values(s).every(validId))throw new Error("Invalid achievements identity");
  return withSqlClient(pool,async tx=>{
   const world=await assertOwner(tx,s);
-  const {stats,activeBadge,kpBalance}=await queryPromoterCounters(tx,s);
-  return {...derivePromoterAchievements(stats),activeBadge,kpBalance,
+  const {stats,rivalry,activeBadge,kpBalance}=await queryPromoterCounters(tx,s);
+  return {...derivePromoterAchievements(stats,rivalry),activeBadge,kpBalance,
    worldYear:world.year,week:world.week,promotionName:world.name};
  });
 }
@@ -213,7 +214,7 @@ export async function readKayfabeWorkspace(pool:TransactionPool,s:KpScope){
    activeBroadcastPackage:broadcastPackageByStyle(money?.broadcast_package)?.style??null,
    activeResultsSkin:money?.results_skin==="TERRITORY_TV"||money?.results_skin==="FIGHT_NIGHT"||money?.results_skin==="UNDERGROUND_ZINE"||money?.results_skin==="RETRO_BOOKER_02"?money.results_skin:null,
    staff:staff.map(x=>({staffId:x.staff_id,alias:x.alias})),
-   achievements:derivePromoterAchievements(achievementData.stats).achievements,
+   achievements:derivePromoterAchievements(achievementData.stats,achievementData.rivalry).achievements,
    createdTalent:created.map(c=>({personId:c.person_id,name:c.name,year:c.created_year})),
    catalogue:KP_CATALOGUE,staffAliasPrice:KP_STAFF_ALIAS_COST,
    createTalentPrice:KP_CREATE_TALENT_COST,createOptions:kpWrestlerCreateOptions};

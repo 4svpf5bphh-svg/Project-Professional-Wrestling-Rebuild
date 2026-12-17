@@ -1,3 +1,7 @@
+## MPR11.5 promoter media and multiplayer rivalry
+
+Promoter Relations now offers five categories with exact public previews, a separate preparation allowance, replay-safe press receipts and certified promise verdicts. Existing match and broadcast campaigns share the competitive allowance. World Lock batches selective AI plays without provider calls and records comparable human TV, crowd, card quality, premium gate and standings results by tenure. The Trophy Room adds 14 rivalry trophies through the existing prestige system. Migrations 0255 and 0256 add the receipt fields, indexed rivalry records and bounded counters. [Verification and handover](multiplayer-start/MPR11-5-EVIDENCE.md)
+
 ## MPR11.5 offseason market and opening edition
 
 Established AI promotions enter the opening market for one broadcaster and one sponsor from outside the founders’ offer catalogue. Existing eligibility, portfolio ownership and recurring income paths apply. Eligible AI roster additions and a bounded staff intake can settle before competition. Opening coverage draws on real market outcomes and public standings. Non-exclusive shared signings get one story. The private founder recap is still scoped to each owner. [Evidence](multiplayer-start/MPR11-5-EVIDENCE.md)

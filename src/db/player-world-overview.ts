@@ -1,3 +1,4 @@
+import type {RivalryTrophyProgress} from "../domain/promoter-achievements.js";
 import {guidancePreferencesSql} from "./right-hand-guidance.js";
 import {kpPublicationEligibleSql} from "./kayfabe-points.js";
 import type {GuidancePreferences} from "../domain/right-hand-guidance.js";
@@ -265,8 +266,8 @@ export async function readPlayerWorldOverview(
    LEFT JOIN ppw_kp_badge_styles showcase ON showcase.player_id=$2
     AND owned.promotion_id IS NOT NULL
    LEFT JOIN LATERAL (
-    SELECT to_jsonb(counters) AS prestige_metrics
-    FROM (${promoterAchievementCountersSql("w.world_id","owned.promotion_id")}) counters
+    SELECT jsonb_strip_nulls(to_jsonb(counters)) AS prestige_metrics
+    FROM (${promoterAchievementCountersSql("w.world_id","owned.promotion_id","","$2")}) counters
    ) achievement ON owned.promotion_id IS NOT NULL
    LEFT JOIN LATERAL (
     SELECT
@@ -1128,7 +1129,7 @@ export async function readPlayerWorldOverview(
    const value=Number(rawMetrics[key]??0);
    metrics[key]=Number.isFinite(value)&&value>=0?value:0;
   }
-  const achievementSummary=derivePromoterAchievements(metrics);
+  const achievementSummary=derivePromoterAchievements(metrics,(rawMetrics.rivalry??{}) as RivalryTrophyProgress);
   const recent=(Array.isArray(x.latest_shows)?x.latest_shows:[]).slice(0,2).filter(
    (s:unknown):s is HomeCompletedShow=>!!s&&typeof s==="object"&&
    typeof (s as HomeCompletedShow).showId==="string"&&

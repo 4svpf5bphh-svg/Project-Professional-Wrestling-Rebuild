@@ -1,6 +1,6 @@
 ## Active assignment — MPR11.5 Final Multiplayer Polish & Rivalry
 
-Business Codex sole implementation writer on owner launch, branch `multiplayer-start/mpr11-5-final-multiplayer-polish` from released MPR11.4 `d947e37b6a43285265364c74f06ac0e855b3663c`. Read [full assignment](multiplayer-start/MPR11-5-FINAL-MULTIPLAYER-POLISH.md). All 20 rehearsal screenshot corrections, clean beta reset rehearsal, living AI preparation and editorial, expanded media plays/promoter rivalries, multiplayer trophies and records. Preserve current World/accounts/private art; no main merge, deployment, production mutation, live reset, cron or new paid calls. All earlier assignments are historical. Planning checkpoint only; implementation and verification pending.
+Business Codex sole implementation writer on owner launch, branch `multiplayer-start/mpr11-5-final-multiplayer-polish` from released MPR11.4 `d947e37b6a43285265364c74f06ac0e855b3663c`. Read [full assignment](multiplayer-start/MPR11-5-FINAL-MULTIPLAYER-POLISH.md). All 20 rehearsal screenshot corrections, clean beta reset rehearsal, living AI preparation and editorial, expanded media plays/promoter rivalries, multiplayer trophies and records. Preserve current World/accounts/private art; no main merge, deployment, production mutation, live reset, cron or new paid calls. All earlier assignments are historical. Resume the verified remote branch tip and check [MPR11.5 evidence](multiplayer-start/MPR11-5-EVIDENCE.md) and the exact-tip hosted runs.
 
 ## Active assignment — MPR11.4 Opening Night & New Manager Experience
 

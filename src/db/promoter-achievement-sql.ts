@@ -1,8 +1,9 @@
+import {rivalryTrophySql} from "./multiplayer-rivalry.js";
 /** Shared indexed certified-promotion facts for Home and Trophy Room.
  * Only pass hard-coded SQL identifiers/placeholders; never user input.
  */
 export function promoterAchievementCountersSql(worldExpr:string,promotionExpr:string,
- extraSelect=""):string{
+ extraSelect="",playerExpr?:string):string{
  return ` WITH certified AS MATERIALIZED(
   SELECT show_id,world_id,crowd_response FROM ppw_completed_shows
   WHERE world_id=${worldExpr} AND promotion_id=${promotionExpr}
@@ -53,7 +54,7 @@ export function promoterAchievementCountersSql(worldExpr:string,promotionExpr:st
    count(*) FILTER(WHERE ended_week_index IS NOT NULL)::text AS "completedTitleReigns"
   FROM ppw_championship_reigns WHERE world_id=${worldExpr} AND promotion_id=${promotionExpr}
  )
- SELECT show_stats.*,premium.*,financial.*,ratings.*,moments.*,rivalries.*,title_history.*${extraSelect ? `,${extraSelect}` : ''}
+ SELECT show_stats.*,premium.*,financial.*,ratings.*,moments.*,rivalries.*,title_history.*${playerExpr?`,${rivalryTrophySql(worldExpr,playerExpr)} AS rivalry`:""}${extraSelect ? `,${extraSelect}` : ''}
  FROM show_stats CROSS JOIN premium CROSS JOIN financial CROSS JOIN ratings
  CROSS JOIN moments CROSS JOIN rivalries CROSS JOIN title_history
 
