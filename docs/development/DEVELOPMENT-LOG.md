@@ -1,3 +1,7 @@
+## MPR11.5 owner-approved assignment prepared — 17 December 2026
+
+The owner tested both human promotions in released MPR11.4 and approved an integrated correction, living-world, promoter relations/media play and multiplayer rivalry achievement milestone. [Full assignment](multiplayer-start/MPR11-5-FINAL-MULTIPLAYER-POLISH.md). Planning only; no code changes, production mutations or tests. Base is released d947e37; Business Codex implements on the isolated branch when the owner launches.
+
 ## MPR11.4 authentic partnership fixture preference
 
 The hosted authentic ordinary-manager journey reached the shared supershow, then its first Industry briefing covered the Promoter Relations trigger after reload. The fixture now saves the signed automatic-guidance preference alongside the two adviser choices. The loan, partnership and supershow assertions are unchanged. The hosted WebKit locker-room fixture also seeds an established adviser. Its shared fixture and the career and certified debrief fixtures now opt out of automatic briefings while keeping the existing signed advice checks. The returning-manager roster, contract and media mocks express the same established preference. The dedicated first-visit fixture runs with fresh account preferences. The two-founder journey checks automatic briefings and account preferences in both browser engines.
