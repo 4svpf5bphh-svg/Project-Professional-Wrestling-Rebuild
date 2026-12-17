@@ -1,3 +1,7 @@
+## Arena Pulse Visual Experience Lab
+
+Isolated branch `experiments/arena-pulse-visual-lab` from released main `c567c34d`. The standalone fixture-driven laboratory implements eight working demonstration areas. The application sources and build are under [the lab](../../experiments/arena-pulse-visual-lab/README.md). Browser verification, portable packages and the assessment are the delivery checkpoint. Preserve the production application and World, and obtain separate approval for a hosted preview.
+
 ## MPR11.5 integrated acceptance corrections
 
 The existing signed TV showcase is reachable from Promote Company. Each legacy campaign sits within its applicable press category and a pending promise also gates subsequent AI promises. The annual reconciliation starts from the authenticated founding balance after seed signing bonuses. The rivalry regression covers season participation, an overtaking after 13 qualifying weeks, independent leadership and the founder-only Global transition. [Verification and handover](multiplayer-start/MPR11-5-EVIDENCE.md)

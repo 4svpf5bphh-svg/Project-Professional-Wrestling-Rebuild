@@ -1,3 +1,7 @@
+## Arena Pulse Visual Experience Lab
+
+Isolated branch `experiments/arena-pulse-visual-lab` from released main `c567c34d`. The standalone fixture-driven laboratory implements eight working demonstration areas. The application sources and build are under [the lab](../../experiments/arena-pulse-visual-lab/README.md). Browser verification, portable packages and the assessment are the delivery checkpoint. Preserve the production application and World, and obtain separate approval for a hosted preview.
+
 ## Active assignment — MPR11.5 Final Multiplayer Polish & Rivalry
 
 Business Codex sole implementation writer on `multiplayer-start/mpr11-5-final-multiplayer-polish` from released MPR11.4 `d947e37b6a43285265364c74f06ac0e855b3663c`. A through E are implemented. The integrated candidate includes rehearsal polish, a disposable account and World reset rehearsal, living preparation, five media categories and 14 tenure-scoped rivalry trophies. The signed TV showcase regression is fixed and verified locally. Resume from the remote branch tip and match both hosted runs to that SHA. Release authorization, the private overlays and any live reset remain with the owner. Preserve current World history and accounts. Main, deployment and cron are outside this assignment. [Full assignment](multiplayer-start/MPR11-5-FINAL-MULTIPLAYER-POLISH.md) · [Verification and handover](multiplayer-start/MPR11-5-EVIDENCE.md).

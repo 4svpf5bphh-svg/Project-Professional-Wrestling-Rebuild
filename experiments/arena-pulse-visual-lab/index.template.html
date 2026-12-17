@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Arena Pulse — PPW Visual Experience Lab</title>
+<link rel="icon" href="data:,">
+<!-- STYLES -->
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="#home" aria-label="Arena Pulse home">
+      <span class="brand-symbol" id="brand-symbol"></span>
+      <span><strong>PPW</strong><small>VISUAL EXPERIENCE LAB</small></span>
+    </a>
+    <nav aria-label="Laboratory"><a href="#home" id="overview-link">Overview</a><a href="#experiments" id="experiments-link">Experiments</a></nav>
+    <button id="settings" type="button" aria-haspopup="dialog">Settings</button>
+  </div>
+</header>
+<main id="main" tabindex="-1"></main>
+<footer><span>PROJECT PROFESSIONAL WRESTLING</span><span>ARENA PULSE / VISUAL R&amp;D</span></footer>
+<dialog id="settings-dialog" aria-labelledby="settings-title">
+  <form method="dialog">
+    <div class="dialog-title"><h2 id="settings-title">Playback settings</h2><button type="submit" aria-label="Close settings">Close</button></div>
+    <label><span>Sound</span><input id="sound-toggle" type="checkbox"></label>
+    <label><span>Reduce motion</span><input id="motion-toggle" type="checkbox"></label>
+    <label><span>Visual quality</span><select id="quality"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label>
+    <p class="muted">Settings apply across all experiments.</p>
+    <p id="audio-status" role="status"></p>
+  </form>
+</dialog>
+<!-- SCRIPT -->
+</body>
+</html>
