@@ -1,35 +1,11 @@
 {
-  "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": "vite",
-  "buildCommand": "npm run web:release",
-  "outputDirectory": "dist/web",
-  "functions": {
-    "api/playtest-week.ts": {"maxDuration": 180},
-    "api/admin-preview.ts": {
-      "maxDuration": 180
-    },
-    "api/results-commentary.ts": {
-      "maxDuration": 180
-    }
-  },
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "python3 -m zipfile -e arena-pulse-v2.zip public",
+  "outputDirectory": "public",
   "git": {
     "deploymentEnabled": {
-      "**": false,
-      "main": true
+      "**": false
     }
-  },
-  "rewrites": [
-    {
-      "source": "/api/profile",
-      "destination": "/api/identity?route=profile"
-    },
-    {
-      "source": "/api/promotion-identity",
-      "destination": "/api/identity?route=promotion-identity"
-    },
-    {
-      "source": "/api/media-scrum",
-      "destination": "/api/identity?route=media-scrum"
-    }
-  ]
+  }
 }
