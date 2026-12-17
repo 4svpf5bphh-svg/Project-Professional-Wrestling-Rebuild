@@ -351,7 +351,7 @@ function accountGlyph(kind:"profile"|"bell"){
  return svg;
 }
 function periodLabel(year:number,week:number,preparation?:number){
- return preparation?"Preparation · "+preparation+" of 2":"Season "+year+" · Week "+week;
+ return preparation?"Preparation · Week 1 opens next":"Season "+year+" · Week "+week;
 }
 function updateShellPeriod(year:number,week:number){
  const index=(year-1)*52+week;
@@ -1259,7 +1259,7 @@ async function loadSession(joinAfterName=false){
    const overview=session.overview;
    renderSection(false,overview.world.id===session.worldId&&
     !!overview.promotion?.attention?overview:undefined);
-   presentOpening();
+   if(!overview.promotion?.openingNight)presentOpening();
   }
  }catch(e){
   if(sequence!==sessionReadSequence)return;

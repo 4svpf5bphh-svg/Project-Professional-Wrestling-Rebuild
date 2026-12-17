@@ -116,7 +116,7 @@ export async function applyWorldCommand<T>(pool: TransactionPool, command: World
       return {status:"REPLAYED",revision:Number(prior.committed_revision),result:prior.result as T};
     }
     if(prior.preparation_week&&!preparationCommands.has(command.commandType))
-      throw Error("Competitive play opens after both preparation weeks.");
+      throw Error("Competitive play opens when preparation closes.");
     // Replays are safe after lock: only NEW writes are blocked.
     if (command.requiresOpenWeek && prior.booking_open!==true) throw new Error("World booking deadline passed");
     const sameBookingWeek=command.rebaseInBookingWeek!==undefined&&prior.booking_week===command.rebaseInBookingWeek;

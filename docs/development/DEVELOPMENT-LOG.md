@@ -1,3 +1,7 @@
+## MPR11.4 single preparation lock and Opening Night
+
+Fresh founders now settle one shared sealed window before Week 1. A released preparation 2 save settles its remaining obligations without replaying its paid first period. The unchanged founder payroll formula charges fixed overhead, eligible guarantees and existing staff once. The cash difference from the released two-period path is one period of those same commitments. Public news shares confirmed signings and commercial announcements. The private debrief contains each founder’s own decisions, and the existing certification gate continues to control results and KP. Two authentic and legacy PostgreSQL cases passed. Integrated signed captures and hosted verification follow the remaining workstreams.
+
 ## MPR11.4 owner-directed assignment prepared
 
 Owner approved single prep period, opening presentation without video, first-visit Right Hand guidance and preparation of his account's clean KP/collection reset. Planning checkpoint only. [Assignment](multiplayer-start/MPR11-4-OPENING-NIGHT.md). No code changes, production actions or tests yet. Business Codex to implement on its own branch.

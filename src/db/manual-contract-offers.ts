@@ -198,7 +198,7 @@ export async function resolvePersonContractOffers(pool:TransactionPool,input:Res
 }
 
 /** Called inside the preparation rollover transaction, before Week 1 opens.
- * Both preparation weeks share one sealed recruitment window.
+ * All founding bids settle in the same sealed recruitment window.
  */
 export async function settleFoundingRecruitment(tx:SqlRows,worldId:string){
  const people=await tx.query<{person_id:string}>(`

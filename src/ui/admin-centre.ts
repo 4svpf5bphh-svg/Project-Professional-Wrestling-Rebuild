@@ -905,7 +905,7 @@ export async function mountAdminCentre(root:HTMLElement,ctx:Context){
   world.replaceChildren(heading);
   const status=el("div","ppw-admin-world-data");
   status.dataset.phase=ready.phase.toLowerCase();
-  status.append(el("strong","",prep?`PREPARATION · ${prep.week} OF 2`:`YEAR ${p.year} · WEEK ${p.week} · ${ready.phase}`));
+  status.append(el("strong","",prep?"PREPARATION · WEEK 1 OPENS NEXT":`YEAR ${p.year} · WEEK ${p.week} · ${ready.phase}`));
   const readiness=el("div","ppw-pulse-world-overview");
   for(const [label,value] of [["Active promotions",ready.active],["Submitted shows",ready.submitted]] as const){
    const tile=el("div","ppw-pulse-world-metric");tile.append(el("small","",label),el("strong","",String(value)));readiness.append(tile);
@@ -917,8 +917,7 @@ export async function mountAdminCentre(root:HTMLElement,ctx:Context){
    meter.setAttribute("aria-label","Completed show processing");status.append(meter);
   }
   if(prep){
-   status.append(el("p","",prep.week===1?"Post founding payroll and overhead. Bids remain sealed for the second week.":
-    "Post the final preparation costs, settle sealed bids and open Week 1. No shows will run."));
+   status.append(el("p","","Post preparation costs, settle sealed bids and open Week 1 for booking."));
   }else if(showtime){
    const facts=el("ul","ppw-showtime-facts");
    facts.append(el("li","",`${ready.active} active promotions`),
@@ -946,11 +945,11 @@ export async function mountAdminCentre(root:HTMLElement,ctx:Context){
   const info=el("p","ppw-admin-message","");
   info.setAttribute("role","status");
   if(lastNotice)message(info,lastNotice,lastError);
-  const advance=el("button","ppw-admin-primary",prep?(prep.week===1?"Advance preparation":"Open Week 1"):p.ready.phase==="UPDATING"?"Resume World Updating":"Advance Week") as HTMLButtonElement;
+  const advance=el("button","ppw-admin-primary",prep?"Open Week 1":p.ready.phase==="UPDATING"?"Resume World Updating":"Advance Week") as HTMLButtonElement;
   advance.type="button";
   advance.onclick=async()=>{
    if(busy)return;
-   if(prep&&!await confirmAction("Charge this week’s founding wages and overhead? "+(prep.week===1?"Bids remain sealed.":"Commercial bidding and guest selection will close."),{title:"Finish preparation week "+prep.week+"?",confirm:"Confirm advance"}))return;
+   if(prep&&!await confirmAction("Charge the remaining preparation payroll, resolve sealed bids and open competitive booking.",{title:"Open Week 1?",confirm:"Open Week 1"}))return;
    if(!prep&&ready.phase==="OPEN"&&!await confirmAction(`Advance from Week ${p.week}? The shared World will check confirmed cards before running eligible shows. If you are the only manager and have no show, your promotion may take an off-week.`,
     {title:"Advance the shared World?",confirm:"Advance Week"}))return;
    if(busy||!advance.isConnected)return;
@@ -969,7 +968,7 @@ export async function mountAdminCentre(root:HTMLElement,ctx:Context){
      usedFallback ||= result.editorial?.state==="FALLBACK";
      if(result.status==="PUBLISHED"){
       publishedWeek=true;
-      message(info,prep?(prep.week===1?"Preparation week 2 is open.":"Week 1 is open. Review your bids and plan your show."):usedFallback?"Week advanced. Certified results and news are available where editorial could not finish.":
+      message(info,prep?"Week 1 is open. Review your bids and plan your show.":usedFallback?"Week advanced. Certified results and news are available where editorial could not finish.":
        "Week advanced. The next playable week is ready.");finished=true;break;
      }
      if(result.status==="BLOCKED"){

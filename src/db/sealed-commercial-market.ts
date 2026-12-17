@@ -27,7 +27,7 @@ export async function settleSealedCommercialOffers(
    AND EXISTS(SELECT FROM ppw_promotion_controls c
     JOIN ppw_memberships m ON m.world_id=c.world_id AND m.player_id=c.player_id AND m.status='ACTIVE'
     WHERE c.world_id=b.world_id AND c.promotion_id=b.promotion_id AND c.player_id=b.player_id AND c.active
-     ${preparation?`AND w.preparation_week=2 AND EXISTS(SELECT FROM ppw_founding_promotions f
+     ${preparation?`AND w.preparation_week IS NOT NULL AND EXISTS(SELECT FROM ppw_founding_promotions f
       WHERE (f.world_id,f.promotion_id,f.player_id,f.tenure_id)=(c.world_id,c.promotion_id,c.player_id,c.tenure_id))`:""})
    AND NOT EXISTS(SELECT FROM ppw_commercial_deals d
     WHERE d.world_id=b.world_id AND d.promotion_id=b.promotion_id
@@ -43,7 +43,10 @@ export async function settleSealedCommercialOffers(
   WHERE b.world_id=$1 AND b.status='PENDING' AND b.week_index<=$2
    AND ${unsuspendedSql("b.world_id","b.player_id")}
   ORDER BY b.offer_code,b.audience_fit DESC LIMIT 129`,[worldId,index,start]);
- if(!pending.length)return;
+ if(!pending.length){
+  if(preparation)await tx.query("UPDATE ppw_sealed_commercial_offers SET status='UNAVAILABLE' WHERE world_id=$1 AND week_index=$2 AND status='PENDING'",[worldId,index]);
+  return;
+ }
  if(pending.length>128)throw new Error("Commercial bid batch exceeded");
  const context={worldId,worldSeed:pending[0]!.world_seed,year,week};
  const awards=awardSealedCommercialBids(pending,taken,aiBids,context);
@@ -84,6 +87,6 @@ export async function settleSealedCommercialOffers(
   UPDATE ppw_sealed_commercial_offers b SET status=CASE WHEN offer_id=ANY($3::text[]) THEN 'SIGNED'
    WHEN week_index<$2 THEN 'EXPIRED' ELSE 'UNAVAILABLE' END
   WHERE world_id=$1 AND week_index<=$2 AND status='PENDING'
-   AND ${unsuspendedSql("b.world_id","b.player_id")}`,
-  [worldId,index,awards.map(offer=>offer.offer_id)]);
+   AND ($4::boolean OR ${unsuspendedSql("b.world_id","b.player_id")})`,
+  [worldId,index,awards.map(offer=>offer.offer_id),preparation]);
 }

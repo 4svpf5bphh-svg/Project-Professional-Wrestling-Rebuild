@@ -1,0 +1,59 @@
+.ppw-opening-card {
+ display: flex;
+ justify-content: space-between;
+ align-items: center;
+ flex-wrap: wrap;
+ gap: .7rem;
+ padding: .85rem 1rem;
+ margin-block: .5rem .9rem;
+ border: 1px solid #786238;
+ border-radius: 14px;
+ background: linear-gradient(110deg,#14253a,#161a21);
+ color: #f7f5ef;
+}
+.ppw-opening-card-copy { display: grid; gap: .2rem; }
+.ppw-opening-card small { color: #b9ccdb; }
+.ppw-opening-dialog {
+ box-sizing: border-box;
+ width: min(35rem,calc(100% - 1.5rem));
+ max-height: min(86dvh,50rem);
+ padding: 0;
+ border: 1px solid #8f773f;
+ border-radius: 18px;
+ background: #111a27;
+ color: #f5f5fa;
+ overflow: auto;
+ overscroll-behavior: contain;
+ overflow-wrap: anywhere;
+}
+.ppw-opening-dialog::backdrop { background: #050b15dc; }
+.ppw-opening-dialog h2,.ppw-opening-dialog h3,.ppw-opening-dialog p { margin: 0; }
+.ppw-opening-dialog button { min-height: 44px; max-width: 100%; }
+.ppw-opening-dialog :focus-visible { outline: 2px solid #7ee5ff; outline-offset: 3px; }
+.ppw-opening-masthead {
+ position: relative;
+ display: grid;
+ justify-items: start;
+ gap: .55rem;
+ background: radial-gradient(ellipse at 30% 0%,#214963,#131c2b 75%);
+ border-bottom: 1px solid #8f773f;
+ padding: 1rem;
+}
+.ppw-opening-masthead > button:first-child { position: absolute; right: .75rem; top: .75rem; }
+.ppw-opening-masthead img { width: 112px; height: 72px; object-fit: contain; }
+.ppw-opening-masthead h2 { font-size: clamp(1.75rem,8vw,3rem); line-height: 1; }
+.ppw-opening-masthead .ppw-opening-kicker { color: #f4cf84; font-size: .76rem; font-weight: 800; letter-spacing: .12em; }
+.ppw-opening-promotion { font-weight: 800; }
+.ppw-opening-date { color: #9ce8fa; font-weight: 700; }
+.ppw-opening-brief,.ppw-opening-outcomes,.ppw-opening-press { padding: .9rem 1rem; border-bottom: 1px solid #32445a; }
+.ppw-opening-brief { display: grid; grid-template-columns: 1fr; gap: .4rem .75rem; background: #172436; }
+.ppw-opening-brief:has(img) { grid-template-columns: 48px minmax(0,1fr); }
+.ppw-opening-brief img { grid-row: span 3; width: 48px; height: 58px; object-fit: cover; border-radius: 8px; }
+.ppw-opening-brief small,.ppw-opening-outcomes li span { color: #c2d1df; }
+.ppw-opening-outcomes details { border-bottom: 1px solid #32445a; padding-bottom: .3rem; }
+.ppw-opening-outcomes details:last-child { border: 0; }
+.ppw-opening-outcomes summary { min-height: 44px; padding: .7rem 0; cursor: pointer; }
+.ppw-opening-outcomes ul { margin: 0 0 .65rem; padding: 0; list-style: none; }
+.ppw-opening-outcomes li { display: grid; gap: .2rem; margin-bottom: .4rem; border-left: 2px solid #9a8052; padding-left: .65rem; }
+.ppw-opening-outcomes li[data-outcome=signed] { border-color: #72d7de; }
+.ppw-opening-press { display: grid; gap: .45rem; justify-items: start; }

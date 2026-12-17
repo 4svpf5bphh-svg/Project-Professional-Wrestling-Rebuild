@@ -1,3 +1,4 @@
+import {openingNight} from "./opening-night.js";
 import {foundingFavourMaximum} from "../domain/founding-favour.js";
 import {createWrestlerPortrait} from "./wrestler-portrait.js";
 import {foundingRightHandPanel,rightHandPanel} from "./right-hand.js";
@@ -300,7 +301,7 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
    const office=promotion.founding;
    const guest=office.guests.find(g=>g.id===office.guestId);
    const hero=el("section","hero ppw-home-hero ppw-preparation");
-   hero.append(el("span","tag","PREPARATION · "+world.preparationWeek+" OF 2"),
+   hero.append(el("span","tag","PREPARATION · WEEK 1 OPENS NEXT"),
     el("h2","showname","Opening night"));
    const finances=el("section","ppw-favour ppw-prep-finances");
    finances.append(el("h2","sectionhead","Preparation budget"));
@@ -327,7 +328,7 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
    const hasCommercial=(kind:"BROADCAST"|"SPONSOR")=>office.commercialSigned?.includes(kind)||
     office.commercialPending?.includes(kind);
    const commercialAction=port.commercials??port.business;
-   root.append(foundingRightHandPanel(character,world.preparationWeek,[
+   root.append(foundingRightHandPanel(character,[
     {title:"Finances",label:"Review finances",open:port.finances??port.business,
      advice:brick?"Boss, set aside "+v22Money(office.weeklyCost)+" for this week’s wages and overhead. Then work out what you can pay for another name.":
       "Darling, ring-fence "+v22Money(office.weeklyCost)+" for this week. Price any new deal across its whole term before you commit."},
@@ -344,9 +345,8 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
    ]));
 
    const setup=el("section","ppw-favour");
-   setup.append(el("h2","sectionhead",world.preparationWeek===1?"Set up your promotion":"Final preparation"),
-    el("p","",world.preparationWeek===1?"Review your deals and roster. You have one more preparation week before booking opens.":
-     "Confirm your plans before competitive Week 1. Pending recruitment, commercial and staff bids settle when preparation closes."));
+   setup.append(el("h2","sectionhead","Set up your promotion"),
+    el("p","","Recruitment, commercial and staff bids settle at the next World Lock. Then booking opens for competitive Week 1."));
    const commercialStatus=(kind:"BROADCAST"|"SPONSOR")=>office.commercialSigned?.includes(kind)?"Secured":
     office.commercialPending?.includes(kind)?"Bid pending":"Open";
    const options=el("div","dashstrip");
@@ -460,7 +460,11 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   strip.append(check);
   const calendar=actionButton("","",port.calendar);
   calendar.append(v22Icon("calendar"),document.createTextNode("Calendar"));
+  const opening=promotion?.openingNight?openingNight(overview,port,
+   focus?.bookingClass==="REGULAR"?upcomingAction(focus):port.planner):null;
+  if(opening)root.append(opening.card);
   strip.append(calendar);hero.append(strip);root.append(hero);
+  opening?.offer();
   if(promotion&&port.chooseAssistant){
    const existing=promotion.rightHand;
    const firstNight=existing&&bookingOpen&&(needsRegular||focus||legacyNext)&&!existing.items.length&&!existing.continuity&&

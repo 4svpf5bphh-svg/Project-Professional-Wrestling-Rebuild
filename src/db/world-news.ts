@@ -1,3 +1,4 @@
+import type {OpeningStory} from "./opening-night.js";
 import {settleRatingsChallenges} from "./ratings-challenges.js";
 import {industryEraAt} from "../domain/industry-era.js";
 import {describeMatchFinish} from "../domain/show-match-story.js";
@@ -474,8 +475,8 @@ export function composeWorldNews(bouts:readonly Bout[],angles:readonly Angle[],
 export async function publishCertifiedWorldNews(tx:SqlRows,worldId:string,year:number,week:number){
  if(!worldId||worldId.length>200||!Number.isSafeInteger(year)||year<1||
   !Number.isSafeInteger(week)||week<1||week>52)throw new Error("Invalid World news week");
- const certified=await tx.query<{certified_promotions:number;seed:string|number}>(`
-  SELECT seal.certified_promotions,w.seed FROM ppw_week_resolution_seals seal
+ const certified=await tx.query<{certified_promotions:number;seed:string|number;opening_news:OpeningStory[]|null}>(`
+  SELECT seal.certified_promotions,w.seed,CASE WHEN w.year=1 AND w.week=1 THEN w.opening_news END AS opening_news FROM ppw_week_resolution_seals seal
   JOIN ppw_worlds w ON w.world_id=seal.world_id AND w.phase='RESOLVING'
    AND w.year=seal.year AND w.week=seal.week
   WHERE seal.world_id=$1 AND seal.year=$2 AND seal.week=$3`,[worldId,year,week]);
@@ -736,7 +737,9 @@ export async function publishCertifiedWorldNews(tx:SqlRows,worldId:string,year:n
  const programmes=await readCertifiedAiProgrammeNews(tx,worldId,year,week);
  const media=begun[0]!.media?await resolveStrategicMedia(tx,worldId,year,week):[];
  const challenges=begun[0]!.challenges?await settleRatingsChallenges(tx,worldId,weekIndex):[];
- const stories=[...challenges,...publicSignings,...programmes,...rumourEdition,...pressFollowups,...media];
+ const opening=(certified[0]!.opening_news??[]).map(story=>({...story,showId:"",sourceKind:"EVENT" as const}));
+ const openingKeys=new Set(opening.map(story=>story.key));
+ const stories=[...challenges,...opening,...publicSignings.filter(story=>!openingKeys.has(story.key)),...programmes,...rumourEdition,...pressFollowups,...media];
  if(awards.length)await tx.query(`
   INSERT INTO ppw_world_news_awards(world_id,year,week,kind,
    promotion_id,promotion_name,show_id,show_name,slot_id,title,

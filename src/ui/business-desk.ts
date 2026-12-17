@@ -456,7 +456,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
    el("p","ppw-business-muted",
     view?view.name+" · "+(view.homeMarketName?
       "Based in "+view.homeMarketName+" · ":"")+
-      (view.preparationWeek?"Preparation "+view.preparationWeek+" of 2":"Year "+view.year+" / Week "+view.week):
+      (view.preparationWeek?"Preparation":"Year "+view.year+" / Week "+view.week):
      "Your latest accounts, show takings and strength in each territory."));
   if(!ratingsFocused){
    if(port.back&&(port.backLabel||pane==="OVERVIEW"))
@@ -1799,7 +1799,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     section.classList.add("ppw-commercial-desk");
     const day=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
     const now=(business.year-1)*52+business.week-1;
-    if(business.preparationWeek)section.append(el("p","ppw-commercial-note","One sealed bid per category across both preparation weeks. Each partner chooses one promotion. Winning terms start in Week 1."));
+    if(business.preparationWeek)section.append(el("p","ppw-commercial-note","One sealed bid per category during preparation. Each partner chooses one promotion. Winning terms start in Week 1."));
     for(const bid of business.commercialBids??[]){
      if(bid.kind!==kind)continue;
      const result=bid.status==="PENDING"?(business.preparationWeek?"Sealed until Week 1":"Sealed until World Lock"):

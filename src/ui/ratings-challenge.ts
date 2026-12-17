@@ -53,7 +53,7 @@ export function mountRatingsChallenges(port:RatingsChallengePort){
     }finally{pending=false;}
    };
    if(view.preparing){
-    controls.append(node("p","Promoter challenges open in competitive Week 1, after both preparation weeks.","ppw-business-muted"));
+    controls.append(node("p","Promoter challenges open in competitive Week 1, when preparation closes.","ppw-business-muted"));
    }else if(view.canEdit&&view.eligible.length){
     const form=node("div","","ppw-business-filters");
     const select=(label:string,options:readonly {value:string;label:string}[])=>{

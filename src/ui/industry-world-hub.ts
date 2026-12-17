@@ -1556,6 +1556,16 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
      section.append(pagination);
     }
    }
+   if(!hot&&news?.openingEdition?.length){
+    const opening=el("section","ppw-news-issue");
+    opening.append(el("h2","ppw-news-voices-heading","Opening Night · Year 1, Week 1"));
+    for(const story of news.openingEdition){
+     const article=el("article","ppw-news-story");
+     article.append(el("small","ppw-industry-muted",story.certainty==="CONFIRMED"?"Confirmed":"Editorial speculation"),el("h3","",story.title),el("p","",story.summary));
+     opening.append(article);
+    }
+    masthead.after(opening);
+   }
    const newsTop=backToTop(masthead);
    newsTop.hidden=(published.length+(official?view.headlines.length:0)+(official?edition?.awards.length??0:0))<3;
    section.append(newsTop);

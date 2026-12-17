@@ -4,6 +4,7 @@ import {readContractCandidate,settleFoundingRecruitment} from "./manual-contract
 import {applyWorldCommand,canonicalCommandFingerprint} from "./world-commands.js";
 import {settleSealedCommercialOffers} from "./sealed-commercial-market.js";
 import {settleSealedStaffOffers} from "./sealed-staff-market.js";
+import {recordOpeningNight} from "./opening-night.js";
 import {unsuspendedSql} from "./world-access-authorization.js";
 import type {TransactionPool} from "./transaction.js";
 
@@ -82,8 +83,8 @@ export function callInFavour(pool:TransactionPool,input:{
  });
 }
 
-/** Both setup periods precede index zero. Only the two founders incur preparation
- * costs. Any guest guarantee begins with the competitive term. */
+/** Preparation precedes index zero. A legacy save in period 2 pays only
+ * its remaining obligation. Only the founders incur preparation costs. Any guest guarantee begins with the competitive term. */
 export function advancePreparation(pool:TransactionPool,worldId:string,week:number,expectedRevision:number){
  if(week!==1&&week!==2)throw Error("Invalid preparation week");
  return applyWorldCommand(pool,{worldId,playerId:"system",requestId:"founding-preparation:"+week,
@@ -115,13 +116,12 @@ export function advancePreparation(pool:TransactionPool,worldId:string,week:numb
      'promotionId',promotion_id,'fixedOverhead',weekly_fixed_overhead,'guarantees',wages,
      'staffCost',staff,'amount',weekly_fixed_overhead+wages+staff) FROM debits RETURNING event_id`,[worldId,week]);
    if(paid.length!==2)throw Error("Incomplete preparation payroll");
-   if(week===2){
-    await settleSealedCommercialOffers(tx,worldId,1,1,new Set(state.taken),new Map(),true);
-    await settleSealedStaffOffers(tx,worldId,1,1,true);
-    await settleFoundingRecruitment(tx,worldId);
-   }
-   await tx.query(`UPDATE ppw_worlds SET preparation_week=$2,next_lock_at=clock_timestamp()+interval '1 day'
-    WHERE world_id=$1`,[worldId,week===1?2:null]);
+   await settleSealedCommercialOffers(tx,worldId,1,1,new Set(state.taken),new Map(),true);
+   await settleSealedStaffOffers(tx,worldId,1,1,true);
+   await settleFoundingRecruitment(tx,worldId);
+   await recordOpeningNight(tx,worldId);
+   await tx.query(`UPDATE ppw_worlds SET preparation_week=NULL,next_lock_at=clock_timestamp()+interval '1 day'
+    WHERE world_id=$1`,[worldId]);
    return {completedPreparation:week};
   }
  });

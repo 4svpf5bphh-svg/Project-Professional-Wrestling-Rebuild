@@ -1,3 +1,4 @@
+import type {OpeningStory} from "./opening-night.js";
 import {readIndustryHeadlines} from "./industry-headlines.js";
 import {publicPromoterStatementSql} from "./promoter-dialogue.js";
 import {promoterWeek,type PromoterStatement} from "../domain/promoter-dialogue.js";
@@ -29,9 +30,11 @@ export async function readIndustryWorldNews(pool:TransactionPool,input:{
  return withSqlClient(pool,async tx=>{
   const auth=await tx.query<{year:number;week:number;
    published_year:number|null;published_week:number|null;edition_year:number|null;edition_week:number|null;revision:string;open:boolean;
-   own_show_ids:string[];promoters:PromoterStatement[];pending:{id:string;text:string;year:number;week:number}|null}>(`
+   opening_news:OpeningStory[]|null;own_show_ids:string[];promoters:PromoterStatement[];pending:{id:string;text:string;year:number;week:number}|null}>(`
    SELECT w.year,w.week,latest.year AS published_year,
-    latest.week AS published_week,issue.year AS edition_year,issue.week AS edition_week,w.revision::text,
+    latest.week AS published_week,
+    CASE WHEN w.year=1 AND w.week=1 AND latest.week IS NULL AND $4::integer IS NULL
+      THEN w.opening_news END AS opening_news,issue.year AS edition_year,issue.week AS edition_week,w.revision::text,
     (w.phase='OPEN' AND w.next_lock_at>clock_timestamp()) AS open,
     ARRAY(SELECT c.show_id FROM ppw_completed_shows c
      WHERE c.world_id=w.world_id AND c.promotion_id=$3 AND (c.year,c.week)=(issue.year,issue.week)
@@ -167,7 +170,7 @@ export async function readIndustryWorldNews(pool:TransactionPool,input:{
     [...(single?params:[...params.slice(0,3),auth[0]!.year,auth[0]!.week]),playerId,promotionId]);
   const headlines=single&&desk!=="DIRT"&&page===1&&selected?
    await readIndustryHeadlines(tx,[...params,playerId]):[];
-  return {headlines,ownShowIds:single?auth[0]!.own_show_ids:[],selectedEdition:edition??selected,hasNextPage:single&&items.length>storyPageSize,
+  return {headlines,...(auth[0]!.opening_news?{openingEdition:auth[0]!.opening_news.filter(story=>!desk||story.desk===desk)}:{}),ownShowIds:single?auth[0]!.own_show_ids:[],selectedEdition:edition??selected,hasNextPage:single&&items.length>storyPageSize,
    promoters:auth[0]!.promoters,publicStatementWindow:{
     open:auth[0]!.open,revision:Number(auth[0]!.revision),bookingWeek:promoterWeek(auth[0]!.year,auth[0]!.week),
     pending:auth[0]!.pending,

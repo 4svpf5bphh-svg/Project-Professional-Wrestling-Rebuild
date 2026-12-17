@@ -71,7 +71,7 @@ export async function hireWorldStaff(pool:TransactionPool,
       )
       AND NOT EXISTS(
        SELECT 1 FROM ppw_sealed_staff_offers b2
-       WHERE b2.world_id=$1 AND b2.promotion_id=$3 AND b2.week_index=$5 AND b2.role=$8 AND b2.role_slot=s
+       WHERE b2.world_id=$1 AND b2.promotion_id=$3 AND b2.week_index=$5 AND b2.role=$8 AND b2.role_slot=s AND b2.status='PENDING'
       )
       ORDER BY s LIMIT 1
      )

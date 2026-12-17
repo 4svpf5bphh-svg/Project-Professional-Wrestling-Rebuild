@@ -1,3 +1,4 @@
+import type {OpeningReport,OpeningStory} from "./opening-night.js";
 import {humanCalendarOffWeekSql} from "./premium-only-week.js";
 import type {FoundingOffice} from "./founding-preparation.js";
 import {currentRightHandSql,rightHandBrief,type RightHandRow} from "./right-hand.js";
@@ -35,6 +36,7 @@ export interface HomeUpcomingShow{
 type MarketResultNotice={
  id:string;name:string;category:"STAFF"|"COMMERCIAL";status:"SIGNED"|"UNAVAILABLE"|"EXPIRED";
 };
+type FoundingCompetition={guest?:FoundingGuestStatus;opening?:OpeningReport&{headlines:OpeningStory[]}};
 type FoundingGuestStatus={personId:string;name:string;remaining:number;expired:boolean};
 
 export interface PlayerWorldOverview {
@@ -56,7 +58,7 @@ export interface PlayerWorldOverview {
    latestShow?:{year:number;week:number;showName:string;crowdResponse:number}|null;
    latestShows?:HomeCompletedShow[];
    weeklyRecap?:WeeklyRecap;
-   founding?:FoundingOffice;foundingGuest?:FoundingGuestStatus;rightHand?:RightHandBrief;
+   founding?:FoundingOffice;foundingGuest?:FoundingGuestStatus;openingNight?:FoundingCompetition["opening"];rightHand?:RightHandBrief;
    flagshipName?:string|null;
   lastWeeklyNet:number|null;runwayWeeks:number|null;financialDistress:string|null;
   attention:{
@@ -107,7 +109,7 @@ export async function readPlayerWorldOverview(
  return withSqlClient(pool,async tx=>{
   const rows=await tx.query<{
    world_id:string;world_name:string;year:number;week:number;day:number;
-   preparation_week:number|null;founding:FoundingOffice|FoundingGuestStatus|null;phase:string;revision:string|number;next_lock_epoch:string;
+   preparation_week:number|null;founding:FoundingOffice|FoundingCompetition|null;phase:string;revision:string|number;next_lock_epoch:string;
    server_epoch:string;membership_status:"ACTIVE"|"INACTIVE"|null;
    promotion_id:string|null;promotion_name:string|null;tier:string|null;
    home_market_name:string|null;prestige_style:string|null;prestige_metrics:unknown;
@@ -160,14 +162,17 @@ export async function readPlayerWorldOverview(
      WHERE f.world_id=w.world_id AND f.player_id=$2
       AND f.promotion_id=owned.promotion_id AND f.tenure_id=owned.tenure_id
     ) WHEN w.year=1 AND w.week<=11 THEN (
-     SELECT jsonb_build_object('personId',f.guest_id,'name',person.name,
-      'remaining',guest.remaining_dates,'expired',guest.status<>'SIGNED')
+     SELECT CASE WHEN guest.contract_id IS NOT NULL OR (w.week=1 AND f.opening_report IS NOT NULL)
+      THEN jsonb_build_object(
+       'guest',CASE WHEN guest.contract_id IS NOT NULL THEN jsonb_build_object('personId',f.guest_id,'name',person.name,
+        'remaining',guest.remaining_dates,'expired',guest.status<>'SIGNED') END,
+       'opening',CASE WHEN w.week=1 THEN f.opening_report||jsonb_build_object('headlines',w.opening_news) END) END
      FROM ppw_founding_promotions f
-     JOIN ppw_contracts guest ON (guest.world_id,guest.promotion_id,guest.person_id)=
+     LEFT JOIN ppw_contracts guest ON (guest.world_id,guest.promotion_id,guest.person_id)=
       (f.world_id,f.promotion_id,f.guest_id)
       AND guest.contract_id='favour:'||f.promotion_id||':'||f.guest_id
       AND guest.founding_home_contract_id IS NOT NULL
-     JOIN ppw_people person ON (person.world_id,person.person_id)=(f.world_id,f.guest_id)
+     LEFT JOIN ppw_people person ON (person.world_id,person.person_id)=(f.world_id,f.guest_id)
      WHERE (f.world_id,f.promotion_id,f.tenure_id,f.player_id)=
       (w.world_id,owned.promotion_id,owned.tenure_id,$2)
     ) END AS founding,
@@ -1157,7 +1162,8 @@ export async function readPlayerWorldOverview(
     cash:Number(x.cash),debt:Number(x.debt),
     lastWeeklyNet:x.last_weekly_net===null?null:Number(x.last_weekly_net),
     runwayWeeks:x.runway_weeks,financialDistress:x.financial_distress,
-    ...(x.founding?"guests" in x.founding?{founding:x.founding}:{foundingGuest:x.founding}:{}),
+    ...(x.founding?"guests" in x.founding?{founding:x.founding}:{...(x.founding.guest?{foundingGuest:x.founding.guest}:{}),
+     ...(x.founding.opening?{openingNight:x.founding.opening}:{})}:{}),
     ...(x.right_hand?{rightHand:rightHandBrief(x.right_hand)}:{}),
     attention:{
     ...(x.office?.marketResults?{marketResults:x.office.marketResults}:{}),kpClaimAvailable:x.kp_claim_available===true,

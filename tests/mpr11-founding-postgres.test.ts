@@ -11,6 +11,8 @@ import type {OfferTerms} from "../src/domain/contract-economics.js";
 import {readBusinessWorkspace} from "../src/db/business-workspace.js";
 import {readPlayerWorldOverview} from "../src/db/player-world-overview.js";
 import {saveRightHandPreference} from "../src/db/right-hand.js";
+import {readIndustryWorldNews} from "../src/db/industry-news.js";
+import {claimKayfabeWeek} from "../src/db/kayfabe-points.js";
 import {advancePreparation,callInFavour} from "../src/db/founding-preparation.js";
 import {readStaffWorkspace} from "../src/db/staff-workspace.js";
 import {hireWorldStaff} from "../src/db/staff-employment.js";
@@ -131,9 +133,10 @@ test("two founding tenures, a single sealed window and three later private seats
   const bid=quotes.find(q=>q.kind==="BROADCAST")!;
   const sponsor=quotes.find(q=>q.kind==="SPONSOR")!;
   assert.equal((await signCommercialDeal(pool,{...a,...await mutation(a.playerId),offerCode:sponsor.code})).status,"APPLIED");
+  assert.equal((await signCommercialDeal(pool,{...b,...await mutation(b.playerId),offerCode:sponsor.code})).status,"APPLIED");
   const offer=async(o:typeof a)=>signCommercialDeal(pool,{...o,...await mutation(o.playerId),offerCode:bid.code});
   assert.equal((await offer(a)).status,"APPLIED");
-  assert.deepEqual((await readBusinessWorkspace(pool,b)).commercialBids,[]);
+  assert.deepEqual((await readBusinessWorkspace(pool,b)).commercialBids?.map(x=>x.kind),["SPONSOR"]);
   assert.equal((await offer(b)).status,"APPLIED");
   const aStaff=await readStaffWorkspace(pool,a),bStaff=await readStaffWorkspace(pool,b);
   assert.equal(aStaff.canHire,true);
@@ -151,7 +154,9 @@ test("two founding tenures, a single sealed window and three later private seats
   assert.ok(staffB.status==="APPLIED"&&staffB.result.pending);
   const costs=()=>query(`SELECT p.promotion_id,p.cash::int AS cash,
    p.weekly_fixed_overhead::int+(SELECT sum(c.weekly_guarantee)::int FROM ppw_contracts c WHERE c.world_id=p.world_id
-   AND c.promotion_id=p.promotion_id AND c.contract_id NOT LIKE 'favour:%' AND status='SIGNED') AS debit,
+   AND c.promotion_id=p.promotion_id AND c.contract_id NOT LIKE 'favour:%' AND status='SIGNED')+coalesce((
+   SELECT sum(e.weekly_salary)::int FROM ppw_staff_employments e WHERE (e.world_id,e.promotion_id)=(p.world_id,p.promotion_id)
+   AND e.status='ACTIVE' AND 0 BETWEEN e.start_week_index AND e.expires_week_index),0) AS debit,
    p.weekly_media_income::int AS income FROM ppw_promotions p JOIN ppw_founding_promotions USING(world_id,promotion_id)
    WHERE world_id=$1 ORDER BY p.promotion_id`);
   const [freeAgent]=await query(`SELECT p.person_id FROM ppw_people p WHERE p.world_id=$1
@@ -167,30 +172,42 @@ test("two founding tenures, a single sealed window and three later private seats
    terms:{...terms,family:"LIMITED_NON_EXCLUSIVE",dateEntitlement:53}}),/purchased appearances/i);
   assert.equal((await offerTalent(a)).status,"APPLIED");
   assert.deepEqual(await readPendingContractOffers(pool,worldId,b.playerId,b.promotionId),[]);
+  const pending=await offerTalent(b,29_000);
+  assert.equal(pending.status,"APPLIED");
+  if(pending.status!=="APPLIED")throw Error("Expected a pending offer");
+  assert.equal((await withdrawManualContractOffer(pool,{...b,...await mutation(b.playerId),offerId:pending.result.offerId})).status,"APPLIED");
+  assert.equal((await offerTalent(b,29_000)).status,"APPLIED");
+  assert.equal((await readIndustryWorldNews(pool,{...a,desk:"OFFICIAL"})).openingEdition,undefined);
   const before=await costs();
-  for(const week of [1,2]){
-   const rev=await revision();
-   assert.equal((await advancePreparation(pool,worldId,week,rev)).status,"APPLIED");
-   assert.equal((await advancePreparation(pool,worldId,week,rev)).status,"REPLAYED");
-   const now=await costs();
-   const winners=await query(`SELECT promotion_id,start_week_index,expires_week_index FROM ppw_contracts
-    WHERE world_id=$1 AND contract_id LIKE 'offer:%'`);
-   assert.equal(winners.length,week-1);
-   now.forEach((r,i)=>assert.equal(r.cash,Number(before[i]!.cash)-week*Number(before[i]!.debit)-
-    (winners[0]?.promotion_id===r.promotion_id?terms.signingBonus:0)));
-   if(week===1){
-    assert.equal((await readPendingContractOffers(pool,worldId,a.playerId,a.promotionId)).length,1);
-    const pending=await offerTalent(b,29_000);
-    assert.equal(pending.status,"APPLIED");
-    if(pending.status!=="APPLIED")throw Error("Expected a pending offer");
-    assert.equal((await withdrawManualContractOffer(pool,{...b,...await mutation(b.playerId),offerId:pending.result.offerId})).status,"APPLIED");
-    assert.equal((await offerTalent(b,29_000)).status,"APPLIED");
-   }else{
-    assert.deepEqual(winners.map(x=>[x.start_week_index,x.expires_week_index]),[[0,25]]);
-    const statuses=await query("SELECT status FROM ppw_contract_offers WHERE world_id=$1 ORDER BY status");
-    assert.deepEqual(statuses.map(x=>x.status),["ACCEPTED","REJECTED","WITHDRAWN"]);
-   }
-   assert.equal(now.reduce((n,r)=>n+Number(r.income),0),week===1?0:bid.weeklyIncome);
+  const rev=await revision();
+  assert.equal((await advancePreparation(pool,worldId,1,rev)).status,"APPLIED");
+  assert.equal((await advancePreparation(pool,worldId,1,rev)).status,"REPLAYED");
+  await assert.rejects(advancePreparation(pool,worldId,2,await revision()),/founding managers/);
+  const now=await costs();
+  const winners=await query(`SELECT promotion_id,start_week_index,expires_week_index FROM ppw_contracts
+   WHERE world_id=$1 AND contract_id LIKE 'offer:%'`);
+  assert.deepEqual(winners.map(x=>[x.start_week_index,x.expires_week_index]),[[0,25]]);
+  now.forEach((r,i)=>assert.equal(r.cash,Number(before[i]!.cash)-Number(before[i]!.debit)-
+   (winners[0]?.promotion_id===r.promotion_id?terms.signingBonus:0)));
+  const statuses=await query("SELECT status FROM ppw_contract_offers WHERE world_id=$1 ORDER BY status");
+  assert.deepEqual(statuses.map(x=>x.status),["ACCEPTED","REJECTED","WITHDRAWN"]);
+  assert.equal(now.reduce((n,r)=>n+Number(r.income),0),bid.weeklyIncome);
+  for(const o of owners){
+   const result=await readPlayerWorldOverview(pool,worldId,o.playerId);
+   assert.equal(result!.world.preparationWeek,undefined);
+   assert.equal(result!.world.week,1);
+   const opening=result!.promotion!.openingNight!;
+   assert.ok(opening);
+   assert.equal(opening.payroll,before.find(x=>x.promotion_id===o.promotionId)!.debit);
+   const talent=opening.bids.filter(x=>x.category==="TALENT");
+   assert.equal(talent.length,o===b?2:1);
+   assert.equal(talent.find(x=>x.status!=="WITHDRAWN")!.status,winners[0]!.promotion_id===o.promotionId?"ACCEPTED":"REJECTED");
+   const news=await readIndustryWorldNews(pool,{...o,desk:"OFFICIAL"});
+   assert.equal(news.latestEdition,null);
+   assert.equal(news.awards.length,0);
+   assert.equal(news.openingEdition!.filter(article=>article.key.startsWith("signing:")).length,1);
+   assert.ok(!JSON.stringify(news.openingEdition).includes(String(terms.weeklyGuarantee)));
+   assert.equal((await claimKayfabeWeek(pool,o)).awarded,0);
   }
   assert.equal((await query("SELECT offer_id FROM ppw_sealed_staff_offers WHERE world_id=$1 AND status='SIGNED'")).length,1);
   assert.equal((await query("SELECT offer_id FROM ppw_sealed_staff_offers WHERE world_id=$1 AND status='UNAVAILABLE'")).length,1);
@@ -200,7 +217,7 @@ test("two founding tenures, a single sealed window and three later private seats
   assert.deepEqual(sponsorDeal,{start_week_index:0,end_week_index:sponsor.termWeeks-1});
   const [deal]=await query("SELECT start_week_index,end_week_index FROM ppw_commercial_deals WHERE world_id=$1 AND kind='BROADCAST'");
   assert.deepEqual(deal,{start_week_index:0,end_week_index:bid.termWeeks-1});
-  assert.equal((await query("SELECT event_id FROM ppw_ledger_events WHERE world_id=$1 AND event_type='FOUNDING_PREPARATION_PAID'")).length,4);
+  assert.equal((await query("SELECT event_id FROM ppw_ledger_events WHERE world_id=$1 AND event_type='FOUNDING_PREPARATION_PAID'")).length,2);
   assert.equal((await query("SELECT show_id FROM ppw_completed_shows WHERE world_id=$1")).length,0);
   assert.equal((await readBusinessWorkspace(pool,b)).commercialOffers.length,0);
   await assert.rejects(callInFavour(pool,{...b,...await mutation(b.playerId),personId:gb.id}),/available/);
@@ -299,5 +316,57 @@ test("two founding tenures, a single sealed window and three later private seats
    [{status:"EXPIRED",remaining_dates:3}]);
   assert.deepEqual(await homeContracts(),initialHome);
 
+ }finally{await db.close();}
+});
+
+test("released preparation 2 pays its remaining payroll once and publishes a no-bid opening",{skip:!file},async()=>{
+ const worldId="legacy-prep-"+randomUUID();
+ const db=postgresPool(disposableDatabaseUrl(process.env.PPW_M8_DATABASE_URL).href);
+ const query=(sql:string)=>withSqlClient(db.pool,tx=>tx.query(sql,[worldId]));
+ const revision=async()=>Number((await query("SELECT revision FROM ppw_worlds WHERE world_id=$1"))[0]!.revision);
+ try{
+  await query(`WITH world AS (
+   INSERT INTO ppw_worlds(world_id,name,seed,ruleset_version,preparation_week)
+   VALUES($1,'Legacy rehearsal',1,'legacy',1) RETURNING world_id
+  ), promotions AS (
+   INSERT INTO ppw_promotions(world_id,promotion_id,name,tier,cash,weekly_fixed_overhead)
+   SELECT world_id,pid,pid,'LOCAL',10000,400 FROM world
+   CROSS JOIN unnest(ARRAY['promotion-009','promotion-010']) pid RETURNING world_id,promotion_id
+  )
+  INSERT INTO ppw_founding_promotions(world_id,promotion_id,grants,guests,recruitment_bonus)
+  SELECT world_id,promotion_id,(SELECT jsonb_agg(NULL::text) FROM generate_series(1,16)),
+   (SELECT jsonb_agg(NULL::text) FROM generate_series(1,4)),0 FROM promotions`);
+  for(const [playerId,promotionId] of [["legacy-a","promotion-009"],["legacy-b","promotion-010"]] as const){
+   await joinWorld(db.pool,{worldId,playerId,expectedRevision:await revision(),requestId:randomUUID()});
+   await submitPromotionClaim(db.pool,{worldId,playerId,promotionId,expectedRevision:await revision(),requestId:randomUUID()});
+  }
+  // Emulate the released save immediately after its first successful lock.
+  await query(`WITH costs AS (
+   UPDATE ppw_promotions p SET cash=cash-100 FROM ppw_founding_promotions f
+    WHERE f.world_id=$1 AND (p.world_id,p.promotion_id)=(f.world_id,f.promotion_id)
+    RETURNING p.promotion_id
+  ), payments AS (
+   INSERT INTO ppw_ledger_events(world_id,year,week,event_type,payload)
+   SELECT $1,1,1,'FOUNDING_PREPARATION_PAID',jsonb_build_object('preparationWeek',1,'promotionId',promotion_id,'amount',100) FROM costs
+  ), replay AS (
+   INSERT INTO ppw_command_receipts(world_id,request_id,player_id,command_type,result,committed_revision)
+   SELECT world_id,'founding-preparation:1','system','ADVANCE_PREPARATION','{"completedPreparation":1}',revision
+   FROM ppw_worlds WHERE world_id=$1
+  )
+  UPDATE ppw_worlds SET preparation_week=2 WHERE world_id=$1`);
+  const rev=await revision();
+  const cash=async()=>Number((await query("SELECT cash FROM ppw_promotions WHERE world_id=$1 AND promotion_id='promotion-009'"))[0]!.cash);
+  const original=await cash();
+  assert.equal((await advancePreparation(db.pool,worldId,1,rev)).status,"REPLAYED");
+  assert.equal(await cash(),original);
+  assert.equal((await advancePreparation(db.pool,worldId,2,rev)).status,"APPLIED");
+  assert.equal((await advancePreparation(db.pool,worldId,2,rev)).status,"REPLAYED");
+  const report=(await readPlayerWorldOverview(db.pool,worldId,"legacy-a"))!.promotion!.openingNight!;
+  assert.deepEqual(report.bids,[]);
+  assert.equal(report.bidCount,0);
+  assert.equal(report.broadcastDay,null);
+  assert.equal(report.headlines.length,2);
+  assert.equal(await cash(),original-report.payroll+100);
+  assert.equal((await query("SELECT event_id FROM ppw_ledger_events WHERE world_id=$1 AND event_type='FOUNDING_PREPARATION_PAID'")).length,4);
  }finally{await db.close();}
 });

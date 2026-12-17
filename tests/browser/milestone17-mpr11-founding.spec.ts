@@ -253,7 +253,7 @@ test("founding offices compete for partners and use all three guest dates",async
     preview:ratingsChallengePreview("Crown Pro","Next Level Entertainment","CROWD",0)};
    await crown.goto(host.origin+"/#/ratings-war");
    await button(crown,"Open challenges").click();
-   await expect(crown.getByText("Promoter challenges open in competitive Week 1, after both preparation weeks.")).toBeVisible();
+   await expect(crown.getByText("Promoter challenges open in competitive Week 1, when preparation closes.")).toBeVisible();
    await expect(button(crown,"Preview invitation")).toHaveCount(0);
    const closed=await crown.request.post(host.origin+"/api/card",{
     headers:lender.headers,data:{worldId,promotionId:lender.promotionId,method:"changeRatingsChallenge",
@@ -290,10 +290,8 @@ test("founding offices compete for partners and use all three guest dates",async
    expect(forbidden.status()).toBe(403);
    await page.goto(host.origin+"/#/home");
    await button(page,"Open Control Room").click();
-   for(const label of ["Advance preparation","Open Week 1"]){
-    await button(page,label).click();
-    await button(page,"Confirm advance").click();
-   }
+   await button(page,"Open Week 1").click();
+   await page.getByRole("dialog",{name:"Open Week 1?"}).getByRole("button",{name:"Open Week 1"}).click();
    await expect(button(page,"Advance Week")).toBeVisible();
    const settled=(await card(lender,"contracts")).resolvedOffers.find((o:{name:string})=>o.name==="Tommaso Ciampa");
    expect(settled.status).toBe("ACCEPTED");
@@ -309,6 +307,22 @@ test("founding offices compete for partners and use all three guest dates",async
    for(const o of owners){
     await o.page.goto(host.origin+"/#/home");
     await o.page.reload();
+    const opening=o.page.getByRole("dialog",{name:"Opening Night"});
+    await expect(opening).toBeVisible();
+    await expect(opening.getByText(/YEAR 1 · WEEK 1/)).toBeVisible();
+    await expect(opening.getByRole("button",{name:"Plan your opening show"})).toBeVisible();
+    for(const width of [320,390,430]){
+     await o.page.setViewportSize({width,height:844});
+     expect(await opening.evaluate(node=>node.scrollWidth<=node.clientWidth+1)).toBe(true);
+     await capture(o.page,"opening-night-"+o.promotionId+"-"+width);
+    }
+    await opening.getByRole("button",{name:"Close"}).click();
+    await expect(o.page.getByRole("button",{name:"View Opening Night"})).toBeFocused();
+    await o.page.reload();
+    await expect(opening).not.toBeVisible();
+    await o.page.getByRole("button",{name:"View Opening Night"}).click();
+    await expect(opening).toBeVisible();
+    await opening.getByRole("button",{name:"Close"}).click();
     await expect(o.page.getByRole("heading",{name:/^(TV|LIVE) SHOW DUE THIS WEEK$/})).toBeVisible();
     await capture(o.page,"week-one-home-"+o.page.viewportSize()!.width);
     await o.page.getByRole("button",{name:/Plan this week’s show/}).click();

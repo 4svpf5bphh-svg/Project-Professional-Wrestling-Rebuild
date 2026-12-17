@@ -22,7 +22,7 @@ function button(label:string,action:()=>void,className="ppw-right-hand-button"){
  return control;
 }
 
-function portrait(character:RightHandCharacter,className:string){
+export function rightHandPortrait(character:RightHandCharacter,className:string){
  const image=node("img",className),profile=characters[character];
  image.src="/branding/arena-pulse/right-hand-"+character.toLowerCase()+".webp";
  image.alt="";image.decoding="async";image.loading="lazy";image.width=profile.width;image.height=profile.height;
@@ -50,20 +50,20 @@ export function rightHandHeading(character:RightHandCharacter,heading:string,wee
  if(briefing)copy.append(node("h2","",heading),node("p","ppw-right-hand-kicker",name));
  else copy.append(node("p","ppw-right-hand-kicker",heading),node("h2","",name));
  copy.append(node("p","ppw-right-hand-date",weekLabel(weekIndex)));
- header.append(portrait(character,"ppw-right-hand-avatar"),copy);
+ header.append(rightHandPortrait(character,"ppw-right-hand-avatar"),copy);
  return header;
 }
 
-export function foundingRightHandPanel(character:RightHandCharacter,preparationWeek:number,
+export function foundingRightHandPanel(character:RightHandCharacter,
  topics:readonly {title:string;advice:string;label:string;open:()=>void}[]){
  const panel=node("section","ppw-right-hand-panel ppw-prep-adviser");
  panel.dataset.character=character.toLowerCase();
  panel.setAttribute("aria-label","Right Hand preparation briefing");
  const header=node("div","ppw-right-hand-header");
  const copy=node("div");
- copy.append(node("p","ppw-right-hand-kicker","Preparation Week "+preparationWeek+" briefing"),
+ copy.append(node("p","ppw-right-hand-kicker","Preparation briefing"),
   node("h2","",characters[character].name));
- header.append(portrait(character,"ppw-right-hand-avatar"),copy);
+ header.append(rightHandPortrait(character,"ppw-right-hand-avatar"),copy);
  panel.append(header);
  for(const [index,topic] of topics.entries()){
   const detail=node("details","ppw-right-hand-advice");
@@ -161,7 +161,7 @@ export function chooseRightHand(current:RightHandPreference|undefined,
   const image=node("div","ppw-right-hand-portrait");
   const name=node("div","ppw-right-hand-name");
   name.append(node("strong","",profile.name),node("span","",profile.role));
-  image.append(portrait(character,""),name);
+  image.append(rightHandPortrait(character,""),name);
   const bio=node("div","ppw-right-hand-bio");
   const pick=button(current?.character===character?"Save "+profile.name:"Choose "+profile.name,()=>{
    if(close.disabled)return;

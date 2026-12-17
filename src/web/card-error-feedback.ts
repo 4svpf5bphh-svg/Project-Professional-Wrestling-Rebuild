@@ -82,11 +82,11 @@ export type DeskErrorCode="CHALLENGE_PREPARATION"|"CHALLENGE_UNAVAILABLE"|"CONTR
 export function deskErrorCode(message:string,method:string):DeskErrorCode|null{
  const domain=cardActionDomain(method);
  if(method==="changeRatingsChallenge"){
-  if(message==="Competitive play opens after both preparation weeks.")return "CHALLENGE_PREPARATION";
+  if(message==="Competitive play opens when preparation closes.")return "CHALLENGE_PREPARATION";
   if(/^(Ratings War challenges require|World booking deadline passed|Choose another human-managed promotion|The challenge preview changed|This invitation or its exact preview|A promotion already has a challenge)/.test(message))
    return "CHALLENGE_UNAVAILABLE";
  }
- if(domain==="contracts"&&/^(Existing contract negotiations reopen|Competitive play opens after both preparation weeks)/.test(message))
+ if(domain==="contracts"&&/^(Existing contract negotiations reopen|Competitive play opens when preparation closes)/.test(message))
   return "CONTRACT_PREPARATION";
  if(method==="callInFavour"&&/^(This guest is no longer available|Choose your Right Hand and an available founding guest|Check guest availability and your signing budget)/.test(message))
   return "FAVOUR_UNAVAILABLE";
@@ -150,7 +150,7 @@ export function deskErrorMessage(code:unknown):string|null{
   ALREADY_OWNED:"You already own this collectible or style. Check your personal collection.",
   ART_PENDING:"This collectible is awaiting approved artwork and cannot be purchased yet.",
   LEGEND_LOCKED:"This legend has not entered the shared World yet. Check the Vault clues.",
-  CHALLENGE_PREPARATION:"Promoter challenges open in competitive Week 1, after both preparation weeks.",
+  CHALLENGE_PREPARATION:"Promoter challenges open in competitive Week 1, when preparation closes.",
   CHALLENGE_UNAVAILABLE:"That challenge is unavailable. Refresh Promoter Relations to check the booking window, invitations and cooldown.",
   CONTRACT_PREPARATION:"Existing contract negotiations reopen in competitive Week 1. You can still make new recruitment offers in Talent Market.",
   FAVOUR_UNAVAILABLE:"Check your preparation window, guest availability and signing budget. Refresh Home before choosing again.",
