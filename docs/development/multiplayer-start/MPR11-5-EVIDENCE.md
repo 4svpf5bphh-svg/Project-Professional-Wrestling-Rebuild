@@ -107,6 +107,14 @@ signed showcase test passes locally with its original assertions and covers
 320/390/430/1280 px. The dedicated KP workspace regression passes with
 47 legacy and 14 rivalry achievements.
 
+The next integrated checkpoint, `49763100c3cc4ef96fa9d9769e1a373e46e5e6d7`,
+passed the full local PostgreSQL suite (337 tests), seven focused authentic
+and rivalry checks, and the ten-week signed Chromium journey. Staff Meeting,
+certified show results and company objectives also passed their signed
+iPhone cases. The final efficiency sweep confines pending and due promise
+lookups to the six-week maximum in migration 0255. The lookup can use the
+existing World/period index and excludes accrued World history.
+
 For restart or owner review, use `git ls-remote origin
 refs/heads/multiplayer-start/mpr11-5-final-multiplayer-polish` and match that
 SHA to both [hosted workflows](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions?query=branch%3Amultiplayer-start%2Fmpr11-5-final-multiplayer-polish).

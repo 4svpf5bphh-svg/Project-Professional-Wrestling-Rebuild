@@ -110,7 +110,8 @@ export async function submitMediaPlay(pool:TransactionPool,scope:PartnerScope&{
     [world,promo,Math.floor(week/52)+1,week%52+1,scope.playerId])).length)
     throw Error("Your promotion already confirmed a public statement this week");
    if((promise||gambit)&&(await tx.query(`SELECT FROM ppw_media_plays WHERE world_id=$1 AND promotion_id=$2
-    AND kind='PRESS' AND outcome IS NULL AND due_week>=$3`,[world,promo,week])).length)
+    AND kind='PRESS' AND outcome IS NULL AND due_week>=$3
+    AND played_week BETWEEN $3-6 AND $3`,[world,promo,week])).length)
     throw Error("Settle your outstanding public promise before advertising another");
    const target=gambit?(await tx.query<{day:number;hour:number;cost_base:number;cash:number}>(`
     SELECT d.show_day AS day,d.hour,coalesce(p.weekly_fixed_overhead,0)::float8 AS cost_base,p.cash::float8

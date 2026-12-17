@@ -31,8 +31,10 @@ export async function readPromoterMedia(tx:SqlRows,worldId:string,promotionId:st
     EXISTS(SELECT FROM ppw_commercial_deals deal WHERE deal.world_id=p.world_id
      AND deal.promotion_id=p.promotion_id AND deal.kind='BROADCAST' AND deal.status='ACTIVE'
      AND clock.index BETWEEN deal.start_week_index AND deal.end_week_index) AS broadcast,
+    -- The due-range constraint puts every open promise in this indexed window.
     EXISTS(SELECT FROM ppw_media_plays m WHERE (m.world_id,m.promotion_id)=(p.world_id,p.promotion_id)
      AND m.outcome IS NULL AND m.due_week>=clock.index
+     AND m.played_week BETWEEN clock.index-6 AND clock.index
      AND (m.kind IN ('SURPRISE','CHALLENGE','MYSTERY_DEBUT','TV_TITLE','TV_SHOWCASE') OR m.press?'promise')) AS "pendingPromise",
     (SELECT series.name FROM ppw_show_series series WHERE series.world_id=p.world_id
      AND series.promotion_id=p.promotion_id AND series.active AND series.event_type='REGULAR'
@@ -193,6 +195,7 @@ export async function settlePromoterMediaPromises(tx:SqlRows,worldId:string,year
     ON (owner.world_id,owner.promotion_id)=(m.world_id,m.promotion_id) AND owner.active
    LEFT JOIN ppw_promotion_controls rival ON rival.world_id=m.world_id AND rival.promotion_id=m.press->>'targetId' AND rival.active
    WHERE m.world_id=$1 AND m.kind='PRESS' AND m.outcome IS NULL AND m.due_week=$4
+    AND m.played_week BETWEEN $4-6 AND $4
 
   ), results AS (
    SELECT DISTINCT ON (e.promotion_id) e.promotion_id,e.audience_format,e.tv_household_rating,e.average_match_rating
