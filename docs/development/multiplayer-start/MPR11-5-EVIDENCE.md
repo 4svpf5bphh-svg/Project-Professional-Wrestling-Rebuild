@@ -23,17 +23,14 @@ and 13 promotions. All writes were to disposable loopback PostgreSQL.
 - Signed Chromium captured both founders' preparation and opening reveal,
   the authentic guest dossier and the public promoter dossier. Local
   scratch captures are under `/workspace/work/mpr115-candidate-screens`.
-  Complete the remaining visual and through-Week-10 assertions on the
-  integrated build. WebKit CDN downloads were denied by the Cloud domain
-  policy. The hosted signed WebKit journey remains required.
+  See the integrated signed checks below for the full journey.
 - Migration `0254` copies existing acknowledgements to existing World
   memberships once. The account-wide automatic briefing preference keeps
   its existing setting. Replaying the migration leaves newly created
   memberships fresh. See [separate beta reset steps](BETA-KP-RESET.md).
 
 Workstream C includes the opening edition and Dirt Sheets corrections
-from the rehearsal screenshot list. Workstreams D and E remain pending
-at this checkpoint.
+from the rehearsal screenshot list.
 
 ## C checkpoint
 
@@ -45,8 +42,8 @@ contested broadcast bids. Week 1 credited the signed weekly terms. Existing
 baseline income remains for companies without a named agreement. Opening
 receipts do not certify a card or create a weekly award. Incumbent AI
 commercial, free-agent and staffing decisions are bounded and share the
-preparation transaction. A matched first-year finance and certification
-report is pending.
+preparation transaction. The matched annual replay below measures the
+commercial effect.
 
 The opening edition publishes public terms of participation, including
 shared non-exclusive recruitment, without transferring rival bids or wage
@@ -55,7 +52,8 @@ terms. The regular Week 1 archive removes duplicate signing receipt keys.
 ## Integrated media and rivalry
 
 The five Media Plays categories share the existing one-play competitive
-allowance. Preparation uses index -1 and ends when competitive Week 1
+allowance. Existing match and broadcast campaigns sit within their applicable
+categories. Preparation uses index -1 and ends when competitive Week 1
 starts. The author confirms typed copy from the current preview. Public
 statement receipts include the selected author, date, target and grounded
 copy. The media history shows the promise deadline and verdict. The last
@@ -88,13 +86,31 @@ Local targeted integrated checks passed 18/18. They include a populated
 account reset and authentic fresh World, two foundings and five seats,
 the existing mobile workload and mature saves, plus promise delivery
 and void, real recruitment receipts, public statement exchange,
-tenure rotation, prize persistence, reversals and explicit draws.
-The public release bundle and 1,603 unit tests passed. The founding
-journey at the C checkpoint completed ten competitive weeks on signed
-Chromium. The integrated journey adds the signed board mandates, the
-public preparation preview at 320/390/430 and desktop, and a second
-non-exclusive Ciampa signing. Keep the two final hosted run results
-attached to the exact branch SHA when reviewing readiness.
+tenure rotation, prize persistence, reversals and explicit draws. The
+dedicated rivalry regression checks all 14 trophy thresholds, including
+delayed awards, an incomplete season, tenure rotation and repeat settlement.
+The 643-person mobile workload remained at 15 SQL statements and 86 rows.
+Its encoded response grew from 46,952 to 46,973 bytes.
+
+The public release bundle and 1,603 unit tests passed at the integrated
+checkpoint. On `4ef248c28c69a8f8cfb7e78a1fc2a24411a958d5`,
+[authentic Genesis](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/50103952726)
+passed ten signed competitive weeks in Chromium and WebKit. The integrated
+journey includes the two founder mandates, the preparation press preview,
+320/390/430 px and desktop layouts, and both non-exclusive Ciampa contracts.
+Captures are in that run's `ppw-genesis-partnership` artifact. The
+[rebuild run](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/50103952775)
+passed 519 browser smoke tests and its separate WebKit film job. It stopped
+at the signed tag-team showcase, which had moved behind an extra category.
+The campaigns are now grouped with the five press categories. The existing
+signed showcase test passes locally with its original assertions and covers
+320/390/430/1280 px. The dedicated KP workspace regression passes with
+47 legacy and 14 rivalry achievements.
+
+For restart or owner review, use `git ls-remote origin
+refs/heads/multiplayer-start/mpr11-5-final-multiplayer-polish` and match that
+SHA to both [hosted workflows](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions?query=branch%3Amultiplayer-start%2Fmpr11-5-final-multiplayer-polish).
+The latest run for each workflow supersedes the checkpoint results above.
 
 The annual replay reuses the real 52-week harness. Two founders claim
 their companies, sign distinct public commercial agreements, hire four
@@ -102,8 +118,17 @@ affordable rotation wrestlers each through the ordinary sealed market,
 and delegate booking to the existing Head Booker. The earlier no-deal
 probes surfaced a late roster and venue affordability problem on both
 revisions. Compare the matched managed case independently from that
-probe. The finance reporter includes the founding preparation payroll and
-guest signing costs when balancing the ledger. Set `PPW_BALANCE_FOUNDING=1`,
+probe. The finance reporter opens from the authenticated balance after seed
+bonuses and includes preparation payroll and guest signing costs. Both
+matched runs certified all 52 weeks and 467 events, including 26 regular
+shows per founder. All 13 promotions finished healthy and every account
+reconciled to the ledger. The founders finished at $2,317,872 and $3,188,908
+on both revisions. World cash rose from $220,421,935 to $280,007,615, with
+$59,056,521 of the increase at WWE. VaultVision+ and Warpath Energy raised
+that incumbent’s weekly opening broadcast income by $192,483 and sponsor
+income by $65,075. Review the resulting incumbent surplus before release.
+
+Set `PPW_BALANCE_FOUNDING=1`,
 `PPW_BALANCE_SEED=20261019`, `PPW_BALANCE_WEEKS=52`, and
 `PPW_BALANCE_GENESIS` to the verified original-main export and run
 `node scripts/ppw.mjs verify three-years` against its own migrated

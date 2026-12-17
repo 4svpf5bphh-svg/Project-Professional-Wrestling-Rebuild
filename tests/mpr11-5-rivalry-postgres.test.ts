@@ -89,6 +89,15 @@ test("typed public plays, certified rivalry outcomes, five managers and tenure i
     await show(a,week,0,84,4,true);
     await show(b,week,0,71,3,true);
    }
+   if(week===4){
+    await q("UPDATE ppw_promotion_standings SET prestige=CASE promotion_id WHEN $2 THEN 45 ELSE 40 END WHERE world_id=$1",
+     [a.promotionId]);
+    assert.equal((await submitMediaPlay(db.pool,{...b,...await press(b,"overtake:"+a.promotionId)})).status,"APPLIED");
+   }
+   if(week===5){
+    assert.ok((await readStrategicMedia(db.pool,a)).press.options.some(option=>option.category==="PROMISE"));
+    assert.ok(!(await readStrategicMedia(db.pool,b)).press.options.some(option=>option.category==="PROMISE"));
+   }
    if(week===7)assert.equal((await submitMediaPlay(db.pool,{...b,...await press(b,"rivalry:"+a.promotionId)})).status,"APPLIED");
    if(week!==7){
     await show(a,week,week===6?1:2,85,4);
@@ -119,5 +128,66 @@ test("typed public plays, certified rivalry outcomes, five managers and tenure i
   await q(`UPDATE ppw_promotion_controls SET tenure_id=gen_random_uuid() WHERE world_id=$1 AND promotion_id='promotion-1'`);
   assert.ok((await readBusinessWorkspace(db.pool,a)).humanRatings!.every(r=>r.wins===0));
   assert.deepEqual((await readPromoterAchievementWorkspace(db.pool,a)).achievements.filter(t=>t.category==="MULTIPLAYER"&&t.earned),prizes);
+ }finally{await db.close();}
+});
+
+test("season rivalry rewards require certified participation, standing and the authentic founder tenure",{
+ skip:!url?"Requires disposable PostgreSQL":false,
+},async()=>{
+ const worldId="mpr115-rivalry-season-"+randomUUID(),db=postgresPool(url!);
+ const founders=[0,1,2].map(i=>({worldId,playerId:worldId+"-owner-"+i,promotionId:"promotion-"+i}));
+ const [a,b,c]=founders;
+ const q=(sql:string,args:unknown[]=[])=>withSqlClient(db.pool,tx=>tx.query(sql,[worldId,...args]));
+ try{
+  await importOriginalGenesis(db.pool,originalGenesisFixture(worldId,72));
+  for(const {playerId,promotionId} of founders){
+   await q("INSERT INTO ppw_players(player_id) SELECT $2 WHERE $1::text IS NOT NULL",[playerId]);
+   await q("INSERT INTO ppw_memberships(world_id,player_id,status) VALUES($1,$2,'ACTIVE')",[playerId]);
+   await q("INSERT INTO ppw_promotion_controls(world_id,player_id,promotion_id) VALUES($1,$2,$3)",[playerId,promotionId]);
+  }
+  await q(`INSERT INTO ppw_founding_promotions(world_id,promotion_id,grants,recruitment_bonus,guests,player_id,tenure_id)
+   SELECT world_id,promotion_id,to_jsonb(array_fill('grant'::text,ARRAY[16])),0,
+    to_jsonb(array_fill('guest'::text,ARRAY[4])),player_id,tenure_id
+   FROM ppw_promotion_controls WHERE world_id=$1 AND promotion_id=ANY($2::text[])`,[founders.map(f=>f.promotionId)]);
+  await q("UPDATE ppw_promotions SET tier='INDEPENDENT' WHERE world_id=$1 AND promotion_id=ANY($2::text[])",
+   [founders.map(f=>f.promotionId)]);
+  await q(`UPDATE ppw_promotion_standings SET prestige=CASE promotion_id WHEN $2 THEN 40 WHEN $3 THEN 42 ELSE 45 END
+   WHERE world_id=$1 AND promotion_id=ANY($4::text[])`,[a.promotionId,b.promotionId,founders.map(f=>f.promotionId)]);
+  await q(`WITH cards AS (
+   INSERT INTO ppw_booking_drafts(world_id,draft_id,promotion_id,year,week,status,booking_class,show_day,show_name,event_type)
+   SELECT $1,'season-'||n||'-'||promotion_id,promotion_id,1,n,'SUBMITTED','REGULAR',3,name,'REGULAR'
+   FROM ppw_promotions CROSS JOIN generate_series(1,52) n
+   WHERE world_id=$1 AND (promotion_id IN($2,$3) OR (promotion_id=$4 AND n<>1)) RETURNING *
+  ), finished AS (
+   INSERT INTO ppw_completed_shows(world_id,promotion_id,show_id,year,week,resolution_id,crowd_response,receipt_json,receipt_digest)
+   SELECT world_id,promotion_id,draft_id,year,week,'certified',80,'{}',repeat('b',64) FROM cards
+  )
+  INSERT INTO ppw_show_economics(world_id,show_id,promotion_id,year,week,attendance,expected_demand,gate_revenue,venue_cost,
+   production_cost,travel_cost,appearance_fees,total_cost,net_result,incremental_cash)
+  SELECT world_id,draft_id,promotion_id,year,week,600,600,12000,2000,1000,0,1000,4000,8000,8000 FROM cards`,
+  [a.promotionId,b.promotionId,c.promotionId]);
+  const prizes=async(scope:typeof a)=>new Set((await readPromoterAchievementWorkspace(db.pool,scope))
+   .achievements.filter(t=>t.earned&&t.category==="MULTIPLAYER").map(t=>t.key));
+  for(let week=1;week<=52;week++){
+   await q("UPDATE ppw_worlds SET week=$2 WHERE world_id=$1",[week]);
+   if(week===14)await q("UPDATE ppw_promotion_standings SET prestige=49 WHERE world_id=$1 AND promotion_id=$2",[a.promotionId]);
+   if(week===52){
+    await q("UPDATE ppw_promotions SET tier='GLOBAL' WHERE world_id=$1 AND promotion_id=$2",[a.promotionId]);
+    await q(`INSERT INTO ppw_ledger_events(world_id,year,week,event_type,payload)
+     VALUES($1,1,52,'PROMOTION_TIER_CHANGED',jsonb_build_object('promotionId',$2::text,'fromTier','NATIONAL','toTier','GLOBAL'))`,[a.promotionId]);
+   }
+   await withWorldTransaction(db.pool,tx=>settleMultiplayerRivalry(tx,worldId,1,week));
+   if(week===13)assert.ok(!(await prizes(a)).has("THE_COMEBACK"));
+   if(week===14)assert.ok((await prizes(a)).has("THE_COMEBACK"));
+   if(week===25)assert.ok(!(await prizes(a)).has("KING_OF_THE_INDIES"));
+   if(week===26)assert.ok((await prizes(a)).has("KING_OF_THE_INDIES"));
+   if(week===51)assert.ok(!(await prizes(a)).has("BRAGGING_RIGHTS"));
+  }
+  const earned=await prizes(a);
+  assert.ok(earned.has("BRAGGING_RIGHTS"));
+  assert.ok(earned.has("CONQUER_THE_WORLD"));
+  assert.ok(!(await prizes(c)).has("BRAGGING_RIGHTS"));
+  assert.ok(!(await prizes(b)).has("CONQUER_THE_WORLD"));
+  assert.deepEqual(await withWorldTransaction(db.pool,tx=>settleMultiplayerRivalry(tx,worldId,1,52)),[]);
  }finally{await db.close();}
 });

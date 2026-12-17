@@ -21,7 +21,7 @@ export const pressDate=(index:number)=>index<0?"Preparation":"Year "+(Math.floor
 export type PressOwner={
  id:string;name:string;author:string;ownerId:string;playerId:string|null;tenure:string|null;
  ai:boolean;risk:number;work:number;stars:number;prestige:number;
- broadcast:boolean;series:string|null;
+ broadcast:boolean;series:string|null;pendingPromise:boolean;
  latest:{id:string;name:string;tv:number|null;quality:number|null;crowd:number;week:number}|null;
  prospect:{id:string;name:string}|null;
  spotlight:{id:string;name:string}|null;

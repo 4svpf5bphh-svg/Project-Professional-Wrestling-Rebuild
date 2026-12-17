@@ -138,7 +138,7 @@ export function openPromoterRelations(
  let sharedMounted=false;
  let media:Awaited<ReturnType<typeof readStrategicMedia>>|undefined;
  let mediaKind="";
- let pressCategory:PressCategory|"LEGACY"="PROMOTE";
+ let pressCategory:PressCategory="PROMOTE";
  let pressChoice="";
 
  let televisionTarget="";
@@ -229,41 +229,45 @@ export function openPromoterRelations(
    body.append(element("p","Your promotion has used its Media Play for this period."));
    return;
   }
-  if(press){
-   const categories=(Object.keys(pressCategories) as PressCategory[]).filter(category=>
-    press.options.some(option=>option.category===category));
-   if(!categories.includes("PROMISE")&&press.index>=0&&!press.history.some(entry=>entry.promise&&!entry.outcome))
-    body.append(element("small","Public promises need a scheduled event, an eligible prospect or a comparable rival."));
-   const menu:{value:string;label:string}[]=categories.map(category=>({value:category as string,label:pressCategories[category]}));
-   if(press.index>=0)menu.push({value:"LEGACY",label:"Match and broadcast campaigns"});
-   body.append(element("p","One optional play · "+pressDate(press.index)),
-    createChoiceDialog("Media category",pressCategory,menu,value=>{
-     pressCategory=value as typeof pressCategory;pressChoice="";render();
-    },busy));
-   if(pressCategory!=="LEGACY"){
-    const available=press.options.filter(choice=>choice.category===pressCategory);
-    body.append(createChoiceDialog("Public angle",pressChoice,
-     available.map(choice=>({value:choice.id,label:choice.label})),value=>{pressChoice=value;render();},busy));
-    const choice=available.find(option=>option.id===pressChoice);
-    if(choice){
-     const preview=element("article");
-     preview.className="ppw-relations-statement-preview";
-     preview.append(element("h4",press.author+" · "+pressDate(press.index)),element("blockquote",choice.text));
-     if(choice.evidence&&choice.evidence!==view.own.name)preview.append(element("p",choice.evidence));
-     if(choice.promise)preview.append(element("p",choice.promise.label),element("small",
-      "Your Right Hand · Delivery adds 1% next-show demand, a miss costs 1% and a void carries no effect."));
-     else preview.append(element("small",choice.category==="SPECULATION"?"Public teaser":"Public statement"));
-     const publish=button("Publish statement",()=>void publishPress(choice));
-     publish.dataset.action="primary";preview.append(publish);body.append(preview);
-    }
-    return;
-   }
-  }
   const tvReady=!!media.upcomingTv?.length&&!media.recent.some(p=>isTelevisionGambit(p.kind)&&
    p.playedWeek>media!.weekIndex-4);
-  body.append(createChoiceDialog("Media play",mediaKind,Object.entries(labels)
-   .filter(([value])=>tvReady||!isTelevisionGambit(value))
-   .map(([value,label])=>({value,label})),value=>{mediaKind=value;render();},busy));
+  const campaignCategories:Partial<Record<string,PressCategory>>={
+   TV_TITLE:"PROMOTE",TV_SHOWCASE:"PROMOTE",MYSTERY_DEBUT:"SPECULATION",
+   PUBLIC_RECORD:"SHOT",CHALLENGE:"PROMISE",SURPRISE:"SPECULATION",MISDIRECTION:"SPECULATION",
+  };
+  const campaigns=Object.entries(labels).filter(([value])=>tvReady||!isTelevisionGambit(value));
+  if(press){
+   const categories=(Object.keys(pressCategories) as PressCategory[]).filter(category=>
+    press.options.some(option=>option.category===category)||
+    (press.index>=0&&campaigns.some(([value])=>campaignCategories[value]===category)));
+   if(categories.length&&!categories.includes(pressCategory))pressCategory=categories[0]!;
+   const menu=categories.map(category=>({value:category,label:pressCategories[category]}));
+   body.append(element("p","One optional play · "+pressDate(press.index)),
+    createChoiceDialog("Media category",pressCategory,menu,value=>{
+     pressCategory=value as PressCategory;pressChoice="";mediaKind="";render();
+    },busy));
+   const available=press.options.filter(choice=>choice.category===pressCategory);
+   if(available.length)body.append(createChoiceDialog("Public angle",pressChoice,
+    available.map(choice=>({value:choice.id,label:choice.label})),value=>{pressChoice=value;mediaKind="";render();},busy));
+   else if(pressCategory==="PROMISE"&&!press.history.some(entry=>entry.promise&&!entry.outcome))
+    body.append(element("small","Public promises need a scheduled event, an eligible prospect or a comparable rival."));
+   const choice=available.find(option=>option.id===pressChoice);
+   if(choice){
+    const preview=element("article");
+    preview.className="ppw-relations-statement-preview";
+    preview.append(element("h4",press.author+" · "+pressDate(press.index)),element("blockquote",choice.text));
+    if(choice.evidence&&choice.evidence!==view.own.name)preview.append(element("p",choice.evidence));
+    if(choice.promise)preview.append(element("p",choice.promise.label),element("small",
+     "Your Right Hand · Delivery adds 1% next-show demand, a miss costs 1% and a void carries no effect."));
+    else preview.append(element("small",choice.category==="SPECULATION"?"Public teaser":"Public statement"));
+    const publish=button("Publish statement",()=>void publishPress(choice));
+    publish.dataset.action="primary";preview.append(publish);body.append(preview);
+   }
+  }
+  const availableCampaigns=press?campaigns.filter(([value])=>press.index>=0&&campaignCategories[value]===pressCategory):campaigns;
+  if(!availableCampaigns.length)return;
+  body.append(createChoiceDialog("Media play",mediaKind,availableCampaigns
+   .map(([value,label])=>({value,label})),value=>{mediaKind=value;pressChoice="";render();},busy));
   if(!mediaKind)return;
   const tvPlay=isTelevisionGambit(mediaKind)?mediaKind:null;
   if(tvPlay){

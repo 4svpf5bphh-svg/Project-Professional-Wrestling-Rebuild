@@ -128,6 +128,7 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
  try{
   diagnostic("seeding genesis");
   const fixture=original??originalGenesisFixture(world);
+  const foundingPair=["promotion-009","promotion-010"] as const;
   if(!original&&seed!==null){
    fixture.world.seed=seed;
    if(stockCompanies===2){
@@ -145,8 +146,10 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
    });
   }
   if(foundations==="tiers")applyLivingWorldTierFixture(fixture);
+  const financeFixture=founding?(await import("../scripts/preview-founding-genesis.mjs"))
+   .deriveFoundingGenesis(fixture,foundingPair).source:fixture;
   if(founding){
-   const pair=["promotion-009","promotion-010"] as const;
+   const pair=foundingPair;
    await importFoundingGenesis(db.pool,fixture,pair,"CREATE_FRESH_FOUNDING_WORLD");
    ownsWorld=true;
    const revision=async()=>withWorldTransaction(db.pool,async tx=>Number((await tx.query(
@@ -483,7 +486,7 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
    assert.ok(incumbent.cash>disrupted.cash,"Recovery must preserve the strong incumbent's advantage");
   }
   if(founding){
-   const season=await captureFoundationsSeason(db.pool,world,fixture);
+   const season=await captureFoundationsSeason(db.pool,world,financeFixture);
    console.log("Founding matched annual finance",JSON.stringify(season.finance));
    console.log("Founding matched annual booking",JSON.stringify(await captureMpr6BookingEvidence(db.pool,world)));
    assert.ok(season.finance.every(row=>row.unreconciled_events===0&&row.cash_residual===0));
@@ -526,7 +529,7 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
    console.log("Milestone 11 career distribution",JSON.stringify(await captureBalanceSnapshot(db.pool,world,weeks)));
   }
   if(original&&weeks===52){
-   const season=await captureFoundationsSeason(db.pool,world,fixture);
+   const season=await captureFoundationsSeason(db.pool,world,financeFixture);
    const calendar=await withWorldTransaction(db.pool,tx=>tx.query<{
     promotion_id:string;regular:number;premium:number;editions:[number,string,string][];
     next_season:AnnualPremiumEvent[]|null;

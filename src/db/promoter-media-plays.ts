@@ -9,7 +9,7 @@ import type {SqlRows} from "./world-operations.js";
 
 export type PressSnapshot={
  index:number;authors:PressOwner[];history:PressHistory[];replies:PromoterStatement[];
- used:boolean;pending:boolean;recentAuthors:string[];aiPublished:boolean;
+ used:boolean;recentAuthors:string[];aiPublished:boolean;
  relationships:{name:string;score:number;interactions:number}[];
 };
 type PressReceipt=Omit<PressOption,"parent"> & {
@@ -31,6 +31,9 @@ export async function readPromoterMedia(tx:SqlRows,worldId:string,promotionId:st
     EXISTS(SELECT FROM ppw_commercial_deals deal WHERE deal.world_id=p.world_id
      AND deal.promotion_id=p.promotion_id AND deal.kind='BROADCAST' AND deal.status='ACTIVE'
      AND clock.index BETWEEN deal.start_week_index AND deal.end_week_index) AS broadcast,
+    EXISTS(SELECT FROM ppw_media_plays m WHERE (m.world_id,m.promotion_id)=(p.world_id,p.promotion_id)
+     AND m.outcome IS NULL AND m.due_week>=clock.index
+     AND (m.kind IN ('SURPRISE','CHALLENGE','MYSTERY_DEBUT','TV_TITLE','TV_SHOWCASE') OR m.press?'promise')) AS "pendingPromise",
     (SELECT series.name FROM ppw_show_series series WHERE series.world_id=p.world_id
      AND series.promotion_id=p.promotion_id AND series.active AND series.event_type='REGULAR'
      AND (clock.index<0 OR mod(clock.index-series.anchor_week,series.cadence_weeks)=0)
@@ -99,9 +102,6 @@ export async function readPromoterMedia(tx:SqlRows,worldId:string,promotionId:st
     OR EXISTS(SELECT FROM ppw_promoter_statements s WHERE s.world_id=$1 AND s.promotion_id=$2
      AND (s.year,s.week)=(clock.year,clock.week) AND s.media_week IS NULL AND s.author_player_id IS NOT NULL
      AND s.state IN ('PENDING','PUBLISHED'))) AS used,
-   EXISTS(SELECT FROM ppw_media_plays m WHERE m.world_id=$1 AND m.promotion_id=$2
-    AND m.outcome IS NULL AND m.due_week>=clock.index
-    AND (m.kind IN ('SURPRISE','CHALLENGE','MYSTERY_DEBUT','TV_TITLE','TV_SHOWCASE') OR m.press?'promise')) AS pending,
    ARRAY(SELECT DISTINCT promotion_id FROM ppw_media_plays WHERE world_id=$1 AND kind='PRESS'
     AND played_week BETWEEN clock.index-2 AND clock.index) AS "recentAuthors",
    EXISTS(SELECT FROM ppw_media_plays WHERE world_id=$1 AND kind='PRESS'
@@ -123,7 +123,7 @@ export async function readPromoterMedia(tx:SqlRows,worldId:string,promotionId:st
 }
 
 export function mediaChoices(snapshot:PressSnapshot,owner:PressOwner){
- return snapshot.used?[]:promoterMediaOptions(owner,snapshot.authors,snapshot.index,snapshot.replies,!snapshot.pending);
+ return snapshot.used?[]:promoterMediaOptions(owner,snapshot.authors,snapshot.index,snapshot.replies,!owner.pendingPromise);
 }
 
 export async function recordPromoterMedia(tx:SqlRows,worldId:string,own:PressOwner,option:PressOption,
@@ -164,7 +164,7 @@ export async function publishAiMediaPlays(tx:SqlRows,worldId:string,seed:string,
  const speakerCount=index<0?2:index%3===1?0:1;
  for(const own of eligible.slice(0,speakerCount)){
   const variation=seeded(seed,index,own.id);
-  const opts=promoterMediaOptions(own,snapshot.authors,index,snapshot.replies.filter(r=>r.targetId===own.id),true);
+  const opts=promoterMediaOptions(own,snapshot.authors,index,snapshot.replies.filter(r=>r.targetId===own.id),!own.pendingPromise);
   const replies=opts.filter(o=>o.parent);
   const selection=opts.filter(o=>o.category===(["PROMOTE","SHOT","BRIDGES","PROMISE","SPECULATION"] as const)[variation%5]);
   const pool=replies.length&&variation%2===0?replies:selection.length?selection:opts;

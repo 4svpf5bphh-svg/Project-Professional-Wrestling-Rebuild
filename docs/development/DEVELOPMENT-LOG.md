@@ -1,3 +1,7 @@
+## MPR11.5 integrated acceptance corrections
+
+The existing signed TV showcase is reachable from Promote Company. Each legacy campaign sits within its applicable press category and a pending promise also gates subsequent AI promises. The annual reconciliation starts from the authenticated founding balance after seed signing bonuses. The rivalry regression covers season participation, an overtaking after 13 qualifying weeks, independent leadership and the founder-only Global transition. [Verification and handover](multiplayer-start/MPR11-5-EVIDENCE.md)
+
 ## MPR11.5 promoter media and multiplayer rivalry
 
 Promoter Relations now offers five categories with exact public previews, a separate preparation allowance, replay-safe press receipts and certified promise verdicts. Existing match and broadcast campaigns share the competitive allowance. World Lock batches selective AI plays without provider calls and records comparable human TV, crowd, card quality, premium gate and standings results by tenure. The Trophy Room adds 14 rivalry trophies through the existing prestige system. Migrations 0255 and 0256 add the receipt fields, indexed rivalry records and bounded counters. [Verification and handover](multiplayer-start/MPR11-5-EVIDENCE.md)
