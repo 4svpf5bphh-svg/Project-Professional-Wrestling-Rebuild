@@ -1,3 +1,7 @@
+## MPR11.4 owner-directed assignment prepared
+
+Owner approved single prep period, opening presentation without video, first-visit Right Hand guidance and preparation of his account's clean KP/collection reset. Planning checkpoint only. [Assignment](multiplayer-start/MPR11-4-OPENING-NIGHT.md). No code changes, production actions or tests yet. Business Codex to implement on its own branch.
+
 ## MPR11.3 signed ordinary-manager comparison recovery
 
 The broad hosted run 49924296640 passed all preceding checks, including the WebKit job, but exposed the missing ordinary promotion-comparison disclosure for incomplete recurring finances. Restored that existing fallback only outside founding and takeover contexts. The unchanged signed premium first-show test passed locally, including the incomplete-margin assertion, booking and certified results, with captures at 320, 390, 430 and 1280 pixels. Founding regression explicitly prohibits a weekly margin or unavailable-margin label. No database or financial calculation changes.

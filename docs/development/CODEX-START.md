@@ -1,3 +1,7 @@
+## Active assignment — MPR11.4 Opening Night & New Manager Experience
+
+Business Codex sole writer on owner launch, branch `multiplayer-start/mpr11-4-opening-night` from released MPR11.3 `eaabce6ce52d93dfc7f0965583575868228521fb`. Read [full assignment](multiplayer-start/MPR11-4-OPENING-NIGHT.md). One preparation period, eventful opening reveal/no video, first-visit Right Hand guidance, rehearsed account-scoped KP reset procedure. Preserve existing World, private artwork and accounts; no deployment, reset, cron or production mutation. Earlier assignments are historical.
+
 ## Active assignment — MPR11.1 player experience
 
 Branch `multiplayer-start/mpr11-1-player-experience` only. [Implementation brief](multiplayer-start/MPR11-1-PLAYER-EXPERIENCE.md). Prepared for owner launch. All six corrections and the interference check are pending. Start with milestone 1. Earlier MPR11 artwork, roster and review tasks below are complete and historical. Preserve standing project safeguards. No production action.

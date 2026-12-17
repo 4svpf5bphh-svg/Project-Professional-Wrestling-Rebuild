@@ -1,3 +1,7 @@
+## Active assignment — MPR11.4 Opening Night & New Manager Experience
+
+Business Codex sole writer on owner launch, branch `multiplayer-start/mpr11-4-opening-night` from released MPR11.3 `eaabce6ce52d93dfc7f0965583575868228521fb`. Read [full assignment](multiplayer-start/MPR11-4-OPENING-NIGHT.md). One preparation period, eventful opening reveal/no video, first-visit Right Hand guidance, rehearsed account-scoped KP reset procedure. Preserve existing World, private artwork and accounts; no deployment, reset, cron or production mutation. Earlier assignments are historical.
+
 ## Active assignment — MPR11.3 multiplayer rehearsal corrections
 
 Work on `multiplayer-start/mpr11-3-rehearsal-corrections` from released MPR11.2 commit `626492d113216ac5c04908518eb7fce66dfe7e8d`. Production deployment `dpl_5mdryfPmPffLBVBchd3pACsJ1ApR` is the rollback candidate. Keep both rehearsal accounts and the current World. The release needs no database migration.
