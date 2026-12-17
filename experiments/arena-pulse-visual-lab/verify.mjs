@@ -12,7 +12,7 @@ const dist=resolve(root,'dist');
 execFileSync(process.execPath,[resolve(root,'build.mjs'),dist],{stdio:'inherit'});
 const captures=resolve(dist,'evidence');
 if(process.env.LAB_CAPTURE) await mkdir(captures,{recursive:true});
-const mime={'.html':'text/html; charset=utf-8','.svg':'image/svg+xml','.webp':'image/webp'};
+const mime={'.js':'text/javascript','.jpg':'image/jpeg','.html':'text/html; charset=utf-8','.svg':'image/svg+xml','.webp':'image/webp'};
 const server=createServer(async (request,response)=>{
   try {
     const pathname=new URL(request.url,'http://localhost').pathname;
@@ -89,6 +89,7 @@ async function run(engine,label) {
     await readyArt(page);
     const warm=await transferred();
 
+    await action(page,'compare').click();
     await page.getByRole('link',{name:'Enter Broadcast Studio'}).click();
     await findText(page.locator('.stage h2'),/Singles showcase/i);
     for(let i=1;i<6;i++) await choose(page,'card',i);
@@ -261,10 +262,12 @@ async function run(engine,label) {
     await fallback.addInitScript(()=>{
       const native=HTMLCanvasElement.prototype.getContext;
       HTMLCanvasElement.prototype.getContext=function(kind,...options) {
-        return kind==='webgl'?null:native.call(this,kind,...options);
+        return kind.startsWith('webgl')?null:native.call(this,kind,...options);
       };
     });
     await fallback.goto(origin+'/#arena');
+    await fallback.waitForFunction(()=>document.querySelector('.arena-metrics').textContent.includes('WebGL fallback'));
+    await action(fallback,'compare').click();
     await findText(fallback.locator('.arena-metrics'),/Layered 2D · WebGL unavailable/);
     await fallback.close();
 
@@ -272,23 +275,27 @@ async function run(engine,label) {
     instrument(blocked);
     await blocked.route('**/*brock-lesnar-portrait.webp',route=>route.abort());
     await blocked.goto(origin+'/#studio');
+    await action(blocked,'compare').click();
     await blocked.locator('.missing-image').waitFor({state:'attached'});
     await findText(blocked.locator('.match-person').last(),/Brock Lesnar/);
     assert.equal(await blocked.locator('.match-person .portrait-image').last().getAttribute('data-initials'),'BL');
 
+    await blocked.close();
     const offline=await browser.newContext({offline:true});
     const portable=await offline.newPage();
     const requests=[];
     portable.on('request',request=>requests.push(request.url()));
-    const offlinePath=resolve(dist,'arena-pulse-offline.html');
+    const offlinePath=resolve(dist,'arena-pulse-v2.html');
     const offlineHtml=await readFile(offlinePath,'utf8');
     // Some managed browser installations disallow local file navigation.
     // Execute the same document with every external connection disabled.
     await portable.setContent(offlineHtml,{waitUntil:'load'});
     await hash(portable,'studio');
     await readyArt(portable);
-    assert.ok(await portable.locator('.match-person img').first().evaluate(img=>img.naturalWidth)>0);
+    assert.ok(await portable.locator('.cast img').first().evaluate(img=>img.naturalWidth)>0);
     assert.deepEqual(requests.filter(url=>!url.startsWith('data:')),[]);
+    await hash(portable,'arena');
+    await portable.waitForFunction(()=>document.querySelector('.arena-metrics').textContent.startsWith('Three.js'));
     await offline.close();
 
     for(const width of [320,390,430]) {
@@ -299,6 +306,15 @@ async function run(engine,label) {
       assert.equal(await phone.locator('html').getAttribute('data-motion'),'reduced');
       for(const route of routes) {
         await hash(phone,route);
+        if(width===390&&route!=='home') {
+          if(route==='arena')await choose(phone,'renderer',1);
+          if(route==='media')await choose(phone,'story',5);
+          await readyArt(phone);
+          if(process.env.LAB_CAPTURE) await phone.locator('.stage').screenshot({path:resolve(captures,'phone-'+route+'.jpg'),quality:90});
+          await action(phone,'compare').tap();
+          await action(phone,'compare').tap();
+          assert.equal(await phone.locator('.stage').getAttribute('data-edition'),'2');
+        }
         assert.equal(await phone.evaluate(()=>document.documentElement.scrollWidth),width,'overflow '+route+' '+width);
       }
       await hash(phone,'home');
@@ -310,10 +326,17 @@ async function run(engine,label) {
       if(width===390) await capture(phone,'02c-results-mobile');
       await mobile.close();
     }
+    await page.getByRole('button',{name:'Settings'}).click();
+    await page.getByLabel('Reduce motion').uncheck();
+    await page.getByLabel('Visual quality').selectOption('medium');
+    await page.getByRole('button',{name:'Close settings'}).click();
+    await action(page,'compare').click();
+    await page.bringToFront();
+    const samples=await verifyDirection(page,label);
     assert.deepEqual(errors,[]);
     assert.deepEqual(unexpected,[]);
     const homeFile=await readFile(resolve(dist,'index.html'));
-    console.log(JSON.stringify({label,browserVersion:browser.version(),cold,warm,advanced,lightweight,twoDPlate,recovery,
+    console.log(JSON.stringify({label,samples,browserVersion:browser.version(),cold,warm,advanced,lightweight,twoDPlate,recovery,
       staticHtml:homeFile.byteLength,gzipHtml:gzipSync(homeFile).byteLength,portableHtml:(await stat(offlinePath)).size},null,2));
   } finally {await browser.close();}
 }
@@ -321,3 +344,107 @@ try {
   await run(chromium,'chromium');
   if(process.env.LAB_WEBKIT) await run(webkit,'webkit');
 } finally {server.close();}
+
+async function verifyDirection(page,label) {
+  const samples=[];
+  await page.bringToFront();
+  const frameProbe=await page.evaluate(()=>new Promise(done=>{
+    let start;
+    let count=0;
+    function frame(now){
+      start??=now;
+      count++;
+      if(now-start>=500)done(count);
+      else requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }));
+  assert.ok(frameProbe>6,'Browser animation callbacks throttled during benchmark');
+  const stage=page.locator('.stage');
+  async function pair(name){
+    assert.equal(await stage.getAttribute('data-edition'),'2');
+    if(!process.env.LAB_CAPTURE)return;
+    await readyArt(page);
+    await stage.screenshot({path:resolve(captures,name+'-v2.jpg'),animations:'disabled',quality:89});
+    await action(page,'compare').click();
+    assert.equal(await stage.getAttribute('data-edition'),'1');
+    await readyArt(page);
+    await stage.screenshot({path:resolve(captures,name+'-v1.jpg'),animations:'disabled',quality:89});
+    await action(page,'compare').click();
+  }
+  await choose(page,'card',0);
+  await choose(page,'broadcast',0);
+  await pair('broadcast');
+  await choose(page,'card',4);
+  await choose(page,'broadcast',1);
+  await pair('ppv');
+  await choose(page,'card',3);
+  await choose(page,'broadcast',2);
+  assert.equal(await page.locator('.cast .cutout').count(),4);
+  await hash(page,'watch');
+  await action(page,'watch-replay').click();
+  await visible(page.locator('.open-1'));
+  await action(page,'watch-play').click();
+  await pair('opening');
+  await action(page,'segment-4').click();
+  await action(page,'watch-play').click();
+  await visible(page.locator('.run-in'));
+  await findText(page.locator('.watch-call'),/Brock Lesnar/);
+  await visible(page.locator('.decision'));
+  await findText(page.locator('.result-strip'),/Bobby Roode[\s\S]*Schoolboy roll-up/);
+  await action(page,'segment-6').click();
+  await visible(page.locator('.coronation'));
+  await findText(page.locator('.result-strip'),/AJ Styles[\s\S]*Submission[\s\S]*94/);
+  await action(page,'watch-results').click();
+  await findText(page.locator('.show-ledger'),/7,420/);
+  await hash(page,'arena');
+  await choose(page,'venue',1);
+  await choose(page,'camera',0);
+  await choose(page,'production',1);
+  await page.locator('[data-range=fill]').fill('85');
+  async function liveReady(){
+    await page.waitForFunction(()=>document.querySelector('.arena-metrics').textContent.startsWith('Three.js'));
+  }
+  await liveReady();
+  await pair('arena');
+  await liveReady();
+  for(const quality of ['medium','high']){
+    await page.locator('#settings').click();
+    await page.locator('#quality').selectOption(quality);
+    await page.getByRole('button',{name:'Close settings'}).click();
+    for(const mode of ['3d','2d']){
+      await choose(page,'renderer',mode==='3d'?0:1);
+      if(mode==='3d')await liveReady();
+      await readyArt(page);
+      await action(page,'arena-play').click();
+      await page.waitForFunction(()=>!document.querySelector('.arena-view').hasAttribute('aria-busy'));
+      const measured=await page.locator('[data-mode="'+mode+'"]').textContent();
+      assert.match(measured,/fps window/);
+      samples.push({quality,measured,display:await page.locator('.arena-metrics').textContent()});
+    }
+  }
+  await choose(page,'renderer',0);
+  await liveReady();
+  if(label==='chromium'){
+    await page.locator('.arena-webgl').evaluate(canvas=>{
+      const gl=canvas.getContext('webgl2');
+      const ext=gl.getExtension('WEBGL_lose_context');
+      canvas.addEventListener('webglcontextlost',()=>setTimeout(()=>ext.restoreContext(),600),{once:true});
+      ext.loseContext();
+    });
+    await page.waitForFunction(()=>document.querySelector('.arena-metrics').textContent.includes('context lost'));
+    await liveReady();
+  }
+  await hash(page,'portraits');
+  await choose(page,'person',0);
+  await pair('entrance');
+  await hash(page,'honours');
+  await pair('champion');
+  await hash(page,'media');
+  await choose(page,'story',5);
+  await pair('press');
+  await hash(page,'interface');
+  await action(page,'tab-2').click();
+  await pair('office');
+  return samples;
+}

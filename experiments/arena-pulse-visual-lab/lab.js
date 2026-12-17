@@ -25,6 +25,7 @@ const kicker = text => '<span class="eyebrow">'+esc(text)+'</span>';
 const number = value => value.toLocaleString('en-US');
 const motion = () => settings.motion || document.hidden;
 
+let edition=2;
 let route='';
 let arenaController;
 let animation;
@@ -33,21 +34,21 @@ let deadline=0;
 const state = {
   studio:{card:0,treatment:0,lower:false}, watch:{segment:0,beat:0,rate:1,paused:true,left:0},
   arena:{venue:1,mode:'3d',fill:85,production:'PPV lighting',camera:'Hard camera',pyro:false},
-  portraits:{person:0,effect:0,alignment:0}, honours:{moment:0,treatment:0}, media:{story:0},
+  portraits:{person:0,effect:1,alignment:0}, honours:{moment:0,treatment:1}, media:{story:0},
   interface:{tab:0,adviser:'Brick',beat:0}, sound:{attendance:85,connection:68,quality:82,event:0}
 };
 
 $('#brand-symbol').innerHTML=img('branding/ppw-badge.svg');
 function home() {
-  return '<section class="home-hero" aria-labelledby="hero-title">'+img(heroImage,'','hero-photo')+
-    '<div class="hero-content">'+kicker('PROJECT PROFESSIONAL WRESTLING')+
+  return '<section class="home-hero" aria-labelledby="hero-title">'+(edition===2?plates():img(heroImage,'','hero-photo'))+
+    '<div class="hero-content">'+kicker(edition===2?'VISUAL EXPERIENCE LAB  /  V2':'ORIGINAL LAB  /  V1')+
     '<h1 id="hero-title">ARENA<br><em>PULSE<span>.</span></em></h1><p>Explore the next generation of PPW presentation, from the opening bell to the final shot.</p>'+
-    '<a class="primary" href="#studio">'+icon('play')+' Enter Broadcast Studio</a></div>'+
+    '<a class="primary" href="#studio">'+icon('play')+' Enter Broadcast Studio</a> '+btn('compare',edition===2?'Explore V1':'Explore V2')+'</div>'+
     '<div class="hero-caption"><span></span> VISUAL EXPERIENCE LAB</div></section>'+
     '<section id="experiments" class="experiment-section" aria-labelledby="experiment-title">'+
     '<div class="section-head"><h2 id="experiment-title">The experiments</h2><span>8 INTERACTIVE DEMOS</span></div>'+
     '<div class="module-grid">'+modules.map(([id,title,desc,image,symbol],i)=>
-      '<a class="module module-'+id+'" href="#'+id+'">'+img(image,'','module-art',i>3)+
+      '<a class="module module-'+id+'" href="#'+id+'">'+(edition===2&&id==='arena'?plates(2,0):img(image,'','module-art',i>3))+
       '<div class="module-top"><span class="module-icon">'+icon(symbol)+'</span></div>'+
       '<div class="module-text"><div><h3>'+title+'</h3><p>'+desc+'</p></div>'+icon('diagonal')+'</div></a>'
     ).join('')+'</div></section>';
@@ -97,7 +98,7 @@ function watchScene() {
 }
 function arenaSceneMarkup() {
   const venue=venues[state.arena.venue];
-  return '<div class="arena-view">'+img(art+'home-arena.webp','','arena-backplate',true)+'<canvas class="arena-webgl" aria-label="Real-time three-dimensional wrestling arena"></canvas>'+
+  return '<div class="arena-view">'+(edition===1?img(art+'home-arena.webp','','arena-backplate',true):'')+'<canvas class="arena-webgl" aria-label="Real-time three-dimensional wrestling arena"></canvas>'+
     '<canvas class="arena-overlay" aria-label="Ring, crowd, entrance ramp and production lighting"></canvas>'+
     '<span class="apron-brand">'+esc(venue.brand.name)+'</span><span class="led-brand">'+img(venue.brand.logo,'')+'</span>'+
     '<div class="camera-label">'+kicker(state.arena.camera)+'<strong>'+esc(venue.name)+'</strong><span>'+esc(venue.size)+'</span></div>'+
@@ -177,7 +178,7 @@ function watchControls() {
 function arenaControls() {
   const {venue,mode,fill,production,camera}=state.arena;
   return '<div class="control-row">'+select('venue','Venue',venues.map(item=>item.name),venue)+
-    select('renderer','Renderer',['WebGL 3D','Layered 2D'],mode==='3d'?0:1)+
+    select('renderer','Renderer',edition===2?['Live 3D','Layered 2.5D']:['WebGL 3D','Layered 2D'],mode==='3d'?0:1)+
     select('camera','Camera',['Hard camera','Entrance','Ringside'],['Hard camera','Entrance','Ringside'].indexOf(camera))+
     select('production','Production',['House lights','PPV lighting'],production==='House lights'?0:1)+range('fill','Attendance',fill)+'</div>'+
     '<div class="inline">'+btn('arena-play','Run camera test','primary')+btn('pyro','Fire pyro')+btn('arena-stop','Stop')+'</div>'+
@@ -281,11 +282,12 @@ function navigate() {
     else {
       const [,title,desc,,symbol]=modules.find(module=>module[0]===route);
       main.innerHTML='<a class="back-link" href="#experiments">← All experiments</a>'+
+        '<div class="comparison">'+btn('compare',edition===2?'Compare with V1':'Return to V2')+'<span>'+(edition===2?'V2 • Director’s cut':'V1 • Original')+'</span></div>'+
         '<div class="demo-heading"><div><span class="demo-icon">'+icon(symbol)+'</span><div><h1>'+title+'</h1><p>'+desc+'</p></div></div>'+
         (document.fullscreenEnabled||document.webkitFullscreenEnabled?btn('fullscreen','Full screen'):'')+'</div>'+
         '<section class="stage" aria-label="'+title+' preview"></section>'+
         '<section class="controls" aria-label="'+title+' controls">'+controls(route)+'</section>';
-      refreshScene();
+      refreshScene(edition===2);
     }
     focusMain();
   }
@@ -305,13 +307,19 @@ function refreshScene(play=false) {
   const stage=$('.stage',main);
   if(!stage) return;
   animation?.cancel();
-  stage.classList.remove('is-playing');
+  stage.classList.remove('is-playing','frozen');
+  stage.dataset.edition=edition;
   stage.dataset.scene=route;
   stage.dataset.quality=settings.quality;
   if(route==='arena') {
     if(!arenaController) {
       stage.innerHTML=arenaSceneMarkup();
-      arenaController=mountArena($('.arena-view',stage),$('[data-arena-benchmark]',main),()=>state.arena);
+      if(edition===2){
+        const view=$('.arena-view',stage);
+        view.insertAdjacentHTML('afterbegin','<div class="venue-layers"></div>');
+        view.insertAdjacentHTML('beforeend','<div class="bursts"></div>');
+        arenaController=mountProduction(view,$('[data-arena-benchmark]',main));
+      } else arenaController=mountArena($('.arena-view',stage),$('[data-arena-benchmark]',main),()=>state.arena);
     }
     const {venue,fill,camera}=state.arena;
     const current=venues[venue];
@@ -323,7 +331,7 @@ function refreshScene(play=false) {
     arenaController.draw();
     return;
   }
-  stage.innerHTML=scenes[route]();
+  stage.innerHTML=(edition===2&&directors[route]?directors[route]:scenes[route])();
   if(route==='watch') updateWatchBar();
   if(route==='interface') updateInterfaceTabs();
   if(route==='studio') {
@@ -341,7 +349,7 @@ function animateScene() {
   stage.classList.add('is-playing');
   const title=$('.stage h2',main);
   animation?.cancel();
-  if(typeof title?.animate==='function') animation=title.animate([
+  if(edition===1&&typeof title?.animate==='function') animation=title.animate([
     {opacity:0,transform:'translateY(11px)'},{opacity:1,transform:'translateY(0)'}
   ],{duration:route==='interface'?190:410,easing:'cubic-bezier(.2,.7,.3,1)'});
 }
@@ -361,6 +369,16 @@ main.addEventListener('click',async event=>{
   const button=event.target.closest('button[data-action]');
   if(!button) return;
   const action=button.dataset.action;
+  if(action==='compare'){
+    const y=scrollY;
+    if(route==='watch'){stopWatch(true);state.watch.paused=true;}
+    edition=3-edition;
+    route='';
+    navigate();
+    window.scrollTo(0,y);
+    $('[data-action="compare"]',main)?.focus({preventScroll:true});
+    return;
+  }
   if(action==='fullscreen') {await fullscreen();return;}
   if(action==='replay'||action==='celebrate') {
     animateScene();
@@ -371,6 +389,7 @@ main.addEventListener('click',async event=>{
     const current=state.watch;
     if(current.segment===show.segments.length-1) {seekWatch(0,true);return;}
     current.paused=!current.paused;
+    $('.stage').classList.toggle('frozen',current.paused);
     if(current.paused) stopWatch(true);
     else {if(!current.left) watchAudio(); scheduleWatch();}
     updateWatchBar();
@@ -416,6 +435,10 @@ main.addEventListener('click',async event=>{
 });
 main.addEventListener('change',event=>{
   const {target}=event;
+  if(target.dataset.range==='fill'&&edition===2&&state.arena.mode==='3d') {
+    refreshScene();
+    return;
+  }
   const value=Number(target.value);
   if(route==='arena' && target.dataset.select) arenaController.stop();
   switch(target.dataset.select) {
@@ -450,6 +473,7 @@ main.addEventListener('input',({target})=>{
   if(route==='arena') {
     arenaController.stop();
     state.arena.fill=Number(target.value);
+    if(edition===2 && state.arena.mode==='3d') return;
     refreshScene();
   } else {
     state.sound[target.dataset.range]=Number(target.value);
@@ -475,6 +499,7 @@ document.addEventListener('error',event=>{
   if(event.target instanceof HTMLImageElement) event.target.classList.add('missing-image');
 },true);
 document.addEventListener('visibilitychange',()=>{
+  document.documentElement.classList.toggle('suspended',document.hidden);
   if(document.hidden) {stopWatch(true);animation?.cancel();if(settings.sound) muteAudio();}
   else {
     if(settings.sound&&master) master.gain.setTargetAtTime(0.42,audioContext.currentTime,0.018);

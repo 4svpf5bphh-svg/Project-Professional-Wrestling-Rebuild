@@ -12,6 +12,11 @@ function unlockAudio() {
       master.connect(audioContext.destination);
     }
     master.gain.value = 0.42;
+    // Prime output in the same tap that unlocks the context on mobile Safari.
+    const prime=audioContext.createBufferSource();
+    prime.buffer=audioContext.createBuffer(1,1,audioContext.sampleRate);
+    prime.connect(master);
+    prime.start();
     return audioContext.resume().then(() => true, () => false);
   } catch {
     return Promise.resolve(false);
