@@ -1,0 +1,55 @@
+Cloud Linux • /usr/bin/blender 4.3.2 • Cycles preferences refreshed
+Devices [('CPU', 'AMD EPYC 9V45 96-Core Processor')]
+cgroup cpu.max 400000 100000, memory.max 17179869184. No /dev/dri.
+Python probe v4/probe.py, factory cube, headless 640 × 360.
+Failed to denoise, build has no OpenImageDenoise support
+Time: 00:00.20 (Saving: 00:00.11)
+Time: 00:00.08 (Saving: 00:00.01)
+Time: 00:00.09 (Saving: 00:00.01)
+EEVEE Next • 2 samples
+EGL Error (0x3009): EGL_BAD_MATCH: Arguments are inconsistent (for example, a valid context requires buffers not supplied by a valid surface).
+EGL Error (0x3009): EGL_BAD_MATCH: Arguments are inconsistent (for example, a valid context requires buffers not supplied by a valid surface).
+Saved: 'eevee.png'
+Time: 00:21.82 (Saving: 00:00.11)
+Probe animation encoded with FFmpeg 7.1.5
+[STREAM]
+codec_name=h264
+width=640
+height=360
+nb_frames=3
+[/STREAM]
+File sizes in bytes
+2476 testGLB.glb
+ 900 testGLTF_SEPARATE.bin
+2266 testGLTF_SEPARATE.gltf
+5642 total
+Still index, format, bytes, encode seconds (Pillow)
+0 webp 238196 0.116
+0 avif 165710 0.268
+1 webp 287910 0.131
+1 avif 190645 0.258
+2 webp 333906 0.143
+2 avif 215509 0.229
+FFmpeg arena motion trial. See formats.sh.
+[STREAM]
+codec_name=h264
+width=1280
+height=720
+avg_frame_rate=24/1
+[/STREAM]
+[FORMAT]
+duration=2.000000
+size=463267
+[/FORMAT]
+[STREAM]
+codec_name=vp9
+width=1280
+height=720
+avg_frame_rate=24/1
+[/STREAM]
+[FORMAT]
+duration=2.000000
+size=453096
+[/FORMAT]
+Linked crowd • objects, unique meshes, render seconds
+STUDY 907 30 1.196024092000016

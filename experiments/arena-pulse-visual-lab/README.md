@@ -1,3 +1,9 @@
+# Arena Pulse V4
+
+[Review the Blender arena experiment](V4.md) · [Matched images](v4-evidence/README.md) · [Static ZIP](preview/arena-pulse-v4.zip) · [Rebuild and verify](v4/BUILD.md)
+
+Extract the ZIP and serve the directory containing index.html over HTTP. The lab opens on The Meridian. Try **Compare crowds**, then the three entrance production levels. V1, V2 and V3 remain available in the archive. This candidate has not been deployed.
+
 # Arena Pulse V3
 
 [Review guide and measurements](V3.md) · [Comparison gallery](v3-evidence/README.md) · [Static ZIP](preview/arena-pulse-v3.zip) · [Portable V3 HTML](preview/arena-pulse-v3.html)

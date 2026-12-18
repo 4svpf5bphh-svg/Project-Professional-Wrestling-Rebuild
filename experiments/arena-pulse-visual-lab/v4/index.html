@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#090f19" />
+    <link rel="icon" href="v3/media/branding/ppw-badge.svg" />
+    <title>Arena Pulse V4 · PPW Visual Lab</title>
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <img src="v3/media/branding/ppw-badge.svg" alt="PPW" />
+        <strong>ARENA PULSE <i>V4</i></strong>
+        <nav aria-label="Earlier labs">
+          <span>Archive</span><a href="v3/v1/">V1</a><a href="v3/v2/">V2</a
+          ><a href="v3/">V3</a>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <div id="venues" class="seg"></div>
+      <div id="desk">
+        <section id="display">
+          <div class="title">
+            <h1 id="name"></h1>
+            <span id="tickets"></span>
+          </div>
+          <div id="frame">
+            <div id="shot"></div>
+            <div id="motion" aria-hidden="true"></div>
+            <div id="bill"></div>
+          </div>
+          <div class="toolbar">
+            <div class="seg" id="angles"></div>
+            <button id="motionToggle" aria-label="Pause motion"></button
+            ><button id="zoom" aria-label="Full resolution"></button>
+          </div>
+          <div id="result" aria-live="polite"></div>
+        </section>
+        <aside>
+          <div class="group">
+            <h2>Presentation</h2>
+            <div id="methods" class="seg"></div>
+          </div>
+          <div class="group">
+            <h2>Production</h2>
+            <div id="spend" class="seg"></div>
+          </div>
+          <div class="group">
+            <h2>Attendance</h2>
+            <div id="seats" class="seg"></div>
+          </div>
+          <div class="group">
+            <h2>Promotion</h2>
+            <div id="brands" class="seg"></div>
+          </div>
+          <div class="group">
+            <h2>Event</h2>
+            <div id="events" class="seg"></div>
+          </div>
+        </aside>
+      </div>
+      <section class="tray">
+        <h2>In the game</h2>
+        <div id="flows" class="seg"></div>
+        <div id="usage"></div>
+      </section>
+      <section class="tray">
+        <h2>Inspection</h2>
+        <div id="inspect"></div>
+        <div id="notes"></div>
+      </section>
+      <footer>
+        PPW &nbsp; / &nbsp; Isolated visual lab &nbsp; · &nbsp; Read-only
+        fixtures <a href="credits.txt">Credits &amp; licences</a>
+      </footer>
+    </main>
+    <dialog id="viewer">
+      <div>
+        <strong></strong><button id="actual">Actual pixels</button
+        ><button id="close">Close</button>
+      </div>
+      <section></section>
+    </dialog>
+  </body>
+</html>

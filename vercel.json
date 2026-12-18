@@ -1,7 +1,7 @@
 {
   "framework": null,
   "installCommand": "",
-  "buildCommand": "python3 -m zipfile -e arena-pulse-v3.zip public",
+  "buildCommand": "python3 -m zipfile -e arena-pulse-v4.zip public",
   "outputDirectory": "public",
   "git": {
     "deploymentEnabled": {
