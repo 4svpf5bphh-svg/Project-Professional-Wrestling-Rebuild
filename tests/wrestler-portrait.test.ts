@@ -184,7 +184,21 @@ test("every stable-ID overlay matches the historical approvals or retained portr
   assert.equal(approvedPortraitOverlay(item.stable_id)?.source,item.source_page,item.stable_id);
   assert.equal(approvedPortraitOverlay(item.stable_id)?.licence,item.licence,item.stable_id);
  }
- const integrated=[...approved,...retained];
+ const ownerBatch=JSON.parse(readFileSync("data/mpr11-portrait-artwork-manifest.json","utf8")).portraits as {
+  stableId:string;bundleSha256:string;inputSha256:string;path:string;
+ }[];
+ assert.equal(ownerBatch.length,38);
+ assert.equal(approved.length+retained.length,197);
+ for(const item of ownerBatch){
+  const entry=approvedPortraitOverlay(item.stableId);
+  assert.equal(entry?.path,item.path);
+  assert.match(item.inputSha256,/^[0-9a-f]{64}$/);
+  assert.equal(entry?.author,"Photographer unverified");
+  assert.equal(entry?.licence,"Redistribution rights unverified");
+ }
+ const integrated=[...approved,...retained,...ownerBatch.map(item=>({
+  stable_id:item.stableId,sha256:item.bundleSha256
+ }))];
  assert.equal(new Set(integrated.map(item=>item.stable_id)).size,integrated.length);
  assert.equal(Object.keys(overlays).length,integrated.length);
  assert.equal(new Set(Object.values(overlays).map(entry=>entry.sha256)).size,integrated.length);

@@ -1,3 +1,7 @@
+## Standing artwork policy
+
+Approved game artwork ships from the public repository in ordinary builds. This applies to future Claude, Codex and Antigravity work. Keep the approved content, accurate credits and licensing status. Do not create a separate private artwork release requirement or remove existing content based on speculative commercial concerns. Bring genuine rights-holder requests to the owner. The release archive and unrelated material are excluded. Player-submitted private portraits keep their existing access rules.
+
 ## Active assignment — MPR11.5 Final Multiplayer Polish & Rivalry
 
 Business Codex sole implementation writer on owner launch, branch `multiplayer-start/mpr11-5-final-multiplayer-polish` from released MPR11.4 `d947e37b6a43285265364c74f06ac0e855b3663c`. Read [full assignment](docs/development/multiplayer-start/MPR11-5-FINAL-MULTIPLAYER-POLISH.md). All 20 rehearsal screenshot corrections, clean beta reset rehearsal, living AI preparation and editorial, expanded media plays/promoter rivalries, multiplayer trophies and records. Preserve current World/accounts/private art; no main merge, deployment, production mutation, live reset, cron or new paid calls. All earlier assignments are historical. Check the current branch tip and the [acceptance handover](docs/development/multiplayer-start/MPR11-5-EVIDENCE.md).

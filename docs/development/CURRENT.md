@@ -1,6 +1,12 @@
+## Standing artwork policy
+
+The owner consolidated all 235 approved wrestler and Legend overlays into the standard build. The original 197 are preserved. The 38 additions are tracked with source and output hashes and unverified redistribution rights. No gameplay or calibration change accompanies artwork consolidation.
+
+Approved game artwork ships from the public repository in ordinary builds. This applies to future Claude, Codex and Antigravity work. Keep the approved content, accurate credits and licensing status. Do not create a separate private artwork release requirement or remove existing content based on speculative commercial concerns. Bring genuine rights-holder requests to the owner. The release archive and unrelated material are excluded. Player-submitted private portraits keep their existing access rules.
+
 ## MPR11.7 · Arena Pulse broadcast
 
-[Integration handover](multiplayer-start/MPR11-7-EVIDENCE.md) on multiplayer-start/mpr11-7-arena-pulse-broadcast. MPR11.6 retained. Approved 714e4089 graphics and cosmetic-first opening. Offline Genesis angle sweep (11,574 scores, median 64.7, 99th percentile 88.6) and Legends sweep (7,668, median 88.3) support the approved 0/20/35/50/70/85/97 presentation bands. No simulation adjustments. Exact hosted verification and private production gates pending. No deployment or live writes.
+[Integration handover](multiplayer-start/MPR11-7-EVIDENCE.md) on multiplayer-start/mpr11-7-arena-pulse-broadcast. MPR11.6 retained. Approved 714e4089 graphics and cosmetic-first opening. Offline Genesis angle sweep (11,574 scores, median 64.7, 99th percentile 88.6) and Legends sweep (7,668, median 88.3) support the approved 0/20/35/50/70/85/97 presentation bands. No simulation adjustments. Final release verification follows the standard artwork build. No deployment or live writes.
 
 Hosted follow-up at 7ab4898b passed Genesis and WebKit. Chromium timed out at the second disposable sign-in in one process. Separate signed processes passed locally with unchanged assertions. The corrected candidate reruns both workflows. Local Ringside and MPR11.6 browser checks passed 71/71. Public build tree grew from 68,038,713 to 80,694,733 bytes. No calibration or production change.
 

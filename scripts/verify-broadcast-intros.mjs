@@ -94,7 +94,10 @@ try{
  }
  console.log("Verified 10 approved promoter portraits and 2 milestone films · "+ownerBytes+" bytes");
  const overlays=JSON.parse(await readFile(resolve(root,"src/ui/approved-portrait-overlays.json"),"utf8"));
+ assert.equal(Object.keys(overlays).length,235,"Incomplete approved portrait registry");
+ const credits=await readFile(resolve(publicRoot,"approved-portrait-credits.html"),"utf8");
  for(const [id,entry] of Object.entries(overlays)){
+  assert.ok(credits.includes(`id="${id}"`),"Missing credit for "+id);
   assert.match(id,/^(?:(?:person-|ppw-manager-)[a-z0-9-]+|legend:[a-z0-9-]+:[0-9]+)$/);
   assert.match(entry.sha256,/^[0-9a-f]{64}$/);
   assert.equal(entry.path,"/assets/approved-portraits/"+id.replaceAll(":","-")+"-"+entry.sha256.slice(0,12)+".webp");

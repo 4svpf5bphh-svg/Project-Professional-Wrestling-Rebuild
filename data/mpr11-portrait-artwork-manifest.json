@@ -1,0 +1,392 @@
+{
+  "status": "applied",
+  "archiveSha256": "36c80d1f0ff47e4aa4cfd52f9b11a3b44ca2d19698f3d7c8febb6a2f1b6c7c73",
+  "preservedPublicOverlays": 197,
+  "addedOverlays": 38,
+  "totalOverlays": 235,
+  "portraits": [
+    {
+      "stableId": "legend:dusty-rhodes:0",
+      "name": "Dusty Rhodes",
+      "inputSha256": "a55d62ea9114e0866a120d62ca51fda735d096616cf980da699f51b0fc7504ad",
+      "bundleSha256": "a55d62ea9114e0866a120d62ca51fda735d096616cf980da699f51b0fc7504ad",
+      "path": "/assets/approved-portraits/legend-dusty-rhodes-0-a55d62ea9114.webp",
+      "width": 300,
+      "height": 400,
+      "transformation": "Original portrait WebP"
+    },
+    {
+      "stableId": "legend:mick-foley:0",
+      "name": "Mick Foley",
+      "inputSha256": "420ee810fc498667cb49d597562cf9b2f0dc74749883d1a16dcaa5bc638b857d",
+      "bundleSha256": "2b470b63ed63134a3b86a46423450d9fbe3138516d9beae07c2b5d185b7fca1d",
+      "path": "/assets/approved-portraits/legend-mick-foley-0-2b470b63ed63.webp",
+      "width": 318,
+      "height": 424,
+      "transformation": "Cropped to 3:4 and resized only when needed"
+    },
+    {
+      "stableId": "person-0200",
+      "name": "Matthew Jackson",
+      "inputSha256": "87b2226b49d31b3057b404613a77635c7fa058dd3857ca072ec1acefbeaf3369",
+      "bundleSha256": "587281f86cd97deed245c68d18cf94537b3ec2f96b2eac8bdc0a528f4543573f",
+      "path": "/assets/approved-portraits/person-0200-587281f86cd9.webp",
+      "width": 414,
+      "height": 552,
+      "transformation": "Cropped to 3:4 and resized only when needed"
+    },
+    {
+      "stableId": "person-0355",
+      "name": "Nicholas Jackson",
+      "inputSha256": "d89bb78b6acda071933f571250bdb6add04e1b4639d91eee8416a5d5d8499c4d",
+      "bundleSha256": "5971d782f10e7b259ca1d375e676e4653129cf9e29ce7157dd9404cc614a09e1",
+      "path": "/assets/approved-portraits/person-0355-5971d782f10e.webp",
+      "width": 426,
+      "height": 568,
+      "transformation": "Cropped to 3:4 and resized only when needed"
+    },
+    {
+      "stableId": "person-0016",
+      "name": "Brutus Creed",
+      "inputSha256": "62f221278946c11a12183f8e00dfcb0f05f65342b8b3c3e09813954d27de6d3d",
+      "bundleSha256": "686f4e0595ab35332eef44f3c93e60f041640ef149e4fe6dedaa9a7be49fd0e3",
+      "path": "/assets/approved-portraits/person-0016-686f4e0595ab.webp",
+      "width": 282,
+      "height": 376,
+      "transformation": "Cropped to 3:4 and resized only when needed"
+    },
+    {
+      "stableId": "person-0056",
+      "name": "Julius Creed",
+      "inputSha256": "63d89d016dfa4bfc637446dd588bd08468732da1f5cc5d67a9cca911d9a3a02f",
+      "bundleSha256": "d9e6edc8a2e8f928f628feaf35419f88adf28db9e1ef8d8695aa10383aa6c244",
+      "path": "/assets/approved-portraits/person-0056-d9e6edc8a2e8.webp",
+      "width": 282,
+      "height": 376,
+      "transformation": "Cropped to 3:4 and resized only when needed"
+    },
+    {
+      "stableId": "person-0023",
+      "name": "Cruz Del Toro",
+      "inputSha256": "1c1687883bbcf0aada3242cc97a0f779fe9f0ac7ad6b3501d2bbf1054f22eedd",
+      "bundleSha256": "c818fc79aa195be1b3a80520081d21586b21e826797eb91f9a4cd0458f44497c",
+      "path": "/assets/approved-portraits/person-0023-c818fc79aa19.webp",
+      "width": 282,
+      "height": 376,
+      "transformation": "Cropped to 3:4 and resized only when needed"
+    },
+    {
+      "stableId": "person-0034",
+      "name": "El Grande Americano",
+      "inputSha256": "fde841ba19ed2cdccfc84be885478f487a2de7b0e764b486b459184b1c1c5f9d",
+      "bundleSha256": "902f38d4baf00f0c60c6fb5a59d859705398b9d7558b78289884f23970e09087",
+      "path": "/assets/approved-portraits/person-0034-902f38d4baf0.webp",
+      "width": 435,
+      "height": 580,
+      "transformation": "Cropped to 3:4 and resized only when needed"
+    },
+    {
+      "stableId": "person-0036",
+      "name": "Elton Prince",
+      "inputSha256": "752fdddf16b382f62f9f62f8c324f3c89bb3843944bb0f477edc398c5fc99957",
+      "bundleSha256": "dbb13516767338e72b6f257e0f47f228656f308349d35689985dee5d258d743f",
+      "path": "/assets/approved-portraits/person-0036-dbb135167673.webp",
+      "width": 168,
+      "height": 224,
+      "transformation": "Cropped to 3:4 and resized only when needed"
+    },
+    {
+      "stableId": "person-0060",
+      "name": "Kit Wilson",
+      "inputSha256": "23c1f925a02ac97515b7d30a5322d8d8ac0ae5fb383ba8e2004136e9681f3f7e",
+      "bundleSha256": "7939b4c6c72125c0361e4b02de7a923151a1fb2c6db93c127e2b269bd957364d",
+      "path": "/assets/approved-portraits/person-0060-7939b4c6c721.webp",
+      "width": 141,
+      "height": 188,
+      "transformation": "Cropped to 3:4 and resized only when needed"
+    },
+    {
+      "stableId": "person-0162",
+      "name": "Hologram",
+      "inputSha256": "a72d686282f416534537eedbd565271f653fcaa0121e70eddc728fc9bddb9227",
+      "bundleSha256": "8d09d27880dfee9bf17e3edf5769ad7d78cbc43691121fa9a10564b5438a9988",
+      "path": "/assets/approved-portraits/person-0162-8d09d27880df.webp",
+      "width": 333,
+      "height": 444,
+      "transformation": "Cropped to 3:4 and resized only when needed"
+    },
+    {
+      "stableId": "person-0156",
+      "name": "El Clon",
+      "inputSha256": "0961832691f6e45495e2f102fe7b4006efa2abf4634404a6809803642ff40d78",
+      "bundleSha256": "623eb07dc1f6079cef90cf25fe48f0450dd30ab86961767af8dfc5cbc8f9c797",
+      "path": "/assets/approved-portraits/person-0156-623eb07dc1f6.webp",
+      "width": 333,
+      "height": 444,
+      "transformation": "Cropped to 3:4 and resized only when needed"
+    },
+    {
+      "stableId": "person-0164",
+      "name": "Isiah Kassidy",
+      "inputSha256": "3e5a53f1369c9e285a3a88e22e9476446ab12764a556bc4f3d455f029b319165",
+      "bundleSha256": "ee7853d8c2eb7892d570c779fb445aa425fe4041bddc842e06b635915b2af8ea",
+      "path": "/assets/approved-portraits/person-0164-ee7853d8c2eb.webp",
+      "width": 450,
+      "height": 600,
+      "transformation": "Cropped to 3:4 and resized only when needed"
+    },
+    {
+      "stableId": "person-0199",
+      "name": "Marq Quen",
+      "inputSha256": "4d7728e7789515c9de92523ad33b5237a40f30f8368d9bbd257aec34f7db490c",
+      "bundleSha256": "613122cdd0367a11883ae5d1c850a31fcc96b5dd9f8ffa71d4863e344e7a6c5a",
+      "path": "/assets/approved-portraits/person-0199-613122cdd036.webp",
+      "width": 333,
+      "height": 444,
+      "transformation": "Cropped to 3:4 and resized only when needed"
+    },
+    {
+      "stableId": "person-0619",
+      "name": "Kenzie Paige",
+      "inputSha256": "e66035a83398cadfd8847593e4aed797feb8752b3429afde1dca1e35f4250f1a",
+      "bundleSha256": "6aefeefdacd79daf80ef58161398833a407ae9e04d328bafc9fcc66c33e1f5da",
+      "path": "/assets/approved-portraits/person-0619-6aefeefdacd7.webp",
+      "width": 186,
+      "height": 248,
+      "transformation": "Cropped to 3:4 and resized only when needed"
+    },
+    {
+      "stableId": "person-0388",
+      "name": "Tyler Breeze",
+      "inputSha256": "4976ae07bd45a1c3c516b8140bf58fe110d329e4a843f23d90660987f780c346",
+      "bundleSha256": "c3142688781c02794cf8d0921c255d3f3857dae21ff74ca0cd4e944795928e6a",
+      "path": "/assets/approved-portraits/person-0388-c3142688781c.webp",
+      "width": 384,
+      "height": 512,
+      "transformation": "Cropped to 3:4 and resized only when needed"
+    },
+    {
+      "stableId": "person-0304",
+      "name": "OZAWA",
+      "inputSha256": "9ad8b1d55b7addbdede2fb73ad688d8f4ea638438cb54784ee628033241885c6",
+      "bundleSha256": "6624b8e7259b7ee53febde2851a43dcbe00a4a3e1a0ea9a8286d56ff92c570f6",
+      "path": "/assets/approved-portraits/person-0304-6624b8e7259b.webp",
+      "width": 372,
+      "height": 496,
+      "transformation": "Cropped to 3:4 and resized only when needed"
+    },
+    {
+      "stableId": "person-0290",
+      "name": "Ryan Nemeth",
+      "inputSha256": "5333f0ef084976f7791d8b2b124d370fac66dc651ec35a345a6ed87881a8bddc",
+      "bundleSha256": "5e39dc348b15715359a92d86e22b415fc26fec5ef043bada8d094e0ebf81edf4",
+      "path": "/assets/approved-portraits/person-0290-5e39dc348b15.webp",
+      "width": 456,
+      "height": 608,
+      "transformation": "Cropped to 3:4 and resized only when needed"
+    },
+    {
+      "stableId": "person-0544",
+      "name": "Zeuxis",
+      "inputSha256": "963a599869683cf409fda0ab14fabeca26dfecd1644aa81c1fdf7b6c0426ae57",
+      "bundleSha256": "70cbe375bb7b58087d28f5f0a58df7fd400582a356db9e376fe7a8da64ff92f1",
+      "path": "/assets/approved-portraits/person-0544-70cbe375bb7b.webp",
+      "width": 480,
+      "height": 640,
+      "transformation": "Cropped to 3:4 and resized only when needed"
+    },
+    {
+      "stableId": "person-0561",
+      "name": "La Catalina",
+      "inputSha256": "b8b1c877c712dce20a1868f00c9c932812de17249add5e858c61a278bf11663e",
+      "bundleSha256": "59dfc11a8390f23c3518b04e505d170b716441cabb801c2bdfe22c1d7fb7f6d4",
+      "path": "/assets/approved-portraits/person-0561-59dfc11a8390.webp",
+      "width": 480,
+      "height": 640,
+      "transformation": "Cropped to 3:4 and resized only when needed"
+    },
+    {
+      "stableId": "person-0563",
+      "name": "Flammer",
+      "inputSha256": "c035c8eec0acfbb3aaaea638324fdeb0c214de6ee2b174521a67050ec4ecc934",
+      "bundleSha256": "36228bc771c9cd5a4bd62a86372a3ac76092f9e0115dbe34093f74c5cdfb2231",
+      "path": "/assets/approved-portraits/person-0563-36228bc771c9.webp",
+      "width": 480,
+      "height": 640,
+      "transformation": "Cropped to 3:4 and resized only when needed"
+    },
+    {
+      "stableId": "person-0463",
+      "name": "Kelani Jordan",
+      "inputSha256": "17daece1c26d570b74241f11ea1a24982b5120e2b8540f188b2e1ef902af5106",
+      "bundleSha256": "17f476641b95b6c4e7aaddd73956d0f8408b085417856a2e771e61d7a93ef169",
+      "path": "/assets/approved-portraits/person-0463-17f476641b95.webp",
+      "width": 480,
+      "height": 640,
+      "transformation": "Cropped to 3:4 and resized only when needed"
+    },
+    {
+      "stableId": "person-0481",
+      "name": "Thea Hail",
+      "inputSha256": "ea058dffd3ff6f52c0581a4e84928dc301aebcfdf25a4821abc649c24ab5fe90",
+      "bundleSha256": "dc3b8eccb72c80e9584dd21491ca68a09f40f4d68befa4153e44ee56db6d67fa",
+      "path": "/assets/approved-portraits/person-0481-dc3b8eccb72c.webp",
+      "width": 480,
+      "height": 640,
+      "transformation": "Cropped to 3:4 and resized only when needed"
+    },
+    {
+      "stableId": "person-0484",
+      "name": "Zaria",
+      "inputSha256": "6b73cb9da02a2f237ae3c0b22fde471de99753783fa685dcf037ae38a815638c",
+      "bundleSha256": "65f288ab37aaef3f5da014937f0e81fcb2a3ed9698ae1cf90854116c05f530f3",
+      "path": "/assets/approved-portraits/person-0484-65f288ab37aa.webp",
+      "width": 480,
+      "height": 640,
+      "transformation": "Cropped to 3:4 and resized only when needed"
+    },
+    {
+      "stableId": "person-0464",
+      "name": "Kendal Grey",
+      "inputSha256": "16275e3394b2ce4da065d5e98a38639d7688f3742a2517c7d5128eb7764535ff",
+      "bundleSha256": "c1232cf03fdd3b407bd72e109eaa4ea8b3ab0bc6c3d2df8badf63c8983b8d7f9",
+      "path": "/assets/approved-portraits/person-0464-c1232cf03fdd.webp",
+      "width": 480,
+      "height": 640,
+      "transformation": "Cropped to 3:4 and resized only when needed"
+    },
+    {
+      "stableId": "person-0042",
+      "name": "Hank Walker",
+      "inputSha256": "90daeff2ad7969bf659a6e6e6370d78cfe9fedcf4e2aadf3c2bba4af0730f94a",
+      "bundleSha256": "690aa6a50d0ccc85d19115259c11a2b6da2e3228b45f787dd65fc13e0c05dde4",
+      "path": "/assets/approved-portraits/person-0042-690aa6a50d0c.webp",
+      "width": 480,
+      "height": 640,
+      "transformation": "Cropped to 3:4 and resized only when needed"
+    },
+    {
+      "stableId": "person-0100",
+      "name": "Tank Ledger",
+      "inputSha256": "8ef21dfa5da9765cf3953a814c0e9911d25a4ca1fb1045ed0973769965f8e384",
+      "bundleSha256": "d13f6793a194495061193dfe80016ec50929199e2d34c1281b9cfc86b659632a",
+      "path": "/assets/approved-portraits/person-0100-d13f6793a194.webp",
+      "width": 480,
+      "height": 640,
+      "transformation": "Cropped to 3:4 and resized only when needed"
+    },
+    {
+      "stableId": "person-0014",
+      "name": "Bronco Nima",
+      "inputSha256": "b2a71f3742e071b7bf31ffac21c303249e817871d59dfa7a25ab39a7cd0aa345",
+      "bundleSha256": "ae32895e260e67a818f3852717c2b472675d3b595563f1e4344e8eae4edd04ef",
+      "path": "/assets/approved-portraits/person-0014-ae32895e260e.webp",
+      "width": 480,
+      "height": 640,
+      "transformation": "Cropped to 3:4 and resized only when needed"
+    },
+    {
+      "stableId": "person-0064",
+      "name": "Lucien Price",
+      "inputSha256": "0834d36df50aef4af926288caea06759c89a56ecae6c8bbe6d4109f507993c2b",
+      "bundleSha256": "81780f9a82272536217186b7e4443e19a11e8347804f53a01e3a34ea7af24c20",
+      "path": "/assets/approved-portraits/person-0064-81780f9a8227.webp",
+      "width": 480,
+      "height": 640,
+      "transformation": "Cropped to 3:4 and resized only when needed"
+    },
+    {
+      "stableId": "person-0025",
+      "name": "Cutler James",
+      "inputSha256": "99f84b360341236de1dd07ab22ca83c90c3d14734831de2567a846737d227fb8",
+      "bundleSha256": "1e6f7f31b259d9c35d30f6cb150e3df980b6dc5717787b070ad1998720632d64",
+      "path": "/assets/approved-portraits/person-0025-1e6f7f31b259.webp",
+      "width": 480,
+      "height": 640,
+      "transformation": "Cropped to 3:4 and resized only when needed"
+    },
+    {
+      "stableId": "person-0028",
+      "name": "Dion Lennox",
+      "inputSha256": "4fd215a30d62bb02811459cc8a1d8422a6c227141a648bb7317cc290e31d74e7",
+      "bundleSha256": "e60f98605005d557366f550c5a08fdbc1b021dd82b1177b8a94a4acead24bd5f",
+      "path": "/assets/approved-portraits/person-0028-e60f98605005.webp",
+      "width": 480,
+      "height": 640,
+      "transformation": "Cropped to 3:4 and resized only when needed"
+    },
+    {
+      "stableId": "person-0076",
+      "name": "Osiris Griffin",
+      "inputSha256": "48fde1fb2c1c9822b0c3f6f1cf6d56a53228b4817294594a5dd76c8cf768a455",
+      "bundleSha256": "3c457ee3cc71e3356ee8cf7db59dfc9fd3bbed3a2f8477c2a6d76c2253137403",
+      "path": "/assets/approved-portraits/person-0076-3c457ee3cc71.webp",
+      "width": 480,
+      "height": 640,
+      "transformation": "Cropped to 3:4 and resized only when needed"
+    },
+    {
+      "stableId": "person-0091",
+      "name": "Saquon Shugars",
+      "inputSha256": "1c9c052123aa0bf80c8522123b8be53ffa1ab15cc2b010d60614de3760fb2d04",
+      "bundleSha256": "444da3dabd8665a340e2afab1760a27983fe1f00989f7f5d488150977ae53652",
+      "path": "/assets/approved-portraits/person-0091-444da3dabd86.webp",
+      "width": 480,
+      "height": 640,
+      "transformation": "Cropped to 3:4 and resized only when needed"
+    },
+    {
+      "stableId": "person-0425",
+      "name": "Neón",
+      "inputSha256": "6c63f72c3bede322d95e763a03daf1016ab54546bea5d25c57718529bfc1edca",
+      "bundleSha256": "c025c23f863740fd2571340cdd0b0f9b5f19d531a7a16d897f3d00b68bb3a895",
+      "path": "/assets/approved-portraits/person-0425-c025c23f8637.webp",
+      "width": 480,
+      "height": 640,
+      "transformation": "Cropped to 3:4 and resized only when needed"
+    },
+    {
+      "stableId": "person-0437",
+      "name": "Averno",
+      "inputSha256": "e66cd05de204f9d8452ba391f414cc174e84e87d7e0a8c93033598940fcfd670",
+      "bundleSha256": "03a2822c2be2a99170f3b7cdb4d2628a85a8ce3182486c75a2df992e47f3879a",
+      "path": "/assets/approved-portraits/person-0437-03a2822c2be2.webp",
+      "width": 480,
+      "height": 640,
+      "transformation": "Cropped to 3:4 and resized only when needed"
+    },
+    {
+      "stableId": "person-0528",
+      "name": "Ash By Elegance",
+      "inputSha256": "b34e9151034107da528f7dfd6c2bdf9f487632cbf3c128121daa3fc65c947c94",
+      "bundleSha256": "d9d1239db3fde04af300f9788a848f7f55c67cbad263fdb729954b605c3762c5",
+      "path": "/assets/approved-portraits/person-0528-d9d1239db3fd.webp",
+      "width": 480,
+      "height": 640,
+      "transformation": "Cropped to 3:4 and resized only when needed"
+    },
+    {
+      "stableId": "person-0534",
+      "name": "Heather By Elegance",
+      "inputSha256": "593abc82ff02ed236977e8d7abb34c426c4e39d172d45a4af2856e00b6fe2c8e",
+      "bundleSha256": "e822517f35818826fc9595994fc12e994a474408e9aefc10b39c0eb9a509aeaf",
+      "path": "/assets/approved-portraits/person-0534-e822517f3581.webp",
+      "width": 480,
+      "height": 640,
+      "transformation": "Cropped to 3:4 and resized only when needed"
+    },
+    {
+      "stableId": "person-0231",
+      "name": "HENARE",
+      "inputSha256": "75f17e69baee1ff6c3f74e877bb8bcd7917aeb7470c6c6eb608cc00148bde5fc",
+      "bundleSha256": "a76a9b19319efaa5165a7a0b989517c92cde53fc569e63b8d356a03a46c8213c",
+      "path": "/assets/approved-portraits/person-0231-a76a9b19319e.webp",
+      "width": 372,
+      "height": 496,
+      "transformation": "Cropped to 3:4 and resized only when needed"
+    }
+  ],
+  "approval": "Owner approved inclusion in the public PPW repository and standard builds for MPR11.7.",
+  "rights": "Photographers and redistribution rights unverified.",
+  "identitySourceCommit": "039a76481412df289704a5710d1622dc20f74fec"
+}

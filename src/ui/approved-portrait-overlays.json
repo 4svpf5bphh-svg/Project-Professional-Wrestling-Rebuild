@@ -1574,5 +1574,309 @@
     "author": "Pollo-de-marco",
     "licence": "CC BY-SA 4.0",
     "transformation": "Cropped and resized to portrait WebP"
+  },
+  "legend:dusty-rhodes:0": {
+    "path": "/assets/approved-portraits/legend-dusty-rhodes-0-a55d62ea9114.webp",
+    "sha256": "a55d62ea9114e0866a120d62ca51fda735d096616cf980da699f51b0fc7504ad",
+    "source": "Owner supplied and approved for PPW distribution",
+    "author": "Photographer unverified",
+    "licence": "Redistribution rights unverified",
+    "transformation": "Original portrait WebP"
+  },
+  "legend:mick-foley:0": {
+    "path": "/assets/approved-portraits/legend-mick-foley-0-2b470b63ed63.webp",
+    "sha256": "2b470b63ed63134a3b86a46423450d9fbe3138516d9beae07c2b5d185b7fca1d",
+    "source": "Owner supplied and approved for PPW distribution",
+    "author": "Photographer unverified",
+    "licence": "Redistribution rights unverified",
+    "transformation": "Cropped to 3:4 and resized only when needed"
+  },
+  "person-0014": {
+    "path": "/assets/approved-portraits/person-0014-ae32895e260e.webp",
+    "sha256": "ae32895e260e67a818f3852717c2b472675d3b595563f1e4344e8eae4edd04ef",
+    "source": "Owner supplied and approved for PPW distribution",
+    "author": "Photographer unverified",
+    "licence": "Redistribution rights unverified",
+    "transformation": "Cropped to 3:4 and resized only when needed"
+  },
+  "person-0016": {
+    "path": "/assets/approved-portraits/person-0016-686f4e0595ab.webp",
+    "sha256": "686f4e0595ab35332eef44f3c93e60f041640ef149e4fe6dedaa9a7be49fd0e3",
+    "source": "Owner supplied and approved for PPW distribution",
+    "author": "Photographer unverified",
+    "licence": "Redistribution rights unverified",
+    "transformation": "Cropped to 3:4 and resized only when needed"
+  },
+  "person-0023": {
+    "path": "/assets/approved-portraits/person-0023-c818fc79aa19.webp",
+    "sha256": "c818fc79aa195be1b3a80520081d21586b21e826797eb91f9a4cd0458f44497c",
+    "source": "Owner supplied and approved for PPW distribution",
+    "author": "Photographer unverified",
+    "licence": "Redistribution rights unverified",
+    "transformation": "Cropped to 3:4 and resized only when needed"
+  },
+  "person-0025": {
+    "path": "/assets/approved-portraits/person-0025-1e6f7f31b259.webp",
+    "sha256": "1e6f7f31b259d9c35d30f6cb150e3df980b6dc5717787b070ad1998720632d64",
+    "source": "Owner supplied and approved for PPW distribution",
+    "author": "Photographer unverified",
+    "licence": "Redistribution rights unverified",
+    "transformation": "Cropped to 3:4 and resized only when needed"
+  },
+  "person-0028": {
+    "path": "/assets/approved-portraits/person-0028-e60f98605005.webp",
+    "sha256": "e60f98605005d557366f550c5a08fdbc1b021dd82b1177b8a94a4acead24bd5f",
+    "source": "Owner supplied and approved for PPW distribution",
+    "author": "Photographer unverified",
+    "licence": "Redistribution rights unverified",
+    "transformation": "Cropped to 3:4 and resized only when needed"
+  },
+  "person-0034": {
+    "path": "/assets/approved-portraits/person-0034-902f38d4baf0.webp",
+    "sha256": "902f38d4baf00f0c60c6fb5a59d859705398b9d7558b78289884f23970e09087",
+    "source": "Owner supplied and approved for PPW distribution",
+    "author": "Photographer unverified",
+    "licence": "Redistribution rights unverified",
+    "transformation": "Cropped to 3:4 and resized only when needed"
+  },
+  "person-0036": {
+    "path": "/assets/approved-portraits/person-0036-dbb135167673.webp",
+    "sha256": "dbb13516767338e72b6f257e0f47f228656f308349d35689985dee5d258d743f",
+    "source": "Owner supplied and approved for PPW distribution",
+    "author": "Photographer unverified",
+    "licence": "Redistribution rights unverified",
+    "transformation": "Cropped to 3:4 and resized only when needed"
+  },
+  "person-0042": {
+    "path": "/assets/approved-portraits/person-0042-690aa6a50d0c.webp",
+    "sha256": "690aa6a50d0ccc85d19115259c11a2b6da2e3228b45f787dd65fc13e0c05dde4",
+    "source": "Owner supplied and approved for PPW distribution",
+    "author": "Photographer unverified",
+    "licence": "Redistribution rights unverified",
+    "transformation": "Cropped to 3:4 and resized only when needed"
+  },
+  "person-0056": {
+    "path": "/assets/approved-portraits/person-0056-d9e6edc8a2e8.webp",
+    "sha256": "d9e6edc8a2e8f928f628feaf35419f88adf28db9e1ef8d8695aa10383aa6c244",
+    "source": "Owner supplied and approved for PPW distribution",
+    "author": "Photographer unverified",
+    "licence": "Redistribution rights unverified",
+    "transformation": "Cropped to 3:4 and resized only when needed"
+  },
+  "person-0060": {
+    "path": "/assets/approved-portraits/person-0060-7939b4c6c721.webp",
+    "sha256": "7939b4c6c72125c0361e4b02de7a923151a1fb2c6db93c127e2b269bd957364d",
+    "source": "Owner supplied and approved for PPW distribution",
+    "author": "Photographer unverified",
+    "licence": "Redistribution rights unverified",
+    "transformation": "Cropped to 3:4 and resized only when needed"
+  },
+  "person-0064": {
+    "path": "/assets/approved-portraits/person-0064-81780f9a8227.webp",
+    "sha256": "81780f9a82272536217186b7e4443e19a11e8347804f53a01e3a34ea7af24c20",
+    "source": "Owner supplied and approved for PPW distribution",
+    "author": "Photographer unverified",
+    "licence": "Redistribution rights unverified",
+    "transformation": "Cropped to 3:4 and resized only when needed"
+  },
+  "person-0076": {
+    "path": "/assets/approved-portraits/person-0076-3c457ee3cc71.webp",
+    "sha256": "3c457ee3cc71e3356ee8cf7db59dfc9fd3bbed3a2f8477c2a6d76c2253137403",
+    "source": "Owner supplied and approved for PPW distribution",
+    "author": "Photographer unverified",
+    "licence": "Redistribution rights unverified",
+    "transformation": "Cropped to 3:4 and resized only when needed"
+  },
+  "person-0091": {
+    "path": "/assets/approved-portraits/person-0091-444da3dabd86.webp",
+    "sha256": "444da3dabd8665a340e2afab1760a27983fe1f00989f7f5d488150977ae53652",
+    "source": "Owner supplied and approved for PPW distribution",
+    "author": "Photographer unverified",
+    "licence": "Redistribution rights unverified",
+    "transformation": "Cropped to 3:4 and resized only when needed"
+  },
+  "person-0100": {
+    "path": "/assets/approved-portraits/person-0100-d13f6793a194.webp",
+    "sha256": "d13f6793a194495061193dfe80016ec50929199e2d34c1281b9cfc86b659632a",
+    "source": "Owner supplied and approved for PPW distribution",
+    "author": "Photographer unverified",
+    "licence": "Redistribution rights unverified",
+    "transformation": "Cropped to 3:4 and resized only when needed"
+  },
+  "person-0156": {
+    "path": "/assets/approved-portraits/person-0156-623eb07dc1f6.webp",
+    "sha256": "623eb07dc1f6079cef90cf25fe48f0450dd30ab86961767af8dfc5cbc8f9c797",
+    "source": "Owner supplied and approved for PPW distribution",
+    "author": "Photographer unverified",
+    "licence": "Redistribution rights unverified",
+    "transformation": "Cropped to 3:4 and resized only when needed"
+  },
+  "person-0162": {
+    "path": "/assets/approved-portraits/person-0162-8d09d27880df.webp",
+    "sha256": "8d09d27880dfee9bf17e3edf5769ad7d78cbc43691121fa9a10564b5438a9988",
+    "source": "Owner supplied and approved for PPW distribution",
+    "author": "Photographer unverified",
+    "licence": "Redistribution rights unverified",
+    "transformation": "Cropped to 3:4 and resized only when needed"
+  },
+  "person-0164": {
+    "path": "/assets/approved-portraits/person-0164-ee7853d8c2eb.webp",
+    "sha256": "ee7853d8c2eb7892d570c779fb445aa425fe4041bddc842e06b635915b2af8ea",
+    "source": "Owner supplied and approved for PPW distribution",
+    "author": "Photographer unverified",
+    "licence": "Redistribution rights unverified",
+    "transformation": "Cropped to 3:4 and resized only when needed"
+  },
+  "person-0199": {
+    "path": "/assets/approved-portraits/person-0199-613122cdd036.webp",
+    "sha256": "613122cdd0367a11883ae5d1c850a31fcc96b5dd9f8ffa71d4863e344e7a6c5a",
+    "source": "Owner supplied and approved for PPW distribution",
+    "author": "Photographer unverified",
+    "licence": "Redistribution rights unverified",
+    "transformation": "Cropped to 3:4 and resized only when needed"
+  },
+  "person-0200": {
+    "path": "/assets/approved-portraits/person-0200-587281f86cd9.webp",
+    "sha256": "587281f86cd97deed245c68d18cf94537b3ec2f96b2eac8bdc0a528f4543573f",
+    "source": "Owner supplied and approved for PPW distribution",
+    "author": "Photographer unverified",
+    "licence": "Redistribution rights unverified",
+    "transformation": "Cropped to 3:4 and resized only when needed"
+  },
+  "person-0231": {
+    "path": "/assets/approved-portraits/person-0231-a76a9b19319e.webp",
+    "sha256": "a76a9b19319efaa5165a7a0b989517c92cde53fc569e63b8d356a03a46c8213c",
+    "source": "Owner supplied and approved for PPW distribution",
+    "author": "Photographer unverified",
+    "licence": "Redistribution rights unverified",
+    "transformation": "Cropped to 3:4 and resized only when needed"
+  },
+  "person-0290": {
+    "path": "/assets/approved-portraits/person-0290-5e39dc348b15.webp",
+    "sha256": "5e39dc348b15715359a92d86e22b415fc26fec5ef043bada8d094e0ebf81edf4",
+    "source": "Owner supplied and approved for PPW distribution",
+    "author": "Photographer unverified",
+    "licence": "Redistribution rights unverified",
+    "transformation": "Cropped to 3:4 and resized only when needed"
+  },
+  "person-0304": {
+    "path": "/assets/approved-portraits/person-0304-6624b8e7259b.webp",
+    "sha256": "6624b8e7259b7ee53febde2851a43dcbe00a4a3e1a0ea9a8286d56ff92c570f6",
+    "source": "Owner supplied and approved for PPW distribution",
+    "author": "Photographer unverified",
+    "licence": "Redistribution rights unverified",
+    "transformation": "Cropped to 3:4 and resized only when needed"
+  },
+  "person-0355": {
+    "path": "/assets/approved-portraits/person-0355-5971d782f10e.webp",
+    "sha256": "5971d782f10e7b259ca1d375e676e4653129cf9e29ce7157dd9404cc614a09e1",
+    "source": "Owner supplied and approved for PPW distribution",
+    "author": "Photographer unverified",
+    "licence": "Redistribution rights unverified",
+    "transformation": "Cropped to 3:4 and resized only when needed"
+  },
+  "person-0388": {
+    "path": "/assets/approved-portraits/person-0388-c3142688781c.webp",
+    "sha256": "c3142688781c02794cf8d0921c255d3f3857dae21ff74ca0cd4e944795928e6a",
+    "source": "Owner supplied and approved for PPW distribution",
+    "author": "Photographer unverified",
+    "licence": "Redistribution rights unverified",
+    "transformation": "Cropped to 3:4 and resized only when needed"
+  },
+  "person-0425": {
+    "path": "/assets/approved-portraits/person-0425-c025c23f8637.webp",
+    "sha256": "c025c23f863740fd2571340cdd0b0f9b5f19d531a7a16d897f3d00b68bb3a895",
+    "source": "Owner supplied and approved for PPW distribution",
+    "author": "Photographer unverified",
+    "licence": "Redistribution rights unverified",
+    "transformation": "Cropped to 3:4 and resized only when needed"
+  },
+  "person-0437": {
+    "path": "/assets/approved-portraits/person-0437-03a2822c2be2.webp",
+    "sha256": "03a2822c2be2a99170f3b7cdb4d2628a85a8ce3182486c75a2df992e47f3879a",
+    "source": "Owner supplied and approved for PPW distribution",
+    "author": "Photographer unverified",
+    "licence": "Redistribution rights unverified",
+    "transformation": "Cropped to 3:4 and resized only when needed"
+  },
+  "person-0463": {
+    "path": "/assets/approved-portraits/person-0463-17f476641b95.webp",
+    "sha256": "17f476641b95b6c4e7aaddd73956d0f8408b085417856a2e771e61d7a93ef169",
+    "source": "Owner supplied and approved for PPW distribution",
+    "author": "Photographer unverified",
+    "licence": "Redistribution rights unverified",
+    "transformation": "Cropped to 3:4 and resized only when needed"
+  },
+  "person-0464": {
+    "path": "/assets/approved-portraits/person-0464-c1232cf03fdd.webp",
+    "sha256": "c1232cf03fdd3b407bd72e109eaa4ea8b3ab0bc6c3d2df8badf63c8983b8d7f9",
+    "source": "Owner supplied and approved for PPW distribution",
+    "author": "Photographer unverified",
+    "licence": "Redistribution rights unverified",
+    "transformation": "Cropped to 3:4 and resized only when needed"
+  },
+  "person-0481": {
+    "path": "/assets/approved-portraits/person-0481-dc3b8eccb72c.webp",
+    "sha256": "dc3b8eccb72c80e9584dd21491ca68a09f40f4d68befa4153e44ee56db6d67fa",
+    "source": "Owner supplied and approved for PPW distribution",
+    "author": "Photographer unverified",
+    "licence": "Redistribution rights unverified",
+    "transformation": "Cropped to 3:4 and resized only when needed"
+  },
+  "person-0484": {
+    "path": "/assets/approved-portraits/person-0484-65f288ab37aa.webp",
+    "sha256": "65f288ab37aaef3f5da014937f0e81fcb2a3ed9698ae1cf90854116c05f530f3",
+    "source": "Owner supplied and approved for PPW distribution",
+    "author": "Photographer unverified",
+    "licence": "Redistribution rights unverified",
+    "transformation": "Cropped to 3:4 and resized only when needed"
+  },
+  "person-0528": {
+    "path": "/assets/approved-portraits/person-0528-d9d1239db3fd.webp",
+    "sha256": "d9d1239db3fde04af300f9788a848f7f55c67cbad263fdb729954b605c3762c5",
+    "source": "Owner supplied and approved for PPW distribution",
+    "author": "Photographer unverified",
+    "licence": "Redistribution rights unverified",
+    "transformation": "Cropped to 3:4 and resized only when needed"
+  },
+  "person-0534": {
+    "path": "/assets/approved-portraits/person-0534-e822517f3581.webp",
+    "sha256": "e822517f35818826fc9595994fc12e994a474408e9aefc10b39c0eb9a509aeaf",
+    "source": "Owner supplied and approved for PPW distribution",
+    "author": "Photographer unverified",
+    "licence": "Redistribution rights unverified",
+    "transformation": "Cropped to 3:4 and resized only when needed"
+  },
+  "person-0544": {
+    "path": "/assets/approved-portraits/person-0544-70cbe375bb7b.webp",
+    "sha256": "70cbe375bb7b58087d28f5f0a58df7fd400582a356db9e376fe7a8da64ff92f1",
+    "source": "Owner supplied and approved for PPW distribution",
+    "author": "Photographer unverified",
+    "licence": "Redistribution rights unverified",
+    "transformation": "Cropped to 3:4 and resized only when needed"
+  },
+  "person-0561": {
+    "path": "/assets/approved-portraits/person-0561-59dfc11a8390.webp",
+    "sha256": "59dfc11a8390f23c3518b04e505d170b716441cabb801c2bdfe22c1d7fb7f6d4",
+    "source": "Owner supplied and approved for PPW distribution",
+    "author": "Photographer unverified",
+    "licence": "Redistribution rights unverified",
+    "transformation": "Cropped to 3:4 and resized only when needed"
+  },
+  "person-0563": {
+    "path": "/assets/approved-portraits/person-0563-36228bc771c9.webp",
+    "sha256": "36228bc771c9cd5a4bd62a86372a3ac76092f9e0115dbe34093f74c5cdfb2231",
+    "source": "Owner supplied and approved for PPW distribution",
+    "author": "Photographer unverified",
+    "licence": "Redistribution rights unverified",
+    "transformation": "Cropped to 3:4 and resized only when needed"
+  },
+  "person-0619": {
+    "path": "/assets/approved-portraits/person-0619-6aefeefdacd7.webp",
+    "sha256": "6aefeefdacd79daf80ef58161398833a407ae9e04d328bafc9fcc66c33e1f5da",
+    "source": "Owner supplied and approved for PPW distribution",
+    "author": "Photographer unverified",
+    "licence": "Redistribution rights unverified",
+    "transformation": "Cropped to 3:4 and resized only when needed"
   }
 }
