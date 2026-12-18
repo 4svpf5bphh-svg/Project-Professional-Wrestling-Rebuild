@@ -1417,3 +1417,42 @@ test("single owner Results separates live response from story investment and cle
  await page.getByRole("button",{name:/Dynamite.*Read ringside report/}).click();
  await expect(report.locator(".ppw-result-entry")).toHaveCount(3);
 });
+
+test("Arena Pulse gates championship and crowd moments, then restores a static tape",async({page})=>{
+ const match=show.entries[0]!,angle=show.entries[1]!;
+ const result={...show,arenaSnapshot:{version:1,venueId:"Meridian",venueName:"The Meridian",
+  promotionName:"Crown Pro",showName:show.showName,productionLevel:"PREMIUM",capacity:8000,
+  style:{color:4,stage:4,mat:0,ropes:4,lights:4,eventApron:false}},
+  economics:{attendance:6800,gateRevenue:"0",venueCost:"0",productionCost:"0",travelCost:"0",netResult:"0"},
+  entries:[{...match,matchContext:{...match.matchContext,championshipContested:true},
+   fallout:{...match.fallout,title:{name:"World Championship",changed:true,division:"SINGLES",
+    priorHolderName:"Samoa Joe",winnerName:"Kenny Omega"}}},
+   {...angle,segmentKind:"PROMO",crowdResponse:97,segmentRatingStars:3.75,
+    segmentContext:{actorNames:["Samoa Joe"],targetNames:[],targetPresence:"MENTIONED"}}]};
+ await page.route("**/api/session",route=>route.fulfill({json:session}));
+ await page.route("**/api/card",route=>route.fulfill({json:route.request().postDataJSON().method==="resultsArchive"?
+  {items:[{...result,entries:undefined}],nextCursor:null}:result}));
+ await page.route("**/api/results-commentary",route=>route.fulfill({json:{status:"unavailable"}}));
+ await page.goto("/#/results");
+ await page.getByRole("button",{name:/Read ringside report/}).click();
+ const click=(name:string)=>page.getByRole("button",{name,exact:true}).click();
+ await click("Start show");
+ await page.evaluate(()=>document.querySelector<HTMLButtonElement>("dialog[open] .ppw-cinematic-skip")?.click());
+ await expect(page.locator(".cinematic")).toContainText("6,800");
+ await click("Continue");
+ await expect(page.locator(".bill")).toContainText("World Championship");
+ await expect(page.locator(".moment,[data-winner],.ppw-ringside-slot")).toHaveCount(0);
+ await click("Reveal result");
+ await expect(page.locator(".moment")).toContainText("Kenny Omega");
+ await page.locator(".moment button").click();
+ await expect(page.locator(".moment")).toHaveCount(0);
+ await click("Reveal next segment");
+ await click("Reveal result");
+ await expect(page.locator(".meter").last()).toHaveClass(/charging/);
+ await expect(page.locator(".meter .reaction").last()).toHaveText("MEGA POP!");
+ await expect(page.locator(".meter .number").last()).toBeVisible();
+ await expect(page.locator(".ppw-segment-score-detail")).toContainText("3.75");
+ await page.reload();
+ await expect(page.locator(".meter")).toHaveCount(2);
+ await expect(page.locator(".moment,.charging")).toHaveCount(0);
+});

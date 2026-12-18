@@ -1,4 +1,4 @@
-import {revealAllOwnedResults} from "../fixtures/reveal-results.js";
+import {revealAllOwnedResults,revealOwnedEntry} from "../fixtures/reveal-results.js";
 import {randomUUID} from "node:crypto";
 import {mkdir,writeFile} from "node:fs/promises";
 import {join,resolve} from "node:path";
@@ -18,7 +18,7 @@ import {
 test.skip(!process.env.PPW_M8_DATABASE_URL,"Use migrated disposable PostgreSQL.");
 
 const regular={id:"tv-1",week:1,name:"Ascension",promotion:promotionId,participants:["samoa-joe","will-ospreay"]};
-const premium={id:"the-lottery",week:2,name:"The Lottery",promotion:promotionId,participants:["samoa-joe","will-ospreay"]};
+const premium={id:"the-lottery",week:2,name:"The Grand International Wrestling Championship Showcase",promotion:promotionId,participants:["samoa-joe","will-ospreay"]};
 const rival={id:"atlas-1",week:1,name:"Atlas Live",promotion:rivalPromotionId,participants:["talent-1-0","talent-1-1"]};
 const shows=[regular,premium,rival];
 const styleClass=(style:string)=>style.toLowerCase().replaceAll("_","-");
@@ -167,7 +167,12 @@ test("signed MPR2 catalogue, independent equipped styles and bounded workspace r
    }
    const base=await openShow(regular);
    await expect(base).not.toHaveAttribute("data-results-skin");
-   await capture(base.locator(".ppw-ringside-marquee"),"tv-default");
+   // This fixture has a certified gate. Its standard cover remains as the failed-art fallback.
+   const cover=base.locator(".ppw-v22-ringside-intro .arena-broadcast");
+   await expect(cover.locator("canvas")).toBeVisible();
+   await expect(cover).toContainText("Crown Pavilion · 1,600 in attendance");
+   await expect(base.locator(".ppw-ringside-marquee")).toBeHidden();
+   await capture(cover,"tv-default");
    await revealAllOwnedResults(base);
    await capture(base.locator(".ppw-result-timeline"),"results-default");
    const premiumBase=await openShow(premium);
@@ -199,7 +204,7 @@ test("signed MPR2 catalogue, independent equipped styles and bounded workspace r
     await expect(report.getByRole("button",{name:"View full show",exact:true})).toHaveCount(0);
     await expect(report.getByRole("progressbar",{name:"Segments revealed"})).toHaveAttribute("value","0");
     await capture(report.locator(".ppw-v22-ringside-intro"),"results-opening-"+key);
-    await report.getByRole("button",{name:"Reveal next segment"}).click();
+    await revealOwnedEntry(report);
     await expect(report.getByRole("progressbar",{name:"Segments revealed"})).toHaveAttribute("value","1");
     await expect(report.locator(".ppw-result-competitor-name").first()).toHaveText("Samoa Joe");
     await revealAllOwnedResults(report);
@@ -256,10 +261,11 @@ test("signed MPR2 catalogue, independent equipped styles and bounded workspace r
      return image.naturalWidth;
     })).toBeGreaterThan(0);
    }
-   const longName="The Grand International Wrestling Championship Showcase";
+   // A draft rename must not rewrite an already certified poster.
+   const longName=premium.name;
    await withWorldTransaction(db.pool,tx=>tx.query(
     "UPDATE ppw_booking_drafts SET show_name=$3 WHERE world_id=$1 AND draft_id=$2",
-    [worldId,premium.id,longName]));
+    [worldId,premium.id,"Renamed after certification"]));
    const longReport=await openShow({...premium,name:longName});
    const longPoster=longReport.locator(".ppw-ep-stage");
    await expect(longPoster.locator(".ppw-ep-title")).toHaveText(longName);

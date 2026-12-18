@@ -1,6 +1,8 @@
 /** Trusted resolver-only transaction writer. Caller MUST compute the receipt
  * server-side from canonical submitted card; never expose this as player API.
  */
+import {arenaSnapshotSql,arenaJoinsSql} from "./arena-snapshot.js";
+import {DEFAULT_ARENA_STYLE} from "../domain/arena-style.js";
 import {createHash} from "node:crypto";
 import {normalizeBookableMatch} from "../domain/bookable-match.js";
 import {isNoWinnerMatchFinish} from "../simulation/legacy/match-finishes.js";
@@ -82,11 +84,12 @@ export async function recordCompletedShowInTransaction(
     throw new Error("Conflicting completed match evidence");
    return "IDENTICAL_RETRY";
   }
-  const show=await tx.query<{draft_id:string;custom_poster_id:string|null}>(
-   `SELECT draft_id,custom_poster_id FROM ppw_booking_drafts
-     WHERE world_id=$1 AND promotion_id=$2 AND draft_id=$3
-       AND year=$4 AND week=$5 AND status='SUBMITTED' FOR UPDATE`,
-   [receipt.worldId,receipt.promotionId,receipt.showId,receipt.year,receipt.week]);
+  const show=await tx.query<{draft_id:string;custom_poster_id:string|null;arena_snapshot:unknown}>(
+   `SELECT d.draft_id,d.custom_poster_id,${arenaSnapshotSql} FROM ppw_booking_drafts d
+     ${arenaJoinsSql}
+     WHERE d.world_id=$1 AND d.promotion_id=$2 AND d.draft_id=$3
+       AND d.year=$4 AND d.week=$5 AND d.status='SUBMITTED' FOR UPDATE OF d`,
+   [receipt.worldId,receipt.promotionId,receipt.showId,receipt.year,receipt.week,JSON.stringify(DEFAULT_ARENA_STYLE)]);
   if(show.length!==1)throw new Error("Show is not a canonical submitted card");
   const slots=await tx.query<{slot_id:string;position:number;kind:string;payload:unknown}>(
    `SELECT slot_id,position,kind,payload FROM ppw_card_slots
@@ -224,10 +227,11 @@ export async function recordCompletedShowInTransaction(
   await tx.query(
    `INSERT INTO ppw_completed_shows
      (world_id,promotion_id,show_id,year,week,resolution_id,
-      crowd_response,receipt_json,receipt_digest,custom_poster_id)
-     VALUES($1,$2,$3,$4,$5,$6,$7,$8::jsonb,$9,$10)`,
+      crowd_response,receipt_json,receipt_digest,custom_poster_id,arena_snapshot)
+     VALUES($1,$2,$3,$4,$5,$6,$7,$8::jsonb,$9,$10,$11::jsonb)`,
    [receipt.worldId,receipt.promotionId,receipt.showId,receipt.year,receipt.week,
-    receipt.resolutionId,receipt.crowdResponse,canonical,digest,show[0]!.custom_poster_id??null]);
+    receipt.resolutionId,receipt.crowdResponse,canonical,digest,show[0]!.custom_poster_id??null,
+    show[0]!.arena_snapshot ? JSON.stringify(show[0]!.arena_snapshot) : null]);
   // One PostgreSQL statement per result family regardless of card length.
   // Large shows no longer consume two database round-trips per match.
   if(receipt.matches.length){

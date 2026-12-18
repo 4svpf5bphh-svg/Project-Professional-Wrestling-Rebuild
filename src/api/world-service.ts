@@ -1,3 +1,4 @@
+import {setPromotionArenaStyle} from "../db/promotion-arena-style.js";
 import {setPromotionHouseStyle} from "../db/promotion-house-style.js";
 import {acceptCareerMove} from "../db/voluntary-career-moves.js";
 import {changeDojoPlace,readDevelopmentalDojo} from "../db/developmental-dojo.js";
@@ -112,6 +113,11 @@ export async function setPromotionHouseStyleAsActor(context:WorldApiContext,
  input:WorldMutationInput&{promotionId:string;style:unknown}){
  validate(context.actor.playerId,"actor");validateMutation(input);validate(input.promotionId,"promotion");
  return setPromotionHouseStyle(context.pool,{...input,playerId:context.actor.playerId});
+}
+export async function setPromotionArenaStyleAsActor(context:WorldApiContext,
+ input:WorldMutationInput&{promotionId:string;style:unknown}){
+ validate(context.actor.playerId,"actor");validateMutation(input);validate(input.promotionId,"promotion");
+ return setPromotionArenaStyle(context.pool,{...input,playerId:context.actor.playerId});
 }
 export async function dojoAsActor(context:WorldApiContext,worldId:string,promotionId:string){
  validate(worldId,"World");validate(promotionId,"promotion");validate(context.actor.playerId,"actor");

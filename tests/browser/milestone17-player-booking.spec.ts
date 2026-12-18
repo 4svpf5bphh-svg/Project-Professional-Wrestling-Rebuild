@@ -1,4 +1,4 @@
-import {revealAllOwnedResults} from "../fixtures/reveal-results.js";
+import {revealAllOwnedResults,startArena} from "../fixtures/reveal-results.js";
 import {mkdir,writeFile} from "node:fs/promises";
 import {resolve} from "node:path";
 import {randomUUID} from "node:crypto";
@@ -134,17 +134,29 @@ test("A3 signed booking, TV and PPV Ringside",async({browser})=>{
    await capture("signed-home");
    await action(page,/^Read Ascension/).click();
    const view=page.locator(".ppw-results");
-   await expect(action(view,"Reveal next segment")).toBeVisible();
+   await expect(action(view,"Start show")).toBeVisible();
    await expect(view.locator(".ppw-result-entry")).toHaveCount(0);
    await capture("signed-ringside");
    const before=host.samples.length;
-   await action(view,"Reveal next segment").click();
+   await startArena(view,async label=>{
+    const target=view.locator(label==="arena"?".cinematic":".bill");
+    await expect(target.locator("canvas")).toBeVisible();
+    if(label==="arena")await expect(target).toContainText("Crown Pavilion");
+    await target.evaluate(node=>node.scrollIntoView({block:"center",behavior:"instant"}));
+    await capture(label);
+   });
+   await action(view,"Reveal result").click();
    await expect(view.locator(".ppw-result-competitor[data-winner]")).toContainText("Kurt Angle");
    await expect(action(view,"After the Bell")).toBeVisible();
+   await expect(view.locator(".ppw-result-story .ppw-result-lineup")).toHaveCount(0);
+   await expect(view.locator(".meter .number")).toHaveText(/^[0-9.]+ \/ 100$/);
+   await expect(view.locator(".charging,.moment")).toHaveCount(0);
+   await view.locator(".bill").evaluate(node=>node.scrollIntoView({block:"center",behavior:"instant"}));
+   await capture("revealed");
    expect(host.samples.slice(before).filter(sample=>sample.path.includes("results-commentary")).length)
     .toBeLessThanOrEqual(1);
    await action(view,/PPV The Lottery/).click();
-   await expect(action(view,"Reveal next segment")).toBeVisible();
+   await expect(action(view,"Start show")).toBeVisible();
    await revealAllOwnedResults(view);
    await expect(view.locator(".ppw-result-competitor[data-winner]")).toContainText("Will Ospreay");
    await page.reload();
@@ -154,7 +166,7 @@ test("A3 signed booking, TV and PPV Ringside",async({browser})=>{
    await visit(rival,"home");
    await rival.reload();
    await action(rival,/^Read Atlas Live/).click();
-   await expect(action(rival,"Reveal next segment")).toBeVisible();
+   await expect(action(rival,"Start show")).toBeVisible();
    await expect(rival.locator(".ppw-result-entry")).toHaveCount(0);
    await visit(page,"contracts");
    await expect(page.getByRole("heading",{name:"Contract Desk"})).toBeVisible();

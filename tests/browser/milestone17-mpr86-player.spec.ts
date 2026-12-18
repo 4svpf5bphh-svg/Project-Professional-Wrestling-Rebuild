@@ -1,3 +1,4 @@
+import {revealOwnedEntry,revealAllOwnedResults} from "../fixtures/reveal-results.js";
 import {randomUUID} from "node:crypto";
 import {mkdir} from "node:fs/promises";
 import {resolve} from "node:path";
@@ -116,10 +117,10 @@ test("signed promoter books TV and reads the first show through Tape Library",as
   await expect(page.getByRole("heading",{name:"THE TAPE LIBRARY"})).toBeVisible();
   await page.getByRole("button",{name:/Ascension/}).first().tap();
   const reveal=b("Reveal next segment");
-  await reveal.tap();
+  await revealOwnedEntry(page);
   await expect(reveal).toBeVisible();
   expect(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)!).done,guideKey)).toBe(false);
-  await reveal.tap();
+  await revealOwnedEntry(page);
   await expect(b("After the Bell")).toBeVisible();
   if(!released)expect(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)!).done,guideKey)).toBe(true);
   // Restore an older guide record with an already fully revealed report.
@@ -146,8 +147,7 @@ test("signed promoter books TV and reads the first show through Tape Library",as
   await advance();
   await go("results");
   await page.getByRole("button",{name:/The Lottery/}).first().tap();
-  await expect(reveal).toBeVisible();
-  for(let i=0;i<20&&await reveal.isVisible();i++)await reveal.tap();
+  await revealAllOwnedResults(page);
   await b("After the Bell").tap();
   const pressStart=host.samples.length;
   await b("Start press conference").tap();

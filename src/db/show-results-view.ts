@@ -1,3 +1,5 @@
+import {arenaSnapshot,certifiedCosmeticSql} from "./arena-snapshot.js";
+import type {ArenaSnapshot} from "../domain/arena-style.js";
 import {performedAngleStakes,type BroadcastAngleStakes} from "../domain/broadcast-stakes.js";
 import type {RightHandCharacter} from "../domain/right-hand.js";
 import {hasRightHandResultsSql} from "./right-hand.js";
@@ -83,6 +85,7 @@ export interface CompletedWeekShow{
 }
 type ShowCareerBreakthrough={personId:string;name:string;slotId:string};
 export interface CompletedShowView {
+ arenaSnapshot?:ArenaSnapshot;
  pressProgress?:{answered:number;dismissed:boolean};
  broadcastDate?:string;
  showId:string;year:number;week:number;crowdResponse:number;
@@ -125,7 +128,7 @@ export async function readCompletedShowView(
  if(!Object.values(input).every(x=>typeof x==="string"&&x.trim()&&x.length<=200))
   throw new Error("Invalid results scope");
  return withSqlClient(pool,async tx=>{
-  const rows=await tx.query<{receipt_json:unknown;show_name:string|null;
+  const rows=await tx.query<{receipt_json:unknown;arena_snapshot:unknown;show_name:string|null;
     press_progress?:CompletedShowView["pressProgress"]|null;
     booking_class:"REGULAR"|"PREMIUM";results_skin:string|null;broadcast_package:string|null;
     event_poster_style:string|null;custom_poster:CustomPpvPoster|null;
@@ -145,7 +148,8 @@ export async function readCompletedShowView(
     week_shows:CompletedWeekShow[]|null;has_right_hand_review:boolean|null;
     assistant_character:RightHandCharacter|null;instructed_expiries:CompletedShowView["instructedExpiries"]|null;
     weekly_threads:{story:WeeklyStory;copy:unknown}[]|null}>(`
-   SELECT c.receipt_json,d.show_name,d.booking_class,skin.style AS results_skin,
+   SELECT c.receipt_json,d.show_name,d.booking_class,c.arena_snapshot,
+    ${certifiedCosmeticSql("skin")} AS results_skin,
     ${publishedOnly?`CASE WHEN d.booking_class='PREMIUM' THEN (
      SELECT jsonb_build_object('answered',count(*) FILTER(WHERE a.question_id<>'DISMISSED'),
       'dismissed',coalesce(bool_or(a.question_id='DISMISSED'),false))
@@ -170,10 +174,10 @@ export async function readCompletedShowView(
        AND event.payload->>'promotionId'=$3 AND event.payload->>'ownerPlayerId'=$2
       ORDER BY person.name,person.person_id LIMIT 4
      ) departure) END`:"NULL"} AS instructed_expiries,
-    series_art.style AS event_poster_style,
+    ${certifiedCosmeticSql("poster")} AS event_poster_style,
     CASE WHEN custom_art.asset_id IS NOT NULL
      THEN jsonb_build_object('id',custom_art.asset_id,'fit',custom_art.fit) END AS custom_poster,
-    bpack.style AS broadcast_package,
+    ${certifiedCosmeticSql("package")} AS broadcast_package,
     CASE WHEN shared.show_id IS NULL THEN identity.name ELSE anchor.name||' & '||partner.name END AS promotion_name,
     economics.audience_format,economics.tv_household_rating::text,
     economics.estimated_viewers::text,economics.ppv_buys::text,
@@ -605,13 +609,15 @@ export async function readCompletedShowView(
    if(angle.segmentContext&&stakes)angle.segmentContext.stakes=stakes;
   }
   entries.sort((a,b)=>a.position-b.position);
+  const arena=arenaSnapshot(rows[0]!.arena_snapshot);
   const show:CompletedShowView={showId:input.showId,year:receipt.year,week:receipt.week,
    ...(rows[0]!.has_right_hand_review?{hasRightHandReview:true}:{}),
-   promotionName:rows[0]!.promotion_name,broadcastPackage:rows[0]!.broadcast_package,
+   ...(arena?{arenaSnapshot:arena}:{}),
+   promotionName:arena?.promotionName??rows[0]!.promotion_name,broadcastPackage:rows[0]!.broadcast_package,
    ...(rows[0]!.press_progress?{pressProgress:rows[0]!.press_progress}:{}),
    eventPosterStyle:rows[0]!.booking_class==="PREMIUM"?rows[0]!.event_poster_style:null,
    ...(rows[0]!.custom_poster?{customPoster:{...rows[0]!.custom_poster,promotionId:input.promotionId}}:{}),
-   showName:rows[0]!.show_name??(rows[0]!.booking_class==="PREMIUM"?
+   showName:arena?.showName??rows[0]!.show_name??(rows[0]!.booking_class==="PREMIUM"?
     "Premium event":"Weekly show"),bookingClass:rows[0]!.booking_class,
    crowdResponse:receipt.crowdResponse,
    audience:rows[0]!.audience_format==="TV"?{format:"TV",

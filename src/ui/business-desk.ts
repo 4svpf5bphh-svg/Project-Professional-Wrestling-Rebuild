@@ -1,3 +1,5 @@
+import {arenaPreferences} from "./arena-preferences.js";
+import type {ArenaStyle} from "../domain/arena-style.js";
 import {mountRatingsChallenges,type RatingsChallengePort} from "./ratings-challenge.js";
 import {compareTouringStrategies} from "../domain/touring-forecast.js";
 import {productionCards,touringCards} from "./event-comparisons.js";
@@ -41,6 +43,7 @@ export interface BusinessPort{
  signCommercial?(input:{requestId:string;expectedRevision:number;offerCode:string}):Promise<unknown>;
  setFeaturedAct?(input:{personId:string|null;requestId:string;expectedRevision:number}):Promise<unknown>;
  requestBroadcastDay?(input:{requestId:string;expectedRevision:number;dealId:string;requestedDay:number}):Promise<unknown>;
+ setArenaStyle?(input:{style:ArenaStyle;requestId:string;expectedRevision:number}):Promise<unknown>;
  setHouseStyle?(input:{style:HouseStyle;requestId:string;expectedRevision:number}):Promise<unknown>;
  acceptCareerMove?(input:{targetPromotionId:string;requestId:string;expectedRevision:number;acceptMove:true}):Promise<unknown>;
  setBoardMandate?(input:{objective:BoardObjective|null;requestId:string;expectedRevision:number}):Promise<unknown>;
@@ -195,6 +198,18 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
   try{view=await port.load();error="";}
   catch(e){error=e instanceof Error?e.message:"Cannot load your finances";}
   finally{loading=false;draw();}
+ }
+ let arenaReceipt:{requestId:string;fingerprint:string}|undefined;
+ async function saveArenaStyle(style:ArenaStyle){
+  if(!view||!port.setArenaStyle)throw Error("Arena appearance cannot be updated.");
+  const current=view,expectedRevision=current.worldRevision;
+  const fingerprint=JSON.stringify([expectedRevision,style]);
+  if(arenaReceipt?.fingerprint!==fingerprint)arenaReceipt={fingerprint,requestId:crypto.randomUUID()};
+  const saved=await port.setArenaStyle({style,requestId:arenaReceipt.requestId,expectedRevision}) as {status:string;revision:number};
+  if(saved.status==="STALE")throw Error("The World changed. Refresh before saving your appearance.");
+  if(saved.status!=="APPLIED"&&saved.status!=="REPLAYED")throw Error("Save not confirmed. Try again.");
+  current.arenaStyle=style;
+  current.worldRevision=saved.revision;
  }
  async function saveHouseStyle(style:HouseStyle){
   if(!view||!port.setHouseStyle||styleBusy)return;
@@ -1237,6 +1252,8 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
      panel.append(total,save);
     }
     identityPage.append(panel);
+    if(port.setArenaStyle)identityPage.append(arenaPreferences({name:view.name,style:view.arenaStyle,
+     disabled:view.phase!=="OPEN",save:saveArenaStyle}));
    }
    if(view.philosophy){
     const profile=view.philosophy;

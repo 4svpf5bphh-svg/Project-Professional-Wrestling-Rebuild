@@ -1,3 +1,4 @@
+import {venuePreview} from "./arena-preferences.js";
 import {showProgramme} from "../domain/show-delivery.js";
 import {seriesNight} from "../domain/show-calendar.js";
 import {appendRightHand} from "./right-hand.js";
@@ -37,6 +38,7 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
  let bookRoutePending=bookThisWeek;
  let focusTarget=initialTarget;
  let data:PlannerView|null=null,error="",busy=false,editing:PlannerWeek|null=null;
+ let arenaAngle=2;
  let productionLevel:ProductionLevel="STANDARD";
  let selectedDraft="",marketId="",venueId="",day=5,strategy:PlanWeekInput["ticketStrategy"]="STANDARD";
  let selectedSeriesId="";
@@ -675,6 +677,11 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
    }
    production.value=productionLevel;
    production.onchange=()=>{productionLevel=production.value as ProductionLevel;draw();};
+   const preview=currentVenue?venuePreview({
+    name:data.promotionName,event:planned?.showName??selected?.name??(premium?"Premium event":"Weekly show"),
+    style:data.arenaStyle,level:productionLevel,venueId:currentVenue.venueId,capacity:currentVenue.capacity,
+    angle:arenaAngle,changeAngle:index=>{arenaAngle=index;}
+   }):undefined;
    const finance=node("section","","ppw-planner-event-finance");
    const economics=data.eventFinance;
    if(economics&&currentVenue&&data.homeMarketId){
@@ -689,6 +696,7 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
     const showComparison=()=>{
      const open=[...finance.querySelectorAll<HTMLDetailsElement>("details")].map(detail=>detail.open);
      const current=quote(currentVenue,strategy);
+     preview?.setAttendance(current.attendance);
      finance.replaceChildren(node("h3","Box office estimate"),
       node("p","Before the cast is booked. This uses local ticket demand and base costs. Cast, staff savings and rival shows can change the result."));
      if(premium)finance.append(node("p",(recentPremiumEvents?
@@ -741,6 +749,7 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
     ticket.onchange=()=>{strategy=ticket.value as typeof strategy;showComparison();};
    }else ticket.onchange=()=>{strategy=ticket.value as typeof strategy;};
    form.append(node("label","Ticket strategy"),ticket,node("label","Show production"),production);
+   if(preview)form.append(preview.root);
    if(finance.hasChildNodes())form.append(finance);
    const savePlan=button(busy?"Saving…":"Save show",()=>void save(),busy);
    savePlan.dataset.ppwAction="primary";

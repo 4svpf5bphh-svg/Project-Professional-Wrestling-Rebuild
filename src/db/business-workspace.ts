@@ -81,7 +81,7 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
     lastBonus?:number|null;lastSlotChange:number|null;baselineReach:number|null;mandateTarget?:number|null;mandateProgress?:BroadcasterMandate|null;
     regularSchedule:{cadenceWeeks:number;anchorWeek:number}[]|null}[];
    commercial_bids:CommercialMarketReceipt[];mandate_cancellation:string|null;
-   house_style?:HouseStyleTransition|null;booking_philosophy?:Philosophy|null;
+   arena_style?:import("../domain/arena-style.js").ArenaStyle|null;house_style?:HouseStyleTransition|null;booking_philosophy?:Philosophy|null;
    sporting_goal:{kind:SportingGoalKind;startWeekIndex:number;targetWeeks:number;completedWeeks:number}|null;
    human_ratings:HumanRatingsRivalry[]|null;
    world_partner_claims:{offerCode:string;promotionId:string;promotionName:string;
@@ -93,7 +93,7 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
     ${rightHandColumn("w","p.promotion_id","$2","'FINANCE'")},(w.preparation_week IS NOT NULL OR ${sharedManagerMarketSql}) AS shared,p.name,p.tier,p.cash::text,p.debt::text,
     (SELECT k.style FROM ppw_kp_promotion_styles k WHERE k.world_id=p.world_id
      AND k.promotion_id=p.promotion_id AND k.player_id=$2) AS kp_style,
-     p.media_reach,p.house_style,p.booking_philosophy,
+     p.media_reach,p.arena_style,p.house_style,p.booking_philosophy,
      (SELECT market.name FROM ppw_markets market
       WHERE market.world_id=p.world_id
        AND market.market_id=p.home_market_id) AS home_market_name,
@@ -534,6 +534,7 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
    competition:w.cp??null,
    ...(w.human_ratings?.length?{humanRatings:w.human_ratings}:{}),
    kpBrandStyle:w.kp_style,creativeIdentity,
+   ...(w.arena_style?{arenaStyle:w.arena_style}:{}),
    ...(w.house_style?{houseStyle:{current:effectiveHouseStyle(w.house_style,now),target:w.house_style.target,
     weeksRemaining:Math.max(0,w.house_style.week+HOUSE_STYLE_WEEKS-now)}}:{}),
    ...(w.booking_philosophy?{philosophy:w.booking_philosophy}:{}),

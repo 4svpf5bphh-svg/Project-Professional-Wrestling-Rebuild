@@ -4,7 +4,10 @@ import {randomUUID} from "node:crypto";
 import {postgresPool} from "../src/db/postgres.js";
 import {withWorldTransaction} from "../src/db/transaction.js";
 import {createWorld,addPromotion} from "../src/db/world-operations.js";
-import {recordCompletedShow} from "../src/db/completed-show-results.js";
+import {readCompletedShowView} from "../src/db/show-results-view.js";
+import {readCompletedShowArchive} from "../src/db/completed-show-archive.js";
+import {DEFAULT_ARENA_STYLE} from "../src/domain/arena-style.js";
+import {recordCompletedShowInTransaction,recordCompletedShow} from "../src/db/completed-show-results.js";
 import type {CompletedShowReceipt} from "../src/domain/completed-show-receipt.js";
 const url=process.env.PPW_NEON_TEST_URL;
 test("completed show is atomic, retry-safe and conflict-safe in PostgreSQL",
@@ -133,5 +136,55 @@ test("World certification requires a no-winner finish to match its submitted boo
     await tx.query(`DELETE FROM ${table} WHERE world_id=$1`,[worldId]);
    }
   }).finally(()=>db.close());
+ }
+});
+
+test("certified presentation survives edits and retries, remains controller scoped and cannot grant KP",{
+ skip:!url?"No disposable PostgreSQL":false,
+},async()=>{
+ const db=postgresPool(url!,1),tx=await db.pool.connect();
+ // Pin every operation to the same rolled-back test transaction.
+ const pool={async connect(){return {...tx,release(){}};}};
+ const worldId="arena-"+randomUUID(),playerId=randomUUID(),promotionId="p",showId="s";
+ const scope={worldId,playerId,promotionId,showId};
+ const receipt:CompletedShowReceipt={worldId,promotionId,showId,year:1,week:1,
+  resolutionId:"one",crowdResponse:75,matches:[],
+  segments:[{slotId:"a",position:0,kind:"PROMO",outcome:"HAPPENS",crowdResponse:75}]};
+ try{
+  await tx.query("BEGIN",[]);
+  await createWorld(tx,{id:worldId,name:"Presentation",seed:1,rulesetVersion:"test"});
+  await addPromotion(tx,worldId,{id:promotionId,name:"Original",tier:"LOCAL"});
+  await tx.query("INSERT INTO ppw_players(player_id) VALUES($1)",[playerId]);
+  await tx.query("INSERT INTO ppw_memberships(world_id,player_id,status) VALUES($1,$2,'ACTIVE')",[worldId,playerId]);
+  await tx.query("INSERT INTO ppw_promotion_controls(world_id,player_id,promotion_id) VALUES($1,$2,$3)",
+   [worldId,playerId,promotionId]);
+  await tx.query("INSERT INTO ppw_kp_broadcast_packages(player_id,style) VALUES($1,'RENEGADE_TV')",[playerId]);
+  await tx.query("INSERT INTO ppw_kp_entitlements(player_id,sku) VALUES($1,'BROADCAST_RENEGADE_TV')",[playerId]);
+  await tx.query("INSERT INTO ppw_venues(world_id,venue_id,name,capacity) VALUES($1,'v','Town Hall',450)",[worldId]);
+  await tx.query(`INSERT INTO ppw_booking_drafts
+   (world_id,draft_id,promotion_id,year,week,status,show_day,show_name,venue_id,production_level)
+   VALUES($1,$2,$3,1,1,'SUBMITTED',3,'First Night','v','LEAN')`,[worldId,showId,promotionId]);
+  await tx.query(`INSERT INTO ppw_card_slots(world_id,draft_id,slot_id,position,kind,payload)
+   VALUES($1,$2,'a',0,'SEGMENT','{"kind":"PROMO","outcome":"HAPPENS","participants":[]}'::jsonb)`,[worldId,showId]);
+  await tx.query("UPDATE ppw_worlds SET phase='RESOLVING' WHERE world_id=$1",[worldId]);
+  assert.equal(await recordCompletedShowInTransaction(tx,receipt),"RECORDED");
+  await tx.query("UPDATE ppw_promotions SET name='Later',arena_style=$2::jsonb WHERE world_id=$1",
+   [worldId,JSON.stringify({...DEFAULT_ARENA_STYLE,mat:2})]);
+  await tx.query("UPDATE ppw_venues SET capacity=500 WHERE world_id=$1",[worldId]);
+  await tx.query("DELETE FROM ppw_kp_broadcast_packages WHERE player_id=$1",[playerId]);
+  assert.equal(await recordCompletedShowInTransaction(tx,receipt),"IDENTICAL_RETRY");
+  await assert.rejects(readCompletedShowView(pool,scope,true),/unavailable/);
+  await tx.query("UPDATE ppw_worlds SET phase='OPEN' WHERE world_id=$1",[worldId]);
+  const show=await readCompletedShowView(pool,scope,true);
+  assert.equal(show.promotionName,"Original");
+  assert.deepEqual(show.arenaSnapshot,{version:1,venueId:"v",venueName:"Town Hall",capacity:450,
+   productionLevel:"LEAN",style:DEFAULT_ARENA_STYLE,promotionName:"Original",showName:"First Night"});
+  assert.equal(show.broadcastPackage,"RENEGADE_TV");
+  assert.equal((await readCompletedShowArchive(pool,scope)).items[0]!.promotionName,"Original");
+  await assert.rejects(readCompletedShowView(pool,{...scope,playerId:"other"},true),/unavailable/);
+  await tx.query("DELETE FROM ppw_kp_entitlements WHERE player_id=$1",[playerId]);
+  assert.equal((await readCompletedShowView(pool,scope,true)).broadcastPackage,null);
+ }finally{
+  await tx.query("ROLLBACK",[]);tx.release();await db.close();
  }
 });

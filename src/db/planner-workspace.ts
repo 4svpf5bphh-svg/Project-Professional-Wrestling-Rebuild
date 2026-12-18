@@ -69,6 +69,7 @@ export interface ActiveProgrammeOutline {programmeId:string;name:string}
 export interface PlannerView {
  rightHand?:import("../domain/right-hand.js").RightHandBrief;
  promotionId?:string;customPosterUploads?:boolean;annualPosters?:AnnualPosterAttachment[];confirmedPremium?:AnnualPosterEdition[];
+ arenaStyle?:import("../domain/arena-style.js").ArenaStyle;
  worldName:string;promotionName:string;year:number;week:number;
  worldRevision:number;canEdit:boolean;creativeOutline:CreativeWeekOutline[];
  activeProgrammes:ActiveProgrammeOutline[];homeMarketId:string|null;eventPosterStyle?:string|null;broadcastPackage?:string|null;
@@ -85,7 +86,7 @@ function checkScope(s:PlannerScope){
 }
 const weekIndex=(year:number,week:number)=>(year-1)*52+week-1;
 function dateAt(index:number){return {year:Math.floor(index/52)+1,week:index%52+1};}
-type Owner={world_name:string;promotion_name:string;year:number;week:number;
+type Owner={arena_style?:PlannerView["arenaStyle"]|null;world_name:string;promotion_name:string;year:number;week:number;
  revision:string|number;booking_open:boolean;cadence:number;
  premium_plan_start_year:number;annual_plans:unknown;annual_posters?:AnnualPosterAttachment[];
  major_interval:number|null;home_market_id:string|null;event_poster:string|null;
@@ -98,7 +99,7 @@ type Owner={world_name:string;promotion_name:string;year:number;week:number;
 async function owner(tx:SqlRows,s:PlannerScope,includeSharedEvent=false):Promise<Owner>{
  checkScope(s);
  const rows=await tx.query<Owner>(`
- SELECT w.name AS world_name,p.name AS promotion_name,w.year,w.week,
+ SELECT w.name AS world_name,p.name AS promotion_name,p.arena_style,w.year,w.week,
   w.revision,(w.phase IN ('OPEN','UPDATING') AND w.next_lock_at>clock_timestamp()) AS booking_open,
   p.event_cadence_weeks AS cadence,w.major_event_interval_weeks AS major_interval,
   w.premium_plan_start_year,p.creative_outline,
@@ -347,6 +348,7 @@ export async function readSixWeekPlanner(pool:TransactionPool,s:PlannerScope):Pr
    yearly.set(year,[]);
  return {
   ...rightHandView(owned.right_hand),
+  ...(owned.arena_style?{arenaStyle:owned.arena_style}:{}),
   worldName:owned.world_name,promotionName:owned.promotion_name,promotionId:s.promotionId,
   annualPosters:owned.annual_posters??[],
   confirmedPremium:confirmed.flatMap(plan=>plan.events.map(event=>({

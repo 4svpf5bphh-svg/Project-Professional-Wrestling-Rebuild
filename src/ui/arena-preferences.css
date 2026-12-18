@@ -1,0 +1,26 @@
+.ppw-arena-editor,.ppw-arena-preview{min-width:0;max-width:100%;box-sizing:border-box}
+.ppw-arena-editor fieldset{border:0;margin:0;padding:0;min-width:0}
+.ppw-arena-preview{width:min(100%,540px);margin:10px auto;grid-column:1/-1}
+.ppw-arena-preview small{display:block;text-align:center;color:#b3c9df;font-size:12px;margin-top:6px}
+.ppw-arena-screen{aspect-ratio:16/9;background:#061321;border-radius:12px;overflow:hidden;display:grid;place-items:center}
+.ppw-arena-screen canvas{display:block;width:100%;height:auto}
+.ppw-arena-cameras,.ppw-arena-fields,.ppw-arena-actions,.ppw-arena-presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.ppw-arena-cameras{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.ppw-arena-cameras button,.ppw-arena-actions button{padding-inline:2px;font-size:13px;min-width:0;overflow-wrap:anywhere}
+.ppw-arena-cameras button[aria-pressed=true]{background:#18435b;border-color:#8de8ff}
+.ppw-arena-actions button:disabled{opacity:.6}
+.ppw-arena-presets{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.ppw-arena-presets button{padding:4px;display:grid;place-items:center}
+.ppw-arena-presets button:before{content:"";display:block;width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--swatch-tone) 48%,var(--swatch-base) 49%)}
+.ppw-arena-presets button[aria-pressed=true]{outline:2px solid #fff;outline-offset:-3px}
+.ppw-arena-fields label{display:grid;gap:5px;font-size:13px;font-weight:700;min-width:0;align-content:end}
+.ppw-arena-fields select{width:100%;min-width:0;font-size:16px;color:#edf7ff;background:#0b1e2e;border:1px solid #49657d;border-radius:9px;min-height:44px}
+@media(min-width:520px){.ppw-arena-presets{grid-template-columns:repeat(8,minmax(0,1fr))}}
+#game .ppw-arena-cameras button.ppw-business-action,#game .ppw-arena-actions button.ppw-business-action{padding-inline:2px}
+#game .ppw-arena-cameras button.ppw-business-action[aria-pressed=true]{background:#18435b;border-color:#8de8ff}
+#game .ppw-arena-fields select{padding-inline:4px;font-weight:500}
+@media(max-width:389px){
+ #game .ppw-arena-cameras button.ppw-business-action{font-size:12px}
+ .ppw-arena-fields{grid-template-columns:minmax(0,1fr)}
+ .ppw-arena-fields label{grid-template-columns:34% minmax(0,1fr);align-items:center}
+}

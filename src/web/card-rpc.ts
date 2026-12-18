@@ -17,7 +17,7 @@ import {TOURNAMENT_FORMATS,type TournamentFormat} from "../domain/tournament-bra
 import {readSharedSupershow,changeSharedSupershow,sharedVenueChoices,sharedTitleChoices} from "../db/shared-supershow.js";
 import {readStrategicMedia,submitMediaPlay} from "../db/strategic-media.js";
 import {changeTalentPact,readTalentSharing,searchPartnerTalent} from "../db/talent-sharing.js";
-import {replyToBackstageCurveballAsActor,setStableRoleAsActor,setSportingGoalAsActor,dojoAsActor,changeDojoAsActor,acceptCareerMoveAsActor,setBoardMandateAsActor,setPromotionHouseStyleAsActor} from "../api/world-service.js";
+import {replyToBackstageCurveballAsActor,setStableRoleAsActor,setSportingGoalAsActor,dojoAsActor,changeDojoAsActor,acceptCareerMoveAsActor,setBoardMandateAsActor,setPromotionHouseStyleAsActor,setPromotionArenaStyleAsActor} from "../api/world-service.js";
 import {isFactionRole} from "../domain/faction-development.js";
 import {isHeritageRule} from "../domain/championship-heritage-rule.js";
 import {titleVacancyReasons} from "../db/championship-vacancies.js";
@@ -453,6 +453,8 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
  }
  if(method==="restructurePromotion")
   return restructurePromotionAsActor(context,{worldId,promotionId,requestId,expectedRevision});
+ if(method==="setArenaStyle")
+  return setPromotionArenaStyleAsActor(context,{worldId,promotionId,requestId,expectedRevision,style:p.style});
  if(method==="setHouseStyle")
   return setPromotionHouseStyleAsActor(context,{worldId,promotionId,requestId,expectedRevision,style:p.style});
  if(method==="changeDojo"){

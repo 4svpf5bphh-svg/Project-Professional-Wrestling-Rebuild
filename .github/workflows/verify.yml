@@ -1134,7 +1134,7 @@ jobs:
         env:
           PGPASSWORD: ppw_test
         run: |
-          for migration in db/migrations/025[1-7]_*.sql; do
+          for migration in db/migrations/025[1-8]_*.sql; do
             psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f "$migration"
             psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f "$migration"
           done
@@ -1400,6 +1400,8 @@ jobs:
             PPW_M8_EVIDENCE=test-results/mpr85 signed_webkit milestone17-mpr85-creative-management.spec.ts --grep "signed $journey"
           done
           PPW_M8_EVIDENCE=test-results/mpr86 signed_webkit milestone17-mpr86-player.spec.ts
+          PPW_M8_EVIDENCE=test-results/mpr117 signed_webkit milestone17-player-booking.spec.ts
+          PPW_M8_EVIDENCE=test-results/mpr117 signed_webkit milestone16-experience.spec.ts --grep "signed arena identities"
           PPW_M8_EVIDENCE=test-results/mpr9 signed_webkit milestone17-mpr9-invitations.spec.ts
       - name: Retain WebKit broadcast frames
         if: always()

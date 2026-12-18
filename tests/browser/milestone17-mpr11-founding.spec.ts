@@ -1,3 +1,4 @@
+import {revealOwnedEntry} from "../fixtures/reveal-results.js";
 import {ratingsChallengePreview} from "../../src/domain/ratings-challenge.js";
 import {advancePlaytestWeek} from "../../src/db/manual-playtest-week.js";
 import {randomUUID} from "node:crypto";
@@ -539,7 +540,7 @@ test("founding offices compete for partners and use all three guest dates",async
    await loser.page.locator(".ppw-home-recent-show:not([data-ppw-upcoming-show])").first().click();
    await expect(loser.page.getByRole("heading",{name:"Show Results"})).toBeVisible();
    await expect(loser.page.locator(".ppw-result-entry")).toHaveCount(0);
-   await loser.page.getByRole("button",{name:"Reveal next segment"}).click();
+   await revealOwnedEntry(loser.page);
    await expect(loser.page.locator(".ppw-result-entry")).toHaveCount(1);
    await capture(loser.page,"revealed-live-results-"+loser.page.viewportSize()!.width);
    await page.goto(host.origin+"/#/news");

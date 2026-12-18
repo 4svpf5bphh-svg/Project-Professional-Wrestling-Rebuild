@@ -1,3 +1,4 @@
+import {arenaBroadcast} from "./arena-broadcast.js";
 import {broadcastAngleStakesLine} from "../domain/broadcast-stakes.js";
 import {labelPressAction} from "./press-progress.js";
 import {rightHandHeading} from "./right-hand.js";
@@ -87,15 +88,18 @@ function entryIcon(entry:ShowResultEntry){
  return "✦";
 }
 /** The results show audited portraits; the running-order editor stays small. */
-function matchPortraits(entry:ShowResultEntry):HTMLElement|null{
- const sides=entry.matchContext?.sideParticipants;
- if(entry.type!=="MATCH"||!sides?.length)return null;
+function matchPortraits(entry:ShowResultEntry,conceal=false):HTMLElement|null{
+ const ctx=entry.segmentContext;
+ const people=ctx?[...ctx.actorNames.map((name,i)=>({name,personId:entry.actorIds[i]!})),
+  ...(ctx.targetPresence==="ON_SCREEN"?ctx.targetNames.map((name,i)=>({name,personId:entry.targetIds[i]!})):[])]:[];
+ const sides=entry.type==="MATCH"?entry.matchContext?.sideParticipants:people.map(person=>[person]);
+ if(!sides?.length)return null;
  const strip=node("div","ppw-result-lineup");
- strip.setAttribute("aria-label","Match competitors");
+ strip.setAttribute("aria-label",ctx?"On screen":"Match competitors");
  if(sides.length>=3&&sides.every(side=>side.length===1))strip.dataset.individualField="true";
  if(sides.length===2&&sides.some(side=>side.length>1))strip.dataset.teamField="true";
  for(const [index,side] of sides.slice(0,4).entries()){
-  if(index&&strip.dataset.individualField!=="true"){
+  if(!ctx&&index&&strip.dataset.individualField!=="true"){
    const versus=node("span","ppw-result-vs","VS");
    versus.setAttribute("aria-hidden","true");strip.append(versus);
   }
@@ -111,11 +115,12 @@ function matchPortraits(entry:ShowResultEntry):HTMLElement|null{
    photoWell.append(fallback);
    const photo=createWrestlerPortrait(person.name,140,person.personId);
    if(photo){
-    photo.addEventListener("load",()=>{fallback.hidden=true;});
+    photo.style.opacity="0";
+    photo.addEventListener("load",()=>{fallback.hidden=true;photo.style.opacity="1";});
     photo.addEventListener("error",()=>{photo.remove();fallback.hidden=false;});
     photoWell.append(photo);
    }
-   if(entry.matchContext?.winnerNames.includes(person.name)){
+   if(!conceal&&entry.matchContext?.winnerNames.includes(person.name)){
     competitor.dataset.winner="true";
     photoWell.append(node("small","ppw-pulse-winner","WINNER"));
    }
@@ -153,7 +158,7 @@ function angleThermometer(score:number){
   node("span","ppw-segment-score-detail","Certified angle execution · "+score.toFixed(2)+" / 5 · "+warmth.description));
  wrap.append(tube,words);return wrap;
 }
-function renderCertifiedEntry(entry:ShowResultEntry,show:CompletedShowView,cinematicScope?:CinematicScope){
+function renderCertifiedEntry(entry:ShowResultEntry,show:CompletedShowView,cinematicScope?:CinematicScope,broadcast=false){
  const review=reviewCompletedEntry(entry,show.showId,false);
  const details=document.createElement("details");
  details.className="ppw-result-entry "+(entry.type==="MATCH"?
@@ -164,7 +169,7 @@ function renderCertifiedEntry(entry:ShowResultEntry,show:CompletedShowView,cinem
  const meta=node("span","ppw-result-meta");
  append(meta,node("span","ppw-result-category",
   entryIcon(entry)+"  "+review.tag.toUpperCase()),
-  node("span","ppw-result-meter",String(Math.round(entry.crowdResponse))+" / 100 crowd response"));
+  ...(!broadcast?[node("span","ppw-result-meter",String(Math.round(entry.crowdResponse))+" / 100 crowd response")]:[]));
  if(entry.matchContext?.isMainEvent)
   append(meta,node("span","ppw-result-main-event","MAIN EVENT"));
  if(entry.fallout?.ratingStars!==undefined){
@@ -188,14 +193,14 @@ function renderCertifiedEntry(entry:ShowResultEntry,show:CompletedShowView,cinem
  const trail=node("span","ppw-result-trail",
   "CARD "+String(entry.position+1)+"  ·  "+finishLabel(entry));
  append(summary,meta,heading);
- const portraits=matchPortraits(entry);
+ const portraits=!broadcast&&entry.type==="MATCH"?matchPortraits(entry):null;
  if(portraits)summary.append(portraits);
  summary.append(trail);
  append(details,summary);
  const body=node("div","ppw-result-story");
  if(entry.type==="MATCH"){
   const winners=entry.matchContext?.winnerNames??[];
-  if(winners.length&&!portraits)body.append(node("p","ppw-result-verdict",
+  if(winners.length&&!portraits&&!(broadcast&&entry.matchContext?.sideParticipants?.length))body.append(node("p","ppw-result-verdict",
    winners.join(" & ")+(winners.length===1?" wins":" win")));
   else if(!winners.length&&(isNoWinnerMatchFinish(entry.outcome)||
    entry.outcome==="INJURY_STOPPAGE"&&entry.matchContext))
@@ -203,6 +208,7 @@ function renderCertifiedEntry(entry:ShowResultEntry,show:CompletedShowView,cinem
  }
  if(entry.type==="SEGMENT"&&typeof entry.segmentRatingStars==="number"){
   const thermometer=angleThermometer(entry.segmentRatingStars);
+  if(broadcast)thermometer?.querySelector(".ppw-pulse-thermometer-tube")?.remove();
   if(thermometer)body.append(thermometer);
  }
  const narrative=node("div","ppw-ringside-slot");
@@ -533,6 +539,9 @@ function renderResultsReport(root:HTMLElement,show:CompletedShowView,port:Result
   root.replaceChildren(top,intro,full,toTop);
   return;
  }
+ const arena=arenaBroadcast(show,matchPortraits);
+ const stage=node("div","ppw-arena-stage");
+ if(arena&&!skin&&!customArt&&!poster&&!opening.querySelector(".ppw-tv-frame"))arena.cover(opening);
  const progress=readRingsideProgress(cinematicScope,show.showId);
  const liveStatus=node("p","ppw-ringside-reveal-status");
  liveStatus.setAttribute("role","status");
@@ -545,7 +554,7 @@ function renderResultsReport(root:HTMLElement,show:CompletedShowView,port:Result
   revealProgress.max=Math.max(1,show.entries.length);
   revealProgress.setAttribute("aria-label","Segments revealed");
  }
- full.append(timeline,liveStatus,...(revealProgress?[revealProgress]:[]),revealActions);
+ full.append(timeline,stage,liveStatus,...(revealProgress?[revealProgress]:[]),revealActions);
  root.replaceChildren(top,...(related.childElementCount?[related]:[]),intro,sections,full,toTop);
  function updateEditorial(){
   if(!full.isConnected)return;
@@ -580,9 +589,10 @@ function renderResultsReport(root:HTMLElement,show:CompletedShowView,port:Result
   updateEditorial();
  }
  let count=0;
- function appendNext(){
+ function appendNext(first=false){
   const entry=show.entries[count]!;
-  const details=renderCertifiedEntry(entry,show,cinematicScope);
+  const details=renderCertifiedEntry(entry,show,cinematicScope,!!arena);
+  arena?.result(details,entry,finishLabel(entry),first);
   details.dataset.slotId=entry.slotId;
   const copy=commentary.copy?.slots[count];
   if(copy)renderSlotEditorial(details,copy,entry);
@@ -591,7 +601,7 @@ function renderResultsReport(root:HTMLElement,show:CompletedShowView,port:Result
   return details;
  }
  function complete(){
-  fullyRevealed=true;
+  intro.hidden=false;fullyRevealed=true;
   timeline.hidden=false;
   const main=show.entries.find(entry=>entry.type==="MATCH"&&entry.matchContext?.isMainEvent);
   const sides=main?.matchContext?.sides.filter(side=>side.length).map(side=>side.join(" & "));
@@ -617,7 +627,24 @@ function renderResultsReport(root:HTMLElement,show:CompletedShowView,port:Result
   liveStatus.textContent=count+" of "+show.entries.length+" segments revealed";
   if(revealProgress)revealProgress.value=count;
  }
+ let phase:"ready"|"arena"|"bill"="ready";
+ function present(){
+  if(!arena)return reveal(false);
+  if(!stage.isConnected)return;
+  if(!count&&phase==="ready"){
+   intro.hidden=true;phase="arena";next.textContent="Continue";
+   arena.start(stage,present);
+  }else{
+   phase="bill";next.textContent="Reveal result";
+   stage.replaceChildren(arena.upcoming(show.entries[count]!));
+  }
+  stage.scrollIntoView({block:"start",behavior:"instant"});
+ }
  function startProgressiveResults(){
+  if(phase==="bill"){
+   stage.replaceChildren();phase="ready";next.textContent="Reveal next segment";reveal(false);return;
+  }
+  if(phase==="arena")return present();
   const kind=show.bookingClass==="PREMIUM"?"PPV":show.audience?.format==="TV"?"TV":null;
   if(kind&&count===0&&cinematicScope&&show.bookingClass&&
    !readRingsideProgress(cinematicScope,show.showId).introHandled&&broadcastIntrosEnabled(cinematicScope,kind)){
@@ -625,17 +652,17 @@ function renderResultsReport(root:HTMLElement,show:CompletedShowView,port:Result
    const id=kind==="PPV"?premiumIntro(show.eventPosterStyle):televisionIntro(show.broadcastPackage);
    const played=playBroadcastIntro({id,promotion:show.promotionName??"PPW",
     show:show.showName??(kind==="PPV"?"Premium event":"Weekly show")},()=>{
-     if(full.isConnected)reveal(false);
+     if(full.isConnected)present();
     });
    if(played)return;
   }
-  reveal(false);
+  present();
  }
  function reveal(skip:boolean){
   let focus:HTMLElement|undefined;
   if(skip)while(count<show.entries.length)appendNext();
   else if(count<show.entries.length){
-   const details=appendNext();
+   const details=appendNext(true);
    focus=details.querySelector("summary")??details;
   }
   const completeShow=count===show.entries.length;
@@ -658,6 +685,7 @@ function renderResultsReport(root:HTMLElement,show:CompletedShowView,port:Result
   if(progress.full)port.onRead?.(show);
  }else{
   showProgress();
+  if(arena&&!count)next.textContent="Start show";
   next.hidden=show.entries.length===0;
   if(count>0)void readEditorial();
  }
