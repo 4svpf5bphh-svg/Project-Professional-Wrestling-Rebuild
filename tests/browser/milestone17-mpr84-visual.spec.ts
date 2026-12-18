@@ -90,12 +90,20 @@ test("signed phone review of the office and running order",async({page},info)=>{
   // A different, never-cached design must fall back when the artwork is missing.
   await withWorldTransaction(db.pool,tx=>tx.query("UPDATE ppw_kp_series_posters SET style='BLOOD_MOON' WHERE world_id=$1",[worldId]));
   await card("the-lottery");
-  const stock=page.locator(".ppw-card-show-identity .ppw-booking-event-art");
-  await expect(stock).toBeVisible();
-  const fallback=await stock.getAttribute("src");
+  const identity=page.locator(".ppw-card-show-identity");
+  const stock=identity.locator(".ppw-booking-event-art.ppw-standard-event-graphic[data-standard-variant='booking'][data-event-kind='ppv']");
+  const expectStandardPoster=async()=>{
+   await expect(stock).toBeVisible();
+   await expect(stock.locator(".ppw-seg-mini-badge")).toHaveText("PPV");
+   await expect(stock.locator(".ppw-seg-mini-mark")).toHaveText("CW");
+   await expect(identity).toContainText("The Lottery");
+   await expect(identity.locator("[data-poster], img.ppw-booking-event-art")).toHaveCount(0);
+   await expect(identity).not.toHaveAttribute("data-edition","true");
+  };
+  await expectStandardPoster();
   await withWorldTransaction(db.pool,tx=>tx.query("DELETE FROM ppw_kp_series_posters WHERE world_id=$1",[worldId]));
   await card("the-lottery");
-  await expect(stock).toHaveAttribute("src",fallback!);
+  await expectStandardPoster();
   await withWorldTransaction(db.pool,tx=>tx.query(`UPDATE ppw_contracts SET creative_control=CASE WHEN person_id='chris-sabin' THEN 'FULL_APPROVAL' ELSE 'CONSULTATION' END WHERE world_id=$1 AND person_id IN ('alex-shelley','chris-sabin')`,[worldId]));
   await saveComparisonCard(page,host.origin,worldId);
   await card("tv-1");

@@ -46,3 +46,7 @@ Scope: Owner feedback from the private two-player rehearsal (`Crown Pro` vs `Nex
   - Existing regression specs (`achievements`, `home-functional-dashboard`, `mpr5-rival-broadcasts`, `broadcast-packages`, `animated-event-posters`, `presentation-recovery`, `world-records`, `world-honours`): **30 passed, 0 failed**.
   - Signed live-PostgreSQL `milestone17-december-refinement.spec.ts`: **1 passed** (320/390/430/1280 px, confirming `#/records` has 0 `Promoter Relations` buttons).
   - New `tests/browser/mpr11-6-rehearsal-corrections.spec.ts`: **3 passed (320, 390, 430 px)** capturing 36 mobile PNGs under `docs/development/multiplayer-start/mpr11-6-evidence/` (all visually inspected; zero horizontal overflow, zero `/events/*.svg` fallback requests).
+
+## Hosted verification follow-up
+
+Hosted verification follow-up: Genesis passed at `04b550521f940f617be99a0fd977d1ec25d100fd` (run 50305849981); Verify rebuild (run 50305850011) failed in both Chromium and WebKit at the legacy signed booking poster test because the new HTML fallback has no image `src`. The targeted test now checks the standard booking PPV graphic, Crown Wrestling mark, event name and absence of premium or custom art both after failed premium artwork and after entitlement removal. Existing premium/custom image checks are retained. Hosted verification of the follow-up is pending; no production action.
