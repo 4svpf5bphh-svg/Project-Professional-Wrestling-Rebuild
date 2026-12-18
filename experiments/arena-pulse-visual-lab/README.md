@@ -1,3 +1,9 @@
+# Arena Pulse V5
+
+[Review notes and measurements](V5.md) · [Arena, game and results comparisons](v5-evidence/README.md) · [Static ZIP](preview/arena-pulse-v5.zip)
+
+Serve the extracted root over HTTP. Try **Arena Studio**, **Event Planner** and **Watch Show**. The ZIP carries V1–V4 unchanged. V5 has not been deployed. The earlier release notes below describe their original handovers.
+
 # Arena Pulse V4
 
 [Review the Blender arena experiment](V4.md) · [Matched images](v4-evidence/README.md) · [Static ZIP](preview/arena-pulse-v4.zip) · [Rebuild and verify](v4/BUILD.md)
