@@ -1,3 +1,9 @@
+# Arena Pulse V6
+
+[Broadcast review and integration plan](V6.md) · [Mobile and desktop gallery](v6-evidence/README.md) · [Standalone ZIP](preview/arena-pulse-v6.zip)
+
+Extract and serve the root over HTTP. Start in **Ringside**, then try **House style**, **Book**, **Tapes** and the **Reaction guide**. V6 is a standalone candidate. V1–V5 remain available under the V5 archive. The release notes below record their original handovers.
+
 # Arena Pulse V5
 
 [Review notes and measurements](V5.md) · [Arena, game and results comparisons](v5-evidence/README.md) · [Static ZIP](preview/arena-pulse-v5.zip)
