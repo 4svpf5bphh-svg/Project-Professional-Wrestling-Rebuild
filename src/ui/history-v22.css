@@ -71,11 +71,13 @@ html:is([data-ppw-screen=records],[data-ppw-screen=hall-of-fame],[data-ppw-scree
 #game .ppw-v22-rewards .ppw-trophy-item-title{display:flex;flex-direction:column-reverse;gap:5px}
 #game .ppw-v22-rewards .ppw-trophy-item-title strong{font:700 15px/1.25 system-ui;color:#edf5fb;overflow-wrap:break-word}
 #game .ppw-v22-rewards .ppw-trophy-item-title span{font:800 9px/1.2 system-ui;color:#edc989;letter-spacing:.08em}
-#game .ppw-v22-rewards .ppw-trophy-item-icon{border:1px solid #665d4c;background:#272d38;border-radius:9px;display:grid;place-items:center;width:37px;height:37px;color:#b4bfcd;font-size:22px;grid-row:1/4}
+#game .ppw-v22-rewards .ppw-trophy-item-icon{border:1px solid #665d4c;background:#272d38;border-radius:9px;display:grid;place-items:center;width:37px;height:37px;color:#b4bfcd;font-size:22px;grid-row:1/5;align-self:start}
 #game .ppw-v22-rewards .ppw-trophy-item-status{display:none}
-#game .ppw-v22-rewards .ppw-trophy-item-description{display:none}
+#game .ppw-v22-rewards .ppw-trophy-item-description{grid-column:2;font:400 12px/1.45 system-ui;color:#d6e2ef;margin:2px 0 3px;overflow-wrap:break-word}
 #game .ppw-v22-rewards .ppw-trophy-item-foot,#game .ppw-v22-rewards .ppw-trophy-progress{grid-column:2}
-#game .ppw-v22-rewards .ppw-trophy-item-foot{font:400 12px/1.4 system-ui;color:#c6d0df}
+#game .ppw-v22-rewards .ppw-trophy-item-foot{display:flex;align-items:baseline;gap:8px;font:400 12px/1.4 system-ui;color:#b8cbe0}
+#game .ppw-v22-rewards .ppw-trophy-item-foot strong{margin-left:auto}
+#game .ppw-v22-rewards .ppw-trophy-tile.is-earned .ppw-trophy-item-foot strong{color:#abf2d5}
 #game .ppw-v22-rewards .ppw-trophy-progress{height:6px;border-radius:5px;overflow:hidden;background:#344151}
 #game .ppw-v22-rewards .ppw-trophy-progress-fill{background:#d7b775}
 #game .ppw-v22-rewards .ppw-trophy-group-head,#game .ppw-v22-rewards .ppw-trophy-group>.ppw-trophy-muted{display:none}

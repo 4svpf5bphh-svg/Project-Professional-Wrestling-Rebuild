@@ -8,7 +8,7 @@ import {activateWorkspaceRoot} from "./workspace-root.js";
  */
 import type {ShowArchiveCursor,ShowArchivePage} from "../db/completed-show-archive.js";
 import {readRingsideProgress} from "./ringside-progress.js";
-import {eventArtworkSource} from "./event-artwork.js";
+import {createStandardEventGraphic} from "./standard-event-graphic.js";
 import {backToTop} from "./back-to-top.js";
 export interface ArchivePort{
  load(cursor:ShowArchiveCursor|null):Promise<ShowArchivePage>;
@@ -59,13 +59,13 @@ export async function mountResultsArchive(root:HTMLElement,port:ArchivePort){
      promotionName:show.promotionName??"",compact:true,completed:true});
     if(cover)art.append(cover);
     else{
-     const source=eventArtworkSource(title,show.promotionName??"",premium);
-     const fallback=document.createElement("img");
-     fallback.className="ppw-archive-art";fallback.alt="";
-     fallback.loading="lazy";fallback.decoding="async";
-     fallback.src=/\/custom-(weekly|premium)\.svg$/.test(source)?
-      "/branding/arena-pulse/home-arena.webp":source;
-     art.append(fallback);
+     art.append(createStandardEventGraphic({
+      eventName:title,
+      promotionName:show.promotionName??"PPW",
+      kind:premium?"PPV":"LIVE",
+      variant:"thumbnail",
+      period:{year:show.year,week:show.week},
+     }));
     }
     const info=el("span","ppw-archive-info");
     const caption=el("span","ppw-archive-week","Y"+show.year+" W"+show.week+

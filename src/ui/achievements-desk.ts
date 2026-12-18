@@ -3,7 +3,7 @@
  */
 import type {readPromoterAchievementWorkspace} from "../db/kayfabe-points.js";
 import {createPromoterPrestigeCrest} from "./promoter-prestige-crest.js";
-import {PROMOTER_ACHIEVEMENT_CATEGORIES,
+import {PROMOTER_ACHIEVEMENT_CATEGORIES,formatAchievementRecorded,
  type AchievementCategory,type AchievementTier,type PromoterAchievement}
  from "../domain/promoter-achievements.js";
 import "./achievements-desk.css";
@@ -46,9 +46,11 @@ function makeTrophy(a:PromoterAchievement,featured=false){
   el("span","ppw-trophy-item-status",a.earned?"EARNED":"TO EARN"));
  article.append(head,el("p","ppw-trophy-item-description",a.description));
  const foot=el("div","ppw-trophy-item-foot");
- foot.append(el("span","",a.earned?"Achievement unlocked":
-  a.progress.toLocaleString("en-GB")+" / "+a.target.toLocaleString("en-GB")+" "+a.unit),
-  el("strong","",a.earned?"✓":a.percent+"%"));
+ const summary=formatAchievementRecorded(a);
+ if(summary)foot.append(el("span","ppw-trophy-item-recorded",summary));
+ const indicator=el("strong","",a.earned?"✓":a.percent+"%");
+ if(a.earned)indicator.setAttribute("aria-label","Completed");
+ foot.append(indicator);
  article.append(foot);
  const track=el("div","ppw-trophy-progress");
  const fill=el("span","ppw-trophy-progress-fill");

@@ -89,7 +89,9 @@ export async function readCanonicalSegmentContextsInTransaction(
      turnTargetAlignment:p.turnTargetAlignment as AuthoredSegment["turnTargetAlignment"]}),
     ...(p.stableId===undefined?{}:{stableId:p.stableId as string}),
     ...(p.stableDecision===undefined?{}:{
-     stableDecision:p.stableDecision as AuthoredSegment["stableDecision"]})},participants);
+     stableDecision:p.stableDecision as AuthoredSegment["stableDecision"]}),
+    ...(p.vacatedChampionshipId===undefined?{}:{
+     vacatedChampionshipId:p.vacatedChampionshipId as string})},participants);
    segments.push(segment);
    for(const id of ids)allIds.add(id);
   }

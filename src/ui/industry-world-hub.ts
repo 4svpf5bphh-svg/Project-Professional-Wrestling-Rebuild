@@ -620,8 +620,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
    return action;
   };
   if(history){
-   const relation=port.promoterRelations?relationsAction("Promoter Relations"):undefined;
-   root.append(historyBar(()=>port.back?.(),view?.kpBalance,false,relation),
+   root.append(historyBar(()=>port.back?.(),view?.kpBalance,false),
     historyHero(active==="RECORDS"?"records":heritageTab==="HALL"?"hall":heritageTab==="MOMENTS"?"moments":"awards",true),
     historyTabs(active==="RECORDS"?"records":heritageTab==="HALL"?"hall-of-fame":heritageTab==="MOMENTS"?"world-moments":"annual-awards"));
   }
@@ -690,11 +689,12 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
       const details=el("div");
       const broadcasts=view.broadcasts;
       const identity=(p:typeof own)=>{
-       const side=el("div",""),brand=promotionBrand(p.name);
+       const side=el("div","ppw-public-company"),brand=promotionBrand(p.name);
        const image=fictionalPromotionLogoSources[brand.key]?createPromotionLogo(brand.key,90):null;
-       side.append(image??el("b","",brand.mark),el("strong","",p.name),
-        el("small","",p.isYours?"Your promotion · Human":p.humanControlled?"Human manager":"AI promotion"),
+       const meta=el("div","ppw-public-company-meta");
+       meta.append(el("small","",p.isYours?"Your promotion · Human":p.humanControlled?"Human manager":"AI promotion"),
         el("small","",p.homeMarket??"Base unpublished"));
+       side.append(image??el("b","",brand.mark),el("strong","ppw-public-company-name",p.name),meta);
        return side;
       };
       const showComparison=(rival:typeof own)=>{
@@ -715,8 +715,17 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
         const audience=last.audienceFormat==="TV"&&last.householdRating!=null?
          "TV · "+formatTvRating(last.householdRating)+" rating":last.audienceFormat==="PPV"&&last.ppvBuys!=null?
           "PPV · "+last.ppvBuys.toLocaleString("en-GB")+" buys":last.offAir?"Live event · Off air":last.audienceFormat===null?"Audience figures unavailable":"Audience pending";
-        details.append(el("small","ppw-industry-muted",last.showName+" · "+audience));
-        if(port.publicResults)details.append(btn("Read rival results",()=>void readRivalResult(rival.promotionId,last.showId)));
+        const resultRow=el("div","ppw-public-rival-result");
+        const showInfo=el("div","ppw-public-rival-show");
+        showInfo.append(el("strong","ppw-public-rival-show-name",last.showName),
+         el("small","ppw-industry-muted",audience));
+        resultRow.append(showInfo);
+        if(port.publicResults){
+         const readButton=btn("Read rival results",()=>void readRivalResult(rival.promotionId,last.showId));
+         readButton.classList.add("ppw-public-rival-action");
+         resultRow.append(readButton);
+        }
+        details.append(resultRow);
        }
       };
       if(rivals.length>1)comparison.append(createChoiceDialog("Human rival",rival.promotionId,
@@ -730,7 +739,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
       showComparison(rival);
       const link=el("a","","Compare territories ›") as HTMLAnchorElement;
       link.href="#/business-territories";
-      comparison.append(el("small","","12-week form · Only published results count."),link);
+      comparison.append(el("small","ppw-public-comparison-note","12-week form · Only published results count."),link);
       root.append(comparison);
      }
     }

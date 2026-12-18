@@ -357,7 +357,8 @@ function suggestion(o:Office,plan:Plan,r:Resources,automatic:boolean,creative?:C
  const guides=new Map<string,BookableCharacterManager>();
  const angles=rawAngles.map(angle=>{
   if(!includeManagers||angle.outcome!=="HAPPENS"||!characterManagerScene(angle.kind)||
-   angle.actorIds.length>=20||angle.scene?.purpose==="ANNOUNCE_TITLE_OPPORTUNITY")return angle;
+   angle.actorIds.length>=20||angle.scene?.purpose==="ANNOUNCE_TITLE_OPPORTUNITY"||
+   angle.scene?.purpose==="VACATE_CHAMPIONSHIP")return angle;
   const onScreen=[...angle.actorIds,...angle.targetPresence==="ON_SCREEN"?angle.targetIds:[]];
   const guide=o.managers?.find(p=>onScreen.includes(p.clientId)&&!onScreen.includes(p.personId)&&
    !angle.targetIds.includes(p.personId)&&!blocked.has(p.personId)&&p.creativeControl!=="FULL_APPROVAL"&&

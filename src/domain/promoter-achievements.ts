@@ -100,14 +100,40 @@ export type RivalryTrophyProgress=Partial<Record<RivalryTrophyKey,number>>;
 export interface PromoterAchievement{
  key:string;label:string;description:string;category:AchievementCategory;
  tier:AchievementTier;metric:AchievementMetric|RivalryTrophyKey;progress:number;target:number;
+ recorded?:number;
  earned:boolean;unit:string;percent:number;
+}
+const singularUnits:Record<string,string>={
+ shows:"show",
+ "premium events":"premium event",
+ "hot shows":"hot show",
+ "total fans":"total fan",
+ "4★ matches":"4★ match",
+ "4½★ matches":"4½★ match",
+ "5★ matches":"5★ match",
+ "on-screen segments":"on-screen segment",
+ "hot segments":"hot segment",
+ rivalries:"rivalry",
+ "concluded rivalries":"concluded rivalry",
+ "profitable shows":"profitable show",
+ "profitable premium events":"profitable premium event",
+ "title defences":"title defence",
+ "completed title reigns":"completed title reign"
+};
+export function formatAchievementRecorded(a:Pick<PromoterAchievement,"earned"|"category"|"progress"|"target"|"recorded"|"unit">):string{
+ if(!a.earned)return a.progress.toLocaleString("en-GB")+" / "+a.target.toLocaleString("en-GB")+" "+a.unit;
+ if(a.category==="MULTIPLAYER")return "";
+ const actual=typeof a.recorded==="number"&&Number.isFinite(a.recorded)&&a.recorded>=a.target?
+  Math.floor(a.recorded):a.progress;
+ const unit=actual===1?(singularUnits[a.unit]??a.unit):a.unit;
+ return "Recorded: "+actual.toLocaleString("en-GB")+" "+unit;
 }
 const weights:Record<AchievementTier,number>={FOUNDATION:1,SILVER:2,GOLD:4,ICON:7};
 export function derivePromoterAchievements(input:PromoterAchievementCounters,rivalry:RivalryTrophyProgress={}){
  const achievements:PromoterAchievement[]=PROMOTER_ACHIEVEMENT_DEFINITIONS.map(d=>{
   const raw=input[d.metric];
   const value=Number.isFinite(raw)?Math.max(0,Math.floor(raw)):0;
-  return {...d,earned:value>=d.target,progress:Math.min(value,d.target),
+  return {...d,earned:value>=d.target,progress:Math.min(value,d.target),recorded:value,
    percent:Math.min(100,Math.round(value/d.target*100))};
  });
  for(const [key,label,description,tier] of RIVALRY_TROPHIES){

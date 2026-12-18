@@ -73,7 +73,7 @@ import {programmeAngleIdeaStarter,programmeAngleCastStarter,
  programmeStoryLeadStarter}
  from "./programme-booking-starter.js";
 import {ppvPosterUrl} from "../domain/custom-ppv-poster.js";
-import {eventArtworkSource} from "./event-artwork.js";
+import {createStandardEventGraphic} from "./standard-event-graphic.js";
 import {inferProgrammeMatchLinks} from "../domain/programme-match-links.js";
 import "./booking-room.css";
 import {STORY_BLUEPRINTS,storyBlueprint,storyBlueprintFamily,type BlueprintFamily}
@@ -399,7 +399,8 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
  }
  function castAssignedManager(segment:EditorSegment){
   if(!characterManagerScene(segment.kind)||segment.actors.length>=20||
-   segment.scene?.purpose==="ANNOUNCE_TITLE_OPPORTUNITY")return null;
+   segment.scene?.purpose==="ANNOUNCE_TITLE_OPPORTUNITY"||
+   segment.scene?.purpose==="VACATE_CHAMPIONSHIP")return null;
   const live=new Set(liveSegmentPersonIds(segment));
   const listed=new Set([...segment.actors,...segment.targets].map(p=>p.personId));
   const available=(view?.characterManagers??[]).filter(p=>live.has(p.clientId)&&!listed.has(p.personId));
@@ -1322,27 +1323,44 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    const marquee=el("div","ppw-card-show-copy");
    const premium=view.bookingClass==="PREMIUM";
    const showName=view.showName??(premium?"Premium event":"Weekly show");
-   const art=el("img","ppw-booking-event-art") as HTMLImageElement;
-   const stock=eventArtworkSource(showName,view.promotionName??"PPW",premium);
+   const promotionName=view.promotionName??"PPW";
+   const eventKind=premium?"PPV":view.programme?.format==="TV"?"TV":"LIVE";
+   const standardArt=()=>createStandardEventGraphic({
+    eventName:showName,
+    promotionName,
+    kind:eventKind,
+    variant:"booking",
+   });
    const custom=premium&&view.customArt;
    const edition=premium?createAnimatedEventPoster({style:view.posterStyle,eventName:showName,
     promotionName:view.promotionName??"PPW",compact:true}):null;
-   const useEdition=()=>{
-    if(!edition)return false;
+   let visual:HTMLElement;
+   if(custom){
+    const art=el("img","ppw-booking-event-art") as HTMLImageElement;
+    art.src=ppvPosterUrl(custom.promotionId,view.showId,custom.id);
+    art.style.objectFit=custom.fit==="fit"?"contain":"cover";
+    art.alt="";art.decoding="async";
+    art.onerror=()=>{
+     if(edition){
+      spotlight.dataset.edition="true";
+      edition.querySelector("img")?.addEventListener("error",()=>{
+       delete spotlight.dataset.edition;
+       edition.replaceWith(standardArt());
+      },{once:true});
+      art.replaceWith(edition);
+     }else art.replaceWith(standardArt());
+    };
+    visual=art;
+   }else if(edition){
     spotlight.dataset.edition="true";
     edition.querySelector("img")?.addEventListener("error",()=>{
      delete spotlight.dataset.edition;
-     art.style.removeProperty("object-fit");art.src=stock;edition.replaceWith(art);
+     edition.replaceWith(standardArt());
     },{once:true});
-    art.replaceWith(edition);return true;
-   };
-   art.onerror=()=>{
-    if(art.getAttribute("src")===stock){art.remove();return;}
-    if(!useEdition()){art.style.removeProperty("object-fit");art.src=stock;}
-   };
-   if(custom||!edition)art.src=custom?ppvPosterUrl(custom.promotionId,view.showId,custom.id):stock;
-   if(custom)art.style.objectFit=custom.fit==="fit"?"contain":"cover";
-   art.alt="";art.decoding="async";
+    visual=edition;
+   }else{
+    visual=standardArt();
+   }
    marquee.append(el("span","ppw-eyebrow","SELECTED SHOW · "+(premium?"PPV":view.programme?.format==="TV"?"TV":"LIVE EVENT")),
     el("strong","",showName));
    const location=el("div","ppw-card-show-location");
@@ -1353,8 +1371,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    spotlight.dataset.bookingClass=view.bookingClass??"REGULAR";
    const flag=el("span","ppw-pulse-card-state",view.ready?"Prepared for World Lock":view.canEdit?"Booking open · Draft":"Read only");
    flag.dataset.ready=String(view.ready);
-   spotlight.append(art,marquee,location,flag);
-   if(!custom)useEdition();
+   spotlight.append(visual,marquee,location,flag);
    top.append(spotlight);
   }
   root.append(top);
@@ -2416,10 +2433,25 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
           why==="UNSETTLE_RIVAL"?"UNSETTLE_RIVAL":
           why==="INTRODUCE_WRESTLER"?"ESTABLISH_STAR":"CREATE_MYSTERY") as
            typeof beat.objective}:beat;
-       editSegment(segment,{scene:{...scene,purpose:why},creativeBeat});
+       editSegment(segment,{scene:{...scene,purpose:why},creativeBeat,
+        vacatedChampionshipId:why==="VACATE_CHAMPIONSHIP"?segment.vacatedChampionshipId:null});
       },!mutable())));
      if(scene.purpose==="ANNOUNCE_TITLE_OPPORTUNITY")
       controls.append(el("p","ppw-angle-guidance","Cast the wrestler alone. A certified promo or interview can announce their agreed Backstage title opportunity."));
+     if(scene.purpose==="VACATE_CHAMPIONSHIP"){
+      const actorIds=new Set(segment.actors.map(p=>p.personId));
+      const heldTitles=view.championships.filter(c=>!c.vacant);
+      const matchingTitles=actorIds.size?heldTitles.filter(c=>
+       (c.holderPeople??(c.holderId?[c.holderId]:[])).some(id=>actorIds.has(id))||
+       [...matches.values()].some(m=>m.championshipId===c.championshipId&&
+        assignedIds(m).some(id=>actorIds.has(id)))):heldTitles;
+      const options=matchingTitles.length?matchingTitles:heldTitles;
+      controls.append(field("Championship to vacate",selector(segment.vacatedChampionshipId??"",
+       [["","Choose a championship"],...options.map(c=>[c.championshipId,c.name+(c.holderName?" · "+c.holderName:"")] as [string,string])],
+       value=>editSegment(segment,{vacatedChampionshipId:value||null}),!mutable())));
+      controls.append(el("p","ppw-angle-guidance",
+       "Explicit booking decision: the selected champion voluntarily vacates this championship when the segment is certified on the show (not when saving a draft)."));
+     }
      controls.append(el("p","ppw-angle-guidance ppw-angle-purpose-disclaimer",
       "This is the booker's intention, not a guaranteed reaction or result."));
     }

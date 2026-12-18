@@ -232,15 +232,18 @@ export function describeAuthoredSegment(payload:AuthoredSegment,
   const retiring=segment.kind==="PROMO"&&sequence.some(step=>
    /\bcareer\b.{0,65}\b(?:slowing down|final chapter|coming to an end|not have much time)\b/i.test(step.line??""));
   const betrayal=sequence.find(step=>step.action==="BETRAY");
+  const vacating=scene?.purpose==="VACATE_CHAMPIONSHIP"&&Boolean(segment.vacatedChampionshipId);
   if(segment.outcome==="HAPPENS"){
-   headline=brawl?`${subject} and ${object} erupt into a brawl`:
+   headline=vacating?`${subject} vacates a championship`:
+    brawl?`${subject} and ${object} erupt into a brawl`:
     retiring?`${subject} weighs the final chapter`:
     betrayal&&betrayal.to?`${names.get(betrayal.by)??subject} betrays ${names.get(betrayal.to)??object}`:
     `${subject} ${verbs[segment.kind]}`;
    const opening=first&&(segment.kind==="PROMO"||segment.kind==="ATTACK")?"":
     segment.kind==="INTERRUPTION"?`${subject} cut in on ${object}${located}.`:base+".";
    const action=sequence.map(step=>reportAngleSequenceStep(step,names)).join(" ");
-   const consequence=(scene?.purpose==="ELEVATE_INITIATOR"||scene?.purpose==="ASSERT_DOMINANCE")&&object?
+   const consequence=vacating?`${subject} formally relinquished the championship on air.`:
+    (scene?.purpose==="ELEVATE_INITIATOR"||scene?.purpose==="ASSERT_DOMINANCE")&&object?
     `${subject} was looking to make a statement.`:"";
    summary=[opening,action,ending,spectacular.trim(),severity.trim(),
     repeatedSeparation?"":visual,consequence].filter(Boolean).join(" ");

@@ -30,6 +30,7 @@ import {applyVerifiedMedicalLoadInTransaction} from "./medical-availability.js";
 import {settleCompletedShowEconomics} from "./show-economics.js";
 import {settleCanonicalSinglesTitleContests} from "./championship-settlement.js";
 import {settleCanonicalTagTitleContests} from "./tag-championship-settlement.js";
+import {settleCertifiedPromoTitleVacancies} from "./championship-vacancies.js";
 import {settleCanonicalTagCareerConsequences} from "./tag-career-settlement.js";
 import {settleCanonicalSinglesCareerConsequences} from "./singles-career-settlement.js";
 import {settleWorkingPartnerships} from "./working-relationship-settlement.js";
@@ -170,6 +171,7 @@ export async function resolveCanonicalShow(
      await settleCanonicalTagTitleContests(tx,{...receipt,promotionId},
       projection.tagTitleBookings.filter(b=>(b.promotionId??receipt.promotionId)===promotionId));
    }
+   await settleCertifiedPromoTitleVacancies(tx,receipt,segments);
    await settleTitleOpportunityDefences(tx,receipt,projection.titleOpportunityDefences);
    await settleCertifiedTournamentBouts(tx,receipt);
    // The original singles match effects were previewed but not persisted.

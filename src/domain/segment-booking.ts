@@ -34,6 +34,7 @@ export interface SegmentBookingInput{
  sourceMatchSlotId?:string;
  turnTargetAlignment?:"FACE"|"HEEL"|"TWEENER";stableId?:string;
  stableDecision?:"ACCEPTED"|"REJECTED";
+ vacatedChampionshipId?:string;
 }
 /** Shared authoring validation; never randomise or override the booked outcome. */
 export function normalizeBookedSegment(input:SegmentBookingInput,knownPeople:ReadonlySet<string>):AuthoredSegment{

@@ -12,6 +12,7 @@ import "./world-home-v22.css";
 import {createWeeklyRecap,dismissWeeklyRecap,weeklyRecapDismissed} from "./weekly-recap.js";
 import {createBroadcastPackageFrame} from "./broadcast-package-frame.js";
 import {createAnimatedEventPoster} from "./animated-event-poster.js";
+import {createStandardEventGraphic} from "./standard-event-graphic.js";
 import {describeBookingCommitment} from "../domain/backstage-booking-commitment.js";
 import type {HomeCompletedShow,HomeUpcomingShow,PlayerWorldOverview} from "../db/player-world-overview.js";
 import type {OfficePromise} from "../db/promoter-office-sql.js";
@@ -802,9 +803,13 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
     art.dataset.broadcastPackage=frame.dataset.broadcastPackage??"standard";art.append(frame);}
    else{
     art.dataset.broadcastPackage="standard";
-    const standard=el("div","ppw-home-standard-opening");
-    standard.append(el("small","",televised?"PPW / ON AIR":"PPW / LIVE EVENTS"),el("strong","",name));
-    art.append(standard);
+    const kind=featured?.bookingClass==="PREMIUM"?"PPV":televised?"TV":"LIVE";
+    art.append(createStandardEventGraphic({
+     eventName:name!,
+     promotionName:promotion.name,
+     kind,
+     variant:"compact",
+    }));
    }
    root.append(art);
   }

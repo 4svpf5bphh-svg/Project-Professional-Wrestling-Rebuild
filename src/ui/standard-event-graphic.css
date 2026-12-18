@@ -1,0 +1,175 @@
+/* Centralised Arena Pulse standard fallback event graphic.
+ * Navy and graphite architectural surface with restrained accents;
+ * intentionally simpler than purchasable premium skins and broadcast packages.
+ */
+.ppw-standard-event-graphic{
+ --seg-accent:#7fa6bf;
+ --seg-border:#31495f;
+ --seg-bg:linear-gradient(135deg,#0d1927 0%,#142334 52%,#19222d 100%);
+ --seg-glow:rgba(104,162,196,.16);
+ color:#edf5fc;
+ background:var(--seg-bg);
+ border:1px solid var(--seg-border);
+ box-sizing:border-box;
+ min-width:0;
+}
+.ppw-standard-event-graphic[data-event-kind="tv"]{
+ --seg-accent:#7ac7e0;
+ --seg-border:#35566e;
+ --seg-glow:rgba(98,184,214,.18);
+}
+.ppw-standard-event-graphic[data-event-kind="ppv"]{
+ --seg-accent:#d9ba74;
+ --seg-border:#6c5c3d;
+ --seg-bg:linear-gradient(135deg,#121a28 0%,#1d2534 52%,#221f29 100%);
+ --seg-glow:rgba(217,186,116,.18);
+}
+.ppw-standard-event-graphic[data-event-kind="live"]{
+ --seg-accent:#9cb4c7;
+ --seg-border:#34495c;
+ --seg-glow:rgba(146,174,197,.14);
+}
+
+/* Hero variant (Completed Show Results) */
+#game .ppw-results .ppw-standard-event-graphic[data-standard-variant="hero"]{
+ position:relative;
+ isolation:isolate;
+ background:var(--seg-bg);
+ border:1px solid var(--seg-border);
+ border-left:3px solid var(--seg-accent);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+}
+#game .ppw-results .ppw-standard-event-graphic[data-standard-variant="hero"]::after{
+ background:linear-gradient(180deg,transparent 20%,rgba(8,14,22,.62) 100%);
+}
+.ppw-seg-backdrop{
+ position:absolute;
+ inset:0;
+ z-index:-2;
+ pointer-events:none;
+ background:
+  radial-gradient(ellipse 68% 72% at 88% 18%,var(--seg-glow),transparent 72%),
+  repeating-linear-gradient(118deg,transparent 0 28px,rgba(255,255,255,.028) 28px 29px,transparent 29px 58px);
+}
+.ppw-seg-hero-copy{
+ position:relative;
+ z-index:1;
+ display:grid;
+ gap:6px;
+ width:100%;
+ min-width:0;
+}
+.ppw-seg-meta{
+ display:flex;
+ flex-wrap:wrap;
+ align-items:center;
+ gap:6px 10px;
+}
+.ppw-seg-badge{
+ display:inline-flex;
+ align-items:center;
+ padding:2px 7px;
+ border-radius:4px;
+ border:1px solid var(--seg-border);
+ background:rgba(9,19,31,.78);
+ color:var(--seg-accent);
+ font:800 10px/1.3 system-ui,sans-serif;
+ letter-spacing:.09em;
+}
+.ppw-seg-period{
+ font:700 11px/1.3 system-ui,sans-serif;
+ color:#b8cad8;
+ letter-spacing:.04em;
+}
+#game .ppw-results .ppw-standard-event-graphic .ppw-seg-promotion{
+ margin:0;
+ font:700 13px/1.25 system-ui,sans-serif;
+ color:#d0dfec;
+ letter-spacing:.02em;
+ text-shadow:none;
+}
+#game .ppw-results .ppw-standard-event-graphic h1{
+ font:850 clamp(1.45rem,6.5vw,2.6rem)/1.08 system-ui,sans-serif;
+ color:#f4f8fc;
+ letter-spacing:-.025em;
+ text-shadow:0 2px 10px rgba(4,9,16,.55);
+}
+
+/* Compact variant (Home screen spotlight) */
+.ppw-standard-event-graphic[data-standard-variant="compact"]{
+ display:grid;
+ gap:4px;
+ min-height:66px;
+ align-content:center;
+ padding:10px 12px;
+ border-radius:8px;
+ border-left:3px solid var(--seg-accent);
+ background:
+  radial-gradient(ellipse 65% 90% at 94% 20%,var(--seg-glow),transparent 72%),
+  var(--seg-bg);
+}
+.ppw-seg-compact-head{
+ display:flex;
+ flex-wrap:wrap;
+ align-items:baseline;
+ justify-content:space-between;
+ gap:3px 10px;
+ min-width:0;
+}
+.ppw-standard-event-graphic[data-standard-variant="compact"] small{
+ color:var(--seg-accent);
+ font-size:.68rem;
+ font-weight:800;
+ letter-spacing:.07em;
+}
+.ppw-seg-compact-promotion{
+ color:#bfd0df;
+ font-size:.73rem;
+ font-weight:650;
+ overflow-wrap:break-word;
+ min-width:0;
+}
+.ppw-standard-event-graphic[data-standard-variant="compact"] strong{
+ color:#f4f8fc;
+ font-size:1.12rem;
+ line-height:1.15;
+ overflow-wrap:break-word;
+}
+
+/* Booking room & Tape Library miniature fallback covers */
+.ppw-standard-event-graphic:is([data-standard-variant="booking"],[data-standard-variant="thumbnail"]),
+#game .ppw-archive-cover>.ppw-standard-event-graphic[data-standard-variant="thumbnail"]{
+ display:grid;
+ align-content:center;
+ justify-items:center;
+ gap:2px;
+ width:100%;
+ aspect-ratio:4/3;
+ height:auto;
+ padding:4px;
+ border-radius:6px;
+ border-left:2px solid var(--seg-accent);
+ background:
+  radial-gradient(circle at 82% 20%,var(--seg-glow),transparent 70%),
+  var(--seg-bg);
+ text-align:center;
+ overflow:hidden;
+ box-sizing:border-box;
+}
+#game .ppw-card-booking .ppw-standard-event-graphic[data-standard-variant="booking"]{
+ max-height:76px;
+}
+.ppw-seg-mini-badge{
+ font:800 8.5px/1.1 system-ui,sans-serif;
+ letter-spacing:.09em;
+ color:var(--seg-accent);
+}
+.ppw-seg-mini-mark{
+ font:900 13px/1.05 system-ui,sans-serif;
+ letter-spacing:.04em;
+ color:#f2f7fc;
+ max-width:100%;
+ overflow:hidden;
+ text-overflow:ellipsis;
+ white-space:nowrap;
+}

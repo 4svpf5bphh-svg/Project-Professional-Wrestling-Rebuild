@@ -40,7 +40,7 @@ import {createReportCrowdChart,createResultsEdition,resultsPresentation} from ".
 import {createBroadcastPackageFrame} from "./broadcast-package-frame.js";
 import {createAnimatedEventPoster} from "./animated-event-poster.js";
 import {eventPosterByStyle} from "../domain/event-poster-skins.js";
-import {eventArtworkSource} from "./event-artwork.js";
+import {createStandardEventGraphic} from "./standard-event-graphic.js";
 import {promotionBrand} from "./broadcast-identity.js";
 import {createPromotionLogo,fictionalPromotionLogoSources} from "./promotion-logo.js";
 import {matchOfTheNight,showCrowdFlow} from "../domain/show-crowd-flow.js";
@@ -366,18 +366,15 @@ function showOpening(show:CompletedShowView,poster:ReturnType<typeof eventPoster
   }
  }
  if(!premiumOpening&&!televisionOpening){
-  const identity=node("header","ppw-results-show-intro ppw-ringside-marquee");
-  if(show.bookingClass==="PREMIUM")identity.classList.add("ppw-results-premium-intro");
-  const art=document.createElement("img");
-  art.className="ppw-ringside-event-art";art.alt="";art.decoding="async";
-  art.src=eventArtworkSource(show.showName??"",show.promotionName??"",show.bookingClass==="PREMIUM");
-  identity.append(art);
-  const name=node("div","ppw-ringside-event-name");
-  name.append(node("p","",show.promotionName??"PPW"),
-   node("h1","",show.showName??"The completed show"));
-  identity.append(name);
-  // The report retains the real event artwork independently of the intro.
-  televisionOpening=identity;identity.classList.add("ppw-v22-standard-opening");
+  const kind=show.bookingClass==="PREMIUM"?"PPV":show.audience?.format==="TV"?"TV":"LIVE";
+  televisionOpening=createStandardEventGraphic({
+   eventName:show.showName??(show.bookingClass==="PREMIUM"?"Premium event":"The completed show"),
+   promotionName:show.promotionName??"PPW",
+   kind,
+   variant:"hero",
+   period:{year:show.year,week:show.week},
+   broadcastDate:show.broadcastDate??null,
+  });
  }
  let opening=(premiumOpening??televisionOpening)!;
  if(customArt){

@@ -221,6 +221,76 @@ export function rightHandLabel(character?:RightHandCharacter|null,topic?:string)
  return topic?speaker+" · "+topic:speaker;
 }
 
+export interface FavourChampionTitle{
+ championshipId:string;name:string;startWeekIndex:number;defenses?:number;scheduledThisWeek?:boolean;
+}
+export interface FavourChampionAdviceInput{
+ character:RightHandCharacter;
+ promotionId:string;
+ currentWeekIndex:number;
+ guest:{
+  personId:string;name:string;remaining:number;expired:boolean;
+  expiresWeekIndex?:number;lastUsedWeekIndex?:number|null;
+  titles?:readonly FavourChampionTitle[];
+ };
+}
+function shortWrestlerName(name:string):string{
+ const parts=name.trim().split(/\s+/).filter(Boolean);
+ return parts.length>1?parts[parts.length-1]!:name.trim();
+}
+/** Concise Brick/Syble guidance when a Right Hand favour guest becomes champion
+ * or approaches the end of their temporary agreement while still champion.
+ * Fires only on state transitions and approaching deadlines — never weekly spam
+ * and never via paid AI API calls. */
+export function favourChampionAdvice(input:FavourChampionAdviceInput):RightHandAdvice|null{
+ const {guest,character,currentWeekIndex,promotionId}=input;
+ if(guest.expired||!guest.titles?.length)return null;
+ const title=guest.titles[0]!;
+ if(title.scheduledThisWeek)return null;
+ const remaining=Math.max(0,Math.floor(guest.remaining));
+ const expiresWeekIndex=guest.expiresWeekIndex??9;
+ const expiresWeek=expiresWeekIndex%52+1;
+ const weeksLeft=expiresWeekIndex-currentWeekIndex+1;
+ if(weeksLeft<=0)return null;
+ const brick=character==="BRICK";
+ const shortName=shortWrestlerName(guest.name);
+ const newlyCrowned=title.startWeekIndex===currentWeekIndex-1;
+ const justUsedDate=guest.lastUsedWeekIndex===currentWeekIndex-1;
+ const contractId="favour:"+promotionId+":"+guest.personId;
+ const detail=`${guest.name} holds ${title.name} with ${remaining} ${remaining===1?"appearance":"appearances"} left through Week ${expiresWeek}.`;
+ if(remaining===1&&(justUsedDate||newlyCrowned||weeksLeft<=1)){
+  return {
+   category:"CONTRACT",id:contractId,personId:guest.personId,
+   title:weeksLeft<=1?"Final week for "+title.name:"One appearance left for "+shortName,
+   copy:brick?
+    `${shortName}’s only got one appearance left with us. If you want someone to beat them for the ${title.name}, you’d better get that match booked.`:
+    `${shortName} has just one appearance remaining through Week ${expiresWeek}. Book the ${title.name} defence or a voluntary vacancy now if you want an on-air finish.`,
+   detail,
+  };
+ }
+ if(weeksLeft<=2){
+  return {
+   category:"CONTRACT",id:contractId,personId:guest.personId,
+   title:"Favour agreement ending · "+title.name,
+   copy:brick?
+    `${shortName}’s favour agreement finishes after Week ${expiresWeek} and they still have the ${title.name}. Get a title match or vacancy promo booked, or the belt goes vacant at rollover.`:
+    `${shortName}’s temporary agreement ends after Week ${expiresWeek} while they still hold the ${title.name}. Schedule a title change or voluntary vacancy before rollover.`,
+   detail,
+  };
+ }
+ if(newlyCrowned){
+  return {
+   category:"CONTRACT",id:contractId,personId:guest.personId,
+   title:"Plan the temporary title reign",
+   copy:brick?
+    `${guest.name}’s carrying the ${title.name} on a temporary deal — ${remaining} appearances left through Week ${expiresWeek}. Decide now whether someone beats them for it or you vacate it on TV.`:
+    `${guest.name} holds the ${title.name} with ${remaining} appearances left through Week ${expiresWeek}. Map out the title exit early so the belt isn’t left stranded at expiry.`,
+   detail,
+  };
+ }
+ return null;
+}
+
 export function rightHandContractLead(character:RightHandCharacter|null,state:"POSITIVE"|"CAUTION"|"STRAIN"):string{
  if(character==="BRICK"){
   if(state==="STRAIN")return "Slow down, boss — look at the guaranteed bill and cash reserve before you put this on paper.";

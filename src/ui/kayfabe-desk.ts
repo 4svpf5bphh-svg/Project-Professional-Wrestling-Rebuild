@@ -168,9 +168,11 @@ export function mountKayfabeDesk(root:HTMLElement,port:KayfabePort){
    ...view.achievements.filter(a=>!a.earned)].slice(0,3)){
    const article=el("article","ppw-kp-badge"+(a.earned?" ppw-kp-earned":"")+
     (a.earned&&view.activeBadge?" ppw-kp-achievement-"+view.activeBadge.toLowerCase():""));
+   const recorded=a.earned&&a.category!=="MULTIPLAYER"?
+    (typeof a.recorded==="number"&&a.recorded>=a.target?a.recorded:a.progress).toLocaleString("en-GB")+" "+a.unit:null;
    article.append(el("span","ppw-kp-badge-icon",a.earned?"★":"◇"),
     el("strong","",a.label),
-    el("small","",a.earned?"Unlocked":a.progress+" / "+a.target+" "+(a.unit??"shows")));
+    el("small","",a.earned?(recorded?a.description+" ("+recorded+")":a.description):a.progress+" / "+a.target+" "+(a.unit??"shows")));
    badgeList.append(article);
   }
   achievements.append(badgeList);

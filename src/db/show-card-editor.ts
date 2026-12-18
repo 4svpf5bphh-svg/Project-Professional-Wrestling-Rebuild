@@ -406,11 +406,11 @@ export async function readShowCardEditor(pool:TransactionPool,id:CardEditorIdent
   const titles=await tx.query<{story:StoryRecord|null;
    championship_id:string;name:string;division:"SINGLES"|"TAG";
    booking_division:"MEN"|"WOMEN"|null;prestige:number|null;
-   holder_name:string|null;holder_id:string|null;current_reign_id:string|null;
+   holder_name:string|null;holder_id:string|null;holder_people:string[];current_reign_id:string|null;
    cycle_open:boolean;interim_name:string|null;unify_by_week_index:number|null;heritage_rule:HeritageRule|null;
   }>([
    `SELECT ${openStorySql} AS story,c.championship_id,c.name,c.division,c.current_reign_id,c.booking_division,c.prestige,c.heritage_rule,`,
-   "COALESCE(p.name,t.name) AS holder_name,r.person_id AS holder_id,",
+   `COALESCE(p.name,t.name) AS holder_name,r.person_id AS holder_id,${reignPeopleSql("r")} AS holder_people,`,
    "(cycle.opened_week_index IS NOT NULL) AS cycle_open,cycle.unify_by_week_index,",
    "COALESCE(interim_person.name,interim_team.name) AS interim_name",
    "FROM ppw_championships c",
@@ -585,7 +585,7 @@ export async function readShowCardEditor(pool:TransactionPool,id:CardEditorIdent
     ...(show.event_finance?{prestige:c.prestige??0}:{}),
     bookingDivision:c.booking_division,holderName:c.holder_name,
     ...(c.heritage_rule?{heritageRule:c.heritage_rule}:{}),
-    holderId:c.holder_id,vacant:c.current_reign_id===null,
+    holderId:c.holder_id,holderPeople:c.holder_people??[],vacant:c.current_reign_id===null,
     ...(c.cycle_open?{interim:{holderName:c.interim_name,currentWeek:show.is_current_week,
      unificationOpen:c.unify_by_week_index!==null&&
       (show.year-1)*52+show.week-1<=c.unify_by_week_index}}:{})})),
@@ -827,6 +827,8 @@ export function cardWriter(input:SaveCardEditorInput,mode:"PLAYER"|"PREVIEW"|"LO
    ...(p.stableId===undefined?{}:{stableId:p.stableId as string}),
    ...(p.stableDecision===undefined?{}:{
     stableDecision:p.stableDecision as "ACCEPTED"|"REJECTED"}),
+   ...(p.vacatedChampionshipId===undefined?{}:{
+    vacatedChampionshipId:p.vacatedChampionshipId as string}),
   },participants)};
  });
  const submitted=new Set(matches.map(x=>x.slotId));
@@ -970,6 +972,47 @@ export function cardWriter(input:SaveCardEditorInput,mode:"PLAYER"|"PREVIEW"|"LO
     scene.announcedTitlePromiseId=await validatePublicCareerAnnouncement(
      tx,input.worldId,input.promotionId,scene.actorIds[0]!,week);
    }
+   const promoVacancies=authored?.filter(s=>s.payload.scene?.purpose==="VACATE_CHAMPIONSHIP"||s.payload.vacatedChampionshipId!==undefined)??[];
+   if(promoVacancies.length){
+    const slotPosition=new Map(input.runningOrder.map((slotId,index)=>[slotId,index]));
+    const vacatedIds:string[]=[];
+    for(const item of promoVacancies){
+     const scene=item.payload;
+     if(scene.scene?.purpose!=="VACATE_CHAMPIONSHIP"||!scene.vacatedChampionshipId||
+      !["PROMO","INTERVIEW"].includes(scene.kind)||scene.outcome!=="HAPPENS")
+      throw new Error("Use a completed promo or interview with an explicit championship selection to vacate a title.");
+     if(vacatedIds.includes(scene.vacatedChampionshipId))
+      throw new Error("A championship can only be vacated once on a card.");
+     vacatedIds.push(scene.vacatedChampionshipId);
+     const promoPos=slotPosition.get(item.slotId)??-1;
+     const matchForTitle=matches.find(m=>m.payload.championshipId===scene.vacatedChampionshipId);
+     if(matchForTitle&&(slotPosition.get(matchForTitle.slotId)??-1)>promoPos)
+      throw new Error("A championship match cannot be booked after a segment that vacates the same title.");
+    }
+    const heldRows=await tx.query<{championship_id:string;current_reign_id:string|null;champion_people:string[]}>([
+     `SELECT c.championship_id,c.current_reign_id,${reignPeopleSql("r")} AS champion_people`,
+     "FROM ppw_championships c LEFT JOIN ppw_championship_reigns r",
+     "ON r.world_id=c.world_id AND r.promotion_id=c.promotion_id",
+     "AND r.championship_id=c.championship_id AND r.reign_id=c.current_reign_id AND r.status='ACTIVE'",
+     "WHERE c.world_id=$1 AND c.promotion_id=$2 AND c.status='ACTIVE' AND c.championship_id=ANY($3::text[])"
+    ].join(" "),[input.worldId,input.promotionId,vacatedIds]);
+    if(heldRows.length!==vacatedIds.length)
+     throw new Error("Only an active championship in your promotion may be vacated.");
+    const heldById=new Map(heldRows.map(row=>[row.championship_id,row]));
+    for(const item of promoVacancies){
+     const titleId=item.payload.vacatedChampionshipId!;
+     const held=heldById.get(titleId)!;
+     const promoPos=slotPosition.get(item.slotId)??-1;
+     const earlierTitleMatch=matches.find(m=>m.payload.championshipId===titleId&&
+      (slotPosition.get(m.slotId)??-1)<promoPos);
+     const actors=new Set(item.payload.actorIds);
+     const holdsNow=held.current_reign_id!==null&&held.champion_people.some(id=>actors.has(id));
+     const competesEarlier=earlierTitleMatch!==undefined&&
+      earlierTitleMatch.payload.participants.some(p=>actors.has(p.personId));
+     if(!holdsNow&&!competesEarlier)
+      throw new Error("The reigning champion must appear as the speaker to vacate that championship.");
+    }
+   }
    const rows=appearances.length?await tx.query<ContractRow>([
     "SELECT booked.person_id,booked.contract_id,p.name,p.booking_division,p.manager_only,guest.pact_id IS NOT NULL AS guest,guest.invasion,",
     "(SELECT a.cleared_week_index FROM ppw_medical_absences a WHERE a.world_id=$1 AND a.person_id=booked.person_id AND a.status='ACTIVE' AND a.injured_week_index<$5 AND a.cleared_week_index>$5 LIMIT 1) AS med,",
@@ -1024,18 +1067,22 @@ export function cardWriter(input:SaveCardEditorInput,mode:"PLAYER"|"PREVIEW"|"LO
    await titleOpportunityDefenders(tx,input,week,opportunityMatches.flatMap(({slotId,payload})=>
     payload.titleOpportunityDefence?[{id:payload.titleOpportunityId!,slotId,
      people:payload.participants.map(person=>person.personId)}]:[]));
-   const guests=new Set(rows.filter(r=>r.guest||r.founding_guest).map(r=>r.person_id));
-   if(rows.some(row=>row.founding_guest)&&segments.some(s=>
+   const pactGuests=new Set(rows.filter(r=>r.guest&&!r.founding_guest).map(r=>r.person_id));
+   const foundingGuests=new Set(rows.filter(r=>r.founding_guest).map(r=>r.person_id));
+   const guests=new Set([...pactGuests,...foundingGuests]);
+   if(foundingGuests.size&&segments.some(s=>
     (s.payload as {kind?:unknown}).kind==="VIDEO_PACKAGE"&&
-    readCardParticipants(s.payload).some(p=>guests.has(p.personId))))
+    readCardParticipants(s.payload).some(p=>foundingGuests.has(p.personId))))
     throw Error("The founding guest agreement covers live appearances only.");
    if(guests.size&&(
     segments.some(s=>appearancesFromSlots([s.payload]).some(p=>guests.has(p.personId))&&
       !["PROMO","INTERVIEW","CHALLENGE","CONFRONTATION","CELEBRATION","INTERRUPTION"].includes(
        String((s.payload as {kind?:unknown}).kind)))||
     runIns.some(p=>guests.has(p.personId)&&!byContract.get(p.personId+"\0"+p.contractId)?.invasion)||
-    matches.some(m=>(m.payload.championshipId||m.payload.titleOpportunityId||m.payload.tournamentId||m.payload.afterBell==="BEATDOWN")&&
-     m.payload.participants.some(p=>guests.has(p.personId)))))
+    matches.some(m=>(
+      (m.payload.championshipId&&m.payload.participants.some(p=>pactGuests.has(p.personId)))||
+      ((m.payload.titleOpportunityId||m.payload.tournamentId||m.payload.afterBell==="BEATDOWN")&&
+       m.payload.participants.some(p=>guests.has(p.personId)))))))
     throw Error("Guest dates support non-title matches and promotional angles. After-bell attacks, turns, run-ins and tournament bouts require other rights.");
    if([...matches.flatMap(match=>match.payload.participants),...runIns]
     .some(person=>byContract.get(person.personId+"\0"+person.contractId)?.manager_only))

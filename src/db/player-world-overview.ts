@@ -6,7 +6,8 @@ import type {OpeningReport,OpeningStory} from "./opening-night.js";
 import {humanCalendarOffWeekSql} from "./premium-only-week.js";
 import type {FoundingOffice} from "./founding-preparation.js";
 import {currentRightHandSql,rightHandBrief,type RightHandRow} from "./right-hand.js";
-import type {RightHandBrief} from "../domain/right-hand.js";
+import {favourChampionAdvice,type FavourChampionTitle,type RightHandBrief} from "../domain/right-hand.js";
+import {reignPeopleSql} from "./interim-championships.js";
 import {weeklyRecapSql,type WeeklyRecap} from "./weekly-recap.js";
 import {beforeWeekClearanceSql,sharedWeekReadinessSql,type SharedWeekReadiness} from "./shared-dark-week.js";
 import {publishedShowSql} from "./published-show-sql.js";
@@ -41,7 +42,8 @@ type MarketResultNotice={
  id:string;name:string;category:"STAFF"|"COMMERCIAL";status:"SIGNED"|"UNAVAILABLE"|"EXPIRED";
 };
 type FoundingCompetition={guest?:FoundingGuestStatus;opening?:OpeningReport&{headlines:OpeningStory[]}};
-type FoundingGuestStatus={personId:string;name:string;remaining:number;expired:boolean};
+type FoundingGuestStatus={personId:string;name:string;remaining:number;expired:boolean;
+ expiresWeekIndex?:number;lastUsedWeekIndex?:number|null;titles?:FavourChampionTitle[]};
 
 export interface PlayerWorldOverview {
  world:{id:string;name:string;year:number;week:number;day:number;
@@ -169,8 +171,29 @@ export async function readPlayerWorldOverview(
     ) WHEN w.year=1 AND w.week<=11 THEN (
      SELECT CASE WHEN guest.contract_id IS NOT NULL OR (w.week=1 AND f.opening_report IS NOT NULL)
       THEN jsonb_build_object(
-       'guest',CASE WHEN guest.contract_id IS NOT NULL THEN jsonb_build_object('personId',f.guest_id,'name',person.name,
-        'remaining',guest.remaining_dates,'expired',guest.status<>'SIGNED') END,
+       'guest',CASE WHEN guest.contract_id IS NOT NULL THEN jsonb_strip_nulls(jsonb_build_object(
+        'personId',f.guest_id,'name',person.name,
+        'remaining',guest.remaining_dates,'expired',guest.status<>'SIGNED',
+        'expiresWeekIndex',guest.expires_week_index,
+        'lastUsedWeekIndex',(SELECT max(r.resolved_week_index) FROM ppw_show_resolutions r
+         WHERE r.world_id=f.world_id AND r.promotion_id=f.promotion_id
+          AND r.appearance_person_ids ? f.guest_id),
+         'titles',(SELECT jsonb_agg(jsonb_build_object(
+           'championshipId',c.championship_id,'name',c.name,
+           'startWeekIndex',r.start_week_index,'defenses',r.defenses,
+           'scheduledThisWeek',EXISTS(SELECT 1 FROM ppw_booking_drafts d
+            JOIN ppw_card_slots slot ON (slot.world_id,slot.draft_id)=(d.world_id,d.draft_id)
+            WHERE d.world_id=c.world_id AND d.promotion_id=c.promotion_id
+             AND d.year=w.year AND d.week=w.week AND d.status IN ('DRAFT','SUBMITTED')
+             AND ((slot.kind='MATCH' AND slot.payload->>'championshipId'=c.championship_id)
+              OR (slot.kind='SEGMENT' AND slot.payload->>'vacatedChampionshipId'=c.championship_id)))
+          ) ORDER BY c.championship_id)
+          FROM ppw_championships c
+          JOIN ppw_championship_reigns r ON (r.world_id,r.promotion_id,r.championship_id,r.reign_id)=
+           (c.world_id,c.promotion_id,c.championship_id,c.current_reign_id)
+          WHERE c.world_id=f.world_id AND c.promotion_id=f.promotion_id
+           AND c.status='ACTIVE' AND r.status='ACTIVE'
+           AND f.guest_id=ANY(${reignPeopleSql("r")})))) END,
        'opening',CASE WHEN w.week=1 THEN f.opening_report||jsonb_build_object('headlines',(
         SELECT coalesce(jsonb_agg(headline),'[]'::jsonb) FROM (
          SELECT headline FROM jsonb_array_elements(w.opening_news) headline
@@ -181,7 +204,6 @@ export async function readPlayerWorldOverview(
      LEFT JOIN ppw_contracts guest ON (guest.world_id,guest.promotion_id,guest.person_id)=
       (f.world_id,f.promotion_id,f.guest_id)
       AND guest.contract_id='favour:'||f.promotion_id||':'||f.guest_id
-      AND guest.founding_home_contract_id IS NOT NULL
      LEFT JOIN ppw_people person ON (person.world_id,person.person_id)=(f.world_id,f.guest_id)
      WHERE (f.world_id,f.promotion_id,f.tenure_id,f.player_id)=
       (w.world_id,owned.promotion_id,owned.tenure_id,$2)
@@ -1178,7 +1200,15 @@ export async function readPlayerWorldOverview(
     runwayWeeks:x.runway_weeks,financialDistress:x.financial_distress,
     ...(x.founding?"guests" in x.founding?{founding:x.founding}:{...(x.founding.guest?{foundingGuest:x.founding.guest}:{}),
      ...(x.founding.opening?{openingNight:x.founding.opening}:{})}:{}),
-    ...(x.right_hand?{rightHand:rightHandBrief(x.right_hand)}:{}),
+    ...(x.right_hand?{rightHand:(()=>{
+     const brief=rightHandBrief(x.right_hand);
+     const guest=x.founding&&!("guests" in x.founding)?x.founding.guest:undefined;
+     const note=guest&&x.promotion_id?favourChampionAdvice({
+      character:brief.character,promotionId:x.promotion_id,
+      currentWeekIndex:(x.year-1)*52+x.week-1,guest,
+     }):null;
+     return note?{...brief,items:[note,...brief.items.filter(item=>item.id!==note.id)]}:brief;
+    })()}:{}),
     attention:{
     ...(x.office?.marketResults?{marketResults:x.office.marketResults}:{}),kpClaimAvailable:x.kp_claim_available===true,
      unseenLegends:Number(x.unseen_legends??0),

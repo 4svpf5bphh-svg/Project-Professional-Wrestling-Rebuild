@@ -6,7 +6,7 @@ import {closeTalentPactAfterWeek} from "./talent-sharing.js";
 import {settleDevelopmentalDojoWithTrainers} from "./developmental-dojo.js";
 import {settleBoardWeek} from "./board-seasons.js";
 import {settleInterimTitleCycles} from "./interim-championships.js";
-import {settleDepartedChampions} from "./championship-vacancies.js";
+import {publishChampionshipVacancyNews,settleDepartedChampions} from "./championship-vacancies.js";
 import {settleCareerProjects} from "./career-project-settlement.js";
 import {startWorldUpdating} from "./world-updating.js";
 import type {TransactionPool} from "./transaction.js";
@@ -377,6 +377,7 @@ export async function advanceResolvedWorldWeek(pool:TransactionPool,input:Advanc
       if((weekIndex+1)%4===0||states[0]!.aiFinals)
        await queueAiMarketBids(tx,input.worldId,weekIndex,String(states[0]!.seed));
       await settleDepartedChampions(tx,input.worldId,year,week);
+      await publishChampionshipVacancyNews(tx,input.worldId,year,week);
       if(states[0]!.interim_cycles)await settleInterimTitleCycles(tx,input.worldId,weekIndex+1);
       await tx.query(`UPDATE ppw_contract_renewal_proposals r SET status='REJECTED'
         FROM ppw_contracts c WHERE r.world_id=$1 AND r.status='PENDING'

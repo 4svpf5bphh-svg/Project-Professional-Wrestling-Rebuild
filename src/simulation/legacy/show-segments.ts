@@ -35,6 +35,8 @@ export interface AuthoredSegment {
  stableId?:string;
  /** Explicit scripted answer; invitation happening does not imply accepting. */
  stableDecision?:"ACCEPTED"|"REJECTED";
+ /** Explicit player-authored voluntary championship vacancy via certified promo/interview. */
+ vacatedChampionshipId?:string;
 }
 export function validateAuthoredSegments(
  segments:readonly AuthoredSegment[],
@@ -66,7 +68,7 @@ export function validateAuthoredSegments(
    (s.kind==="POST_MATCH_ASSAULT"?
      (typeof s.sourceMatchSlotId!=="string"||!s.sourceMatchSlotId.trim()||
       s.sourceMatchSlotId.length>200||s.sourceMatchSlotId===s.slotId):
-      s.sourceMatchSlotId!==undefined)||
+     s.sourceMatchSlotId!==undefined)||
    (s.kind==="RESCUE"&&(s.actorIds.length!==2||s.targetIds.length!==1))||
    (s.kind==="POST_MATCH_ASSAULT"&&
     (s.actorIds.length!==1||s.targetIds.length!==1))||
@@ -76,6 +78,14 @@ export function validateAuthoredSegments(
    (s.stableId!==undefined&&(
     !["STABLE_INVITATION","STABLE_EXIT","STABLE_RECONCILIATION"].includes(s.kind)||
     typeof s.stableId!=="string"||!s.stableId.trim()||s.stableId.length>200))||
+   (s.vacatedChampionshipId!==undefined&&(
+    !["PROMO","INTERVIEW"].includes(s.kind)||s.scene?.purpose!=="VACATE_CHAMPIONSHIP"||
+    s.outcome!=="HAPPENS"||typeof s.vacatedChampionshipId!=="string"||
+    !s.vacatedChampionshipId.trim()||s.vacatedChampionshipId.length>200))||
+   (s.scene?.purpose==="VACATE_CHAMPIONSHIP"&&(
+    !["PROMO","INTERVIEW"].includes(s.kind)||s.outcome!=="HAPPENS"||
+    typeof s.vacatedChampionshipId!=="string"||!s.vacatedChampionshipId.trim()||
+    s.vacatedChampionshipId.length>200))||
    (s.turnTargetAlignment!==undefined&&
     (s.kind!=="TURN"||!["FACE","HEEL","TWEENER"].includes(s.turnTargetAlignment)))||
    (s.kind==="VIDEO_PACKAGE")!==Boolean(s.videoPurpose)||

@@ -113,15 +113,26 @@
 .ppw-relation-partners { padding:.6rem;flex-wrap:wrap;min-width:0;max-width:100%;font-size:.9rem }
 .ppw-relation-partners strong { min-width:0;overflow-wrap:anywhere }
 .ppw-relation-partners span { color:var(--desk-gold) }
-.ppw-tv-timeline { display:grid;gap:.45rem }
+.ppw-tv-timeline { display:grid;gap:.55rem }
 .ppw-relations .ppw-tv-history {
  grid-template-columns:auto minmax(0,1fr) auto;align-items:start;column-gap:.5rem;
 }
 .ppw-tv-history strong { font-size:.89rem;line-height:1.25 }
-.ppw-tv-history p { grid-column:2/4;grid-row:2 }
+.ppw-tv-history p { grid-column:1/-1;grid-row:2;line-height:1.45 }
 .ppw-tv-history small { grid-column:3;grid-row:1 }
-.ppw-tv-history small[data-tone="good"] { color:#a8e5c4 }
-.ppw-tv-history small[data-tone="pending"] { color:var(--desk-gold) }
+.ppw-tv-history small[data-tone="good"],.ppw-press-history-promise small[data-tone="good"] { color:#a8e5c4 }
+.ppw-tv-history small[data-tone="pending"],.ppw-press-history-promise small[data-tone="pending"] { color:var(--desk-gold) }
+.ppw-relations .ppw-press-history {
+ display:grid;grid-template-columns:minmax(0,1fr);gap:.45rem;padding:.75rem .8rem;
+}
+.ppw-press-history-head {
+ display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.2rem .75rem;min-width:0;
+}
+.ppw-press-history-head strong { font-size:.9rem;line-height:1.25;color:var(--desk-text);min-width:0 }
+.ppw-press-history-head small { font-size:.76rem;line-height:1.3;color:var(--desk-cyan);white-space:nowrap }
+.ppw-press-history-body { margin:0;color:var(--desk-text);font-size:.87rem;line-height:1.5;overflow-wrap:break-word }
+.ppw-press-history-promise { display:grid;gap:.25rem;padding-top:.45rem;border-top:1px solid var(--desk-line) }
+.ppw-press-history-promise p { font-size:.82rem;line-height:1.4;color:var(--desk-muted) }
 .ppw-relations .ppw-tv-plan { padding:.75rem;gap:.65rem;border-color:#568199 }
 .ppw-tv-plan dl,.ppw-shared-bout dl {
  display:grid;grid-template-columns:repeat(auto-fit,minmax(6.5rem,1fr));gap:.4rem .65rem;margin:0;
@@ -133,7 +144,7 @@
 @media(max-width:360px){
  .ppw-relations nav button { flex-direction:column;gap:.15rem }
  .ppw-relations .ppw-tv-history { grid-template-columns:auto minmax(0,1fr) }
- .ppw-tv-history p,.ppw-tv-history small { grid-column:2;grid-row:auto }
+ .ppw-tv-history p,.ppw-tv-history small { grid-column:1/-1;grid-row:auto }
 }
 .ppw-shared-event h4,.ppw-shared-order h5 { display:flex;gap:.45rem;align-items:center;margin:0 }
 .ppw-shared-event h4 { font-size:1rem }

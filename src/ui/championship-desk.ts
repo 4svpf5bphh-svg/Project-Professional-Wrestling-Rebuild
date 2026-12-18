@@ -30,7 +30,16 @@ export interface ChampionshipPort extends Partial<TournamentPort> {
 }
 const element=(tag:string,cls="",text="")=>{
  const e=document.createElement(tag);e.className=cls;e.textContent=text;return e;};
-const label=(s:string)=>s.replaceAll("_"," ").toLowerCase()
+const endReasonLabels:Record<string,string>={
+ FAVOUR_EXPIRED:"Favour Agreement Expired",
+ VOLUNTARY:"Vacated Voluntarily",
+ UNABLE_TO_DEFEND:"Unable To Defend",
+ PROMOTION_DECISION:"Stripped By Promotion",
+ EXCLUSIVE_DEPARTURE:"Contract Departure",
+ TEAM_DISSOLVED:"Team Dissolved",
+ RETIRED:"Retired",
+};
+const label=(s:string)=>endReasonLabels[s]??s.replaceAll("_"," ").toLowerCase()
  .replace(/(^|\s)\S/g,c=>c.toUpperCase());
 const week=(index:number)=>"YEAR "+(Math.floor(index/52)+1)+" / WEEK "+(index%52+1);
 function championPortraits(holders:readonly {name:string;personId?:string}[]){

@@ -204,12 +204,20 @@ export function openPromoterRelations(
    timeline.append(row);
   }
   for(const entry of media.press?.history??[]){
-   const row=element("article");row.className="ppw-tv-history";
-   row.append(element("strong",pressCategories[entry.category]),
-    element("p",entry.text),element("small",pressDate(entry.playedWeek)));
-   if(entry.promise)row.append(element("p",entry.promise),
-    element("small",entry.outcome==="DELIVERED"?"Delivered":entry.outcome==="MISSED"?"Missed":
-     entry.outcome==="VOID"?"Void · no comparable evidence":"Pending · due "+pressDate(entry.dueWeek)));
+   const row=element("article");row.className="ppw-press-history";
+   const head=element("div");head.className="ppw-press-history-head";
+   head.append(element("strong",pressCategories[entry.category]),
+    element("small",pressDate(entry.playedWeek)));
+   const copy=element("p",entry.text);copy.className="ppw-press-history-body";
+   row.append(head,copy);
+   if(entry.promise){
+    const promise=element("div");promise.className="ppw-press-history-promise";
+    const status=element("small",entry.outcome==="DELIVERED"?"Delivered":entry.outcome==="MISSED"?"Missed":
+     entry.outcome==="VOID"?"Void · no comparable evidence":"Pending · due "+pressDate(entry.dueWeek));
+    status.dataset.tone=entry.outcome==="DELIVERED"?"good":entry.outcome==="MISSED"||!entry.outcome?"pending":"neutral";
+    promise.append(element("p",entry.promise),status);
+    row.append(promise);
+   }
    timeline.append(row);
   }
   if(timeline.childElementCount)body.append(timeline);
