@@ -1,3 +1,9 @@
+# Arena Pulse V3
+
+[Review guide and measurements](V3.md) · [Comparison gallery](v3-evidence/README.md) · [Static ZIP](preview/arena-pulse-v3.zip) · [Portable V3 HTML](preview/arena-pulse-v3.html)
+
+Open the extracted site at its root. Choose **Open PPW** to compare game screens or **Watch show** to start the seven-segment broadcast. The original labs remain below.
+
 # Arena Pulse Visual Experience Lab V2
 
 Download [the single-file V2 lab](preview/arena-pulse-v2.html) with GitHub’s **Download raw file** button. Save it and open it in a browser that runs local HTML. The [standalone static package](preview/arena-pulse-v2.zip) is the delivery for the isolated Vercel project.
