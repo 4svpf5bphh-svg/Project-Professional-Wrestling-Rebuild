@@ -1,3 +1,8 @@
+import { createAnimatedEventPoster } from "../../../src/ui/animated-event-poster.ts";
+import {
+  resultsPresentation,
+  createResultsEdition,
+} from "../../../src/ui/results-presentation.ts";
 import {
   certifiedBody,
   resultsHeader,
@@ -84,6 +89,12 @@ export function library(root, saved) {
       link("PPV preview", "#watch-demo"),
       link("TV preview", "#weekly-demo"),
     ),
+    el("h2", "", "Opening examples"),
+    actions(
+      link("Animated PPV", "#watch-poster"),
+      link("Custom PPV", "#watch-custom"),
+      link("Results skin", "#watch-skin"),
+    ),
     actions(
       link("Crowd reaction guide", "#reactions"),
       link("Archived V5 lab", "v5/"),
@@ -151,7 +162,14 @@ export async function watch(root, weekly, saved, mode) {
   if (!root.isConnected) return;
   const { entries, showId } = show,
     N = entries.length;
-  const demo = mode === "demo";
+  // Isolated examples stand in for already authorised CompletedShowView fields.
+  const example = !weekly && ["poster", "custom", "skin"].includes(mode);
+  const demo = mode === "demo" || example;
+  if (example) {
+    if (mode === "skin") show.resultsSkin = "FIGHT_NIGHT";
+    else show.eventPosterStyle = "THUNDER_STRIKE";
+    if (mode === "custom") show.customArt = "poster-example.webp";
+  }
   const setup = demo
     ? edition(i, saved, show)
     : read(scopeKey(i), edition(i, saved, show));
@@ -183,7 +201,7 @@ export async function watch(root, weekly, saved, mode) {
       });
       backgrounds.set(a, task);
     }
-    backgrounds
+    return backgrounds
       .get(a)
       .then((frame) => {
         if (!container.isConnected) return;
@@ -288,7 +306,7 @@ export async function watch(root, weekly, saved, mode) {
     if (revealed) extend(card, e, false);
     return card;
   }
-  function opening() {
+  function arena() {
     const intro = el(
       "div",
       "intro",
@@ -304,11 +322,87 @@ export async function watch(root, weekly, saved, mode) {
         ),
       ),
     );
-    backdrop(intro, 2, true);
+    return intro;
+  }
+  function start() {
+    const scene = arena();
+    scene.classList.add("cinematic");
+    const advance = () => {
+      if (scene.isConnected) go(0);
+    };
+    const next = primary("Continue", advance);
+    root.replaceChildren(scene, actions(next));
+    window.scrollTo(0, 0);
+    next.focus({ preventScroll: true });
+    Promise.resolve(backdrop(scene, 2, true)).then(() => {
+      if (!scene.isConnected) return;
+      scene.classList.add("rolling");
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+        setTimeout(advance, 4500);
+    });
+  }
+  function opening() {
+    const cover = el("div", "show-cover");
+    const premium = show.bookingClass === "PREMIUM";
+    const skin = resultsPresentation(show.resultsSkin);
+    if (skin) {
+      cover.dataset.resultsSkin = skin;
+      cover.append(createResultsEdition(skin, "card", show));
+    }
+    const graphic = premium
+      ? createAnimatedEventPoster({
+          style: show.eventPosterStyle,
+          eventName: setup.event,
+          promotionName: setup.name,
+          completed: true,
+        })
+      : show.broadcastPackage &&
+        createBroadcastPackageFrame({
+          style: show.broadcastPackage,
+          kind: "OPEN",
+          promotion: setup.name,
+          show: setup.event,
+          televised: show.audience?.format === "TV",
+          period: show,
+        });
+    function fallback() {
+      if (graphic) cover.append(graphic);
+      else if (skin)
+        cover.append(
+          el(
+            "div",
+            "edition-event",
+            badge(setup.name),
+            el("h1", "", setup.event),
+          ),
+        );
+      else {
+        const banner = arena();
+        cover.append(banner);
+        backdrop(banner, 2, true);
+      }
+    }
+    if (premium && show.customArt) {
+      const art = el("img", "custom-art");
+      art.alt = setup.event + " poster";
+      const stage = el(
+        "section",
+        "custom-cover",
+        art,
+        badge(setup.name),
+        el("h1", "", setup.event),
+      );
+      art.onerror = () => {
+        stage.remove();
+        fallback();
+      };
+      cover.append(stage);
+      art.src = show.customArt;
+    } else fallback();
     root.append(
-      intro,
+      cover,
       actions(
-        primary("Start show", () => go(0)),
+        primary("Start show", start),
         link(
           weekly ? "Watch the PPV" : "Watch weekly TV",
           weekly ? "#watch" : "#weekly",
@@ -319,27 +413,6 @@ export async function watch(root, weekly, saved, mode) {
         link("House style", "#house"),
       ),
     );
-    if (weekly && show.broadcastPackage) {
-      const titles = el(
-        "details",
-        "titles",
-        el("summary", "", "Broadcast package · Renegade TV"),
-      );
-      titles.ontoggle = () => {
-        if (titles.open && titles.childElementCount === 1)
-          titles.append(
-            createBroadcastPackageFrame({
-              style: show.broadcastPackage,
-              kind: "OPEN",
-              promotion: setup.name,
-              show: setup.event,
-              compact: true,
-              period: show,
-            }),
-          );
-      };
-      root.append(titles);
-    }
     root.append(
       el(
         "p",

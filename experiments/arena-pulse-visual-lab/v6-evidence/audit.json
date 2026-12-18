@@ -1,6 +1,6 @@
 {
-  "bytes": 40404269,
-  "sha256": "57a31ea731689ff61c7f0ae20f8f3c24bf2b3f4d396371390822e86996ef0cd8",
+  "bytes": 40461026,
+  "sha256": "0cca5db29c127256c0e4a3527b622c6a03f554d488a67df80bfa59896ff6e0d5",
   "layouts": {
     "320": {
       "ppv": 7,
@@ -32,15 +32,15 @@
   "performance": {
     "390": {
       "cold": {
-        "toFrameMs": 459,
-        "transfer": 901631,
+        "toFrameMs": 680,
+        "transfer": 963847,
         "assets": [
           "",
           "style.css",
           "app.js",
           "ppw-badge.svg",
-          "show.json",
           "barlow-extra-bold-italic.woff2",
+          "show.json",
           "b12-85.webp",
           "s12.webp",
           "roof1.webp",
@@ -51,7 +51,7 @@
         "decodedRGBABytes": 23040000
       },
       "warm": {
-        "toFrameMs": 326,
+        "toFrameMs": 343,
         "transfer": 300,
         "assets": [
           "",
@@ -68,56 +68,56 @@
           "ppw-badge.svg"
         ]
       },
-      "initialHeapKiB": 2535,
+      "initialHeapKiB": 2548,
       "meterFrames": {
-        "frames": 124,
+        "frames": 125,
         "over33ms": 0,
-        "p95ms": 16.8
+        "p95ms": 17
       },
       "fullPPVTransfer": 751146,
-      "fullHeapKiB": 2825,
+      "fullHeapKiB": 2895,
       "changesMs": [
-        181,
-        235,
-        158,
-        63,
-        153,
-        44,
-        36,
-        71,
-        30,
+        172,
+        222,
+        78,
         56,
-        74,
-        28,
-        38,
-        54,
-        42
+        79,
+        33,
+        65,
+        59,
+        32,
+        34,
+        63,
+        31,
+        43,
+        52,
+        75
       ],
-      "medianMs": 56,
-      "afterHeapKiB": 2920
+      "medianMs": 59,
+      "afterHeapKiB": 2995
     },
     "1440": {
       "cold": {
-        "toFrameMs": 362,
-        "transfer": 901631,
+        "toFrameMs": 446,
+        "transfer": 963847,
         "assets": [
           "",
           "style.css",
           "app.js",
           "ppw-badge.svg",
-          "barlow-extra-bold-italic.woff2",
           "show.json",
-          "s12.webp",
+          "barlow-extra-bold-italic.woff2",
           "b12-85.webp",
-          "roof1.webp",
           "front1-0.webp",
-          "ppw-badge.svg",
-          "barlow-bold.woff2"
+          "roof1.webp",
+          "s12.webp",
+          "barlow-bold.woff2",
+          "ppw-badge.svg"
         ],
         "decodedRGBABytes": 23040000
       },
       "warm": {
-        "toFrameMs": 178,
+        "toFrameMs": 209,
         "transfer": 300,
         "assets": [
           "",
@@ -134,33 +134,33 @@
           "ppw-badge.svg"
         ]
       },
-      "initialHeapKiB": 2493,
+      "initialHeapKiB": 2505,
       "meterFrames": {
-        "frames": 124,
+        "frames": 125,
         "over33ms": 0,
-        "p95ms": 16.8
+        "p95ms": 17.9
       },
       "fullPPVTransfer": 751146,
-      "fullHeapKiB": 2781,
+      "fullHeapKiB": 2853,
       "changesMs": [
-        74,
-        199,
-        110,
-        57,
-        99,
-        67,
-        70,
-        112,
-        60,
-        68,
-        103,
-        40,
-        36,
+        83,
+        143,
+        82,
+        52,
+        75,
+        32,
         62,
-        106
+        55,
+        33,
+        85,
+        81,
+        33,
+        34,
+        140,
+        89
       ],
-      "medianMs": 70,
-      "afterHeapKiB": 2879
+      "medianMs": 75,
+      "afterHeapKiB": 2953
     }
   },
   "matrix": {

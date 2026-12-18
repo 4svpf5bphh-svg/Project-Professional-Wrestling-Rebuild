@@ -109,6 +109,15 @@ def metrics(pg):
     )
 
 
+def start(pg):
+    tap(pg, "Start show")
+    pg.wait_for_selector(".cinematic.rolling canvas")
+    assert "in attendance" in pg.locator(".cinematic").inner_text()
+    assert not pg.locator(".bill,.decision").count()
+    fit(pg)
+    tap(pg, "Continue")
+
+
 def performance(browser, w):
     pg = browser_page(browser, w)
     # Account for native image dimensions separately from the JS heap.
@@ -130,7 +139,7 @@ def performance(browser, w):
         return round(client.send("Runtime.getHeapUsage")["usedSize"] / 1024)
 
     data["initialHeapKiB"] = memory()
-    tap(pg, "Start show")
+    start(pg)
     pg.wait_for_selector(".bill canvas")
     pg.wait_for_timeout(750)
     data["meterFrames"] = pg.evaluate("""async()=>{
@@ -184,13 +193,12 @@ def journey(browser, w):
         show = json.loads((root / src).read_text())
         if route == "weekly":
             pg.goto(origin + "#weekly")
-            pg.wait_for_selector(".intro canvas")
-            pg.locator(".titles summary").click()
+            assert not pg.locator(".intro,details.titles").count()
             pg.wait_for_selector(".ppw-tv-frame")
             if w == 390:
                 capture(pg, "package")
             fit(pg)
-        tap(pg, "Start show")
+        start(pg)
         for i, e in enumerate(show["entries"]):
             id = f"{route}-{i + 1}"
             pg.wait_for_selector(".bill canvas")
@@ -336,7 +344,7 @@ def journey(browser, w):
     pg.goto(origin + "#watch-demo")
     pg.wait_for_selector(".intro canvas")
     assert name in pg.locator(".intro").text_content()
-    tap(pg, "Start show")
+    start(pg)
     pg.wait_for_selector(".bill canvas")
     fit(pg)
     pg.goto(origin + "#tapes")
@@ -347,6 +355,28 @@ def journey(browser, w):
     tap(pg, "Replay")
     pg.wait_for_selector(".intro canvas")
     assert "Crown Pro" in pg.locator(".intro").text_content()
+    for key, selector in [
+        ("poster", ".ppw-event-poster img"),
+        ("custom", ".custom-art"),
+        ("skin", ".ppw-results-edition"),
+    ]:
+        pg.goto(origin + "#watch-" + key)
+        pg.wait_for_selector(selector)
+        if key != "skin":
+            pg.wait_for_function(
+                "s=>document.querySelector(s).naturalWidth>0", arg=selector
+            )
+        fit(pg)
+        if w == 390:
+            capture(pg, key)
+        if key == "poster" and w == 390:
+            tap(pg, "Start show")
+            pg.wait_for_selector(".cinematic canvas")
+            pg.wait_for_timeout(2100)
+            capture(pg, "cinematic")
+            pg.wait_for_selector(".bill canvas", timeout=9000)
+        else:
+            start(pg)
     result["layouts"][w] = dict(ppv=7, tv=5, examples=8, reduce=w == 320)
     pg.close()
 

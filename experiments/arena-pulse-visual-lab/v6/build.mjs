@@ -18,6 +18,13 @@ execFileSync("python3", [
 await cp(web + "public/branding/arena-pulse/belts", root + "/belts", {
   recursive: true,
 });
+await cp(web + "public/assets/mpr2-ppv", root + "/assets/mpr2-ppv", {
+  recursive: true,
+});
+await cp(
+  web + "public/branding/arena-pulse/home-championship.webp",
+  root + "/poster-example.webp",
+);
 await cp("v6/index.html", root + "/index.html");
 await writeFile(
   root + "/credits.txt",
@@ -125,6 +132,9 @@ css.push(
     ".ppw-house-blend{",
     ".ppw-house-style-controls{",
   ),
+  await read(ui + "animated-event-poster.css"),
+  await read(ui + "event-poster-presentation.css"),
+  await read(ui + "results-presentation.css"),
   await read(ui + "broadcast-packages.css"),
   (await read(ui + "broadcast-opening.css")).replaceAll(
     'url("/assets/',

@@ -7,6 +7,7 @@ These screenshots come from the extracted [V6 package](../preview/arena-pulse-v6
 | House style | [390](house-390.jpg) · [Desktop](house-1440.jpg) |
 | Booking with long names and mixed colours | [320](planner-320.jpg) · [430](planner-430.jpg) |
 | PPV opening | [320](opening-320.jpg) · [390](opening-390.jpg) · [430](opening-430.jpg) · [Desktop](opening-1440.jpg) |
+| Cosmetic openings | [Animated PPV](poster.jpg) · [Custom poster](custom.jpg) · [Fight Night](skin.jpg) · [After Start show](cinematic.jpg) |
 | Weekly TV | [Broadcast package](package.jpg) · [Debut](upcoming-weekly-2.jpg) · [Return](weekly-4-390.jpg) |
 | Promo | [Meter filling](filling-watch.jpg) · [Final response](watch-1-390.jpg) · [Weekly example](filling-weekly.jpg) |
 | Reaction guide | [320](reactions-320.jpg) · [390](reactions-390.jpg) |
