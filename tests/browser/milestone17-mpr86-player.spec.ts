@@ -61,10 +61,19 @@ test("signed promoter books TV and reads the first show through Tape Library",as
    await expect(more.getByRole("link",{name:"Contract Desk",exact:true})).toBeVisible();
    await button(more,"Close menu").tap();
    await go("records");
-   if(!released)await expect(b("Promoter Relations")).toBeVisible();
+   if(!released){
+    await expect(page.getByRole("heading",{name:"Record Book",exact:true})).toBeVisible();
+    await expect(b("Promoter Relations")).toHaveCount(0);
+   }
    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   }
   await page.setViewportSize({width:390,height:844});
+  if(!released){
+   // Almanac no longer exposes this action; the Industry workspace still must.
+   await go("industry");
+   await expect(page.getByRole("heading",{name:"Industry",exact:true})).toBeVisible();
+   await expect(b("Promoter Relations")).toBeVisible();
+  }
   await go("planner");
   let matchTaps=0,angleTaps=0;
   const matchTap=async(control:Locator)=>{await control.tap();matchTaps++;};
