@@ -2,6 +2,8 @@
 
 Branch `multiplayer-start/mpr11-7-arena-pulse-broadcast` starts at the untouched MPR11.6 commit `312067c4edddf3bd0152443246b51292533ac930` (both jobs passed in run 50321502195). Approved asset and motion source `714e40896081c983f63efa2783f89f1d3bfe523c` includes the final cosmetic-first adjustment. No lab merge or standalone demo is shipped.
 
+Hosted follow-up at 7ab4898b passed Genesis and WebKit. Chromium timed out at the second disposable sign-in in one process. Separate signed processes passed locally with unchanged assertions. The corrected candidate reruns both workflows. Local Ringside and MPR11.6 browser checks passed 71/71. Public build tree grew from 68,038,713 to 80,694,733 bytes. No calibration or production change.
+
 ## Candidate checklist
 
 - [x] House Style under Identity, owner command with revision, open-week and active control checks. Presets, independent surfaces, automatic promotion name and optional planner preview. No wrestling blend, venue eligibility, scoring, budget or simulation changes.

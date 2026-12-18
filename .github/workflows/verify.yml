@@ -1191,6 +1191,7 @@ jobs:
           PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-industry" node scripts/ppw.mjs playtest milestone14-industry.spec.ts
           PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-forbidden-door" node scripts/ppw.mjs playtest milestone15-forbidden-door.spec.ts
           PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-wrestling-experience" node scripts/ppw.mjs playtest milestone16-experience.spec.ts
+          PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-wrestling-experience" node scripts/ppw.mjs playtest milestone17-arena-identity.spec.ts
           PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-premium" node scripts/ppw.mjs playtest milestone17-premium.spec.ts
           PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-premium/mpr2" node scripts/ppw.mjs playtest milestone17-mpr2.spec.ts
           PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-premium/mpr3" node scripts/ppw.mjs playtest milestone17-mpr3-booking.spec.ts
@@ -1401,7 +1402,7 @@ jobs:
           done
           PPW_M8_EVIDENCE=test-results/mpr86 signed_webkit milestone17-mpr86-player.spec.ts
           PPW_M8_EVIDENCE=test-results/mpr117 signed_webkit milestone17-player-booking.spec.ts
-          PPW_M8_EVIDENCE=test-results/mpr117 signed_webkit milestone16-experience.spec.ts --grep "signed arena identities"
+          PPW_M8_EVIDENCE=test-results/mpr117 signed_webkit milestone17-arena-identity.spec.ts
           PPW_M8_EVIDENCE=test-results/mpr9 signed_webkit milestone17-mpr9-invitations.spec.ts
       - name: Retain WebKit broadcast frames
         if: always()

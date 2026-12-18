@@ -2,6 +2,8 @@
 
 [Integration handover](../multiplayer-start/MPR11-7-EVIDENCE.md) on multiplayer-start/mpr11-7-arena-pulse-broadcast. MPR11.6 retained. Approved 714e4089 graphics and cosmetic-first opening. Offline Genesis angle sweep (11,574 scores, median 64.7, 99th percentile 88.6) and Legends sweep (7,668, median 88.3) support the approved 0/20/35/50/70/85/97 presentation bands. No simulation adjustments. Exact hosted verification and private production gates pending. No deployment or live writes.
 
+Hosted follow-up at 7ab4898b passed Genesis and WebKit. Chromium timed out at the second disposable sign-in in one process. Separate signed processes passed locally with unchanged assertions. The corrected candidate reruns both workflows. Local Ringside and MPR11.6 browser checks passed 71/71. Public build tree grew from 68,038,713 to 80,694,733 bytes. No calibration or production change.
+
 ## MPR11.2 founding guest quotes
 
 The authentic five-founder pool produces this [ten-pair comparison](../multiplayer-start/MPR11-2-EVIDENCE.md#verified-menus-and-finances). Only the one-off founding benefit changes. [Signed workload and availability](../multiplayer-start/MPR11-2-EVIDENCE.md#signed-request-workload) use the same disposable Northstar Pro and Crown Pro fixture. Signing and Home retain 12 and 3 statements. Competitive guest status reuses the existing founding result field to preserve the ordinary 643-person Home and roster byte budget. The scheduled journey certified six appearances and zero paid provider calls.
