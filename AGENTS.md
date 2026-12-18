@@ -1,3 +1,7 @@
+## Production recovery retention
+
+Keep the three newest routine release recovery points and every checkpoint the owner explicitly designates as important. Before rotating recovery points, verify the new recovery point is ready and check each older candidate for descendant branches, attached computes, outstanding restores and owner designations. Keep production main outside rotation. The MPR11.2 rehearsal checkpoint is explicitly retained. Record the production parent, recovery WAL position and rollback deployment in the release handover. Follow the PPW release skill for deletion authority.
+
 ## Standing artwork policy
 
 Approved game artwork ships from the public repository in ordinary builds. This applies to future Claude, Codex and Antigravity work. Keep the approved content, accurate credits and licensing status. Do not create a separate private artwork release requirement or remove existing content based on speculative commercial concerns. Bring genuine rights-holder requests to the owner. The release archive and unrelated material are excluded. Player-submitted private portraits keep their existing access rules.
