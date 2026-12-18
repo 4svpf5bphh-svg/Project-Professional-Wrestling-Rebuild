@@ -297,8 +297,9 @@ test("signed manager books, advances and reads actual certified weeks",async({pa
      await page.getByRole("dialog",{name:"Vacate the championship?"}).getByRole("button",{name:"End reign",exact:true}).click();
      const vacant=game(page).locator('.ppw-belt-card[data-reign="VACANT"]').filter({hasText:titleName!});
      await expect(vacant.getByText("No current champion",{exact:true})).toBeVisible();
-     const lineage=vacant.locator(".ppw-title-reign-state").filter({hasText:"Voluntary"});
+     const lineage=vacant.locator(".ppw-title-reign-state").filter({hasText:"Vacated Voluntarily"});
      await expect(lineage).toBeVisible();
+     await expect(lineage).toHaveText("Vacated Voluntarily");
      await lineage.scrollIntoViewIfNeeded();
      await screenshot(page,"certified-title-lineage");
     }
