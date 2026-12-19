@@ -6,6 +6,7 @@ on:
       - "db/migrations/0249_founding_preparation.sql"
       - "db/migrations/0250_premium_founding_favour.sql"
       - "db/migrations/025[1-9]_*.sql"
+      - "db/migrations/026[0-9]_*.sql"
       - "src/db/opening-night.ts"
       - "src/ui/opening-night.*"
       - "src/ui/promoter-relations.ts"

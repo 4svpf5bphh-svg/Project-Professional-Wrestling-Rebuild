@@ -34,11 +34,15 @@ test("complete World year settles earned honours, career Hall and moments once f
   await withWorldTransaction(db.pool,async tx=>{
    await tx.query(`
     INSERT INTO ppw_booking_drafts(world_id,draft_id,promotion_id,year,week,
-     status,show_name,show_day)
+     status,show_name,show_day,booking_class)
     SELECT $1,'heritage-'||n,'promotion-0',1,n,
-     'SUBMITTED','Chapter '||n,(n%7)+1 FROM generate_series(1,24) n
+     'SUBMITTED','Chapter '||n,(n%7)+1,'REGULAR' FROM generate_series(1,24) n
     UNION ALL SELECT $1,'heritage-finale','promotion-0',1,52,
-     'SUBMITTED','Final World Classic',2`,[world]);
+     'SUBMITTED','Final World Classic',2,'PREMIUM'`,[world]);
+   await tx.query(`
+    INSERT INTO ppw_player_profiles(player_id,display_name)
+    VALUES($1,'Heritage Owner') ON CONFLICT(player_id) DO UPDATE
+    SET display_name=excluded.display_name`,[owners[0]]);
    await tx.query(`
     INSERT INTO ppw_card_slots(world_id,draft_id,slot_id,position,kind,payload)
     SELECT $1,draft_id,'match',1,'MATCH',jsonb_build_object(
@@ -133,6 +137,14 @@ test("complete World year settles earned honours, career Hall and moments once f
   assert.ok(first.honours.some(x=>x.category==="MATCH"&&x.name.includes(" vs ")));
   assert.ok(first.honours.some(x=>x.category==="WRESTLER_MEN"&&x.subjectId===hero));
   assert.ok(first.honours.some(x=>x.category==="PROMOTION"&&x.subjectId==="promotion-0"));
+  const ppv=first.honours.find(x=>x.category==="PPV");
+  assert.equal(ppv?.subjectId,"heritage-finale");
+  assert.equal(ppv?.name,"Final World Classic");
+  assert.match(ppv?.citation??"",/^Week 52 · 96\/100 crowd · 4\.90 average stars$/);
+  const promoter=first.honours.find(x=>x.category==="PROMOTER");
+  assert.equal(promoter?.subjectId,"promotion-0","The promotion, not the player id, is published");
+  assert.equal(promoter?.name,"Heritage Owner");
+  assert.ok(!JSON.stringify(first.honours).includes(owners[0]!),"No player id is published");
   assert.equal(first.hall.length,1);
   assert.equal(first.hall[0]!.personId,hero);
   assert.equal(first.hall[0]!.matches,25);
@@ -142,7 +154,8 @@ test("complete World year settles earned honours, career Hall and moments once f
   const older=await readOlderWorldMoments(db.pool,{
    worldId:world,promotionId:"promotion-0",playerId:owners[0]!},
    first.momentCursor!);
-  assert.equal(older.moments.length,9,"Older certified Moments stay browseable");
+  // 48 simulated editions, the week-52 classic and the week-52 premium event.
+  assert.equal(older.moments.length,10,"Older certified Moments stay browseable");
   assert.equal(older.momentCursor,null);
   const olderViaRpc=await dispatchCardRpc({pool:db.pool,
    actor:{playerId:owners[1]!}},"worldMomentsOlder",{
@@ -170,6 +183,7 @@ test("complete World year settles earned honours, career Hall and moments once f
     "ppw_championships","ppw_people","ppw_venues",
     "ppw_promotion_market_states","ppw_promotions","ppw_markets"])
     await tx.query("DELETE FROM "+table+" WHERE world_id=$1",[world]);
+   await tx.query("DELETE FROM ppw_player_profiles WHERE player_id=ANY($1::text[])",[owners]);
    await tx.query("DELETE FROM ppw_players WHERE player_id=ANY($1::text[])",[owners]);
    await tx.query("DELETE FROM ppw_worlds WHERE world_id=$1",[world]);
   }).finally(()=>db.close());

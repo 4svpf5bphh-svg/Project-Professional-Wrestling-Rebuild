@@ -165,6 +165,78 @@ export async function publishCertifiedWorldHeritage(tx:SqlRows,worldId:string,
     Number(company.avg_crowd).toFixed(1)+"/100 average crowd"]);
   annual++;
  }
+ // PPV of the Year: the certified premium event with the best crowd.
+ // Crowd response is the public, certified measure every event shares.
+ const ppv=await tx.query<{show_id:string;show_name:string;week:number;
+  promotion_id:string;promotion_name:string;crowd:number;stars:string|null}>(`
+  SELECT c.show_id,coalesce(nullif(btrim(d.show_name),''),'Premium event') AS show_name,
+   c.week,c.promotion_id,p.name AS promotion_name,c.crowd_response AS crowd,
+   (SELECT round(avg(f.rating_stars),2)::text FROM ppw_completed_match_report_facts f
+    WHERE f.world_id=c.world_id AND f.show_id=c.show_id) AS stars
+  FROM ppw_completed_shows c
+  JOIN ppw_booking_drafts d ON d.world_id=c.world_id AND d.draft_id=c.show_id
+   AND d.promotion_id=c.promotion_id AND d.status='SUBMITTED'
+   AND d.booking_class='PREMIUM'
+  JOIN ppw_promotions p ON p.world_id=c.world_id AND p.promotion_id=c.promotion_id
+  WHERE c.world_id=$1 AND c.year=$2
+  ORDER BY c.crowd_response DESC,stars DESC NULLS LAST,c.week,c.show_id LIMIT 1
+  `,[worldId,year]);
+ const event=ppv[0];
+ if(event){
+  await tx.query(`
+   INSERT INTO ppw_world_year_honours(world_id,year,category,subject_id,
+    subject_name,promotion_id,promotion_name,citation,source_week)
+   VALUES($1,$2,'PPV',$3,$4,$5,$6,$7,$8) ON CONFLICT DO NOTHING`,
+   [worldId,year,event.show_id,event.show_name.slice(0,300),event.promotion_id,
+    event.promotion_name,"Week "+event.week+" · "+Math.round(Number(event.crowd))+
+     "/100 crowd"+(event.stars===null?"":" · "+Number(event.stars).toFixed(2)+
+     " average stars"),event.week]);
+  annual++;
+ }
+ // Promoter of the Year: the player-run promotion with the best year, using
+ // the same public measures as Promotion of the Year plus premium-event
+ // crowds. The subject is the promotion, so no player id is published.
+ const promoters=await tx.query<{promotion_id:string;name:string;
+  owner:string|null;events:number;avg_crowd:string}>(`
+  WITH events AS (
+   SELECT c.promotion_id,count(*)::integer AS events,
+    avg(c.crowd_response)::numeric AS crowd,
+    coalesce(avg(c.crowd_response) FILTER(WHERE d.booking_class='PREMIUM'),0)::numeric AS ppv
+   FROM ppw_completed_shows c
+   JOIN ppw_booking_drafts d ON d.world_id=c.world_id AND d.draft_id=c.show_id
+    AND d.promotion_id=c.promotion_id AND d.status='SUBMITTED'
+   WHERE c.world_id=$1 AND c.year=$2
+   GROUP BY c.promotion_id HAVING count(*)>=3
+  ), ratings AS (
+   SELECT c.promotion_id,avg(f.rating_stars)::numeric AS stars
+   FROM ppw_completed_shows c
+   JOIN ppw_completed_match_report_facts f
+    ON f.world_id=c.world_id AND f.show_id=c.show_id
+   WHERE c.world_id=$1 AND c.year=$2 GROUP BY c.promotion_id
+  )
+  SELECT p.promotion_id,p.name,nullif(btrim(pp.display_name),'') AS owner,
+   e.events,round(e.crowd,1)::text AS avg_crowd
+  FROM events e
+  JOIN ppw_promotions p ON p.world_id=$1 AND p.promotion_id=e.promotion_id
+  JOIN ppw_promotion_controls pc ON pc.world_id=$1
+   AND pc.promotion_id=e.promotion_id AND pc.active
+  LEFT JOIN ppw_player_profiles pp ON pp.player_id=pc.player_id
+  LEFT JOIN ratings r ON r.promotion_id=e.promotion_id
+  ORDER BY (e.crowd+coalesce(r.stars,0)*7+least(e.events,24)*0.3+e.ppv*0.1) DESC,
+   e.crowd DESC,e.events DESC,p.name,p.promotion_id LIMIT 1
+  `,[worldId,year]);
+ const promoter=promoters[0];
+ if(promoter){
+  await tx.query(`
+   INSERT INTO ppw_world_year_honours(world_id,year,category,subject_id,
+    subject_name,promotion_id,promotion_name,citation)
+   VALUES($1,$2,'PROMOTER',$3,$4,$3,$5,$6) ON CONFLICT DO NOTHING`,
+   [worldId,year,promoter.promotion_id,
+    (promoter.owner??"The "+promoter.name+" office").slice(0,300),promoter.name,
+    "Ran "+promoter.name+" · "+promoter.events+" completed shows · "+
+    Number(promoter.avg_crowd).toFixed(1)+"/100 average crowd"]);
+  annual++;
+ }
  return {moments:moments.length,annual};
 }
 
@@ -265,7 +337,7 @@ export async function readWorldHeritage(pool:TransactionPool,
     promotion_name:string|null;citation:string;source_week:number|null}>(`
     SELECT year,category,subject_id,subject_name,promotion_name,
      citation,source_week FROM ppw_world_year_honours
-    WHERE world_id=$1 ORDER BY year DESC,category LIMIT 40`,[scope.worldId]);
+    WHERE world_id=$1 ORDER BY year DESC,category LIMIT 56`,[scope.worldId]);
   const hall=await tx.query<{person_id:string;wrestler_name:string;division:string;
     inducted_year:number;career_matches:number;career_wins:number;
     best_stars:string}>(`
