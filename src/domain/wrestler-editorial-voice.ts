@@ -184,6 +184,15 @@ export function privateConversationCallback(prior:PrivateConversationContext|und
  if(prior.decision==="TALK")return "I'd like to pick up where we left off.";
  return null;
 }
+/** MPR11.9 3.6: the temperament a speaker's private messages use. */
+export function speakerTemperament(s:PrivateWrestlerSpeaker):WrestlerPersonality{
+ return temperament(s.personId,s.name,s.character);
+}
+/** True for stars whose request lines are written individually. */
+export function hasNamedRequestVoice(s:PrivateWrestlerSpeaker):boolean{
+ return NAMED_REQUEST_VOICES.has(voiceKey(s.name));
+}
+const NAMED_REQUEST_VOICES=new Set(["undertaker","mjf","william regal","jon moxley","toni storm","cm punk"]);
 export function privateWrestlerRequest(s:PrivateWrestlerSpeaker,kind:string,canonical:string,preserve:boolean):string{
  if(preserve)return canonical;
  const key=voiceKey(s.name),tone=temperament(s.personId,s.name,s.character);

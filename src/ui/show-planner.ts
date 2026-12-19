@@ -335,6 +335,11 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
    "Save creative outline",()=>void saveOutline(),busy||!data?.canEdit));
   return section;
  }
+ // MPR11.9: a regular show is only "TV" while a broadcast deal covers that week.
+ function onAir(year:number,week:number){
+  const slot=data?.broadcastSlot,index=(year-1)*52+week-1;
+  return Boolean(slot&&index>=slot.startWeekIndex&&index<=slot.endWeekIndex);
+ }
  function buildBoard(snapshot:SixWeekBuild){
   const source=data!;
   const section=node("section","","ppw-planner-production-board");
@@ -384,13 +389,16 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
   tiles.setAttribute("aria-label","Select a booking week");
   const selection=node("p","","ppw-pulse-week-selection");
   selection.setAttribute("role","status");
-  for(const week of snapshot.weeks){
+  for(const [index,week] of snapshot.weeks.entries()){
    const scheduled=source.weeks.find(w=>w.year===week.year&&w.week===week.week);
+   // MPR11.9: the regular show the week before a PPV is its go-home show.
+   const goHome=Boolean(snapshot.weeks[index+1]?.isPremium)&&!week.isPremium;
    const hasTv=Boolean(scheduled?.scheduled.some(s=>s.eventType==="REGULAR")||
     scheduled?.shows.some(s=>s.bookingClass==="REGULAR"));
    const hasPpv=Boolean(scheduled?.scheduled.some(s=>s.eventType==="MAJOR")||
     scheduled?.shows.some(s=>s.bookingClass==="PREMIUM"));
-   const kind=hasTv&&hasPpv?"TV + PPV":hasPpv?"PPV":hasTv?"TV":"OFF WEEK";
+   const regularLabel=onAir(week.year,week.week)?"TV":"LIVE EVENT";
+   const kind=hasTv&&hasPpv?regularLabel+" + PPV":hasPpv?"PPV":hasTv?regularLabel+(goHome?" · GO-HOME":""):"OFF WEEK";
    const tile=button("",()=>{
     const target=root.querySelector<HTMLElement>("#ppw-planner-week-"+week.key);
     for(const other of tiles.querySelectorAll<HTMLButtonElement>("button"))other.setAttribute("aria-pressed",String(other===tile));
@@ -403,6 +411,7 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
    tile.dataset.state=week.state;
    tile.dataset.premium=String(week.isPremium);
    tile.dataset.hasBoth=String(hasTv&&hasPpv);
+   if(goHome&&hasTv)tile.dataset.goHome="true";
    tile.setAttribute("aria-label","Year "+week.year+" Week "+week.week+
     ", "+(week.premiumName?"PPV "+week.premiumName+", ":"")+week.label);
    tile.replaceChildren(
@@ -639,6 +648,20 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
      form.append(node("p","Aim for "+target+" min of matches and angles. Below "+Math.ceil(target*.82)+
       " min on air, expect "+(planned?.legacyBroadcastValuation?"":"fewer viewers and ")+"no network bonus. Three straight misses trigger a warning.","ppw-planner-calendar-label"));
     }
+    const rivals=(data.sameNight??[]).filter(r=>idx>=r.startWeekIndex&&idx<=r.endWeekIndex);
+    if(rivals.length){
+     // MPR11.9 3.7b: head to head in the same TV window. Main events show once announced (card ready).
+     const night=node("div","","ppw-planner-same-night");
+     night.append(node("span","HEAD TO HEAD","ppw-planner-context-kicker"));
+     for(const rival of rivals){
+      const card=rival.announced.find(a=>a.weekIndex===idx);
+      night.append(node("p",rival.promotionName+" · "+rival.networkName+" · "+
+       (card?"Announced main event: "+card.mainEvent:"Card not announced yet"),"ppw-planner-same-night-rival"));
+     }
+     night.append(node("p","Same night, same hour: the stronger show wins viewers in the Ratings War. Put your best match on top to fight for the night, or ask for another broadcast day to avoid them.",
+      "ppw-planner-calendar-label"));
+     form.append(night);
+    }
     if(port.openDeals)form.append(button("Request another broadcast day",()=>
      port.openDeals?.({year:editing!.year,week:editing!.week,
       seriesId:selectedSeriesId,...(selectedDraft?{draftId:selectedDraft}:{})})));
@@ -807,8 +830,8 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
    card.append(node("h2",bookThisWeek&&week.offset===0?
     (eventCount>1?"Choose this week’s event":eventCount===0?"No show this week":"This week’s event"):
     "Year "+week.year+" · Week "+week.week),
-    node("p",hasTv&&hasPpv?"TV and PPV scheduled this week":
-     hasPpv?"PPV week":hasTv?"Television week":shared?"Shared supershow week":"Optional show week"));
+    node("p",hasTv&&hasPpv?(onAir(week.year,week.week)?"TV":"Live event")+" and PPV scheduled this week":
+     hasPpv?"PPV week":hasTv?(onAir(week.year,week.week)?"Television week":"Live event week"):shared?"Shared supershow week":"Optional show week"));
    const contracted=data.broadcastSlot,weekIndex=(week.year-1)*52+week.week-1;
    const dueTV=week.scheduled.find(s=>s.eventType==="REGULAR");
    const normal=seriesNight(data.promotionName,dueTV?.seriesId);

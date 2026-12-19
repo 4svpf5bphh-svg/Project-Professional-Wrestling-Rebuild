@@ -3,6 +3,7 @@
  * certified reports remain unchanged and existing promotion ownership is enforced.
  */
 import {withWorldTransaction,type TransactionPool} from "./transaction.js";
+import {rebrandStockShows} from "../domain/rebrand-show-names.js";
 import {withSqlClient} from "./postgres.js";
 import type {SqlRows} from "./world-operations.js";
 export function normaliseOwnerName(raw:unknown):string{
@@ -74,7 +75,7 @@ export async function renamePromotionInTransaction(tx:SqlRows,scope:{
  worldId:string;playerId:string;promotionId:string;name:string;
 },owned:{name:string;year:number;week:number}){
  const {worldId,playerId,promotionId,name}=scope;
- if(name===owned.name)return {name,previousName:owned.name,changed:false};
+ if(name===owned.name)return {name,previousName:owned.name,changed:false,renamedShows:[] as {from:string;to:string}[]};
  const existing=await tx.query<{promotion_id:string}>(`
   SELECT promotion_id FROM ppw_promotions
   WHERE world_id=$1 AND lower(name)=lower($2) AND promotion_id<>$3 LIMIT 1`,
@@ -92,12 +93,21 @@ export async function renamePromotionInTransaction(tx:SqlRows,scope:{
   WHERE world_id=$1 AND promotion_id=$2
    AND left(name,char_length($3)+1)=$3||' '`,
   [worldId,promotionId,owned.name,name]);
+ // MPR11.9: stock show names follow the brand; player-chosen names are kept.
+ const series=await tx.query<{series_id:string;name:string}>(`
+  SELECT series_id,name FROM ppw_show_series WHERE world_id=$1 AND promotion_id=$2`,
+  [worldId,promotionId]);
+ const renamedShows=rebrandStockShows(promotionId,owned.name,name,
+  series.map(s=>({seriesId:s.series_id,name:s.name})));
+ for(const show of renamedShows)await tx.query(`
+  UPDATE ppw_show_series SET name=$4 WHERE world_id=$1 AND promotion_id=$2 AND series_id=$3 AND name=$5`,
+  [worldId,promotionId,show.seriesId,show.name,show.from]);
  await tx.query(`
   INSERT INTO ppw_promotion_name_history(world_id,promotion_id,player_id,
    previous_name,new_name,year,week)
   VALUES($1,$2,$3,$4,$5,$6,$7)`,
   [worldId,promotionId,playerId,owned.name,name,owned.year,owned.week]);
- return {name,previousName:owned.name,changed:true};
+ return {name,previousName:owned.name,changed:true,renamedShows:renamedShows.map(s=>({from:s.from,to:s.name}))};
 }
 /** Deterministic AI proprietor identity until a human claims the promotion.
  * Stable between sessions with no DB writes, polling or invented news receipts.

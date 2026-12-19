@@ -1,8 +1,18 @@
+## MPR11.9 beta readiness phase 3 — 19 December 2026
+
+Stacked on the phase 2 branch for one combined release. Head Booker: an angle on every card, sized squash matches, fewer repeat pairings, and a Brick or Syble booking note. One own PPV in the second half of Year 1. PPV of the Year and Promoter of the Year honours (additive migration 0260). PPV build-up countdown on Home and a go-home show in the Planner. The Wire leads with "Who won the week?" between player promotions; TV ratings move with each show against the promotion's own form (owner: average unchanged); Brick and Syble order advice by their own priorities; contested commercial bids explained. Alignment can be changed from the dossier (free in preparation, after a long absence or injury; otherwise a stated penalty). Brick and Syble follow up ignored warnings and keep a track record; the Planner shows rival TV shows head to head with their announced main events; backstage requests vary by personality (additive migration 0261). [Brief](multiplayer-start/MPR11-9-BETA-PHASE-3.md).
+
+## MPR11.9 beta readiness phase 2 — 19 December 2026
+
+Owner approved phase 2 polish before the beta World reset. Seven fixes on `claude/project-thread-69ve8n`: KP Wallet staff names; "Live event" labels without a broadcast deal; 320px Back button and header wrapping; one labelled supershow wrestler search with a roster switch; box office forecast on unsaved AI Head Booker drafts; programme suggestions arrive cast; promotion rename carries stock show names. No migration, finance or Control Room change. [Brief](multiplayer-start/MPR11-9-BETA-PHASE-2.md).
+
 ## MPR11.8 beta readiness phase 1 — 19 December 2026
 
 Owner approved phase 1 of the post-playtest plan. Branch `claude/project-thread-69ve8n` created from `3b439f58`; brief at `multiplayer-start/MPR11-8-BETA-PHASE-1.md`. Owner rules recorded: founding guests may work any match and angle during their term; Home shows "The World has advanced" after an update instead of timed refresh; finances and Control Room unchanged.
 
 Implemented 1.1–1.8 in separate commits on the branch: shared supershow visible on Home/Planner/Calendar (one SQL helper folded into existing queries, mobile SQL budget unchanged); KP accrues until claimed (owner chose manual claim with accrual; migration `0259_kp_accrued_claims.sql`); founding guests exempt from content checks, supershow confirm reasons; Right Hand booking brief lists readiness and condition risks; protected-year Calendar explainer; Home results reveal button; Home "World has advanced" notice (device-local last seen week); Contract Desk eight-week warning. Typecheck, 1,611 unit tests, 340 Postgres tests and 518 Chromium browser tests pass locally; 8 browser failures are the container's missing ffmpeg for video recording.
+
+Released 19 Dec 2026: `main` `c47a9903`, Vercel production `dpl_BRQZf39s3pQjMDD3d7K7e5uahx5a`, migration 0259 applied to production after Neon backup branch `br-proud-truth-zalyvpkr`. Rollback deployment `dpl_BJqhSj3ogEtA5U7XTc6FzuqoDaRh`.
 
 ## MPR11.7 · Arena Pulse broadcast
 

@@ -20,6 +20,7 @@ import {wrestlerManagementStatus} from "./wrestler-management-status.js";
 import {remainingRosterExposure} from "../domain/remaining-contract-exposure.js";
 import {compactFanEstimate,estimateWrestlerFans} from "../domain/fan-following.js";
 import {createChoiceDialog} from "./choice-dialog.js";
+import {confirmAction} from "./confirm-action.js";
 import {backToTop} from "./back-to-top.js";
 type View=Awaited<ReturnType<typeof readWrestlerProfile>>;
 type Save=Awaited<ReturnType<typeof editWrestlerRepertoire>>;
@@ -31,6 +32,7 @@ export interface WrestlerProfilePort{
  saveProject?(input:ProjectDecision&{personId:string;requestId:string;expectedRevision:number}):Promise<{status:string}>;
  managerOptions?(personId:string):Promise<{personId:string;name:string;managerOnly?:true}[]>;
  assignManager?(input:{personId:string;managerId:string|null;requestId:string;expectedRevision:number}):Promise<{status:string}>;
+ setAlignment?(input:{personId:string;alignment:"FACE"|"HEEL"|"TWEENER";requestId:string;expectedRevision:number}):Promise<{status:string}>;
  save(input:{personId:string;requestId:string;expectedRevision:number;
   primaryStyle:string|null;secondaryStyle:string|null;
   signatureMoves:string[];finishingMoves:string[]}):Promise<Save>;
@@ -128,6 +130,24 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
    success="Wrestler repertoire updated.";
    view=await port.load(personId);
   }catch(e){error=e instanceof Error?e.message:"Unable to update move names";}
+  finally{saving=false;render();}
+ }
+ // MPR11.9: dossier alignment change, free or with a stated penalty.
+ async function changeAlignment(next:"FACE"|"HEEL"|"TWEENER"){
+  const terms=view?.alignmentChange;
+  if(!view||!terms||!port.setAlignment||saving||next===view.alignment)return;
+  const label=wrestlerLabel(next).toLowerCase();
+  if(!await confirmAction("Present "+view.name+" as a "+label+" from now on? "+terms.copy,{
+   title:terms.free?"Change alignment?":"Change alignment with a penalty?",
+   confirm:terms.free?"Change alignment":"Change anyway",destructive:!terms.free}))return;
+  saving=true;error="";success="";
+  try{
+   const result=await port.setAlignment({personId,alignment:next,requestId:crypto.randomUUID(),
+    expectedRevision:view.worldRevision});
+   if(result.status==="STALE")throw new Error("The World changed. Reopen the profile before trying again.");
+   success=view.name+" is now presented as a "+label+".";
+   view=await port.load(personId);
+  }catch(e){error=e instanceof Error?e.message:"Unable to change alignment";}
   finally{saving=false;render();}
  }
  async function updateProject(decision:ProjectDecision){
@@ -474,13 +494,21 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
   if(!view.managerOnly)sections("OVERVIEW",attrs);
   sections("OVERVIEW",manage);
   const character=section(view.managerOnly?"On-screen work":"Character & repertoire",
-   view.managerOnly?"Book this manager in angles with their clients to use the pairing on screen.":"Their character follows them between promotions. Any change needs the wrestler's approval.");
+   view.managerOnly?"Book this manager in angles with their clients to use the pairing on screen.":"Their character and alignment follow them between promotions. A gimmick change needs the wrestler's approval.");
   character.append(factRows(["Ring name",ringName],["Alignment",wrestlerLabel(view.alignment)],
    ["Character",wrestlerLabel(view.persona.gimmickId)],
    ["Gimmick reception",view.gimmickReception==null?"Unrated":Math.round(view.gimmickReception)+"/100 · "+
     (view.gimmickReception>=75?"Getting over":view.gimmickReception>=55?"Connecting":
      view.gimmickReception>=45?"Still unproven":"Crowd not buying it")],
    ["Style",[view.persona.primaryStyle,view.persona.secondaryStyle].filter(Boolean).map(wrestlerLabel).join(" / ")||"Not documented"]));
+  if(view.alignmentChange&&port.setAlignment){
+   const alignment=el("div","ppw-profile-info ppw-profile-alignment");
+   alignment.append(el("h3","","Change alignment"),el("p","ppw-profile-alignment-terms",view.alignmentChange.copy),
+    createChoiceDialog("Alignment",view.alignment,(["FACE","HEEL","TWEENER"] as const).map(value=>({value,label:wrestlerLabel(value)})),
+     value=>void changeAlignment(value as "FACE"|"HEEL"|"TWEENER"),saving));
+   character.append(alignment);
+  }else if(view.onYourRoster&&view.sharedHuman&&!view.managerOnly)
+   character.append(el("p","ppw-profile-muted","They also work for another promoter, so alignment changes need a turn angle on a show."));
   if(view.onYourRoster&&port.openBackstage)character.append(button(
    "Discuss a gimmick change in Backstage",()=>port.openBackstage?.(personId,undefined,"GIMMICK")));
   const repertoire=section("Repertoire & on-screen management");

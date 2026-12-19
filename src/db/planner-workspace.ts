@@ -22,6 +22,7 @@ import {PRODUCTION_LEVELS,type ProductionLevel} from "../domain/staff-production
 import type {LocalShowVisit,ShowTier,TicketStrategy} from "../domain/legacy-show-economics.js";
 import {commercialCompanyName} from "../domain/commercial-offers.js";
 import {programmeLabelSql} from "./programme-label-sql.js";
+import {matchCastSql} from "./career-episodes.js";
 import {exactHumanPartnershipSql,upcomingSharedSupershowSql,type UpcomingSharedSupershow} from "./human-promotion-partners.js";
 import {validateCreativeOutline,type CreativeWeekOutline}
  from "../domain/creative-outline.js";
@@ -66,6 +67,10 @@ export interface PlannerVenuePressure {
  year:number;week:number;day:number;venueId:string;otherPromotions:number;
 }
 export interface ActiveProgrammeOutline {programmeId:string;name:string}
+export interface SameNightRival {
+ promotionName:string;networkName:string;startWeekIndex:number;endWeekIndex:number;
+ announced:{weekIndex:number;mainEvent:string}[];
+}
 export interface PlannerView {
  rightHand?:import("../domain/right-hand.js").RightHandBrief;
  promotionId?:string;customPosterUploads?:boolean;annualPosters?:AnnualPosterAttachment[];confirmedPremium?:AnnualPosterEdition[];
@@ -77,6 +82,10 @@ export interface PlannerView {
  broadcastSlot:BroadcastPlannerSlot|null;
  /** Next agreed joint supershow, this week or later (MPR11.8). */
  sharedEvent?:UpcomingSharedSupershow;
+ /** MPR11.9 3.7b: other TV shows in your contracted day and hour (the
+  * Ratings War window). Main events appear only once that card is marked
+  * ready, which is when the promotion has announced it. */
+ sameNight?:SameNightRival[];
  eventFinance?:{tier:ShowTier;mediaReach:number;commercialSupport?:number;recentPremiumWeeks?:number[];
   recentLocalShows?:LocalShowVisit[]};
 }
@@ -95,8 +104,41 @@ type Owner={arena_style?:PlannerView["arenaStyle"]|null;world_name:string;promot
  recent_local_shows?:LocalShowVisit[];
  broadcast_package:string|null;creative_outline:unknown;active_programmes:unknown;
  shared_event?:PlannerView["sharedEvent"]|null;right_hand?:RightHandRow|null;
+ same_night?:{promotionName:string;offerCode:string;startWeekIndex:number;endWeekIndex:number;
+  announced:{weekIndex:number;mainEvent:string}[]}[]|null;
  broadcast_slot:{offerCode:string;day:number|null;hour:number|null;
  startWeekIndex:number;endWeekIndex:number}|null};
+/** Bounded: up to six rival broadcast deals in the owner's day and hour over
+ * the six-week window, each with at most six ready (announced) cards. */
+const sameNightSql=`(SELECT jsonb_agg(jsonb_build_object('promotionName',left(rival.name,120),'offerCode',other.offer_code,
+   'startWeekIndex',other.start_week_index,'endWeekIndex',other.end_week_index,
+   'announced',coalesce((SELECT jsonb_agg(jsonb_build_object('weekIndex',card.idx,'mainEvent',card.main_event) ORDER BY card.idx)
+    FROM (SELECT (draft.year-1)*52+draft.week-1 AS idx,(
+      SELECT string_agg(side.names,' vs ' ORDER BY side.side) FROM (
+       SELECT cast_member.side,string_agg(left(person.name,60),' & ' ORDER BY person.name) AS names
+       FROM (SELECT slot.* FROM ppw_card_slots slot WHERE slot.world_id=draft.world_id AND slot.draft_id=draft.draft_id
+        AND slot.kind='MATCH' ORDER BY slot.position DESC LIMIT 1) slot
+       CROSS JOIN LATERAL (${matchCastSql("slot")}) cast_member
+       JOIN ppw_people person ON person.world_id=slot.world_id AND person.person_id=cast_member.person
+       GROUP BY cast_member.side) side) AS main_event
+     FROM ppw_booking_drafts draft
+     WHERE draft.world_id=other.world_id AND draft.promotion_id=other.promotion_id AND draft.status='SUBMITTED'
+      AND draft.booking_class='REGULAR' AND draft.show_day=other.airing_day
+      AND (draft.year-1)*52+draft.week-1 BETWEEN greatest(clock.idx,other.start_week_index) AND least(clock.idx+5,other.end_week_index)
+     ORDER BY draft.year,draft.week LIMIT 6) card WHERE card.main_event IS NOT NULL),'[]'::jsonb))
+   ORDER BY other.start_week_index,rival.name)
+  FROM (SELECT (w.year-1)*52+w.week-1 AS idx) clock
+  JOIN LATERAL (SELECT mine.* FROM ppw_commercial_deals mine WHERE mine.world_id=w.world_id AND mine.promotion_id=p.promotion_id
+   AND mine.kind='BROADCAST' AND mine.status='ACTIVE' AND mine.end_week_index>=clock.idx
+   ORDER BY mine.end_week_index DESC LIMIT 1) mine ON TRUE
+  JOIN LATERAL (SELECT other.* FROM ppw_commercial_deals other
+   WHERE other.world_id=mine.world_id AND other.promotion_id<>mine.promotion_id
+    AND other.kind='BROADCAST' AND other.status='ACTIVE'
+    AND other.airing_day=mine.airing_day AND other.airing_hour=mine.airing_hour
+    AND other.end_week_index>=clock.idx AND other.start_week_index<=clock.idx+5
+   ORDER BY other.start_week_index,other.promotion_id LIMIT 6) other ON TRUE
+  JOIN ppw_promotions rival ON rival.world_id=other.world_id AND rival.promotion_id=other.promotion_id AND rival.lifecycle='ACTIVE')`;
+
 async function owner(tx:SqlRows,s:PlannerScope,includeSharedEvent=false):Promise<Owner>{
  checkScope(s);
  const rows=await tx.query<Owner>(`
@@ -152,6 +194,7 @@ async function owner(tx:SqlRows,s:PlannerScope,includeSharedEvent=false):Promise
      AND d.end_week_index >= (w.year-1)*52+w.week-1
     ORDER BY d.end_week_index DESC LIMIT 1) AS broadcast_slot,
    ${includeSharedEvent?`${upcomingSharedSupershowSql("w.world_id","p.promotion_id","$3","w.year","w.week")} AS shared_event,`:""}
+   ${includeSharedEvent?`${sameNightSql} AS same_night,`:""}
    (SELECT coalesce(jsonb_agg(jsonb_build_object('year',pplan.year,
     'events',pplan.events,'tierAtCommit',pplan.tier_at_commit,
     'confirmedWeekIndex',pplan.confirmed_week_index) ORDER BY pplan.year),'[]'::jsonb)
@@ -364,6 +407,9 @@ export async function readSixWeekPlanner(pool:TransactionPool,s:PlannerScope):Pr
     item.name.length>0&&item.name.length<=300).slice(0,16):[],
   canEdit:owned.booking_open,homeMarketId:owned.home_market_id,eventPosterStyle:owned.event_poster,
   ...(owned.shared_event?{sharedEvent:owned.shared_event}:{}),
+  ...(owned.same_night?.length?{sameNight:owned.same_night.map(rival=>({promotionName:rival.promotionName,
+   networkName:commercialCompanyName(rival.offerCode),startWeekIndex:rival.startWeekIndex,
+   endWeekIndex:rival.endWeekIndex,announced:rival.announced}))}:{}),
    broadcastPackage:owned.broadcast_package,
   broadcastSlot:owned.broadcast_slot&&owned.broadcast_slot.day!==null&&
    owned.broadcast_slot.hour!==null&&

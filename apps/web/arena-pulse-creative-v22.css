@@ -270,9 +270,10 @@ body>.ppw-card-edit-shade .ppw-v22-full-editor .ppw-v22-editor-primary:disabled{
 #game .ppw-card-booking .ppw-card-bar{font-size:12px}
 #game .ppw-card-booking .ppw-card-matchup-side .ppw-card-person{font-size:13px!important}
 #game .ppw-v22-production-head{display:flex;justify-content:space-between;align-items:center;gap:7px;margin:0 0 12px;min-width:0}
-#game .ppw-v22-production-head>span{color:#f3cd86;font-size:10px;font-weight:800;letter-spacing:.1em;text-align:center;overflow-wrap:anywhere}
+#game .ppw-v22-production-head>span{flex:1 1 auto;min-width:0;color:#f3cd86;font-size:10px;font-weight:800;letter-spacing:.1em;text-align:center;overflow-wrap:break-word}
 #game .ppw-v22-production-head>strong{font-size:12px;color:#d1e1f0;white-space:nowrap}
-#game .ppw-v22-production-head>button{min-height:38px!important;padding:7px 11px!important;font-size:12px!important;background:#152a3d!important;border:1px solid #344b60!important;border-radius:12px!important}
+/* MPR11.9: Back keeps its width at 320px; the title wraps instead. */
+#game .ppw-v22-production-head>button{flex:none;white-space:nowrap;min-height:38px!important;padding:7px 11px!important;font-size:12px!important;background:#152a3d!important;border:1px solid #344b60!important;border-radius:12px!important}
 #game .ppw-planner .ppw-v22-production-calendar-link{font-size:11px!important;margin:0 0 8px;min-height:36px;background:transparent!important;color:#79d8e7!important;border:0!important;padding:0}
 #game :is(.ppw-pulse-planner-title,.ppw-v22-calendar-hero,.ppw-pulse-gorilla-hero){min-height:148px!important;padding:16px 14px 14px!important;background:radial-gradient(ellipse at 100% 5%,#305d78 0%,transparent 64%),linear-gradient(145deg,#142c40,#0c1726)!important}
 #game :is(.ppw-pulse-planner-title,.ppw-v22-calendar-hero,.ppw-pulse-gorilla-hero) h1{font-size:clamp(25px,7.5vw,34px)!important;max-width:85%;text-shadow:none!important}

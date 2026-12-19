@@ -480,11 +480,13 @@ function openAccountProfile(){
   try{
    const result=await command("/api/promotion-identity",{
     action:"RENAME",promotionId:promotion.id,name:promotionName.value.trim()
-   },current.csrfToken) as {name?:unknown;changed?:boolean};
+   },current.csrfToken) as {name?:unknown;changed?:boolean;renamedShows?:{from:string;to:string}[]};
    if(session!==current||sequence!==sessionReadSequence)return;
    if(typeof result.name!=="string")throw new Error("Promotion name could not be confirmed.");
    promotionName.value=result.name;
-   renameStatus.textContent=result.changed?"Promotion name saved.":"Promotion name unchanged.";
+   const shows=Array.isArray(result.renamedShows)?result.renamedShows:[];
+   renameStatus.textContent=result.changed?"Promotion name saved."+
+    (shows.length?" Shows renamed: "+shows.map(s=>s.from+" → "+s.to).join(", ")+".":""):"Promotion name unchanged.";
    if(result.changed){
     promotionRenamed=true;
     promotion.name=result.name;

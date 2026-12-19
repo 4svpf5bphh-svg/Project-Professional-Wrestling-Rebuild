@@ -43,7 +43,7 @@ for(const width of [320,390,430]){
   await expect(profile.getByText("Display name saved.",{exact:true})).toBeVisible();
   await profile.getByRole("textbox",{name:"Promotion name"}).fill("New Alliance");
   await profile.getByRole("button",{name:"Save promotion name"}).click();
-  await expect(profile.getByText("Promotion name saved.",{exact:true})).toBeVisible();
+  await expect(profile.getByText(/^Promotion name saved\./)).toBeVisible();
   await expect(page.locator(".ppw-shell-brand strong")).toHaveText("New Alliance");
   await profile.getByRole("button",{name:"Close",exact:true}).click();
   await expect(profile).toHaveCount(0);
