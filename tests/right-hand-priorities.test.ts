@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {rightHandAdvice} from "../src/domain/right-hand.js";
+import {rightHandAdvice,rightHandContinuityCopy} from "../src/domain/right-hand.js";
 
 // MPR11.9: after urgent items, Brick leads with the story and the locker
 // room; Syble leads with the house, the numbers and the media.
@@ -19,4 +19,16 @@ test("medical holds and money trouble still come first for both",()=>{
   FINANCE:{id:"f",health:"DISTRESSED",cash:1000,net:-5000}};
  for(const who of ["BRICK","SYBLE"] as const)
   assert.deepEqual(rightHandAdvice(urgent,who,10).slice(0,2).map(x=>x.category),["MEDICAL","FINANCE"]);
+});
+
+test("Brick and Syble follow up ignored warnings in their own voices",()=>{
+ const open={category:"CONTRACT",state:"STILL_OPEN",name:"Dana Steel",weeks:3,record:{taken:1,ignored:3}} as const;
+ assert.match(rightHandContinuityCopy(open,"BRICK")??"",/That's four weeks I've raised Dana Steel's deal, boss.*acted on 1 of the 4/);
+ assert.match(rightHandContinuityCopy(open,"SYBLE")??"",/Dana Steel's renewal has been open for four weeks, darling.*1 of 4 flagged items/);
+ const repeated={category:"PROGRAMME",state:"REPEATED"} as const;
+ assert.match(rightHandContinuityCopy(repeated,"BRICK")??"",/ran it back anyway/);
+ assert.match(rightHandContinuityCopy(repeated,"SYBLE")??"",/repeated again/);
+ // One follow-up is not a track record yet, and older packets have no count.
+ assert.doesNotMatch(rightHandContinuityCopy({category:"CONTRACT",state:"SIGNED",record:{taken:1,ignored:0}},"BRICK")??"",/Track record/);
+ assert.match(rightHandContinuityCopy({category:"CONTRACT",state:"STILL_OPEN"},"BRICK")??"",/still on the desk/);
 });

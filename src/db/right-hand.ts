@@ -172,29 +172,10 @@ export const rightHandRolloverSql=`
  ), snapshots AS (
   INSERT INTO ppw_right_hand_packets(world_id,promotion_id,player_id,week_index,evidence,character,continuity,editorial_state)
   SELECT o.world_id,o.promotion_id,o.player_id,o.idx,o.evidence,o.character,
-   CASE
-    WHEN follow.fact IS NOT NULL THEN follow.fact
-    WHEN prior.evidence ? 'CONTRACT' AND EXISTS(
-     SELECT 1 FROM ppw_signed_service_windows service WHERE service.world_id=o.world_id
-      AND service.promotion_id=o.promotion_id AND service.person_id=prior.evidence->'CONTRACT'->>'person'
-      AND service.status='SIGNED' AND service.family<>'ONE_OFF'
-      AND (service.remaining_dates>0 OR service.family='EXCLUSIVE')
-      AND service.start_week_index<=o.idx+4
-      AND service.expires_week_index>(prior.evidence->'CONTRACT'->>'expires')::integer
-      AND (service.is_renewal OR service.start_week_index>=prior.week_index)
-    ) THEN '{"category":"CONTRACT","state":"SIGNED"}'::jsonb
-    WHEN prior.evidence ? 'PROGRAMME' AND EXISTS(
-     SELECT 1 FROM ppw_programmes story WHERE story.world_id=o.world_id AND story.promotion_id=o.promotion_id
-      AND story.programme_id=prior.evidence->'PROGRAMME'->>'id'
-      AND story.activity_count>(prior.evidence->'PROGRAMME'->>'activities')::integer
-    ) THEN '{"category":"PROGRAMME","state":"DEVELOPED"}'::jsonb
-    WHEN prior.evidence ? 'STAFF' AND EXISTS(
-     SELECT 1 FROM ppw_staff_employments staff WHERE staff.world_id=o.world_id AND staff.promotion_id=o.promotion_id
-      AND staff.status='ACTIVE' AND staff.start_week_index BETWEEN prior.week_index AND o.idx
-    ) THEN '{"category":"STAFF","state":"FILLED"}'::jsonb
-    WHEN prior.evidence->'CONTRACT'->>'id'=o.evidence->'CONTRACT'->>'id'
-     THEN '{"category":"CONTRACT","state":"STILL_OPEN"}'::jsonb
-   END,
+   CASE WHEN base.fact IS NULL OR base.fact->>'category'='BACKSTAGE' THEN base.fact
+    ELSE base.fact||jsonb_build_object('record',jsonb_build_object(
+     'taken',track.taken+(base.fact->>'state' IN ('SIGNED','DEVELOPED','FILLED'))::integer,
+     'ignored',track.ignored+(base.fact->>'state' IN ('STILL_OPEN','REPEATED'))::integer)) END,
    CASE WHEN $5::boolean AND o.editorial_opt_in
     AND o.evidence ?| array['CONTRACT','BOOK','VENUE','PROGRAMME','FINANCE','RESULTS']
     THEN 'WAITING' ELSE 'FALLBACK' END
@@ -221,6 +202,44 @@ export const rightHandRolloverSql=`
   ) follow ON TRUE
   LEFT JOIN ppw_right_hand_packets prior ON NOT prior.handover_private AND prior.world_id=o.world_id AND prior.promotion_id=o.promotion_id
    AND prior.player_id=o.player_id AND prior.week_index=o.idx-1
+  LEFT JOIN LATERAL (SELECT
+   CASE
+     WHEN follow.fact IS NOT NULL THEN follow.fact
+     WHEN prior.evidence ? 'CONTRACT' AND EXISTS(
+      SELECT 1 FROM ppw_signed_service_windows service WHERE service.world_id=o.world_id
+       AND service.promotion_id=o.promotion_id AND service.person_id=prior.evidence->'CONTRACT'->>'person'
+       AND service.status='SIGNED' AND service.family<>'ONE_OFF'
+       AND (service.remaining_dates>0 OR service.family='EXCLUSIVE')
+       AND service.start_week_index<=o.idx+4
+       AND service.expires_week_index>(prior.evidence->'CONTRACT'->>'expires')::integer
+       AND (service.is_renewal OR service.start_week_index>=prior.week_index)
+     ) THEN '{"category":"CONTRACT","state":"SIGNED"}'::jsonb
+     WHEN (prior.evidence->'PROGRAMME'->>'repetition')::integer>=2
+      AND prior.evidence->'PROGRAMME'->>'id'=o.evidence->'PROGRAMME'->>'id'
+      AND (o.evidence->'PROGRAMME'->>'repetition')::integer>=2
+      AND (o.evidence->'PROGRAMME'->>'activities')::integer>(prior.evidence->'PROGRAMME'->>'activities')::integer
+      THEN '{"category":"PROGRAMME","state":"REPEATED"}'::jsonb
+     WHEN prior.evidence ? 'PROGRAMME' AND EXISTS(
+      SELECT 1 FROM ppw_programmes story WHERE story.world_id=o.world_id AND story.promotion_id=o.promotion_id
+       AND story.programme_id=prior.evidence->'PROGRAMME'->>'id'
+       AND story.activity_count>(prior.evidence->'PROGRAMME'->>'activities')::integer
+     ) THEN '{"category":"PROGRAMME","state":"DEVELOPED"}'::jsonb
+     WHEN prior.evidence ? 'STAFF' AND EXISTS(
+      SELECT 1 FROM ppw_staff_employments staff WHERE staff.world_id=o.world_id AND staff.promotion_id=o.promotion_id
+       AND staff.status='ACTIVE' AND staff.start_week_index BETWEEN prior.week_index AND o.idx
+     ) THEN '{"category":"STAFF","state":"FILLED"}'::jsonb
+     WHEN prior.evidence->'CONTRACT'->>'id'=o.evidence->'CONTRACT'->>'id'
+      THEN jsonb_build_object('category','CONTRACT','state','STILL_OPEN','name',left(o.evidence->'CONTRACT'->>'name',80),
+       'weeks',CASE WHEN prior.continuity->>'state'='STILL_OPEN' AND prior.continuity->>'category'='CONTRACT'
+        THEN coalesce((prior.continuity->>'weeks')::integer,1)+1 ELSE 1 END)
+    END AS fact) base ON TRUE
+  -- The adviser's track record: follow-ups acted on or left alone across retained packets.
+  CROSS JOIN LATERAL (
+   SELECT count(*) FILTER (WHERE h.continuity->>'state' IN ('SIGNED','DEVELOPED','FILLED'))::integer AS taken,
+    count(*) FILTER (WHERE h.continuity->>'state' IN ('STILL_OPEN','REPEATED'))::integer AS ignored
+   FROM ppw_right_hand_packets h WHERE NOT h.handover_private AND h.world_id=o.world_id
+    AND h.promotion_id=o.promotion_id AND h.player_id=o.player_id AND h.week_index BETWEEN o.idx-12 AND o.idx-1
+  ) track
   WHERE o.evidence<>'{}'
   ON CONFLICT DO NOTHING
  )
