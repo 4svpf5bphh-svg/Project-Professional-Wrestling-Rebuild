@@ -229,3 +229,25 @@ test("MPR11.9: Home counts down to the owner's PPV and calls out the go-home wee
  expect(box).not.toBeNull();
  expect(box!.x+box!.width).toBeLessThanOrEqual(320);
 });
+
+test("MPR11.9: the other adviser's different first call shows on Home as a second opinion",async({page})=>{
+ await page.setViewportSize({width:320,height:700});
+ const overview={...session.overview,world:{...world,id:"genesis"},
+  promotion:{...promotion,rightHand:{character:"BRICK",editorialOptIn:false,weekIndex:4,
+   items:[{category:"PROGRAMME",id:"feud",title:"Plan the next chapter",copy:"Show what’s at stake before you give away the finish.",detail:"The programme has active heat worth protecting."},
+    {category:"VENUE",id:"show",title:"Review the venue",copy:"That room could leave sales at the door.",detail:"Hall seats 300 against a forecast of 500."}],
+   secondOpinion:{character:"SYBLE",category:"VENUE",title:"Review the venue",
+    copy:"Syble would start somewhere else: “Model the additional ticket income before paying for a larger building.”"}}}};
+ await page.route("**/api/session",route=>route.fulfill({json:{...session,overview}}));
+ await page.route("**/api/card",route=>{
+  const method=route.request().postDataJSON().method;
+  if(method==="legendsVault")return route.fulfill({json:{worldYear:1,worldWeek:5,curated:0,entries:[],balance:0}});
+  return route.fulfill({json:overview});
+ });
+ await page.goto("/#/home");
+ const second=page.locator(".ppw-right-hand-second");
+ await expect(second).toHaveText(/^Syble would start somewhere else: “Model the additional ticket income/);
+ await expect(second).toHaveAttribute("data-character","syble");
+ const box=await second.boundingBox();
+ expect(box!.x+box!.width).toBeLessThanOrEqual(320);
+});

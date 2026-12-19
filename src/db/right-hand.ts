@@ -2,7 +2,7 @@ import {unsuspendedSql} from "./world-access-authorization.js";
 import {matchCastSql} from "./career-episodes.js";
 import {randomUUID} from "node:crypto";
 import {
- rightHandAdvice,rightHandContinuityCopy,
+ rightHandAdvice,rightHandContinuityCopy,rightHandSecondOpinion,
  type RightHandBrief,type RightHandCharacter,type RightHandContinuity,
  type RightHandEvidence,type RightHandPreference,
 } from "../domain/right-hand.js";
@@ -42,13 +42,15 @@ export async function saveRightHandPreference(pool:TransactionPool,scope:Scope,p
 }
 
 export function rightHandBrief(row:RightHandRow,archived=false):RightHandBrief{
- return {character:row.character,editorialOptIn:row.editorial_opt_in,weekIndex:row.week_index,
-  items:rightHandAdvice(row.evidence??{},row.character,row.week_index,row.alternate_categories??[],archived).map(item=>{
+ const items=rightHandAdvice(row.evidence??{},row.character,row.week_index,row.alternate_categories??[],archived).map(item=>{
    const key=item.category==="RESULTS"?"RESULTS:"+item.id:item.category;
    const copy=row.editorial_copy?.[key];
    return typeof copy==="string"&&copy?{...item,copy}:item;
-  }),
+  });
+ const second=archived?undefined:rightHandSecondOpinion(items,row.evidence??{},row.character,row.week_index);
+ return {character:row.character,editorialOptIn:row.editorial_opt_in,weekIndex:row.week_index,items,
   continuity:rightHandContinuityCopy(row.continuity??undefined,row.character),...(archived?{archived}:{}),
+  ...(second?{secondOpinion:second}:{}),
  };
 }
 
@@ -85,6 +87,8 @@ export function rightHandColumn(world:string,promotion:string,player:string,cate
 export function rightHandView(row:RightHandRow|null|undefined,showId?:string):{rightHand?:RightHandBrief}{
  if(!row)return {};
  const brief=rightHandBrief({...row,continuity:null});
+ // Page-scoped briefs show only that page's items, so no second opinion.
+ delete brief.secondOpinion;
  if(showId)brief.items=brief.items.filter(item=>item.category==="MEDICAL"||item.id===showId);
  return brief.items.length?{rightHand:brief}:{};
 }

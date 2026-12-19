@@ -121,3 +121,5 @@
  outline: 2px solid #51d9f3;
  outline-offset: 3px;
 }
+/* MPR11.9 3.5c: the other adviser's second opinion. */
+.ppw-right-hand-second { margin: 8px 0 10px; padding: 8px 10px; border-left: 3px solid #f3cd86; font-size: 13px; line-height: 1.45; opacity: .92; overflow-wrap: anywhere; }

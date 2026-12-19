@@ -29,6 +29,8 @@ export type RightHandAdvice={
 };
 export type RightHandBrief=RightHandPreference&{
  weekIndex:number;items:RightHandAdvice[];continuity?:string;archived?:boolean;
+ /** MPR11.9 3.5c: the other adviser's different first call, when they disagree. */
+ secondOpinion?:{character:RightHandCharacter;category:RightHandCategory;title:string;copy:string};
 };
 
 export function isRightHandCharacter(value:unknown):value is RightHandCharacter{
@@ -334,3 +336,16 @@ export function rightHandContractLead(character:RightHandCharacter|null,state:"P
  return "These terms fit your current weekly room and cash reserve.";
 }
 
+
+/** MPR11.9 3.5c: Brick and Syble rank the same facts differently. When the
+ * other adviser would lead with a different item, the brief shows that call
+ * as a second opinion. Urgent items lead for both, so they never disagree there. */
+export function rightHandSecondOpinion(items:readonly RightHandAdvice[],e:RightHandEvidence,
+ character:RightHandCharacter,weekIndex:number):RightHandBrief["secondOpinion"]{
+ if(items.length<2)return undefined;
+ const other:RightHandCharacter=character==="BRICK"?"SYBLE":"BRICK";
+ const theirs=rightHandAdvice(e,other,weekIndex)[0];
+ if(!theirs||theirs.category===items[0]!.category)return undefined;
+ const lead=other==="SYBLE"?"Syble would start somewhere else: ":"Brick would start somewhere else: ";
+ return {character:other,category:theirs.category,title:theirs.title,copy:lead+"“"+theirs.copy+"”"};
+}
