@@ -247,6 +247,8 @@ test("founding offices compete for partners and use all three guest dates",async
     const bidStart=host.samples.length;
     await button(p,"Submit offer").click();
     await expect(p.getByText(/Sealed until Week 1/i).first()).toBeVisible();
+    // MPR11.9: the desk says how a contested partner decides.
+    await expect(p.locator(".ppw-commercial-tiebreak").first()).toContainText("never by who bid first");
     measure("Bid and Business",bidStart);
    }
    expect(guests[0]).not.toEqual(guests[1]);
