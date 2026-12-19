@@ -9,6 +9,7 @@ function text(tag:string,value:string){
 const categories:Record<string,string>={
  MATCH:"Match of the year",ANGLE:"Angle of the year",WRESTLER_MEN:"Men's wrestler of the year",
  WRESTLER_WOMEN:"Women's wrestler of the year",PROMOTION:"Promotion of the year",
+ PPV:"PPV of the year",PROMOTER:"Promoter of the year",
 };
 
 export function rivalryLedgerPanel(view:IndustryHubView,

@@ -10,6 +10,31 @@ export interface ShowAudienceInput{
  expectedDemand:number;averageMatchRating:number;
  premiumBooking?:PremiumBookingDemand;
  audienceLossPercent?:number;
+ /** MPR11.9: certified evidence of the show itself, for regular TV only. */
+ tvForm?:TvShowForm;
+}
+export interface TvShowForm{
+ averageStars:number;crowd:number;
+ /** The promotion's own recent certified shows (up to six), if any. */
+ recent:{averageStars:number;crowd:number;previousCrowd:number}|null;
+}
+/** MPR11.9 (owner, 19 Dec): TV ratings move with the show. Tonight's card
+ * (match quality, and hot angles and star power through the crowd) is
+ * compared with the promotion's OWN recent shows, plus last week's
+ * momentum. Measuring against its own form keeps each promotion's average
+ * rating, and so its average sponsor income, where it was: a great night
+ * lifts the rating and a weak one drops it. Bounded to ±35%.
+ */
+export function tvFormMultiplier(f:TvShowForm):number{
+ const r=f.recent;
+ const values=[f.averageStars,f.crowd,...(r?[r.averageStars,r.crowd,r.previousCrowd]:[])];
+ if(!values.every(Number.isFinite)||[f.averageStars,r?.averageStars??0].some(v=>v<0||v>5)||
+  [f.crowd,r?.crowd??0,r?.previousCrowd??0].some(v=>v<0||v>100))
+  throw new Error("Invalid TV show form evidence");
+ if(!r)return 1;
+ const form=1+.6*(f.averageStars-r.averageStars)+.025*(f.crowd-r.crowd)+
+  .008*(r.previousCrowd-r.crowd);
+ return cap(form,.65,1.35);
 }
 export interface PremiumBookingDemand{
  headliners:number;programmeHeat:number;titlePrestige:number;recentEvents:number;
@@ -78,7 +103,7 @@ export function projectShowAudience(x:ShowAudienceInput):ShowAudienceReceipt{
   const loss=x.audienceLossPercent??0;
   if(!Number.isInteger(loss)||loss<0||loss>65)throw Error("Invalid TV delivery loss");
   const rating=(1-loss/100)*cap(.04+4.75*strength*Math.pow(reach,1.28)*
-   fan*quality*interest,.01,5.5*strength+.07);
+   fan*quality*interest,.01,5.5*strength+.07)*(x.tvForm?tvFormMultiplier(x.tvForm):1);
   // Local audiences can sit on either side of a network's fractional target.
   const precision=rating<1?100:10;
   return {format:"TV",householdRating:Math.round(rating*precision)/precision,

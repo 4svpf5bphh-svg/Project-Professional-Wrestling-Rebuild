@@ -32,6 +32,11 @@ test("two signed promotion owners can name themselves and rebrand only their own
      ($1,'crown','founding:tag','Crown Wrestling Tag Team Championship','TAG','ACTIVE',40),
      ($1,'crown','special','The Heritage Championship','SINGLES','ACTIVE',30),
      ($1,'rival','founding:singles','Rival Wrestling World Championship','SINGLES','ACTIVE',50)`,[worldId]);
+   // MPR11.9: stock show names follow the brand; a player-chosen name stays.
+   await tx.query(`
+    INSERT INTO ppw_show_series(world_id,promotion_id,series_id,name,role,event_type,cadence_weeks,anchor_week,importance)
+    VALUES($1,'crown','calendar-default-flagship','Crown Wrestling Flagship','FLAGSHIP','REGULAR',1,0,58),
+     ($1,'crown','custom-1','Crown Wrestling Uncut','SECONDARY','REGULAR',2,1,50)`,[worldId]);
    await tx.query("INSERT INTO ppw_people(world_id,person_id,name) VALUES($1,'champ','Champion')",[worldId]);
    await tx.query(`
     INSERT INTO ppw_championship_reigns(world_id,promotion_id,championship_id,
@@ -60,10 +65,15 @@ test("two signed promotion owners can name themselves and rebrand only their own
   const renamed=await renameOwnedPromotion(db.pool,{
    worldId,playerId:a,promotionId:"crown",name:"Kingdom Pro"});
   assert.deepEqual(renamed,{
-   name:"Kingdom Pro",previousName:"Crown Wrestling",changed:true});
+   name:"Kingdom Pro",previousName:"Crown Wrestling",changed:true,
+   renamedShows:[{from:"Crown Wrestling Flagship",to:"Kingdom Pro Flagship"}]});
   assert.deepEqual(await renameOwnedPromotion(db.pool,{
    worldId,playerId:a,promotionId:"crown",name:"Kingdom Pro"}),{
-   name:"Kingdom Pro",previousName:"Kingdom Pro",changed:false});
+   name:"Kingdom Pro",previousName:"Kingdom Pro",changed:false,renamedShows:[]});
+  const shows=await withWorldTransaction(db.pool,tx=>tx.query<{series_id:string;name:string}>(`
+   SELECT series_id,name FROM ppw_show_series WHERE world_id=$1 ORDER BY series_id`,[worldId]));
+  assert.deepEqual(shows,[{series_id:"calendar-default-flagship",name:"Kingdom Pro Flagship"},
+   {series_id:"custom-1",name:"Crown Wrestling Uncut"}]);
   const after=await withWorldTransaction(db.pool,tx=>tx.query<{
    name:string;promotion_id:string;revision:number;previous_name:string|null;new_name:string|null}>(`
    SELECT p.name,p.promotion_id,w.revision,

@@ -4,11 +4,17 @@ The owner consolidated all 235 approved wrestler and Legend overlays into the st
 
 Approved game artwork ships from the public repository in ordinary builds. This applies to future Claude, Codex and Antigravity work. Keep the approved content, accurate credits and licensing status. Do not create a separate private artwork release requirement or remove existing content based on speculative commercial concerns. Bring genuine rights-holder requests to the owner. The release archive and unrelated material are excluded. Player-submitted private portraits keep their existing access rules.
 
-## Active assignment — MPR11.8 Beta readiness phase 1
+## Active assignment — MPR11.9 Beta readiness phase 2 (polish)
+
+Owner 19 Dec: polish, fixes and improvements all land before the World reset; beta starts with two players. Branch `claude/project-thread-69ve8n` from released MPR11.8 `c47a9903`. [Brief, checklist and progress log](multiplayer-start/MPR11-9-BETA-PHASE-2.md). All seven items implemented and verified. Phase 3 (improvements) is stacked on the same branch: [phase 3 brief](multiplayer-start/MPR11-9-BETA-PHASE-3.md). Phase 3 adds additive migrations 0260 and 0261. One combined release after owner approval; nothing is merged or deployed per phase.
+
+## MPR11.8 Beta readiness phase 1 (released)
 
 Branch `claude/project-thread-69ve8n` from released MPR11.7 `3b439f58`. [Brief, checklist and progress log](multiplayer-start/MPR11-8-BETA-PHASE-1.md). Claude is writer; any AI picking this up continues from the checklist and the branch tip. No production action without owner authorisation.
 
-All eight phase 1 items are implemented and verified locally (draft PR #209). Owner rules applied: founding guests work any match or angle during their term; KP accrues until the player claims and one claim collects it all (migration 0259, owner-authorised apply needed); "The World has advanced" on the Home hero card; finances and Control Room unchanged. Next: hosted CI on the PR head, owner review, then phase 2 polish.
+**Released 19 Dec 2026 11:15 UTC.** PR #209 merged to `main` as `c47a9903f9903a6771ab9f2fa24386eb038817f3`; Vercel production `dpl_BRQZf39s3pQjMDD3d7K7e5uahx5a` READY. Migration 0259 applied to production Neon (main branch `br-wispy-block-zagss9wk`) before the merge. Backups: Neon branch `ppw-pre-mpr11-8-release-2026-12-19` (`br-proud-truth-zalyvpkr`, no compute, taken at LSN 0/E617E08 just before the migration); code rollback = Vercel `dpl_BJqhSj3ogEtA5U7XTc6FzuqoDaRh` (`3b439f58`). Rolling back code alone is safe: 0259 only drops a unique key and adds an index, which the old code tolerates. Outstanding owner check: physical iPhone pass.
+
+All eight phase 1 items are implemented and verified locally (PR #209). Owner rules applied: founding guests work any match or angle during their term; KP accrues until the player claims and one claim collects it all (migration 0259, owner-authorised apply needed); "The World has advanced" on the Home hero card; finances and Control Room unchanged. Next: hosted CI on the PR head, owner review, then phase 2 polish.
 
 ## MPR11.7 · Arena Pulse broadcast
 

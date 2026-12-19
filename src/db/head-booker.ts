@@ -1,4 +1,5 @@
 import {characterManagerScene} from "../domain/character-managers.js";
+import {bookerNote} from "../domain/booker-note.js";
 import {characterManagerCastSql,type BookableCharacterManager} from "./character-managers.js";
 import {createHash} from "node:crypto";
 import {administrationVenueOverBudgetSql} from "./financial-administration.js";
@@ -40,8 +41,18 @@ type Office=Controller&{cadence:number;major:number;start_year:number;
  offer:string|null;airing:number|null;legacy:boolean;home:string;roster:Talent[];venues:Venue[];
  series:ShowSeries[];annual:AnnualPremiumEvent[]|null;plans:Plan[];terms:PromiseTerm[];
  managers:BookableCharacterManager[]|null;directions:{id:string;choice:string}[];protectedTitles:string[];last_nights:Record<string,number>|null;
- payoff_rivalries:PayoffRivalry[];
+ payoff_rivalries:PayoffRivalry[];adviser:"BRICK"|"SYBLE"|null;
 };
+/** MPR11.9: the player's Right Hand gives the shared booking engine a style.
+ * Brick favours long builds and clean, protected wins; Syble favours star power
+ * and spectacle. One engine; only the preference inputs shift. */
+function adviserProfile(o:Pick<Office,"risk"|"quality"|"stars"|"adviser">){
+ const clamp=(n:number)=>Math.max(0,Math.min(100,Math.round(n)));
+ const risk=o.risk??50,quality=o.quality??50,stars=o.stars??50;
+ if(o.adviser==="BRICK")return {riskTolerance:clamp(risk-15),matchQualityPreference:clamp(quality+12),starPreference:clamp(stars-5)};
+ if(o.adviser==="SYBLE")return {riskTolerance:clamp(risk+10),matchQualityPreference:clamp(quality),starPreference:clamp(stars+15)};
+ return {riskTolerance:risk,matchQualityPreference:quality,starPreference:stars};
+}
 const canBook=(message:string)=>new Error("Head Booker · "+message);
 
 /** A single promotion in the advance window, never another manager's draft.
@@ -72,6 +83,7 @@ async function office(tx:SqlRows,owner:Controller,selected?:string,manageProgram
   WHERE d.booking_class='PREMIUM' AND d.status IN ('DRAFT','SUBMITTED')
  )
  SELECT o.*,p.event_cadence_weeks cadence,p.name,p.tier,p.home_market_id home,p.ai_risk_tolerance risk,p.ai_match_quality_preference quality,
+  (SELECT character FROM ppw_right_hand_preferences WHERE world_id=$1 AND promotion_id=$2 AND player_id=$3) adviser,
   p.ai_star_preference stars,(p.cash-coalesce(plan.cash_reserve,0))::float8 cash,plan.show_talent_limit::float8 fee_limit,
   (coalesce(p.weekly_media_income,0)+coalesce(p.weekly_sponsor_income,0))::float8 support,
   coalesce(p.weekly_media_income,0)>0 legacy,network.offer_code offer,network.airing_day airing,
@@ -235,7 +247,7 @@ function suggestion(o:Office,plan:Plan,r:Resources,automatic:boolean,creative?:C
   seriesName:plan.name,offerCode:o.offer,hasLegacyTv:o.legacy});
  const recentResults=[...context.recentSingles.get(promotionId)??[],...context.recentTags.get(promotionId)??[]];
  const certifiedLineups=context.lineups.get(promotionId);
- const profile={worldSeed:o.seed,promotionId,year,week,riskTolerance:o.risk??50,matchQualityPreference:o.quality??50,starPreference:o.stars??50};
+ const profile={worldSeed:o.seed,promotionId,year,week,...adviserProfile(o)};
  const terms=o.terms.filter(t=>t.kind!=="RETURN_MATCH"||!other.some(x=>x.people.includes(t.id)&&(!t.title||x.titles.includes(t.title))));
  const promises=terms.filter(t=>t.kind.startsWith("PROMISE_")||t.kind==="RETURN_MATCH").sort((a,b)=>a.due-b.due);
  const direction=(id:string)=>o.directions.find(d=>d.id===id)?.choice;
@@ -257,6 +269,14 @@ function suggestion(o:Office,plan:Plan,r:Resources,automatic:boolean,creative?:C
   [story.a[0],story.b[0]].every(id=>available.some(person=>person.personId===id))):undefined;
  const room=Math.min(o.fee_limit??Infinity,o.cash-venues[0]!.hire);
  const strategy=aiPromotionStrategy(profile);
+ // MPR11.9: the Head Booker avoids rebooking any singles pairing from this
+ // promotion's last three certified shows (a strong preference, not a ban).
+ const lastShows=[...new Set((certifiedLineups??[]).map(l=>l.weekIndex).filter(w=>w<idx))]
+  .sort((a,b)=>b-a).slice(0,3);
+ const recentPairs=(certifiedLineups??[]).filter(l=>lastShows.includes(l.weekIndex)&&
+  l.sides.length===2&&l.sides.every(side=>side.length===1)).map(l=>{
+  const [a,b]=[l.sides[0]![0]!,l.sides[1]![0]!];return a<b?a+":"+b:b+":"+a;
+ }).slice(0,1024);
  const programmePair=(story:AiProgramme):[string,string][]=>story.format==="RIVALRY"&&
   story.sideA.length===1&&story.sideB.length===1?[[story.sideA[0]!,story.sideB[0]!]]:[];
  const creativeBeat=rematch||promises.some(p=>p.due<=idx)?null:programmeForCard(o,plan,r,available,titlePool,strategy,creative);
@@ -295,7 +315,7 @@ function suggestion(o:Office,plan:Plan,r:Resources,automatic:boolean,creative?:C
    eventType:plan.premium?"MAJOR":"REGULAR",tier:o.tier,appearanceRoom:room,
    strategy,creative:creativeBeat,activeVenues:venues.map(v=>v.id),
    preferredVenueIds:venues.filter(v=>v.market===o.home).map(v=>v.id),bookedShows:booked,
-   contractedDay:day,excludedDays:other.flatMap(x=>x.day?[x.day]:[]),delegated:true,allowMultiWay:true,certifiedLineups,recentResults,
+   contractedDay:day,excludedDays:other.flatMap(x=>x.day?[x.day]:[]),delegated:true,allowMultiWay:true,certifiedLineups,recentResults,recentPairs,
    promisedPeople:promises.map(t=>t.id),featuredPairs:featured,
    protectedProgrammePairs:[
     ...stories.filter(s=>direction(s.programmeId)==="LET_STAND"||direction(s.programmeId)==="PLAN_RETALIATION")
@@ -347,12 +367,31 @@ function suggestion(o:Office,plan:Plan,r:Resources,automatic:boolean,creative?:C
  const primary=speaker?buildBookedSegmentPayload({slotId:"booker-promo",position:0,kind:"PROMO",
   actorIds:[speaker],targetIds:target?[target]:[],targetPresence:"MENTIONED",
   outcome:"HAPPENS",durationMinutes:5},[people(speaker),...target?[people(target)]:[]]):card.angle?.payload;
- const bouts=[...fitAiTelevisionSlot(card.matches,programme,primary)];
+ // MPR11.9: a mismatch in star power is booked as a short showcase, not a
+ // long undercard match. Title, programme and main-event bouts keep their length.
+ const star=(id:string)=>{const p=cast.get(id);return p?p.popularity+p.recognition:null;};
+ const sized=card.matches.map(m=>{
+  if(m.mainEvent||m.championshipId||m.programmeId||m.supportingProgrammeId||m.participants.length!==2)return m;
+  const [a,b]=m.participants.map(p=>star(p.personId));
+  return a!=null&&b!=null&&Math.abs(a-b)>=40&&m.plannedLengthMinutes>6?{...m,plannedLengthMinutes:6}:m;
+ });
+ const bouts=[...fitAiTelevisionSlot(sized,programme,primary)];
  // A promised headline spot follows the actual last match in running order.
  const feature=promises.find(t=>t.kind==="PROMISE_FEATURED"&&t.role==="MAIN_EVENT");
  const headline=feature?bouts.findIndex(m=>m.participants.some(p=>p.personId===feature.id)):-1;
  if(headline>=0&&headline<bouts.length-1)bouts.push(...bouts.splice(headline,1));
- const rawAngles=[...primary?[primary]:[],...programmeAiCard({matches:bouts,primary,programme,roster:available})];
+ const contextAngles=[...primary?[primary]:[],...programmeAiCard({matches:bouts,primary,programme,roster:available})];
+ // MPR11.9: every Head Booker card has at least one angle. When nothing else
+ // was planned, the main event's best talker gives an interview about it.
+ const mainBout=bouts.at(-1);
+ const talker=!contextAngles.length&&mainBout?[...mainBout.participants]
+  .sort((a,b)=>(cast.get(b.personId)?.presentation??0)-(cast.get(a.personId)?.presentation??0))[0]:undefined;
+ const rival=talker&&mainBout?.participants.find(p=>p.personId!==talker.personId);
+ const planned=bouts.reduce((n,m)=>n+m.plannedLengthMinutes,0);
+ const limit=programme.slotMinutes===null?programme.limitMinutes??Infinity:programme.slotMinutes-4;
+ const rawAngles=talker&&rival&&planned+4<=limit?[buildBookedSegmentPayload({slotId:"booker-interview",
+  position:bouts.length-1,kind:"INTERVIEW",actorIds:[talker.personId],targetIds:[rival.personId],
+  targetPresence:"MENTIONED",outcome:"HAPPENS",durationMinutes:4},[people(talker.personId),people(rival.personId)])]:contextAngles;
  const mainCast=new Map([...bouts,...rawAngles].flatMap(s=>s.participants.map(p=>[p.personId,p.contractId] as const)));
  const guides=new Map<string,BookableCharacterManager>();
  const angles=rawAngles.map(angle=>{
@@ -436,16 +475,22 @@ export async function previewHeadBooker(pool:TransactionPool,input:CardEditorIde
    const other=o.plans.filter(p=>p.id!==showId);
    const booked=other.flatMap(p=>p.day&&p.venue?[{showId:p.id,day:p.day,venueId:p.venue,personIds:p.people}]:[]);
    const reserved=new Map(o.roster.filter(p=>other.some(q=>q.people.includes(p.personId))).map(p=>[p.contractId,1]));
-   const {matches,segments,runningOrder,selected,minutes,target,unmet}=suggestion(o,plan,
+   const {matches,segments,runningOrder,selected,minutes,target,unmet,covered}=suggestion(o,plan,
     {context,separated:separated.get(promotionId),reserved,booked},false);
    await cardWriter({...input,matches,segments,runningOrder},"PREVIEW")(tx);
    const concerns=await creativeReviewsInTransaction(tx,worldId,[{showId,promotionId,weekIndex:o.idx,
     slots:matches.map(m=>({slot_id:m.slotId,kind:"MATCH",payload:m.payload}))}]);
+   const main=matches.at(-1)?.payload;
+   const name=(id:string)=>selected.find(p=>p.personId===id)?.name??null;
+   const note=bookerNote({adviser:o.adviser,premium:plan.premium,
+    mainEvent:main?main.participants.map(p=>name(p.personId)).filter((n):n is string=>!!n):[],
+    angles:segments.length,promisesKept:covered.length,titleMatch:!!main?.championshipId});
    return {showId,requestId,revision:expectedRevision,matches,segments,runningOrder,minutes,target,unmet,
+    adviser:o.adviser,note,
     approvals:creativeApprovalRequired(concerns).length,
     selected:selected.map(p=>({personId:p.personId,contractId:p.contractId,name:p.name,
      appearanceFee:p.appearanceFee,creativeControl:p.creativeControl,division:p.bookingDivision,
-     popularity:p.popularity,recognition:p.recognition,fatigue:p.fatigue,safety:p.safety}))};
+     popularity:p.popularity,recognition:p.recognition,presentation:p.presentation,fatigue:p.fatigue,safety:p.safety}))};
   }catch(error){
    if(error instanceof Error&&error.message.startsWith("Head Booker · "))
     return {showId,requestId,revision:expectedRevision,reason:error.message};
@@ -472,8 +517,7 @@ export async function prepareHeadBooker(tx:SqlRows,input:Controller&{requestId:s
   .find(w=>calendar(o,w).some(s=>s.eventType==="MAJOR"));
  const nextPremium=nextPremiumWeek===undefined?null:idx+nextPremiumWeek-week;
  const occupied=new Set(ongoing.flatMap(storyCast));
- const strategy=aiPromotionStrategy({worldSeed:o.seed,promotionId,year,week,
-  riskTolerance:o.risk??50,matchQualityPreference:o.quality??50,starPreference:o.stars??50});
+ const strategy=aiPromotionStrategy({worldSeed:o.seed,promotionId,year,week,...adviserProfile(o)});
  const available=o.roster.filter(p=>!p.protectedStory&&!occupied.has(p.personId)&&
   p.creativeControl!=="FULL_APPROVAL"&&!o.terms.some(t=>t.kind==="AGREE_REST"&&t.id===p.personId));
  const capacity=o.tier==="GLOBAL"&&available.length>=16?2:1;

@@ -484,6 +484,31 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
    link.setAttribute("aria-label","Annual supershow "+supershow.name+", Year "+supershow.year+" Week "+supershow.week+", "+timing+". Open planner");
    hero.append(link);
   }
+  // MPR11.9 PPV build-up: a countdown from four weeks out, unless the agreed
+  // supershow is the nearer big event. The week before is the go-home show.
+  const ppv=promotion?.nextPpv&&typeof promotion.nextPpv.year==="number"?promotion.nextPpv:null;
+  const ppvOffset=ppv?(ppv.year-1)*52+ppv.week-((world.year-1)*52+world.week):null;
+  if(ppv&&ppvOffset!==null&&ppvOffset>=0&&ppvOffset<=4&&
+   (supershowOffset===null||supershowOffset<0||ppvOffset<supershowOffset)){
+   const timing=ppvOffset===0?"This week":ppvOffset===1?"Next week · go-home show this week":
+    "In "+ppvOffset+" weeks";
+   const link=actionButton("ppw-home-ppv-countdown","PPV · "+ppv.name+" · "+timing,port.planner);
+   link.dataset.weeks=String(ppvOffset);
+   link.setAttribute("aria-label","Your PPV "+ppv.name+", Year "+ppv.year+" Week "+ppv.week+", "+timing+". Open planner");
+   hero.append(link);
+   // The chosen Right Hand nudges the build in their own voice.
+   const adviser=promotion?.rightHand?.character;
+   if(adviser==="BRICK"||adviser==="SYBLE"){
+    const brick=adviser==="BRICK";
+    const line=ppvOffset===0?(brick?"Brick: Tonight's the payoff, boss. Let the main event breathe.":
+      "Syble: Big night, darling. Make the main event feel worth the price."):
+     ppvOffset===1?(brick?"Brick: Go-home week, boss. Send them home wanting the match, not having seen it.":
+      "Syble: Go-home week, darling. One last image on the poster before the night."):
+     (brick?"Brick: Pick the main event now, boss, and give it a chapter every week until "+ppv.name+".":
+      "Syble: Name your headliners now, darling. "+ppv.name+" sells on who's on the poster.");
+    hero.append(el("p","ppw-home-ppv-nudge",line));
+   }
+  }
   const primary=bookingOpen?
    focus?v22Primary(focus.ready||focus.status==="SUBMITTED"?"Review confirmed card":focus.hasVenue?"Prepare card":"Choose venue",upcomingAction(focus)):
     legacyNext&&!legacyNext.ready?v22Primary("Prepare card",port.openUnfinishedCard??port.planner):

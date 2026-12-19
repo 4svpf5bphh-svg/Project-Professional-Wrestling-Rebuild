@@ -9,6 +9,7 @@ import {BROADCAST_PACKAGES,BROADCAST_PACKAGE_KP_PRICE,broadcastPackageBySku,broa
 import {withWorldTransaction,type TransactionPool} from "./transaction.js";
 import {SPECIAL_MOMENTS} from "../domain/special-moments.js";
 import {withSqlClient} from "./postgres.js";
+import {worldStaff} from "../domain/world-staff.js";
 import type {SqlRows} from "./world-operations.js";
 import {createKpWrestlerPersona,validateKpCreatedIdentity,kpWrestlerCreateOptions,
  type KpCreatedIdentity} from "../domain/kp-create-wrestler.js";
@@ -182,13 +183,23 @@ export async function readKayfabeWorkspace(pool:TransactionPool,s:KpScope){
   const style=await tx.query<{style:string}>(`
    SELECT style FROM ppw_kp_promotion_styles WHERE world_id=$1 AND promotion_id=$2
    AND player_id=$3`,[s.worldId,s.promotionId,s.playerId]);
-  const staff=await tx.query<{staff_id:string;alias:string|null}>(`
-   SELECT e.staff_id,a.alias FROM ppw_staff_employments e
+  // MPR11.9: resolve each employee's real name in the same read. Alumni come
+  // from their retired wrestler; generated staff from the World seed.
+  const staff=await tx.query<{staff_id:string;alias:string|null;alumni_name:string|null;seed:string;legacy:string[]}>(`
+   SELECT e.staff_id,a.alias,
+    (SELECT p.name FROM ppw_staff_alumni sa JOIN ppw_people p ON p.world_id=sa.world_id
+      AND p.person_id=sa.person_id WHERE sa.world_id=e.world_id AND sa.staff_id=e.staff_id LIMIT 1) AS alumni_name,
+    w.seed::text AS seed,
+    ARRAY(SELECT staff_id FROM ppw_staff_legacy_identities l WHERE l.world_id=e.world_id) AS legacy
+   FROM ppw_staff_employments e JOIN ppw_worlds w ON w.world_id=e.world_id
    LEFT JOIN ppw_kp_staff_aliases a ON a.world_id=e.world_id
     AND a.promotion_id=e.promotion_id AND a.staff_id=e.staff_id
     AND a.player_id=$3
    WHERE e.world_id=$1 AND e.promotion_id=$2 AND e.status='ACTIVE'
    ORDER BY e.role LIMIT 8`,[s.worldId,s.promotionId,s.playerId]);
+  const generated=staff.length?worldStaff(staff[0]!.seed,staff[0]!.legacy??[]):[];
+  const staffName=(x:{staff_id:string;alumni_name:string|null})=>
+   x.alumni_name??generated.find(m=>m.staffId===x.staff_id)?.name??null;
   const achievementData=await queryPromoterCounters(tx,s);
   // MPR11.8: certified show rewards accrue until claimed. Report the latest
   // waiting show and how many wait; fall back to the latest World week.
@@ -231,7 +242,7 @@ export async function readKayfabeWorkspace(pool:TransactionPool,s:KpScope){
    activeStaffOfficeTheme:staffOfficeThemeByStyle(money?.staff_office_theme)?.style??null,
    activeBroadcastPackage:broadcastPackageByStyle(money?.broadcast_package)?.style??null,
    activeResultsSkin:money?.results_skin==="TERRITORY_TV"||money?.results_skin==="FIGHT_NIGHT"||money?.results_skin==="UNDERGROUND_ZINE"||money?.results_skin==="RETRO_BOOKER_02"?money.results_skin:null,
-   staff:staff.map(x=>({staffId:x.staff_id,alias:x.alias})),
+   staff:staff.map(x=>({staffId:x.staff_id,alias:x.alias,name:staffName(x)})),
    achievements:derivePromoterAchievements(achievementData.stats,achievementData.rivalry).achievements,
    createdTalent:created.map(c=>({personId:c.person_id,name:c.name,year:c.created_year})),
    catalogue:KP_CATALOGUE,staffAliasPrice:KP_STAFF_ALIAS_COST,

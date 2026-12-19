@@ -13,6 +13,7 @@ import {isRightHandCharacter} from "../domain/right-hand.js";
 import {saveRightHandPreference,readRightHandHistory,readRightHandResults} from "../db/right-hand.js";
 import {readRivalryLedger} from "../db/rivalry-ledger.js";
 import {assignCharacterManager,readCharacterManagerOptions} from "../db/character-managers.js";
+import {setWrestlerAlignment} from "../db/wrestler-alignment.js";
 import {TOURNAMENT_FORMATS,type TournamentFormat} from "../domain/tournament-bracket.js";
 import {readSharedSupershow,changeSharedSupershow,sharedVenueChoices,sharedTitleChoices} from "../db/shared-supershow.js";
 import {readStrategicMedia,submitMediaPlay} from "../db/strategic-media.js";
@@ -373,6 +374,11 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
   return editCareerProjectAsActor(context,{worldId,promotionId,requestId,expectedRevision,
    personId:id("personId"),action,approach:isCareerApproach(p.approach)?p.approach:undefined,
    mentorId:p.mentorId===undefined?undefined:id("mentorId")});
+ }
+ if(method==="setWrestlerAlignment"){
+  if(p.alignment!=="FACE"&&p.alignment!=="HEEL"&&p.alignment!=="TWEENER")throw new Error("Choose face, heel or tweener");
+  return setWrestlerAlignment(context.pool,{worldId,promotionId,playerId:context.actor.playerId,
+   personId:id("personId"),alignment:p.alignment,requestId,expectedRevision});
  }
  if(method==="assignCharacterManager")return assignCharacterManager(context.pool,{...partnerScope,
   personId:id("personId"),managerId:p.managerId===null?null:id("managerId"),requestId,expectedRevision});

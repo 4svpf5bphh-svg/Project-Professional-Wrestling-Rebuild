@@ -8,7 +8,7 @@ import type {SqlRows} from "./world-operations.js";
 import type {TransactionPool} from "./transaction.js";
 import {authenticPremiumReserve,defaults,weekIndex,type ShowSeries}
  from "../domain/show-calendar.js";
-import {nextAiPremiumSeason,premiumPolicy,projectYearEvents,suggestedAnnualPremiumEvents,validateAnnualPremiumEvents,
+import {isLateYearPlan,validateLateOwnPpv,nextAiPremiumSeason,premiumPolicy,projectYearEvents,suggestedAnnualPremiumEvents,validateAnnualPremiumEvents,
  type AnnualPremiumEvent,type PremiumPlans}
  from "../domain/annual-premium-plan.js";
 import type {StandingTier} from "../domain/annual-promotion-standing.js";
@@ -115,8 +115,14 @@ export async function saveAnnualPremiumPlan(pool:TransactionPool,input:AnnualPre
    const adjacent=plansMap(await readAnnualPremiumPlans(tx,input.worldId,input.promotionId,
     Math.max(1,input.year-1),Math.min(auth.year+1,input.year+1,10000)));
    const existing=adjacent.get(input.year);
-   if(input.year===auth.year&&auth.week>1&&existing===undefined)
-    throw new Error("This year's PPV planning has closed; choose next year");
+   // MPR11.9: a season that began without a confirmed plan allows one late
+   // own PPV (second half, four weeks' notice) instead of closing entirely.
+   const stored=await tx.query<{confirmed_week_index:number}>(`
+    SELECT confirmed_week_index FROM ppw_annual_premium_plans
+    WHERE world_id=$1 AND promotion_id=$2 AND year=$3`,[input.worldId,input.promotionId,input.year]);
+   const late=input.year===auth.year&&auth.week>1&&
+    (existing===undefined||(stored[0]!==undefined&&isLateYearPlan(input.year,stored[0].confirmed_week_index)));
+   if(late)validateLateOwnPpv({currentWeek:auth.week,events,existing});
    const configured=await tx.query<{
     series_id:string;name:string;role:ShowSeries["role"];
     event_type:ShowSeries["eventType"];cadence_weeks:number;anchor_week:number;
@@ -152,7 +158,7 @@ export async function saveAnnualPremiumPlan(pool:TransactionPool,input:AnnualPre
    const now=weekIndex(auth.year,auth.week);
    // No retroactive change to existing yearly dates or certified history.
    if(input.year===auth.year){
-    const priorEvents=existing??projectYearEvents(series,input.year);
+    const priorEvents=existing??(late?[]:projectYearEvents(series,input.year));
     for(const e of priorEvents.filter(e=>weekIndex(input.year,e.week)<now)){
      if(!events.some(x=>x.week===e.week&&x.seriesId===e.seriesId&&
       x.name===e.name))

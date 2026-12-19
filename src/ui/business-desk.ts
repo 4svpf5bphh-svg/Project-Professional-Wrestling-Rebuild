@@ -1829,10 +1829,17 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     const day=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
     const now=(business.year-1)*52+business.week-1;
     if(business.preparationWeek)section.append(el("p","ppw-commercial-note","One sealed bid per category during preparation. Each partner chooses one promotion. Winning terms start in Week 1."));
+    // MPR11.9: say how a contested partner decides, matching awardSealedCommercialBids.
+    if(business.commercialMarketShared||business.preparationWeek)section.append(el("p","ppw-commercial-note ppw-commercial-tiebreak",
+     "If more than one promotion bids for the same partner, the partner signs the best audience fit"+
+     (kind==="BROADCAST"?": certified TV ratings first, then crowds and completed shows.":
+      ": certified crowds, completed shows, TV ratings and PPV sales, weighted by what the sponsor values.")+
+     " An exact tie is settled by a fixed World draw, never by who bid first. The terms themselves do not change."));
     for(const bid of business.commercialBids??[]){
      if(bid.kind!==kind)continue;
      const result=bid.status==="PENDING"?(business.preparationWeek?"Sealed until Week 1":"Sealed until World Lock"):
-      bid.status==="SIGNED"?"Signed":bid.status==="EXPIRED"?"Expired":"Unavailable at settlement";
+      bid.status==="SIGNED"?"Signed":bid.status==="EXPIRED"?"Expired":
+      "Not signed · another promotion was a better audience fit, or an existing deal or show day ruled the bid out";
      section.append(el("p","ppw-commercial-note",
       (COMMERCIAL_COMPANIES[bid.offerCode]?.name??bid.offerCode)+" · "+result));
     }

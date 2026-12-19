@@ -24,7 +24,13 @@ test("World History is an on-demand accessible iPhone archive for annual honours
     citation:"27 wins in 30 matches · 4.32 average stars",week:null},
     {year:1,category:"PROMOTION",subjectId:"human",
     name:"Human Pro",promotionName:"Human Pro",
-    citation:"48 completed shows · 84/100 average crowd",week:null}],
+    citation:"48 completed shows · 84/100 average crowd",week:null},
+    {year:1,category:"PPV",subjectId:"s52",
+    name:"Final World Classic",promotionName:"Human Pro",
+    citation:"Week 52 · 96/100 crowd · 4.90 average stars",week:52},
+    {year:1,category:"PROMOTER",subjectId:"human",
+    name:"Sam Carter",promotionName:"Human Pro",
+    citation:"Ran Human Pro · 48 completed shows · 84/100 average crowd",week:null}],
    momentCursor:{year:1,week:52,key:"classic:s1:m1"},
    hall:[{personId:"hero",name:"The Great One",division:"MEN",
     year:1,matches:143,wins:102,bestStars:4.93}],
@@ -46,7 +52,10 @@ test("World History is an on-demand accessible iPhone archive for annual honours
  await expect(page.getByRole("heading",{name:"Annual Awards"})).toBeVisible();
  await expect(page.getByRole("heading",{name:"The End-of-Year Honours"})).toBeVisible();
  await expect(page.getByText("MEN'S WRESTLER OF THE YEAR")).toBeVisible();
- await expect(page.getByText("The Great One")).toBeVisible();await page.screenshot({path:info.outputPath("annual-awards-actual.png"),animations:"disabled"});
+ await expect(page.getByText("The Great One")).toBeVisible();
+ await expect(page.getByText("PPV OF THE YEAR")).toBeVisible();
+ await expect(page.getByText("Final World Classic")).toBeVisible();
+ await expect(page.getByText("PROMOTER OF THE YEAR")).toBeVisible();await page.screenshot({path:info.outputPath("annual-awards-actual.png"),animations:"disabled"});
  const nav=page.getByRole("navigation",{name:"World history"});
  await nav.getByRole("link",{name:"Hall of Fame",exact:true}).click();
  await expect(page).toHaveURL(/#\/hall-of-fame$/);

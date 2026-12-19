@@ -56,6 +56,10 @@ test("two managers earn account KP once, purchase only cosmetics and create a sh
    await tx.query(`UPDATE ppw_kp_wallets
     SET balance=5000,lifetime_earned=5000 WHERE player_id=$1`,[a]);
   });
+  // MPR11.9: the wallet lists staff by their real names, not internal IDs.
+  const listed=(await readKayfabeWorkspace(db.pool,aa)).staff.find(s=>s.staffId==="staff-road-agent-001");
+  assert.ok(listed?.name&&!/staff-|STAFF /.test(listed.name),JSON.stringify(listed));
+  assert.equal(listed.name,(await readStaffWorkspace(db.pool,aa)).employees.find(e=>e.staffId==="staff-road-agent-001")?.name);
   const brand={kind:"BUY" as const,sku:"BRAND_CHROME" as const,requestId:"buy-chrome"};
   const paid=await applyKayfabeAction(db.pool,aa,brand) as {price:number};
   assert.equal(paid.price,200);

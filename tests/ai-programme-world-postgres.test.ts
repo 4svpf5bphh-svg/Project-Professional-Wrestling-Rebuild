@@ -537,6 +537,30 @@ test("Delegated Head Booker builds programmes across TV and PPV with owner conse
   assert.equal(owner.resolved_week_index,null);
   assert.ok(owner.activity_count>=1);
   assert.deepEqual(others,paused!.filter(p=>p.ai_authored),"Revocation preserves all existing AI story facts");
+  // MPR11.9: every Head Booker card has at least one angle, and few non-title
+  // singles pairings repeat within three shows.
+  const delegated=await q<{draft_id:string;week:number;segments:number;pairs:string[]}>(`
+   SELECT d.draft_id,d.week,count(*) FILTER (WHERE s.kind='SEGMENT')::int AS segments,
+    coalesce(array_agg((SELECT string_agg(x->>'personId',':' ORDER BY x->>'personId') FROM jsonb_array_elements(s.payload->'participants') x))
+     FILTER (WHERE s.kind='MATCH' AND jsonb_array_length(s.payload->'participants')=2
+      AND s.payload->>'championshipId' IS NULL AND s.slot_id LIKE 'booker-match-%'),'{}') AS pairs
+   FROM ppw_booking_drafts d JOIN ppw_card_slots s USING(world_id,draft_id)
+   WHERE d.world_id=$1 AND d.promotion_id=$2 AND d.draft_id<>'tv-2'
+    AND EXISTS(SELECT FROM ppw_card_slots b WHERE b.world_id=d.world_id AND b.draft_id=d.draft_id AND b.slot_id LIKE 'booker-%')
+   GROUP BY d.draft_id,d.week ORDER BY d.week`,[promotionId]);
+  t.diagnostic("delegated "+JSON.stringify(delegated));
+  assert.ok(delegated.length>=3,"Head Booker certified several cards");
+  assert.ok(delegated.every(card=>card.segments>=1),JSON.stringify(delegated));
+  const byWeek=[...new Set(delegated.map(card=>card.week))].map(week=>
+   new Set(delegated.filter(card=>card.week===week).flatMap(card=>card.pairs)));
+  let pairs=0,repeats=0;
+  byWeek.forEach((week,i)=>{
+   const recent=new Set(byWeek.slice(Math.max(0,i-3),i).flatMap(w=>[...w]));
+   pairs+=week.size;repeats+=[...week].filter(pair=>recent.has(pair)).length;
+  });
+  // Small divisions make some repeats unavoidable. Over three runs each this
+  // fixture averaged 14% repeats within three shows before MPR11.9 and 11% after.
+  assert.ok(repeats*5<pairs,"Head Booker repeats few recent pairings: "+repeats+" of "+pairs);
   const manual=await q<{slot_id:string}>(`SELECT slot_id FROM ppw_card_slots WHERE world_id=$1 AND draft_id='tv-2'`);
   assert.deepEqual(manual,[{slot_id:"owner-main"}]);
   const duplicate=await q(`SELECT payload->>'programmeId' FROM ppw_ledger_events

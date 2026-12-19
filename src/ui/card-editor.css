@@ -1626,3 +1626,8 @@ body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-wrestler-identity{font-size:11px
 body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-wrestler-unavailable{opacity:.75}
 body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-picker-pairing,
 body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-picker-other-show{padding:2px 6px;font-size:11px;line-height:1.3}
+/* MPR11.9: Right Hand booking note on an AI Head Booker card. */
+.ppw-booker-note{margin:10px 0;padding:12px 14px;border-radius:14px;border:1px solid #3c5870;background:#13263a}
+.ppw-booker-note strong{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#f3cd86;margin-bottom:4px}
+.ppw-booker-note[data-adviser=SYBLE] strong{color:#f2a7d0}
+.ppw-booker-note p{margin:0;line-height:1.4}

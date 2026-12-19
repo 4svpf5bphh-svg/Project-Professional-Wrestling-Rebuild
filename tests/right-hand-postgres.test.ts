@@ -141,7 +141,10 @@ test("weekly briefs stay private through publication, match live facts and remem
   await saveRightHandPreference(db.pool,owner,{character:"SYBLE",editorialOptIn:false});
   const restyled=(await readHome(owner.playerId))?.promotion?.rightHand;
   assert.equal(restyled?.character,"SYBLE");
-  assert.deepEqual(restyled?.items.map(item=>item.id),home?.items.map(item=>item.id));
+  // MPR11.9: switching adviser keeps the same facts; each adviser orders
+  // the non-urgent items by their own priorities. Medical still leads.
+  assert.deepEqual(restyled?.items.map(item=>item.id).sort(),home?.items.map(item=>item.id).sort());
+  assert.equal(restyled?.items[0]?.category,"MEDICAL");
   assert.equal((await sql("SELECT count(*)::integer AS packets FROM ppw_right_hand_packets WHERE world_id=$1"))[0]?.packets,2);
   await sql(`INSERT INTO ppw_contract_date_requests(world_id,request_id,contract_id,promotion_id,person_id,additional_dates,status,created_week_index)
    VALUES($1,'request','home-contract','home','home-worker',2,'PENDING',1)`);

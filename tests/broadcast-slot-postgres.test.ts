@@ -123,6 +123,31 @@ test("Signed weekly TV day is enforced by Planner; a network-approved change mov
    FROM ppw_commercial_deals d WHERE d.world_id=$1 AND d.deal_id=$2`,[world,dealId]));
   assert.equal(proof[0]!.event_count,1);
   assert.equal(proof[0]!.airing_day,4);
+  // MPR11.9 3.7b: a rival in the same TV window shows up head to head; its
+  // main event appears only once that card is marked ready (announced).
+  const [a,b]=await withWorldTransaction(db.pool,tx=>tx.query<{person_id:string;name:string}>(
+   "SELECT person_id,name FROM ppw_people WHERE world_id=$1 ORDER BY person_id LIMIT 2",[world]));
+  const now=await readSixWeekPlanner(db.pool,scope),nowIdx=(now.year-1)*52+now.week-1;
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query(`INSERT INTO ppw_commercial_deals
+    (world_id,deal_id,promotion_id,kind,offer_code,status,baseline_income,agreed_income,baseline_reach,agreed_reach,
+     start_week_index,end_week_index,source,exclusive_rights,airing_day,airing_hour)
+    VALUES($1,'rival-network','promotion-1','BROADCAST','BROADCAST_STABLE','ACTIVE',25000,30000,70,76,0,25,'AI',true,4,20),
+     ($1,'other-hour','promotion-2','BROADCAST','BROADCAST_INDIE','ACTIVE',25000,30000,70,76,0,25,'AI',true,4,21)`,[world]);
+   await tx.query(`INSERT INTO ppw_booking_drafts(world_id,draft_id,promotion_id,year,week,status,show_day)
+    VALUES($1,'rival-card','promotion-1',$2,$3,'DRAFT',4)`,[world,now.year,now.week]);
+   await tx.query(`INSERT INTO ppw_card_slots(world_id,draft_id,slot_id,position,kind,payload)
+    VALUES($1,'rival-card','main',0,'MATCH',$2::jsonb)`,[world,JSON.stringify({participants:[
+     {personId:a!.person_id,side:"A"},{personId:b!.person_id,side:"B"}]})]);
+  });
+  const quiet=await readSixWeekPlanner(db.pool,scope);
+  assert.equal(quiet.sameNight?.length,1);
+  assert.deepEqual(quiet.sameNight?.[0]?.announced,[]);
+  await withWorldTransaction(db.pool,tx=>tx.query(
+   "UPDATE ppw_booking_drafts SET status='SUBMITTED' WHERE world_id=$1 AND draft_id='rival-card'",[world]));
+  const announced=await readSixWeekPlanner(db.pool,scope);
+  assert.deepEqual(announced.sameNight?.[0]?.announced,[{weekIndex:nowIdx,mainEvent:a!.name+" vs "+b!.name}]);
+  assert.ok(announced.sameNight?.[0]?.networkName);
  }finally{
   await withWorldTransaction(db.pool,async tx=>{
    for(const table of ["ppw_annual_premium_plans",

@@ -22,7 +22,8 @@ export type RightHandEvidence=Partial<{
   best:number|null;bestKind:"MATCH"|"ANGLE"|null;highlight?:{position:number;finish:string|null;winnerSide:string|null;
    cast:{name:string;side:string|null}[];weakest:number|null;slotCount:number}|null};
 }>;
-export type RightHandContinuity={category:"BACKSTAGE";state:"FOLLOW_UP";name:string;decision:string;status:string;result:string|null;due:number|null}|{category:"CONTRACT"|"PROGRAMME"|"STAFF";state:"SIGNED"|"DEVELOPED"|"FILLED"|"STILL_OPEN"};
+export type RightHandContinuity={category:"BACKSTAGE";state:"FOLLOW_UP";name:string;decision:string;status:string;result:string|null;due:number|null}|{category:"CONTRACT"|"PROGRAMME"|"STAFF";state:"SIGNED"|"DEVELOPED"|"FILLED"|"STILL_OPEN"|"REPEATED";
+  name?:string|null;weeks?:number;record?:{taken:number;ignored:number}};
 export type RightHandAdvice={
  category:RightHandCategory;id:string;personId?:string;title:string;copy:string;detail:string;
 };
@@ -178,12 +179,18 @@ export function rightHandAdvice(e:RightHandEvidence,character:RightHandCharacter
      "Darling, check how the opening and closing moments contributed to the overall response.",
     "Turn the strongest "+bestKind+" into an advertised reason to return, darling."));
  }
+ // MPR11.9: the two advisers care about different things once the urgent
+ // items are covered. Brick leads with the locker room and the story;
+ // Syble leads with the house, the numbers and the media.
+ const taste:Record<RightHandCharacter,readonly RightHandCategory[]>={
+  BRICK:["PROGRAMME","CONTRACT","BOOK","STAFF","VENUE","RESULTS","FINANCE"],
+  SYBLE:["VENUE","RESULTS","FINANCE","BOOK","CONTRACT","PROGRAMME","STAFF"]
+ };
  const priority=(item:RightHandAdvice)=>{
   if(item.category==="MEDICAL")return 0;
   if(item.category==="FINANCE"&&e.FINANCE?.health!=="HEALTHY")return 1;
   if(item.category==="CONTRACT"&&e.CONTRACT?.dates===0)return 2;
-  if(item.category==="BOOK"||item.category==="VENUE")return 3;
-  return 4;
+  return 3+taste[character].indexOf(item.category)/10;
  };
  return items.sort((a,b)=>priority(a)-priority(b));
 }
@@ -201,15 +208,35 @@ export function rightHandContinuityCopy(continuity:RightHandContinuity|undefined
    return continuity.name+" raised a losing run · "+result+". "+agreement+" "+
     (brick?"Give the next outing a purpose.":"Check the dates before you commit another slot.");
   }
-  case "SIGNED":return brick?"The contract we flagged last week has a signed next term. Build around the dates you've secured.":
-   "The renewal flagged last week now has signed terms. Account for the secured dates in your next programme.";
-  case "DEVELOPED":return brick?"The programme we flagged got another chapter. Keep an eye on how the next one builds from it.":
-   "The programme from last week's briefing recorded another chapter. Use that development to plan the next beat.";
-  case "FILLED":return brick?"The staff roster gained cover since last week. Check the coverage and the bill before the next hire.":
-   "Staff coverage changed since last week. Review the new payroll and remaining requirements before making another offer.";
-  case "STILL_OPEN":return brick?"That renewal is still on the desk. Check the dates before you build the card around it.":
-   "The renewal from last week's briefing is still open. Keep the next card flexible while you review it.";
+  case "SIGNED":return withRecord(brick?"The contract we flagged last week has a signed next term. Build around the dates you've secured.":
+   "The renewal flagged last week now has signed terms. Account for the secured dates in your next programme.",continuity,brick);
+  case "DEVELOPED":return withRecord(brick?"The programme we flagged got another chapter. Keep an eye on how the next one builds from it.":
+   "The programme from last week's briefing recorded another chapter. Use that development to plan the next beat.",continuity,brick);
+  case "FILLED":return withRecord(brick?"The staff roster gained cover since last week. Check the coverage and the bill before the next hire.":
+   "Staff coverage changed since last week. Review the new payroll and remaining requirements before making another offer.",continuity,brick);
+  case "REPEATED":return withRecord(brick?"I said the same exchange again would take the edge off that story, boss. You ran it back anyway. Change the beat next time.":
+   "Last week I suggested changing the stakes, darling. The programme repeated again, and that spends momentum. Change the format of the next chapter.",continuity,brick);
+  case "STILL_OPEN":{
+   const weeks=continuity.weeks??1,name=continuity.name;
+   if(weeks<2||!name)return withRecord(brick?"That renewal is still on the desk. Check the dates before you build the card around it.":
+    "The renewal from last week's briefing is still open. Keep the next card flexible while you review it.",continuity,brick);
+   const span=COUNT_WORDS[weeks+1]??String(weeks+1);
+   return withRecord(brick?"That's "+span+" weeks I've raised "+name+"'s deal, boss. Settle it or plan the card without them.":
+    name+"'s renewal has been open for "+span+" weeks, darling. Decide before the dates decide for you.",continuity,brick);
+  }
  }
+}
+
+const COUNT_WORDS:Record<number,string>={2:"two",3:"three",4:"four",5:"five",6:"six",7:"seven",8:"eight",9:"nine",10:"ten",11:"eleven",12:"twelve",13:"thirteen"};
+
+/** Brick and Syble keep score: once two or more flagged items have been
+ * followed up, the line notes how many the promoter acted on. */
+function withRecord(line:string,continuity:{record?:{taken:number;ignored:number}},brick:boolean){
+ const record=continuity.record;
+ const total=record?record.taken+record.ignored:0;
+ if(!record||total<2)return line;
+ return line+(brick?" Track record: you've acted on "+record.taken+" of the "+total+" things I've chased.":
+  " Track record · "+record.taken+" of "+total+" flagged items acted on.");
 }
 
 export function rightHandName(character?:RightHandCharacter|null):string{

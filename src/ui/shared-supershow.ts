@@ -158,9 +158,26 @@ export function mountSharedSupershow(root:HTMLElement,port:SharedSupershowPort){
     position==="personB"?"Team B · first wrestler":"Team B · partner":
     position==="personA"?"Wrestler A":"Wrestler B"),
     el("strong",m[position]?.label??"Choose a wrestler"));
-   for(const owner of owners)group.append(remotePicker(owner.name+" wrestlers",async search=>
-    (await port.search(owner.id,search,view?.partner?.id)).map(p=>({value:p.personId,label:p.name})),
-    choice=>{m[position]=choice;render();}));
+   // MPR11.9: one labelled search with an "Our roster / Their roster" switch.
+   const roster=el("div");roster.className="ppw-supershow-roster-toggle";
+   roster.setAttribute("role","group");roster.setAttribute("aria-label","Search which roster");
+   const slotPicker=el("div");
+   const paintPicker=(index:number)=>{
+    const owner=owners[index]!;
+    for(const [i,b] of [...roster.querySelectorAll("button")].entries())b.setAttribute("aria-pressed",String(i===index));
+    const picker=remotePicker(owner.name+" wrestlers",async search=>
+     (await port.search(owner.id,search,view?.partner?.id)).map(p=>({value:p.personId,label:p.name})),
+     choice=>{m[position]=choice;render();});
+    const input=picker.querySelector("input");
+    if(input)input.placeholder="Search "+owner.name+" wrestlers";
+    slotPicker.replaceChildren(picker);
+   };
+   owners.forEach((owner,index)=>{
+    const pick=button(index===0?"Our roster":"Their roster",()=>paintPicker(index));
+    pick.title=owner.name;roster.append(pick);
+   });
+   paintPicker(0);
+   group.append(roster,slotPicker);
    root.append(group);
   }
   const draw=drawFinish(m.finish);

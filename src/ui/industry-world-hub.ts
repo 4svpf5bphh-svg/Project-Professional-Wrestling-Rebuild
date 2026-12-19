@@ -934,7 +934,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
     value=>{heritageYears[heritageTab]=Number(value);render();}));
    ceremony.append(season,el("p","hi-note",heritageTab==="HALL"?
     "Inductions recognise exceptional retired careers.":
-    "Five annual honours are awarded after all 52 weeks are certified and eligibility thresholds are met."));
+    "Seven annual honours are awarded after all 52 weeks are certified and eligibility thresholds are met."));
    if(heritageBusy)section.append(el("p","ppw-industry-muted",
     "Opening the World archives…"));
    if(heritageError)section.append(el("p","ppw-alert ppw-error",heritageError),
@@ -946,7 +946,8 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
      MATCH:"MATCH OF THE YEAR",ANGLE:"ANGLE OF THE YEAR",
      WRESTLER_MEN:"MEN'S WRESTLER OF THE YEAR",
      WRESTLER_WOMEN:"WOMEN'S WRESTLER OF THE YEAR",
-     PROMOTION:"PROMOTION OF THE YEAR"
+     PROMOTION:"PROMOTION OF THE YEAR",
+     PPV:"PPV OF THE YEAR",PROMOTER:"PROMOTER OF THE YEAR"
     };
     // A graphic identity for the awards, not a misleading generic cup.
     const emblem=el("div","ppw-honours-emblem");

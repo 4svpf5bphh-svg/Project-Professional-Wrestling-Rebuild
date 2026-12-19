@@ -65,6 +65,8 @@ export interface PlayerWorldOverview {
    regularShowDue?:{format:"TV"|"LIVE"}|null;
    /** Next agreed joint supershow, this week or later (MPR11.8). */
    sharedSupershow?:UpcomingSharedSupershow|null;
+   /** Own PPV from the annual plan when it is 0 to 4 weeks away (MPR11.9). */
+   nextPpv?:{name:string;year:number;week:number}|null;
    latestShow?:{year:number;week:number;showName:string;crowdResponse:number}|null;
    latestShows?:HomeCompletedShow[];
    weeklyRecap?:WeeklyRecap;
@@ -138,6 +140,7 @@ export async function readPlayerWorldOverview(
    standing:unknown;upcoming_shows:HomeUpcomingShow[]|null;latest_shows:unknown;flagship_name:string|null;
    office:{development?:OfficeCareerProject;medical?:OfficeMedicalHold;programme?:OfficeProgramme;
     promise?:OfficePromise;sharedWeekReadiness?:SharedWeekReadiness[];sharedDarkRecovery?:true;sharedSupershow?:UpcomingSharedSupershow;
+    nextPpv?:{name:string;year:number;week:number};
     marketResults?:MarketResultNotice[];guidance?:GuidancePreferences}|null;
    cp:PromotionCompetitionCard|null;weekly_recap:WeeklyRecap|null;right_hand:RightHandRow|null;
   }>(`
@@ -232,6 +235,21 @@ export async function readPlayerWorldOverview(
     (SELECT jsonb_object_agg(key,value) FROM jsonb_each(
      coalesce(to_jsonb(office),'{}'::jsonb)||jsonb_build_object(
       'sharedSupershow',CASE WHEN owned.promotion_id IS NOT NULL THEN ${upcomingSharedSupershowSql("w.world_id","owned.promotion_id","$2","w.year","w.week")} END,
+      -- MPR11.9 PPV build-up: the owner's next planned PPV within four weeks.
+      'nextPpv',CASE WHEN owned.promotion_id IS NOT NULL THEN (
+       SELECT jsonb_build_object('name',coalesce(nullif(btrim(e.value->>'name'),''),s.name,
+         pp.name||' Premium'),'year',pl.year,'week',(e.value->>'week')::integer)
+       FROM ppw_annual_premium_plans pl
+       CROSS JOIN LATERAL jsonb_array_elements(pl.events) e
+       JOIN ppw_promotions pp ON pp.world_id=pl.world_id AND pp.promotion_id=pl.promotion_id
+       -- A World without stored series uses the built-in default PPV series.
+       LEFT JOIN ppw_show_series s ON s.world_id=pl.world_id AND s.promotion_id=pl.promotion_id
+        AND s.series_id=e.value->>'seriesId'
+       WHERE pl.world_id=w.world_id AND pl.promotion_id=owned.promotion_id
+        AND coalesce(s.active AND s.event_type='MAJOR',true)
+        AND pl.year IN (w.year,w.year+1)
+        AND (pl.year-1)*52+(e.value->>'week')::integer-((w.year-1)*52+w.week) BETWEEN 0 AND 4
+       ORDER BY pl.year,(e.value->>'week')::integer LIMIT 1) END,
       'sharedWeekReadiness',CASE WHEN m.status='ACTIVE' AND owned.promotion_id IS NOT NULL THEN (
        SELECT jsonb_agg(to_jsonb(recovery_row)) FROM (
         ${sharedWeekReadinessSql("w.world_id","w.year","w.week","$2","w.phase='RESOLVING'")}
@@ -1184,6 +1202,7 @@ export async function readPlayerWorldOverview(
      ready:next.ready,status:next.status}:null,
     upcomingShows,regularShowDue:x.regular_due?{format:x.regular_due}:null,
     sharedSupershow:x.office?.sharedSupershow??null,
+    nextPpv:x.office?.nextPpv??null,
     latestShow:last?{year:last.year,week:last.week,showName:last.showName,
      crowdResponse:last.crowdResponse}:null,
     latestShows,...(x.weekly_recap?{weeklyRecap:x.weekly_recap}:{}),flagshipName:x.flagship_name??null,

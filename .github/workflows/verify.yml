@@ -1134,7 +1134,7 @@ jobs:
         env:
           PGPASSWORD: ppw_test
         run: |
-          for migration in db/migrations/025[1-9]_*.sql; do
+          for migration in db/migrations/025[1-9]_*.sql db/migrations/026[0-9]_*.sql; do
             psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f "$migration"
             psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f "$migration"
           done

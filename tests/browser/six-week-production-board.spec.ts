@@ -67,6 +67,10 @@ for(const width of [320,390]){
    .toHaveAttribute("data-state","SUBMITTED");
   await expect(board.locator(".ppw-planner-board-tile").nth(5))
    .toHaveAttribute("data-state","UNBOOKED");
+  // MPR11.9: the regular show the week before the PPV is the go-home show.
+  await expect(board.locator(".ppw-planner-board-tile").nth(4)).toHaveAttribute("data-go-home","true");
+  await expect(board.locator(".ppw-planner-board-tile").nth(4)).toContainText("GO-HOME");
+  await expect(board.locator("[data-go-home]")).toHaveCount(1);
   await expect(board).toContainText("Prepared drafts stay drafts");
   await board.getByRole("button",{name:/Year 1 Week 6, PPV Spring Riot/}).click();
   await expect(page.locator("#ppw-planner-week-1-6")).toBeFocused();

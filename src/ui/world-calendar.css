@@ -388,3 +388,7 @@
  border:0;border-left:3px solid #d9b37c;padding:7px 9px;
  background:#342f38;color:#ffe5bd!important}
 .ppw-calendar-booked-identity .ppw-calendar-year-edition{margin:9px 0 6px}
+/* MPR11.9: add one own PPV to a season that began without a plan. */
+.ppw-calendar-late-ppv{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ppw-calendar-late-ppv select{flex:1 1 130px;min-height:44px}
+.ppw-calendar-late-ppv button{flex:1 1 100%;min-height:44px}

@@ -253,7 +253,7 @@ export async function readPortablePersonaWorkspace(pool:TransactionPool,s:Person
    rival_verified_matches:number|null;rival_professional_trust:number|string|null;
    follow_through_week_index:number|null;follow_through_kind:string|null;
    observed_absent_weeks:number|null;observed_losses:number|null;
-   relevant_title:string|null;career_stage_at_request:string|null;personality_voice:boolean;
+   relevant_title:string|null;career_stage_at_request:string|null;personality_voice:boolean;personality_bank:boolean;
    active_programme_id:string|null;settled_week_index:number|null;management_context:BackstageManagementContext|null;
    promise_available_through:number|null;partner_available:boolean;title_promise_available:boolean;
    planned_show_name:string|null;planned_show_year:number|null;
@@ -270,7 +270,7 @@ export async function readPortablePersonaWorkspace(pool:TransactionPool,s:Person
    "team_verified_matches,observed_execution_quality,",
    "rival_verified_matches,rival_professional_trust,",
    "follow_through_week_index,follow_through_kind,",
-   "observed_absent_weeks,observed_losses,relevant_title,career_stage_at_request,r.personality_voice,",
+   "observed_absent_weeks,observed_losses,relevant_title,career_stage_at_request,r.personality_voice,r.personality_bank,",
    "r.settled_week_index,CASE WHEN NOT r.handover_private THEN r.management_context END AS management_context,",
    "CASE WHEN NOT r.handover_private THEN r.editorial_reply_tone END AS editorial_reply_tone,",
    "CASE WHEN NOT r.handover_private AND (NOT $5::boolean OR r.created_week_index<$4) THEN r.editorial_message_text END AS editorial_message_text,",
@@ -422,6 +422,7 @@ export async function readPortablePersonaWorkspace(pool:TransactionPool,s:Person
     observedLosses:x.observed_losses,relevantTitle:x.relevant_title,
     careerStageAtRequest:x.career_stage_at_request,
     personality:x.personality_voice?wrestlerPersonality(wrestler.person_id):undefined,
+    ...(x.personality_voice&&x.personality_bank?{personalityBank:true as const}:{}),
     ...(x.editorial_reply_tone!==null&&x.editorial_reply_tone>=0?{editorialTone:x.editorial_reply_tone}:{}),
     ...(typeof x.editorial_message_text==="string"?{editorialMessage:x.editorial_message_text}:{}),
     ...(typeof x.editorial_reply_text==="string"?{editorialReply:x.editorial_reply_text}:

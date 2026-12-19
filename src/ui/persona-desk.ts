@@ -1655,7 +1655,8 @@ export function mountPersonaDesk(root:HTMLElement,
      managementContext:item.managementContext,
      careerStage:item.careerStageAtRequest as
       "PROSPECT"|"PRIME"|"VETERAN"|"SPECIAL_ATTRACTION"|null,
-     createdWeekIndex:item.createdWeekIndex,personality:item.personality,priorConversation},item.conversationId,speaker,item.editorialMessage)));
+     createdWeekIndex:item.createdWeekIndex,personality:item.personality,
+     ...(item.personalityBank?{personalityBank:true}:{}),priorConversation},item.conversationId,speaker,item.editorialMessage)));
     if(item.conversationId===conversationToFocus){
      focusedMessage=chat.lastElementChild as HTMLElement;
      focusedMessage.tabIndex=-1;
