@@ -745,3 +745,16 @@
 @media(prefers-reduced-motion:reduce){#game .arena-broadcast.premium .premiere h2{animation:none}}
 #game .ppw-result-entry summary:has(.arena-broadcast) :is(.ppw-result-headline,.ppw-result-trail){display:block;margin-top:5px}
 #game .arena-broadcast .bill .ppw-result-photo-fallback{background:linear-gradient(145deg,#254764,#0e1b30);color:#d4eeff}
+/* MPR11.9 3.1: PPV cold open and main event entrance. */
+#game .arena-broadcast .intro .coldopen {
+  margin-top: 8px;
+  font-weight: 850;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #ffe2a6;
+  overflow-wrap: anywhere;
+}
+#game .arena-broadcast .ppv-main-entrance h1 {
+  font-size: clamp(28px, 7.4vw, 56px);
+  overflow-wrap: anywhere;
+}

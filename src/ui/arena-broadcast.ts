@@ -30,9 +30,23 @@ export function arenaBroadcast(show:CompletedShowView, portraits:(entry:ShowResu
    c.setAttribute("aria-hidden","true");target.prepend(c);return true;
   }catch{cache.delete(a);target.classList.add("no-art");return false}
  }
+ // MPR11.9 3.1: a PPV opens cold on its main event and gives that match
+ // its own entrance before the bill. Presentation only; facts are certified.
+ const main=premium?show.entries.find(e=>e.type==="MATCH"&&e.matchContext?.isMainEvent):undefined;
+ const contest=(e:ShowResultEntry|undefined)=>e?.matchContext?.sides.filter(x=>x.length).map(x=>x.join(" & ")).join(" vs ")??"";
  function entrance(){
-  return el("div","intro",el("div","introtext",el("span","eyebrow",name),el("h1","",event),
-   el("p","",s!.venueName+" · "+attendance!.toLocaleString("en-GB")+" in attendance")));
+  const text=el("div","introtext",el("span","eyebrow",name),el("h1","",event),
+   el("p","",s!.venueName+" · "+attendance!.toLocaleString("en-GB")+" in attendance"));
+  if(main&&contest(main))text.append(el("p","coldopen","Tonight · "+contest(main)));
+  return el("div","intro",text);
+ }
+ function mainEntrance(e:ShowResultEntry){
+  const art=el("div","intro cinematic ppv-main-entrance",el("div","introtext",
+   el("span","eyebrow","Main event · "+event),el("h1","",contest(e)||"The main event"),
+   el("p","","The lights go down. "+attendance!.toLocaleString("en-GB")+" fans are on their feet.")));
+  const box=wrap(art);
+  void background(art,2).then(()=>{if(art.isConnected)art.classList.add("rolling")});
+  return box;
  }
  function bill(e:ShowResultEntry,upcoming:boolean){
   const match=e.type==="MATCH",kind=e.segmentKind??"",feature=["DEBUT","VIDEO_PACKAGE","CONFRONTATION","RETURN"].includes(kind);
@@ -68,6 +82,8 @@ export function arenaBroadcast(show:CompletedShowView, portraits:(entry:ShowResu
    });
   },
   upcoming:(entry:ShowResultEntry)=>bill(entry,true),
+  /** The PPV main event gets an entrance step first (null otherwise). */
+  entrance:(entry:ShowResultEntry)=>main&&entry===main&&contest(main)?mainEntrance(entry):null,
   result(details:HTMLElement,e:ShowResultEntry,finish:string,first:boolean){
    const summary=details.querySelector("summary")!;
    const box=bill(e,false);

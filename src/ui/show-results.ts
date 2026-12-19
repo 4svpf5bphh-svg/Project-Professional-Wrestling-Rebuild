@@ -627,13 +627,17 @@ function renderResultsReport(root:HTMLElement,show:CompletedShowView,port:Result
   liveStatus.textContent=count+" of "+show.entries.length+" segments revealed";
   if(revealProgress)revealProgress.value=count;
  }
- let phase:"ready"|"arena"|"bill"="ready";
+ let phase:"ready"|"arena"|"entrance"|"bill"="ready";
  function present(){
   if(!arena)return reveal(false);
   if(!stage.isConnected)return;
+  const walkout=phase!=="entrance"?arena.entrance(show.entries[count]!):null;
   if(!count&&phase==="ready"){
    intro.hidden=true;phase="arena";next.textContent="Continue";
    arena.start(stage,present);
+  }else if(walkout){
+   phase="entrance";next.textContent="Continue";
+   stage.replaceChildren(walkout);
   }else{
    phase="bill";next.textContent="Reveal result";
    stage.replaceChildren(arena.upcoming(show.entries[count]!));
@@ -644,7 +648,7 @@ function renderResultsReport(root:HTMLElement,show:CompletedShowView,port:Result
   if(phase==="bill"){
    stage.replaceChildren();phase="ready";next.textContent="Reveal next segment";reveal(false);return;
   }
-  if(phase==="arena")return present();
+  if(phase==="arena"||phase==="entrance")return present();
   const kind=show.bookingClass==="PREMIUM"?"PPV":show.audience?.format==="TV"?"TV":null;
   if(kind&&count===0&&cinematicScope&&show.bookingClass&&
    !readRingsideProgress(cinematicScope,show.showId).introHandled&&broadcastIntrosEnabled(cinematicScope,kind)){

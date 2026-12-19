@@ -1456,3 +1456,35 @@ test("Arena Pulse gates championship and crowd moments, then restores a static t
  await expect(page.locator(".meter")).toHaveCount(2);
  await expect(page.locator(".moment,.charging")).toHaveCount(0);
 });
+
+test("A PPV opens cold on its main event and gives that match its own entrance",async({page})=>{
+ await page.setViewportSize({width:320,height:720});
+ const result={...show,bookingClass:"PREMIUM",showName:"Starlight PPV",
+  arenaSnapshot:{version:1,venueId:"Meridian",venueName:"The Meridian",
+  promotionName:"Crown Pro",showName:"Starlight PPV",productionLevel:"PREMIUM",capacity:8000,
+  style:{color:4,stage:4,mat:0,ropes:4,lights:4,eventApron:false}},
+  economics:{attendance:6800,gateRevenue:"0",venueCost:"0",productionCost:"0",travelCost:"0",netResult:"0"}};
+ await page.route("**/api/session",route=>route.fulfill({json:session}));
+ await page.route("**/api/card",route=>route.fulfill({json:route.request().postDataJSON().method==="resultsArchive"?
+  {items:[{...result,entries:undefined}],nextCursor:null}:result}));
+ await page.route("**/api/results-commentary",route=>route.fulfill({json:{status:"unavailable"}}));
+ await page.goto("/#/results");
+ await page.getByRole("button",{name:/Read ringside report/}).click();
+ const click=(name:string)=>page.getByRole("button",{name,exact:true}).click();
+ await click("Start show");
+ await page.evaluate(()=>document.querySelector<HTMLButtonElement>("dialog[open] .ppw-cinematic-skip")?.click());
+ await expect(page.locator(".cinematic .coldopen")).toHaveText("Tonight · Kenny Omega vs Samoa Joe");
+ await click("Continue");
+ await expect(page.locator(".ppv-main-entrance")).toContainText("Main event · Starlight PPV");
+ await expect(page.locator(".ppv-main-entrance")).toContainText("6,800 fans are on their feet");
+ await expect(page.locator(".bill")).toHaveCount(0);
+ await click("Continue");
+ await expect(page.locator(".bill")).toContainText("Main event");
+ await click("Reveal result");
+ await expect(page.locator(".ppv-main-entrance")).toHaveCount(0);
+ // The angle after the main event goes straight to its bill.
+ await click("Reveal next segment");
+ await expect(page.locator(".ppv-main-entrance")).toHaveCount(0);
+ await expect(page.locator(".bill").last()).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+});
