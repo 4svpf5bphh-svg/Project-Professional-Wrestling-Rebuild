@@ -658,7 +658,7 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
      preview.append(el("span","","Attendance: "+Math.round(comparison.ownAvgAttendance).toLocaleString("en-US")+
       " vs "+Math.round(comparison.rivalAvgAttendance).toLocaleString("en-US")));
    }
-   preview.append(el("span","",ownBroadcast?"Your show results are ready to reveal":"Awaiting broadcast"));
+   preview.append(el("span","",ownBroadcast?"Ratings appear after your results reveal":"Awaiting broadcast"));
    war.append(preview);
   }else{
    const value=(rating:number|null|undefined)=>typeof rating==="number"&&Number.isFinite(rating)?rating.toFixed(2):"—";
@@ -701,7 +701,16 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
     war.append(context);
    }
   }
-  ratings.append(war);pair.append(ratings);root.append(pair);
+  ratings.append(war);
+  // MPR11.8: the results reveal has its own button, not a line inside the
+  // Ratings War tile (which opens Ratings War).
+  if(!ratingsRevealed&&ownBroadcast){
+   const reveal=actionButton("ppw-home-reveal-results","Reveal your show results",
+    latestTv&&port.openCompletedShow?()=>port.openCompletedShow!(latestTv.showId):port.results);
+   reveal.setAttribute("aria-label","Reveal results for "+ownBroadcast.showName);
+   ratings.append(reveal);
+  }
+  pair.append(ratings);root.append(pair);
 
   const attention=promotion.attention;
   const programme=attention?.programme;
