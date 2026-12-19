@@ -335,6 +335,11 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
    "Save creative outline",()=>void saveOutline(),busy||!data?.canEdit));
   return section;
  }
+ // MPR11.9: a regular show is only "TV" while a broadcast deal covers that week.
+ function onAir(year:number,week:number){
+  const slot=data?.broadcastSlot,index=(year-1)*52+week-1;
+  return Boolean(slot&&index>=slot.startWeekIndex&&index<=slot.endWeekIndex);
+ }
  function buildBoard(snapshot:SixWeekBuild){
   const source=data!;
   const section=node("section","","ppw-planner-production-board");
@@ -390,7 +395,8 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
     scheduled?.shows.some(s=>s.bookingClass==="REGULAR"));
    const hasPpv=Boolean(scheduled?.scheduled.some(s=>s.eventType==="MAJOR")||
     scheduled?.shows.some(s=>s.bookingClass==="PREMIUM"));
-   const kind=hasTv&&hasPpv?"TV + PPV":hasPpv?"PPV":hasTv?"TV":"OFF WEEK";
+   const regularLabel=onAir(week.year,week.week)?"TV":"LIVE EVENT";
+   const kind=hasTv&&hasPpv?regularLabel+" + PPV":hasPpv?"PPV":hasTv?regularLabel:"OFF WEEK";
    const tile=button("",()=>{
     const target=root.querySelector<HTMLElement>("#ppw-planner-week-"+week.key);
     for(const other of tiles.querySelectorAll<HTMLButtonElement>("button"))other.setAttribute("aria-pressed",String(other===tile));
@@ -807,8 +813,8 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
    card.append(node("h2",bookThisWeek&&week.offset===0?
     (eventCount>1?"Choose this week’s event":eventCount===0?"No show this week":"This week’s event"):
     "Year "+week.year+" · Week "+week.week),
-    node("p",hasTv&&hasPpv?"TV and PPV scheduled this week":
-     hasPpv?"PPV week":hasTv?"Television week":shared?"Shared supershow week":"Optional show week"));
+    node("p",hasTv&&hasPpv?(onAir(week.year,week.week)?"TV":"Live event")+" and PPV scheduled this week":
+     hasPpv?"PPV week":hasTv?(onAir(week.year,week.week)?"Television week":"Live event week"):shared?"Shared supershow week":"Optional show week"));
    const contracted=data.broadcastSlot,weekIndex=(week.year-1)*52+week.week-1;
    const dueTV=week.scheduled.find(s=>s.eventType==="REGULAR");
    const normal=seriesNight(data.promotionName,dueTV?.seriesId);

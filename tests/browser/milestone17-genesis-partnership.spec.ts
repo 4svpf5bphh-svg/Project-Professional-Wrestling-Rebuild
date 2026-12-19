@@ -267,6 +267,20 @@ test("claimed Genesis promotions can loan, book and certify together",async({pag
      termsVersion:view.termsVersion,cardVersion:view.cardVersion,...extra}});
    }
    await joint(lender,"APPROVE_TERMS");
+   // MPR11.9: each wrestler slot has one labelled search with a roster switch.
+   await page.goto(host.origin+"/#/industry");
+   await page.reload();
+   await page.getByRole("button",{name:"Promoter Relations",exact:true}).click();
+   const editor=page.getByRole("dialog",{name:"Promoter Relations"});
+   await editor.getByRole("button",{name:"Annual supershow",exact:true}).click();
+   await editor.getByRole("button",{name:"Book slot 1",exact:true}).click();
+   const slotA=editor.locator("fieldset").filter({hasText:"Wrestler A"});
+   await expect(slotA.getByRole("searchbox")).toHaveCount(1);
+   await expect(slotA.getByRole("button",{name:"Our roster"})).toHaveAttribute("aria-pressed","true");
+   await slotA.getByRole("button",{name:"Their roster"}).click();
+   await expect(slotA.getByRole("button",{name:"Their roster"})).toHaveAttribute("aria-pressed","true");
+   await expect(slotA.getByRole("searchbox")).toHaveAttribute("placeholder",/^Search .+ wrestlers$/);
+   await editor.getByRole("button",{name:"Back to card",exact:true}).click();
    await joint(borrower,"SCRIPT",{allocation:1,share:true,match:script(ownA[0],ownB[0])});
    await joint(lender,"SCRIPT",{allocation:1,share:true,match:script(ownB[1],ownA[1])});
    const aSide=(await card(borrower,"sharedSupershow")).event.side;

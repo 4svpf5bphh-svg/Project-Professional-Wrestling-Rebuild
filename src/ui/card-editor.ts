@@ -482,6 +482,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   ticket?.scrollIntoView({block:"center",inline:"nearest",behavior:"auto"});
   ticket?.querySelector<HTMLElement>(".ppw-card-open-zone")?.focus({preventScroll:true});
  }
+ const suggestedCasts=new Map<string,EditorSegment>();
  function closeWizard(slotId:string,discardConfirmed=false){
   const pending=inProgressWizards.get(slotId);
   if(!pending){
@@ -494,8 +495,11 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    editBaseline=null;if(matches.has(slotId)||!guidedFor(slotId))slotBookingSteps.delete(slotId);expanded=null;render();[...root.querySelectorAll<HTMLElement>(".ppw-card[data-booking-slot-id]")].find(node=>node.dataset.bookingSlotId===slotId)?.querySelector<HTMLElement>(".ppw-card-open-zone")?.focus({preventScroll:true});return;
   }
   const match=matches.get(slotId),angle=segments.get(slotId);
+  // A suggestion's own pre-filled cast (MPR11.9) is not the player's work,
+  // so cancelling it untouched needs no discard confirmation.
+  const untouchedSuggestion=angle!==undefined&&suggestedCasts.get(slotId)===angle;
   const hasParticipants=match?assignedIds(match).length>0:
-   Boolean(angle?.actors.length||angle?.targets.length);
+   !untouchedSuggestion&&Boolean(angle?.actors.length||angle?.targets.length);
   if(hasParticipants&&!discardConfirmed){
    const kind=match?"match":"angle";
    void confirmAction("This "+kind+" is still being edited. Discard its participants and script?",{
@@ -503,7 +507,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    }).then(accepted=>{if(accepted&&expanded===slotId)closeWizard(slotId,true);});
    return;
   }
-  matches.delete(slotId);segments.delete(slotId);
+  matches.delete(slotId);segments.delete(slotId);suggestedCasts.delete(slotId);
   order=order.filter(id=>id!==slotId);
   inProgressWizards.delete(slotId);
   quickSlots.delete(slotId);explicitlyScripted.delete(slotId);outlineSlots.delete(slotId);
@@ -656,7 +660,9 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    if(draft.reason!==undefined){error=draft.reason;return;}
    const bouts=draft.matches.map(m=>restoreEditorMatch(m.slotId,m.payload));
    const angles=draft.segments.map(a=>({...restoreEditorSegment(a.slotId,a.payload),programmeId:a.programmeId}));
-   for(const p of draft.selected)roster.set(p.personId,{...p,available:true,reason:"AVAILABLE"});
+   // MPR11.9: keep any loaded drawing details and add the suggestion's own,
+   // so the box office forecast shows on an unsaved AI card too.
+   for(const p of draft.selected)roster.set(p.personId,{...roster.get(p.personId),...p,available:true,reason:"AVAILABLE"});
    for(const m of bouts){matches.set(m.slotId,m);explicitlyScripted.add(m.slotId);}
    for(const a of angles)segments.set(a.slotId,a);
    order=draft.runningOrder;
@@ -1826,7 +1832,15 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     if(!idea)continue;
     const next=button("",()=>{
      const slotId="angle-"+crypto.randomUUID();
-     segments.set(slotId,programmeAngleIdeaStarter(story,slotId,idea));
+     let started=programmeAngleIdeaStarter(story,slotId,idea);
+     // MPR11.9: a rivalry suggestion arrives cast with Side A initiating, so
+     // one tap gives a valid angle. The player can still switch sides.
+     if((story.programmeFormat??"RIVALRY")==="RIVALRY"&&story.cast?.some(x=>x.side==="A")&&
+      story.cast.some(x=>x.side==="B")&&!started.actors.length&&!started.targets.length){
+      const cast=programmeAngleCastStarter(story,started,"A");
+      if(cast.ok){started={...started,actors:cast.value.actors,targets:cast.value.targets};suggestedCasts.set(slotId,started);}
+     }
+     segments.set(slotId,started);
      slotBookingSteps.set(slotId,"CAST");
      order.push(slotId);expanded=slotId;startWizard(slotId);
     });

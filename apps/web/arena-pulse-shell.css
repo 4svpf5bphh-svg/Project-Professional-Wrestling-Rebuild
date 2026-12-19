@@ -9,7 +9,8 @@
 #account .ppw-shell-logo { width:66px; height:40px; }
 #account .ppw-shell-brand { flex:1; border-left:1px solid #496479; padding-left:8px; }
 #account .ppw-shell-brand strong { white-space:normal; max-width:none; overflow-wrap:anywhere; color:#f2f7ff; font-size:12px; line-height:1.15; }
-#account .ppw-shell-brand small { color:#a9bfce; max-width:none; font-size:10px; }
+/* MPR11.9: the season line wraps to a second line instead of truncating on narrow iPhones. */
+#account .ppw-shell-brand small { color:#a9bfce; max-width:none; font-size:10px; white-space:normal; overflow:visible; text-overflow:clip; line-height:1.2; }
 #account .ppw-shell-actions { gap:4px; flex:none; }
 #account .ppw-shell-icon {
  position:relative; display:grid; place-items:center; width:44px; height:44px; min-height:44px; padding:0;

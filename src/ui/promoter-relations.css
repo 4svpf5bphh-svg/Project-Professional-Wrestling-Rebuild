@@ -189,3 +189,7 @@
  margin:.35rem 0;padding-inline-start:.75rem;border-inline-start:2px solid var(--desk-cyan);
  line-height:1.5;overflow-wrap:anywhere;
 }
+/* MPR11.9: one wrestler search per supershow slot, with a roster switch. */
+.ppw-supershow-roster-toggle { display:flex; gap:6px; margin:6px 0; }
+.ppw-supershow-roster-toggle button { flex:1 1 0; min-height:40px; }
+.ppw-supershow-roster-toggle button[aria-pressed=true] { background:#246b88; border-color:#71cef6; }

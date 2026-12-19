@@ -76,6 +76,8 @@ test("signed Head Booker · preview, edit, discard, confirm and revoke",async({p
   await btn("Delegate").click();
   await btn("Let AI book this show").click();
   await expect(btn("Discard AI draft")).toBeVisible();
+  // MPR11.9: an unsaved AI card shows the same box office forecast as a hand-built one.
+  await expect(page.locator(".ppw-card-box-office .ppw-card-box-office-lead")).toBeVisible();
   await capture("tv-draft","[data-booking-slot-id]");
   const slots=page.locator("[data-booking-slot-id]");
   const first=await slots.first().getAttribute("data-booking-slot-id");

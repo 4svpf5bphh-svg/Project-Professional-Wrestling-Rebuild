@@ -406,7 +406,7 @@ export function mountKayfabeDesk(root:HTMLElement,port:KayfabePort){
    const pick=el("select","ppw-kp-input") as HTMLSelectElement;
    pick.setAttribute("aria-label","Choose a staff member");
    for(const s of view.staff){
-    const opt=el("option","",s.alias??s.staffId.replaceAll("-"," ").toUpperCase()) as HTMLOptionElement;
+    const opt=el("option","",s.alias?(s.name&&s.name!==s.alias?s.alias+" ("+s.name+")":s.alias):s.name??"Staff member") as HTMLOptionElement;
     opt.value=s.staffId;pick.append(opt);
    }
    const selected=view.staff.some(s=>s.staffId===staffId)?staffId:view.staff[0]!.staffId;

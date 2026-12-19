@@ -1,3 +1,7 @@
+## MPR11.9 beta readiness phase 2 — 19 December 2026
+
+Owner approved phase 2 polish before the beta World reset. Seven fixes on `claude/project-thread-69ve8n`: KP Wallet staff names; "Live event" labels without a broadcast deal; 320px Back button and header wrapping; one labelled supershow wrestler search with a roster switch; box office forecast on unsaved AI Head Booker drafts; programme suggestions arrive cast; promotion rename carries stock show names. No migration, finance or Control Room change. [Brief](multiplayer-start/MPR11-9-BETA-PHASE-2.md).
+
 ## MPR11.8 beta readiness phase 1 — 19 December 2026
 
 Owner approved phase 1 of the post-playtest plan. Branch `claude/project-thread-69ve8n` created from `3b439f58`; brief at `multiplayer-start/MPR11-8-BETA-PHASE-1.md`. Owner rules recorded: founding guests may work any match and angle during their term; Home shows "The World has advanced" after an update instead of timed refresh; finances and Control Room unchanged.

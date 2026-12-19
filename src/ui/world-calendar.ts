@@ -441,8 +441,8 @@ export function mountWorldCalendar(root:HTMLElement,port:CalendarPort,back:()=>v
      (appearances.length?appearances.join(" + "):"no shows due"));
     for(const regular of television.slice(0,2)){
      const validSlot=tv&&idx>=tv.startWeekIndex&&idx<=tv.endWeekIndex;
-     date.append(node("small","TV"+
-      (validSlot?" · "+["Mon","Tue","Wed","Thu","Fri","Sat","Sun"][tv.day-1]:""),
+     // MPR11.9: without a broadcast deal the regular show is a live event.
+     date.append(node("small",validSlot?"TV · "+["Mon","Tue","Wed","Thu","Fri","Sat","Sun"][tv.day-1]:"LIVE",
       "ppw-calendar-ppv-week-tv"));
     }
     if(television.some(e=>e.booked)&&!ppv?.booked)

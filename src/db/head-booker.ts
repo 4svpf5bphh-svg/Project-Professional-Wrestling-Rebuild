@@ -445,7 +445,7 @@ export async function previewHeadBooker(pool:TransactionPool,input:CardEditorIde
     approvals:creativeApprovalRequired(concerns).length,
     selected:selected.map(p=>({personId:p.personId,contractId:p.contractId,name:p.name,
      appearanceFee:p.appearanceFee,creativeControl:p.creativeControl,division:p.bookingDivision,
-     popularity:p.popularity,recognition:p.recognition,fatigue:p.fatigue,safety:p.safety}))};
+     popularity:p.popularity,recognition:p.recognition,presentation:p.presentation,fatigue:p.fatigue,safety:p.safety}))};
   }catch(error){
    if(error instanceof Error&&error.message.startsWith("Head Booker · "))
     return {showId,requestId,revision:expectedRevision,reason:error.message};

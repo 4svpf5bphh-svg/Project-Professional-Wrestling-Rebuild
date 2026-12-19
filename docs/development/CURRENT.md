@@ -4,7 +4,11 @@ The owner consolidated all 235 approved wrestler and Legend overlays into the st
 
 Approved game artwork ships from the public repository in ordinary builds. This applies to future Claude, Codex and Antigravity work. Keep the approved content, accurate credits and licensing status. Do not create a separate private artwork release requirement or remove existing content based on speculative commercial concerns. Bring genuine rights-holder requests to the owner. The release archive and unrelated material are excluded. Player-submitted private portraits keep their existing access rules.
 
-## Active assignment — MPR11.8 Beta readiness phase 1
+## Active assignment — MPR11.9 Beta readiness phase 2 (polish)
+
+Owner 19 Dec: polish, fixes and improvements all land before the World reset; beta starts with two players. Branch `claude/project-thread-69ve8n` from released MPR11.8 `c47a9903`. [Brief, checklist and progress log](multiplayer-start/MPR11-9-BETA-PHASE-2.md). All seven items implemented; next: verification, PR, owner review. Phase 3 follows.
+
+## MPR11.8 Beta readiness phase 1 (released)
 
 Branch `claude/project-thread-69ve8n` from released MPR11.7 `3b439f58`. [Brief, checklist and progress log](multiplayer-start/MPR11-8-BETA-PHASE-1.md). Claude is writer; any AI picking this up continues from the checklist and the branch tip. No production action without owner authorisation.
 
