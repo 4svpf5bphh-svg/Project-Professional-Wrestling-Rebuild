@@ -3,6 +3,7 @@ import {broadcastAngleStakesLine} from "../domain/broadcast-stakes.js";
 import {labelPressAction} from "./press-progress.js";
 import {rightHandHeading} from "./right-hand.js";
 import type {RightHandBrief} from "../domain/right-hand.js";
+import type {HeadToHeadNight} from "../domain/head-to-head.js";
 import {ppvPosterUrl} from "../domain/custom-ppv-poster.js";
 import {posterImage,rememberCertifiedPoster} from "./custom-ppv-poster.js";
 import {AFTER_BELL} from "../domain/booking-psychology.js";
@@ -695,6 +696,41 @@ function renderResultsReport(root:HTMLElement,show:CompletedShowView,port:Result
  }
 }
 
+/** MPR12 4.1: both human weekly shows on the same night, card by card. */
+export function headToHeadPanel(night:HeadToHeadNight):HTMLElement{
+ const panel=node("section","ppw-head-to-head");
+ panel.dataset.winner=night.winner.toLowerCase();
+ panel.setAttribute("aria-label","Head-to-Head Night");
+ const names=node("div","ppw-h2h-names");
+ const side=(who:"own"|"rival",s:HeadToHeadNight["own"])=>{
+  const box=node("div","ppw-h2h-side ppw-h2h-"+who);
+  box.append(node("strong","",s.promotionName),node("small","",s.showName),
+   node("span","ppw-h2h-figure",s.rating!==null&&night.measure==="TV"?
+    formatTvRating(s.rating)+" rating":Math.round(s.crowd)+" / 100 crowd"));
+  return box;
+ };
+ names.append(side("own",night.own),node("span","ppw-h2h-vs","VS"),side("rival",night.rival));
+ const ns="http://www.w3.org/2000/svg";
+ const svg=document.createElementNS(ns,"svg");
+ svg.setAttribute("class","ppw-h2h-chart");svg.setAttribute("viewBox","0 0 300 100");
+ svg.setAttribute("preserveAspectRatio","none");svg.setAttribute("aria-hidden","true");
+ const values=night.line.flatMap(p=>[p.own,p.rival]);
+ const low=Math.max(0,Math.min(...values)-5),high=Math.min(100,Math.max(...values)+5);
+ const span=Math.max(1,high-low),steps=Math.max(1,night.line.length-1);
+ for(const who of ["rival","own"] as const){
+  const path=document.createElementNS(ns,"polyline");
+  path.setAttribute("class","ppw-h2h-line ppw-h2h-line-"+who);
+  path.setAttribute("points",night.line.map((p,i)=>
+   (night.line.length===1?150:6+288*i/steps).toFixed(1)+","+(94-88*(p[who]-low)/span).toFixed(1)).join(" "));
+  svg.append(path);
+ }
+ const legend=node("p","ppw-h2h-legend","Running crowd average, card item by card item.");
+ panel.append(node("span","ppw-eyebrow","SAME NIGHT / SAME AUDIENCE"),
+  node("h2","ppw-h2h-title","HEAD-TO-HEAD NIGHT"),names,svg,legend,
+  node("p","ppw-h2h-verdict",night.verdict));
+ return panel;
+}
+
 function mountCompletedContent(root:HTMLElement,show:CompletedShowView,port:ResultsPort,full:HTMLElement,
  timeline:HTMLElement,sections:HTMLElement,storyLinks:ReadonlyMap<string,HTMLElement>){
  const {openNext,openPress,openWrestler,openProgrammes}=port;
@@ -1161,6 +1197,7 @@ function mountCompletedContent(root:HTMLElement,show:CompletedShowView,port:Resu
  const crowdSections=flowScores.length?[crowdFlow]:[];
  if(position)crew.append(position);
  after.append(handoffHeading,management,...(audiencePanel?[audiencePanel]:[]),overview,
+  ...(show.headToHead?[headToHeadPanel(show.headToHead)]:[]),
   ...(crew.childElementCount>1?[crew]:[]),...crowdSections,
   ...(officialDispatch?[officialDispatch]:[]),
   ...(reactions.length||wrestlerPosts.length?[noise]:[]));

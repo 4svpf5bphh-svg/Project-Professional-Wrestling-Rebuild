@@ -1488,3 +1488,29 @@ test("A PPV opens cold on its main event and gives that match its own entrance",
  await expect(page.locator(".bill").last()).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
 });
+
+test("Head-to-Head Night compares both human shows from the same night after the bell",async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ const headToHead={own:{promotionName:"AEW",showName:"Dynamite",crowd:84,rating:0.41,entries:[90,78]},
+  rival:{promotionName:"Rival Wrestling",showName:"Thunder",crowd:80,rating:0.37,entries:[70,88]},
+  line:[{own:90,rival:70},{own:84,rival:79}],winner:"OWN",measure:"TV",margin:0.04,swings:0,
+  verdict:"AEW won the night by 0.04 in the ratings."};
+ const night={...show,headToHead,audience:{format:"TV",householdRating:0.41,estimatedViewers:null,ppvBuys:null}};
+ await page.route("**/api/session",r=>r.fulfill({json:session}));
+ await page.route("**/api/card",r=>r.fulfill({json:r.request().postDataJSON().method==="resultsArchive"?
+  {items:[{showId:"omega-night",year:1,week:4,showName:"Dynamite",crowdResponse:84,matchCount:1,angleCount:1}],nextCursor:null}:night}));
+ await page.route("**/api/results-commentary",r=>r.fulfill({json:{status:"unavailable"}}));
+ await page.goto("/#/results");
+ await page.getByRole("button",{name:/Read ringside report/}).click();
+ await revealAllOwnedResults(page);
+ await page.getByRole("button",{name:"After the Bell"}).click();
+ const panel=page.getByRole("region",{name:"Head-to-Head Night"});
+ await expect(panel).toBeVisible();
+ await expect(panel).toContainText("Rival Wrestling");
+ await expect(panel).toContainText("0.37 rating");
+ await expect(panel.locator(".ppw-h2h-verdict")).toHaveText("AEW won the night by 0.04 in the ratings.");
+ await expect(panel.locator("polyline")).toHaveCount(2);
+ const box=await panel.boundingBox();
+ expect(box!.width).toBeLessThanOrEqual(390);
+ await panel.screenshot({path:images+"/head-to-head-night-390.png"});
+});
