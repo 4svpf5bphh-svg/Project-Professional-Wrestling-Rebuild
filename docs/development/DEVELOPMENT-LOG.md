@@ -4,6 +4,8 @@ Owner approved phase 1 of the post-playtest plan. Branch `claude/project-thread-
 
 Implemented 1.1–1.8 in separate commits on the branch: shared supershow visible on Home/Planner/Calendar (one SQL helper folded into existing queries, mobile SQL budget unchanged); KP accrues until claimed (owner chose manual claim with accrual; migration `0259_kp_accrued_claims.sql`); founding guests exempt from content checks, supershow confirm reasons; Right Hand booking brief lists readiness and condition risks; protected-year Calendar explainer; Home results reveal button; Home "World has advanced" notice (device-local last seen week); Contract Desk eight-week warning. Typecheck, 1,611 unit tests, 340 Postgres tests and 518 Chromium browser tests pass locally; 8 browser failures are the container's missing ffmpeg for video recording.
 
+Released 19 Dec 2026: `main` `c47a9903`, Vercel production `dpl_BRQZf39s3pQjMDD3d7K7e5uahx5a`, migration 0259 applied to production after Neon backup branch `br-proud-truth-zalyvpkr`. Rollback deployment `dpl_BJqhSj3ogEtA5U7XTc6FzuqoDaRh`.
+
 ## MPR11.7 · Arena Pulse broadcast
 
 The owner consolidated all 235 approved wrestler and Legend overlays into the standard build. The original 197 are preserved. The 38 additions are tracked with source and output hashes and unverified redistribution rights. No gameplay or calibration change accompanies artwork consolidation.

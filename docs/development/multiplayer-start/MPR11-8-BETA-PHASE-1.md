@@ -39,6 +39,7 @@ Per item: targeted unit tests, disposable PostgreSQL 16 tests where the database
 
 ## Progress log
 
+- 19 Dec 11:15 UTC: owner authorised release. Neon backup branch `ppw-pre-mpr11-8-release-2026-12-19` (`br-proud-truth-zalyvpkr`) created; migration 0259 applied to production and verified (old unique key gone, `ppw_kp_week_grants_player_day` present, 3 existing grants untouched); PR #209 merged as `c47a9903`; Vercel production `dpl_BRQZf39s3pQjMDD3d7K7e5uahx5a` READY; smoke: index 200, `/api/card` 401 JSON as expected, no runtime errors. Rollback: Vercel `dpl_BJqhSj3ogEtA5U7XTc6FzuqoDaRh`. No World advance, reset or cron change.
 - 19 Dec: branch created, brief written.
 - 19 Dec: hosted CI applies migrations by explicit list; extended its `025[1-8]` glob to `025[1-9]` so 0259 is applied (and rehearsed twice). Only remaining hosted failure was `kayfabe-backlog-postgres` without 0259.
 - 19 Dec: all eight items done. Verification on the branch: `npm run typecheck` pass; `npm test` 1,611 pass / 0 fail / 334 DB-gated skips; `npm run test:postgres` on a fresh disposable PG16 with all 259 migrations 340/340 pass; Playwright Chromium (390px default, 320px specs) 518 pass, 75 skipped, 8 fail only because the container lacks the ffmpeg video binary (phase32 legend reveal recordings, unrelated). Hosted workflows run on PR #209.
