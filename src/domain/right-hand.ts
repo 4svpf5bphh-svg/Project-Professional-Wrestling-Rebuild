@@ -178,12 +178,18 @@ export function rightHandAdvice(e:RightHandEvidence,character:RightHandCharacter
      "Darling, check how the opening and closing moments contributed to the overall response.",
     "Turn the strongest "+bestKind+" into an advertised reason to return, darling."));
  }
+ // MPR11.9: the two advisers care about different things once the urgent
+ // items are covered. Brick leads with the locker room and the story;
+ // Syble leads with the house, the numbers and the media.
+ const taste:Record<RightHandCharacter,readonly RightHandCategory[]>={
+  BRICK:["PROGRAMME","CONTRACT","BOOK","STAFF","VENUE","RESULTS","FINANCE"],
+  SYBLE:["VENUE","RESULTS","FINANCE","BOOK","CONTRACT","PROGRAMME","STAFF"]
+ };
  const priority=(item:RightHandAdvice)=>{
   if(item.category==="MEDICAL")return 0;
   if(item.category==="FINANCE"&&e.FINANCE?.health!=="HEALTHY")return 1;
   if(item.category==="CONTRACT"&&e.CONTRACT?.dates===0)return 2;
-  if(item.category==="BOOK"||item.category==="VENUE")return 3;
-  return 4;
+  return 3+taste[character].indexOf(item.category)/10;
  };
  return items.sort((a,b)=>priority(a)-priority(b));
 }
