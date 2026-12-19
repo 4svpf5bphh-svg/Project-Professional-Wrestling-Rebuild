@@ -320,7 +320,7 @@ html[data-ppw-screen=backstage] body{background:#0b1724!important}
  border-radius:11px;background:#1b354b;color:#edfaff;font-weight:750;
 }
 /* MPR11.8: agreed annual supershow countdown on the Home hero. */
-#game .ppw-home[data-office].v22-home .hero .ppw-home-supershow{display:block;width:100%;margin:8px 0 0;padding:7px 10px;border:1px solid var(--gold);border-radius:var(--radius);background:transparent;color:var(--gold);font:inherit;font-size:10px;font-weight:750;letter-spacing:.04em;line-height:1.35;text-align:left;white-space:normal;overflow-wrap:anywhere;min-height:44px;cursor:pointer}
+#game .ppw-home[data-office].v22-home .hero .ppw-home-supershow,#game .ppw-home[data-office].v22-home .hero .ppw-home-ppv-countdown{display:block;width:100%;margin:8px 0 0;padding:7px 10px;border:1px solid var(--gold);border-radius:var(--radius);background:transparent;color:var(--gold);font:inherit;font-size:10px;font-weight:750;letter-spacing:.04em;line-height:1.35;text-align:left;white-space:normal;overflow-wrap:anywhere;min-height:44px;cursor:pointer}
 /* MPR11.8: results reveal button beside the Ratings War tile. */
 #game .ppw-home[data-office].v22-home .ppw-home-reveal-results{display:block;width:100%;min-height:44px;margin:8px 0 0;padding:10px 12px;border:0;border-radius:var(--radius);background:var(--ppw-action-primary);color:var(--ppw-action-primary-ink);font:inherit;font-size:12px;font-weight:800;letter-spacing:.03em;cursor:pointer}
 /* MPR11.8: "The World has advanced" at the top of the Home hero card. */

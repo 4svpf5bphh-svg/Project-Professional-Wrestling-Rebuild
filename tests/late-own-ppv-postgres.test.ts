@@ -6,6 +6,7 @@ import {createWorld,addPromotion} from "../src/db/world-operations.js";
 import {withWorldTransaction} from "../src/db/transaction.js";
 import {saveAnnualPremiumPlan} from "../src/db/annual-premium-calendar.js";
 import {readPromotionCalendar} from "../src/db/calendar-workspace.js";
+import {readPlayerWorldOverview} from "../src/db/player-world-overview.js";
 import {lateOwnPpvWindow,validateLateOwnPpv} from "../src/domain/annual-premium-plan.js";
 const url=process.env.PPW_NEON_TEST_URL;
 
@@ -54,5 +55,12 @@ test("a season that began without a plan allows one own PPV in its second half",
   assert.deepEqual(year.events,[{seriesId,week:30,name:"CWA Homecoming"}]);
   await assert.rejects(saveAnnualPremiumPlan(db.pool,{...scope,requestId:"second",expectedRevision:Number(after.worldRevision),
    year:1,events:[{seriesId,week:30,name:"CWA Homecoming"},{seriesId,week:44}]}),/one PPV/);
+  // MPR11.9 build-up: Home names the PPV only from four weeks out.
+  assert.equal((await readPlayerWorldOverview(db.pool,worldId,playerId))?.promotion?.nextPpv,null);
+  await withWorldTransaction(db.pool,tx=>tx.query("UPDATE ppw_worlds SET week=26 WHERE world_id=$1",[worldId]));
+  assert.deepEqual((await readPlayerWorldOverview(db.pool,worldId,playerId))?.promotion?.nextPpv,
+   {name:"CWA Homecoming",year:1,week:30});
+  await withWorldTransaction(db.pool,tx=>tx.query("UPDATE ppw_worlds SET week=31 WHERE world_id=$1",[worldId]));
+  assert.equal((await readPlayerWorldOverview(db.pool,worldId,playerId))?.promotion?.nextPpv,null);
  }finally{await db.close();}
 });

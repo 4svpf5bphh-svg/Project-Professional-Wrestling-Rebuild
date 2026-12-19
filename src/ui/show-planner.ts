@@ -389,14 +389,16 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
   tiles.setAttribute("aria-label","Select a booking week");
   const selection=node("p","","ppw-pulse-week-selection");
   selection.setAttribute("role","status");
-  for(const week of snapshot.weeks){
+  for(const [index,week] of snapshot.weeks.entries()){
    const scheduled=source.weeks.find(w=>w.year===week.year&&w.week===week.week);
+   // MPR11.9: the regular show the week before a PPV is its go-home show.
+   const goHome=Boolean(snapshot.weeks[index+1]?.isPremium)&&!week.isPremium;
    const hasTv=Boolean(scheduled?.scheduled.some(s=>s.eventType==="REGULAR")||
     scheduled?.shows.some(s=>s.bookingClass==="REGULAR"));
    const hasPpv=Boolean(scheduled?.scheduled.some(s=>s.eventType==="MAJOR")||
     scheduled?.shows.some(s=>s.bookingClass==="PREMIUM"));
    const regularLabel=onAir(week.year,week.week)?"TV":"LIVE EVENT";
-   const kind=hasTv&&hasPpv?regularLabel+" + PPV":hasPpv?"PPV":hasTv?regularLabel:"OFF WEEK";
+   const kind=hasTv&&hasPpv?regularLabel+" + PPV":hasPpv?"PPV":hasTv?regularLabel+(goHome?" · GO-HOME":""):"OFF WEEK";
    const tile=button("",()=>{
     const target=root.querySelector<HTMLElement>("#ppw-planner-week-"+week.key);
     for(const other of tiles.querySelectorAll<HTMLButtonElement>("button"))other.setAttribute("aria-pressed",String(other===tile));
@@ -409,6 +411,7 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
    tile.dataset.state=week.state;
    tile.dataset.premium=String(week.isPremium);
    tile.dataset.hasBoth=String(hasTv&&hasPpv);
+   if(goHome&&hasTv)tile.dataset.goHome="true";
    tile.setAttribute("aria-label","Year "+week.year+" Week "+week.week+
     ", "+(week.premiumName?"PPV "+week.premiumName+", ":"")+week.label);
    tile.replaceChildren(

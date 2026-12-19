@@ -208,3 +208,22 @@ test("MPR11.8: Home announces a World advance that happened while the player was
  await expect(page.locator(".ppw-home-hero")).toBeVisible();
  await expect(page.locator(".ppw-home-world-advanced")).toHaveCount(0);
 });
+
+test("MPR11.9: Home counts down to the owner's PPV and calls out the go-home week",async({page})=>{
+ await page.setViewportSize({width:320,height:700});
+ const overview={...session.overview,world:{...world,id:"genesis"},
+  promotion:{...promotion,nextPpv:{name:"Homecoming",year:1,week:6}}};
+ await page.route("**/api/session",route=>route.fulfill({json:{...session,overview}}));
+ await page.route("**/api/card",route=>{
+  const method=route.request().postDataJSON().method;
+  if(method==="legendsVault")return route.fulfill({json:{worldYear:1,worldWeek:5,curated:0,entries:[],balance:0}});
+  return route.fulfill({json:overview});
+ });
+ await page.goto("/#/home");
+ const countdown=page.locator(".ppw-home-ppv-countdown");
+ await expect(countdown).toHaveText("PPV · Homecoming · Next week · go-home show this week");
+ await expect(countdown).toHaveAttribute("data-weeks","1");
+ const box=await countdown.boundingBox();
+ expect(box).not.toBeNull();
+ expect(box!.x+box!.width).toBeLessThanOrEqual(320);
+});

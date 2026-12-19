@@ -484,6 +484,19 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
    link.setAttribute("aria-label","Annual supershow "+supershow.name+", Year "+supershow.year+" Week "+supershow.week+", "+timing+". Open planner");
    hero.append(link);
   }
+  // MPR11.9 PPV build-up: a countdown from four weeks out, unless the agreed
+  // supershow is the nearer big event. The week before is the go-home show.
+  const ppv=promotion?.nextPpv&&typeof promotion.nextPpv.year==="number"?promotion.nextPpv:null;
+  const ppvOffset=ppv?(ppv.year-1)*52+ppv.week-((world.year-1)*52+world.week):null;
+  if(ppv&&ppvOffset!==null&&ppvOffset>=0&&ppvOffset<=4&&
+   (supershowOffset===null||supershowOffset<0||ppvOffset<supershowOffset)){
+   const timing=ppvOffset===0?"This week":ppvOffset===1?"Next week · go-home show this week":
+    "In "+ppvOffset+" weeks";
+   const link=actionButton("ppw-home-ppv-countdown","PPV · "+ppv.name+" · "+timing,port.planner);
+   link.dataset.weeks=String(ppvOffset);
+   link.setAttribute("aria-label","Your PPV "+ppv.name+", Year "+ppv.year+" Week "+ppv.week+", "+timing+". Open planner");
+   hero.append(link);
+  }
   const primary=bookingOpen?
    focus?v22Primary(focus.ready||focus.status==="SUBMITTED"?"Review confirmed card":focus.hasVenue?"Prepare card":"Choose venue",upcomingAction(focus)):
     legacyNext&&!legacyNext.ready?v22Primary("Prepare card",port.openUnfinishedCard??port.planner):
