@@ -27,6 +27,12 @@ Source: the independent two-player playtest (Assignment 001, ten weeks plus the 
 
 Phase 2 polish (seven items) follows after phase 1 is verified. Phases 3–4 need further owner direction.
 
+## Owner checks and deploy notes
+
+- Migration `0259_kp_accrued_claims.sql` must be applied to production Neon, with owner authorisation, before or with the deploy. Without it, claims still work but collect only one waiting show per UTC day.
+- Physical iPhone pass (installed PWA) on Home hero (supershow countdown, World advanced notice, reveal button), Wallet claim, Calendar protected year, Contract Desk early-warning panel and the booking brief.
+- World Lock cron stays disabled. The "World has advanced" notice works with manual advances too.
+
 ## Verification
 
 Per item: targeted unit tests, disposable PostgreSQL 16 tests where the database is touched, and a browser check at 390px. Full `npm run typecheck` and `npm test` before the pull request. Hosted workflows run on the pull request head. Physical iPhone and live AI providers cannot be tested from the cloud container and are listed as owner checks.
@@ -34,4 +40,5 @@ Per item: targeted unit tests, disposable PostgreSQL 16 tests where the database
 ## Progress log
 
 - 19 Dec: branch created, brief written.
+- 19 Dec: all eight items done. Verification on the branch: `npm run typecheck` pass; `npm test` 1,611 pass / 0 fail / 334 DB-gated skips; `npm run test:postgres` on a fresh disposable PG16 with all 259 migrations 340/340 pass; Playwright Chromium (390px default, 320px specs) 518 pass, 75 skipped, 8 fail only because the container lacks the ffmpeg video binary (phase32 legend reveal recordings, unrelated). Hosted workflows run on PR #209.
 - 19 Dec: 1.2 done (owner then chose manual claim with accrual over auto-credit; reworked). 1.1 done. Tests: `kayfabe-backlog-postgres`, `shared-supershow-visibility-postgres`, existing KP, overview, home attention, calendar, planner and mobile budget tests pass on disposable PG16.

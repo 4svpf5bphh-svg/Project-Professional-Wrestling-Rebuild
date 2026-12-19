@@ -2,6 +2,8 @@
 
 Owner approved phase 1 of the post-playtest plan. Branch `claude/project-thread-69ve8n` created from `3b439f58`; brief at `multiplayer-start/MPR11-8-BETA-PHASE-1.md`. Owner rules recorded: founding guests may work any match and angle during their term; Home shows "The World has advanced" after an update instead of timed refresh; finances and Control Room unchanged.
 
+Implemented 1.1–1.8 in separate commits on the branch: shared supershow visible on Home/Planner/Calendar (one SQL helper folded into existing queries, mobile SQL budget unchanged); KP accrues until claimed (owner chose manual claim with accrual; migration `0259_kp_accrued_claims.sql`); founding guests exempt from content checks, supershow confirm reasons; Right Hand booking brief lists readiness and condition risks; protected-year Calendar explainer; Home results reveal button; Home "World has advanced" notice (device-local last seen week); Contract Desk eight-week warning. Typecheck, 1,611 unit tests, 340 Postgres tests and 518 Chromium browser tests pass locally; 8 browser failures are the container's missing ffmpeg for video recording.
+
 ## MPR11.7 · Arena Pulse broadcast
 
 The owner consolidated all 235 approved wrestler and Legend overlays into the standard build. The original 197 are preserved. The 38 additions are tracked with source and output hashes and unverified redistribution rights. No gameplay or calibration change accompanies artwork consolidation.
