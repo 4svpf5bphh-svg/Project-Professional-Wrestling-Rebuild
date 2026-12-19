@@ -649,6 +649,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   finally{skeletonBusy=false;render();}
  }
  let delegateOpen=false,suggestionVisible=false;
+ let bookerNoteText:{adviser:"BRICK"|"SYBLE";text:string}|null=null;
  async function suggestCard(){
   if(!view||!mutable()||view.ready||order.length||dirty||!port.previewHeadBooker)return;
   const origin=view,requestId=crypto.randomUUID();
@@ -667,6 +668,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    for(const a of angles)segments.set(a.slotId,a);
    order=draft.runningOrder;
    markDirty();delegateOpen=false;suggestionVisible=true;
+   bookerNoteText=draft.note&&draft.adviser?{adviser:draft.adviser,text:draft.note}:null;
    success="AI Head Booker · Unsaved suggestion for your roster and "+draft.target+" min slot. "+
     draft.minutes+" min planned. "+(draft.approvals?draft.approvals+" approval(s) to review after saving. ":"")+
     (draft.unmet?draft.unmet+" commitment(s) still to cover. ":"")+"Edit or save to review.";
@@ -1811,6 +1813,14 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     el("p","","For missing shows at World Lock, turn ongoing booking on or off in Staff Office."),
     button("Ongoing delegation",port.openDelegation,saving||dirty));
    root.append(panel);
+  }
+  // MPR11.9: Brick or Syble presents the AI card in their own voice.
+  if(suggestionVisible&&dirty&&bookerNoteText){
+   const note=el("section","ppw-booker-note");
+   note.dataset.adviser=bookerNoteText.adviser;
+   note.append(el("strong","",(bookerNoteText.adviser==="BRICK"?"Brick":"Syble")+"’s booking note"),
+    el("p","",bookerNoteText.text));
+   root.append(note);
   }
   if(suggestionVisible&&dirty)root.append(button("Discard AI draft",async()=>{
    if(await confirmAction("Discard this suggestion and any unsaved edits?",{

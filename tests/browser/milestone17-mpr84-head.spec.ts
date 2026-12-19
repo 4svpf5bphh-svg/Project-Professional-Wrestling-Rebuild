@@ -72,12 +72,16 @@ test("signed Head Booker · preview, edit, discard, confirm and revoke",async({p
   await btn("Discard edits").click();
   await expect(btn("Delegate")).toBeEnabled();
   expect((await rpc("load",{showId:"the-lottery"})).slots).toHaveLength(0);
+  await withWorldTransaction(db.pool,tx=>tx.query(`INSERT INTO ppw_right_hand_preferences(world_id,promotion_id,player_id,character)
+   VALUES($1,$2,$3,'SYBLE') ON CONFLICT(world_id,promotion_id,player_id) DO UPDATE SET character='SYBLE'`,[worldId,promotionId,managerId]));
   await card("tv-1");
   await btn("Delegate").click();
   await btn("Let AI book this show").click();
   await expect(btn("Discard AI draft")).toBeVisible();
   // MPR11.9: an unsaved AI card shows the same box office forecast as a hand-built one.
   await expect(page.locator(".ppw-card-box-office .ppw-card-box-office-lead")).toBeVisible();
+  // MPR11.9: the chosen Right Hand presents the card in their own voice.
+  await expect(page.locator(".ppw-booker-note")).toContainText("Syble’s booking note");
   await capture("tv-draft","[data-booking-slot-id]");
   const slots=page.locator("[data-booking-slot-id]");
   const first=await slots.first().getAttribute("data-booking-slot-id");
