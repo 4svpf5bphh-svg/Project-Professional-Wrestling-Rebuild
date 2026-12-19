@@ -13,7 +13,7 @@ import type {SqlRows} from "./world-operations.js";
 import type {TransactionPool} from "./transaction.js";
 import {defaults,occurrences,seriesDue,dateAt,validateSchedule,validateSeries,weekIndex,
  type ShowSeries} from "../domain/show-calendar.js";
-import {premiumPolicy,projectYearEvents,recommendedPremiumCount,scheduledSeriesOnWeek,
+import {isLateYearPlan,premiumPolicy,projectYearEvents,recommendedPremiumCount,scheduledSeriesOnWeek,
  suggestedAnnualPremiumEvents,type AnnualPremiumEvent}
  from "../domain/annual-premium-plan.js";
 import type {RightHandCharacter} from "../domain/right-hand.js";
@@ -364,6 +364,8 @@ export async function readPromotionCalendar(pool:TransactionPool,scope:CalendarS
     endWeekIndex:slot.endWeekIndex}:null;
   const annualYears=[owned.year,owned.year+1].map(year=>({
    year,confirmed:ownerAnnual.some(plan=>plan.year===year),
+   // MPR11.9: a plan confirmed after its season began is the late own-PPV plan.
+   late:ownerAnnual.some(plan=>plan.year===year&&isLateYearPlan(year,plan.confirmedWeekIndex)),
    events:projectYearEvents(series,year,ownerPlans),
    suggested:suggestedAnnualPremiumEvents(series,owned.tier,year,owned.name)
   }));

@@ -151,3 +151,25 @@ test("MPR11.8: a founder's protected first year explains when their first PPV ar
  await expect(page.getByText(/so there is no PPV of your own this year/)).toBeVisible();
  await expect(page.getByText("True North is your first PPV, in Year 2 Week 26. You can still change Year 2 below.")).toBeVisible();
 });
+
+test("MPR11.9: a season that began without a plan can add one own PPV in its second half",async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.route("**/api/session",r=>r.fulfill({json:session(10)}));
+ let saved:unknown=null,late=false;
+ await page.route("**/api/card",route=>{
+  const p=route.request().postDataJSON();
+  if(p.method==="saveAnnualPremium"){saved=p;late=true;return route.fulfill({json:{status:"APPLIED"}});}
+  const view=calendar(4,late,suggested,10);
+  view.annual.years[0]!.events=late?[{seriesId:"premium",week:30}]:[];
+  (view.annual.years[0] as {late?:boolean}).late=late;
+  return route.fulfill({json:view});
+ });
+ await page.goto("/#/calendar");
+ await expect(page.getByText(/you can add one PPV of your own in Weeks 27 to 52/)).toBeVisible();
+ await expect(page.getByRole("button",{name:"Use recommended dates"})).toHaveCount(0);
+ await page.getByRole("combobox",{name:"PPV week"}).selectOption("30");
+ await page.getByRole("button",{name:"Add this year's PPV"}).click();
+ await expect.poll(()=>saved).toMatchObject({year:1,events:[{seriesId:"premium",week:30}]});
+ await expect(page.getByText(/Your own PPV this year: .*Week 30/)).toBeVisible();
+ await expect(page.getByRole("button",{name:"Add this year's PPV"})).toHaveCount(0);
+});

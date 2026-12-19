@@ -9,7 +9,7 @@ import {createPromotionLogo} from "./promotion-logo.js";
 import {promotionBrand} from "./broadcast-identity.js";
 import {seriesDue,weekIndex,type ShowSeries,type ShowRole}
  from "../domain/show-calendar.js";
-import {validateAnnualPremiumEvents,type AnnualPremiumEvent,
+import {lateOwnPpvWindow,validateAnnualPremiumEvents,type AnnualPremiumEvent,
  type PremiumPolicy} from "../domain/annual-premium-plan.js";
 import type {StandingTier} from "../domain/annual-promotion-standing.js";
 import type {CalendarBooking,PremiumCalendarEdition}
@@ -223,7 +223,21 @@ export function mountWorldCalendar(root:HTMLElement,port:CalendarPort,back:()=>v
  }
  function isProtectedYear(row:NonNullable<ReturnType<typeof yearData>>){
   return !!data?.annual&&(row.year<(data.annual.policyStartYear??1)||
-   row.year===data.year&&data.week>1&&!row.confirmed);
+   row.year===data.year&&data.week>1&&(!row.confirmed||!!(row as {late?:boolean}).late));
+ }
+ // MPR11.9: one own PPV may be added to a season that began without a plan.
+ async function addLateOwnPpv(seriesId:string,week:number){
+  if(!data||busy||!port.saveAnnual)return;
+  busy=true;error="";render();
+  try{
+   const result=await port.saveAnnual({requestId:crypto.randomUUID(),expectedRevision:data.worldRevision,
+    year:data.year,events:[{seriesId,week}]});
+   const status=result&&typeof result==="object"&&"status" in result?String(result.status):"";
+   if(status==="STALE")throw new Error("The World changed. Review and try again.");
+   if(status!=="APPLIED"&&status!=="REPLAYED")throw new Error("Your PPV wasn't added. Review and retry.");
+   data=await port.load();
+  }catch(e){error=e instanceof Error?e.message:"Could not add this PPV";}
+  finally{busy=false;render();}
  }
  function yearEvents(year:number):AnnualPremiumEvent[]{
   const yearRow=data?.annual?.years.find(x=>x.year===year);
@@ -394,7 +408,25 @@ export function mountWorldCalendar(root:HTMLElement,port:CalendarPort,back:()=>v
     supershow?"This year's big event is your annual supershow, "+supershow.name+", in Week "+supershow.week+".":
      "This year, your big event is the annual supershow with a rival promotion. Propose it in Promoter Relations."];
    const notice=node("div","","ppw-calendar-year-notice ppw-calendar-protected-explainer");
+   const late=(chosen as {late?:boolean}).late===true;
+   const window=chosen.year===data.year&&chosen.year>=(data.annual?.policyStartYear??1)?lateOwnPpvWindow(data.week):null;
+   const own=late?events[0]:undefined;
+   if(own)lines[0]="Your own PPV this year: "+(own.name??data.series.find(x=>x.seriesId===own.seriesId)?.name??"PPV")+
+    ", Week "+own.week+". Other dates this year stay protected.";
+   else if(window&&!events.length)lines[0]="This year's calendar locked when the season started, but you can add one PPV of your own in Weeks "+
+    window.from+" to "+window.to+".";
    for(const line of lines)notice.append(node("p",line));
+   const majors=data.series.filter(x=>x.eventType==="MAJOR"&&x.active);
+   if(window&&!events.length&&!own&&majors.length&&data.canEdit&&port.saveAnnual){
+    const form=node("div","","ppw-calendar-late-ppv");
+    const pickSeries=document.createElement("select");pickSeries.setAttribute("aria-label","PPV event");
+    for(const m of majors){const o=document.createElement("option");o.value=m.seriesId;o.textContent=m.name;pickSeries.append(o);}
+    const pickWeek=document.createElement("select");pickWeek.setAttribute("aria-label","PPV week");
+    for(let w=window.from;w<=window.to;w++){const o=document.createElement("option");o.value=String(w);o.textContent="Week "+w;pickWeek.append(o);}
+    form.append(pickSeries,pickWeek,button(busy?"Adding…":"Add this year's PPV",
+     ()=>void addLateOwnPpv(pickSeries.value,Number(pickWeek.value)),busy));
+    notice.append(form);
+   }
    rootSection.append(notice);
   }
   else if(!chosen.confirmed)rootSection.append(node("p",

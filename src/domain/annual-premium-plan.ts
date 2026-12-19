@@ -209,3 +209,29 @@ export function validateAnnualPremiumEvents(input:{
    throw new Error("Leave at least "+policy.minGap+" weeks before next year's first PPV");
  }
 }
+
+/** MPR11.9 (owner decision 19 Dec): when a season starts without a confirmed
+ * PPV plan, as Year 1 does for founders, the owner may add ONE own PPV in the
+ * second half of that year, at least four weeks ahead. Dates already
+ * scheduled stay protected. */
+export const LATE_OWN_PPV_FIRST_WEEK=27;
+export const LATE_OWN_PPV_NOTICE_WEEKS=4;
+export function lateOwnPpvWindow(currentWeek:number):{from:number;to:number}|null{
+ const from=Math.max(LATE_OWN_PPV_FIRST_WEEK,currentWeek+LATE_OWN_PPV_NOTICE_WEEKS);
+ return from<=52?{from,to:52}:null;
+}
+/** A plan confirmed after its year's first week is a late own-PPV plan. */
+export function isLateYearPlan(year:number,confirmedWeekIndex:number){
+ return confirmedWeekIndex>(year-1)*52;
+}
+export function validateLateOwnPpv(input:{currentWeek:number;
+ events:readonly AnnualPremiumEvent[];existing?:readonly AnnualPremiumEvent[]}){
+ if(input.events.length>1)throw new Error("Add one PPV of your own this year");
+ const event=input.events[0];
+ if(!event)return;
+ if(input.existing?.some(x=>x.week===event.week&&x.seriesId===event.seriesId&&x.name===event.name))return;
+ const window=lateOwnPpvWindow(input.currentWeek);
+ if(!window||event.week<window.from||event.week>window.to)
+  throw new Error(window?"Choose a week from "+window.from+" to "+window.to+" for this year's PPV":
+   "It's too late in the year to add a PPV");
+}
