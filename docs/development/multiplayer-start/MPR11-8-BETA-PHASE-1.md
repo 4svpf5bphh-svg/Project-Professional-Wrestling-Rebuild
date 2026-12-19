@@ -1,0 +1,36 @@
+# MPR11.8 · Beta readiness phase 1
+
+Owner-approved on 19 December 2026. Claude is the implementation writer by default; the owner names any hand-over to Codex or Antigravity. Branch `claude/project-thread-69ve8n` from released MPR11.7 `3b439f58287c76f5becda90784d9ff51202f7b73`.
+
+Source: the independent two-player playtest (Assignment 001, ten weeks plus the Week 8 joint supershow on a disposable World) and the approved improvement plan. Both are owner artifacts outside the repository; this file is the authoritative in-repo brief.
+
+## Standing rules
+
+- No merge to main, deployment, production Neon mutation, live World advance or reset, or World Lock cron without explicit owner authorisation.
+- Migrations additive only. No new paid infrastructure or routine paid AI calls. No content or artwork removed.
+- Finances stay exactly as they are (no cash, wage, cost or commercial term changes).
+- Control Room is admin-only and temporary. Leave it unchanged.
+- Existing features not to be rebuilt: end-of-year awards, booker tactical audibles, human talent loans, tag teams/trios/stables, development talent.
+
+## Checklist
+
+| # | Item | Owner rule or cause | Status |
+| --- | --- | --- | --- |
+| 1.1 | Agreed shared supershow visible on Home, Planner and Calendar before its week | Planner read only the current week's supershow; Home and Calendar never read it | Pending |
+| 1.2 | KP credited automatically when a show is certified | Claim only read the latest news week plus one claim per UTC day, so alternate-week shows lost rewards | Pending |
+| 1.3 | Founding guests may work any match and any angle during their temporary term; supershow confirm shows its reason | Owner rule 19 Dec. Editor refused title matches, video packages, after-bell attacks, turns, run-ins and tournament bouts | Pending |
+| 1.4 | Right Hand brief shows live risks (readiness concerns, pending offers, expiring contracts) | Brief is built only at the weekly update | Pending |
+| 1.5 | Calendar explains the Year 1 PPV position and links to the annual supershow | Current-year dates are protected by design; recommended-dates button disabled without explanation | Pending |
+| 1.6 | Home "results ready" opens the results reveal | Line sat inside the Ratings War tile | Pending |
+| 1.7 | "The World has advanced" notice at the top of the Home hero card after an update | Owner rule 19 Dec; no timed refresh | Pending |
+| 1.8 | Contract Desk counts contracts expiring within eight weeks | Desk showed 0 needing attention while the founding roster expired at W13–14 | Pending |
+
+Phase 2 polish (seven items) follows after phase 1 is verified. Phases 3–4 need further owner direction.
+
+## Verification
+
+Per item: targeted unit tests, disposable PostgreSQL 16 tests where the database is touched, and a browser check at 390px. Full `npm run typecheck` and `npm test` before the pull request. Hosted workflows run on the pull request head. Physical iPhone and live AI providers cannot be tested from the cloud container and are listed as owner checks.
+
+## Progress log
+
+- 19 Dec: branch created, brief written.

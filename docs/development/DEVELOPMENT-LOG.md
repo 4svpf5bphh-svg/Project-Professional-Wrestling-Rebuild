@@ -1,3 +1,7 @@
+## MPR11.8 beta readiness phase 1 — 19 December 2026
+
+Owner approved phase 1 of the post-playtest plan. Branch `claude/project-thread-69ve8n` created from `3b439f58`; brief at `multiplayer-start/MPR11-8-BETA-PHASE-1.md`. Owner rules recorded: founding guests may work any match and angle during their term; Home shows "The World has advanced" after an update instead of timed refresh; finances and Control Room unchanged.
+
 ## MPR11.7 · Arena Pulse broadcast
 
 The owner consolidated all 235 approved wrestler and Legend overlays into the standard build. The original 197 are preserved. The 38 additions are tracked with source and output hashes and unverified redistribution rights. No gameplay or calibration change accompanies artwork consolidation.
