@@ -16,13 +16,13 @@ export type AchievementMetric=
  "shows"|"premiumShows"|"profitableShows"|"profitablePremiumShows"|
  "greatMatches"|"excellentMatches"|"fiveStarMatches"|"liveSegments"|
  "hotSegments"|"rivalriesStarted"|"rivalriesConcluded"|"hotShows"|
- "totalAttendance"|"titleDefences"|"completedTitleReigns";
+ "totalAttendance"|"titleDefences"|"completedTitleReigns"|"bookersChallenges";
 export type PromoterAchievementCounters=Record<AchievementMetric,number>;
 export const EMPTY_PROMOTER_COUNTERS:PromoterAchievementCounters={
  shows:0,premiumShows:0,profitableShows:0,profitablePremiumShows:0,
  greatMatches:0,excellentMatches:0,fiveStarMatches:0,liveSegments:0,
  hotSegments:0,rivalriesStarted:0,rivalriesConcluded:0,hotShows:0,
- totalAttendance:0,titleDefences:0,completedTitleReigns:0
+ totalAttendance:0,titleDefences:0,completedTitleReigns:0,bookersChallenges:0
 };
 type Definition={key:string;label:string;description:string;category:AchievementCategory;
  metric:AchievementMetric;target:number;unit:string;tier:AchievementTier};
@@ -77,7 +77,10 @@ export const PROMOTER_ACHIEVEMENT_DEFINITIONS:readonly Definition[]=[
  D("FIVE_DEFENCES","Defend The Gold","Record five championship defences.","TITLES","titleDefences",5,"title defences","SILVER"),
  D("TWENTY_FIVE_DEFENCES","Legacy Of Champions","Record 25 championship defences.","TITLES","titleDefences",25,"title defences","GOLD"),
  D("FIRST_TITLE_ERA","Changing Of The Guard","Complete a documented championship reign.","TITLES","completedTitleReigns",1,"completed title reigns","SILVER"),
- D("FIVE_TITLE_ERAS","The Title Historian","Document the end of five championship reigns.","TITLES","completedTitleReigns",5,"completed title reigns","GOLD")
+ D("FIVE_TITLE_ERAS","The Title Historian","Document the end of five championship reigns.","TITLES","completedTitleReigns",5,"completed title reigns","GOLD"),
+ D("FIRST_CHALLENGE","Challenge Accepted","Meet a weekly Booker's Challenge and claim its bonus.","CAREER","bookersChallenges",1,"booker's challenges","FOUNDATION"),
+ D("FIVE_CHALLENGES","Rises To The Occasion","Meet five weekly Booker's Challenges.","CAREER","bookersChallenges",5,"booker's challenges","SILVER"),
+ D("FIFTEEN_CHALLENGES","The Booker's Booker","Meet fifteen weekly Booker's Challenges.","CAREER","bookersChallenges",15,"booker's challenges","GOLD")
 ] as const;
 export const RIVALRY_TROPHIES=[
  ["FIRST_SHOT","The First Shot","Win a settled, mutually exclusive recruitment contest against a human rival, then reach a certified week together.","FOUNDATION"],
@@ -118,7 +121,8 @@ const singularUnits:Record<string,string>={
  "profitable shows":"profitable show",
  "profitable premium events":"profitable premium event",
  "title defences":"title defence",
- "completed title reigns":"completed title reign"
+ "completed title reigns":"completed title reign",
+ "booker's challenges":"booker's challenge"
 };
 export function formatAchievementRecorded(a:Pick<PromoterAchievement,"earned"|"category"|"progress"|"target"|"recorded"|"unit">):string{
  if(!a.earned)return a.progress.toLocaleString("en-GB")+" / "+a.target.toLocaleString("en-GB")+" "+a.unit;

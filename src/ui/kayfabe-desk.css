@@ -128,3 +128,10 @@
 .ppw-kp-moment>small{color:#8fdaff;line-height:1.4}
 .ppw-kp-moment>p{margin:2px 0 4px;line-height:1.45}
 .ppw-kp-moment>button{justify-self:stretch;min-height:44px}
+
+/* MPR12 4.2 The Booker's Challenge */
+.ppw-kp-challenge{margin-top:.9rem;padding:.8rem;border-radius:12px;border:1px solid rgba(255,219,136,.35);
+ background:rgba(255,219,136,.06);display:flex;flex-direction:column;gap:.3rem}
+.ppw-kp-challenge-results{margin:.2rem 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:.4rem}
+.ppw-kp-challenge-results li{padding:.15rem .55rem;border-radius:999px;font-size:.8rem;border:1px solid rgba(255,255,255,.2)}
+.ppw-kp-challenge-results li.ppw-kp-challenge-met{border-color:#ffdb88;color:#ffdb88}

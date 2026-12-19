@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {rightHandAdvice,rightHandContinuityCopy} from "../src/domain/right-hand.js";
+import {rightHandAdvice,rightHandContinuityCopy,rightHandSecondOpinion} from "../src/domain/right-hand.js";
 
 // MPR11.9: after urgent items, Brick leads with the story and the locker
 // room; Syble leads with the house, the numbers and the media.
@@ -31,4 +31,27 @@ test("Brick and Syble follow up ignored warnings in their own voices",()=>{
  // One follow-up is not a track record yet, and older packets have no count.
  assert.doesNotMatch(rightHandContinuityCopy({category:"CONTRACT",state:"SIGNED",record:{taken:1,ignored:0}},"BRICK")??"",/Track record/);
  assert.match(rightHandContinuityCopy({category:"CONTRACT",state:"STILL_OPEN"},"BRICK")??"",/still on the desk/);
+});
+
+test("the other adviser's different first call shows as a second opinion",()=>{
+ const e={PROGRAMME:{id:"feud",heat:60,repetition:0,activities:2,direction:null},
+  VENUE:{id:"show",venue:"hall",name:"Hall",capacity:300,demand:500,cost:900}} as const;
+ const brick=rightHandAdvice(e,"BRICK",4);
+ assert.equal(brick[0]!.category,"PROGRAMME");
+ const second=rightHandSecondOpinion(brick,e,"BRICK",4);
+ assert.equal(second?.character,"SYBLE");
+ assert.equal(second?.category,"VENUE");
+ assert.match(second?.copy??"",/^Syble would start somewhere else: “/);
+ // Urgent items lead for both advisers, so there is no disagreement.
+ const urgent={...e,MEDICAL:{id:"m",name:"Worker",clearance:3}};
+ assert.equal(rightHandSecondOpinion(rightHandAdvice(urgent,"SYBLE",4),urgent,"SYBLE",4),undefined);
+ assert.equal(rightHandSecondOpinion(brick.slice(0,1),e,"BRICK",4),undefined);
+});
+
+test("a broken promise's ripple is told in each adviser's voice",()=>{
+ const one={category:"BACKSTAGE" as const,state:"RIPPLE" as const,name:"Dana Steel",friends:["Sam Pal"]};
+ const two={...one,friends:["Sam Pal","Ari Vex"]};
+ assert.equal(rightHandContinuityCopy(one,"SYBLE"),"Dana Steel's friends noticed the broken promise, darling. Sam Pal is cooler on us this week.");
+ assert.equal(rightHandContinuityCopy(two,"SYBLE"),"Dana Steel's friends noticed the broken promise, darling. Sam Pal and Ari Vex are cooler on us this week.");
+ assert.match(rightHandContinuityCopy(two,"BRICK")??"",/cost you with Sam Pal and Ari Vex too/);
 });

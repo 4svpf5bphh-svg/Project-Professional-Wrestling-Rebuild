@@ -1631,3 +1631,7 @@ body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-picker-other-show{padding:2px 6p
 .ppw-booker-note strong{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#f3cd86;margin-bottom:4px}
 .ppw-booker-note[data-adviser=SYBLE] strong{color:#f2a7d0}
 .ppw-booker-note p{margin:0;line-height:1.4}
+/* MPR11.9 3.2c: Head Booker tone for one card. */
+.ppw-booker-tones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}
+.ppw-booker-tones .ppw-booker-tone{min-height:44px;white-space:normal;overflow-wrap:anywhere}
+.ppw-booker-tones .ppw-booker-tone[aria-pressed="true"]{border-color:#f3cd86;background:#3b3220;color:#fff}

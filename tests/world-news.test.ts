@@ -318,3 +318,14 @@ test("speculative pitches never cast a refused or mentioned-only performer as a 
  }
  assert.ok(seen.size>=5);
 });
+
+test("a player's PPV leads the event stories with its main event rating and certified buys",()=>{
+ const ai1={...pub("ai1","ai",95),show_name:"AI Mania",booking_class:"PREMIUM"};
+ const ai2={...pub("ai2","ai",92),show_name:"AI Slam",booking_class:"PREMIUM"};
+ const mine={...pub("s2","human",70),booking_class:"PREMIUM",human:true,ppv_buys:"41250"};
+ const main={...b2,...mine,slot_id:"m9",position:4,rating_stars:4.25,actual_finish:"CLEAN_PIN",actual_winner_side:"A"};
+ const events=composeWorldNews([main],[],[ai1,ai2,mine],[],names).filter(s=>s.key.startsWith("event:"));
+ assert.deepEqual(events.map(s=>s.key),["event:s2","event:ai1"]);
+ assert.match(events[0]!.summary,/The main event was rated 4\.25 stars\. The event drew 41,250 PPV buys\./);
+ assert.match(events[1]!.summary,/It was a premium event\./);
+});

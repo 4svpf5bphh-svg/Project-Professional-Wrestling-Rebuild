@@ -98,9 +98,11 @@ export function mountKayfabeDesk(root:HTMLElement,port:KayfabePort){
   if(busy)return;
   busy=true;error="";notice="";draw();
   try{
-   const result=await port.claim() as {awarded:number;reason?:string};
+   const result=await port.claim() as {awarded:number;reason?:string;challenges?:number};
    view=await port.load();
-   notice=result.awarded?format(result.awarded)+" earned from "+((result as {shows?:number}).shows??1)+" certified show"+(((result as {shows?:number}).shows??1)===1?"":"s")+".":
+   const met=result.challenges??0;
+   notice=result.awarded?format(result.awarded)+" earned from "+((result as {shows?:number}).shows??1)+" certified show"+(((result as {shows?:number}).shows??1)===1?"":"s")+
+    (met?", including "+(met===1?"a Booker's Challenge bonus":met+" Booker's Challenge bonuses"):"")+".":
     result.reason??"No new Kayfabe Points available.";
   }catch(e){error=e instanceof Error?e.message:"Points could not be claimed";}
   finally{busy=false;draw();}
@@ -143,7 +145,25 @@ export function mountKayfabeDesk(root:HTMLElement,port:KayfabePort){
    grant.append(btn("Claim "+format(view.weeklyAward*Math.max(1,last.waiting)),
     ()=>void claim(),busy||!last.eligible));
   }else grant.append(el("p","ppw-kp-muted","Points appear after your first completed, certified show."));
-  funds.append(grant);root.append(funds);
+  funds.append(grant);
+  const challenge=view.bookersChallenge;
+  if(challenge){
+   const box=el("div","ppw-kp-challenge");
+   box.setAttribute("aria-label","The Booker's Challenge");
+   box.append(el("span","ppw-kp-kicker","THE BOOKER'S CHALLENGE · +"+challenge.bonus+" KP"),
+    el("strong","","This week: "+challenge.title),el("p","ppw-kp-muted",challenge.line));
+   const last=challenge.last;
+   if(last){
+    const mark=(played:boolean,met:boolean)=>!played?"no show":met?"met it":"missed it";
+    const list=el("ul","ppw-kp-challenge-results");
+    list.append(el("li",last.met?"ppw-kp-challenge-met":"","You "+mark(last.played,last.met)));
+    for(const rival of last.rivals)
+     list.append(el("li",rival.met?"ppw-kp-challenge-met":"",rival.name+" "+mark(rival.played,rival.met)));
+    box.append(el("small","ppw-kp-muted","Week "+last.week+" · "+last.title),list);
+   }
+   funds.append(box);
+  }
+  root.append(funds);
   if(mode==="wallet"){const links=el("div","ct-legacy-links");for(const [href,label,desc] of [["achievements","Trophy Room",view.achievements.filter(a=>a.earned).length+" / "+view.achievements.length+" earned"],["kayfabe","Presentation Studio",view.entitlements.length+" owned unlocks"],["collection","My Collection","Permanent card album"],["legends","Legends Vault","World discoveries"]]){const link=el("a","ct-legacy-link") as HTMLAnchorElement;link.href="#/"+href;link.append(el("b","",label),el("small","",desc+" →"));links.append(link);}root.append(historySection("Personal legacy","Account-owned rewards"),links,historySection("Creative contributions","Spend KP, not cash"));}
   const achievements=el("section","ppw-kp-section");
   const earned=view.achievements.filter(a=>a.earned).length;

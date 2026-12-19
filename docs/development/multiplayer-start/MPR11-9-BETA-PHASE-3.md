@@ -6,6 +6,9 @@ Source: plan doc phase 3 (https://claude.ai/artifact/By9X5LxWkocYejXx19rix8). St
 
 ## Release note
 
+**Released 19 Dec 2026 15:04 UTC (MPR11.9, phases 2 and 3).** Owner approved at 15:01. Neon backup branch `ppw-pre-mpr11-9-release-2026-12-19` (`br-plain-butterfly-zavvp2jj`, no compute); migrations 0260 and 0261 applied to production; PR #210 merged to `main` as `1cb0135f`; Vercel production `dpl_7k7UBzKoSGMh256zp66QHqyvUoZo` READY (index 200, `/api/card` 401 JSON, no error logs). Code rollback: `dpl_BRQZf39s3pQjMDD3d7K7e5uahx5a` (MPR11.8); both migrations are additive and tolerated by the old code.
+
+
 Phase 3 adds migrations **0260** (additive: widens the year-end honours category CHECK) and **0261** (additive: `ppw_backstage_requests.personality_bank`, false for existing rows, default true for new ones). Apply both to production before merging, after a Neon backup branch, as for MPR11.8.
 
 ## Checklist
@@ -25,7 +28,7 @@ Phase 3 adds migrations **0260** (additive: widens the year-end honours category
 | 3.5b | Adviser follow-ups and track record | Done (c7f5561b): a contract left open is named with the weeks it has stayed open; a programme repeated after a repetition warning gets its own follow-up (REPEATED); once two or more items have been followed up, the line adds a track record (acted on vs left alone, retained 12 weeks). Written into the existing weekly packet, no extra read. Unit: right-hand-priorities; Postgres: right-hand-follow-up, right-hand |
 | 3.7b | Head to head on your TV night | Done (219d8596): the Planner lists other TV shows in your contracted day and hour (the Ratings War window) and each rival's main event once that card is marked ready (announced), with the choice to stack your card or request another broadcast day. Inside the existing owner query, bounded to six deals and six cards. Postgres: broadcast-slot; browser: planner-safe-save |
 | 3.6 | Backstage requests vary by personality | Done (migration 0261): new requests choose between the wrestler's temperament lines (Leader, Politician, Loyalist, Volatile, Craft purist; seven request kinds) and the existing voiced line, instead of one fixed sentence per temperament. Saved requests keep their exact words; named star lines and evidence-preserving messages unchanged. Unit: backstage-personality-bank |
-| 3.7c–d | Talent raids, media plays aimed at a rival | Not started; deferred to beta feedback |
+| 3.7c–d | Talent raids, media plays aimed at a rival | Already in the game (outside approaches, right to respond, media plays); see [MPR12 batch 2](MPR12-PRE-BETA-BATCH-2.md) |
 
 ## Progress log
 

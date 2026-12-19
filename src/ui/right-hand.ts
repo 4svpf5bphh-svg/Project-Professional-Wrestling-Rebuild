@@ -117,6 +117,12 @@ export function rightHandPanel(brief:RightHandBrief|undefined,options:PanelOptio
   if(options.open)entry.append(button(options.actionLabel??"Open "+destinations[item.category],()=>options.open?.(item)));
   panel.append(entry);
  }
+ if(brief.secondOpinion){
+  const second=node("p","ppw-right-hand-second");
+  second.dataset.character=brief.secondOpinion.character.toLowerCase();
+  second.textContent=brief.secondOpinion.copy;
+  panel.append(second);
+ }
  if(!brief.items.length&&!brief.continuity)
   panel.append(node("p","ppw-right-hand-fact","No current priorities. Check back after the next weekly update."));
  if(options.preferences||options.history){

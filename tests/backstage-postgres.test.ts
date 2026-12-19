@@ -177,8 +177,25 @@ test("Backstage: incoming privacy, reply, booker-authored promise and verified m
    personId:inbox.personId,name:"First Worker",decision:"PROMISE_APPEARANCE",title:null,showId,
   });
   await assert.rejects(readBackstagePromiseBook(db.pool,{...scope,playerId:outsiderId,view:"OUTSTANDING"}),/denied/);
+  // MPR11.9 3.6b: a close friend of both workers is on the roster. Only the
+  // broken promise ripples to them.
+  const friend="friend-"+id;
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query("INSERT INTO ppw_people(world_id,person_id,name,booking_division,popularity,recognition,morale,momentum) VALUES($1,$2,'Close Friend','MEN',30,20,40,10)",[worldId,friend]);
+   await tx.query("INSERT INTO ppw_contracts(world_id,contract_id,person_id,promotion_id,family,status,remaining_dates,expires_week_index) VALUES($1,$2,$3,$4,'EXCLUSIVE','SIGNED',NULL,52)",
+    [worldId,"cf-"+id,friend,promotionId]);
+   for(const other of [one,two]){
+    const [a,b]=[friend,other].sort();
+    await tx.query("INSERT INTO ppw_wrestler_relationships(world_id,person_a_id,person_b_id,affinity) VALUES($1,$2,$3,60)",[worldId,a,b]);
+   }
+  });
   const settled=await withWorldTransaction(db.pool,tx=>settleBackstagePromises(tx,worldId,3));
   assert.equal(settled.settled,2);
+  const rippled=await read<{trust:number;morale:number}>(`SELECT t.trust,p.morale FROM ppw_people p
+   JOIN ppw_backstage_promotion_trust t ON t.world_id=p.world_id AND t.person_id=p.person_id
+   WHERE p.world_id=$1 AND p.person_id=$2`,[worldId,friend]);
+  assert.deepEqual(rippled,[{trust:49,morale:39}]);
+  await withWorldTransaction(db.pool,tx=>tx.query("UPDATE ppw_people SET status='RETIRED' WHERE world_id=$1 AND person_id=$2",[worldId,friend]));
   const statuses=await read<{person_id:string;status:string}>(
    "SELECT person_id,status FROM ppw_backstage_requests WHERE world_id=$1",[worldId]);
   assert.equal(statuses.find(x=>x.person_id===inbox.personId)!.status,"FULFILLED");
@@ -187,12 +204,13 @@ test("Backstage: incoming privacy, reply, booker-authored promise and verified m
    "SELECT person_id,trust FROM ppw_backstage_promotion_trust WHERE world_id=$1 ORDER BY person_id",[worldId]);
   const known=await trust();
   assert.equal(known.find(x=>x.person_id===inbox.personId)!.trust,52);
-  assert.equal(known.find(x=>x.person_id!==inbox.personId)!.trust,47);
+  const brokenId=inbox.personId===one?two:one;
+  assert.equal(known.find(x=>x.person_id===brokenId)!.trust,47);
   const readMorale=()=>read<{person_id:string;morale:number}>(
    "SELECT person_id,morale FROM ppw_people WHERE world_id=$1 ORDER BY person_id",[worldId]);
   const morale=await readMorale();
   assert.equal(morale.find(x=>x.person_id===inbox.personId)!.morale,22);
-  assert.equal(morale.find(x=>x.person_id!==inbox.personId)!.morale,20);
+  assert.equal(morale.find(x=>x.person_id===brokenId)!.morale,20);
   assert.equal((await withWorldTransaction(db.pool,tx=>settleBackstagePromises(tx,worldId,4))).settled,0);
   assert.deepEqual(await trust(),known);
   assert.deepEqual(await readMorale(),morale);
@@ -253,7 +271,7 @@ test("Backstage: incoming privacy, reply, booker-authored promise and verified m
    .find(x=>x.personId===inbox.personId)?.latestIncoming?.archived,false);
  }finally{
   await withWorldTransaction(db.pool,async tx=>{
-   for(const table of ["ppw_backstage_thread_archives","ppw_backstage_promotion_trust","ppw_backstage_requests","ppw_completed_show_matches",
+   for(const table of ["ppw_wrestler_relationships","ppw_backstage_thread_archives","ppw_backstage_promotion_trust","ppw_backstage_requests","ppw_completed_show_matches",
     "ppw_completed_show_segments","ppw_completed_shows","ppw_card_slots",
     "ppw_booking_drafts","ppw_ledger_events","ppw_command_receipts",
     "ppw_contracts","ppw_people","ppw_promotion_controls",

@@ -224,6 +224,21 @@ export async function proposeBackstageRest(pool:TransactionPool,i:BackstageRestP
  * Broken words affect promotion-specific trust. Kept words can reward it
  * once per eight weeks and raise morale at most once across all employers.
  */
+/** MPR11.9 3.6b: up to two locker-room friends of a wrestler who work for
+ * the same promotion: close personal affinity, or a trusted, familiar
+ * working partner. Used by the settlement ripple and the Right Hand note. */
+export function lockerFriendsSql(world:string,promotion:string,person:string,weekIndex:string){
+ return `SELECT friend.person_id,friend.name FROM ppw_wrestler_relationships rel
+  JOIN ppw_people friend ON friend.world_id=rel.world_id
+   AND friend.person_id=CASE WHEN rel.person_a_id=${person} THEN rel.person_b_id ELSE rel.person_a_id END
+  WHERE rel.world_id=${world} AND (rel.person_a_id=${person} OR rel.person_b_id=${person})
+   AND (rel.affinity>=35 OR (rel.professional_trust>=70 AND rel.familiarity>=40))
+   AND friend.status<>'RETIRED'
+   AND EXISTS(SELECT 1 FROM ppw_contracts deal WHERE deal.world_id=rel.world_id AND deal.promotion_id=${promotion}
+    AND deal.person_id=friend.person_id AND deal.status='SIGNED'
+    AND ${weekIndex} BETWEEN deal.start_week_index AND deal.expires_week_index)
+  ORDER BY greatest(rel.affinity,rel.professional_trust-35) DESC,friend.person_id LIMIT 2`;
+}
 export async function settleBackstagePromises(tx:SqlRows,worldId:string,weekIndex:number){
  const rows=await tx.query<{request_id:string;promotion_id:string;person_id:string;
   status:string;assessment_reason:string;trust_delta:number;public_title?:boolean}>([
@@ -372,9 +387,18 @@ export async function settleBackstagePromises(tx:SqlRows,worldId:string,weekInde
  if(assessed.length){
   // One batched upsert keyed by promotion AND person. The same wrestler can
   // work in several feds without an unrelated promoter's trust suffering.
+  // MPR11.9 3.6b: word gets round. Each close friend on the same roster of a
+  // broken promise loses 1 morale and 1 trust with that promotion, in the
+  // same statement (no extra settlement query).
   await tx.query([
    "WITH outcomes AS (SELECT * FROM jsonb_to_recordset($2::jsonb) AS x(",
-   "promotion_id text,person_id text,trust_delta integer)), rewarded AS (",
+   "promotion_id text,person_id text,trust_delta integer,status text)),",
+   "friends AS (SELECT DISTINCT o.promotion_id,f.person_id FROM outcomes o",
+   `CROSS JOIN LATERAL (${lockerFriendsSql("$1","o.promotion_id","o.person_id","$3::integer")}) f`,
+   "WHERE o.status='BROKEN' AND o.trust_delta<0 AND f.person_id NOT IN (SELECT person_id FROM outcomes)),",
+   "cooled AS (UPDATE ppw_people p SET morale=greatest(0,p.morale-1) FROM friends f",
+   "WHERE p.world_id=$1 AND p.person_id=f.person_id AND p.morale IS NOT NULL RETURNING p.person_id),",
+   "rewarded AS (",
    "UPDATE ppw_people SET morale=least(100,morale+2)",
    "WHERE world_id=$1 AND morale IS NOT NULL AND status<>'RETIRED'",
    "AND person_id IN(SELECT person_id FROM outcomes WHERE trust_delta>0)",
@@ -389,6 +413,7 @@ export async function settleBackstagePromises(tx:SqlRows,worldId:string,weekInde
    "50+greatest(-50,least(2,sum(x.trust_delta)))",
    "FROM outcomes x",
    "GROUP BY x.promotion_id,x.person_id",
+   "UNION ALL SELECT $1,f.promotion_id,f.person_id,49 FROM friends f",
    "ON CONFLICT(world_id,promotion_id,person_id) DO UPDATE",
    "SET trust=least(100,greatest(0,ppw_backstage_promotion_trust.trust+EXCLUDED.trust-50))"
   ].join(" "),[worldId,JSON.stringify(assessed),weekIndex]);

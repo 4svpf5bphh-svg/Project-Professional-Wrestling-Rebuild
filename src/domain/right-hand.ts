@@ -22,13 +22,16 @@ export type RightHandEvidence=Partial<{
   best:number|null;bestKind:"MATCH"|"ANGLE"|null;highlight?:{position:number;finish:string|null;winnerSide:string|null;
    cast:{name:string;side:string|null}[];weakest:number|null;slotCount:number}|null};
 }>;
-export type RightHandContinuity={category:"BACKSTAGE";state:"FOLLOW_UP";name:string;decision:string;status:string;result:string|null;due:number|null}|{category:"CONTRACT"|"PROGRAMME"|"STAFF";state:"SIGNED"|"DEVELOPED"|"FILLED"|"STILL_OPEN"|"REPEATED";
+export type RightHandContinuity={category:"BACKSTAGE";state:"FOLLOW_UP";name:string;decision:string;status:string;result:string|null;due:number|null}|
+ {category:"BACKSTAGE";state:"RIPPLE";name:string;friends:string[]}|{category:"CONTRACT"|"PROGRAMME"|"STAFF";state:"SIGNED"|"DEVELOPED"|"FILLED"|"STILL_OPEN"|"REPEATED";
   name?:string|null;weeks?:number;record?:{taken:number;ignored:number}};
 export type RightHandAdvice={
  category:RightHandCategory;id:string;personId?:string;title:string;copy:string;detail:string;
 };
 export type RightHandBrief=RightHandPreference&{
  weekIndex:number;items:RightHandAdvice[];continuity?:string;archived?:boolean;
+ /** MPR11.9 3.5c: the other adviser's different first call, when they disagree. */
+ secondOpinion?:{character:RightHandCharacter;category:RightHandCategory;title:string;copy:string};
 };
 
 export function isRightHandCharacter(value:unknown):value is RightHandCharacter{
@@ -208,6 +211,11 @@ export function rightHandContinuityCopy(continuity:RightHandContinuity|undefined
    return continuity.name+" raised a losing run · "+result+". "+agreement+" "+
     (brick?"Give the next outing a purpose.":"Check the dates before you commit another slot.");
   }
+  case "RIPPLE":{
+   const friends=continuity.friends.slice(0,2).join(" and ");
+   return brick?"Word gets round, boss. Breaking your promise to "+continuity.name+" cost you with "+friends+" too.":
+    continuity.name+"'s friends noticed the broken promise, darling. "+friends+(continuity.friends.length>1?" are":" is")+" cooler on us this week.";
+  }
   case "SIGNED":return withRecord(brick?"The contract we flagged last week has a signed next term. Build around the dates you've secured.":
    "The renewal flagged last week now has signed terms. Account for the secured dates in your next programme.",continuity,brick);
   case "DEVELOPED":return withRecord(brick?"The programme we flagged got another chapter. Keep an eye on how the next one builds from it.":
@@ -334,3 +342,16 @@ export function rightHandContractLead(character:RightHandCharacter|null,state:"P
  return "These terms fit your current weekly room and cash reserve.";
 }
 
+
+/** MPR11.9 3.5c: Brick and Syble rank the same facts differently. When the
+ * other adviser would lead with a different item, the brief shows that call
+ * as a second opinion. Urgent items lead for both, so they never disagree there. */
+export function rightHandSecondOpinion(items:readonly RightHandAdvice[],e:RightHandEvidence,
+ character:RightHandCharacter,weekIndex:number):RightHandBrief["secondOpinion"]{
+ if(items.length<2)return undefined;
+ const other:RightHandCharacter=character==="BRICK"?"SYBLE":"BRICK";
+ const theirs=rightHandAdvice(e,other,weekIndex)[0];
+ if(!theirs||theirs.category===items[0]!.category)return undefined;
+ const lead=other==="SYBLE"?"Syble would start somewhere else: ":"Brick would start somewhere else: ";
+ return {character:other,category:theirs.category,title:theirs.title,copy:lead+"“"+theirs.copy+"”"};
+}

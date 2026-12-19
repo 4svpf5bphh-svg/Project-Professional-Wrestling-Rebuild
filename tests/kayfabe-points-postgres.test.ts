@@ -118,10 +118,10 @@ test("two managers earn account KP once, purchase only cosmetics and create a sh
   assert.equal(wallet.balance,1450);
   assert.equal(wallet.activeBrand,"CHROME");
   assert.equal(wallet.createdTalent.length,1);
-  assert.equal(wallet.achievements.filter(t=>t.category!=="MULTIPLAYER").length,47);
+  assert.equal(wallet.achievements.filter(t=>t.category!=="MULTIPLAYER").length,50);
   assert.equal(wallet.achievements.filter(t=>t.category==="MULTIPLAYER").length,14);
   const dedicated=await readPromoterAchievementWorkspace(db.pool,aa);
-  assert.equal(dedicated.total,61);
+  assert.equal(dedicated.total,64);
   assert.equal(dedicated.achievements.find(a=>a.key==="FIRST_BELL")?.earned,true);
   assert.equal(dedicated.achievements.find(a=>a.key==="PREMIUM_PROFIT")?.earned,false);
   await assert.rejects(readPromoterAchievementWorkspace(db.pool,{...aa,playerId:b}),

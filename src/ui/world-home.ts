@@ -1,4 +1,5 @@
 import {openingNight} from "./opening-night.js";
+import {bookersChallenge,BOOKERS_CHALLENGE_BONUS} from "../domain/bookers-challenge.js";
 import {foundingFavourMaximum} from "../domain/founding-favour.js";
 import {createWrestlerPortrait} from "./wrestler-portrait.js";
 import {foundingRightHandPanel,rightHandPanel} from "./right-hand.js";
@@ -598,6 +599,13 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   const priorities=el("section","ppw-home-priorities");
   priorities.setAttribute("aria-label","At your desk");
   root.append(priorities);
+  // MPR12 4.2: the same optional goal for every manager this week.
+  const challenge=bookersChallenge(world.year,world.week);
+  const challengeNote=el("section","ppw-home-challenge");
+  challengeNote.setAttribute("aria-label","The Booker's Challenge");
+  challengeNote.append(el("span","ppw-home-challenge-kicker","THE BOOKER'S CHALLENGE · +"+BOOKERS_CHALLENGE_BONUS+" KP"),
+   el("strong","",challenge.title),el("p","ppw-home-small",challenge.line));
+  if(!world.preparationWeek)root.append(challengeNote);
   const recap=promotion.weeklyRecap;
   const recapScope=JSON.stringify([world.id,port.ringsideScope?.playerId??promotion.id,promotion.id]);
   if(recap&&!weeklyRecapDismissed(recapScope,recap)){

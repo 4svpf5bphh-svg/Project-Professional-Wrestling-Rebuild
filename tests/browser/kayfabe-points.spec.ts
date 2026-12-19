@@ -25,6 +25,8 @@ test("iPhone Kayfabe Points shows cosmetic catalogue, secure account actions and
    balance,lifetimeEarned:balance+100,lifetimeSpent:5100-balance,worldYear:1,
    week:5,promotionName:"Home",weeklyAward:100,
    claim:{year:1,week:4,played:true,eligible:false,alreadyClaimed:true,dailyCapReached:true},
+   bookersChallenge:{title:"Talk is money",line:"Put on an angle that draws a crowd response of 75 or more.",bonus:50,
+    last:{year:1,week:4,title:"Send them home happy",played:true,met:true,rivals:[{name:"Rival Wrestling",played:true,met:false}]}},
    entitlements,activeBrand:brand,activeBadge,
    staff:[{staffId:"staff-road-agent-001",alias}],
    achievements:[{key:"FIRST_BELL",label:"First Bell",earned:true,progress:1,target:1},
@@ -61,6 +63,11 @@ test("iPhone Kayfabe Points shows cosmetic catalogue, secure account actions and
  await page.getByRole("dialog",{name:"More"}).getByRole("link",{name:"KP Wallet",exact:true}).click();
  await expect(page.getByRole("heading",{name:"Your Wallet"})).toBeVisible();
  await expect(page.locator(".ppw-kp-total")).toHaveText("5,000 KP");
+ const challenge=page.getByLabel("The Booker's Challenge");
+ await expect(challenge).toContainText("This week: Talk is money");
+ await expect(challenge.locator(".ppw-kp-challenge-met")).toHaveText("You met it");
+ await expect(challenge).toContainText("Rival Wrestling missed it");
+ await challenge.screenshot({path:"test-results/presentation-screenshots/bookers-challenge-wallet-390.png"});
  await expect(page.getByRole("heading",{name:"Create a Wrestler"})).toBeVisible();
  await expect(page.getByText("free-agent market",{exact:false}).first()).toBeVisible();
  await page.getByRole("link",{name:"Presentation Studio",exact:false}).click();

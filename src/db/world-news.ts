@@ -28,6 +28,7 @@ import {humanWeekNews} from "../domain/human-week-news.js";
 type Broadcast = {
  show_id:string;promotion_id:string;promotion_name:string;show_name:string;
  crowd_response:number|string;booking_class:string;partner_name?:string|null;human?:boolean;
+ ppv_buys?:number|string|null;
 };
 interface Bout extends Broadcast{
  slot_id:string;position:number;rating_stars:string|number|null;
@@ -207,6 +208,13 @@ function matchNewsDecision(bout:Bout,winners:string[],sides:string[][]){
  * Smark flavour is editorial; it never invents sources, backstage leaks,
  * booking decisions or a result that the player did not author.
  */
+function ppvNightNote(final:Bout|undefined,s:Broadcast){
+ const stars=final&&final.rating_stars!==null&&Number.isFinite(Number(final.rating_stars))?Number(final.rating_stars):null;
+ const buys=s.ppv_buys!==null&&s.ppv_buys!==undefined&&Number.isFinite(Number(s.ppv_buys))?Math.round(Number(s.ppv_buys)):null;
+ if(stars===null&&buys===null)return " It was a premium event.";
+ return (stars!==null?" The main event was rated "+stars.toFixed(2)+" stars.":"")+
+  (buys!==null?" The event drew "+buys.toLocaleString("en-GB")+" PPV buys.":"");
+}
 export function composeWorldNews(bouts:readonly Bout[],angles:readonly Angle[],
  shows:readonly Broadcast[],changes:readonly TitleChange[],
  names:ReadonlyMap<string,string>,
@@ -345,8 +353,10 @@ export function composeWorldNews(bouts:readonly Bout[],angles:readonly Angle[],
    [lead,replayLine,decision,response,"The format was "+format+"."].filter(Boolean).join(" "),"MATCH",
    {kind:"MATCH",personIds:participants(s.payload)});
  }
+ // MPR11.9 3.1: a player's PPV always makes the Wire, ahead of AI events,
+ // and its story carries the main event rating and certified buys.
  for(const s of shows.filter(s=>s.booking_class==="PREMIUM")
-  .sort((a,b)=>Number(b.crowd_response)-Number(a.crowd_response)||
+  .sort((a,b)=>Number(!!b.human)-Number(!!a.human)||Number(b.crowd_response)-Number(a.crowd_response)||
    a.show_id.localeCompare(b.show_id)).slice(0,2)){
   const final=bouts.filter(b=>b.show_id===s.show_id).reduce<Bout|undefined>(
    (last,b)=>!last||b.position>last.position?b:last,undefined);
@@ -360,7 +370,7 @@ export function composeWorldNews(bouts:readonly Bout[],angles:readonly Angle[],
   add("OFFICIAL",s,"event:"+s.show_id,
    contest?s.show_name+" closes with "+contest:s.promotion_name+" presents "+s.show_name,
    s.promotion_name+" held "+s.show_name+(contest?", with "+contest+" as the final match.":".")+
-    (result?" "+result:"")+" "+audience+" It was a premium event.","EVENT");
+    (result?" "+result:"")+" "+audience+ppvNightNote(final,s),"EVENT");
  }
  // Fictional in-universe dirt sheets are now reports with contradictory
  // versions, editorial agendas and disputed 'inside' claims. Only confirmed
@@ -505,7 +515,9 @@ export async function publishCertifiedWorldNews(tx:SqlRows,worldId:string,year:n
     THEN 'Premium event' ELSE 'Weekly show' END) AS show_name,
    c.crowd_response,d.booking_class,partner.name AS partner_name,
    EXISTS(SELECT FROM ppw_promotion_controls pc WHERE pc.world_id=c.world_id
-    AND pc.promotion_id=c.promotion_id AND pc.active) AS human
+    AND pc.promotion_id=c.promotion_id AND pc.active) AS human,
+   (SELECT e.ppv_buys FROM ppw_show_economics e WHERE e.world_id=c.world_id AND e.show_id=c.show_id
+    AND e.promotion_id=c.promotion_id AND e.audience_format='PPV') AS ppv_buys
   FROM ppw_completed_shows c
   JOIN ppw_booking_drafts d ON d.world_id=c.world_id AND d.draft_id=c.show_id
    AND d.promotion_id=c.promotion_id AND d.status='SUBMITTED'

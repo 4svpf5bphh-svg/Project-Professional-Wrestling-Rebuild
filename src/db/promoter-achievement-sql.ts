@@ -53,10 +53,16 @@ export function promoterAchievementCountersSql(worldExpr:string,promotionExpr:st
   SELECT coalesce(sum(defenses),0)::text AS "titleDefences",
    count(*) FILTER(WHERE ended_week_index IS NOT NULL)::text AS "completedTitleReigns"
   FROM ppw_championship_reigns WHERE world_id=${worldExpr} AND promotion_id=${promotionExpr}
+ ),
+ challenges AS (
+  ${playerExpr?`-- NULL when none, so the Home overview's stripped JSON stays the same size.
+  SELECT nullif(count(*) FILTER(WHERE g.challenge_bonus>0),0)::text AS "bookersChallenges"
+  FROM ppw_kp_week_grants g WHERE g.player_id=${playerExpr} AND g.world_id=${worldExpr}`:
+  `SELECT NULL::text AS "bookersChallenges"`}
  )
- SELECT show_stats.*,premium.*,financial.*,ratings.*,moments.*,rivalries.*,title_history.*${playerExpr?`,${rivalryTrophySql(worldExpr,playerExpr)} AS rivalry`:""}${extraSelect ? `,${extraSelect}` : ''}
+ SELECT show_stats.*,premium.*,financial.*,ratings.*,moments.*,rivalries.*,title_history.*,challenges.*${playerExpr?`,${rivalryTrophySql(worldExpr,playerExpr)} AS rivalry`:""}${extraSelect ? `,${extraSelect}` : ''}
  FROM show_stats CROSS JOIN premium CROSS JOIN financial CROSS JOIN ratings
- CROSS JOIN moments CROSS JOIN rivalries CROSS JOIN title_history
+ CROSS JOIN moments CROSS JOIN rivalries CROSS JOIN title_history CROSS JOIN challenges
 
  `;
 }

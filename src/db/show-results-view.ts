@@ -1,3 +1,5 @@
+import {headToHeadSql,headToHeadView} from "./head-to-head.js";
+import type {HeadToHeadNight} from "../domain/head-to-head.js";
 import {arenaSnapshot,certifiedCosmeticSql} from "./arena-snapshot.js";
 import type {ArenaSnapshot} from "../domain/arena-style.js";
 import {performedAngleStakes,type BroadcastAngleStakes} from "../domain/broadcast-stakes.js";
@@ -108,6 +110,8 @@ export interface CompletedShowView {
  audience?:{format:"TV"|"PPV";householdRating:number|null;
   estimatedViewers:number|null;ppvBuys:number|null;
   ratingsWarChange?:number|null;ratingsWarOpponents?:number|null}|null;
+ /** MPR12 4.1: the other human's weekly show on the same broadcast day. */
+ headToHead?:HeadToHeadNight;
  gorillaLog?:GorillaShowLog|null;
  /** Certified event P&L; appearance fees were charged separately during World resolution. */
  economics?:{attendance:number;gateRevenue:string;ppvRevenue?:string;venueCost:string;
@@ -147,7 +151,8 @@ export async function readCompletedShowView(
     career_breakthroughs:ShowCareerBreakthrough[]|null;
     week_shows:CompletedWeekShow[]|null;has_right_hand_review:boolean|null;
     assistant_character:RightHandCharacter|null;instructed_expiries:CompletedShowView["instructedExpiries"]|null;
-    weekly_threads:{story:WeeklyStory;copy:unknown}[]|null}>(`
+    weekly_threads:{story:WeeklyStory;copy:unknown}[]|null;
+    head_to_head:{promotionName:string;showName:string;crowd:number|string;rating:number|string|null;entries:(number|string)[]|null}|null}>(`
    SELECT c.receipt_json,d.show_name,d.booking_class,c.arena_snapshot,
     ${certifiedCosmeticSql("skin")} AS results_skin,
     ${publishedOnly?`CASE WHEN d.booking_class='PREMIUM' THEN (
@@ -224,7 +229,8 @@ export async function readCompletedShowView(
       WHERE own.world_id=c.world_id AND (own.promotion_id=$3 OR own.show_id=c.show_id)
        AND own.year=c.year AND own.week=c.week
       ORDER BY draft.show_day NULLS LAST,own.show_id LIMIT 12
-     ) sibling)`:"NULL"} AS week_shows
+     ) sibling)`:"NULL"} AS week_shows,
+    ${publishedOnly?headToHeadSql("c","d","economics","shared","$2","$3"):"NULL"} AS head_to_head
    FROM ppw_completed_shows c
    LEFT JOIN LATERAL (
     SELECT jsonb_agg(jsonb_build_object('story',jsonb_build_object(
@@ -655,6 +661,9 @@ export async function readCompletedShowView(
    ...(rows[0]!.assistant_character?{assistantCharacter:rows[0]!.assistant_character}:{}),
    ...(rows[0]!.instructed_expiries?.length?{instructedExpiries:rows[0]!.instructed_expiries}:{}),
    ...((rows[0]!.week_shows?.length??0)>1?{weekShows:rows[0]!.week_shows!}:{}),
+   ...headToHeadView(rows[0]!.head_to_head,arena?.promotionName??rows[0]!.promotion_name,
+    rows[0]!.show_name??"Weekly show",receipt.crowdResponse,
+    rows[0]!.audience_format==="TV"&&rows[0]!.tv_household_rating!==null?Number(rows[0]!.tv_household_rating):null,entries),
    gorillaLog:rows[0]!.gorilla_log,
    resultsSkin:rows[0]!.results_skin==="TERRITORY_TV"||rows[0]!.results_skin==="FIGHT_NIGHT"||rows[0]!.results_skin==="UNDERGROUND_ZINE"||rows[0]!.results_skin==="RETRO_BOOKER_02"?rows[0]!.results_skin:null};
   const accepted=readPostShowVoiceCopy(show,rows[0]!.shortform_json);

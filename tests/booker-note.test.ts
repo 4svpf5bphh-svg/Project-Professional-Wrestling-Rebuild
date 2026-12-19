@@ -13,3 +13,11 @@ test("the Right Hand presents an AI card in their own voice",()=>{
  assert.equal(bookerNote({...base,adviser:null}),null);
  assert.equal(bookerNote({...base,adviser:"SYBLE",mainEvent:["Solo"]}),null);
 });
+
+test("a chosen tone adds one line in the adviser's voice",()=>{
+ const base={premium:false,mainEvent:["A","B"],angles:1,promisesKept:0,titleMatch:false};
+ assert.match(bookerNote({...base,adviser:"BRICK",tone:"PROTECT_CHAMPION"})??"",/belt stays off the line/);
+ assert.match(bookerNote({...base,adviser:"SYBLE",tone:"BUILD_TO_PPV"})??"",/sells the PPV, darling/);
+ assert.match(bookerNote({...base,adviser:"BRICK",tone:"WORKRATE"})??"",/no shortcuts/);
+ assert.equal(bookerNote({...base,adviser:"BRICK"}),bookerNote({...base,adviser:"BRICK",tone:null}));
+});

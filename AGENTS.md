@@ -2,7 +2,11 @@
 
 Approved game artwork ships from the public repository in ordinary builds. This applies to future Claude, Codex and Antigravity work. Keep the approved content, accurate credits and licensing status. Do not create a separate private artwork release requirement or remove existing content based on speculative commercial concerns. Bring genuine rights-holder requests to the owner. The release archive and unrelated material are excluded. Player-submitted private portraits keep their existing access rules.
 
-## Active assignment — MPR11.9 Beta readiness phase 2 (polish)
+## Active assignment — MPR12 Pre-beta batch 2
+
+Claude sole implementation writer. Branch `claude/project-thread-69ve8n` (PR 211) from released MPR11.9 `1cb0135f`. Read the [brief and checklist](docs/development/multiplayer-start/MPR12-PRE-BETA-BATCH-2.md). Adds migration 0262; one owner-approved release (backup, migration, merge). Same standing rules.
+
+## MPR11.9 Beta readiness phases 2 and 3 (released 19 Dec 2026, main 1cb0135f)
 
 Claude sole implementation writer. Branch `claude/project-thread-69ve8n` from released MPR11.8 `c47a9903`. Read the [brief and checklist](docs/development/multiplayer-start/MPR11-9-BETA-PHASE-2.md). Seven polish fixes, then phase 3 improvements ([phase 3 brief](docs/development/multiplayer-start/MPR11-9-BETA-PHASE-3.md), adds migrations 0260 and 0261), all released together after owner approval before the fresh beta World. Same standing rules as MPR11.8.
 

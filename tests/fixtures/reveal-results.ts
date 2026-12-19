@@ -19,6 +19,13 @@ export async function startArena(scope:Page|Locator,capture?:(label:string)=>Pro
   await capture("arena");
  }
  await button(scope,"Continue").click();
+ // MPR12 3.1: when the opener is a PPV main event, its walkout comes first.
+ const entrance=scope.locator(".ppv-main-entrance");
+ await expect(button(scope,"Reveal result").or(entrance)).toBeVisible();
+ if(await entrance.isVisible()){
+  await expect(entries).toHaveCount(0);
+  await button(scope,"Continue").click();
+ }
  await expect(button(scope,"Reveal result")).toBeVisible();
  await expect(scope.locator(".bill")).toBeVisible();
  await expect(entries).toHaveCount(0);
@@ -37,6 +44,14 @@ export async function revealOwnedEntry(scope:Page|Locator){
   await entries.page().evaluate(()=>{
    document.querySelector<HTMLButtonElement>("dialog[data-broadcast-intro][open] .ppw-cinematic-skip")?.click();
   });
+ }
+ // MPR12 3.1: a PPV main event gets its own walkout before the bill.
+ const walkout=button(scope,"Continue"),entrance=scope.locator(".ppv-main-entrance");
+ await expect(reveal.or(entrance).or(entries.nth(previous))).toBeVisible();
+ if(await entrance.isVisible()){
+  await expect(entries).toHaveCount(previous);
+  await walkout.click();
+  await expect(reveal).toBeVisible();
  }
  if(await reveal.isVisible()){
   await expect(entries).toHaveCount(previous);
