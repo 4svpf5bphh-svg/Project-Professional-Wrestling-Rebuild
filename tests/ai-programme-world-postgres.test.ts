@@ -569,7 +569,10 @@ test("Delegated Head Booker builds programmes across TV and PPV with owner conse
   });
   // Small divisions make some repeats unavoidable. Over three runs each this
   // fixture averaged 14% repeats within three shows before MPR11.9 and 11% after.
-  assert.ok(repeats*5<pairs,"Head Booker repeats few recent pairings: "+repeats+" of "+pairs);
+  // Results vary run to run (request ids feed resolution): seven runs on
+  // 19 Dec gave 3, 4, 5, 5, 6, 7 and 9 of 42-44 pairs, so the bound is a
+  // quarter; the 20% bound set in MPR11.9 failed hosted CI at 9 of 42.
+  assert.ok(repeats*4<pairs,"Head Booker repeats few recent pairings: "+repeats+" of "+pairs);
   const manual=await q<{slot_id:string}>(`SELECT slot_id FROM ppw_card_slots WHERE world_id=$1 AND draft_id='tv-2'`);
   assert.deepEqual(manual,[{slot_id:"owner-main"}]);
   const duplicate=await q(`SELECT payload->>'programmeId' FROM ppw_ledger_events
