@@ -648,6 +648,20 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
      form.append(node("p","Aim for "+target+" min of matches and angles. Below "+Math.ceil(target*.82)+
       " min on air, expect "+(planned?.legacyBroadcastValuation?"":"fewer viewers and ")+"no network bonus. Three straight misses trigger a warning.","ppw-planner-calendar-label"));
     }
+    const rivals=(data.sameNight??[]).filter(r=>idx>=r.startWeekIndex&&idx<=r.endWeekIndex);
+    if(rivals.length){
+     // MPR11.9 3.7b: head to head in the same TV window. Main events show once announced (card ready).
+     const night=node("div","","ppw-planner-same-night");
+     night.append(node("span","HEAD TO HEAD","ppw-planner-context-kicker"));
+     for(const rival of rivals){
+      const card=rival.announced.find(a=>a.weekIndex===idx);
+      night.append(node("p",rival.promotionName+" · "+rival.networkName+" · "+
+       (card?"Announced main event: "+card.mainEvent:"Card not announced yet"),"ppw-planner-same-night-rival"));
+     }
+     night.append(node("p","Same night, same hour: the stronger show wins viewers in the Ratings War. Put your best match on top to fight for the night, or ask for another broadcast day to avoid them.",
+      "ppw-planner-calendar-label"));
+     form.append(night);
+    }
     if(port.openDeals)form.append(button("Request another broadcast day",()=>
      port.openDeals?.({year:editing!.year,week:editing!.week,
       seriesId:selectedSeriesId,...(selectedDraft?{draftId:selectedDraft}:{})})));

@@ -211,6 +211,8 @@ test("iPhone Planner fixes a signed Thursday TV slot while PPVs default to Satur
   calls.push({method:q.method,...(typeof q.day==="number"?{day:q.day}:{})});
   if(q.method==="planner")return route.fulfill({json:{
    ...planner(4,false),broadcastSlot:slot,
+   sameNight:[{promotionName:"Metro Wrestling Alliance",networkName:"Circuit One",startWeekIndex:0,endWeekIndex:25,
+    announced:[{weekIndex:0,mainEvent:"Rhea Stone vs Kai Mercer"}]}],
    weeks:[{...planner(4,false).weeks[0]!,scheduled:[weekly,premium]}]
   }});
   if(q.method==="planShow")return route.fulfill({json:{status:"APPLIED",revision:5,
@@ -222,6 +224,9 @@ test("iPhone Planner fixes a signed Thursday TV slot while PPVs default to Satur
  await expect(page.getByText("Thursday · 20:00")).toBeVisible();
  await expect(page.getByText(/VibeFlix · Fixed by your broadcast agreement/))
   .toBeVisible();
+ // MPR11.9 3.7b: a rival in the same TV window, with its announced main event.
+ await expect(page.getByText("HEAD TO HEAD")).toBeVisible();
+ await expect(page.getByText("Metro Wrestling Alliance · Circuit One · Announced main event: Rhea Stone vs Kai Mercer")).toBeVisible();
  await expect(page.getByRole("group",{name:"Show day"})).toHaveCount(0);
  await page.getByRole("button",{name:"Save show"}).click();
  await expect.poll(()=>calls.filter(c=>c.method==="planShow")).toEqual([

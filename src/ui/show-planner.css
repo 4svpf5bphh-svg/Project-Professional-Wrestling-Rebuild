@@ -39,6 +39,8 @@ border-radius:10px;background:#10202d;color:#fff;border:1px solid #688995;paddin
 .ppw-planner-competition{margin-top:12px;padding:12px 13px;border:1px solid rgba(255,181,103,.3);border-radius:12px;background:linear-gradient(105deg,rgba(92,45,35,.3),rgba(17,36,51,.5))}
 .ppw-planner-competition>strong{display:block;margin:5px 0 3px;font-size:14px;color:#ffddb2}
 .ppw-planner-competition .ppw-planner-market-note{margin:3px 0;color:#dfd6d3}
+.ppw-planner-same-night{margin:10px 0;padding:11px 12px;border:1px solid rgba(255,181,103,.35);border-radius:12px;background:linear-gradient(105deg,rgba(92,45,35,.32),rgba(17,36,51,.5))}
+.ppw-planner-same-night-rival{margin:5px 0;font:800 13px/1.4 system-ui;color:#ffddb2;overflow-wrap:anywhere}
 
 /* Venue presentation uses the original building's real setup ratings. */
 .ppw-planner-venue-brief{padding:12px;margin:12px 0;border:1px solid rgba(123,208,240,.28);
