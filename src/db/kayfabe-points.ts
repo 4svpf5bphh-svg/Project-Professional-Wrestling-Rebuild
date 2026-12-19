@@ -22,6 +22,15 @@ export const kpPublicationEligibleSql=(issue:string,player:string)=>`NOT EXISTS(
  SELECT FROM ppw_kp_account_resets reset WHERE reset.player_id=${player}
   AND coalesce(${issue}.published_at,'-infinity'::timestamptz)<=reset.completed_at)`;
 
+/** Certified shows by this promotion, after the player's beta KP reset, not yet credited. */
+export const kpUnclaimedWeeksSql=(world:string,promotion:string,player:string)=>`
+ SELECT n.year,n.week FROM ppw_world_news_weeks n
+ WHERE n.world_id=${world} AND ${kpPublicationEligibleSql("n",player)}
+  AND EXISTS(SELECT 1 FROM ppw_completed_shows c WHERE c.world_id=n.world_id
+   AND c.promotion_id=${promotion} AND c.year=n.year AND c.week=n.week)
+  AND NOT EXISTS(SELECT 1 FROM ppw_kp_week_grants g WHERE g.player_id=${player}
+   AND g.world_id=n.world_id AND g.year=n.year AND g.week=n.week)`;
+
 export const KP_WEEKLY_AWARD=100;
 export const KP_STAFF_ALIAS_COST=350;
 export const KP_CREATE_TALENT_COST=3000;
@@ -181,7 +190,13 @@ export async function readKayfabeWorkspace(pool:TransactionPool,s:KpScope){
    WHERE e.world_id=$1 AND e.promotion_id=$2 AND e.status='ACTIVE'
    ORDER BY e.role LIMIT 8`,[s.worldId,s.promotionId,s.playerId]);
   const achievementData=await queryPromoterCounters(tx,s);
-  const weeks=await tx.query<{year:number;week:number;played:boolean;claimed:boolean;daily_claimed:boolean;eligible:boolean}>(`
+  // MPR11.8: a certified show stays claimable until credited. Report the
+  // oldest waiting show first; fall back to the latest week when none waits.
+  const weeks=await tx.query<{year:number;week:number;played:boolean;claimed:boolean;daily_claimed:boolean;eligible:boolean;waiting:number}>(`
+   WITH waiting AS (${kpUnclaimedWeeksSql("$1","$2","$3")}),
+   latest AS (SELECT n.year,n.week FROM ppw_world_news_weeks n WHERE n.world_id=$1
+    ORDER BY n.year DESC,n.week DESC LIMIT 1),
+   pick AS (SELECT year,week FROM waiting ORDER BY year,week LIMIT 1)
    SELECT n.year,n.week,${kpPublicationEligibleSql("n","$3")} AS eligible,
     EXISTS(SELECT 1 FROM ppw_completed_shows c
      WHERE c.world_id=n.world_id AND c.promotion_id=$2
@@ -190,9 +205,12 @@ export async function readKayfabeWorkspace(pool:TransactionPool,s:KpScope){
      WHERE g.player_id=$3 AND g.world_id=n.world_id
       AND g.year=n.year AND g.week=n.week) AS claimed,
     EXISTS(SELECT 1 FROM ppw_kp_week_grants g
-     WHERE g.player_id=$3 AND g.credited_on=timezone('utc',now())::date) AS daily_claimed
+     WHERE g.player_id=$3 AND g.credited_on=timezone('utc',now())::date) AS daily_claimed,
+    (SELECT count(*)::integer FROM waiting) AS waiting
    FROM ppw_world_news_weeks n WHERE n.world_id=$1
-   ORDER BY n.year DESC,n.week DESC LIMIT 1`,[s.worldId,s.promotionId,s.playerId]);
+    AND (EXISTS(SELECT 1 FROM pick p WHERE p.year=n.year AND p.week=n.week)
+     OR NOT EXISTS(SELECT 1 FROM pick) AND EXISTS(SELECT 1 FROM latest l WHERE l.year=n.year AND l.week=n.week))
+   LIMIT 1`,[s.worldId,s.promotionId,s.playerId]);
   const created=await tx.query<{person_id:string;name:string;created_year:number}>(`
    SELECT c.person_id,p.name,c.created_year FROM ppw_kp_created_talent c
    JOIN ppw_people p ON p.world_id=c.world_id AND p.person_id=c.person_id
@@ -204,7 +222,7 @@ export async function readKayfabeWorkspace(pool:TransactionPool,s:KpScope){
    promotionName:world.name,weeklyAward:KP_WEEKLY_AWARD,
    claim:last?{year:last.year,week:last.week,played:last.played,
     eligible:last.played&&last.eligible&&!last.claimed&&!last.daily_claimed,
-    alreadyClaimed:last.claimed,dailyCapReached:last.daily_claimed,
+    alreadyClaimed:last.claimed,dailyCapReached:last.daily_claimed,waiting:Number(last.waiting??0),
     ...(!last.eligible?{beforeBetaReset:true as const}:{})}:null,
    entitlements:items.map(i=>i.sku),activeBrand:style[0]?.style??null,
    activeBadge:achievementData.activeBadge,
@@ -225,25 +243,25 @@ export async function claimKayfabeWeek(pool:TransactionPool,s:KpScope){
  return withWorldTransaction(pool,async tx=>{
   await assertOwner(tx,s);
   const balance=await lockWallet(tx,s.playerId);
-  const last=await tx.query<{year:number;week:number;played:boolean;eligible:boolean}>(`
-   SELECT n.year,n.week,${kpPublicationEligibleSql("n","$3")} AS eligible,EXISTS(SELECT 1 FROM ppw_completed_shows c
-    WHERE c.world_id=n.world_id AND c.promotion_id=$2
-     AND c.year=n.year AND c.week=n.week) AS played
-   FROM ppw_world_news_weeks n WHERE n.world_id=$1
-   ORDER BY n.year DESC,n.week DESC LIMIT 1`,[s.worldId,s.promotionId,s.playerId]);
-  if(!last[0]?.played)return {awarded:0,balance,reason:"No completed certified show for your promotion"};
-  if(!last[0].eligible)return {awarded:0,balance,reason:"This publication predates your beta KP reset"};
+  // MPR11.8: credit the oldest certified show not yet credited, so an
+  // alternate-week show is never lost by advancing past it. The existing
+  // one-grant-per-UTC-day account limit still applies; the rest wait.
+  const last=await tx.query<{year:number;week:number;waiting:number}>(`
+   WITH waiting AS (${kpUnclaimedWeeksSql("$1","$2","$3")})
+   SELECT year,week,(SELECT count(*)::integer FROM waiting) AS waiting
+   FROM waiting ORDER BY year,week LIMIT 1`,[s.worldId,s.promotionId,s.playerId]);
+  if(!last[0])return {awarded:0,balance,remaining:0,reason:"No completed certified show for your promotion is waiting"};
   const grants=await tx.query<{amount:number}>(`
    INSERT INTO ppw_kp_week_grants(player_id,world_id,year,week,amount)
    VALUES($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING RETURNING amount`,
    [s.playerId,s.worldId,last[0].year,last[0].week,KP_WEEKLY_AWARD]);
-  if(!grants.length)return {awarded:0,balance,
-   reason:"This week or UTC day has already received Kayfabe Points"};
+  if(!grants.length)return {awarded:0,balance,remaining:Number(last[0].waiting),
+   reason:"Today's Kayfabe Points have already been credited. Your next show reward is credited tomorrow"};
   await tx.query(`
    UPDATE ppw_kp_wallets SET balance=balance+$2,lifetime_earned=lifetime_earned+$2
    WHERE player_id=$1`,[s.playerId,KP_WEEKLY_AWARD]);
   return {awarded:KP_WEEKLY_AWARD,balance:balance+KP_WEEKLY_AWARD,
-   year:last[0].year,week:last[0].week};
+   year:last[0].year,week:last[0].week,remaining:Math.max(0,Number(last[0].waiting)-1)};
  });
 }
 export async function applyKayfabeAction(pool:TransactionPool,s:KpScope,action:KpAction){

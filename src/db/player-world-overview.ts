@@ -1,6 +1,6 @@
 import type {RivalryTrophyProgress} from "../domain/promoter-achievements.js";
 import {guidancePreferencesSql} from "./right-hand-guidance.js";
-import {kpPublicationEligibleSql} from "./kayfabe-points.js";
+import {kpUnclaimedWeeksSql} from "./kayfabe-points.js";
 import type {GuidancePreferences} from "../domain/right-hand-guidance.js";
 import type {OpeningReport,OpeningStory} from "./opening-night.js";
 import {humanCalendarOffWeekSql} from "./premium-only-week.js";
@@ -1050,20 +1050,8 @@ export async function readPlayerWorldOverview(
    ) public_news ON owned.promotion_id IS NOT NULL
    LEFT JOIN LATERAL (
     SELECT EXISTS (
-     SELECT 1 FROM (
-      SELECT n.year,n.week,n.published_at FROM ppw_world_news_weeks n
-      WHERE n.world_id=w.world_id
-      ORDER BY n.year DESC,n.week DESC LIMIT 1
-     ) last_week
-     WHERE ${kpPublicationEligibleSql("last_week","$2")} AND EXISTS (
-      SELECT 1 FROM ppw_completed_shows c
-      WHERE c.world_id=w.world_id AND c.promotion_id=owned.promotion_id
-       AND c.year=last_week.year AND c.week=last_week.week
-     ) AND NOT EXISTS (
-      SELECT 1 FROM ppw_kp_week_grants g
-      WHERE g.player_id=$2 AND g.world_id=w.world_id
-       AND g.year=last_week.year AND g.week=last_week.week
-     ) AND NOT EXISTS (
+     SELECT 1 FROM (${kpUnclaimedWeeksSql("w.world_id","owned.promotion_id","$2")}) waiting_week
+     WHERE NOT EXISTS (
       SELECT 1 FROM ppw_kp_week_grants g
       WHERE g.player_id=$2 AND g.credited_on=timezone('utc',now())::date
      )

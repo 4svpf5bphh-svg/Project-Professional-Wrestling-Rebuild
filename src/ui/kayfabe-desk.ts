@@ -58,7 +58,15 @@ export function mountKayfabeDesk(root:HTMLElement,port:KayfabePort){
  let signatureMove="",finishingMove="";
  const refresh=async()=>{
   busy=true;draw();
-  try{view=await port.load();error="";}
+  try{
+   view=await port.load();error="";
+   // MPR11.8: certified show rewards are credited automatically on arrival.
+   if(view.claim?.eligible){
+    const result=await port.claim() as {awarded?:number;year?:number;week?:number};
+    view=await port.load();
+    if(result.awarded)notice=format(result.awarded)+" credited for your Year "+result.year+" Week "+result.week+" show.";
+   }
+  }
   catch(e){error=e instanceof Error?e.message:"Kayfabe Points are unavailable";}
   finally{busy=false;draw();}
  };
@@ -134,14 +142,15 @@ export function mountKayfabeDesk(root:HTMLElement,port:KayfabePort){
   if(view.claim){
    const last=view.claim;
    grant.append(el("strong","","Year "+last.year+" · Week "+last.week),
-    el("p","ppw-kp-muted",last.alreadyClaimed?
-     "Already collected for this completed week.":
-     !last.played?"No completed show by your promotion that week.":
+    el("p","ppw-kp-muted",last.waiting>0&&last.dailyCapReached?
+     last.waiting+" certified show reward"+(last.waiting===1?" is":"s are")+" waiting. One is credited each day, so nothing is lost.":
+     last.alreadyClaimed||last.waiting===0&&last.played?
+     "Every certified show reward has been credited. Rewards arrive automatically after each certified show.":
+     !last.played?"Rewards arrive automatically after each certified show by your promotion.":
      last.beforeBetaReset?"This show predates your beta KP balance.":
-     last.dailyCapReached?"You have reached today's account-wide limit.":
-     "Certified show reward available."));
-   grant.append(btn("Claim "+format(view.weeklyAward),
-    ()=>void claim(),busy||!last.eligible));
+     "Certified show reward ready."));
+   if(last.eligible)grant.append(btn("Collect "+format(view.weeklyAward),
+    ()=>void claim(),busy));
   }else grant.append(el("p","ppw-kp-muted","Points appear after your first completed, certified show."));
   funds.append(grant);root.append(funds);
   if(mode==="wallet"){const links=el("div","ct-legacy-links");for(const [href,label,desc] of [["achievements","Trophy Room",view.achievements.filter(a=>a.earned).length+" / "+view.achievements.length+" earned"],["kayfabe","Presentation Studio",view.entitlements.length+" owned unlocks"],["collection","My Collection","Permanent card album"],["legends","Legends Vault","World discoveries"]]){const link=el("a","ct-legacy-link") as HTMLAnchorElement;link.href="#/"+href;link.append(el("b","",label),el("small","",desc+" →"));links.append(link);}root.append(historySection("Personal legacy","Account-owned rewards"),links,historySection("Creative contributions","Spend KP, not cash"));}

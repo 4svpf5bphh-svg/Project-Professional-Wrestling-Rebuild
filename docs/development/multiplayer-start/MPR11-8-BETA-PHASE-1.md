@@ -17,7 +17,7 @@ Source: the independent two-player playtest (Assignment 001, ten weeks plus the 
 | # | Item | Owner rule or cause | Status |
 | --- | --- | --- | --- |
 | 1.1 | Agreed shared supershow visible on Home, Planner and Calendar before its week | Planner read only the current week's supershow; Home and Calendar never read it | Pending |
-| 1.2 | KP credited automatically when a show is certified | Claim only read the latest news week plus one claim per UTC day, so alternate-week shows lost rewards | Pending |
+| 1.2 | KP credited automatically when a show is certified | Claim only read the latest news week plus one claim per UTC day, so alternate-week shows lost rewards | Done: oldest uncredited certified show is credited automatically on Home or Wallet load; one grant per UTC day still applies, the rest wait (no migration) |
 | 1.3 | Founding guests may work any match and any angle during their temporary term; supershow confirm shows its reason | Owner rule 19 Dec. Editor refused title matches, video packages, after-bell attacks, turns, run-ins and tournament bouts | Pending |
 | 1.4 | Right Hand brief shows live risks (readiness concerns, pending offers, expiring contracts) | Brief is built only at the weekly update | Pending |
 | 1.5 | Calendar explains the Year 1 PPV position and links to the annual supershow | Current-year dates are protected by design; recommended-dates button disabled without explanation | Pending |

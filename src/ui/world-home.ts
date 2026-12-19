@@ -178,6 +178,8 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
  let progressedFrom:{year:number;week:number}|null=null;
  let expiredOnScreen:string|null=null;
  let claimingKP=false;
+ // MPR11.8: certified show rewards are credited automatically when Home loads.
+ let kpAutoTried=false,kpCredited="";
  let revealedUpdatesAt:string|null=null;
  const dismissing=new Set<string>();
  let clearing=false,readingUpdates=false;
@@ -833,7 +835,16 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
      " ready for your reveal. All promotions can pursue these free agents.",
      action:port.openLegends,icon:"★",level:"priority"});
    }
-   if(attention?.kpClaimAvailable){
+   if(attention?.kpClaimAvailable&&port.claimWeeklyKP&&!kpAutoTried&&!claimingKP){
+    kpAutoTried=true;claimingKP=true;
+    void port.claimWeeklyKP().then(result=>{
+     if(result.awarded)kpCredited=result.awarded.toLocaleString("en-GB")+" Kayfabe Points credited for your latest certified show.";
+     return load();
+    }).catch(()=>{kpAutoTried=true;}).finally(()=>{claimingKP=false;draw();});
+   }
+   if(kpCredited)items.push({title:"Show reward credited",detail:kpCredited,
+    action:()=>{kpCredited="";port.openKayfabe?.();},icon:"★",level:"priority"});
+   else if(attention?.kpClaimAvailable&&kpAutoTried&&!claimingKP){
     items.push({title:"Claim your latest show reward",detail:
      "Collect the Kayfabe Points earned by your latest show.",
      action:()=>{if(claimingKP)return;
