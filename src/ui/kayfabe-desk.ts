@@ -100,7 +100,7 @@ export function mountKayfabeDesk(root:HTMLElement,port:KayfabePort){
   try{
    const result=await port.claim() as {awarded:number;reason?:string};
    view=await port.load();
-   notice=result.awarded?format(result.awarded)+" earned from a certified show.":
+   notice=result.awarded?format(result.awarded)+" earned from "+((result as {shows?:number}).shows??1)+" certified show"+(((result as {shows?:number}).shows??1)===1?"":"s")+".":
     result.reason??"No new Kayfabe Points available.";
   }catch(e){error=e instanceof Error?e.message:"Points could not be claimed";}
   finally{busy=false;draw();}
@@ -134,13 +134,13 @@ export function mountKayfabeDesk(root:HTMLElement,port:KayfabePort){
   if(view.claim){
    const last=view.claim;
    grant.append(el("strong","","Year "+last.year+" · Week "+last.week),
-    el("p","ppw-kp-muted",last.alreadyClaimed?
-     "Already collected for this completed week.":
-     !last.played?"No completed show by your promotion that week.":
+    el("p","ppw-kp-muted",last.waiting>0&&last.dailyCapReached?
+     "Already claimed today. "+last.waiting+" certified show reward"+(last.waiting===1?" is":"s are")+" kept for tomorrow.":
+     last.waiting>1?last.waiting+" certified show rewards are waiting. Unclaimed rewards keep building up until you claim.":
+     last.waiting===1?"Certified show reward ready. If you forget, it keeps building up until you claim.":
      last.beforeBetaReset?"This show predates your beta KP balance.":
-     last.dailyCapReached?"You have reached today's account-wide limit.":
-     "Certified show reward available."));
-   grant.append(btn("Claim "+format(view.weeklyAward),
+     "Every certified show reward has been claimed."));
+   grant.append(btn("Claim "+format(view.weeklyAward*Math.max(1,last.waiting)),
     ()=>void claim(),busy||!last.eligible));
   }else grant.append(el("p","ppw-kp-muted","Points appear after your first completed, certified show."));
   funds.append(grant);root.append(funds);

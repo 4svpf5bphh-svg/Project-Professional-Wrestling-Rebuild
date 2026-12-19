@@ -176,6 +176,9 @@ test("320px: a match moves through format, both sides, outcome and named crew br
  await expect(review).toContainText("Additional appearance fees · $27,000");
  await expect(review).toContainText("No active rivalry between these opponents");
  await expect(review).toContainText("Performer readiness");
+ // MPR11.8: the brief itself surfaces the condition risk, never "no concerns".
+ await expect(review).toContainText("Samoa Joe is tired and worn down");
+ await expect(review).not.toContainText("No specific booking concerns flagged on this slot.");
  const headings=await review.locator("h4").allTextContents();
  const briefIndex=headings.findIndex(heading=>/· Booking brief$/.test(heading));
  expect(briefIndex).toBeGreaterThanOrEqual(0);

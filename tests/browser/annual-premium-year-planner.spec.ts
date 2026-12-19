@@ -126,11 +126,28 @@ test("ongoing save keeps its original year untouched and opens next-year PPV pla
  });
  await page.goto("/#/calendar");
  await expect(page.getByRole("button",{name:"Year 1",exact:true})).toHaveAttribute("aria-pressed","true");
- await expect(page.getByText(/This year's existing dates stay protected/)).toBeVisible();
+ await expect(page.getByText(/This year's PPV dates are locked now the season has started/)).toBeVisible();
+ await expect(page.getByText(/annual supershow with a rival promotion/)).toBeVisible();
+ await expect(page.getByRole("button",{name:"Use recommended dates"})).toHaveCount(0);
  await expect(page.getByRole("button",{name:"Year 1 week 4 — CWA Premium + CWA Weekly"})).toBeVisible();
  await expect(page.getByRole("button",{name:"Year 1 week 12 — CWA Weekly"})).toBeVisible();
  await page.getByRole("button",{name:"Year 2",exact:true}).click();
  await expect(page.getByText("Suggested for Year 2")).toBeVisible();
  await expect(page.getByRole("button",{name:"Confirm Year 1"})).toHaveCount(0);
  expect(writes).toBe(0);
+});
+
+test("MPR11.8: a founder's protected first year explains when their first PPV arrives",async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.route("**/api/session",r=>r.fulfill({json:session(36)}));
+ await page.route("**/api/card",route=>{
+  const view=calendar(4,false,suggested,36);
+  view.annual.policyStartYear=2;
+  view.annual.years[0]!.events=[];
+  (view.annual.years[1] as {suggested:unknown[]}).suggested=[{seriesId:"premium",week:26,name:"True North"}];
+  return route.fulfill({json:view});
+ });
+ await page.goto("/#/calendar");
+ await expect(page.getByText(/so there is no PPV of your own this year/)).toBeVisible();
+ await expect(page.getByText("True North is your first PPV, in Year 2 Week 26. You can still change Year 2 below.")).toBeVisible();
 });

@@ -22,7 +22,7 @@ import {PRODUCTION_LEVELS,type ProductionLevel} from "../domain/staff-production
 import type {LocalShowVisit,ShowTier,TicketStrategy} from "../domain/legacy-show-economics.js";
 import {commercialCompanyName} from "../domain/commercial-offers.js";
 import {programmeLabelSql} from "./programme-label-sql.js";
-import {exactHumanPartnershipSql} from "./human-promotion-partners.js";
+import {exactHumanPartnershipSql,upcomingSharedSupershowSql,type UpcomingSharedSupershow} from "./human-promotion-partners.js";
 import {validateCreativeOutline,type CreativeWeekOutline}
  from "../domain/creative-outline.js";
 
@@ -75,7 +75,8 @@ export interface PlannerView {
  activeProgrammes:ActiveProgrammeOutline[];homeMarketId:string|null;eventPosterStyle?:string|null;broadcastPackage?:string|null;
  venues:PlannerVenue[];weeks:PlannerWeek[];venuePressure:PlannerVenuePressure[];
  broadcastSlot:BroadcastPlannerSlot|null;
- sharedEvent?:{name:string;status:"NEGOTIATING"|"SUBMITTED"};
+ /** Next agreed joint supershow, this week or later (MPR11.8). */
+ sharedEvent?:UpcomingSharedSupershow;
  eventFinance?:{tier:ShowTier;mediaReach:number;commercialSupport?:number;recentPremiumWeeks?:number[];
   recentLocalShows?:LocalShowVisit[]};
 }
@@ -150,13 +151,7 @@ async function owner(tx:SqlRows,s:PlannerScope,includeSharedEvent=false):Promise
      AND d.kind='BROADCAST' AND d.status='ACTIVE'
      AND d.end_week_index >= (w.year-1)*52+w.week-1
     ORDER BY d.end_week_index DESC LIMIT 1) AS broadcast_slot,
-   ${includeSharedEvent?`(SELECT jsonb_build_object('name',j.name,'status',j.status)
-    FROM ppw_shared_supershows j
-    WHERE j.world_id=w.world_id AND j.year=w.year AND j.week=w.week
-     AND j.status IN ('NEGOTIATING','SUBMITTED')
-     AND (j.promotion_a=p.promotion_id AND j.manager_a=$3
-       OR j.promotion_b=p.promotion_id AND j.manager_b=$3)
-     AND ${exactHumanPartnershipSql("j")} LIMIT 1) AS shared_event,`:""}
+   ${includeSharedEvent?`${upcomingSharedSupershowSql("w.world_id","p.promotion_id","$3","w.year","w.week")} AS shared_event,`:""}
    (SELECT coalesce(jsonb_agg(jsonb_build_object('year',pplan.year,
     'events',pplan.events,'tierAtCommit',pplan.tier_at_commit,
     'confirmedWeekIndex',pplan.confirmed_week_index) ORDER BY pplan.year),'[]'::jsonb)

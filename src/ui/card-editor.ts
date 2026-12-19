@@ -3057,6 +3057,33 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
       brief.append(airtime);
       const staff=slotNotes(slotId);
       const rh=activeRightHandCharacter(view.rightHand);
+      const slotLiveRisks=(match:typeof m,angle:typeof segment)=>{
+       const risks:{level:"watch"|"action";title:string;message:string}[]=[];
+       if(match&&match.format==="SINGLES"){
+        const snapshots=new Map<string,ConditionSnapshot>();
+        for(const [id,person] of roster)snapshots.set(id,{inRingQuality:person.inRingQuality??null,
+         matchCraft:person.matchCraft??null,presentation:person.presentation??null,
+         stamina:person.stamina??null,safety:person.safety??null,
+         fatigue:person.fatigue??null,wear:person.wear??null});
+        for(const report of bookedStyleReadiness(match,snapshots).reports){
+         if(report.status==="COMFORTABLE")continue;
+         const name=roster.get(report.personId)?.name??report.personId;
+         risks.push({level:report.status==="CONCERNED"?"watch":"action",
+          title:name+(report.status==="CONCERNED"?" has concerns about this match":" is likely to refuse this match"),
+          message:(report.reasons.length?report.reasons.map(nice).join(" · ")+". ":"")+
+           "Change the style, length or opponent, or expect a weaker performance."});
+        }
+       }
+       const ids=[...new Set(match?assignedIds(match):angle?[...angle.actors,...angle.targets].map(p=>p.personId):[])];
+       for(const id of ids){
+        const p=roster.get(id);
+        if(!p)continue;
+        const tired=typeof p.fatigue==="number"&&p.fatigue>=65,worn=typeof p.wear==="number"&&p.wear>=72;
+        if(tired||worn)risks.push({level:"watch",title:(p.name??id)+" is "+(tired&&worn?"tired and worn down":tired?"tired":"worn down"),
+         message:"High "+(tired&&worn?"fatigue and wear":tired?"fatigue":"wear")+" raises the injury risk and can drag the match down."});
+       }
+       return risks;
+      };
       brief.append(el("h4","",rightHandLabel(rh,"Booking brief")));
       if(staff.length){
        for(const finding of staff){
@@ -3070,7 +3097,18 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
          el("p","",finding.message));
         brief.append(item);
        }
-      }else brief.append(el("p","ppw-guide-reviewed-clear",
+      }
+      // MPR11.8: the Right Hand brief must not say "no concerns" while the
+      // readiness or condition readings below raise them.
+      const liveRisks=slotLiveRisks(m,segment);
+      for(const risk of liveRisks){
+       const item=el("div","ppw-guide-review-note");
+       item.dataset.level=risk.level;
+       item.append(el("span","",rightHandLabel(rh,"Right Hand")),
+        el("strong","",risk.title),el("p","",risk.message));
+       brief.append(item);
+      }
+      if(!staff.length&&!liveRisks.length)brief.append(el("p","ppw-guide-reviewed-clear",
        "No specific booking concerns flagged on this slot."));
       // Keep the direct fix next to its staff diagnosis, above the statistics.
       const decision=bookingChoicePanel(slotId);

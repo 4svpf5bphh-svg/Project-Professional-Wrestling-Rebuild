@@ -98,3 +98,12 @@ test("MPR3 consent and programme errors map to safe stable codes without leaking
  assert.equal(deskErrorCode("SELECT * FROM ppw_programmes WHERE secret='x'","planProgrammeFinale"),null);
 });
 
+
+test("MPR11.8: supershow confirm and loan-guest refusals name the missing step",async()=>{
+ const {deskErrorCode,deskErrorMessage}=await import("../src/web/card-error-feedback.js");
+ assert.equal(deskErrorCode("Share at least one match each and approve every partner match before confirming the card","sharedSupershowAction"),"SHARED_APPROVAL");
+ assert.equal(deskErrorCode("Request all required wrestler approvals by sharing the exact match again; a refusal requires a different script","sharedSupershowAction"),"SHARED_CONSENT");
+ assert.match(deskErrorMessage("SHARED_APPROVAL")!,/approve every partner match/);
+ assert.equal(bookingErrorCode("Guest dates support non-title matches and promotional angles. After-bell attacks, turns, run-ins and tournament bouts require other rights."),"GUEST_CONTENT");
+ assert.match(bookingErrorMessage("GUEST_CONTENT")!,/on loan/);
+});

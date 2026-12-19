@@ -36,6 +36,8 @@ export interface CalendarPort{
   year:number;confirmed:boolean;events:AnnualPremiumEvent[];
   suggested:AnnualPremiumEvent[]}[]};
  weeks:{year:number;week:number;offset:number;shows:ShowSeries[]}[];
+ /** MPR11.8: next agreed joint supershow. */
+ sharedSupershow?:{name:string;status:"NEGOTIATING"|"SUBMITTED";year:number;week:number;partnerName:string|null}|null;
  worldWeeks?:{year:number;week:number;offset:number;events:{
  promotionId:string;promotionName:string;seriesId:string;name:string;
  role:ShowRole;eventType:string;importance:number}[]}[]}>;
@@ -377,9 +379,24 @@ export function mountWorldCalendar(root:HTMLElement,port:CalendarPort,back:()=>v
     weekIndex:weekIndex(data.year,data.week),items:[{category:"VENUE",id:"annual-ppv",
      title:"Annual PPV guidance",copy,detail}]},"Annual PPV planning");
   }
-  if(lockedCurrent)rootSection.append(node("p",
-   "This year's existing dates stay protected. Plan next year before the season begins.",
-   "ppw-calendar-year-notice"));
+  if(lockedCurrent){
+   // MPR11.8: explain the protected year in plain terms, including when the
+   // first own PPV arrives and what the big event is this year.
+   const nextYear=chosen.year+1;
+   const next=[...yearEvents(nextYear)].sort((a,b)=>a.week-b.week)[0];
+   const nextName=next?(next.name??data.series.find(x=>x.seriesId===next.seriesId)?.name??"Your first PPV"):null;
+   const supershow=data.sharedSupershow&&data.sharedSupershow.year===chosen.year?data.sharedSupershow:null;
+   const lines=[events.length?
+    "This year's PPV dates are locked now the season has started.":
+    "Year "+chosen.year+"'s calendar locked when the season started, so there is no PPV of your own this year.",
+    nextName?nextName+" is your first PPV, in Year "+nextYear+" Week "+next!.week+". You can still change Year "+nextYear+" below.":
+     "Plan Year "+nextYear+"'s PPVs below before that season begins.",
+    supershow?"This year's big event is your annual supershow, "+supershow.name+", in Week "+supershow.week+".":
+     "This year, your big event is the annual supershow with a rival promotion. Propose it in Promoter Relations."];
+   const notice=node("div","","ppw-calendar-year-notice ppw-calendar-protected-explainer");
+   for(const line of lines)notice.append(node("p",line));
+   rootSection.append(notice);
+  }
   else if(!chosen.confirmed)rootSection.append(node("p",
    "Suggested dates are not live yet. Choose your show weeks and confirm the year. Match cards and venues come later.",
    "ppw-calendar-year-notice"));
@@ -453,7 +470,19 @@ export function mountWorldCalendar(root:HTMLElement,port:CalendarPort,back:()=>v
    focusHead.append(node("strong","YEAR "+chosen.year+" · WEEK "+focusWeek),
     ...(offset===0?[node("span","THIS WEEK","ppw-calendar-now")]:[]));
    focus.append(focusHead);
-   if(!items.length)focus.append(node("p","Off week · no television or PPV due.",
+   // MPR11.8: the agreed joint supershow sits in its own week on the Calendar.
+   const supershow=data.sharedSupershow&&data.sharedSupershow.year===chosen.year&&
+    data.sharedSupershow.week===focusWeek?data.sharedSupershow:null;
+   if(supershow){
+    const line=node("div","","ppw-calendar-week-focus-event ppw-calendar-week-focus-ppv");
+    line.dataset.eventType="SHARED_SUPERSHOW";
+    line.append(node("span","ANNUAL SUPERSHOW","ppw-calendar-week-focus-kind"),
+     node("strong",supershow.name,"ppw-calendar-week-focus-title"),
+     node("small",(supershow.partnerName?"Joint card with "+supershow.partnerName+" · ":"")+
+      (supershow.status==="SUBMITTED"?"Card submitted":"Both managers confirm the card")));
+    focus.append(line);
+   }
+   if(!items.length&&!supershow)focus.append(node("p","Off week · no television or PPV due.",
     "ppw-calendar-week-focus-empty"));
    for(const item of items){
     const line=node("div","",
@@ -599,7 +628,7 @@ export function mountWorldCalendar(root:HTMLElement,port:CalendarPort,back:()=>v
   }
   if(port.saveAnnual){
    const actions=node("div","","ppw-calendar-year-actions");
-   actions.append(button("Use recommended dates",()=>{
+   if(!lockedCurrent)actions.append(button("Use recommended dates",()=>{
     yearlyDrafts.set(chosen.year,[...chosen.suggested]);yearActiveWeek=null;
     pendingYear=null;error="";render();
    },!canEdit));

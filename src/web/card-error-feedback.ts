@@ -8,7 +8,7 @@ const messages:Readonly<Record<BookingErrorCode,string>>={
  DEADLINE:"The booking deadline has passed. Your show is now read-only.",
  GUEST_SCHEDULE:"A wrestler has a confirmed booking or needs a travel day. Choose another date or replace them in the card.",
  GUEST_DATES:"The guest agreement is unavailable or all its dates are used or reserved. Change the card or release a previously confirmed date.",
- GUEST_CONTENT:"The founding guest agreement covers live non-title matches and promotional angles. Choose eligible content or replace the guest.",
+ GUEST_CONTENT:"Talent on loan can work non-title matches and promotional angles. After-bell attacks, turns, run-ins and tournament bouts need an invasion agreement. Change the segment or replace them.",
  SCHEDULE:"This show conflicts with its calendar or an existing booking. Refresh Planner and review the week.",
  VENUE:"That venue or market is unavailable for this show. Choose another location or day.",
  TALENT:"One of your selected wrestlers is unavailable, out of dates or not eligible. Review the roster and booking card.",
@@ -76,7 +76,7 @@ export type DeskErrorCode="CHALLENGE_PREPARATION"|"CHALLENGE_UNAVAILABLE"|"CONTR
  "FAVOUR_UNAVAILABLE"|"FAVOUR_FINAL"|"RENEWAL_ARRANGED"|"RENEWAL_VETO"|"RENEWAL_MANUAL"|"CONTRACT_EXPIRED"|"STORY_CHANGED"|
  "OFFER_PENDING"|"OFFER_OVERLAP"|"OFFER_MINIMUM"|"OFFER_START"|
  "OFFER_CAPACITY"|"OFFER_TERMS"|"RENEWAL_SOURCE"|"CAREER_PROJECT"|
- "SHARED_COST"|"SHARED_CARD"|"TALENT_PACT_TERMS"|"MEDIA_PLAY_LIMIT"|"MEDIA_PLAY_EVIDENCE"|
+ "SHARED_COST"|"SHARED_CARD"|"SHARED_APPROVAL"|"SHARED_CONSENT"|"TALENT_PACT_TERMS"|"MEDIA_PLAY_LIMIT"|"MEDIA_PLAY_EVIDENCE"|
  "TOURNAMENT_SHARED_ENTRANT"|"TAG_TEAM_TITLE"|"TAG_TEAM_TOURNAMENT"|"TAG_TEAM_SUBMITTED"|"TAG_TEAM_CONTROL"|
  "PROGRAMME_ACTION"|"PROGRAMME_CLOSED"|"PROGRAMME_ACCESS"|"PROMOTER_TOPIC"|"PROMOTER_PENDING"|"PROMOTER_CLOSED";
 export function deskErrorCode(message:string,method:string):DeskErrorCode|null{
@@ -119,6 +119,9 @@ export function deskErrorCode(message:string,method:string):DeskErrorCode|null{
   if(/^Only the controlling promotion/.test(message))return "TAG_TEAM_CONTROL";
  }
  if(method==="sharedSupershowAction"){
+  // MPR11.8: name the exact step still missing before a joint confirm.
+  if(/approve every partner match before confirming/i.test(message))return "SHARED_APPROVAL";
+  if(/required wrestler approvals|refusal requires a different script/i.test(message))return "SHARED_CONSENT";
   if(/budget|funds|combined cost/i.test(message))return "SHARED_COST";
   if(/choose one of your|wrestler|shared match|running order|confirmin|title.*eligible/i.test(message))return "SHARED_CARD";
  }
@@ -170,6 +173,8 @@ export function deskErrorMessage(code:unknown):string|null{
   RENEWAL_SOURCE:"The current agreement is no longer eligible for renewal. Refresh Contract Desk and review the wrestler's latest contract.",
   CAREER_PROJECT:"Check the wrestler’s current deal, your three available project slots and the chosen veteran’s roster availability.",
   SHARED_COST:"Review the combined budget, venue and appearance fees. Both promotions must be able to pay their shares.",
+  SHARED_APPROVAL:"Not ready to confirm yet. Each promotion must share at least one match, and both managers must approve every partner match first.",
+  SHARED_CONSENT:"A wrestler on a shared match has not given their creative approval. Share the exact match again to ask, or change the script if they refused.",
   SHARED_CARD:"Review the shared participants, finish, title and running order. Both managers must approve the exact card.",
   TALENT_PACT_TERMS:"Check the wrestler’s signed availability and the duration. A one-way loan needs a fee.",
   MEDIA_PLAY_LIMIT:"Review your current media play or wait for the open promise to settle.",

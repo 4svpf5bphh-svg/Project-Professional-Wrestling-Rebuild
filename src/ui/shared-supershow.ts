@@ -257,7 +257,9 @@ export function mountSharedSupershow(root:HTMLElement,port:SharedSupershowPort){
  }
  function render(){
   root.replaceChildren(el("h3","Annual supershow"));
-  if(error){const message=el("p",error);message.setAttribute("role","status");root.append(message);}
+  if(error){const message=el("p",error);message.setAttribute("role","status");root.append(message);
+   // MPR11.8: the confirm button sits far below; bring the reason into view.
+   queueMicrotask(()=>message.scrollIntoView?.({block:"center"}));}
   if(!view){root.append(busy?el("p","Opening supershow…"):button("Retry",()=>void start()));return;}
   const e=view.event;
   if((view.partners?.length??0)>1&&(!e||e.status==="CANCELLED")&&!terms){

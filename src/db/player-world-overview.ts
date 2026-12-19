@@ -1,6 +1,7 @@
 import type {RivalryTrophyProgress} from "../domain/promoter-achievements.js";
 import {guidancePreferencesSql} from "./right-hand-guidance.js";
-import {kpPublicationEligibleSql} from "./kayfabe-points.js";
+import {kpUnclaimedWeeksSql} from "./kayfabe-points.js";
+import {upcomingSharedSupershowSql,type UpcomingSharedSupershow} from "./human-promotion-partners.js";
 import type {GuidancePreferences} from "../domain/right-hand-guidance.js";
 import type {OpeningReport,OpeningStory} from "./opening-night.js";
 import {humanCalendarOffWeekSql} from "./premium-only-week.js";
@@ -62,6 +63,8 @@ export interface PlayerWorldOverview {
    nextShow?:{year:number;week:number;showName:string;ready:boolean;status:string}|null;
    upcomingShows?:HomeUpcomingShow[];
    regularShowDue?:{format:"TV"|"LIVE"}|null;
+   /** Next agreed joint supershow, this week or later (MPR11.8). */
+   sharedSupershow?:UpcomingSharedSupershow|null;
    latestShow?:{year:number;week:number;showName:string;crowdResponse:number}|null;
    latestShows?:HomeCompletedShow[];
    weeklyRecap?:WeeklyRecap;
@@ -134,7 +137,7 @@ export async function readPlayerWorldOverview(
    kp_claim_available:boolean|null;unseen_legends:number|null;
    standing:unknown;upcoming_shows:HomeUpcomingShow[]|null;latest_shows:unknown;flagship_name:string|null;
    office:{development?:OfficeCareerProject;medical?:OfficeMedicalHold;programme?:OfficeProgramme;
-    promise?:OfficePromise;sharedWeekReadiness?:SharedWeekReadiness[];sharedDarkRecovery?:true;
+    promise?:OfficePromise;sharedWeekReadiness?:SharedWeekReadiness[];sharedDarkRecovery?:true;sharedSupershow?:UpcomingSharedSupershow;
     marketResults?:MarketResultNotice[];guidance?:GuidancePreferences}|null;
    cp:PromotionCompetitionCard|null;weekly_recap:WeeklyRecap|null;right_hand:RightHandRow|null;
   }>(`
@@ -228,6 +231,7 @@ export async function readPlayerWorldOverview(
     dashboard.standing,dashboard.upcoming_shows,dashboard.latest_shows,dashboard.flagship_name,recap.recap AS weekly_recap,
     (SELECT jsonb_object_agg(key,value) FROM jsonb_each(
      coalesce(to_jsonb(office),'{}'::jsonb)||jsonb_build_object(
+      'sharedSupershow',CASE WHEN owned.promotion_id IS NOT NULL THEN ${upcomingSharedSupershowSql("w.world_id","owned.promotion_id","$2","w.year","w.week")} END,
       'sharedWeekReadiness',CASE WHEN m.status='ACTIVE' AND owned.promotion_id IS NOT NULL THEN (
        SELECT jsonb_agg(to_jsonb(recovery_row)) FROM (
         ${sharedWeekReadinessSql("w.world_id","w.year","w.week","$2","w.phase='RESOLVING'")}
@@ -1050,20 +1054,8 @@ export async function readPlayerWorldOverview(
    ) public_news ON owned.promotion_id IS NOT NULL
    LEFT JOIN LATERAL (
     SELECT EXISTS (
-     SELECT 1 FROM (
-      SELECT n.year,n.week,n.published_at FROM ppw_world_news_weeks n
-      WHERE n.world_id=w.world_id
-      ORDER BY n.year DESC,n.week DESC LIMIT 1
-     ) last_week
-     WHERE ${kpPublicationEligibleSql("last_week","$2")} AND EXISTS (
-      SELECT 1 FROM ppw_completed_shows c
-      WHERE c.world_id=w.world_id AND c.promotion_id=owned.promotion_id
-       AND c.year=last_week.year AND c.week=last_week.week
-     ) AND NOT EXISTS (
-      SELECT 1 FROM ppw_kp_week_grants g
-      WHERE g.player_id=$2 AND g.world_id=w.world_id
-       AND g.year=last_week.year AND g.week=last_week.week
-     ) AND NOT EXISTS (
+     SELECT 1 FROM (${kpUnclaimedWeeksSql("w.world_id","owned.promotion_id","$2")}) waiting_week
+     WHERE NOT EXISTS (
       SELECT 1 FROM ppw_kp_week_grants g
       WHERE g.player_id=$2 AND g.credited_on=timezone('utc',now())::date
      )
@@ -1191,6 +1183,7 @@ export async function readPlayerWorldOverview(
     nextShow:next?{year:next.year,week:next.week,showName:next.showName,
      ready:next.ready,status:next.status}:null,
     upcomingShows,regularShowDue:x.regular_due?{format:x.regular_due}:null,
+    sharedSupershow:x.office?.sharedSupershow??null,
     latestShow:last?{year:last.year,week:last.week,showName:last.showName,
      crowdResponse:last.crowdResponse}:null,
     latestShows,...(x.weekly_recap?{weeklyRecap:x.weekly_recap}:{}),flagshipName:x.flagship_name??null,
