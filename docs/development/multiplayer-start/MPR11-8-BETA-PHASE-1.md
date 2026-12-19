@@ -40,5 +40,6 @@ Per item: targeted unit tests, disposable PostgreSQL 16 tests where the database
 ## Progress log
 
 - 19 Dec: branch created, brief written.
+- 19 Dec: hosted CI applies migrations by explicit list; extended its `025[1-8]` glob to `025[1-9]` so 0259 is applied (and rehearsed twice). Only remaining hosted failure was `kayfabe-backlog-postgres` without 0259.
 - 19 Dec: all eight items done. Verification on the branch: `npm run typecheck` pass; `npm test` 1,611 pass / 0 fail / 334 DB-gated skips; `npm run test:postgres` on a fresh disposable PG16 with all 259 migrations 340/340 pass; Playwright Chromium (390px default, 320px specs) 518 pass, 75 skipped, 8 fail only because the container lacks the ffmpeg video binary (phase32 legend reveal recordings, unrelated). Hosted workflows run on PR #209.
 - 19 Dec: 1.2 done (owner then chose manual claim with accrual over auto-credit; reworked). 1.1 done. Tests: `kayfabe-backlog-postgres`, `shared-supershow-visibility-postgres`, existing KP, overview, home attention, calendar, planner and mobile budget tests pass on disposable PG16.
