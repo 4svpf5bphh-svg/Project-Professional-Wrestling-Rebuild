@@ -1,0 +1,15 @@
+192 decoded frames, 24 fps, all adjacent frames differ
+Strongest frame differences [112, 113, 66, 34, 92, 162, 124]
+Chromium 156.0.8078.79
+PERF 390 cold 603232 704
+PERF 390 warm 600 216
+PERF 1366 cold 621954 772
+PERF 1366 warm 600 152
+LENS 1366 46 fps at 1152 px Drag across the arena to move the lens. This view has a limited range.
+PASS 1366 768 standard
+LENS 390 Off Drag across the arena to move the lens. This view has a limited range.
+PASS 390 844 reduced motion
+PASS 320 568 standard
+PASS 430 932 standard
+PASS 844 390 standard
+PASS fallback

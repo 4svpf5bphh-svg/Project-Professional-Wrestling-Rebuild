@@ -1,0 +1,31 @@
+PPW | THE MERIDIAN
+Arena Pulse visual laboratory
+
+The arena design, lighting, ring, event artwork and camera work were built for this experiment. Crown Pro and Atlas Wrestling are PPW promotion examples from src/domain/show-calendar.ts. The event title Ignition and the typographic marks are illustrative. No wrestler likenesses, broadcast footage or commercial game assets are used.
+
+MakeHuman community • HM08 base mesh
+Copyright 2020 Data Collection AB, Joel Palmius and Jonas Hauquier.
+https://github.com/makehumancommunity/makehuman/blob/master/makehuman/data/3dobjs/base.obj
+CC0 1.0, as stated in the source file header. The body group was decimated, clothed, posed and instanced as spectators.
+
+Microsoft • Sheen Cloth, 2020
+https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/SheenCloth
+CC0 1.0. Technical fabric normal and packed occlusion, roughness and metallic maps applied to the apron. The green channel drives roughness.
+
+Wayfair, LLC • Eric Chadwick • Sheen Chair, 2020
+https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/SheenChair
+CC0 1.0. The fabric normal map is tiled and layered with a wrinkle texture on the canvas.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Godot Third Person Shooter Demo • metal surface maps
+Copyright 2018 Juan Linietsky and Fernando Miguel Calabró.
+https://github.com/godotengine/tps-demo/tree/a82f15448e9b015440d3bbdf5e10801b260c4e9f/level/textures/structure
+https://github.com/godotengine/tps-demo/blob/a82f15448e9b015440d3bbdf5e10801b260c4e9f/LICENSE.md
+CC BY 3.0 • https://creativecommons.org/licenses/by/3.0/
+The normal and ORM maps of tile_default_metal and tile_anti_slip_metal were rescaled in UV space and incorporated into custom steel and tread materials for the entrance ramp and stairs. The source project credits GameTextures.com for contributing original Substance Painter materials.
+
+Anton • Copyright 2020 The Anton Project Authors
+https://github.com/google/fonts/tree/main/ofl/anton
+SIL Open Font License 1.1. An original TTF and a web subset are used. See OFL.txt.
+
+Rendered with Blender Cycles and Intel Open Image Denoise. Delivery uses static images, local JavaScript and silent AVC video. No gameplay services are contacted.

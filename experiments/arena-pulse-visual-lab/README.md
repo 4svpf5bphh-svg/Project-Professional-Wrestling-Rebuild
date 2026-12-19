@@ -1,45 +1,40 @@
-# Arena Pulse V6
+# Arena Pulse · The Meridian
 
-[Broadcast review and integration plan](V6.md) · [Mobile and desktop gallery](v6-evidence/README.md) · [Standalone ZIP](preview/arena-pulse-v6.zip)
+[Open the standalone laboratory](https://ppw-arena-pulse-lab.vercel.app) · [Watch the eight-second intro](preview/public/media/intro.mp4) · [Full-size stills](renders/) · [Editable scene](studio/Meridian.blend) · [Animated scene](studio/Travelling.blend)
 
-Extract and serve the root over HTTP. Start in **Ringside**, then try **House style**, **Book**, **Tapes** and the **Reaction guide**. V6 is a standalone candidate. V1–V5 remain available under the V5 archive. The release notes below record their original handovers.
+![The Meridian from the house camera](preview/public/media/House.webp)
 
-# Arena Pulse V5
+## Try it
 
-[Review notes and measurements](V5.md) · [Arena, game and results comparisons](v5-evidence/README.md) · [Static ZIP](preview/arena-pulse-v5.zip)
+Select a thumbnail, use the arrow keys or swipe. The frame icon hides the controls and fits the entire image. Portrait opens on the symmetrical stage shot so the whole event title stays in view. Landscape opens on the wide shot. **Play intro** requests the silent film only on demand. Closing it returns to the selected camera.
 
-Serve the extracted root over HTTP. Try **Arena Studio**, **Event Planner** and **Watch Show**. The ZIP carries V1–V4 unchanged. V5 has not been deployed. The earlier release notes below describe their original handovers.
+**Brand studio** changes the video wall, towers, ring apron, canvas and smaller placements on the center-stage view. Try Crown Pro's Coronation, Atlas Wrestling's World Collision or PPW's Ignition. **My promotion** builds a monogram from a typed name. The title and lighting controls are independent. Edits stay in the browser and do not change the film. The artwork masks preserve the original occlusions. Gold, blue and violet light treatments are color remaps. They do not recompute indirect lighting.
 
-# Arena Pulse V4
+**Live lens** turns that same shot into a shallow WebGL 2 scene. Drag to move. Animated light and screen effects stop below 12 fps and start paused for reduced motion. The rendered gallery, video and still branding do not require WebGL. Performance and credits are behind the information icon.
 
-[Review the Blender arena experiment](V4.md) · [Matched images](v4-evidence/README.md) · [Static ZIP](preview/arena-pulse-v4.zip) · [Rebuild and verify](v4/BUILD.md)
+## Production assessment
 
-Extract the ZIP and serve the directory containing index.html over HTTP. The lab opens on The Meridian. Try **Compare crowds**, then the three entrance production levels. V1, V2 and V3 remain available in the archive. This candidate has not been deployed.
+Use a small set of shared, pre-rendered plates for PPW. A blank finish and registration map per customisable camera let different promotions reuse the same scene. Restrict the movie to explicit playback and cache media. This approach adds storage and bandwidth but no runtime rendering worker, API key, database query or third-party script. The lab is static. The released game and all live PPW state are outside its scope.
 
-# Arena Pulse V3
+The costliest parts to improve are the people and temporal detail. The stage, illuminated mat, rigging and multi-level seating hold up best at broadcast distances. The front rows still show repeated poses, simple hair, joints and clothing. Some fans and accessories intersect. The arena has no in-ring performers or broadcast crew. Fine fabric, thin rails and distant faces can soften or shimmer at the motion sample budget. The intro mixes two fully rendered camera moves with four animated optical reframings. Most light beams and air scatter use depth-aware compositing. This is a visual experiment below the finish of a current big-budget console production.
 
-[Review guide and measurements](V3.md) · [Comparison gallery](v3-evidence/README.md) · [Static ZIP](preview/arena-pulse-v3.zip) · [Portable V3 HTML](preview/arena-pulse-v3.html)
+The main production risk of the lens experiment is view-dependent distortion. It starts from a single observed surface per pixel. Foreground ropes, phone lights and truss edges can stretch. Device speed also varies substantially. Keep the gallery as the primary experience pending real iPhone testing. See [measurements](evidence/REPORT.md).
 
-Open the extracted site at its root. Choose **Open PPW** to compare game screens or **Watch show** to start the seven-segment broadcast. The original labs remain below.
+## Visual review
 
-# Arena Pulse Visual Experience Lab V2
+The previous laboratory used layered sets and photographic crowd cards. The replacement has a single continuous 3D set, including the views behind the ramp and above the ring. The creative reference points were the separation of mat and spectators in this [WWE 2K24 gameplay still](https://en.wikipedia.org/wiki/File:WWE_2K24_(gameplay_screenshot).jpg) and the luminous screens, atmospheric falloff and fixture highlights in this [arena photograph](https://commons.wikimedia.org/wiki/File:Randy_Orton_Entrance_Raw_08-19-24.jpg). Neither image is bundled. The hard camera is wider than the gameplay still to show the whole unoccupied ring. Stylised shafts are more prominent than in the live photograph, and the crowd has less facial and wardrobe detail.
 
-Download [the single-file V2 lab](preview/arena-pulse-v2.html) with GitHub’s **Download raw file** button. Save it and open it in a browser that runs local HTML. The [standalone static package](preview/arena-pulse-v2.zip) is the delivery for the isolated Vercel project.
+The first tests put the hard camera platform in the center sightline. Moving it to the side cleared both stage and mat views. The ramp was intersecting its supports and looked stepped. The supports now sit entirely below the tread. The second pass also reduced hot phone screens, softened the nearest walkout spectators, moved the wide camera below the hanging array and pulled back the detail camera to keep the branded pad intact. A final diffraction pass limits the flare to clipped lights.
 
-## Compare the two versions
+[Build and editing instructions](studio/README.md) · [Asset credits](preview/public/credits.txt) · [Full permissions record](studio/SOURCES.md)
 
-Start in **Broadcast Studio**. Pick the world championship, switch to Cinematic PPV, and tap **Compare with V1**. The switch keeps your match, styling selections and current replay beat. Replay pauses so you can compare the shot. **Return to V2** brings back the new composition. The unmodified [original offline build](preview/arena-pulse-offline.html) also remains available.
+## Local and hosted use
 
-In **Watch Show**, play from the start or tap a segment. The grudge match, surprise appearance and championship finale are the most useful sequence to watch together. In **Arena Builder**, use the same camera, lighting, attendance and venue for both renderers. Run each test to completion with the tab in front. Change visual quality in **Settings**. Reduced motion suppresses timed camera movement.
+From this directory run the following commands. The second starts its own temporary local server for browser checks.
 
-[Comparison gallery](v2-evidence/README.md) · [Creative and technical assessment](V2.md) · [Original assessment](ASSESSMENT.md)
+```sh
+python -m http.server 4173 --bind 127.0.0.1 --directory preview/public
+python verify.py ui film perf
+```
 
-## Build and test
-
-From this directory with the repository’s development tools installed, run `npm ci` for the lab-local Three.js dependency and `node build.mjs`. The build uses esbuild from the repository’s Vite toolchain. It creates the site at `dist/index.html`, adjacent media, plates, renderer and licences, and the optional portable file at `dist/arena-pulse-v2.html`. The Three.js module is loaded on demand. The standalone HTML embeds the module and all images.
-
-Run `node verify.mjs` with Playwright Chromium installed. Set `LAB_CHROMIUM` to use an available system executable. Set `LAB_CAPTURE=1` for images in `dist/evidence`. `LAB_WEBKIT=1` adds a Playwright WebKit run when installed. The committed WebP camera plates allow normal builds without GPU access. To regenerate them after changing geometry, run `node bake.mjs` with a WebGL2-capable Chromium and the repository's Sharp dependency. Barlow Condensed uses the SIL Open Font License. Three.js uses MIT.
-
-## Isolated preview handoff
-
-After separate authorization, extract the V2 ZIP and use its root as static output in the existing isolated preview project. The archive contains only the site and licences. Serve JavaScript with a JavaScript MIME type. Revalidate the HTML, module and stable media paths on release. A short cache lifetime and ETags allow repeat visits to reuse unchanged assets. The lab needs no secrets, functions, database or authentication configuration. Check playback, full-screen availability, audio unlocking and thermal behavior on the target iPhone.
+Use Python Playwright with Chromium. Set CHROMIUM to override /usr/bin/chromium. The performance run uses a shaped loopback connection. Only preview/public is served. Blender sources, master PNGs and test captures stay outside the web payload. Vercel targets the existing isolated lab project with root experiments/arena-pulse-visual-lab/preview. Automatic Git deployment remains disabled. The old implementation is preserved in [the recovery commit](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/commit/714e40896081c983f63efa2783f89f1d3bfe523c), tagged arena-pulse/pre-meridian-714e4089.

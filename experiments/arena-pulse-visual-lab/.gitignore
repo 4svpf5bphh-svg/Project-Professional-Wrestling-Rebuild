@@ -1,1 +1,8 @@
-/dist/
+/masters/
+/clean/
+/travel/
+/cut/
+/frames/
+/studio/blank/
+*.blend1
+__pycache__/

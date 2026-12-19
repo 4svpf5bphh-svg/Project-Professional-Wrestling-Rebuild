@@ -1,0 +1,14 @@
+{
+  "fileBytes": 4373814,
+  "frames": 192,
+  "fps": 24,
+  "cutFramesZeroBased": [
+    34,
+    66,
+    92,
+    124,
+    162
+  ],
+  "minFrameDifference8bit": 1.608,
+  "maxFrameDifference8bit": 71.16
+}

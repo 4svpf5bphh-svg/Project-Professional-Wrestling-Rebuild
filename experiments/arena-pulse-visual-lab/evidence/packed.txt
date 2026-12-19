@@ -1,0 +1,6 @@
+CHECK {"file": "Meridian.blend", "images": 12, "missing": [], "cameras": ["House", "Hard", "Floor", "Walkout", "Detail", "Grid", "Main"], "fans": 10361, "production": "CYCLES", "timeline": 250}
+CHECK {"file": "Travelling.blend", "images": 12, "missing": [], "cameras": ["Sweep", "Dolly", "House", "Hard", "Floor", "Walkout", "Detail", "Grid", "Main"], "fans": 10361, "production": "CYCLES", "timeline": 64}
+CAMERA 1 Sweep [-11.8, -18.7, 8.6]
+CAMERA 32 Sweep [-8.24, -17.7, 6.7]
+CAMERA 33 Dolly [-2.57, -6.44, 1.41]
+CAMERA 64 Dolly [-0.88, -6.32, 1.71]

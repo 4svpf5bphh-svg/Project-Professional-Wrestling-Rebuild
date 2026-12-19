@@ -1,4 +1,0 @@
-numpy==2.3.5
-oidn==0.2.1
-Pillow==13.0.0
-playwright==1.62.0
