@@ -17,8 +17,14 @@ Phase 3 adds migration **0260** (additive: widens the year-end honours category 
 | 3.1a | One own PPV in Year 1 | Done (4ceb74f4): a season that began without a plan allows one own PPV, Week 27–52 with four weeks' notice. Calendar explainer form. Postgres: late-own-ppv; browser: annual-premium-year-planner |
 | 3.1b | PPV of the Year, Promoter of the Year | Done (e6872c09, migration 0260): best-crowd certified premium event; best player-run promotion (subject is the promotion, never the player id). Postgres: world-honours; browser: world-honours |
 | 3.1c | PPV build-up | Done (516b809c): Home countdown from four weeks out with the go-home week called out; Planner marks the go-home show. Overview read only, no extra query. Postgres: late-own-ppv; browser: playtest-shell-journey, six-week-production-board |
-| 3.4–3.8 | Ratings, Wire, Right Hand follow-ups, backstage, rivals, roster balance | Pending |
+| 3.4a | The Wire covers player promotions | Done (f2822fe0): "Who won the week?" leads the edition when two or more player promotions ran certified shows (public crowd + stars); a player promotion otherwise left out gets a spotlight. Unit: human-week-news; full test:postgres |
+| 3.4b | TV ratings move with the show | Done (77216495). Owner chose 19 Dec "Yes, average stays the same". Regular TV rating × form multiplier (±35%): tonight's stars and crowd vs the promotion's own last six certified shows, plus last week's momentum. Own-form centring keeps average rating and sponsor income. Delegated two-player world: 0.110 flat → 0.10–0.15. Unit: tv-show-form |
+| 3.5a | Adviser priorities | Done (fb219021): after urgent items Brick leads with programme/contracts/card, Syble with venue/results/finance. Unit: right-hand-priorities; Postgres: right-hand |
+| 3.7a | Contested commercial bids explained | Done: partner desk states the existing rule (best certified audience fit, then fixed World draw, never bid order); unsigned bids say why. Terms unchanged. Browser: milestone17-mpr11-founding (hosted Genesis) |
+| 3.8 | Starting face/heel balance | Awaiting owner choice (alignments are a seeded hash by earlier design) |
+| 3.5b, 3.6, 3.7b–d | Adviser follow-ups and track record, backstage templates, talent raids, counter-programming | Pending |
 
 ## Progress log
 
 - 19 Dec: 3.2a, 3.2b, 3.1a–c implemented. Verified: typecheck; `npm test` 1,615 pass / 0 fail; targeted Postgres (world-honours, late-own-ppv, shared-supershow-visibility, ai-programme-world, annual-premium-calendar) and browser specs listed above pass locally (Chromium). Migration 0260 applied twice cleanly on disposable PG16.
+- 19 Dec: 3.4a, 3.4b, 3.5a, 3.7a. `npm test` 1,624 pass / 0 fail; `npm run test:postgres` 342/342 on disposable PG16 (260 migrations). Local signed milestone17-mpr5c-right-hand fails at the first-visit mentor dialog on a reused local database both with and without these changes; hosted CI runs it on a fresh database.

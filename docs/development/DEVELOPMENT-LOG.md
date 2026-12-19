@@ -1,6 +1,6 @@
 ## MPR11.9 beta readiness phase 3 — 19 December 2026
 
-Stacked on the phase 2 branch for one combined release. Head Booker: an angle on every card, sized squash matches, fewer repeat pairings, and a Brick or Syble booking note. One own PPV in the second half of Year 1. PPV of the Year and Promoter of the Year honours (additive migration 0260). PPV build-up countdown on Home and a go-home show in the Planner. [Brief](multiplayer-start/MPR11-9-BETA-PHASE-3.md).
+Stacked on the phase 2 branch for one combined release. Head Booker: an angle on every card, sized squash matches, fewer repeat pairings, and a Brick or Syble booking note. One own PPV in the second half of Year 1. PPV of the Year and Promoter of the Year honours (additive migration 0260). PPV build-up countdown on Home and a go-home show in the Planner. The Wire leads with "Who won the week?" between player promotions; TV ratings move with each show against the promotion's own form (owner: average unchanged); Brick and Syble order advice by their own priorities; contested commercial bids explained. [Brief](multiplayer-start/MPR11-9-BETA-PHASE-3.md).
 
 ## MPR11.9 beta readiness phase 2 — 19 December 2026
 
