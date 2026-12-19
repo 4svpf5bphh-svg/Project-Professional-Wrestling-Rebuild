@@ -32,7 +32,9 @@ test("World status confirmation updates the promotion banner without a duplicate
  await expect(page.locator(".ppw-home-phase-tag")).toHaveText("CARDS LOCKED");
  await expect(page.locator(".ppw-shell-brand small")).toContainText("Y1 W5");
  await page.getByRole("button",{name:"Check World status"}).click();
- await expect(page.locator(".ppw-home-week-notice")).toHaveText("Year 1 · Week 5 is complete.");
+ // MPR11.8: the advance is announced at the top of the Home hero card.
+ await expect(page.locator(".ppw-home-world-advanced, .ppw-home-week-notice").first())
+  .toContainText("The World has advanced to Year 1 · Week 6");
  await expect(page.locator(".ppw-shell-brand small")).toContainText("Y1 W6");
  expect(reads).toBe(2);
  await expect.poll(()=>vaultChecks).toBe(1);
@@ -187,4 +189,22 @@ test("iPhone standalone keeps the five-tab dock and More reachable",async({page}
  await expect(drawer.getByRole("link",{name:/Staff/})).toBeVisible();
  await page.keyboard.press("Escape");
  await expect(drawer).toBeHidden();
+});
+
+test("MPR11.8: Home announces a World advance that happened while the player was away",async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.addInitScript(()=>{if(!localStorage.getItem("ppw.home.lastSeenWeek.genesis"))localStorage.setItem("ppw.home.lastSeenWeek.genesis","4");});
+ const advanced={...world,id:"genesis",week:6};
+ await page.route("**/api/session",route=>route.fulfill({json:{...session,overview:{...session.overview,world:advanced}}}));
+ await page.route("**/api/card",route=>{
+  const method=route.request().postDataJSON().method;
+  if(method==="legendsVault")return route.fulfill({json:{worldYear:1,worldWeek:6,curated:0,entries:[],balance:0}});
+  return route.fulfill({json:{...session.overview,world:advanced}});
+ });
+ await page.goto("/#/home");
+ await expect(page.locator(".ppw-home-world-advanced")).toContainText("The World has advanced to Year 1 · Week 6. Year 1 · Week 4 is complete.");
+ expect(await page.evaluate(()=>localStorage.getItem("ppw.home.lastSeenWeek.genesis"))).toBe("6");
+ await page.reload();
+ await expect(page.locator(".ppw-home-hero")).toBeVisible();
+ await expect(page.locator(".ppw-home-world-advanced")).toHaveCount(0);
 });

@@ -58,6 +58,15 @@ function homeEventFormat(show:HomeCompletedShow|HomeUpcomingShow):string{
  return show.broadcastFormat??(show.bookingClass==="PREMIUM"?"Premium event":"Regular event");
 }
 const weekLabel=(weekIndex:number)=>"Y"+(Math.floor(weekIndex/52)+1)+" W"+(weekIndex%52+1);
+const seenWeekKey=(worldId:string)=>"ppw.home.lastSeenWeek."+worldId;
+/** Device-local memory of the last World week shown on Home. Never authoritative. */
+const lastSeenWeek=(worldId:string):number|null=>{
+ try{const value=Number(globalThis.localStorage?.getItem(seenWeekKey(worldId)));
+  return Number.isInteger(value)&&value>0?value:null;}catch{return null;}
+};
+const rememberSeenWeek=(worldId:string,index:number)=>{
+ try{globalThis.localStorage?.setItem(seenWeekKey(worldId),String(index));}catch{/* private mode */}
+};
 const actionButton=(cls:string,label:string,action:()=>void)=>{
  const button=document.createElement("button");
  button.type="button";button.className=cls;button.textContent=label;button.onclick=action;
@@ -223,6 +232,14 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
     const before=(previous.year-1)*52+previous.week;
     const after=(updated.world.year-1)*52+updated.world.week;
     if(after>before)progressedFrom={year:previous.year,week:previous.week};
+   }
+   // MPR11.8: when the World advanced since this player last saw Home (for
+   // example a scheduled World Lock overnight), say so once on the hero card.
+   if(updated?.world&&typeof updated.world.id==="string"&&updated.world.id){
+    const seen=lastSeenWeek(updated.world.id);
+    const now=(updated.world.year-1)*52+updated.world.week;
+    if(!previous&&seen!==null&&now>seen)progressedFrom={year:Math.floor((seen-1)/52)+1,week:(seen-1)%52+1};
+    rememberSeenWeek(updated.world.id,now);
    }
    overview=updated;error="";loaded=true;
   }
@@ -433,6 +450,12 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   const supershowOffset=supershow?(supershow.year-1)*52+supershow.week-((world.year-1)*52+world.week):null;
   const supershowThisWeek=supershow&&supershowOffset===0?supershow:null;
   const hero=el("section","hero ppw-home-hero");
+  if(progressedFrom){
+   const advanced=el("p","ppw-home-world-advanced",
+    "The World has advanced to Year "+world.year+" · Week "+world.week+". Year "+
+     progressedFrom.year+" · Week "+progressedFrom.week+" is complete.");
+   advanced.setAttribute("role","status");hero.append(advanced);
+  }
   hero.setAttribute("aria-label",needsRegular?"Show due this week":"Next show");
   const format=focus?homeEventFormat(focus):null;
   hero.append(el("span","tag",focus?"NEXT SHOW · "+format:legacyNext?"NEXT SHOW":needsRegular?"BOOKING OBLIGATION":"THIS WEEK"),
@@ -519,9 +542,9 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   }
 
   if(bookingOpen&&!longTestWindow)startClock(detail,world,()=>{expiredOnScreen=key;draw();});
-  if(progressedFrom){
+  if(progressedFrom&&!promotion){
    const status=el("p","ppw-home-week-notice",
-    "Year "+progressedFrom.year+" · Week "+progressedFrom.week+" is complete.");
+    "The World has advanced to Year "+world.year+" · Week "+world.week+".");
    status.setAttribute("role","status");masthead.after(status);
   }
   if(!promotion){
