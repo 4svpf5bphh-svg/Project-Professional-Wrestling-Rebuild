@@ -212,7 +212,8 @@ test("MPR11.8: Home announces a World advance that happened while the player was
 test("MPR11.9: Home counts down to the owner's PPV and calls out the go-home week",async({page})=>{
  await page.setViewportSize({width:320,height:700});
  const overview={...session.overview,world:{...world,id:"genesis"},
-  promotion:{...promotion,nextPpv:{name:"Homecoming",year:1,week:6}}};
+  promotion:{...promotion,nextPpv:{name:"Homecoming",year:1,week:6},
+   rightHand:{character:"SYBLE",editorialOptIn:false,weekIndex:4,items:[]}}};
  await page.route("**/api/session",route=>route.fulfill({json:{...session,overview}}));
  await page.route("**/api/card",route=>{
   const method=route.request().postDataJSON().method;
@@ -223,6 +224,7 @@ test("MPR11.9: Home counts down to the owner's PPV and calls out the go-home wee
  const countdown=page.locator(".ppw-home-ppv-countdown");
  await expect(countdown).toHaveText("PPV · Homecoming · Next week · go-home show this week");
  await expect(countdown).toHaveAttribute("data-weeks","1");
+ await expect(page.locator(".ppw-home-ppv-nudge")).toHaveText("Syble: Go-home week, darling. One last image on the poster before the night.");
  const box=await countdown.boundingBox();
  expect(box).not.toBeNull();
  expect(box!.x+box!.width).toBeLessThanOrEqual(320);

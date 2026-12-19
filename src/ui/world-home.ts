@@ -496,6 +496,18 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
    link.dataset.weeks=String(ppvOffset);
    link.setAttribute("aria-label","Your PPV "+ppv.name+", Year "+ppv.year+" Week "+ppv.week+", "+timing+". Open planner");
    hero.append(link);
+   // The chosen Right Hand nudges the build in their own voice.
+   const adviser=promotion?.rightHand?.character;
+   if(adviser==="BRICK"||adviser==="SYBLE"){
+    const brick=adviser==="BRICK";
+    const line=ppvOffset===0?(brick?"Brick: Tonight's the payoff, boss. Let the main event breathe.":
+      "Syble: Big night, darling. Make the main event feel worth the price."):
+     ppvOffset===1?(brick?"Brick: Go-home week, boss. Send them home wanting the match, not having seen it.":
+      "Syble: Go-home week, darling. One last image on the poster before the night."):
+     (brick?"Brick: Pick the main event now, boss, and give it a chapter every week until "+ppv.name+".":
+      "Syble: Name your headliners now, darling. "+ppv.name+" sells on who's on the poster.");
+    hero.append(el("p","ppw-home-ppv-nudge",line));
+   }
   }
   const primary=bookingOpen?
    focus?v22Primary(focus.ready||focus.status==="SUBMITTED"?"Review confirmed card":focus.hasVenue?"Prepare card":"Choose venue",upcomingAction(focus)):
