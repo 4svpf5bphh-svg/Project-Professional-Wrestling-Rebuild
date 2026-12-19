@@ -387,9 +387,18 @@ export async function settleBackstagePromises(tx:SqlRows,worldId:string,weekInde
  if(assessed.length){
   // One batched upsert keyed by promotion AND person. The same wrestler can
   // work in several feds without an unrelated promoter's trust suffering.
+  // MPR11.9 3.6b: word gets round. Each close friend on the same roster of a
+  // broken promise loses 1 morale and 1 trust with that promotion, in the
+  // same statement (no extra settlement query).
   await tx.query([
    "WITH outcomes AS (SELECT * FROM jsonb_to_recordset($2::jsonb) AS x(",
-   "promotion_id text,person_id text,trust_delta integer)), rewarded AS (",
+   "promotion_id text,person_id text,trust_delta integer,status text)),",
+   "friends AS (SELECT DISTINCT o.promotion_id,f.person_id FROM outcomes o",
+   `CROSS JOIN LATERAL (${lockerFriendsSql("$1","o.promotion_id","o.person_id","$3::integer")}) f`,
+   "WHERE o.status='BROKEN' AND o.trust_delta<0 AND f.person_id NOT IN (SELECT person_id FROM outcomes)),",
+   "cooled AS (UPDATE ppw_people p SET morale=greatest(0,p.morale-1) FROM friends f",
+   "WHERE p.world_id=$1 AND p.person_id=f.person_id AND p.morale IS NOT NULL RETURNING p.person_id),",
+   "rewarded AS (",
    "UPDATE ppw_people SET morale=least(100,morale+2)",
    "WHERE world_id=$1 AND morale IS NOT NULL AND status<>'RETIRED'",
    "AND person_id IN(SELECT person_id FROM outcomes WHERE trust_delta>0)",
@@ -404,25 +413,10 @@ export async function settleBackstagePromises(tx:SqlRows,worldId:string,weekInde
    "50+greatest(-50,least(2,sum(x.trust_delta)))",
    "FROM outcomes x",
    "GROUP BY x.promotion_id,x.person_id",
+   "UNION ALL SELECT $1,f.promotion_id,f.person_id,49 FROM friends f",
    "ON CONFLICT(world_id,promotion_id,person_id) DO UPDATE",
    "SET trust=least(100,greatest(0,ppw_backstage_promotion_trust.trust+EXCLUDED.trust-50))"
   ].join(" "),[worldId,JSON.stringify(assessed),weekIndex]);
- }
- const broken=rows.filter(row=>row.status==="BROKEN"&&row.trust_delta<0);
- if(broken.length){
-  // MPR11.9 3.6b: word gets round. Each close friend on the same roster
-  // loses a little trust and morale with this promotion.
-  await tx.query(`WITH outcomes AS (SELECT * FROM jsonb_to_recordset($2::jsonb) AS x(promotion_id text,person_id text,request_id text)),
-   friends AS (SELECT DISTINCT o.promotion_id,f.person_id FROM outcomes o
-    CROSS JOIN LATERAL (${lockerFriendsSql("$1","o.promotion_id","o.person_id","$3::integer")}) f
-    WHERE f.person_id NOT IN (SELECT person_id FROM outcomes)),
-   cooled AS (UPDATE ppw_people p SET morale=greatest(0,p.morale-1) FROM friends f
-    WHERE p.world_id=$1 AND p.person_id=f.person_id AND p.morale IS NOT NULL RETURNING p.person_id)
-   INSERT INTO ppw_backstage_promotion_trust(world_id,promotion_id,person_id,trust)
-   SELECT $1,promotion_id,person_id,49 FROM friends
-   ON CONFLICT(world_id,promotion_id,person_id) DO UPDATE
-    SET trust=greatest(0,ppw_backstage_promotion_trust.trust-1)`,
-   [worldId,JSON.stringify(broken),weekIndex]);
  }
  await tx.query([
   "INSERT INTO ppw_ledger_events(world_id,year,week,event_type,payload)",
