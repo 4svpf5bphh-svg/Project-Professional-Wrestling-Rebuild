@@ -379,9 +379,24 @@ export function mountWorldCalendar(root:HTMLElement,port:CalendarPort,back:()=>v
     weekIndex:weekIndex(data.year,data.week),items:[{category:"VENUE",id:"annual-ppv",
      title:"Annual PPV guidance",copy,detail}]},"Annual PPV planning");
   }
-  if(lockedCurrent)rootSection.append(node("p",
-   "This year's existing dates stay protected. Plan next year before the season begins.",
-   "ppw-calendar-year-notice"));
+  if(lockedCurrent){
+   // MPR11.8: explain the protected year in plain terms, including when the
+   // first own PPV arrives and what the big event is this year.
+   const nextYear=chosen.year+1;
+   const next=[...yearEvents(nextYear)].sort((a,b)=>a.week-b.week)[0];
+   const nextName=next?(next.name??data.series.find(x=>x.seriesId===next.seriesId)?.name??"Your first PPV"):null;
+   const supershow=data.sharedSupershow&&data.sharedSupershow.year===chosen.year?data.sharedSupershow:null;
+   const lines=[events.length?
+    "This year's PPV dates are locked now the season has started.":
+    "Year "+chosen.year+"'s calendar locked when the season started, so there is no PPV of your own this year.",
+    nextName?nextName+" is your first PPV, in Year "+nextYear+" Week "+next!.week+". You can still change Year "+nextYear+" below.":
+     "Plan Year "+nextYear+"'s PPVs below before that season begins.",
+    supershow?"This year's big event is your annual supershow, "+supershow.name+", in Week "+supershow.week+".":
+     "This year, your big event is the annual supershow with a rival promotion. Propose it in Promoter Relations."];
+   const notice=node("div","","ppw-calendar-year-notice ppw-calendar-protected-explainer");
+   for(const line of lines)notice.append(node("p",line));
+   rootSection.append(notice);
+  }
   else if(!chosen.confirmed)rootSection.append(node("p",
    "Suggested dates are not live yet. Choose your show weeks and confirm the year. Match cards and venues come later.",
    "ppw-calendar-year-notice"));
@@ -613,7 +628,7 @@ export function mountWorldCalendar(root:HTMLElement,port:CalendarPort,back:()=>v
   }
   if(port.saveAnnual){
    const actions=node("div","","ppw-calendar-year-actions");
-   actions.append(button("Use recommended dates",()=>{
+   if(!lockedCurrent)actions.append(button("Use recommended dates",()=>{
     yearlyDrafts.set(chosen.year,[...chosen.suggested]);yearActiveWeek=null;
     pendingYear=null;error="";render();
    },!canEdit));
