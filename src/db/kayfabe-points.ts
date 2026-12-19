@@ -15,6 +15,8 @@ import {createKpWrestlerPersona,validateKpCreatedIdentity,kpWrestlerCreateOption
  type KpCreatedIdentity} from "../domain/kp-create-wrestler.js";
 import {findLegend,LEGEND_TIER_PRICES} from "../domain/legends-catalogue.js";
 import {promoterAchievementCountersSql} from "./promoter-achievement-sql.js";
+import {bookersChallengeMetSql} from "./bookers-challenge.js";
+import {BOOKERS_CHALLENGE_BONUS,bookersChallenge} from "../domain/bookers-challenge.js";
 import {derivePromoterAchievements,EMPTY_PROMOTER_COUNTERS,
  type PromoterAchievementCounters,type AchievementMetric}
  from "../domain/promoter-achievements.js";
@@ -227,10 +229,33 @@ export async function readKayfabeWorkspace(pool:TransactionPool,s:KpScope){
    JOIN ppw_people p ON p.world_id=c.world_id AND p.person_id=c.person_id
    WHERE c.world_id=$1 AND c.creator_player_id=$2
    ORDER BY c.created_year DESC LIMIT 10`,[s.worldId,s.playerId]);
+  // MPR12 4.2: this week's Booker's Challenge, and how every human manager
+  // fared on the latest published week (certified results only).
+  const [challenge]=await tx.query<{year:number;week:number;played:boolean;met:boolean;
+   rivals:{name:string;played:boolean;met:boolean}[]|null}>(`
+   WITH l AS (SELECT year,week FROM ppw_world_news_weeks WHERE world_id=$1 ORDER BY year DESC,week DESC LIMIT 1)
+   SELECT l.year,l.week,
+    EXISTS(SELECT 1 FROM ppw_completed_shows c WHERE c.world_id=$1 AND c.promotion_id=$2
+     AND c.year=l.year AND c.week=l.week) AS played,
+    ${bookersChallengeMetSql("$1::text","$2::text","l.year","l.week")} AS met,
+    (SELECT jsonb_agg(jsonb_build_object('name',p.name,
+      'played',EXISTS(SELECT 1 FROM ppw_completed_shows c WHERE c.world_id=$1 AND c.promotion_id=rc.promotion_id
+       AND c.year=l.year AND c.week=l.week),
+      'met',${bookersChallengeMetSql("$1::text","rc.promotion_id","l.year","l.week")}) ORDER BY p.name)
+     FROM ppw_promotion_controls rc
+     JOIN ppw_memberships rm ON rm.world_id=rc.world_id AND rm.player_id=rc.player_id AND rm.status='ACTIVE'
+     JOIN ppw_promotions p ON p.world_id=rc.world_id AND p.promotion_id=rc.promotion_id AND p.lifecycle='ACTIVE'
+     WHERE rc.world_id=$1 AND rc.active AND rc.player_id<>$3) AS rivals
+   FROM l`,[s.worldId,s.promotionId,s.playerId]);
+  const current=bookersChallenge(world.year,world.week);
   const last=weeks[0],money=balances[0];
   return {balance:Number(money?.balance??0),lifetimeEarned:Number(money?.lifetime_earned??0),
    lifetimeSpent:Number(money?.lifetime_spent??0),worldYear:world.year,week:world.week,
    promotionName:world.name,weeklyAward:KP_WEEKLY_AWARD,
+   bookersChallenge:{title:current.title,line:current.line,bonus:BOOKERS_CHALLENGE_BONUS,
+    last:challenge?{year:challenge.year,week:challenge.week,title:bookersChallenge(challenge.year,challenge.week).title,
+     played:challenge.played,met:challenge.played&&challenge.met,
+     rivals:(challenge.rivals??[]).slice(0,3).map(r=>({name:r.name,played:r.played,met:r.played&&r.met}))}:null},
    claim:last?{year:last.year,week:last.week,played:last.played,
     eligible:Number(last.waiting??0)>0&&!last.daily_claimed,
     alreadyClaimed:last.claimed,dailyCapReached:last.daily_claimed,waiting:Number(last.waiting??0),
@@ -263,18 +288,23 @@ export async function claimKayfabeWeek(pool:TransactionPool,s:KpScope){
    WHERE player_id=$1 AND credited_on=timezone('utc',now())::date LIMIT 1`,[s.playerId]);
   if(today.length)return {awarded:0,balance,shows:waiting.length,
    reason:"You have already claimed today. Your waiting rewards are kept for tomorrow"};
-  const grants=await tx.query<{amount:number}>(`
-   INSERT INTO ppw_kp_week_grants(player_id,world_id,year,week,amount)
-   SELECT $1,$2,w.year,w.week,$5 FROM unnest($3::int[],$4::int[]) AS w(year,week)
-   ON CONFLICT DO NOTHING RETURNING amount`,
-   [s.playerId,s.worldId,waiting.map(w=>w.year),waiting.map(w=>w.week),KP_WEEKLY_AWARD]);
-  const awarded=grants.reduce((total,g)=>total+Number(g.amount),0);
+  // MPR12 4.2: a met Booker's Challenge adds its bonus to that week's grant.
+  const grants=await tx.query<{amount:number;challenge_bonus:number}>(`
+   INSERT INTO ppw_kp_week_grants(player_id,world_id,year,week,amount,challenge_bonus)
+   SELECT $1,$2,w.year,w.week,$5,
+    CASE WHEN ${bookersChallengeMetSql("$2::text","$6::text","w.year","w.week")} THEN $7::integer ELSE 0 END
+   FROM unnest($3::int[],$4::int[]) AS w(year,week)
+   ON CONFLICT DO NOTHING RETURNING amount,challenge_bonus`,
+   [s.playerId,s.worldId,waiting.map(w=>w.year),waiting.map(w=>w.week),KP_WEEKLY_AWARD,
+    s.promotionId,BOOKERS_CHALLENGE_BONUS]);
+  const challenges=grants.filter(g=>Number(g.challenge_bonus)>0).length;
+  const awarded=grants.reduce((total,g)=>total+Number(g.amount)+Number(g.challenge_bonus),0);
   if(!awarded)return {awarded:0,balance,shows:0,reason:"These rewards have already been claimed"};
   await tx.query(`
    UPDATE ppw_kp_wallets SET balance=balance+$2,lifetime_earned=lifetime_earned+$2
    WHERE player_id=$1`,[s.playerId,awarded]);
   const latest=waiting[waiting.length-1]!;
-  return {awarded,balance:balance+awarded,shows:grants.length,year:latest.year,week:latest.week};
+  return {awarded,balance:balance+awarded,shows:grants.length,challenges,year:latest.year,week:latest.week};
  });
 }
 export async function applyKayfabeAction(pool:TransactionPool,s:KpScope,action:KpAction){

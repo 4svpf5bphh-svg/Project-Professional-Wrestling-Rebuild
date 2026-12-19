@@ -54,7 +54,7 @@ test("overview and promotion picker only expose relevant narrow records",{skip:!
      "Home uses the same player KP broadcast selection as opening titles");
     assert.equal(after?.promotion?.promoterPrestige?.rank,"ROOKIE BOOKER");
     assert.equal(after?.promotion?.promoterPrestige?.earnedCount,0);
-    assert.equal(after?.promotion?.promoterPrestige?.total,61);
+    assert.equal(after?.promotion?.promoterPrestige?.total,64);
     const trophy=await readPromoterAchievementWorkspace(db.pool,{
      worldId,promotionId:first,playerId});
     assert.equal(after?.promotion?.promoterPrestige?.rank,trophy.rank);
