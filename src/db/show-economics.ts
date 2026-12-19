@@ -43,7 +43,7 @@ export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowIn
   media_reach:number|null;audience_potential:number|null;
   wrestling_interest:number|null;spending_index:number|null;
   awareness:number|null;live_strength:number|null;loyalty:number|null;
-  booking_philosophy?:Philosophy|null;recent_premium?:number|null;commercial_support:string;resource_charged:boolean;show_completed:boolean;
+  booking_philosophy?:Philosophy|null;recent_premium?:number|null;recent_form?:{stars:number|string|null;crowd:number|string;previous:number|string}|null;commercial_support:string;resource_charged:boolean;show_completed:boolean;
   staff_grace_until_week_index:number|null;production_staff_id:string|null;production_alumnus:unknown;production_recent_ended_week:number|null;
  }>(`
  SELECT w.seed,d.market_id,d.show_day,d.event_type,d.ticket_strategy,d.booking_class,d.production_level,d.capacity_production_budget,d.current_broadcast_valuation,
@@ -57,6 +57,17 @@ export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowIn
   shared.promotion_b AS partner,
   p.promotion_id,p.home_market_id,p.tier,p.staff_grace_until_week_index,p.media_reach,p.booking_philosophy,
   CASE WHEN d.booking_class='PREMIUM' THEN ${recentPremiumCountSql("d.world_id","d.promotion_id","($4::integer-1)*52+$5::integer-1")} END AS recent_premium,
+  -- MPR11.9 TV form: the promotion's own last six certified shows.
+  (SELECT jsonb_build_object('crowd',avg(recent.crowd_response),'stars',avg(recent.stars),
+    'previous',(array_agg(recent.crowd_response ORDER BY recent.year DESC,recent.week DESC,recent.show_id DESC))[1])
+   FROM (SELECT prev.year,prev.week,prev.show_id,prev.crowd_response,
+     (SELECT avg(f.rating_stars) FROM ppw_completed_match_report_facts f
+      WHERE f.world_id=prev.world_id AND f.show_id=prev.show_id) AS stars
+    FROM ppw_completed_shows prev
+    WHERE prev.world_id=d.world_id AND prev.promotion_id=d.promotion_id
+     AND (prev.year,prev.week)<(d.year,d.week)
+    ORDER BY prev.year DESC,prev.week DESC,prev.show_id DESC LIMIT 6) recent
+   HAVING count(*)>0) AS recent_form,
   (coalesce(p.weekly_media_income,0)+coalesce(p.weekly_sponsor_income,0))::text AS commercial_support,
   v.market_id AS venue_market_id,v.capacity,v.weekly_hire_cost,
   v.status AS venue_status,
@@ -220,6 +231,10 @@ export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowIn
   loyalty:x.loyalty,wrestlingInterest:x.wrestling_interest,
   expectedDemand:adjustedDemand,averageMatchRating:input.averageMatchRating,
   audienceLossPercent:programmeDelivery?.audienceLossPercent,
+  ...(input.deliveredProgramme&&x.booking_class!=="PREMIUM"?{tvForm:{
+   averageStars:input.averageMatchRating,crowd:input.deliveredProgramme.crowd,
+   recent:x.recent_form&&x.recent_form.stars!==null?{averageStars:Number(x.recent_form.stars),
+    crowd:Number(x.recent_form.crowd),previousCrowd:Number(x.recent_form.previous)}:null}}:{}),
   ...(input.certifiedBooking&&x.booking_class==="PREMIUM"?{premiumBooking:{
    headliners:input.certifiedBooking.headliners,programmeHeat:input.certifiedBooking.programmeHeat,
    titlePrestige:input.certifiedBooking.titlePrestige,recentEvents:x.recent_premium??0,
