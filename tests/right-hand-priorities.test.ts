@@ -47,3 +47,11 @@ test("the other adviser's different first call shows as a second opinion",()=>{
  assert.equal(rightHandSecondOpinion(rightHandAdvice(urgent,"SYBLE",4),urgent,"SYBLE",4),undefined);
  assert.equal(rightHandSecondOpinion(brick.slice(0,1),e,"BRICK",4),undefined);
 });
+
+test("a broken promise's ripple is told in each adviser's voice",()=>{
+ const one={category:"BACKSTAGE" as const,state:"RIPPLE" as const,name:"Dana Steel",friends:["Sam Pal"]};
+ const two={...one,friends:["Sam Pal","Ari Vex"]};
+ assert.equal(rightHandContinuityCopy(one,"SYBLE"),"Dana Steel's friends noticed the broken promise, darling. Sam Pal is cooler on us this week.");
+ assert.equal(rightHandContinuityCopy(two,"SYBLE"),"Dana Steel's friends noticed the broken promise, darling. Sam Pal and Ari Vex are cooler on us this week.");
+ assert.match(rightHandContinuityCopy(two,"BRICK")??"",/cost you with Sam Pal and Ari Vex too/);
+});

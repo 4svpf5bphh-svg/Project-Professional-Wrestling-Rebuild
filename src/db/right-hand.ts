@@ -1,5 +1,6 @@
 import {unsuspendedSql} from "./world-access-authorization.js";
 import {matchCastSql} from "./career-episodes.js";
+import {lockerFriendsSql} from "./backstage-conversations.js";
 import {randomUUID} from "node:crypto";
 import {
  rightHandAdvice,rightHandContinuityCopy,rightHandSecondOpinion,
@@ -206,9 +207,19 @@ export const rightHandRolloverSql=`
   ) follow ON TRUE
   LEFT JOIN ppw_right_hand_packets prior ON NOT prior.handover_private AND prior.world_id=o.world_id AND prior.promotion_id=o.promotion_id
    AND prior.player_id=o.player_id AND prior.week_index=o.idx-1
+  -- MPR11.9 3.6b: a promise broken last week cooled the wrestler's friends too.
+  LEFT JOIN LATERAL (
+   SELECT jsonb_build_object('category','BACKSTAGE','state','RIPPLE','name',left(person.name,80),
+    'friends',(SELECT coalesce(jsonb_agg(left(f.name,80)),'[]'::jsonb) FROM (${lockerFriendsSql("o.world_id","o.promotion_id","r.person_id","o.idx-1")}) f)) AS fact
+   FROM ppw_backstage_requests r JOIN ppw_people person USING(world_id,person_id)
+   WHERE r.world_id=o.world_id AND r.promotion_id=o.promotion_id AND r.status='BROKEN'
+    AND r.trust_delta<0 AND r.settled_week_index=o.idx-1
+   ORDER BY r.request_id LIMIT 1
+  ) ripple ON TRUE
   LEFT JOIN LATERAL (SELECT
    CASE
      WHEN follow.fact IS NOT NULL THEN follow.fact
+     WHEN jsonb_array_length(coalesce(ripple.fact->'friends','[]'::jsonb))>0 THEN ripple.fact
      WHEN prior.evidence ? 'CONTRACT' AND EXISTS(
       SELECT 1 FROM ppw_signed_service_windows service WHERE service.world_id=o.world_id
        AND service.promotion_id=o.promotion_id AND service.person_id=prior.evidence->'CONTRACT'->>'person'

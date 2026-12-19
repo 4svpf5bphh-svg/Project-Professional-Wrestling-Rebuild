@@ -22,7 +22,8 @@ export type RightHandEvidence=Partial<{
   best:number|null;bestKind:"MATCH"|"ANGLE"|null;highlight?:{position:number;finish:string|null;winnerSide:string|null;
    cast:{name:string;side:string|null}[];weakest:number|null;slotCount:number}|null};
 }>;
-export type RightHandContinuity={category:"BACKSTAGE";state:"FOLLOW_UP";name:string;decision:string;status:string;result:string|null;due:number|null}|{category:"CONTRACT"|"PROGRAMME"|"STAFF";state:"SIGNED"|"DEVELOPED"|"FILLED"|"STILL_OPEN"|"REPEATED";
+export type RightHandContinuity={category:"BACKSTAGE";state:"FOLLOW_UP";name:string;decision:string;status:string;result:string|null;due:number|null}|
+ {category:"BACKSTAGE";state:"RIPPLE";name:string;friends:string[]}|{category:"CONTRACT"|"PROGRAMME"|"STAFF";state:"SIGNED"|"DEVELOPED"|"FILLED"|"STILL_OPEN"|"REPEATED";
   name?:string|null;weeks?:number;record?:{taken:number;ignored:number}};
 export type RightHandAdvice={
  category:RightHandCategory;id:string;personId?:string;title:string;copy:string;detail:string;
@@ -209,6 +210,11 @@ export function rightHandContinuityCopy(continuity:RightHandContinuity|undefined
     "Appearance promise "+continuity.status.toLowerCase()+".";
    return continuity.name+" raised a losing run · "+result+". "+agreement+" "+
     (brick?"Give the next outing a purpose.":"Check the dates before you commit another slot.");
+  }
+  case "RIPPLE":{
+   const friends=continuity.friends.slice(0,2).join(" and ");
+   return brick?"Word gets round, boss. Breaking your promise to "+continuity.name+" cost you with "+friends+" too.":
+    continuity.name+"'s friends noticed the broken promise, darling. "+friends+(continuity.friends.length>1?" are":" is")+" cooler on us this week.";
   }
   case "SIGNED":return withRecord(brick?"The contract we flagged last week has a signed next term. Build around the dates you've secured.":
    "The renewal flagged last week now has signed terms. Account for the secured dates in your next programme.",continuity,brick);
