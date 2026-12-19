@@ -515,6 +515,7 @@ function wrestlerProfilePort(call:ReturnType<typeof createCardClient>,
   saveProject:input=>call("saveCareerProject",input),
   managerOptions:personId=>call("characterManagerOptions",{personId}),
   assignManager:input=>call("assignCharacterManager",input),
+  setAlignment:input=>call("setWrestlerAlignment",input),
   save:({personId,requestId,expectedRevision,primaryStyle,secondaryStyle,
    signatureMoves,finishingMoves})=>call("saveWrestlerRepertoire",{
     personId,requestId,expectedRevision,primaryStyle,secondaryStyle,

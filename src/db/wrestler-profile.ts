@@ -16,6 +16,8 @@ import {currentWrestlerTitlesJoin,normaliseCurrentTitles} from "./current-wrestl
 import type {TransactionPool} from "./transaction.js";
 import type {SqlRows} from "./world-operations.js";
 import {effectiveWrestlerAlignment} from "../domain/original-alignment.js";
+import {alignmentEvidenceSql,alignmentEvidence} from "./wrestler-alignment.js";
+import {alignmentChangeTerms,alignmentChangeCopy} from "../domain/alignment-change.js";
 import {applyWorldCommand} from "./world-commands.js";
 import {careerProjectProfileFields,careerProjectProfileSql,type CareerProjectProfile} from "./career-projects.js";
 import {livingWrestlerMotivation} from "../domain/living-character-motivation.js";
@@ -64,7 +66,7 @@ type ProfilePerson=Person&CareerProjectProfile&{
  character_manager:{personId:string;name:string;available:boolean}|null;
  notebook:NotebookEvidence[]|null;
  active_programmes:ProgrammeContext[];
- booking_promise:BookingPromiseContext|null;
+ booking_promise:BookingPromiseContext|null;alignment_evidence:unknown;
  episodes:CareerEpisode[]|null;recent_achievement:RecentAchievement|null;
 };
 type Contract={promotion_id:string;promotion_name:string;family:string;
@@ -126,7 +128,7 @@ const personSql=(includeDossier=false)=>String.raw`
   CASE WHEN guide.person_id IS NOT NULL THEN jsonb_build_object('personId',guide.person_id,'name',guide.name,
    'available',guide.status='ACTIVE' AND ${characterManagerRights("guide","$2","$4",true)}
     AND NOT ${incidentRestrictedSql("guide.world_id","guide.person_id","$4")}) END AS character_manager,
-  programmes.active_programmes, promise.booking_promise,
+  programmes.active_programmes, promise.booking_promise,${alignmentEvidenceSql("p")} AS alignment_evidence,
   CASE WHEN (SELECT phase='OPEN' FROM ppw_worlds WHERE world_id=$1) THEN ${careerEpisodesSql("p.person_id","$4")} END AS episodes,achievement.recent_achievement,booker.notebook,${careerProjectProfileFields}`:``}
  FROM ppw_people p
  ${currentWrestlerTitlesJoin}
@@ -438,6 +440,12 @@ export async function readWrestlerProfile(pool:TransactionPool,s:ProfileScope){
     workingTrust:own.working_trust,restThrough:own.rest_through,
    }:null,
    onYourRoster:!!own,sharedHuman:p.shared_human,
+   // MPR11.9: what a dossier alignment change would cost right now.
+   alignmentChange:own&&auth.can_edit&&!p.shared_human&&p.status==="ACTIVE"&&!p.manager_only?(()=>{
+    const terms=alignmentChangeTerms(alignmentEvidence(p.alignment_evidence,auth.currentWeekIndex));
+    return {free:terms.free,reason:terms.reason,momentumCost:terms.momentumCost,
+     popularityCost:terms.popularityCost,copy:alignmentChangeCopy(terms)};
+   })():null,
    canEdit:!!own&&auth.can_edit&&!p.shared_human&&p.status==="ACTIVE",
    currentWeekIndex:auth.currentWeekIndex,worldRevision:Number(auth.revision)};
  });
