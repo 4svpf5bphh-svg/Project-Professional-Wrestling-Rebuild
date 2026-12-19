@@ -4,7 +4,7 @@ Approved game artwork ships from the public repository in ordinary builds. This 
 
 ## Active assignment — MPR11.9 Beta readiness phase 2 (polish)
 
-Claude sole implementation writer. Branch `claude/project-thread-69ve8n` from released MPR11.8 `c47a9903`. Read the [brief and checklist](docs/development/multiplayer-start/MPR11-9-BETA-PHASE-2.md). Seven polish fixes, then phase 3 improvements ([phase 3 brief](docs/development/multiplayer-start/MPR11-9-BETA-PHASE-3.md), adds migration 0260), all released together after owner approval before the fresh beta World. Same standing rules as MPR11.8.
+Claude sole implementation writer. Branch `claude/project-thread-69ve8n` from released MPR11.8 `c47a9903`. Read the [brief and checklist](docs/development/multiplayer-start/MPR11-9-BETA-PHASE-2.md). Seven polish fixes, then phase 3 improvements ([phase 3 brief](docs/development/multiplayer-start/MPR11-9-BETA-PHASE-3.md), adds migrations 0260 and 0261), all released together after owner approval before the fresh beta World. Same standing rules as MPR11.8.
 
 ## MPR11.8 Beta readiness phase 1 (released 19 Dec 2026)
 

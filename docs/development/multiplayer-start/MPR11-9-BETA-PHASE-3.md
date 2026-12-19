@@ -6,7 +6,7 @@ Source: plan doc phase 3 (https://claude.ai/artifact/By9X5LxWkocYejXx19rix8). St
 
 ## Release note
 
-Phase 3 adds migration **0260** (additive: widens the year-end honours category CHECK). Apply it to production before merging, after a Neon backup branch, as for MPR11.8.
+Phase 3 adds migrations **0260** (additive: widens the year-end honours category CHECK) and **0261** (additive: `ppw_backstage_requests.personality_bank`, false for existing rows, default true for new ones). Apply both to production before merging, after a Neon backup branch, as for MPR11.8.
 
 ## Checklist
 
@@ -22,10 +22,14 @@ Phase 3 adds migration **0260** (additive: widens the year-end honours category 
 | 3.5a | Adviser priorities | Done (fb219021): after urgent items Brick leads with programme/contracts/card, Syble with venue/results/finance. Unit: right-hand-priorities; Postgres: right-hand |
 | 3.7a | Contested commercial bids explained | Done: partner desk states the existing rule (best certified audience fit, then fixed World draw, never bid order); unsigned bids say why. Terms unchanged. Browser: milestone17-mpr11-founding (hosted Genesis) |
 | 3.8 | Alignment from the dossier | Done. Owner rule 19 Dec 12:41: change face/heel/tweener from the dossier; free in the preparation week, before a wrestler's first appearance for you, after 4+ weeks off your shows or after a 4+ week injury; otherwise an unexplained switch costs −8 momentum and −2 popularity (stated before confirming). Alignment stays World-wide and portable (a heel elsewhere arrives a heel); a wrestler shared with another player needs a turn angle. Recorded in ppw_promotion_alignment_changes (INITIAL_PRESENTATION / JUST_SIGNED / RETURNING / OFFSCREEN_SWITCH). Note: the archived alignment show-context scoring stays gated by ppw_worlds.alignment_history_loaded (false everywhere), unchanged. Unit + Postgres: wrestler-alignment; browser: dossier-alignment |
-| 3.5b, 3.6, 3.7b–d | Adviser follow-ups and track record, backstage templates, talent raids, counter-programming | Pending |
+| 3.5b | Adviser follow-ups and track record | Done (c7f5561b): a contract left open is named with the weeks it has stayed open; a programme repeated after a repetition warning gets its own follow-up (REPEATED); once two or more items have been followed up, the line adds a track record (acted on vs left alone, retained 12 weeks). Written into the existing weekly packet, no extra read. Unit: right-hand-priorities; Postgres: right-hand-follow-up, right-hand |
+| 3.7b | Head to head on your TV night | Done (219d8596): the Planner lists other TV shows in your contracted day and hour (the Ratings War window) and each rival's main event once that card is marked ready (announced), with the choice to stack your card or request another broadcast day. Inside the existing owner query, bounded to six deals and six cards. Postgres: broadcast-slot; browser: planner-safe-save |
+| 3.6 | Backstage requests vary by personality | Done (migration 0261): new requests choose between the wrestler's temperament lines (Leader, Politician, Loyalist, Volatile, Craft purist; seven request kinds) and the existing voiced line, instead of one fixed sentence per temperament. Saved requests keep their exact words; named star lines and evidence-preserving messages unchanged. Unit: backstage-personality-bank |
+| 3.7c–d | Talent raids, media plays aimed at a rival | Not started; deferred to beta feedback |
 
 ## Progress log
 
 - 19 Dec: 3.2a, 3.2b, 3.1a–c implemented. Verified: typecheck; `npm test` 1,615 pass / 0 fail; targeted Postgres (world-honours, late-own-ppv, shared-supershow-visibility, ai-programme-world, annual-premium-calendar) and browser specs listed above pass locally (Chromium). Migration 0260 applied twice cleanly on disposable PG16.
 - 19 Dec: 3.4a, 3.4b, 3.5a, 3.7a. `npm test` 1,624 pass / 0 fail; `npm run test:postgres` 342/342 on disposable PG16 (260 migrations). Local signed milestone17-mpr5c-right-hand fails at the first-visit mentor dialog on a reused local database both with and without these changes; hosted CI runs it on a fresh database.
 - 19 Dec: 3.1 adviser PPV nudge and 3.8 dossier alignment. `npm test` 1,625 pass; `npm run test:postgres` 344/344.
+- 19 Dec: 3.5b, 3.7b, 3.6 (migration 0261 applied cleanly on disposable PG16).

@@ -1,5 +1,5 @@
 import type {WrestlerPersonality} from "./wrestler-personality.js";
-import {privateWrestlerRequest,privateWrestlerReply,privateConversationCallback,backstageReplyTones,type PrivateConversationContext,type PrivateWrestlerSpeaker} from "./wrestler-editorial-voice.js";
+import {privateWrestlerRequest,privateWrestlerReply,privateConversationCallback,backstageReplyTones,hasNamedRequestVoice,speakerTemperament,type PrivateConversationContext,type PrivateWrestlerSpeaker} from "./wrestler-editorial-voice.js";
 /** Text is presentation; request, decision and certified match evidence are gameplay. */
 import {managementContractHorizon,managementWeek,type BackstageManagementContext}
  from "./backstage-management-context.js";
@@ -62,7 +62,88 @@ type BackstageMessageEvidence={
  managementContext?:BackstageManagementContext|null;
  careerStage?:"PROSPECT"|"PRIME"|"VETERAN"|"SPECIAL_ATTRACTION"|null;
  createdWeekIndex?:number|null;personality?:WrestlerPersonality;
+ /** Saved on the request (MPR11.9 3.6): older requests keep their exact words. */
+ personalityBank?:boolean;
  priorConversation?:PrivateConversationContext;
+};
+/** MPR11.9 3.6: each personality asks in its own way. Mixed with the
+ * standard lines for requests saved with personality_bank. Text only. */
+const personalityRequests:Record<WrestlerPersonality,Partial<Record<BackstageKind,readonly string[]>>>={
+ LEADER:{
+  MORALE:["The locker room watches how people like me are used. Right now the message isn't a good one.",
+   "I can carry a lot here, but I need to know the plan includes me."],
+  MOMENTUM:["Give me something with weight and I'll bring the others up with me.",
+   "We've drifted. Put me in a match that sets the tone for the card."],
+  CREATIVE:["Let me open the show on the microphone. I can set the stakes for everyone else.",
+   "I'd like a segment that gives the card some direction. I can do that for you."],
+  BOOKING_OMISSION:["The younger ones are asking why I'm not on the card. I don't have an answer for them.",
+   "If I'm sitting out, give me a reason I can explain to the room."],
+  LOSS_STREAK:["I'll lose for the good of the show. I need to know it's building to something.",
+   "These losses should make someone else look good. Tell me who we're building."],
+  TITLE_AMBITION:["I want the title picture to mean something here. Let me help make it matter.",
+   "Put me back in the hunt. A champion needs someone credible to beat."],
+  CONTRACT:["I'd like to stay and keep building this place. Can we talk terms?",
+   "Before my deal ends, tell me what role you see for me in the room."]},
+ POLITICIAN:{
+  MORALE:["Let's be honest with each other. My value isn't showing up on your cards.",
+   "Other offices would use me better. I'd rather it was yours."],
+  MOMENTUM:["My stock is dropping, and that hurts both of us. Let's fix it.",
+   "Put me somewhere visible. The rest takes care of itself."],
+  CREATIVE:["I'm wasted without a microphone. Give me five minutes and a camera.",
+   "A good promo from me sells tickets. You know that."],
+  BOOKING_OMISSION:["Being left off the card looks like a message. I'd like to know if it is one.",
+   "People are noticing I'm not on the shows. That isn't good for either of us."],
+  LOSS_STREAK:["I'll take a loss when it pays me back later. When does it pay me back?",
+   "Every loss needs a return on it. I'm not seeing one."],
+  TITLE_AMBITION:["You know I'd carry that belt well. What would it take?",
+   "The title should be around the waist of someone who can sell it. Let's talk."],
+  CONTRACT:["My deal's nearly up and I've had calls. I'd prefer to hear your offer first.",
+   "Let's talk numbers before somebody else does."]},
+ LOYALIST:{
+  MORALE:["I've stuck with this place. I'd like to feel that counts for something.",
+   "I'm not going anywhere. I just want to feel part of the plan again."],
+  MOMENTUM:["I'll work wherever you need me. I'd just like a chance to build something.",
+   "I want to help this company win. Give me a match that does that."],
+  CREATIVE:["I'd like a moment to tell people why I'm still here. It might mean something to them.",
+   "Can I have a segment? I want the crowd to know who I am."],
+  BOOKING_OMISSION:["I keep showing up ready. I'd love to be on the next card.",
+   "I'm not complaining, I promise. I'd just like to be useful again."],
+  LOSS_STREAK:["I'll keep doing the job. I'd like to know there's a turn in the story somewhere.",
+   "I don't mind losing for the company. I'd like it to lead somewhere."],
+  TITLE_AMBITION:["Winning that title here would mean the world to me. Is there a path?",
+   "I'd love to earn another chance at the belt for this company."],
+  CONTRACT:["I want to stay. Can we sort the next deal before it runs out?",
+   "This is home for me. Let's talk about keeping it that way."]},
+ VOLATILE:{
+  MORALE:["I'm fed up. Tell me straight what you think of me.",
+   "Something has to change. I'm not sitting quiet much longer."],
+  MOMENTUM:["I'm going stale out there. Give me something real.",
+   "Stop parking me. Put me in a fight."],
+  CREATIVE:["Hand me a microphone. I've got plenty to say.",
+   "Let me loose for one segment. No script."],
+  BOOKING_OMISSION:["Another card without me. Why?",
+   "I'm ready every week and you keep leaving me home. Explain it."],
+  LOSS_STREAK:["I'm done losing for nothing. Where's this going?",
+   "One more pointless loss and I'll stop pretending I'm fine with it."],
+  TITLE_AMBITION:["I want that belt. Put me in front of it.",
+   "Give me the shot. I'll do the rest."],
+  CONTRACT:["My deal's nearly done. Make me an offer or don't.",
+   "I want an answer on my contract. Not next month. Now."]},
+ CRAFT_PURIST:{
+  MORALE:["I don't need the spotlight. I need matches that let me do the work properly.",
+   "I'm not enjoying the work right now. I'd like to understand why I'm being used this way."],
+  MOMENTUM:["Give me an opponent who can go and enough time to tell a story.",
+   "I'd like a match with room to build. Short matches aren't helping me."],
+  CREATIVE:["I'd rather show it in the ring than talk about it. Give me a match with a purpose.",
+   "If I'm going to talk, let it set up a match people want to see."],
+  BOOKING_OMISSION:["I'm losing sharpness sitting out. I need matches to stay at my best.",
+   "Ring rust is real. Can you get me on the card?"],
+  LOSS_STREAK:["I don't mind the losses. I mind when they don't make sense in the story.",
+   "If I'm losing, let the match show why. Right now it doesn't."],
+  TITLE_AMBITION:["I'd like a title match with the time to make it great.",
+   "I think I've earned a championship match on the quality of the work."],
+  CONTRACT:["I'd like to keep working here if the matches are right. Can we talk?",
+   "Before my deal ends, I'd like to know what kind of matches you have in mind for me."]}
 };
 function canonicalBackstageMessage(kind:BackstageKind,evidence?:BackstageMessageEvidence,requestId=""){
  // Pure, deterministic conversational inflection; never generate a new
@@ -455,8 +536,17 @@ export function backstageMessage(kind:BackstageKind,evidence?:BackstageMessageEv
  if(editorialMessage)return editorialMessage;
  const canonical=canonicalBackstageMessage(kind,evidence,requestId);
  if(!speaker)return canonical;
- const request=privateWrestlerRequest(speaker,kind,canonical,!!evidence?.managementContext||
-  (kind==="BOOKING_OMISSION"&&!!evidence?.observedAbsentWeeks));
+ const preserve=!!evidence?.managementContext||(kind==="BOOKING_OMISSION"&&!!evidence?.observedAbsentWeeks);
+ const voiced=privateWrestlerRequest(speaker,kind,canonical,preserve);
+ // MPR11.9 3.6: requests saved with the personality bank choose between the
+ // speaker's own temperament lines and the standard voiced line, so the same
+ // wrestler no longer repeats one sentence. Named star lines stay as written.
+ const own=evidence?.personalityBank&&!preserve&&!hasNamedRequestVoice(speaker)?
+  personalityRequests[speakerTemperament(speaker)][kind]:undefined;
+ let hash=0;
+ for(const ch of requestId)hash=(Math.imul(hash,31)+ch.charCodeAt(0))|0;
+ const mixed=own?[...own,voiced]:undefined;
+ const request=mixed?mixed[Math.abs(hash)%mixed.length]!:voiced;
  if(evidence?.createdWeekIndex==null||!["CREATIVE","MORALE","MOMENTUM","CONTRACT"].includes(kind))
   return request;
  const callback=privateConversationCallback(evidence.priorConversation,evidence.createdWeekIndex);

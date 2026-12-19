@@ -68,6 +68,7 @@ type ClaimedRow={
  decision:BackstageDecision|null;
  status:string;
  created_week_index:number;
+ personality_bank?:boolean;
  due_week_index:number|null;
  partner_name:string|null;
  relevant_title:string|null;
@@ -120,7 +121,8 @@ function buildItem(row:ClaimedRow,key:string):WrestlerCorrespondenceItem{
     managementContext:row.management_context,
     careerStage:row.career_stage as "PROSPECT"|"PRIME"|"VETERAN"|"SPECIAL_ATTRACTION"|null,
     createdWeekIndex:row.created_week_index,
-    personality
+    personality,
+    ...(row.personality_bank?{personalityBank:true}:{})
    },row.request_id,speaker)
   :(row.status==="PROMISED"&&row.due_week_index!==null
     ?`I'll look for it on the card by ${managementWeek(row.due_week_index)}.`
@@ -265,7 +267,7 @@ export async function processPromotionWeeklyCorrespondence(
    promo.name AS promotion_name,
    p.morale,p.recognition,p.fatigue,p.safety,
    coalesce(c.career_stage_at_request,p.career_stage) AS career_stage,
-   t.trust,c.kind,c.decision,c.status,c.created_week_index,c.due_week_index,
+   t.trust,c.kind,c.decision,c.status,c.created_week_index,c.personality_bank,c.due_week_index,
    rel.name AS partner_name,c.relevant_title,
    c.observed_match_shows,c.observed_featured_shows,c.observed_average_crowd,
    c.observed_absent_weeks,c.observed_losses,c.working_verified_shows,c.working_trust_delta,
