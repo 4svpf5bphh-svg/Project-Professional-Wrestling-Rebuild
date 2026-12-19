@@ -2,6 +2,7 @@ import {isGuidanceTopic} from "../domain/right-hand-guidance.js";
 import {saveRightHandGuidance} from "../db/right-hand-guidance.js";
 import {callInFavour} from "../db/founding-preparation.js";
 import {previewHeadBooker} from "../db/head-booker.js";
+import {isHeadBookerTone} from "../domain/booker-note.js";
 import {readNotebook} from "../db/bookers-notebook-sql.js";
 import {readLockerRoom} from "../db/locker-room.js";
 import {PRODUCTION_LEVELS} from "../domain/staff-production.js";
@@ -726,7 +727,9 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
  if(method==="endProgramme")return endProgrammeAsActor(context,{
   worldId,promotionId,requestId,expectedRevision,programmeId:id("programmeId")});
  if(method==="previewHeadBooker")return previewHeadBooker(context.pool,{
-  worldId,promotionId,showId,requestId,expectedRevision,playerId:context.actor.playerId});
+  worldId,promotionId,showId,requestId,expectedRevision,playerId:context.actor.playerId,
+  tone:p.tone===undefined||p.tone===null?null:(()=>{
+   if(!isHeadBookerTone(p.tone))throw new Error("Invalid Head Booker tone");return p.tone;})()});
  if(method==="save"){
   if(!Array.isArray(p.matches)||!Array.isArray(p.runningOrder)||
    (p.segments!==undefined&&!Array.isArray(p.segments)))

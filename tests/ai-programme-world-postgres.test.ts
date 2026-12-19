@@ -494,6 +494,15 @@ test("Delegated Head Booker builds programmes across TV and PPV with owner conse
   const preview=await previewHeadBooker(db.pool,{...scope,showId:"tv-1",requestId:"preview",expectedRevision:await revision()});
   assert.ok("matches" in preview&&preview.matches?.length);
   assert.deepEqual(await facts(),initial,"A one-show preview has no durable story effect");
+  // MPR11.9 3.2c: the player's tone replaces the adviser's style for this card only.
+  const guarded=await previewHeadBooker(db.pool,{...scope,showId:"tv-1",requestId:"preview-protect",
+   expectedRevision:await revision(),tone:"PROTECT_CHAMPION"});
+  assert.ok("matches" in guarded&&guarded.matches?.length);
+  assert.equal("tone" in guarded?guarded.tone:null,"PROTECT_CHAMPION");
+  assert.ok(guarded.matches!.every(m=>!m.payload.championshipId),"No title goes on the line unless promised");
+  const workrate=await previewHeadBooker(db.pool,{...scope,showId:"tv-1",requestId:"preview-workrate",
+   expectedRevision:await revision(),tone:"WORKRATE"});
+  assert.ok("matches" in workrate&&workrate.matches?.length);
   await assert.rejects(set("programme-without-booker",false,true),/Enable the AI Head Booker/);
   assert.equal((await set("booker-only",true,false)).status,"APPLIED");
   let paused:Awaited<ReturnType<typeof facts>>|undefined;

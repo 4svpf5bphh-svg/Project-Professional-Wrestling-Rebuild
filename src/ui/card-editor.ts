@@ -1,3 +1,4 @@
+import {HEAD_BOOKER_TONES,HEAD_BOOKER_TONE_LABELS,type HeadBookerTone} from "../domain/booker-note.js";
 import {stipulationAllowsRunIn,stipulationLabel} from "../domain/match-stipulations.js";
 import {characterManagerScene} from "../domain/character-managers.js";
 import {createAnimatedEventPoster} from "./animated-event-poster.js";
@@ -129,7 +130,7 @@ export interface CardEditorPort{
  openBusiness?():void;
  openStaff?():void;
  openDelegation?():void;
- previewHeadBooker?(input:{requestId:string;expectedRevision:number}):
+ previewHeadBooker?(input:{requestId:string;expectedRevision:number;tone?:HeadBookerTone|null}):
   ReturnType<typeof import("../db/head-booker.js").previewHeadBooker>;
  notebook?:()=>ReturnType<typeof import("../db/bookers-notebook-sql.js").readNotebook>;
  notebookProfile?:(id:string)=>void;
@@ -649,13 +650,28 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   finally{skeletonBusy=false;render();}
  }
  let delegateOpen=false,suggestionVisible=false;
+ let bookerTone:HeadBookerTone|null=null;
  let bookerNoteText:{adviser:"BRICK"|"SYBLE";text:string}|null=null;
+ // MPR11.9 3.2c: an optional tone for this card replaces the adviser's default style.
+ function toneChoices(blocked:boolean){
+  const group=el("div","ppw-booker-tones");
+  group.setAttribute("role","group");group.setAttribute("aria-label","Booking tone");
+  const options:[HeadBookerTone|null,string][]=[[null,"Adviser's style"],
+   ...HEAD_BOOKER_TONES.map(tone=>[tone,HEAD_BOOKER_TONE_LABELS[tone]] as [HeadBookerTone,string])];
+  for(const [tone,label] of options){
+   const pick=button(label,()=>{bookerTone=tone;render();},blocked||saving);
+   pick.classList.add("ppw-booker-tone");
+   pick.setAttribute("aria-pressed",String(bookerTone===tone));
+   group.append(pick);
+  }
+  return group;
+ }
  async function suggestCard(){
   if(!view||!mutable()||view.ready||order.length||dirty||!port.previewHeadBooker)return;
   const origin=view,requestId=crypto.randomUUID();
   saving=true;error="";render();
   try{
-   const draft=await port.previewHeadBooker({requestId,expectedRevision:origin.worldRevision});
+   const draft=await port.previewHeadBooker({requestId,expectedRevision:origin.worldRevision,tone:bookerTone});
    if(suspended||view!==origin||draft.requestId!==requestId||draft.showId!==origin.showId||
      draft.revision!==view.worldRevision||dirty||order.length||!root.isConnected)return;
    if(draft.reason!==undefined){error=draft.reason;return;}
@@ -1809,6 +1825,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    panel.append(el("h3","","AI Head Booker"),
     el("p","",blocked&&!saving?"Your card is protected. Choose an empty, unconfirmed show without an outline.":
      "Preview one editable card. Nothing is saved or confirmed until you decide."),
+    toneChoices(blocked),
     button(saving?"Preparing…":"Let AI book this show",()=>void suggestCard(),blocked),
     el("p","","For missing shows at World Lock, turn ongoing booking on or off in Staff Office."),
     button("Ongoing delegation",port.openDelegation,saving||dirty));

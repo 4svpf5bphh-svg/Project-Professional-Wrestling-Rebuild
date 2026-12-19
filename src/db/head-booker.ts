@@ -1,5 +1,5 @@
 import {characterManagerScene} from "../domain/character-managers.js";
-import {bookerNote} from "../domain/booker-note.js";
+import {bookerNote,type HeadBookerTone} from "../domain/booker-note.js";
 import {characterManagerCastSql,type BookableCharacterManager} from "./character-managers.js";
 import {createHash} from "node:crypto";
 import {administrationVenueOverBudgetSql} from "./financial-administration.js";
@@ -17,7 +17,7 @@ import {defaults,regularNight,type ShowSeries} from "../domain/show-calendar.js"
 import {scheduledSeriesOnWeek,type AnnualPremiumEvent} from "../domain/annual-premium-plan.js";
 import {advertisedAttraction} from "../domain/ai-attractions.js";
 import {aiTagPairKey,planAiProgrammeBeat,startAiProgramme,type AiProgramme,type AiProgrammeBeat} from "../domain/ai-programmes.js";
-import {aiPromotionStrategy} from "../domain/ai-promotion-strategy.js";
+import {aiPromotionStrategy,type AiPromotionStrategy} from "../domain/ai-promotion-strategy.js";
 import {inauguralPair,chooseAiWorldCard,chooseAiTelevisionCard,chooseAiTitleChallenger,fitAiTelevisionSlot,programmeAiCard,
  type AiRosterCandidate,type AiCardInput,type AiCardMatch} from "../domain/ai-world-card.js";
 import {normalizeBookableMatch} from "../domain/bookable-match.js";
@@ -42,7 +42,16 @@ type Office=Controller&{cadence:number;major:number;start_year:number;
  series:ShowSeries[];annual:AnnualPremiumEvent[]|null;plans:Plan[];terms:PromiseTerm[];
  managers:BookableCharacterManager[]|null;directions:{id:string;choice:string}[];protectedTitles:string[];last_nights:Record<string,number>|null;
  payoff_rivalries:PayoffRivalry[];adviser:"BRICK"|"SYBLE"|null;
+ /** Player override for one previewed card (MPR11.9 3.2c). */
+ tone?:HeadBookerTone|null;
 };
+/** The tone replaces the adviser's default style for this card only. */
+function applyTone(strategy:AiPromotionStrategy,tone:HeadBookerTone|null|undefined):AiPromotionStrategy{
+ if(tone==="BUILD_TO_PPV")return {...strategy,identity:"STORYTELLING",focus:"PAY_OFF_RIVALRIES"};
+ if(tone==="WORKRATE")return {...strategy,identity:"WORKRATE"};
+ if(tone==="PROTECT_CHAMPION")return {...strategy,identity:"STORYTELLING"};
+ return strategy;
+}
 /** MPR11.9: the player's Right Hand gives the shared booking engine a style.
  * Brick favours long builds and clean, protected wins; Syble favours star power
  * and spectacle. One engine; only the preference inputs shift. */
@@ -264,11 +273,13 @@ function suggestion(o:Office,plan:Plan,r:Resources,automatic:boolean,creative?:C
  const rematch=stories.some(s=>direction(s.programmeId)==="PURSUE_REMATCH"&&!reserveSingles(s.aId,s.bId)&&
   available.some(p=>p.personId===s.aId)&&available.some(p=>p.personId===s.bId));
  const reservedTitles=new Set(other.flatMap(x=>x.titles));
- const titlePool=(context.championships.get(promotionId)??[]).filter(t=>!reservedTitles.has(t.championshipId));
+ // Protect the champion: only a promised title match puts a belt on the line.
+ const titlePool=(context.championships.get(promotionId)??[]).filter(t=>!reservedTitles.has(t.championshipId)&&
+  (o.tone!=="PROTECT_CHAMPION"||o.terms.some(term=>term.title===t.championshipId)));
  const ppvFeature=plan.premium?o.payoff_rivalries.find(story=>story.a.length===1&&
   [story.a[0],story.b[0]].every(id=>available.some(person=>person.personId===id))):undefined;
  const room=Math.min(o.fee_limit??Infinity,o.cash-venues[0]!.hire);
- const strategy=aiPromotionStrategy(profile);
+ const strategy=applyTone(aiPromotionStrategy(profile),o.tone);
  // MPR11.9: the Head Booker avoids rebooking any singles pairing from this
  // promotion's last three certified shows (a strong preference, not a ban).
  const lastShows=[...new Set((certifiedLineups??[]).map(l=>l.weekIndex).filter(w=>w<idx))]
@@ -460,12 +471,12 @@ function suggestion(o:Office,plan:Plan,r:Resources,automatic:boolean,creative?:C
   minutes:bouts.reduce((n,m)=>n+m.plannedLengthMinutes,0)+angles.reduce((n,a)=>n+(a.durationMinutes??5),0),target:programme.targetMinutes};
 }
 
-export async function previewHeadBooker(pool:TransactionPool,input:CardEditorIdentity&{requestId:string;expectedRevision:number}){
+export async function previewHeadBooker(pool:TransactionPool,input:CardEditorIdentity&{requestId:string;expectedRevision:number;tone?:HeadBookerTone|null}){
  return withWorldTransaction(pool,async tx=>{
   await tx.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY",[]);
   const {worldId,promotionId,showId,requestId,expectedRevision}=input;
   try{
-   const o=await office(tx,input,showId);
+   const o={...await office(tx,input,showId),tone:input.tone??null};
    if(+o.revision!==expectedRevision)throw canBook("World changed. Reload this show.");
    const plan=o.plans.find(x=>x.id===showId);
    if(!plan?.empty)throw canBook("Choose an empty card without a saved outline.");
@@ -484,9 +495,9 @@ export async function previewHeadBooker(pool:TransactionPool,input:CardEditorIde
    const name=(id:string)=>selected.find(p=>p.personId===id)?.name??null;
    const note=bookerNote({adviser:o.adviser,premium:plan.premium,
     mainEvent:main?main.participants.map(p=>name(p.personId)).filter((n):n is string=>!!n):[],
-    angles:segments.length,promisesKept:covered.length,titleMatch:!!main?.championshipId});
+    angles:segments.length,promisesKept:covered.length,titleMatch:!!main?.championshipId,tone:o.tone});
    return {showId,requestId,revision:expectedRevision,matches,segments,runningOrder,minutes,target,unmet,
-    adviser:o.adviser,note,
+    adviser:o.adviser,note,tone:o.tone,
     approvals:creativeApprovalRequired(concerns).length,
     selected:selected.map(p=>({personId:p.personId,contractId:p.contractId,name:p.name,
      appearanceFee:p.appearanceFee,creativeControl:p.creativeControl,division:p.bookingDivision,

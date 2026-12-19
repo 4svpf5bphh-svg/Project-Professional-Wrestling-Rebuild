@@ -76,8 +76,13 @@ test("signed Head Booker · preview, edit, discard, confirm and revoke",async({p
    VALUES($1,$2,$3,'SYBLE') ON CONFLICT(world_id,promotion_id,player_id) DO UPDATE SET character='SYBLE'`,[worldId,promotionId,managerId]));
   await card("tv-1");
   await btn("Delegate").click();
+  // MPR11.9 3.2c: a tone for this card replaces the adviser's default style.
+  await expect(btn("Adviser's style")).toHaveAttribute("aria-pressed","true");
+  await btn("Protect the champion").click();
+  await expect(btn("Protect the champion")).toHaveAttribute("aria-pressed","true");
   await btn("Let AI book this show").click();
   await expect(btn("Discard AI draft")).toBeVisible();
+  await expect(page.locator(".ppw-booker-note")).toContainText("The champion stays safe tonight, darling.");
   // MPR11.9: an unsaved AI card shows the same box office forecast as a hand-built one.
   await expect(page.locator(".ppw-card-box-office .ppw-card-box-office-lead")).toBeVisible();
   // MPR11.9: the chosen Right Hand presents the card in their own voice.
