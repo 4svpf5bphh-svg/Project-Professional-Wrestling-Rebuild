@@ -8,7 +8,9 @@ export const weeklyNewsPrioritySql=`CASE
   WHEN i.summary LIKE '%title was vacant%' THEN 83
   WHEN split_part(i.title,' at ',1) ~* '(^| )world( |$)' THEN 100
   ELSE 95 END
+ WHEN i.story_key LIKE 'rivals:week:%' THEN 101
  WHEN i.story_key LIKE 'legend:%' THEN 99
+ WHEN i.story_key LIKE 'spotlight:%' THEN 85
  WHEN i.story_key LIKE 'match:%' AND i.summary ~ '[[:<:]]5([.]0{1,2})?[ -]star match' THEN 98
  WHEN i.story_key LIKE 'breakthrough:%' THEN 97
  WHEN i.story_key LIKE 'signing:%' AND i.summary LIKE '%An established headliner joins the roster.%' THEN 96

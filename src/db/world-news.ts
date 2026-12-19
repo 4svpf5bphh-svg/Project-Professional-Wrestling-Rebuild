@@ -23,10 +23,11 @@ import {continueWorldRumours} from "./world-rumour-continuity.js";
 import {composePostPressFollowthrough}
  from "../domain/post-press-followthrough.js";
 import {performerCrowdNote,type PerformerCrowdResponse} from "../domain/audience-reaction.js";
+import {humanWeekNews} from "../domain/human-week-news.js";
 
 type Broadcast = {
  show_id:string;promotion_id:string;promotion_name:string;show_name:string;
- crowd_response:number|string;booking_class:string;partner_name?:string|null;
+ crowd_response:number|string;booking_class:string;partner_name?:string|null;human?:boolean;
 };
 interface Bout extends Broadcast{
  slot_id:string;position:number;rating_stars:string|number|null;
@@ -502,7 +503,9 @@ export async function publishCertifiedWorldNews(tx:SqlRows,worldId:string,year:n
   SELECT c.show_id,c.promotion_id,p.name AS promotion_name,
    COALESCE(d.show_name,CASE WHEN d.booking_class='PREMIUM'
     THEN 'Premium event' ELSE 'Weekly show' END) AS show_name,
-   c.crowd_response,d.booking_class,partner.name AS partner_name
+   c.crowd_response,d.booking_class,partner.name AS partner_name,
+   EXISTS(SELECT FROM ppw_promotion_controls pc WHERE pc.world_id=c.world_id
+    AND pc.promotion_id=c.promotion_id AND pc.active) AS human
   FROM ppw_completed_shows c
   JOIN ppw_booking_drafts d ON d.world_id=c.world_id AND d.draft_id=c.show_id
    AND d.promotion_id=c.promotion_id AND d.status='SUBMITTED'
@@ -692,7 +695,16 @@ export async function publishCertifiedWorldNews(tx:SqlRows,worldId:string,year:n
    title:"Wrestling enters the "+era.name,
    summary:era.name+" began in Year "+year+", Week "+week+".",
   }]:[];
- const weeklyStories=[...eraNews,...jointNews,...announced,...careerNews,...composeWorldNews(bouts,angles,shows,titles,names,tournamentFinals,stages,(year-1)*52+week-1)];
+ const composed=[...eraNews,...jointNews,...announced,...careerNews,...composeWorldNews(bouts,angles,shows,titles,names,tournamentFinals,stages,(year-1)*52+week-1)];
+ // MPR11.9: the Wire always covers the player-run promotions.
+ const humanShows=shows.filter(s=>s.human&&!s.partner_name).map(s=>{
+  const rated=bouts.filter(b=>b.show_id===s.show_id&&b.rating_stars!==null);
+  return {showId:s.show_id,promotionId:s.promotion_id,promotionName:s.promotion_name,
+   showName:s.show_name,crowd:Number(s.crowd_response),premium:s.booking_class==="PREMIUM",
+   averageStars:rated.length?rated.reduce((n,b)=>n+Number(b.rating_stars),0)/rated.length:null};
+ });
+ const weeklyStories=[...humanWeekNews({weekIndex:(year-1)*52+week-1,shows:humanShows,
+  coveredPromotionIds:new Set(composed.filter(x=>x.desk==="OFFICIAL").map(x=>x.promotionId))}),...composed];
  // Last week's PUBLIC, already published press words only. This indexed,
  // World-Lock-only read never touches private drafts, wrestler DMs or the
  // user's News screen. The two-human case is bounded to four source rows.
