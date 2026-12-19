@@ -257,6 +257,14 @@ function suggestion(o:Office,plan:Plan,r:Resources,automatic:boolean,creative?:C
   [story.a[0],story.b[0]].every(id=>available.some(person=>person.personId===id))):undefined;
  const room=Math.min(o.fee_limit??Infinity,o.cash-venues[0]!.hire);
  const strategy=aiPromotionStrategy(profile);
+ // MPR11.9: the Head Booker avoids rebooking any singles pairing from this
+ // promotion's last three certified shows (a strong preference, not a ban).
+ const lastShows=[...new Set((certifiedLineups??[]).map(l=>l.weekIndex).filter(w=>w<idx))]
+  .sort((a,b)=>b-a).slice(0,3);
+ const recentPairs=(certifiedLineups??[]).filter(l=>lastShows.includes(l.weekIndex)&&
+  l.sides.length===2&&l.sides.every(side=>side.length===1)).map(l=>{
+  const [a,b]=[l.sides[0]![0]!,l.sides[1]![0]!];return a<b?a+":"+b:b+":"+a;
+ }).slice(0,1024);
  const programmePair=(story:AiProgramme):[string,string][]=>story.format==="RIVALRY"&&
   story.sideA.length===1&&story.sideB.length===1?[[story.sideA[0]!,story.sideB[0]!]]:[];
  const creativeBeat=rematch||promises.some(p=>p.due<=idx)?null:programmeForCard(o,plan,r,available,titlePool,strategy,creative);
@@ -295,7 +303,7 @@ function suggestion(o:Office,plan:Plan,r:Resources,automatic:boolean,creative?:C
    eventType:plan.premium?"MAJOR":"REGULAR",tier:o.tier,appearanceRoom:room,
    strategy,creative:creativeBeat,activeVenues:venues.map(v=>v.id),
    preferredVenueIds:venues.filter(v=>v.market===o.home).map(v=>v.id),bookedShows:booked,
-   contractedDay:day,excludedDays:other.flatMap(x=>x.day?[x.day]:[]),delegated:true,allowMultiWay:true,certifiedLineups,recentResults,
+   contractedDay:day,excludedDays:other.flatMap(x=>x.day?[x.day]:[]),delegated:true,allowMultiWay:true,certifiedLineups,recentResults,recentPairs,
    promisedPeople:promises.map(t=>t.id),featuredPairs:featured,
    protectedProgrammePairs:[
     ...stories.filter(s=>direction(s.programmeId)==="LET_STAND"||direction(s.programmeId)==="PLAN_RETALIATION")
@@ -347,12 +355,31 @@ function suggestion(o:Office,plan:Plan,r:Resources,automatic:boolean,creative?:C
  const primary=speaker?buildBookedSegmentPayload({slotId:"booker-promo",position:0,kind:"PROMO",
   actorIds:[speaker],targetIds:target?[target]:[],targetPresence:"MENTIONED",
   outcome:"HAPPENS",durationMinutes:5},[people(speaker),...target?[people(target)]:[]]):card.angle?.payload;
- const bouts=[...fitAiTelevisionSlot(card.matches,programme,primary)];
+ // MPR11.9: a mismatch in star power is booked as a short showcase, not a
+ // long undercard match. Title, programme and main-event bouts keep their length.
+ const star=(id:string)=>{const p=cast.get(id);return p?p.popularity+p.recognition:null;};
+ const sized=card.matches.map(m=>{
+  if(m.mainEvent||m.championshipId||m.programmeId||m.supportingProgrammeId||m.participants.length!==2)return m;
+  const [a,b]=m.participants.map(p=>star(p.personId));
+  return a!=null&&b!=null&&Math.abs(a-b)>=40&&m.plannedLengthMinutes>6?{...m,plannedLengthMinutes:6}:m;
+ });
+ const bouts=[...fitAiTelevisionSlot(sized,programme,primary)];
  // A promised headline spot follows the actual last match in running order.
  const feature=promises.find(t=>t.kind==="PROMISE_FEATURED"&&t.role==="MAIN_EVENT");
  const headline=feature?bouts.findIndex(m=>m.participants.some(p=>p.personId===feature.id)):-1;
  if(headline>=0&&headline<bouts.length-1)bouts.push(...bouts.splice(headline,1));
- const rawAngles=[...primary?[primary]:[],...programmeAiCard({matches:bouts,primary,programme,roster:available})];
+ const contextAngles=[...primary?[primary]:[],...programmeAiCard({matches:bouts,primary,programme,roster:available})];
+ // MPR11.9: every Head Booker card has at least one angle. When nothing else
+ // was planned, the main event's best talker gives an interview about it.
+ const mainBout=bouts.at(-1);
+ const talker=!contextAngles.length&&mainBout?[...mainBout.participants]
+  .sort((a,b)=>(cast.get(b.personId)?.presentation??0)-(cast.get(a.personId)?.presentation??0))[0]:undefined;
+ const rival=talker&&mainBout?.participants.find(p=>p.personId!==talker.personId);
+ const planned=bouts.reduce((n,m)=>n+m.plannedLengthMinutes,0);
+ const limit=programme.slotMinutes===null?programme.limitMinutes??Infinity:programme.slotMinutes-4;
+ const rawAngles=talker&&rival&&planned+4<=limit?[buildBookedSegmentPayload({slotId:"booker-interview",
+  position:bouts.length-1,kind:"INTERVIEW",actorIds:[talker.personId],targetIds:[rival.personId],
+  targetPresence:"MENTIONED",outcome:"HAPPENS",durationMinutes:4},[people(talker.personId),people(rival.personId)])]:contextAngles;
  const mainCast=new Map([...bouts,...rawAngles].flatMap(s=>s.participants.map(p=>[p.personId,p.contractId] as const)));
  const guides=new Map<string,BookableCharacterManager>();
  const angles=rawAngles.map(angle=>{
