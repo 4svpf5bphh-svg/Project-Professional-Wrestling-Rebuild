@@ -17,6 +17,10 @@ import {recommendTalentOffer} from "../domain/talent-offer-advice.js";
 import {contractDecisionVoice} from "../domain/wrestler-editorial-voice.js";
 import {CONTRACT_TERM_PRESETS,applyContractTermPreset,selectedContractTermPreset}
  from "../domain/contract-term-presets.js";
+/** MPR11.8: a started, renewable contract ending in five to eight weeks. */
+const upcomingExpiry=(c:{startWeekIndex:number;weeksRemaining:number;renewalArranged?:boolean;letExpire?:boolean;renewalEligible:boolean},current:number)=>
+ c.startWeekIndex<=current&&c.weeksRemaining>4&&c.weeksRemaining<=8&&!c.renewalArranged&&!c.letExpire&&c.renewalEligible;
+
 export type ContractDeskView=Awaited<ReturnType<typeof readContractDesk>>;
 type Mutation={requestId:string;expectedRevision:number};
 export interface ContractDeskPort{
@@ -197,6 +201,18 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
   const payroll=el("section","ppw-pulse-payroll");
   payroll.append(el("span","ppw-eyebrow","WEEKLY GUARANTEED PAYROLL"),el("strong","",money(view.summary.weeklyGuarantees)),sums);
   root.append(payroll);
+  // MPR11.8: give renewal warning well before the four-week alarm, so a
+  // founding roster that all ends together is visible weeks in advance.
+  const upcoming=view.roster.filter(c=>upcomingExpiry(c,view!.currentWeekIndex));
+  if(upcoming.length){
+   const soonest=Math.min(...upcoming.map(c=>c.expiresWeekIndex));
+   const ahead=el("section","ppw-contract-upcoming");
+   ahead.setAttribute("aria-label","Contracts ending within eight weeks");
+   ahead.append(el("strong","",upcoming.length+(upcoming.length===1?" contract ends":" contracts end")+" within 8 weeks"),
+    el("p","","The first ends Y"+(Math.floor(soonest/52)+1)+" W"+(soonest%52+1)+". Renewing early keeps them off the open market."),
+    btn("Review expiring contracts",()=>{deskTab="ATTENTION";filter="EXPIRING";search="";render();}));
+   root.append(ahead);
+  }
   const tabs=el("nav","ppw-contract-tabs");
   tabs.setAttribute("aria-label","Contract Desk sections");
   for(const [id,caption,count] of [
@@ -464,7 +480,8 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
    const visible=view!.roster.filter(c=>
     (filter==="ALL"||filter==="ATTENTION"&&c.needsAttention||
      filter==="EXPIRING"&&(c.letExpire||c.expiringSoon||
-      (c.startWeekIndex<=view!.currentWeekIndex&&c.weeksRemaining<=4&&!c.renewalArranged))||
+      (c.startWeekIndex<=view!.currentWeekIndex&&c.weeksRemaining<=4&&!c.renewalArranged)||
+      upcomingExpiry(c,view!.currentWeekIndex))||
      filter==="NO_DATES"&&c.reason==="NO_DATES")&&
     (!search||c.name.toLowerCase().includes(search.toLowerCase())));
    for(const c of visible){

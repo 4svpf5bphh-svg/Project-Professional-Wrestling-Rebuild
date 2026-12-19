@@ -270,3 +270,9 @@
 .ppw-contract-approach dd { font-weight:750;color:#ffdd94 }
 .ppw-contract-approach button { min-block-size:44px;justify-self:start }
 .ppw-contract-card[data-contract-id] { scroll-margin-block-start:.75rem }
+/* MPR11.8: early warning for contracts ending within eight weeks. */
+.ppw-contract-upcoming{background:#2a2412;border:1px solid #97764c;border-radius:12px;
+ padding:12px;margin:12px 0;display:grid;gap:6px}
+.ppw-contract-upcoming strong{color:#f2d392;font-size:15px}
+.ppw-contract-upcoming p{margin:0;color:#e4d6b6;font-size:13px;line-height:1.4}
+.ppw-contract-upcoming .ppw-contract-button{justify-self:start}

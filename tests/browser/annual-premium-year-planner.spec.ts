@@ -144,7 +144,7 @@ test("MPR11.8: a founder's protected first year explains when their first PPV ar
   const view=calendar(4,false,suggested,36);
   view.annual.policyStartYear=2;
   view.annual.years[0]!.events=[];
-  view.annual.years[1]!.suggested=[{seriesId:"premium",week:26,name:"True North"}];
+  (view.annual.years[1] as {suggested:unknown[]}).suggested=[{seriesId:"premium",week:26,name:"True North"}];
   return route.fulfill({json:view});
  });
  await page.goto("/#/calendar");

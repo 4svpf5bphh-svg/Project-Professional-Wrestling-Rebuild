@@ -311,3 +311,29 @@ for(const width of [320,390])test(`${width}px Talent Manager delegation uses lab
  expect(submissions[0]?.delegation).toMatchObject({strategy:"PRIORITY_RETENTION",maxWeeklyGuarantee:4500,maxAppearanceFee:0});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
 });
+
+test("MPR11.8: contracts ending within eight weeks are flagged before the four-week alarm",async({page})=>{
+ await page.setViewportSize({width:320,height:844});
+ const entry=(personId:string,name:string,expiresWeekIndex:number)=>({
+  personId,contractId:personId+"-current",name,family:"LIMITED_NON_EXCLUSIVE",status:"SIGNED",
+  remainingDates:6,startWeekIndex:0,expiresWeekIndex,weeksRemaining:expiresWeekIndex-19+1,
+  dateEntitlement:7,weeklyGuarantee:0,appearanceFee:9000,signingBonus:0,
+  roleExpectation:"FEATURED",creativeControl:"NONE",needsAttention:false,expiringSoon:false,
+  renewalEligible:true,additionalDatesEligible:false,reason:null,pendingNegotiation:false,
+  pendingRenewal:false,pendingRenewalOffer:false,renewalArranged:false,careerStage:"PRIME",
+  popularity:70,recognition:70,estimatedWeeklyValue:4000});
+ const roster=[entry("cole","Adam Cole",25),entry("mayu","Mayu Iwatani",26),entry("joe","Samoa Joe",40)];
+ await page.route("**/api/session",r=>r.fulfill({json:session}));
+ await page.route("**/api/card",r=>r.fulfill({json:{year:1,week:20,currentWeekIndex:19,worldRevision:8,
+  canEdit:true,hasTalentManager:false,spendingPlan:null,talentManager:null,
+  talentBudget:{cash:2500000,currentGuarantees:0},roster,requests:[],renewals:[],offers:[],
+  resolvedOffers:[],dateDecisions:[],summary:{signed:3,expiringSoon:0,noDates:0,
+   pendingNegotiations:0,pendingRenewals:0,pendingOffers:0,weeklyGuarantees:0}}}));
+ await page.goto("/#/contracts");
+ const ahead=page.locator(".ppw-contract-upcoming");
+ await expect(ahead).toContainText("2 contracts end within 8 weeks");
+ await expect(ahead).toContainText("The first ends Y1 W26");
+ await ahead.getByRole("button",{name:"Review expiring contracts"}).click();
+ await expect(page.locator(".ppw-contract-card")).toHaveCount(2);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});

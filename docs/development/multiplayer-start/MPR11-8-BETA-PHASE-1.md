@@ -23,7 +23,7 @@ Source: the independent two-player playtest (Assignment 001, ten weeks plus the 
 | 1.5 | Calendar explains the Year 1 PPV position and links to the annual supershow | Current-year dates are protected by design; recommended-dates button disabled without explanation | Done: protected-year explainer names the first own PPV next year and the annual supershow (or how to propose one); "Use recommended dates" hidden while the year is protected. Rule unchanged. Browser: annual-premium-year-planner spec |
 | 1.6 | Home "results ready" opens the results reveal | Line sat inside the Ratings War tile | Done: separate "Reveal your show results" button opens the latest certified show; tile copy now "Ratings appear after your results reveal". Browser: promotion-competition spec |
 | 1.7 | "The World has advanced" notice at the top of the Home hero card after an update | Owner rule 19 Dec; no timed refresh | Done: device-local `ppw.home.lastSeenWeek.<worldId>`; Home hero shows "The World has advanced to Year Y · Week W" once after an advance (in-session refresh too). No polling. Browser: playtest-shell-journey spec |
-| 1.8 | Contract Desk counts contracts expiring within eight weeks | Desk showed 0 needing attention while the founding roster expired at W13–14 | Pending |
+| 1.8 | Contract Desk counts contracts expiring within eight weeks | Desk showed 0 needing attention while the founding roster expired at W13–14 | Done: Contract Desk early-warning panel for renewable contracts ending in 5–8 weeks, linked to the Expiring filter (which now includes them). UI-only, no SQL change. Browser: contract-renewal-context spec at 320px |
 
 Phase 2 polish (seven items) follows after phase 1 is verified. Phases 3–4 need further owner direction.
 
