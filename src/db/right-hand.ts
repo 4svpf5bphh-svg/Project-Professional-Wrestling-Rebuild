@@ -214,9 +214,9 @@ export const rightHandRolloverSql=`
        AND service.expires_week_index>(prior.evidence->'CONTRACT'->>'expires')::integer
        AND (service.is_renewal OR service.start_week_index>=prior.week_index)
      ) THEN '{"category":"CONTRACT","state":"SIGNED"}'::jsonb
-     WHEN (prior.evidence->'PROGRAMME'->>'repetition')::integer>=2
+     WHEN (prior.evidence->'PROGRAMME'->>'repetition')::numeric>=2
       AND prior.evidence->'PROGRAMME'->>'id'=o.evidence->'PROGRAMME'->>'id'
-      AND (o.evidence->'PROGRAMME'->>'repetition')::integer>=2
+      AND (o.evidence->'PROGRAMME'->>'repetition')::numeric>=2
       AND (o.evidence->'PROGRAMME'->>'activities')::integer>(prior.evidence->'PROGRAMME'->>'activities')::integer
       THEN '{"category":"PROGRAMME","state":"REPEATED"}'::jsonb
      WHEN prior.evidence ? 'PROGRAMME' AND EXISTS(

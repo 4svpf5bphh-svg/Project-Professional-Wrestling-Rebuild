@@ -31,7 +31,7 @@ test("Right Hand follows up ignored warnings and keeps a track record",{skip:!ur
    await tx.query(`INSERT INTO ppw_contracts(world_id,contract_id,person_id,promotion_id,family,status,
     start_week_index,expires_week_index,remaining_dates) VALUES($1,'open-deal','worker','home','LIMITED_NON_EXCLUSIVE','SIGNED',0,30,0)`,[worldId]);
    await tx.query(`INSERT INTO ppw_programmes(world_id,promotion_id,programme_id,status,heat,repetition,activity_count)
-    VALUES($1,'home','feud','ACTIVE',55,2,2)`,[worldId]);
+    VALUES($1,'home','feud','ACTIVE',55,2.25,2)`,[worldId]);
   });
   await saveRightHandPreference(db.pool,owner,{character:"BRICK",editorialOptIn:false});
   await rollover(1);
