@@ -1514,3 +1514,21 @@ test("Head-to-Head Night compares both human shows from the same night after the
  expect(box!.width).toBeLessThanOrEqual(390);
  await panel.screenshot({path:images+"/head-to-head-night-390.png"});
 });
+
+test("Share show card saves a poster of the certified show after the bell",async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ const night={...show,audience:{format:"TV",householdRating:0.41,estimatedViewers:null,ppvBuys:null}};
+ await page.route("**/api/session",r=>r.fulfill({json:session}));
+ await page.route("**/api/card",r=>r.fulfill({json:r.request().postDataJSON().method==="resultsArchive"?
+  {items:[{showId:"omega-night",year:1,week:4,showName:"Dynamite",crowdResponse:84,matchCount:1,angleCount:1}],nextCursor:null}:night}));
+ await page.route("**/api/results-commentary",r=>r.fulfill({json:{status:"unavailable"}}));
+ await page.goto("/#/results");
+ await page.getByRole("button",{name:/Read ringside report/}).click();
+ await revealAllOwnedResults(page);
+ await page.getByRole("button",{name:"After the Bell"}).click();
+ const [download]=await Promise.all([page.waitForEvent("download"),
+  page.getByRole("button",{name:"Share show card"}).click()]);
+ expect(download.suggestedFilename()).toMatch(/dynamite-y1-w4\.png$/);
+ await download.saveAs(images+"/share-show-card.png");
+ await expect(page.locator(".ppw-share-show-status")).toHaveText(/Show card saved as .*\.png\./);
+});

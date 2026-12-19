@@ -813,3 +813,8 @@
 .ppw-h2h-line-rival{stroke:#ff9a9a;stroke-dasharray:6 4}
 .ppw-h2h-legend{margin:0;font-size:.8rem;opacity:.75}
 .ppw-h2h-verdict{margin:.6rem 0 0;font-weight:700;font-size:1.05rem}
+
+/* MPR12 4.3 Shareable show card */
+.ppw-share-show-card{display:flex;flex-direction:column;align-items:flex-start;gap:.35rem;margin:.4rem 0 1rem}
+.ppw-share-show-status{margin:0;font-size:.85rem;opacity:.8}
+.ppw-share-show-status:empty{display:none}

@@ -4,6 +4,7 @@ import {labelPressAction} from "./press-progress.js";
 import {rightHandHeading} from "./right-hand.js";
 import type {RightHandBrief} from "../domain/right-hand.js";
 import type {HeadToHeadNight} from "../domain/head-to-head.js";
+import {shareShowCard} from "./share-show-card.js";
 import {ppvPosterUrl} from "../domain/custom-ppv-poster.js";
 import {posterImage,rememberCertifiedPoster} from "./custom-ppv-poster.js";
 import {AFTER_BELL} from "../domain/booking-psychology.js";
@@ -1196,7 +1197,17 @@ function mountCompletedContent(root:HTMLElement,show:CompletedShowView,port:Resu
  handoffHeading.tabIndex=-1;
  const crowdSections=flowScores.length?[crowdFlow]:[];
  if(position)crew.append(position);
- after.append(handoffHeading,management,...(audiencePanel?[audiencePanel]:[]),overview,
+ // MPR12 4.3: a one-tap poster of the owner's certified show.
+ const share=node("div","ppw-share-show-card");
+ if(!root.classList.contains("ppw-industry")){
+  const status=node("p","ppw-share-show-status");status.setAttribute("role","status");
+  const button=control("Share show card","ppw-results-next ppw-share-show-button",()=>{
+   button.disabled=true;
+   void shareShowCard(show,status).finally(()=>{button.disabled=false;});
+  }) as HTMLButtonElement;
+  share.append(button,status);
+ }
+ after.append(handoffHeading,...(share.childElementCount?[share]:[]),management,...(audiencePanel?[audiencePanel]:[]),overview,
   ...(show.headToHead?[headToHeadPanel(show.headToHead)]:[]),
   ...(crew.childElementCount>1?[crew]:[]),...crowdSections,
   ...(officialDispatch?[officialDispatch]:[]),

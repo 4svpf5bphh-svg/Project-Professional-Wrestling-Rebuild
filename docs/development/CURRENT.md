@@ -4,7 +4,13 @@ The owner consolidated all 235 approved wrestler and Legend overlays into the st
 
 Approved game artwork ships from the public repository in ordinary builds. This applies to future Claude, Codex and Antigravity work. Keep the approved content, accurate credits and licensing status. Do not create a separate private artwork release requirement or remove existing content based on speculative commercial concerns. Bring genuine rights-holder requests to the owner. The release archive and unrelated material are excluded. Player-submitted private portraits keep their existing access rules.
 
-## Active assignment — MPR11.9 Beta readiness phase 2 (polish)
+## Active assignment — MPR12 Pre-beta batch 2
+
+Owner 19 Dec (after the 15:04 release): finish phase 3, then the three top phase 4 ideas, stacked on `claude/project-thread-69ve8n` (draft PR 211, restarted from `main` `1cb0135f`) for one owner-approved release before the fresh beta World. [Brief, checklist and progress log](multiplayer-start/MPR12-PRE-BETA-BATCH-2.md). Adds additive migration 0262 (apply to production before merging). All items implemented: PPV night presentation, Head Booker tone, second opinion, locker-room ripple, Head-to-Head Night, The Booker's Challenge, shareable show card. Talent raids and rival media plays already exist. Remaining owner gates: physical iPhone pass and the fresh beta World reset decision.
+
+## MPR11.9 Beta readiness phases 2 and 3 (released)
+
+**Released 19 Dec 2026 15:04 UTC (MPR11.9, phases 2 and 3).** Owner approved at 15:01. Neon backup branch `ppw-pre-mpr11-9-release-2026-12-19` (`br-plain-butterfly-zavvp2jj`, no compute); migrations 0260 and 0261 applied to production; PR #210 merged to `main` as `1cb0135f`; Vercel production `dpl_7k7UBzKoSGMh256zp66QHqyvUoZo` READY (index 200, `/api/card` 401 JSON, no error logs). Code rollback: `dpl_BRQZf39s3pQjMDD3d7K7e5uahx5a` (MPR11.8); both migrations are additive and tolerated by the old code.
 
 Owner 19 Dec: polish, fixes and improvements all land before the World reset; beta starts with two players. Branch `claude/project-thread-69ve8n` from released MPR11.8 `c47a9903`. [Brief, checklist and progress log](multiplayer-start/MPR11-9-BETA-PHASE-2.md). All seven items implemented and verified. Phase 3 (improvements) is stacked on the same branch: [phase 3 brief](multiplayer-start/MPR11-9-BETA-PHASE-3.md). Phase 3 adds additive migrations 0260 and 0261. One combined release after owner approval; nothing is merged or deployed per phase.
 
