@@ -18,6 +18,16 @@ import {PRODUCTION_LEVELS,type ProductionLevel} from "../domain/staff-production
 import {localShowPressure} from "../domain/legacy-show-economics.js";
 const ticketStrategies=["ACCESSIBLE","STANDARD","PREMIUM","PRESTIGE"] as const;
 const tickets=(n:number)=>n.toLocaleString("en-GB");
+/** MPR11.8: the agreed supershow belongs to its own week. Older cached
+ * projections without a week keep the previous current-week behaviour. */
+const sharedOn=(data:{sharedEvent?:{year?:number;week?:number;name:string;status:"NEGOTIATING"|"SUBMITTED"}},
+ week:{year:number;week:number;offset:number})=>{
+ const shared=data.sharedEvent;
+ if(!shared)return undefined;
+ if(typeof shared.year!=="number"||typeof shared.week!=="number")return week.offset===0?shared:undefined;
+ return shared.year===week.year&&shared.week===week.week?shared:undefined;
+};
+
 export interface PlannerPort {
  load():Promise<PlannerView>;
  savePoster?(input:PosterMutation):Promise<PosterEditReply>;
@@ -66,7 +76,7 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
      const scheduled=unplannedEvents(current);
      // Count saved and scheduled shows before choosing. A confirmed TV
      // card and an unplanned PPV still represent two distinct events.
-     if(!data.sharedEvent&&current.shows.length+scheduled.length===1){
+     if(!sharedOn(data,current)&&current.shows.length+scheduled.length===1){
       const draft=current.shows[0];
       if(draft?.venueId&&(current.canEdit||draft.ready||draft.status==="SUBMITTED")){
        navigated=true;port.openCard(draft.draftId,undefined,true);return;
@@ -343,7 +353,19 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
    tile.append(node("strong",String(value)),node("small",label));metrics.append(tile);
   }
   section.append(metrics);
-  if(snapshot.nextPremium){
+  const supershow=source.sharedEvent&&typeof source.sharedEvent.year==="number"?source.sharedEvent:undefined;
+  const supershowOffset=supershow?(supershow.year-1)*52+supershow.week-((source.year-1)*52+source.week):null;
+  if(supershow&&supershowOffset!==null&&supershowOffset>=0&&
+   (!snapshot.nextPremium||supershowOffset<=snapshot.nextPremium.offset)){
+   // MPR11.8: an agreed joint supershow is the next big event from the day it is agreed.
+   const event=node("section","","ppw-planner-board-premium");
+   const timing=supershowOffset===0?"This week":supershowOffset===1?"Next week":"In "+supershowOffset+" weeks";
+   event.append(node("span","ANNUAL SUPERSHOW","ppw-pulse-event-tag"),node("h3",supershow.name),
+    node("p","Year "+supershow.year+" Week "+supershow.week+" · "+timing+
+     (supershow.partnerName?" · with "+supershow.partnerName:"")));
+   if(port.openSupershow){const open=button("Open shared card",()=>port.openSupershow?.(open),busy);event.append(open);}
+   section.append(event);
+  }else if(snapshot.nextPremium){
    const ppv=snapshot.nextPremium;
    const event=node("section","","ppw-planner-board-premium");
    const timing=ppv.offset===0?"This week":ppv.offset===1?"Next week":"In "+ppv.offset+" weeks";
@@ -780,7 +802,7 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
     week.shows.some(show=>show.bookingClass==="REGULAR");
    const hasPpv=week.scheduled.some(s=>s.eventType==="MAJOR")||
     week.shows.some(show=>show.bookingClass==="PREMIUM");
-   const shared=week.offset===0?data.sharedEvent:undefined;
+   const shared=sharedOn(data,week);
    const eventCount=week.shows.length+unplannedEvents(week).length+Number(!!shared);
    card.append(node("h2",bookThisWeek&&week.offset===0?
     (eventCount>1?"Choose this week’s event":eventCount===0?"No show this week":"This week’s event"):

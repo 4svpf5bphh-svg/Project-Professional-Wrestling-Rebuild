@@ -1,3 +1,4 @@
+import {upcomingSharedSupershowSql,type UpcomingSharedSupershow} from "./human-promotion-partners.js";
 import {annualPosterAttachmentsSql} from "./custom-ppv-posters.js";
 import type {AnnualPosterAttachment,CustomPpvPoster} from "../domain/custom-ppv-poster.js";
 import {weekDateRangeSql,weekDateSql} from "./week-date-sql.js";
@@ -41,7 +42,7 @@ export interface PremiumCalendarEdition{
  showName:string;status:"DRAFT"|"SUBMITTED";ready:boolean;certified:boolean;
  customPoster?:CustomPpvPoster;
 }
-type Owner={name:string;tier:StandingTier;year:number;week:number;
+type Owner={shared_supershow?:UpcomingSharedSupershow|null;name:string;tier:StandingTier;year:number;week:number;
  cash:number;weekly_net:number|null;overhead:number;distress:string|null;mean_ppv_net:number|null;
  right_hand_character:RightHandCharacter|null;
  prior_tier:StandingTier|null;
@@ -75,6 +76,7 @@ async function owner(tx:SqlRows,scope:CalendarScope):Promise<Owner>{
  "p.event_cadence_weeks AS cadence,w.major_event_interval_weeks AS major_interval,",
   "(SELECT style FROM ppw_kp_event_poster_styles WHERE player_id=$3) AS event_poster,",
    "(SELECT style FROM ppw_kp_broadcast_packages WHERE player_id=$3) AS broadcast_package,",
+   upcomingSharedSupershowSql("w.world_id","p.promotion_id","$3","w.year","w.week")+" AS shared_supershow,",
    "(SELECT jsonb_build_object('offerCode',deal.offer_code,'day',deal.airing_day,",
    "'hour',deal.airing_hour,'startWeekIndex',deal.start_week_index,",
    "'endWeekIndex',deal.end_week_index) FROM ppw_commercial_deals deal",
@@ -376,6 +378,7 @@ export async function readPromotionCalendar(pool:TransactionPool,scope:CalendarS
     years:annualYears},worldWeeks,bookings,premiumEditions,annualPosters:owned.annual_posters,
      eventPosterStyle:owned.event_poster,
     broadcastPackage:owned.broadcast_package,broadcastSlot,
+    sharedSupershow:owned.shared_supershow??null,
     promotionId:scope.promotionId,promotionName:owned.name,year:owned.year,week:owned.week,
    worldRevision:Number(owned.revision),canEdit:owned.booking_open,
    series:series.filter(s=>s.active),

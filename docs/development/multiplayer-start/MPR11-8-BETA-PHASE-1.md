@@ -16,8 +16,8 @@ Source: the independent two-player playtest (Assignment 001, ten weeks plus the 
 
 | # | Item | Owner rule or cause | Status |
 | --- | --- | --- | --- |
-| 1.1 | Agreed shared supershow visible on Home, Planner and Calendar before its week | Planner read only the current week's supershow; Home and Calendar never read it | Pending |
-| 1.2 | KP credited automatically when a show is certified | Claim only read the latest news week plus one claim per UTC day, so alternate-week shows lost rewards | Done: oldest uncredited certified show is credited automatically on Home or Wallet load; one grant per UTC day still applies, the rest wait (no migration) |
+| 1.1 | Agreed shared supershow visible on Home, Planner and Calendar before its week | Planner read only the current week's supershow; Home and Calendar never read it | Done: one shared SQL helper (`upcomingSharedSupershowSql`) feeds Planner next-event panel and week card, Home hero countdown, Calendar week focus. No extra queries; mobile SQL budget unchanged |
+| 1.2 | KP rewards accrue until the player claims; one claim collects every waiting show | Owner rule 19 Dec: players claim, forgotten rewards accrue. Claim used to read only the latest news week | Done: claim collects all uncredited certified shows since the beta KP reset; limit is one claim per UTC day. Migration `0259_kp_accrued_claims.sql` drops the one-grant-per-day unique key (needs owner authorisation at deploy; without it claims still work, one show per day) |
 | 1.3 | Founding guests may work any match and any angle during their temporary term; supershow confirm shows its reason | Owner rule 19 Dec. Editor refused title matches, video packages, after-bell attacks, turns, run-ins and tournament bouts | Pending |
 | 1.4 | Right Hand brief shows live risks (readiness concerns, pending offers, expiring contracts) | Brief is built only at the weekly update | Pending |
 | 1.5 | Calendar explains the Year 1 PPV position and links to the annual supershow | Current-year dates are protected by design; recommended-dates button disabled without explanation | Pending |
@@ -34,3 +34,4 @@ Per item: targeted unit tests, disposable PostgreSQL 16 tests where the database
 ## Progress log
 
 - 19 Dec: branch created, brief written.
+- 19 Dec: 1.2 done (owner then chose manual claim with accrual over auto-credit; reworked). 1.1 done. Tests: `kayfabe-backlog-postgres`, `shared-supershow-visibility-postgres`, existing KP, overview, home attention, calendar, planner and mobile budget tests pass on disposable PG16.

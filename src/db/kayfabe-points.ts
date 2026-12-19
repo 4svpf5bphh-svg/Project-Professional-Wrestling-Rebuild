@@ -190,13 +190,13 @@ export async function readKayfabeWorkspace(pool:TransactionPool,s:KpScope){
    WHERE e.world_id=$1 AND e.promotion_id=$2 AND e.status='ACTIVE'
    ORDER BY e.role LIMIT 8`,[s.worldId,s.promotionId,s.playerId]);
   const achievementData=await queryPromoterCounters(tx,s);
-  // MPR11.8: a certified show stays claimable until credited. Report the
-  // oldest waiting show first; fall back to the latest week when none waits.
+  // MPR11.8: certified show rewards accrue until claimed. Report the latest
+  // waiting show and how many wait; fall back to the latest World week.
   const weeks=await tx.query<{year:number;week:number;played:boolean;claimed:boolean;daily_claimed:boolean;eligible:boolean;waiting:number}>(`
    WITH waiting AS (${kpUnclaimedWeeksSql("$1","$2","$3")}),
    latest AS (SELECT n.year,n.week FROM ppw_world_news_weeks n WHERE n.world_id=$1
     ORDER BY n.year DESC,n.week DESC LIMIT 1),
-   pick AS (SELECT year,week FROM waiting ORDER BY year,week LIMIT 1)
+   pick AS (SELECT year,week FROM waiting ORDER BY year DESC,week DESC LIMIT 1)
    SELECT n.year,n.week,${kpPublicationEligibleSql("n","$3")} AS eligible,
     EXISTS(SELECT 1 FROM ppw_completed_shows c
      WHERE c.world_id=n.world_id AND c.promotion_id=$2
@@ -221,7 +221,7 @@ export async function readKayfabeWorkspace(pool:TransactionPool,s:KpScope){
    lifetimeSpent:Number(money?.lifetime_spent??0),worldYear:world.year,week:world.week,
    promotionName:world.name,weeklyAward:KP_WEEKLY_AWARD,
    claim:last?{year:last.year,week:last.week,played:last.played,
-    eligible:last.played&&last.eligible&&!last.claimed&&!last.daily_claimed,
+    eligible:Number(last.waiting??0)>0&&!last.daily_claimed,
     alreadyClaimed:last.claimed,dailyCapReached:last.daily_claimed,waiting:Number(last.waiting??0),
     ...(!last.eligible?{beforeBetaReset:true as const}:{})}:null,
    entitlements:items.map(i=>i.sku),activeBrand:style[0]?.style??null,
@@ -243,25 +243,27 @@ export async function claimKayfabeWeek(pool:TransactionPool,s:KpScope){
  return withWorldTransaction(pool,async tx=>{
   await assertOwner(tx,s);
   const balance=await lockWallet(tx,s.playerId);
-  // MPR11.8: credit the oldest certified show not yet credited, so an
-  // alternate-week show is never lost by advancing past it. The existing
-  // one-grant-per-UTC-day account limit still applies; the rest wait.
-  const last=await tx.query<{year:number;week:number;waiting:number}>(`
-   WITH waiting AS (${kpUnclaimedWeeksSql("$1","$2","$3")})
-   SELECT year,week,(SELECT count(*)::integer FROM waiting) AS waiting
-   FROM waiting ORDER BY year,week LIMIT 1`,[s.worldId,s.promotionId,s.playerId]);
-  if(!last[0])return {awarded:0,balance,remaining:0,reason:"No completed certified show for your promotion is waiting"};
+  // MPR11.8: certified show rewards accrue until claimed; one claim collects
+  // every waiting show. The account-wide limit is one claim per UTC day.
+  const waiting=await tx.query<{year:number;week:number}>(`
+   ${kpUnclaimedWeeksSql("$1","$2","$3")} ORDER BY n.year,n.week`,[s.worldId,s.promotionId,s.playerId]);
+  if(!waiting.length)return {awarded:0,balance,shows:0,reason:"No certified show reward is waiting"};
+  const today=await tx.query(`SELECT 1 FROM ppw_kp_week_grants
+   WHERE player_id=$1 AND credited_on=timezone('utc',now())::date LIMIT 1`,[s.playerId]);
+  if(today.length)return {awarded:0,balance,shows:waiting.length,
+   reason:"You have already claimed today. Your waiting rewards are kept for tomorrow"};
   const grants=await tx.query<{amount:number}>(`
    INSERT INTO ppw_kp_week_grants(player_id,world_id,year,week,amount)
-   VALUES($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING RETURNING amount`,
-   [s.playerId,s.worldId,last[0].year,last[0].week,KP_WEEKLY_AWARD]);
-  if(!grants.length)return {awarded:0,balance,remaining:Number(last[0].waiting),
-   reason:"Today's Kayfabe Points have already been credited. Your next show reward is credited tomorrow"};
+   SELECT $1,$2,w.year,w.week,$5 FROM unnest($3::int[],$4::int[]) AS w(year,week)
+   ON CONFLICT DO NOTHING RETURNING amount`,
+   [s.playerId,s.worldId,waiting.map(w=>w.year),waiting.map(w=>w.week),KP_WEEKLY_AWARD]);
+  const awarded=grants.reduce((total,g)=>total+Number(g.amount),0);
+  if(!awarded)return {awarded:0,balance,shows:0,reason:"These rewards have already been claimed"};
   await tx.query(`
    UPDATE ppw_kp_wallets SET balance=balance+$2,lifetime_earned=lifetime_earned+$2
-   WHERE player_id=$1`,[s.playerId,KP_WEEKLY_AWARD]);
-  return {awarded:KP_WEEKLY_AWARD,balance:balance+KP_WEEKLY_AWARD,
-   year:last[0].year,week:last[0].week,remaining:Math.max(0,Number(last[0].waiting)-1)};
+   WHERE player_id=$1`,[s.playerId,awarded]);
+  const latest=waiting[waiting.length-1]!;
+  return {awarded,balance:balance+awarded,shows:grants.length,year:latest.year,week:latest.week};
  });
 }
 export async function applyKayfabeAction(pool:TransactionPool,s:KpScope,action:KpAction){

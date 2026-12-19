@@ -55,3 +55,18 @@ export const partnershipActorSql=(pact:string,promotion:string,player:string)=>`
 export const jointFinalConsentSql=(joint:string)=>`coalesce(
  ${joint}.approved_a AND ${joint}.approved_b AND ${joint}.confirmed_a=${joint}.card_version
  AND ${joint}.confirmed_b=${joint}.card_version,false)`;
+
+export interface UpcomingSharedSupershow{name:string;status:"NEGOTIATING"|"SUBMITTED";year:number;week:number;partnerName:string|null}
+/** MPR11.8: the player's next agreed joint supershow from the given week on,
+ * as one jsonb value, so Home, Planner and Calendar show it before its week. */
+export const upcomingSharedSupershowSql=(world:string,promotion:string,player:string,year:string,week:string)=>`(
+ SELECT jsonb_build_object('name',j.name,'status',j.status,'year',j.year,'week',j.week,
+  'partnerName',(SELECT other.name FROM ppw_promotions other WHERE other.world_id=j.world_id
+   AND other.promotion_id=CASE WHEN j.promotion_a=${promotion} THEN j.promotion_b ELSE j.promotion_a END))
+ FROM ppw_shared_supershows j
+ WHERE j.world_id=${world} AND (j.year,j.week)>=(${year},${week})
+  AND j.status IN ('NEGOTIATING','SUBMITTED')
+  AND (j.promotion_a=${promotion} AND j.manager_a=${player}
+   OR j.promotion_b=${promotion} AND j.manager_b=${player})
+  AND ${exactHumanPartnershipSql("j")}
+ ORDER BY j.year,j.week LIMIT 1)`;

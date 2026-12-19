@@ -178,8 +178,6 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
  let progressedFrom:{year:number;week:number}|null=null;
  let expiredOnScreen:string|null=null;
  let claimingKP=false;
- // MPR11.8: certified show rewards are credited automatically when Home loads.
- let kpAutoTried=false,kpCredited="";
  let revealedUpdatesAt:string|null=null;
  const dismissing=new Set<string>();
  let clearing=false,readingUpdates=false;
@@ -430,12 +428,16 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   const focus=needsRegular?undefined:unfinished??currentShows[0]??
    (regularDue===undefined?(upcoming.find(show=>!show.ready)??upcoming[0]):undefined);
   const legacyNext=regularDue===undefined?promotion?.nextShow:null;
+  // MPR11.8: an agreed joint supershow is visible from the day it is agreed.
+  const supershow=promotion?.sharedSupershow&&typeof promotion.sharedSupershow.year==="number"?promotion.sharedSupershow:null;
+  const supershowOffset=supershow?(supershow.year-1)*52+supershow.week-((world.year-1)*52+world.week):null;
+  const supershowThisWeek=supershow&&supershowOffset===0?supershow:null;
   const hero=el("section","hero ppw-home-hero");
   hero.setAttribute("aria-label",needsRegular?"Show due this week":"Next show");
   const format=focus?homeEventFormat(focus):null;
   hero.append(el("span","tag",focus?"NEXT SHOW · "+format:legacyNext?"NEXT SHOW":needsRegular?"BOOKING OBLIGATION":"THIS WEEK"),
    el("h2","showname"+(!focus&&!legacyNext?" v22-empty-show":""),focus?.showName.toUpperCase()??legacyNext?.showName.toUpperCase()??(needsRegular?(regularDue.format==="TV"?"TV SHOW DUE THIS WEEK":"LIVE SHOW DUE THIS WEEK"):
-    regularDue===null?"OFF WEEK":"NO SHOW SCHEDULED")));
+    supershowThisWeek?supershowThisWeek.name.toUpperCase():regularDue===null?"OFF WEEK":"NO SHOW SCHEDULED")));
   const meta=el("div","meta");
   const phaseText=deadlineDue?"DEADLINE REACHED":world.phase==="OPEN"?"WORLD OPEN":
    world.phase==="LOCKED"?"CARDS LOCKED":world.phase==="UPDATING"?"WORLD UPDATING":"WORLD PROCESSING";
@@ -452,6 +454,13 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
    world.phase==="UPDATING"?"Certified results will appear after publication.":
    "Check the World for the latest status.");
   hero.append(detail);
+  if(supershow&&supershowOffset!==null&&supershowOffset>=0){
+   const timing=supershowOffset===0?"This week":supershowOffset===1?"Next week":"In "+supershowOffset+" weeks";
+   const link=actionButton("ppw-home-supershow","ANNUAL SUPERSHOW · "+supershow.name+" · "+timing+
+    (supershow.partnerName?" · with "+supershow.partnerName:""),port.planner);
+   link.setAttribute("aria-label","Annual supershow "+supershow.name+", Year "+supershow.year+" Week "+supershow.week+", "+timing+". Open planner");
+   hero.append(link);
+  }
   const primary=bookingOpen?
    focus?v22Primary(focus.ready||focus.status==="SUBMITTED"?"Review confirmed card":focus.hasVenue?"Prepare card":"Choose venue",upcomingAction(focus)):
     legacyNext&&!legacyNext.ready?v22Primary("Prepare card",port.openUnfinishedCard??port.planner):
@@ -835,18 +844,9 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
      " ready for your reveal. All promotions can pursue these free agents.",
      action:port.openLegends,icon:"★",level:"priority"});
    }
-   if(attention?.kpClaimAvailable&&port.claimWeeklyKP&&!kpAutoTried&&!claimingKP){
-    kpAutoTried=true;claimingKP=true;
-    void port.claimWeeklyKP().then(result=>{
-     if(result.awarded)kpCredited=result.awarded.toLocaleString("en-GB")+" Kayfabe Points credited for your latest certified show.";
-     return load();
-    }).catch(()=>{kpAutoTried=true;}).finally(()=>{claimingKP=false;draw();});
-   }
-   if(kpCredited)items.push({title:"Show reward credited",detail:kpCredited,
-    action:()=>{kpCredited="";port.openKayfabe?.();},icon:"★",level:"priority"});
-   else if(attention?.kpClaimAvailable&&kpAutoTried&&!claimingKP){
-    items.push({title:"Claim your latest show reward",detail:
-     "Collect the Kayfabe Points earned by your latest show.",
+   if(attention?.kpClaimAvailable){
+    items.push({title:"Claim your show rewards",detail:
+     "Collect the Kayfabe Points from your certified shows. Unclaimed rewards keep building up.",
      action:()=>{if(claimingKP)return;
       if(!port.claimWeeklyKP){port.openKayfabe?.();return;}
       claimingKP=true;

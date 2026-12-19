@@ -36,6 +36,8 @@ export interface CalendarPort{
   year:number;confirmed:boolean;events:AnnualPremiumEvent[];
   suggested:AnnualPremiumEvent[]}[]};
  weeks:{year:number;week:number;offset:number;shows:ShowSeries[]}[];
+ /** MPR11.8: next agreed joint supershow. */
+ sharedSupershow?:{name:string;status:"NEGOTIATING"|"SUBMITTED";year:number;week:number;partnerName:string|null}|null;
  worldWeeks?:{year:number;week:number;offset:number;events:{
  promotionId:string;promotionName:string;seriesId:string;name:string;
  role:ShowRole;eventType:string;importance:number}[]}[]}>;
@@ -453,7 +455,19 @@ export function mountWorldCalendar(root:HTMLElement,port:CalendarPort,back:()=>v
    focusHead.append(node("strong","YEAR "+chosen.year+" · WEEK "+focusWeek),
     ...(offset===0?[node("span","THIS WEEK","ppw-calendar-now")]:[]));
    focus.append(focusHead);
-   if(!items.length)focus.append(node("p","Off week · no television or PPV due.",
+   // MPR11.8: the agreed joint supershow sits in its own week on the Calendar.
+   const supershow=data.sharedSupershow&&data.sharedSupershow.year===chosen.year&&
+    data.sharedSupershow.week===focusWeek?data.sharedSupershow:null;
+   if(supershow){
+    const line=node("div","","ppw-calendar-week-focus-event ppw-calendar-week-focus-ppv");
+    line.dataset.eventType="SHARED_SUPERSHOW";
+    line.append(node("span","ANNUAL SUPERSHOW","ppw-calendar-week-focus-kind"),
+     node("strong",supershow.name,"ppw-calendar-week-focus-title"),
+     node("small",(supershow.partnerName?"Joint card with "+supershow.partnerName+" · ":"")+
+      (supershow.status==="SUBMITTED"?"Card submitted":"Both managers confirm the card")));
+    focus.append(line);
+   }
+   if(!items.length&&!supershow)focus.append(node("p","Off week · no television or PPV due.",
     "ppw-calendar-week-focus-empty"));
    for(const item of items){
     const line=node("div","",
