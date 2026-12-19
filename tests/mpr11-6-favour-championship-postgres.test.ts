@@ -173,6 +173,19 @@ test("1-4, 7, 10 & 11: Favour wrestler wins, defends, loses championship, trigge
    runningOrder:["m-steal"],
   }),/lacks current contract rights/i);
 
+  // MPR11.8 owner rule: a founding guest may work any match and any angle,
+  // including an after-bell beatdown, during the temporary term.
+  const beatdown=await saveShowCardMatches(f.pool,{
+   worldId:f.worldId,promotionId:f.crownId,playerId:f.crownPlayer,showId:"show-w1",
+   expectedRevision:await f.rev(),requestId:randomUUID(),
+   matches:[{slotId:"m-w1",payload:buildBookedMatchPayload({
+    participants:[{personId:f.rivalA,contractId:"c-ace"},{personId:f.omega,contractId:f.omegaFavourContract}],
+    matchType:"SINGLES",scriptedWinner:f.omega,plannedFinish:"CLEAN_PIN",afterBell:"BEATDOWN",
+   })}],
+   runningOrder:["m-w1"],
+  });
+  assert.equal(beatdown.status,"APPLIED");
+
   // (1 & 2) Favour wrestler challenges for & wins Crown World Championship in Week 1
   const w1Save=await saveShowCardMatches(f.pool,{
    worldId:f.worldId,promotionId:f.crownId,playerId:f.crownPlayer,showId:"show-w1",

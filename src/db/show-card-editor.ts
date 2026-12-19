@@ -1069,11 +1069,11 @@ export function cardWriter(input:SaveCardEditorInput,mode:"PLAYER"|"PREVIEW"|"LO
      people:payload.participants.map(person=>person.personId)}]:[]));
    const pactGuests=new Set(rows.filter(r=>r.guest&&!r.founding_guest).map(r=>r.person_id));
    const foundingGuests=new Set(rows.filter(r=>r.founding_guest).map(r=>r.person_id));
-   const guests=new Set([...pactGuests,...foundingGuests]);
-   if(foundingGuests.size&&segments.some(s=>
-    (s.payload as {kind?:unknown}).kind==="VIDEO_PACKAGE"&&
-    readCardParticipants(s.payload).some(p=>foundingGuests.has(p.personId))))
-    throw Error("The founding guest agreement covers live appearances only.");
+   // MPR11.8 owner rule: a founding guest may work any match and any angle
+   // during the temporary contract's term. Date and term limits still apply
+   // above. Talent-loan (pact) guests keep their agreed rights below.
+   void foundingGuests;
+   const guests=pactGuests;
    if(guests.size&&(
     segments.some(s=>appearancesFromSlots([s.payload]).some(p=>guests.has(p.personId))&&
       !["PROMO","INTERVIEW","CHALLENGE","CONFRONTATION","CELEBRATION","INTERRUPTION"].includes(
