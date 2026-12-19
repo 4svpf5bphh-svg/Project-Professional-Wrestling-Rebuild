@@ -1,3 +1,7 @@
+## MPR11.9 beta readiness phase 3 — 19 December 2026
+
+Stacked on the phase 2 branch for one combined release. Head Booker: an angle on every card, sized squash matches, fewer repeat pairings, and a Brick or Syble booking note. One own PPV in the second half of Year 1. PPV of the Year and Promoter of the Year honours (additive migration 0260). PPV build-up countdown on Home and a go-home show in the Planner. [Brief](multiplayer-start/MPR11-9-BETA-PHASE-3.md).
+
 ## MPR11.9 beta readiness phase 2 — 19 December 2026
 
 Owner approved phase 2 polish before the beta World reset. Seven fixes on `claude/project-thread-69ve8n`: KP Wallet staff names; "Live event" labels without a broadcast deal; 320px Back button and header wrapping; one labelled supershow wrestler search with a roster switch; box office forecast on unsaved AI Head Booker drafts; programme suggestions arrive cast; promotion rename carries stock show names. No migration, finance or Control Room change. [Brief](multiplayer-start/MPR11-9-BETA-PHASE-2.md).
