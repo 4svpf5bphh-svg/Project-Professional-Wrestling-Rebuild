@@ -32,3 +32,5 @@ WIDTH=1440 SPP=20 FINAL=1 bash studio/interiors.sh
 ```
 
 Check frames/*.jpg before re-rendering individual finals with REDO=1. For the 3D goods, cup and arena covers run `node capture.mjs H I B` against the local server. Encode each capture with FFmpeg as above using quality 92 instead of 94, e.g. .build/H.png to preview/public/media/lab/fallbackH.webp. All 3D effects are generated locally from src and approved assets.
+
+Use `bash covers.sh` after A and F–I deliveries to refresh small thumbnails. The selector and all non-3D demos are plain HTML, CSS and JS in preview/public. The scene log is in evidence/RENDERS.md. F and G need all eight finals to display all options. See the root status for progress.

@@ -1,3 +1,7 @@
+## Isolated graphics lab · Save both A finals, the gallery, J and first finished interior
+
+[Checkpoint and active checklist](../../GRAPHICS-LAB-STATUS.md) · No game, calibration or production changes. F and G controls require missing room finals. Continue WIDTH=1440 SPP=20 FINAL=1 bash studio/interiors.sh then bash covers.sh. Reuse all existing WebPs. Finish browser checks, research, recommendations and standalone deployment.
+
 ## Isolated graphics lab · Model H and I, save eight editable F and G scenes after preview review
 
 [Checkpoint and active checklist](../../GRAPHICS-LAB-STATUS.md) · No game, calibration or production changes. A and interior finals pending. Use BUILD.md to resume missing frames only. Complete A, F, G and J views, gallery, performance matrix and standalone deployment. Shirt is a fixed shape and static portraits stay separate.

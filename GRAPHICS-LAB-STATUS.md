@@ -16,6 +16,8 @@ Work in [the lab](experiments/arena-pulse-visual-lab/). Meridian baseline a46bcd
 
 - Model H and I, save eight editable F and G scenes after preview review
 
+- Save both A finals, the gallery, J and first finished interior
+
 ## Next
 
-A and interior finals pending. Use BUILD.md to resume missing frames only. Complete A, F, G and J views, gallery, performance matrix and standalone deployment. Shirt is a fixed shape and static portraits stay separate.
+F and G controls require missing room finals. Continue WIDTH=1440 SPP=20 FINAL=1 bash studio/interiors.sh then bash covers.sh. Reuse all existing WebPs. Finish browser checks, research, recommendations and standalone deployment.

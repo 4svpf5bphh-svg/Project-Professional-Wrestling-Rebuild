@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s), main=$('main'), media='media/lab/'
-const names={C:'Championship vault',D:'Show director',E:'Tale of the tape',B:'Inside the arena',H:'Club store',I:'Hall of fame'}
+const names={C:'Championship vault',D:'Show director',E:'Tale of the tape',B:'Inside the arena',H:'Club store',I:'Hall of fame',A:'Ignition at full volume',F:'Behind the curtain',G:'The front office',J:'Motion desk'}
 const entries=Object.keys(names)
 const id=location.hash.slice(1)
 window.onhashchange=()=>location.reload()
@@ -39,10 +39,10 @@ function vault(){
  viewer(values(),v=>{e=v;keys.forEach(k=>$('#'+k).oninput=()=>{clearTimeout(t);t=setTimeout(()=>v.update(values()),140)})})
  info('Compare the <a href="media/lab/world.webp">released World belt</a>. Shared plate dies, raised bezels, gems, leather grain and a bump map for lettering. The back is plain. Try raking light at maximum zoom. Retain stills for lists and low-power devices. Reserve inspection for a title detail screen.')
 }
-function home(){main.innerHTML=entries.map(i=>'<a href="#'+i+'">'+names[i]+'</a>').join('')}
+// Gallery
 if(entries.includes(id)){
  main.innerHTML='<a href="./" class="tag">← All experiments &nbsp; / &nbsp; '+id+'</a><h1>'+names[id]+'</h1>'
- ;({C:vault,D:broadcast,E:roster,B:live,H:store,I:honours})[id]()
+ ;({C:vault,D:broadcast,E:roster,B:live,H:store,I:honours,A:arenaComparison,F:rooms,G:rooms,J:motionDesk})[id]()
 }else home()
 function broadcast(){
  const sets=[['The Grand Stage','the-grand-stage','Coronation','vegas-lights','Crown Wrestling'],['Midnight Frequency','midnight-frequency','After Hours','laser-grid','Atlas Wrestling'],['Prizefight','prizefight','Final Round','inferno','Titan Combat']]
@@ -165,4 +165,92 @@ function honours(){
  $('#reveal').onclick=reveal
  viewer(current,v=>e=v)
  info('Move through the annual cup, reign milestone and induction to grow the display. Compare the flat history list with a lit model. The inscription can bind to an existing award record. Preserve the history when 3D is off. No changes to award rules.')
+}
+function arenaComparison(){
+ main.insertAdjacentHTML('beforeend','<div class="wrap" id="shots"></div><div class="compare"><img id="master" alt="Arena"><img id="before" src="media/Main.webp" alt="Meridian stage"><i></i></div><div class="row"><h2 id="shot"></h2><a class="tag" id="open">Full size</a></div><div id="splitter">'+range('split','Compare Meridian with Salute',0,100,50)+'</div>')
+ tabs($('#shots'),['Encore','Matched shot','Meridian','PPW stage','PPW hard cam'],j=>{
+ const url=[media+'Encore.webp',media+'Salute.webp','media/Main.webp',media+'released2.webp',media+'released0.webp'][j]
+ $('#master').src=url;$('#open').href=url
+ $('#before').hidden=$('.compare i').hidden=$('#splitter').hidden=j!==1
+ $('#shot').textContent=['Encore · ringside','Meridian / Salute','Meridian · original','Released · walkout','Released · ring'][j]
+ })
+ $('#split').oninput=()=>$('.compare').style.setProperty('--split',$('#split').value+'%')
+ info('Original shots rendered locally with the released PPW renderer at 100% occupancy and premium production. <a href="media/lab/arena-credits.txt">Attribution</a>. The new angled camera, warm light spill and modelled sparks add spectacle. Compare the fixed view for the actual change in finish. A full conversion loses attendance flexibility. Reserve this treatment for rare show openers. <a href="meridian.html">Original seven cameras and film</a>.')
+}
+function rooms(){
+ const growth=id==='G'
+ const list=growth?[
+ ['Independent','Local','One desk, one feed and a stack of road cases.'],
+ ['National','National','A built-in control desk and lit bookcases.'],
+ ['Global','Global','Two live feeds, a trophy wall and a championship display.']
+ ]:[
+ ['Gorilla','Gorilla','Check the running order','Next up · World championship'],
+ ['Locker room','Lockers','Talk to talent','Two conversations waiting'],
+ ['Right Hand','Office','Read the briefing','A second opinion on the main event'],
+ ['Press room','Press','Review questions','Local press · Three requests'],
+ ['Headquarters','Global','Open the company report','Attendance and financial outlook'],
+ ['Interview','Interview','Preview the interview','Post-show · New champion']
+ ]
+ main.insertAdjacentHTML('beforeend','<div class="wrap" id="places"></div><div class="room"><img id="scene" alt=""><div class="glint"></div></div><div class="row office"><div><small id="area"></small><h2 id="task"></h2></div><button id="detail">'+(growth?'Next era':'Details')+'</button></div><p id="context"></p>')
+ let at=0
+ tabs($('#places'),list.map(l=>l[0]),j=>{
+ at=j
+ const [label,pic,task,note]=list[j]
+ $('#scene').src=media+pic+'.webp';$('#scene').alt=label
+ $('#area').textContent=growth?'Crown Wrestling':label
+ $('#task').textContent=growth?label:task
+ $('#context').textContent=growth?task:note
+ $('#context').hidden=!growth
+ if(!growth)$('#detail').textContent='Details'
+ })
+ $('#detail').onclick=()=>{
+ if(growth)$('#places').children[(at+1)%3].click()
+ else{$('#context').hidden=!$('#context').hidden;$('#detail').textContent=$('#context').hidden?'Details':'Close'}
+ }
+ info(growth?'Compare with the <a href="media/lab/boardroom.webp">existing boardroom</a>. The same shell, camera and desk parts carry across three tiers. Use visual variants only when a suitable status already exists. No new progression state.':'Compare the <a href="media/lab/backstage.webp">existing compact image</a>. Fixed, denoised Cycles plates with a moving light treatment. Actions stay outside the image. The scenes share fixtures and room geometry. Keep full scenes for first visits and collapse them in frequently used management views.')
+}
+function motionDesk(){
+ const events=[
+ ['Home','Tonight in Chicago','Ignition','8 bouts booked','House'],
+ ['Menu','Quick actions','Production','Choose a department','Grid'],
+ ['Achievement','Achievement unlocked','Sold out','All 14,280 seats filled','Main'],
+ ['Signing','Contract signed','Miles King','Two seasons • Crown Wrestling','Detail'],
+ ['News','Breaking news','The rematch is on','Ryder invokes his title clause','Walkout'],
+ ['Stats','Crowd response','94','Up 12 points this week','Hard'],
+ ['Victory','New champion','Miles King','World championship • 23:48','Floor'],
+ ['Loading','Show ready','Take your seat','Open ringside','House']]
+ main.insertAdjacentHTML('beforeend','<div id="motion-controls" class="wrap"></div><div id="motion-panel"></div><div class="wrap"><button id="again">Replay</button><button id="quiet">Reduce motion</button></div>')
+ let j=0,quiet=matchMedia('(prefers-reduced-motion:reduce)').matches,frame
+ const panel=$('#motion-panel')
+ function draw(i){
+ cancelAnimationFrame(frame);j=i
+ const [name,k,t,s,bg]=events[j]
+ panel.className='cue'+i
+ panel.style.backgroundImage='linear-gradient(0deg,#05070ff5,transparent),url(media/'+bg+'-s.webp)'
+ panel.innerHTML='<section><small>'+k+'</small><h2>'+t+'</h2><span>'+s+'</span>'+(i===1?'<div class="wrap"><button>Lighting</button><button>Sound</button><button>Camera</button></div>':'')+(i===6?'<img alt="World title" src="'+media+'world.webp">':'')+'</section>'
+ const box=panel.firstChild
+ if(i===1)box.querySelectorAll('button').forEach(b=>b.onclick=()=>{box.querySelector('span').textContent=b.textContent+' selected';if(!quiet)b.animate({transform:['scale(.94)','none']},150)})
+ $('#quiet').textContent=quiet?'Enable motion':'Reduce motion'
+ if(quiet)return
+ box.animate([{opacity:.35,transform:['translateX(35px)','translateY(15px)','scale(.85)','translateX(-28px)','skew(-6deg) translateX(30px)','none','translateY(24px)','none'][j]},{opacity:1,transform:'none'}],{duration:270,easing:'ease-out'})
+ if(i===5){
+ const start=performance.now()
+ function count(t){const a=Math.min(1,(t-start)/500);box.querySelector('h2').textContent=Math.round(94*(1-(1-a)**3));if(a<1)frame=requestAnimationFrame(count)}
+ frame=requestAnimationFrame(count)
+ }
+ if([2,6,7].includes(i))panel.animate({filter:['brightness(1.85)','brightness(1)']},390)
+ if(i===7)box.animate({clipPath:['inset(0 100% 0 0)','inset(0)']},250)
+ }
+ tabs($('#motion-controls'),events.map(e=>e[0]),draw)
+ $('#again').onclick=()=>draw(j)
+ $('#quiet').onclick=()=>{quiet=!quiet;draw(j)}
+ info('Compare every cue with motion disabled. Browser animations are interruptible, and the loading transition reveals ready content immediately. Preserve accessibility preferences and limit large reveals to milestones. No gameplay state or waiting timer.')
+}
+async function home(){
+ const shelf=[
+ ['D','On air','3 packages','midnight-frequency.jpg'],['B','Live 3D','Orbit camera'],['A','Cinema','5 views'],
+ ['E','Match cards','24 portraits','weekly-match.webp'],['F','Backstage','6 rooms'],['G','Company','3 eras'],
+ ['H','Live 3D','5 products'],['I','Live 3D','3 honours'],['J','Interface','8 cues','../Detail-t.webp']
+ ]
+ main.innerHTML='<a class="hero" href="#C"><img src="'+media+'fallbackC.webp" alt="Crown World Championship in gold and black leather"><div><small>Featured &nbsp; / &nbsp; Interactive 3D</small><h1>Championship<br>vault</h1><span class="action">Inspect the belt <b>→</b></span></div></a><div class="row bar"><h2>Experiments</h2><small>10 studies</small></div><div class="shelf">'+shelf.map(([k,topic,count,pic])=>'<a href="#'+k+'" class="tile tile'+k+'"><div><img loading="lazy" src="'+media+(pic||'thumb'+k+'.webp')+'" alt=""><small>'+k+'</small></div><h3>'+names[k]+'</h3><small>'+topic+' &nbsp; / &nbsp; '+count+'</small></a>').join('')+'</div>'
 }
