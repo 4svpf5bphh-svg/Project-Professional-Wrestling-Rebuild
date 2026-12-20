@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 320" preserveAspectRatio="xMidYMid slice">
+<defs>
+<radialGradient id="a0bg" cx="50%" cy="100%" r="80%">
+<stop stop-color="#b73913"/>
+<stop offset=".58" stop-color="#46171a"/>
+<stop offset="1" stop-color="#100c13"/>
+</radialGradient>
+<linearGradient id="a0fire" x2="0" y2="1">
+<stop stop-color="#d22f0a" stop-opacity="0"/>
+<stop offset=".55" stop-color="#ee460a"/>
+<stop offset="1" stop-color="#ffbd4b"/>
+</linearGradient>
+</defs>
+<rect width="400" height="320" fill="url(#a0bg)"/>
+<path d="M10 0L38 57 15 99 45 160 13 207 39 320H0V0ZM390 0L362 57 385 99 355 160 387 207 361 320H400V0Z" fill="#19161c" stroke="#f57132" stroke-width="2"/>
+<path d="M-26 320 Q-56 265 -4 226 Q-31 183 12 125 Q2 232 33 247 Q63 281 44 320Z" fill="url(#a0fire)" opacity="0.8"/>
+<path d="M21 320 Q-9 265 43 226 Q16 183 59 177 Q49 232 80 247 Q110 281 91 320Z" fill="url(#a0fire)" opacity="0.65"/>
+<path d="M68 320 Q38 265 90 226 Q63 183 106 219 Q96 232 127 247 Q157 281 138 320Z" fill="url(#a0fire)" opacity="0.9"/>
+<path d="M262 320 Q232 265 284 226 Q257 183 300 208 Q290 232 321 247 Q351 281 332 320Z" fill="url(#a0fire)" opacity="0.9"/>
+<path d="M311 320 Q281 265 333 226 Q306 183 349 156 Q339 232 370 247 Q400 281 381 320Z" fill="url(#a0fire)" opacity="0.75"/>
+<path d="M357 320 Q327 265 379 226 Q352 183 395 111 Q385 232 416 247 Q446 281 427 320Z" fill="url(#a0fire)" opacity="0.9"/>
+<path d="M0 320l-18 -35 25 -20 8 -23" stroke="#ef4a16" stroke-width="1" fill="none" opacity=".8"/>
+<path d="M35 320l12 -35 -13 -20 0 -23" stroke="#ef4a16" stroke-width="2" fill="none" opacity=".8"/>
+<path d="M70 320l13 -35 -7 -20 12 -23" stroke="#ef4a16" stroke-width="1" fill="none" opacity=".8"/>
+<path d="M105 320l18 -35 -9 -20 -19 -23" stroke="#ef4a16" stroke-width="2" fill="none" opacity=".8"/>
+<path d="M140 320l6 -35 -5 -20 -8 -23" stroke="#ef4a16" stroke-width="1" fill="none" opacity=".8"/>
+<path d="M175 320l0 -35 -6 -20 -24 -23" stroke="#ef4a16" stroke-width="3" fill="none" opacity=".8"/>
+<path d="M210 320l19 -35 -13 -20 -21 -23" stroke="#ef4a16" stroke-width="1" fill="none" opacity=".8"/>
+<path d="M245 320l-13 -35 9 -20 4 -23" stroke="#ef4a16" stroke-width="2" fill="none" opacity=".8"/>
+<path d="M280 320l-16 -35 -19 -20 1 -23" stroke="#ef4a16" stroke-width="1" fill="none" opacity=".8"/>
+<path d="M315 320l-14 -35 12 -20 21 -23" stroke="#ef4a16" stroke-width="2" fill="none" opacity=".8"/>
+<path d="M350 320l5 -35 3 -20 17 -23" stroke="#ef4a16" stroke-width="2" fill="none" opacity=".8"/>
+<path d="M385 320l16 -35 7 -20 -15 -23" stroke="#ef4a16" stroke-width="3" fill="none" opacity=".8"/>
+<g fill="none" stroke="#ff983e" opacity=".4">
+<path d="M30 58L103 19H297L370 58M30 263L103 302H297L370 263" stroke-width="2"/>
+<path d="M37 66L107 28H293L363 66"/>
+</g>
+</svg>

@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s), main=$('main'), media='media/lab/'
-const names={C:'Championship vault'}
+const names={C:'Championship vault',D:'Show director',E:'Tale of the tape'}
 const entries=Object.keys(names)
 const id=location.hash.slice(1)
 window.onhashchange=()=>location.reload()
@@ -42,5 +42,65 @@ function vault(){
 function home(){main.innerHTML=entries.map(i=>'<a href="#'+i+'">'+names[i]+'</a>').join('')}
 if(entries.includes(id)){
  main.innerHTML='<a href="./" class="tag">← All experiments &nbsp; / &nbsp; '+id+'</a><h1>'+names[id]+'</h1>'
- ;({C:vault})[id]()
+ ;({C:vault,D:broadcast,E:roster})[id]()
 }else home()
+function broadcast(){
+ const sets=[['The Grand Stage','the-grand-stage','Coronation','vegas-lights','Crown Wrestling'],['Midnight Frequency','midnight-frequency','After Hours','laser-grid','Atlas Wrestling'],['Prizefight','prizefight','Final Round','inferno','Titan Combat']]
+ const cues=['Opening film','House lights','Match','Angle','Crowd','Decision','Title change','Wrap']
+ main.insertAdjacentHTML('beforeend','<div class="wrap" id="channels"></div><div class="panel"><section id="tv"></section><div class="tools"><small id="count"></small><h2 id="cue"></h2><div class="wrap"><button id="back">Previous</button><button class="active" id="next">Next cue →</button></div><div class="wrap" id="cues"></div><label><input type="checkbox" id="poster"> Use custom event artwork</label><p>Replay a fictional show with the same card and results across all three packages.</p></div></div>')
+ const tv=$('#tv')
+ let theme=0,i=0
+ function render(n){
+ i=(n+cues.length)%cues.length
+ const [label,skin,show,art,promo]=sets[theme], custom=$('#poster').checked
+ const title=custom?show:label
+ $('#count').textContent='ON AIR   /   0'+(i+1)+' OF 08'
+ $('#cue').textContent=cues[i]
+ $('#next').textContent=i===7?'Replay':'Next cue →'
+ Array.from($('#cues').children).forEach((b,j)=>b.classList.toggle('active',i===j))
+ tv.className='theme'+theme
+ tv.style.setProperty('--skin','url('+media+skin+'.jpg)')
+ const background=['Clean','Clean','Floor-s','Walkout-s','Grid-s','Hard-s','Detail-s','Clean'][i]
+ const card=[
+ '<strong>'+title+'</strong><button class="play">Play intro</button>',
+ '<small>Sold out • Chicago</small><strong>'+title+'</strong><span>14,280 in attendance</span>',
+ '<small>World championship</small><strong class="name">Miles King</strong><i>versus</i><strong class="name">Cal Ryder</strong>',
+ '<small>Backstage • Confrontation</small><strong class="name">The ultimatum</strong><span>Ryder has until midnight to choose a side.</span>',
+ '<small>Ringside response</small><strong>Deafening</strong><div class="pulse"></div><span>94 / 100</span>',
+ '<small>Official result • 23:48</small><strong>King wins</strong><span>Miles King slips the lariat, lands the Royal Flush and pins Cal Ryder clean.</span>',
+ '<small>New world champion</small><img class="prize" src="'+media+'world.webp" alt="World belt"><strong class="name">Miles King</strong>',
+ '<small>Final bell • '+title+'</small><strong>Show score 89</strong><span>14,280 fans &nbsp; / &nbsp; 1 title change</span><span>Match of the night<br>King vs Ryder &nbsp; · &nbsp; 93</span>'
+ ][i]
+ tv.innerHTML='<div class="venue" style="background-image:url(media/'+background+'.webp)"></div><div class="bug">'+promo+' &nbsp; / &nbsp; '+title+'</div><article>'+(i===0||i===1?'<img class="poster" alt="'+title+'" src="'+media+(custom?art+'.svg':skin+'.jpg')+'">':'')+card+'</article><div class="wipe"></div>'
+ if(!i)$('.play').onclick=()=>{
+ const film=document.createElement('video');film.src=media+'intro-'+skin+'.mp4';film.playsInline=true;film.controls=true;film.onended=()=>render(1);film.onerror=()=>{film.remove();$('.play').textContent='Film unavailable · Next cue'}
+ tv.append(film);film.play().catch(()=>{})
+ }
+ }
+ $('#cues').innerHTML=cues.map((name,i)=>'<button aria-label="'+name+'">'+(i+1)+'</button>').join('')
+ Array.from($('#cues').children).forEach((b,j)=>b.onclick=()=>render(j))
+ $('#next').onclick=()=>render(i+1);$('#back').onclick=()=>render(i-1);$('#poster').onchange=()=>render(i)
+ tabs($('#channels'),sets.map(s=>s[0]),j=>{theme=j;render(i)})
+ info('Three existing TV styles drive one cue sheet. Compare styles at the same cue. The lab substitutes public PPV artwork for a hypothetical private upload. No player data. Production must resolve custom art, ownership, TV or PPV intro and skip preference upstream. Keep the existing video on demand. The arena tint is a screen treatment and the original signage is baked in.')
+}
+async function roster(){
+ const people=await fetch(media+'roster.json').then(r=>r.json())
+ main.insertAdjacentHTML('beforeend','<div class="wrap" id="formats"></div><section id="match"></section><div class="wrap"><button id="prev">← Previous</button><button id="advance">Next lineup →</button><button id="fit">Show full photos</button></div><small id="sample"></small>')
+ let start=0,mode=0,full=false
+ function draw(){
+ const n=[2,4,6][mode],m=$('#match')
+ m.className='format'+mode+(full?' full':'')
+ const face=k=>{
+ const [name,file,key]=people[(start+k)%people.length]
+ return '<div class="face"><img alt="'+name+'" src="'+media+file+'"><a href="'+media+'portraits.html#'+key+'">'+name+'</a></div>'}
+ const team=k=>'<div class="side">'+Array.from({length:n/2},(_,i)=>face(k+i)).join('')+'</div>'
+ m.innerHTML='<div class="bill"><img src="'+media+'crown-wrestling-emblem.svg" alt="Crown Wrestling"><small>Coronation &nbsp; / &nbsp; '+['Singles','Tag team','Six person'][mode]+'</small></div><div class="lineup">'+team(0)+'<b>VS</b>'+team(n/2)+'</div><div class="bill"><span>World title eliminator</span></div>'
+ $('#sample').textContent='Lineup '+(1+start/n)+' of '+24/n+' · 24 credited portraits'
+ $('#fit').textContent=full?'Fill frames':'Show full photos'
+ }
+ tabs($('#formats'),['Singles','Tag team','Six person'],i=>{mode=i;start=0;draw()})
+ $('#advance').onclick=()=>{start=(start+[2,4,6][mode])%24;draw()}
+ $('#prev').onclick=()=>{start=(start+24-[2,4,6][mode])%24;draw()}
+ $('#fit').onclick=()=>{full=!full;draw()}
+ info('Every format covers the same 24 evenly spaced IDs from 181 eligible approved credits. Static photography, separate moving background lights. Compare full framing against cover crops. Group shots favour readable names over tight crops. Tap a name for <a href="media/lab/portraits.html">source and licence</a>.')
+}

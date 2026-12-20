@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" viewBox="0 0 400 320">
+<defs>
+<radialGradient id="a0bg">
+<stop stop-color="#233c78"/>
+<stop offset=".6" stop-color="#111537"/>
+<stop offset="1" stop-color="#060b21"/>
+</radialGradient>
+</defs>
+<rect width="400" height="320" fill="url(#a0bg)"/>
+<g stroke="#51ede9" fill="none" opacity=".45">
+<path d="M0 0H400V320H0Z M18 18H382V302H18Z" stroke-width="2"/>
+<path d="M0 50L75 50 120 105H280L325 50H400M0 265H75L120 213H280L325 265H400" stroke-width="3"/>
+<path d="M0 320L200 174 400 320M50 320L200 174 350 320M100 320L200 174 300 320M150 320L200 174 250 320M0 283H400M0 254H400M0 230H400M0 210H400"/>
+</g>
+<path d="M0 75L130 125M400 75L270 125M0 245L130 195M400 245L270 195" stroke="#f05b9b" stroke-width="3" opacity=".75"/>
+<g stroke="#8cfdf0" fill="none" opacity=".7">
+<path d="M60 18H115M285 18H340M60 302H115M285 302H340" stroke-width="4"/>
+<path d="M10 100V145M390 100V145M10 175V220M390 175V220" stroke-width="3"/>
+</g>
+</svg>

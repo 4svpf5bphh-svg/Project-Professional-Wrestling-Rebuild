@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 320" preserveAspectRatio="xMidYMid slice">
+<defs>
+<radialGradient id="a0bg">
+<stop stop-color="#713e27"/>
+<stop offset=".6" stop-color="#391b2b"/>
+<stop offset="1" stop-color="#130d1c"/>
+</radialGradient>
+<linearGradient id="a0gold" x2="0" y2="1">
+<stop stop-color="#ffe6a0"/>
+<stop offset=".45" stop-color="#9b6735"/>
+<stop offset="1" stop-color="#efc774"/>
+</linearGradient>
+</defs>
+<rect width="400" height="320" fill="url(#a0bg)"/>
+<path d="M19 76L88 76 104 55 151 55 200 19 249 55 296 55 312 76 381 76V244L312 244 296 265 104 265 88 244 19 244Z" fill="#301626" stroke="url(#a0gold)" stroke-width="4"/>
+<path d="M32 89H96L110 69H154L200 35 246 69H290L304 89H368V231H304L290 251H110L96 231H32Z" fill="none" stroke="#e1ab58" stroke-width="1.5"/>
+<path d="M75 86l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#ffe3a0" opacity=".8"/>
+<path d="M325 86l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#ffe3a0" opacity=".8"/>
+<path d="M45 217l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#ffe3a0" opacity=".8"/>
+<path d="M355 217l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#ffe3a0" opacity=".8"/>
+<path d="M200 41l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#ffe3a0" opacity=".8"/>
+<path d="M200 270l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#ffe3a0" opacity=".8"/>
+<text x="128" y="274" font-family="Georgia,serif" font-size="33" fill="#efd7a2" text-anchor="middle">♠</text>
+<text x="176" y="274" font-family="Georgia,serif" font-size="33" fill="#ed6961" text-anchor="middle">♥</text>
+<text x="224" y="274" font-family="Georgia,serif" font-size="33" fill="#efd7a2" text-anchor="middle">♣</text>
+<text x="272" y="274" font-family="Georgia,serif" font-size="33" fill="#ed6961" text-anchor="middle">♦</text>
+<path d="M20 300H380M40 310H360" stroke="#8b5c37" stroke-width="2"/>
+</svg>

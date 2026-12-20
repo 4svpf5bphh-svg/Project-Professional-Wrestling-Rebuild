@@ -10,6 +10,8 @@ Work in [the lab](experiments/arena-pulse-visual-lab/). Meridian baseline a46bcd
 
 - Build and inspect C with three modular metal finishes and a static fallback
 
+- Add D and E with three verified intro films, eight cues and 24 credited static photos
+
 ## Next
 
-See experiments/arena-pulse-visual-lab/BUILD.md. C tested at 390 px in Chromium, back remains plain. Next D and E, B, A, F–J, selector, measurements and standalone deployment.
+A preview complete, final images pending. See BUILD.md and studio/Encore.blend. Do B next, F–J, presentation, measurements and deployment. D uses public poster substitutes. E crops vary.

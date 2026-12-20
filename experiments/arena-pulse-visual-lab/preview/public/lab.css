@@ -36,3 +36,49 @@ summary{color:white;font-weight:bold}
 details a{text-decoration:underline}
 @media(max-width:800px){.panel{grid-template-columns:100%;gap:16px}body{width:92%}header{height:58px;margin-bottom:18px;font-size:13px}.logo{font-size:16px}.stage{height:clamp(270px,76vw,440px)}.fields{gap:10px}.tools button{flex:auto;padding:9px}.logo img{width:56px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+#tv,#match{position:relative;isolation:isolate;overflow:hidden;border-radius:8px;text-align:center;background:#09090e}
+#tv{height:clamp(440px,55vw,640px);display:grid;place-items:center;--ink:#ffda8f;--wash:#995210;--type:Georgia,serif}
+#tv.theme1{--ink:#54fbff;--wash:#af009e;--type:Anton}
+#tv.theme2{--ink:white;--wash:#bf0019;--type:Anton}
+.venue,.wipe,#tv:before,#tv:after,#tv video,#match:before{position:absolute;inset:0;width:100%;height:100%}
+.venue{background-size:cover;background-position:center;z-index:-3;filter:grayscale(.6) brightness(.7)}
+#tv:after{content:"";background:linear-gradient(0deg,#060409ed,transparent 80%),linear-gradient(135deg,var(--wash),transparent 50%,var(--wash));z-index:-2}
+#tv:before{content:"";background:var(--skin) center/cover;mix-blend-mode:screen;opacity:.36;z-index:-1}
+#tv article{display:grid;place-items:center;gap:14px;padding:0 6%;width:100%;margin-top:36px}
+#tv strong,#match .bill span{font:bold clamp(32px,4vw,58px)/1.12 var(--type,Anton);text-transform:uppercase;color:var(--ink);text-shadow:0 4px 14px black;overflow-wrap:anywhere}
+#tv span{font-weight:650;font-size:clamp(16px,2vw,22px);max-width:30ch;text-wrap:balance}
+#tv small,.bill small{color:white;text-shadow:0 2px 4px black}
+#tv .name{background:#080709db;border-block:2px solid var(--ink);width:100%;padding:13px 5px;animation:name .6s ease-out both}
+#tv .name:last-child{animation-delay:.1s}
+#tv.theme1 strong{font-style:italic;text-shadow:4px 4px #bf0088}
+#tv.theme2 strong{color:white;background:#b20013;transform:skewY(-4deg);padding:10px}
+#tv .poster,#tv .prize{width:min(82%,390px);max-height:clamp(148px,18vw,250px);object-fit:contain;filter:drop-shadow(0 10px 12px #0009)}
+#tv .play{background:var(--ink);color:black;border:none}
+.bug{position:absolute;left:0;top:18px;font:14px Anton;letter-spacing:1px;background:#08090ef0;color:var(--ink);padding:9px 14px;text-transform:uppercase;border-left:4px solid var(--ink)}
+.wipe{pointer-events:none;transform:translateX(-115%);background:var(--ink);animation:wipe .34s both}
+.theme1 .wipe{background:repeating-linear-gradient(0deg,var(--ink) 0 4px,#b40987 5px 9px)}
+.theme2 .wipe{background:#c20011;animation-direction:reverse}
+#tv video{background:black}
+.pulse{width:90%;height:40px;background:repeating-linear-gradient(90deg,var(--ink) 0 6px,transparent 6px 10px);transform-origin:left;animation:rise .6s both;clip-path:inset(0 6% 0 0)}
+@keyframes wipe{from{transform:translateX(-115%) skew(-12deg)}to{transform:translateX(115%) skew(-12deg)}}
+@keyframes name{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes rise{from{transform:scaleX(0)}}
+#poster{width:20px;min-height:20px;vertical-align:middle;accent-color:var(--red)}
+#cues button{padding:8px;width:44px}
+#match{background:linear-gradient(#0a091899,#100412c9),url(media/House-s.webp) center/cover;padding:2% 3%}
+#match:before{content:"";background:linear-gradient(115deg,#006aff88,transparent 42%,#fb190f88);animation:lights 5s ease-in-out infinite alternate;z-index:-1}
+@keyframes lights{to{opacity:.35}}
+.bill,.lineup,.side{display:flex;align-items:center;justify-content:center;gap:10px}
+.bill{margin:8px 0 18px}.bill img{width:44px}.bill span{font-size:clamp(20px,3vw,34px)!important;margin-top:12px}
+.lineup b{font:italic clamp(22px,4vw,50px) Anton;color:#ffda99}
+.side{flex:1;min-width:0;align-items:stretch}
+.face{flex:1;min-width:0;background:#10101b;border-bottom:4px solid #418eff}
+.side:last-child .face{border-color:#fc4539}
+.face img{width:100%;height:clamp(225px,29vw,365px);object-fit:cover;object-position:50% 22%}
+.face a{font:clamp(17px,2vw,30px)/1.12 Anton;display:block;padding:6px 2px 12px;text-transform:uppercase;overflow-wrap:anywhere}
+.full .face img{object-fit:contain;object-position:center}
+@media(max-width:760px){.format1 .side,.format2 .side{flex-direction:column}.format1 .face img{height:148px}.format2 .face img{height:104px}.lineup{gap:6px}.face a{font-size:16px;padding:4px 1px 8px}}
+#tv .poster{max-height:clamp(178px,21vw,260px)}
+#tv article:has(.play) strong{font-size:clamp(26px,3vw,45px)}
+#tv article:has(.play){gap:10px}
+#cues{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}#cues button{width:100%;padding:0}
