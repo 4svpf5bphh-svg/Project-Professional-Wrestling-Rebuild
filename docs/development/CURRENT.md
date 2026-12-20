@@ -1,6 +1,6 @@
 ## Broadcast & Motion V3 · isolated laboratory
 
-Show Director, After the Bell and Motion Desk V3 are implemented on the existing lab branch. Deploy only the tested preview to the standalone lab project. See the [live handover](../../GRAPHICS-LAB-STATUS.md) for the checkpoint, verification and the source-grounded assessment.
+Show Director, After the Bell and Motion Desk V3 are implemented on the existing lab branch. The standalone alias serves the tested implementation at `cfcc723a`. See the [live handover](../../GRAPHICS-LAB-STATUS.md) for the checkpoint, verification and the source-grounded assessment.
 
 ## Broadcast and Motion V2 · Record the verified standalone V2 release and recovery instructions
 

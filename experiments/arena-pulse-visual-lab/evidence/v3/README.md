@@ -21,3 +21,24 @@ The browser recorded zero script errors, out-of-origin or non-GET requests. The 
 The initial HTML, CSS and JS payload is 24,359 bytes gzip versus 20,358 bytes for V2, an increase of about 4.0 KB. The deferred modules load only when their screens are opened. Three reused PPW WebPs total 70,118 bytes on disk. The retained archive is served separately and does not enter the normal journeys.
 
 Playwright's WebKit CDN returned a domain-denied 403. The pinned Playwright Docker image also failed to pull its layers with a network-policy denial. The browser runner accepts `webkit` on a host with the Playwright browser already installed. No access settings were changed.
+
+## Standalone delivery
+
+| Item | Verified value |
+| --- | --- |
+| Tested and deployed Git commit | `cfcc723adabc01464eaffe1937d78ef28db217f1` |
+| Branch | `experiments/arena-pulse-visual-lab` |
+| Vercel project | `ppw-arena-pulse-lab` / `prj_fU5PRxJ6ih3HQCZ101qKDvnJNBbV` |
+| Deployment | `dpl_7rkJw8wDjH4uzTHLcoyGx8g2fFPs`, READY after 12.68 seconds of build |
+| Static preview Git tree | `c0dec7c5d2fd4173b2fa957f93120f1106dff83a` |
+| Public directory Git tree | `9e2fe2589847a2bd08ef438e001451ac741713c4` |
+| Verified alias | [ppw-arena-pulse-lab.vercel.app](https://ppw-arena-pulse-lab.vercel.app/) |
+
+The exact Git archive passed the configured static build command and asset manifest. The Vercel alias resolved to the intended deployment and commit. Authenticated HTTP 200 response bodies matched the Git source exactly for `/`, `/broadcast.js`, `/receipt.js`, `/after-bell.js`, `/motion.js`, `/released-presentation.js`, `/v3.css` and `/archive.html`. Vercel Authentication remains enabled. The deployment-scoped scan returned no error or fatal runtime logs. The experiment used only the standalone project. The remote `main` ref remained at the released source SHA.
+
+The final handover commit is documentation-only. Verify the deployed tree on a fresh clone with:
+
+```sh
+git ls-remote origin refs/heads/main refs/heads/experiments/arena-pulse-visual-lab
+git diff --exit-code cfcc723adabc01464eaffe1937d78ef28db217f1 HEAD -- experiments/arena-pulse-visual-lab/preview
+```
