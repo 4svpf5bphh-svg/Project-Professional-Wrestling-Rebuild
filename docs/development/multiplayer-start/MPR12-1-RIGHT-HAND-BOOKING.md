@@ -28,3 +28,4 @@ Adds migration **0263** (additive: `ppw_promotion_controls.ai_head_booker_tone t
 ## Progress log
 
 - 20 Dec: branch reset to `main` `6530b8d6`; items 1–4 implemented with targeted unit, Postgres and signed Chromium tests.
+- **Released 20 Dec 2026 13:42 UTC (MPR12.1).** Owner approved at 13:40. Neon backup branch `ppw-pre-mpr12-1-release-2026-12-20` (`br-misty-bar-za3ry0ro`, no compute); migration 0263 applied to production; PR #212 merged to `main` as `096dc14d`; Vercel production `dpl_8Wwmsn5ZaFv7FGKFrDCJgCqdDJPK` READY (index 200, `/api/card` 401 JSON, no error logs). Code rollback: `dpl_EACb8ih1wK43tCr42z363kFToL9Y` (MPR12); 0263 is additive and tolerated by the old code. Next: Codex MPR13 Broadcast Experience on `multiplayer-start/mpr13-broadcast-experience` from `096dc14d`.
