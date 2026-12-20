@@ -43,7 +43,7 @@ for(const width of [320,390,430,1280]){
   await expect(entries).toHaveCount(1);
   await expect(entries.first().locator(".ppw-ringside-slot > p")).toHaveText(show.entries[0]!.summary.split(/\n\s*\n/));
   await expect(page.locator(".charging,.moment")).toHaveCount(0);
-  await entries.first().locator(".sd-report").screenshot({path:info.outputPath("result.png")});
+  await entries.first().locator(".ppw-result-story").screenshot({path:info.outputPath("result.png")});
   await revealAllOwnedResults(page);
   await expect(entries).toHaveCount(show.entries.length);
   expect(calls.filter(call=>call==="rightHandResults")).toHaveLength(0);

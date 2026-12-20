@@ -68,6 +68,7 @@ function rerender(replay=false){
   writeRingsideProgress(scope,show.showId,{revealed:0,full:false,introHandled:prior.introHandled});
  }
  void mountShowResults(root,{cinematicScope:scope,load:async()=>show,
+  posterSource:()=>"/branding/arena-pulse/weekly-match.webp",
   commentary:async()=>({status:"unavailable"}),
   rightHand:async()=>({character:"BRICK",editorialOptIn:false,weekIndex:11,items:[],
    secondOpinion:{character:"SYBLE",category:"BOOK",title:"Build the next main event",

@@ -32,7 +32,9 @@ The twelve film IDs span the nine TV packages and three other identities. Cosmet
 - [x] Present certified card-order introductions, participants, results, crowd bands, title changes and Final Bell. Keep historical plain cards and stable show and slot IDs.
 - [x] Apply the V3 arrangement to completed analysis. Keep saved Ringside editorial, Right Hand voices and second opinion, Head-to-Head, staff and crew, and the existing private action handlers.
 - [x] Bind announcements to settled offers, observed achievement transitions, the latest published confirmed Wire lead, eligible incoming challenges, certified title wins and published upward stature milestones.
-- [ ] Finish exact-candidate Chromium, production-layout comparison, disposable PostgreSQL budget and privacy verification, and both hosted Verify rebuild jobs.
+- [x] Resume from the confirmed remote handover and repair signed assertions for the two-shot arena and current certified layout.
+- [x] Prepare and locally validate the fixture-only preview bundle under the standalone project’s configured root.
+- [ ] Record exact-candidate Chromium, production-layout comparison, disposable PostgreSQL budget and privacy verification, and both hosted Verify rebuild jobs.
 - [ ] Verify the one isolated owner preview on the standalone project. Physical iPhone approval follows the owner's pass.
 
 ## Announcement boundaries
@@ -48,3 +50,69 @@ The first hosted ref `9ede89162518581c960e1a8447df64dfd5a28951` exposed a previe
 Chromium signed two-controller delivery passed on `f4d21544`, including certified programme shortfall and the existing Business handoff. The local fixture ran all 35 presentation choices at 390px with both custom poster fits and five reduced-motion announcement examples. The visual comparison found the production arena canvas face was no longer registered after the CSS replacement. Restored its existing italic Barlow face for the venue boards and apron without changing the approved Anton screen type.
 
 Vercel preview `dpl_EktzcC7BBKvAnhnj8soGB3k9cbHS` stopped at root validation. The upload did not include the lab project's configured `experiments/arena-pulse-visual-lab/preview` directory. The failed attempt created the one authorised Vercel deployment record. Local fixture verification continued while the owner decides between a private Cloud HTTP preview and another authorised Vercel attempt.
+
+## 17. Delivery report
+
+### Revision and presentation
+
+| Reference | Commit |
+| --- | --- |
+| Released MPR12.1 | `096dc14dcc8a281bb733bbee7d537a627756bfa2` |
+| Approved V3 lab | `cfcc723adabc01464eaffe1937d78ef28db217f1` |
+| Personal Codex handover | `19c257da07c2052c6dd5041038f8481fa71d5227` |
+| Review candidate | This checkpoint on the [integration branch](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/tree/multiplayer-start/mpr13-broadcast-experience) |
+
+The inventory above covers nine TV packages, three other films, 18 event posters,
+four legacy Results Skins and two custom-poster fit modes. Show Director presents
+certified arena, opening, billing, result and Final Bell views. After the Bell keeps
+the official dispatch, staff and Right Hand context, crowd flow, figures and the
+original management actions. Announcements use published or settled facts and
+respect reduced motion. They stay scoped to the signed player and current session.
+
+The Business Codex checkpoint tightens the signed checks around both independently
+painted arena shots, keeps the billing canvas check and verifies the certified
+lineup in its Participants disclosure. The catalogue regression checks decoded
+standard cover art and both real arena shots with the certified attendance.
+The no-adviser review still displays the legacy skin's contrasted section band.
+
+### Verification and evidence
+
+- The four-width Chromium suite exercises the production Results route with a
+  synthetic certified receipt at 320, 390, 430 and 1280px. It covers arena, billing,
+  outcomes, Final Bell, After the Bell and announcement boundaries.
+- A signed two-controller Chromium journey checks TV and PPV, rival denial and
+  saved reveal state. The arena-editor fixture covers the same four widths. Its
+  entrance and hard-camera venue previews retain the released renderer.
+- Local disposable PostgreSQL checks cover the certified projection, controller
+  and public privacy, Head-to-Head, stored editorial, Wire, KP and SQL budgets.
+  The six-view session returned 86 rows in 15 queries and 47,019 encoded bytes.
+  Home and roster stayed within their three-query, 20,500-byte cap. Certified
+  promise settlement used four queries and 530 encoded bytes.
+- Both hosted jobs on the handover ref failed at the same signed A3 single-canvas selector.
+  Track both jobs against the exact review candidate before declaring the
+  hosted gate cleared. [Handover run](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/50638398259)
+- The matching V3 fixture compares arena, billing, result, Final Bell and After
+  the Bell. Production paints recorded arena settings and uses the live game's
+  shell and stored facts. The lab uses static plates and stand-in destinations.
+  After the Bell in production includes the legacy game panels and their
+  disclosures.
+
+### Cost, preview and readiness
+
+No incremental Neon service, server function, storage, AI provider request or
+migration is required. The budget suite uses container PostgreSQL and provider
+fixtures. Anton adds 15,220 bytes plus the 4,390-byte OFL. The 12 already released
+films total 28,181,935 bytes. The production build reuses the existing public media.
+
+The standalone preview copies the built fixture's static files beneath
+`experiments/arena-pulse-visual-lab/preview`. The tested bundle rendered 35
+presentation choices, decoded both local custom poster modes and showed the five
+reduced-motion announcement examples with zero API or out-of-origin requests.
+See the [staging instructions](../../../tests/fixtures/mpr13-preview/README.md).
+The next preview route is an owner decision. The physical iPhone PWA pass and
+the owner's approval remain release gates.
+
+Announcements establish a Trophy Room comparison on first visit and suppress
+replays within the session. Cross-device acknowledgement, a public owner
+portrait for challenges and historical facts absent from the certified receipt
+remain out of scope.

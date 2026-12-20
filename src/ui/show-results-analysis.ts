@@ -331,7 +331,8 @@ export function mountCompletedContent(root:HTMLElement,show:CompletedShowView,po
   if(character)management.dataset.character=character.toLowerCase();
   management.replaceChildren(character?
    rightHandHeading(character,"Post-show management brief",(show.year-1)*52+show.week-1,true):
-   node("h2","",rightHandLabel(character)+" · Post-show management brief"));
+   append(node("div","ppw-right-hand-header"),
+    node("h2","",rightHandLabel(character)+" · Post-show management brief")));
   const {actions,highlights}=postShowHandoff({...show,assistantCharacter:character});
   const voice=brief?.items.find(item=>item.category==="RESULTS"&&item.id===show.showId);
   if(brief?.continuity)management.append(node("p","ppw-right-hand-continuity",brief.continuity));

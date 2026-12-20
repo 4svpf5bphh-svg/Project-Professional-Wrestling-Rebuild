@@ -395,6 +395,7 @@ function showOpening(show:CompletedShowView,poster:ReturnType<typeof eventPoster
 /** One async bounded read. Filtering, opening reviews and highlights never refetch. */
 export type ResultsPort={
  load():Promise<CompletedShowView>;
+ posterSource?:(showId:string,poster:NonNullable<CompletedShowView["customPoster"]>)=>string;
  rightHand?():Promise<RightHandBrief|null>;
  commentary?():Promise<{status:"ready"|"pending"|"unavailable";review?:RingsideCopy}>;
  openPress?:(button:HTMLButtonElement)=>void;
@@ -413,7 +414,7 @@ export async function mountShowResults(root:HTMLElement,port:ResultsPort){
   const show=await port.load();
   if(!loading.isConnected)return;
   const art=show.customPoster;
-  const customArt=art?posterImage(ppvPosterUrl(art.promotionId,show.showId,art.id),art.fit,
+  const customArt=art?posterImage(port.posterSource?.(show.showId,art)??ppvPosterUrl(art.promotionId,show.showId,art.id),art.fit,
    (show.showName??"PPV")+" poster"):undefined;
   renderResultsReport(root,show,port,customArt);
   if(customArt)rememberCertifiedPoster(port.cinematicScope,customArt);

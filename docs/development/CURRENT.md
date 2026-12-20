@@ -8,6 +8,8 @@ Approved game artwork ships from the public repository in ordinary builds. This 
 
 Integration branch `multiplayer-start/mpr13-broadcast-experience` from `096dc14d`. Approved lab `cfcc723a` stays recoverable. Show Director, existing completed analysis and selective announcements are integrated. Matched local SQL budgets, 24 PostgreSQL checks and the signed delivery journey passed. The arena uses its existing Barlow lettering. Follow the [brief and checklist](multiplayer-start/MPR13-BROADCAST-EXPERIENCE.md) for verification and the isolated owner preview.
 
+Business Codex resumed from confirmed remote `19c257da`. Signed arena coverage now asserts both painted shots, the billing shot and the Participants disclosure. The rebuilt fixture includes the standalone preview root and local custom posters. The [delivery report](multiplayer-start/MPR13-BROADCAST-EXPERIENCE.md#17-delivery-report) tracks exact-candidate gates, visual evidence and the pending preview choice.
+
 ## MPR12.1 Right Hand booking fixes (released)
 
 Owner feedback 20 Dec on the MPR12 release: Head Booker still named "AI Head Booker" in the booking room, cards always tag/singles/singles, approach option hard to find, Booker's Challenge not seen. Fixes stacked on `claude/project-thread-69ve8n` from `main` `6530b8d6` for one owner-approved release. [Brief and checklist](multiplayer-start/MPR12-1-RIGHT-HAND-BOOKING.md). Adds additive migration 0263 (apply to production before merging). Code rollback after release: `dpl_EACb8ih1wK43tCr42z363kFToL9Y`.

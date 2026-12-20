@@ -1,4 +1,4 @@
-import {revealAllOwnedResults,revealOwnedEntry} from "../fixtures/reveal-results.js";
+import {revealAllOwnedResults,revealOwnedEntry,startArena} from "../fixtures/reveal-results.js";
 import {randomUUID} from "node:crypto";
 import {mkdir,writeFile} from "node:fs/promises";
 import {join,resolve} from "node:path";
@@ -167,12 +167,21 @@ test("signed MPR2 catalogue, independent equipped styles and bounded workspace r
    }
    const base=await openShow(regular);
    await expect(base).not.toHaveAttribute("data-results-skin");
-   // This fixture has a certified gate. Its standard cover remains as the failed-art fallback.
+   // The standard cover uses arena art and the reveal shows the certified attendance.
    const cover=base.locator(".ppw-v22-ringside-intro .arena-broadcast");
-   await expect(cover.locator("canvas")).toBeVisible();
-   await expect(cover).toContainText("Crown Pavilion · 1,600 in attendance");
+   const coverArt=cover.locator(".sd-marquee > img.sd-backdrop");
+   await expect(coverArt).toBeVisible();
+   await expect(coverArt).toHaveAttribute("src","/branding/arena-pulse/home-arena.webp");
+   await expect.poll(()=>coverArt.evaluate((image:HTMLImageElement)=>image.naturalWidth)).toBeGreaterThan(0);
+   await expect(cover).toContainText("Crown Pavilion");
    await expect(base.locator(".ppw-ringside-marquee")).toBeHidden();
    await capture(cover,"tv-default");
+   await startArena(base,async phase=>{
+    if(phase!=="arena")return;
+    const arena=base.locator(".sd-arena.cinematic");
+    await expect(arena.getByRole("heading",{name:"Crown Pavilion",exact:true})).toBeVisible();
+    await expect(arena.getByText("1,600 in attendance",{exact:true})).toBeVisible();
+   });
    await revealAllOwnedResults(base);
    await capture(base.locator(".ppw-result-timeline"),"results-default");
    const premiumBase=await openShow(premium);
