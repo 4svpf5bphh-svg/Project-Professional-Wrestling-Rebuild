@@ -1,3 +1,7 @@
+## Isolated graphics lab · Confirm standalone deployment and exact static tree
+
+[Checkpoint and active checklist](../../GRAPHICS-LAB-STATUS.md) · No game, calibration or production changes. All A–J studies delivered. Physical iPhone Safari, memory pressure and thermal testing remain unverified. No production integration without separate approval.
+
 ## Isolated graphics lab · Verify the complete static lab and publish the performance evidence
 
 [Checkpoint and active checklist](../../GRAPHICS-LAB-STATUS.md) · No game, calibration or production changes. Verify the committed package from a clean archive, deploy only ppw-arena-pulse-lab and check its alias.
