@@ -1,3 +1,7 @@
+## MPR13 · Legacy Results Skins contrast
+
+Excluded Director card descendants from the legacy report ink rule. Browser coverage checks both score labels against their rendered surfaces on all four skins. Ten MPR13 Chromium tests passed. The Crowd Flow canvas and legacy SVG retain the released scales. The owner authorised a single standalone fixture preview retry, with the V3 alias preserved.
+
 ## MPR13 · Signed broadcast verification and owner preview staging
 
 The arena reveal asserts two separately labelled, painted canvases. The signed booking journey still verifies the billed canvas, certified result, collapsed Participants disclosure and rival rejection. The catalogue journey checks decoded cover art and both arena shots with the recorded venue and attendance. The neutral post-show heading takes the established legacy-skin section styling. The isolated preview now stages the expected root and serves custom poster artwork locally. See the [delivery report](multiplayer-start/MPR13-BROADCAST-EXPERIENCE.md#17-delivery-report) for the exact-candidate gates and owner preview decision.

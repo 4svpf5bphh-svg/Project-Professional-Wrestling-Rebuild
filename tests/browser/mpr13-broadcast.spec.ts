@@ -140,3 +140,39 @@ test("MPR13 Contract Desk announces only a settled signing and keeps its ordinar
  await expect(notice).toHaveCount(0);
  await expect(page.getByRole("heading",match("Contract Desk"))).toBeVisible();
 });
+
+for(const resultsSkin of ["TERRITORY_TV","FIGHT_NIGHT","UNDERGROUND_ZINE","RETRO_BOOKER_02"]){
+ test("Director rating and crowd label contrast on "+resultsSkin,async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.route("**/api/session",route=>route.fulfill({json:session}));
+  const report={...show,resultsSkin};
+  await page.route("**/api/card",route=>route.fulfill({json:route.request().postDataJSON().method==="resultsArchive"
+   ?{items:[{...report,entries:undefined}],nextCursor:null}:report}));
+  await page.route("**/api/results-commentary",route=>route.fulfill({json:{status:"unavailable"}}));
+  await page.goto("/#/results");
+  await page.getByRole("button",{name:/Read ringside report/}).click();
+  await startArena(page);
+  await control(page,"Reveal result").click();
+  const card=page.locator(`[data-results-skin="${resultsSkin.toLowerCase().replaceAll("_","-")}"] .sd-report`);
+  for(const selector of [".sd-rating .ppw-result-rating",".meter .reaction"]){
+   const label=card.locator(selector);
+   await expect(label).toBeVisible();
+   const contrast=await label.evaluate(node=>{
+    function luminance(rgb:string){
+     const channels=rgb.match(/\d+/g)!.map(value=>{
+      const s=Number(value)/255;
+      return s<=0.04045?s/12.92:((s+0.055)/1.055)**2.4;
+     });
+     return 0.2126*channels[0]!+0.7152*channels[1]!+0.0722*channels[2]!;
+    }
+    const ink=luminance(getComputedStyle(node).color);
+    const background=getComputedStyle(node.closest(".sd-rating,.meter")!).backgroundColor;
+    if(!background.startsWith("rgb("))throw new Error("Expected an opaque score surface, got "+background);
+    const paper=luminance(background);
+    return (Math.max(ink,paper)+0.05)/(Math.min(ink,paper)+0.05);
+   });
+   expect(contrast,selector).toBeGreaterThanOrEqual(4.5);
+  }
+ });
+}

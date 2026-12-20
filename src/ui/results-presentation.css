@@ -137,7 +137,8 @@
  .ppw-gorilla-log,.ppw-media-scrum,.ppw-result-broadcast-audience
 ) :is(h2,h3,h4,p,li,strong,small,.ppw-result-headline,.ppw-ringside-slot-headline,
  .ppw-result-competitor-name,.ppw-result-team,.ppw-result-verdict,.ppw-pop-copy,
- .ppw-pop-display-name,.ppw-result-rating,.ppw-result-minutes,.ppw-result-more) {
+ .ppw-pop-display-name,.ppw-result-rating,.ppw-result-minutes,.ppw-result-more):not(:where(.sd-report *)) {
+ /* The embedded Director card has its own dark surface and score colours. */
  color:var(--report-ink);
  text-shadow:none;
 }

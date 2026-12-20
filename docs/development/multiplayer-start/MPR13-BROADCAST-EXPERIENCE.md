@@ -109,10 +109,17 @@ The standalone preview copies the built fixture's static files beneath
 presentation choices, decoded both local custom poster modes and showed the five
 reduced-motion announcement examples with zero API or out-of-origin requests.
 See the [staging instructions](../../../tests/fixtures/mpr13-preview/README.md).
-The next preview route is an owner decision. The physical iPhone PWA pass and
+The owner authorised one protected preview retry from the staging directory. The physical iPhone PWA pass and
 the owner's approval remain release gates.
 
 Announcements establish a Trophy Room comparison on first visit and suppress
 replays within the session. Cross-device acknowledgement, a public owner
 portrait for challenges and historical facts absent from the certified receipt
 remain out of scope.
+
+### Review follow-up from `73312617`
+
+- [x] Reproduced Territory TV (1.16:1) and Underground Zine (1.14:1) at 320, 390 and 430 px. Isolated the Director score surface from legacy ink. Rating now measures 12.27:1 and crowd label 10.27:1 at each width. Chromium enforces 4.5:1 for both on every legacy skin.
+- [x] Exercised all 35 choices through arena, billing, first result, Final Bell and After the Bell at 390 px. All ten MPR13 browser tests passed locally.
+- [x] Compared Crowd Flow with released `096dc14d`. The standard 960 × 160 canvas maps 68–97 to 39.44 intrinsic pixels, about 13 displayed pixels at 390 px with the existing height clamp. Legacy skins use the existing 300 × 100 SVG. Chart scales and styling are unchanged.
+- [ ] Confirm both hosted jobs on the pushed revision and record the single protected preview outcome in the owner handover.
