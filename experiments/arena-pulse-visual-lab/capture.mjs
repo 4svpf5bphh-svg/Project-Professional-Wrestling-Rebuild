@@ -5,6 +5,7 @@ const browser = await chromium.launch({
 });
 const page = await browser.newPage({
   viewport: { width: 1440, height: 1000 },
+  reducedMotion:"reduce",
   deviceScaleFactor: 1.5,
 });
 page.on("pageerror", console.error);

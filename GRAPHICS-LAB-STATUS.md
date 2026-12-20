@@ -14,6 +14,8 @@ Work in [the lab](experiments/arena-pulse-visual-lab/). Meridian baseline a46bcd
 
 - Add B with orbit controls, live branding, LED shader and low frame rate fallback
 
+- Model H and I, save eight editable F and G scenes after preview review
+
 ## Next
 
-B tested in software Chromium including automatic still and reduced motion. Crowd repeats. A finals rendering. Continue F–J, A comparisons, selector, assessment and verification.
+A and interior finals pending. Use BUILD.md to resume missing frames only. Complete A, F, G and J views, gallery, performance matrix and standalone deployment. Shirt is a fixed shape and static portraits stay separate.

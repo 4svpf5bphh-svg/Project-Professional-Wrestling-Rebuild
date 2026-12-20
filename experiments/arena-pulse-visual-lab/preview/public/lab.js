@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s), main=$('main'), media='media/lab/'
-const names={C:'Championship vault',D:'Show director',E:'Tale of the tape',B:'Inside the arena'}
+const names={C:'Championship vault',D:'Show director',E:'Tale of the tape',B:'Inside the arena',H:'Club store',I:'Hall of fame'}
 const entries=Object.keys(names)
 const id=location.hash.slice(1)
 window.onhashchange=()=>location.reload()
@@ -42,7 +42,7 @@ function vault(){
 function home(){main.innerHTML=entries.map(i=>'<a href="#'+i+'">'+names[i]+'</a>').join('')}
 if(entries.includes(id)){
  main.innerHTML='<a href="./" class="tag">← All experiments &nbsp; / &nbsp; '+id+'</a><h1>'+names[id]+'</h1>'
- ;({C:vault,D:broadcast,E:roster,B:live})[id]()
+ ;({C:vault,D:broadcast,E:roster,B:live,H:store,I:honours})[id]()
 }else home()
 function broadcast(){
  const sets=[['The Grand Stage','the-grand-stage','Coronation','vegas-lights','Crown Wrestling'],['Midnight Frequency','midnight-frequency','After Hours','laser-grid','Atlas Wrestling'],['Prizefight','prizefight','Final Round','inferno','Titan Combat']]
@@ -126,4 +126,43 @@ function live(){
  set()
  })
  info('Compare the 3D set with the Meridian still. Drag around the ring, adjust the zoom and try a custom event. The LED shader pauses for reduced motion and switches to a fixed PPW still below 12 fps. Repeated photographic terraces and baked floor shading save draw calls. No dynamic shadows. <a href="media/lab/arena-credits.txt">Crowd sources</a>.')
+}
+async function store(){
+ const teams=['Crown','Atlas','Titan'],players=await fetch(media+'roster.json').then(r=>r.json())
+ main.insertAdjacentHTML('beforeend',studio('<div class="wrap" id="items"></div>'+select('club','Promotion',teams)+'<h2 id="product"></h2>')+'<div class="collect"><div id="card"></div><div><h2>Ringside collection</h2><p>Photo insert &nbsp; / &nbsp; Series 01</p><button id="trade">Next card →</button></div></div>')
+ let item=0,e,i=0
+ function data(){
+ const index=+$('#club').value
+ return {brand:teams[index],index,color:['#321a57','#022a63','#841723'][index],source:['crown-wrestling','atlas-wrestling','titan-combat'][index],item}
+ }
+ function update(){
+ const cfg=data(),[name,url,k]=players[i]
+ $('#card').style.backgroundColor=cfg.color
+ $('#card').innerHTML='<img alt="'+name+'" src="'+media+url+'"><a href="'+media+'portraits.html#'+k+'">'+name+'</a><small>'+cfg.brand+' / '+(i+1)+' of 24</small>'
+ $('#product').textContent=cfg.brand+' · '+['Home shirt','Team cap','Replica','Tour poster','Kingpin pin'][item]
+ }
+ tabs($('#items'),['Shirt','Cap','Belt','Poster','Pin'],j=>{item=j;update();e?.update(data())})
+ $('#club').onchange=()=>{update();e?.update(data())}
+ $('#trade').onclick=()=>{i=(i+1)%24;update()}
+ viewer(data(),v=>e=v)
+ info('Three original PPW emblems on shared display models. Compare the interactive items with the lower-cost static roster card. The shirt and cap use fixed folds and surface decals. The pin is a Kingpin reward concept only. No transactions or entitlement changes.')
+}
+function honours(){
+ const record=[['Annual award','Booker of the year','Crown • Season 01'],['Title milestone','365 days','World champion'],['Hall of Fame','Miles King','Class of 2026']]
+ main.insertAdjacentHTML('beforeend',studio('<div class="wrap" id="season"></div><small id="type"></small><h2 id="winner"></h2><button id="reveal">Replay reveal</button><div id="history"></div>'))
+ let e,current
+ function reveal(){
+ if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
+ $('.stage').animate([{opacity:.18,filter:'blur(8px)'},{opacity:1,filter:'blur(0px)'}],{duration:520})
+ $('#winner').animate([{transform:'translateY(12px)',opacity:0},{transform:'none',opacity:1}],{duration:420})}}
+ tabs($('#season'),['Annual','Reign','Induction'],j=>{
+ const [type,label,line]=record[j]
+ current={design:j,label,line}
+ $('#type').textContent=type;$('#winner').textContent=label
+ $('#history').innerHTML=record.slice(0,j+1).map(([t,l])=>'<p>'+t+' &nbsp; / &nbsp; '+l+'</p>').join('')
+ e?.update(current);reveal()
+ })
+ $('#reveal').onclick=reveal
+ viewer(current,v=>e=v)
+ info('Move through the annual cup, reign milestone and induction to grow the display. Compare the flat history list with a lit model. The inscription can bind to an existing award record. Preserve the history when 3D is off. No changes to award rules.')
 }

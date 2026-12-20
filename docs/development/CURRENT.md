@@ -1,6 +1,6 @@
-## Isolated graphics lab · Add B with orbit controls, live branding, LED shader and low frame rate fallback
+## Isolated graphics lab · Model H and I, save eight editable F and G scenes after preview review
 
-[Checkpoint and active checklist](../../GRAPHICS-LAB-STATUS.md) · No game, calibration or production changes. B tested in software Chromium including automatic still and reduced motion. Crowd repeats. A finals rendering. Continue F–J, A comparisons, selector, assessment and verification.
+[Checkpoint and active checklist](../../GRAPHICS-LAB-STATUS.md) · No game, calibration or production changes. A and interior finals pending. Use BUILD.md to resume missing frames only. Complete A, F, G and J views, gallery, performance matrix and standalone deployment. Shirt is a fixed shape and static portraits stay separate.
 
 ## Arena Pulse Visual Experience Lab
 

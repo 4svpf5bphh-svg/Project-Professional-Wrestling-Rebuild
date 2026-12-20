@@ -92,7 +92,8 @@ def grade(a, d, path, phase=0):
     k = w / 1600
     haze = (1 - np.exp(-np.maximum(0, d - 6) * 0.012))[..., None]
     a = a * (1 - haze * 0.83) + haze * np.float32([0.014, 0.022, 0.064])
-    a += volume(path, d, phase)
+    if not os.environ.get("INTERIOR"):
+        a += volume(path, d, phase)
     hi = np.minimum(9, np.maximum(a - 0.85, 0))
     a += 0.088 * blur(hi, k * 3) + 0.1 * blur(hi, k * 13) + 0.12 * blur(hi, k * 38)
     streak = np.maximum(0, np.minimum(a, 60) - 10)

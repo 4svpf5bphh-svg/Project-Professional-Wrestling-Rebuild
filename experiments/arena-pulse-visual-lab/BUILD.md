@@ -19,3 +19,16 @@ Run `python sources.py` using Python 3.12 to copy the approved in-tree media and
 For A, studio/Encore.blend links //Meridian.blend. From the lab folder, follow studio/README.md for OIDN 2.3.3 and Blender 4.3.2. Python 3.12 packages for these new renders are in studio/lab-requirements.txt. Use `bash studio/encore.sh` for two previews. Use `SHOTS="Encore:2304:32 Salute:1920:24" bash studio/encore.sh` for finals. This regenerates the linked scene. To render an edited file, omit the first Blender command. Convert each graded JPG in frames with `ffmpeg -i frames/Encore.jpg -quality 94 preview/public/media/lab/Encore.webp` (likewise Salute). The EXRs stay local.
 
 B uses the released b10-100.webp as stands.webp (same bytes, original credits alongside). The floor and mat light falloff are painted into generated textures, not GI. Source modules share geometry helpers. The full arena and belt run without runtime imports outside this directory. Test the reduced motion path with OS motion reduction enabled.
+
+## Backstage and merchandise
+
+The eight rooms share a packed scene library in studio/Backstage.blend. Select the scene by name. To rebuild all editable scenes from scratch, run `blender -b -t 3 --python-exit-code 1 -P studio/rooms.py`. The six packed monitors use Meridian mobile plates. Use the same Python/OIDN setup as Encore.
+
+```sh
+# Preview only. REDO bypasses the skip for already published rooms.
+ROOMS="Lockers Global" REDO=1 bash studio/interiors.sh
+# Deliver missing rooms. Set ROOMS to limit to specific shots.
+WIDTH=1440 SPP=20 FINAL=1 bash studio/interiors.sh
+```
+
+Check frames/*.jpg before re-rendering individual finals with REDO=1. For the 3D goods, cup and arena covers run `node capture.mjs H I B` against the local server. Encode each capture with FFmpeg as above using quality 92 instead of 94, e.g. .build/H.png to preview/public/media/lab/fallbackH.webp. All 3D effects are generated locally from src and approved assets.

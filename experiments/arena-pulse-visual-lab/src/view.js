@@ -1,3 +1,4 @@
+import { merch, award } from "./goods.js";
 import { arena } from "./arena.js";
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
@@ -110,7 +111,8 @@ export function view(host, kind, opt, fail) {
   function draw() {
     if (!alive) return;
     obj.rotation.set(pitch, yaw, kind === "C" ? -0.075 : 0, "YXZ");
-    cam.position.z = Math.max(5.9, 9.35 / cam.aspect) / zoom;
+    cam.position.z =
+      Math.max(kind==="I"?6.65:5.9, (kind === "C" ? 9.35 : 5.45) / cam.aspect) / zoom;
     light.position.set(key, 2.1, 4);
     scene.environmentRotation.y = key * 0.38;
     if (live) {
@@ -141,7 +143,13 @@ export function view(host, kind, opt, fail) {
   }
   function update(values) {
     clear();
-    obj = live ? arena(values, draw) : belt(values);
+    obj = live
+      ? arena(values, draw)
+      : kind === "I"
+        ? award(values)
+        : kind === "H"
+          ? merch(values, draw)
+          : belt(values);
     scene.add(obj);
     resize();
   }
