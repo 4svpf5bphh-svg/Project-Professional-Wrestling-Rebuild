@@ -23,3 +23,12 @@ and leave the approved V3 alias in place. A private local review can serve the s
 The preview uses a synthetic receipt and existing public game art. Fit and Crop
 load the approved weekly-match image locally. The bundle has no game API,
 environment variables, server functions or database connection.
+
+## Git-built owner preview
+
+`git/vercel.json` lets an isolated Vercel project build this fixture straight from a
+pushed commit (project root `tests/fixtures/mpr13-preview/git`, source files outside
+the root included). It installs the repository's dependencies, builds the static
+fixture into `git/public` and serves only that folder, so no API routes, environment
+variables or database are involved. Git auto-deploys stay disabled; deploy a single
+commit on request with deployment protection on.
