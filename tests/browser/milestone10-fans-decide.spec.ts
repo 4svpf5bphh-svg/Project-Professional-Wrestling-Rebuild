@@ -175,6 +175,13 @@ test("a signed season preserves the booker's decisions, crowd memory and offline
    await capture(page,"championship-change");
    await visit("news");
    await expect(page.getByRole("button",{name:"Official News"})).toBeVisible();
+   // MPR13 may open the certified title change as a full-screen Breaking news
+   // moment when the page settles before any touch. Dismiss it if it appears.
+   const breaking=page.getByRole("dialog",{name:/^Breaking news · /});
+   await page.addLocatorHandler(breaking,async()=>{
+    await breaking.getByRole("button",{name:"Continue"}).tap();
+    await expect(breaking).toHaveCount(0);
+   });
    await expect(page.locator(".ppw-hot-tag-thread").first()).toBeVisible();
    await capture(page,"official-news");
    const thread=page.locator(".ppw-hot-tag-thread").first();
