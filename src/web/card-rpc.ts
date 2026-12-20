@@ -551,6 +551,9 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
   if(p.aiHeadBooker!==undefined&&typeof p.aiHeadBooker!=="boolean")throw Error("Invalid Head Booker consent");
   const manageProgrammes=p.aiHeadBookerProgrammes;
   if(manageProgrammes!==undefined&&typeof manageProgrammes!=="boolean")throw Error("Invalid programme management consent");
+  const tone=p.aiHeadBookerTone;
+  if(tone!==undefined&&tone!==null&&!["BUILD_TO_PPV","WORKRATE","PROTECT_CHAMPION"].includes(String(tone)))
+   throw Error("Invalid Head Booker approach");
   const days=p.permittedDays,venues=p.permittedVenueIds;
   if(typeof fallback!=="boolean"||typeof logistics!=="boolean"||
    (renew!==undefined&&typeof renew!=="boolean")||
@@ -559,6 +562,7 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
    throw new Error("Invalid staff delegation");
   return setStaffContinuityAsActor(context,{worldId,promotionId,
    requestId,expectedRevision,allowUnfinishedFallback:fallback,aiHeadBooker:p.aiHeadBooker,aiHeadBookerProgrammes:manageProgrammes,
+   ...(tone!==undefined?{aiHeadBookerTone:tone as import("../domain/booker-note.js").HeadBookerTone|null}:{}),
    allowLogisticsFallback:logistics,autoRenewSameTerms:renew as boolean|undefined,
    permittedDays:days as number[],permittedVenueIds:venues as string[]});
  }

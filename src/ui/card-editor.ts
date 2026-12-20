@@ -7,7 +7,8 @@ import {storyLabel,storySummary,type StoryClause} from "../domain/story-commitme
 import {shortBroadcastLoss} from "../domain/show-delivery.js";
 import type {readBookingSkeletons,changeBookingSkeleton} from "../db/booking-skeletons.js";
 import type {SkeletonSlot} from "../domain/booking-skeleton.js";
-import {activeRightHandCharacter,appendRightHand,rightHandLabel} from "./right-hand.js";
+import {activeRightHandCharacter,appendRightHand,rightHandLabel,rightHandName} from "./right-hand.js";
+import {bookersChallenge,BOOKERS_CHALLENGE_BONUS} from "../domain/bookers-challenge.js";
 import {bookingPacingStyle,evaluateArchivedMatchPacing,type ShowFlowReasonCode}
  from "../simulation/legacy/show-pacing.js";
 import type {MatchIntent} from "../simulation/legacy/types.js";
@@ -655,8 +656,9 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
  // MPR11.9 3.2c: an optional tone for this card replaces the adviser's default style.
  function toneChoices(blocked:boolean){
   const group=el("div","ppw-booker-tones");
-  group.setAttribute("role","group");group.setAttribute("aria-label","Booking tone");
-  const options:[HeadBookerTone|null,string][]=[[null,"Adviser's style"],
+  group.setAttribute("role","group");group.setAttribute("aria-label","Booking approach");
+  const options:[HeadBookerTone|null,string][]=[[null,rightHandName(activeRightHandCharacter(view?.rightHand))==="Your Right Hand"?
+   "Their own style":rightHandName(activeRightHandCharacter(view?.rightHand))+"’s own style"],
    ...HEAD_BOOKER_TONES.map(tone=>[tone,HEAD_BOOKER_TONE_LABELS[tone]] as [HeadBookerTone,string])];
   for(const [tone,label] of options){
    const pick=button(label,()=>{bookerTone=tone;render();},blocked||saving);
@@ -685,7 +687,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    order=draft.runningOrder;
    markDirty();delegateOpen=false;suggestionVisible=true;
    bookerNoteText=draft.note&&draft.adviser?{adviser:draft.adviser,text:draft.note}:null;
-   success="AI Head Booker · Unsaved suggestion for your roster and "+draft.target+" min slot. "+
+   success=rightHandName(activeRightHandCharacter(view?.rightHand))+" · Unsaved suggestion for your roster and "+draft.target+" min slot. "+
     draft.minutes+" min planned. "+(draft.approvals?draft.approvals+" approval(s) to review after saving. ":"")+
     (draft.unmet?draft.unmet+" commitment(s) still to cover. ":"")+"Edit or save to review.";
   }catch(e){error=errorText(e);}
@@ -1806,9 +1808,11 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   const toolbar=el("div","ppw-toolbar");
   const tools=el("div","ppw-booking-tools");
   if(port.openPlanner)tools.append(button("Plan",port.openPlanner,saving));
-  if(port.openDelegation)tools.append(button("Delegate",port.previewHeadBooker?()=>{
-   delegateOpen=!delegateOpen;render();
-  }:port.openDelegation,saving||dirty));
+  // MPR12.1: the player's Right Hand books delegated cards, so the button
+  // carries their name; it opens the approach choice in place.
+  const bookerName=rightHandName(activeRightHandCharacter(view.rightHand));
+  if(port.openDelegation)tools.append(button(bookerName==="Your Right Hand"?"Ask your Right Hand":"Ask "+bookerName,
+   port.previewHeadBooker?()=>{delegateOpen=!delegateOpen;render();}:port.openDelegation,saving||dirty));
   if(port.notebook&&port.notebookProfile){
    const date="Y"+view.year+" W"+view.week;
    tools.append(button("Notebook",()=>openNotebook(root,port.notebook!,port.notebookProfile!,
@@ -1819,14 +1823,25 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
      market:null,next:"Review the match in Wrestler agreements."}))),saving||dirty));
   }
   if(tools.childElementCount)root.append(tools);
+  // MPR12.1: this week's Booker's Challenge where the card is booked, not only on Home.
+  if(!view.ready&&mutable()){
+   const challenge=bookersChallenge(view.year,view.week);
+   const note=el("section","ppw-card-challenge");
+   note.setAttribute("aria-label","The Booker's Challenge");
+   note.append(el("span","ppw-card-challenge-kicker","THE BOOKER'S CHALLENGE · +"+BOOKERS_CHALLENGE_BONUS+" KP"),
+    el("strong","",challenge.title),el("p","",challenge.line));
+   root.append(note);
+  }
   if(delegateOpen&&port.openDelegation){
    const panel=el("section","ppw-card-creative");
    const blocked=!mutable()||view.ready||order.length>0||dirty||!!view.skeletonPlan;
-   panel.append(el("h3","","AI Head Booker"),
+   panel.append(el("h3","",bookerName==="Your Right Hand"?"Your Right Hand books this show":bookerName+" books this show"),
     el("p","",blocked&&!saving?"Your card is protected. Choose an empty, unconfirmed show without an outline.":
-     "Preview one editable card. Nothing is saved or confirmed until you decide."),
+     "Pick an approach, then preview one editable card. Nothing is saved or confirmed until you decide."),
+    el("strong","ppw-booker-tones-label","Approach"),
     toneChoices(blocked),
-    button(saving?"Preparing…":"Let AI book this show",()=>void suggestCard(),blocked),
+    button(saving?"Preparing…":bookerName==="Your Right Hand"?"Let your Right Hand book this show":"Let "+bookerName+" book this show",
+     ()=>void suggestCard(),blocked),
     el("p","","For missing shows at World Lock, turn ongoing booking on or off in Staff Office."),
     button("Ongoing delegation",port.openDelegation,saving||dirty));
    root.append(panel);

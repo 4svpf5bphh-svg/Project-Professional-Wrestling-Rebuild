@@ -1,11 +1,14 @@
 import type {TransactionPool} from "./transaction.js";
 import {applyWorldCommand} from "./world-commands.js";
+import {isHeadBookerTone,type HeadBookerTone} from "../domain/booker-note.js";
 
 export interface SetStaffContinuityInput {
   worldId:string;playerId:string;promotionId:string;
   requestId:string;expectedRevision:number;allowUnfinishedFallback:boolean;
   allowLogisticsFallback?:boolean;permittedDays?:number[];permittedVenueIds?:string[];
   autoRenewSameTerms?:boolean;aiHeadBooker?:boolean;aiHeadBookerProgrammes?:boolean;
+  /** MPR12.1: standing approach for World Lock cards; null clears it. */
+  aiHeadBookerTone?:HeadBookerTone|null;
 }
 /** Player-authored BEFORE Lock; actor ID comes from verified middleware.
  * Staff cannot rewrite existing card scripts, negotiate or create authority
@@ -17,6 +20,8 @@ export async function setStaffContinuity(pool:TransactionPool,input:SetStaffCont
   if(input.aiHeadBooker!==undefined&&typeof input.aiHeadBooker!=="boolean")throw Error("Invalid Head Booker consent");
   if(input.aiHeadBookerProgrammes!==undefined&&typeof input.aiHeadBookerProgrammes!=="boolean")
    throw Error("Invalid programme management consent");
+  if(input.aiHeadBookerTone!==undefined&&input.aiHeadBookerTone!==null&&!isHeadBookerTone(input.aiHeadBookerTone))
+   throw Error("Invalid Head Booker approach");
   if(input.autoRenewSameTerms!==undefined&&typeof input.autoRenewSameTerms!=="boolean")
    throw new Error("Invalid Talent Manager consent");
   const days=input.permittedDays??[],venues=input.permittedVenueIds??[];
@@ -42,7 +47,7 @@ export async function setStaffContinuity(pool:TransactionPool,input:SetStaffCont
       );
       if(authorized.length!==1)throw new Error("Only the active promotion controller may delegate staff continuity");
       if(input.aiHeadBookerProgrammes&&!(input.aiHeadBooker??authorized[0]!.ai_head_booker))
-       throw new Error("Enable the AI Head Booker before delegating programme management");
+       throw new Error("Let your Right Hand book missing shows before delegating programme management");
       if(input.autoRenewSameTerms===true){
         const employed=await tx.query<{employment_id:string}>([
           "SELECT employment_id FROM ppw_staff_employments",
@@ -53,10 +58,12 @@ export async function setStaffContinuity(pool:TransactionPool,input:SetStaffCont
       await tx.query(
         `WITH policy AS (
            UPDATE ppw_promotion_controls SET ai_head_booker=coalesce($11,ai_head_booker),
-            ai_head_booker_programmes=coalesce($12,ai_head_booker_programmes)
+            ai_head_booker_programmes=coalesce($12,ai_head_booker_programmes),
+            ai_head_booker_tone=CASE WHEN $14::boolean THEN $13::text ELSE ai_head_booker_tone END
            WHERE world_id=$1 AND promotion_id=$2 AND player_id=$3 AND active
             AND (($11::boolean IS NOT NULL AND ai_head_booker IS DISTINCT FROM $11)
-              OR ($12::boolean IS NOT NULL AND ai_head_booker_programmes IS DISTINCT FROM $12))
+              OR ($12::boolean IS NOT NULL AND ai_head_booker_programmes IS DISTINCT FROM $12)
+              OR ($14::boolean AND ai_head_booker_tone IS DISTINCT FROM $13::text))
          )
          INSERT INTO ppw_staff_continuity_settings
            (world_id,promotion_id,owner_player_id,allow_unfinished_fallback,
@@ -76,7 +83,8 @@ export async function setStaffContinuity(pool:TransactionPool,input:SetStaffCont
                  ELSE ppw_staff_continuity_settings.auto_renew_same_terms END`,
         [input.worldId,input.promotionId,input.playerId,input.allowUnfinishedFallback,
          input.allowLogisticsFallback??false,days,venues,changeLogistics,
-         input.autoRenewSameTerms??false,input.autoRenewSameTerms!==undefined,input.aiHeadBooker??null,input.aiHeadBookerProgrammes??null],
+         input.autoRenewSameTerms??false,input.autoRenewSameTerms!==undefined,input.aiHeadBooker??null,input.aiHeadBookerProgrammes??null,
+         input.aiHeadBookerTone??null,input.aiHeadBookerTone!==undefined],
       );
       return {promotionId:input.promotionId,allowUnfinishedFallback:input.allowUnfinishedFallback};
     },

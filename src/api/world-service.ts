@@ -322,6 +322,7 @@ export interface ClaimInput extends WorldMutationInput { promotionId:string }
 export interface StaffContinuityInput extends ClaimInput {
   aiHeadBooker?:boolean;
   aiHeadBookerProgrammes?:boolean;
+  aiHeadBookerTone?:import("../domain/booker-note.js").HeadBookerTone|null;
   allowUnfinishedFallback:boolean;
   autoRenewSameTerms?:boolean;
   allowLogisticsFallback?:boolean;
