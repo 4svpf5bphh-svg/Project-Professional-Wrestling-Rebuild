@@ -6,7 +6,8 @@ The [original A–J lab](https://github.com/4svpf5bphh-svg/Project-Professional-
 
 ## Completed
 - Preserve the V2 brief and diagnose asset access and compute limits
+- Validate seven booked slots and seven presentation profiles against released art
 
 ## Next
 
-Build Show Director from the released CompletedShowView contract. Follow with Motion Desk, belt review, mobile tests and standalone delivery.
+Build the sequential player and archive the old selector. Use node validate-card.mjs and python v2-assets.py for the fixed data and original films.

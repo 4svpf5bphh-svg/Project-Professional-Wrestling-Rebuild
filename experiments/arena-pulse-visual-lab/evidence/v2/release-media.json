@@ -1,0 +1,46 @@
+{
+  "cinematics/broadcast-v1/intro-arena-pulse.mp4": {
+    "bytes": 1988412,
+    "sha256": "6108b25b550dc7e45f1701540f8179c944a9e43331076b1f1de85c387df5de25"
+  },
+  "cinematics/broadcast-v1/intro-premium-live.mp4": {
+    "bytes": 2309652,
+    "sha256": "0d883910c59402bfabb9fa9e2ff8fd5ed1d734ad612c24e6a3a71cfb851a3f2b"
+  },
+  "cinematics/broadcast-v1/intro-vegas-lights.mp4": {
+    "bytes": 2659063,
+    "sha256": "7200063e23f7876ff70d7a27c5515719813977901b145e399c80f5d739fa6ad0"
+  },
+  "cinematics/broadcast-v1/intro-the-grand-stage.mp4": {
+    "bytes": 1795526,
+    "sha256": "a696dc46030539d102e4ab61443457d6c1b813d1fcbea825374e48c146d0fbdb"
+  },
+  "cinematics/broadcast-v1/intro-midnight-frequency.mp4": {
+    "bytes": 2526502,
+    "sha256": "5a974df491cfab1ff211dcc1cfd6bdda11dccdcec2db85bcd552b24bbdf05105"
+  },
+  "cinematics/broadcast-v1/intro-prizefight.mp4": {
+    "bytes": 1863353,
+    "sha256": "92c647ab8af215e50f6c6993a5206ba4a7b276caec91445e2ab24c36ea2c8dbb"
+  },
+  "branding/arena-pulse/belts/world.webp": {
+    "bytes": 76732,
+    "sha256": "9483633b74e924edc4b088cbd6f42c9cf7c08c0fba11848fb5cc4f456ad428b2"
+  },
+  "branding/arena-pulse/wire.webp": {
+    "bytes": 20932,
+    "sha256": "013bde975725f963193086cb8e7dc94204c9c4b38edf3241a539e7a4313b53d6"
+  },
+  "branding/arena-pulse/legacy/tournaments.webp": {
+    "bytes": 103938,
+    "sha256": "2e61ae9039976fb46e471a1df59844efe386fda1acfc40d5492b1acf6279cde2"
+  },
+  "branding/arena-pulse/legacy/news-ratings-war.webp": {
+    "bytes": 10696,
+    "sha256": "7358d30aa701128a1814b39678c3ffe64ff3a6591d47d7be1e8f7054d8330d3d"
+  },
+  "branding/arena-pulse/legacy/news-signing.webp": {
+    "bytes": 11974,
+    "sha256": "ccf751f870c58cbfed94b77bc9b82ce0aee86c931803dcac39efa8aeb489a798"
+  }
+}

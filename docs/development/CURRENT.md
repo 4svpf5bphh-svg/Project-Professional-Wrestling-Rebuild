@@ -1,6 +1,6 @@
-## Broadcast and Motion V2 · Preserve the V2 brief and diagnose asset access and compute limits
+## Broadcast and Motion V2 · Validate seven booked slots and seven presentation profiles against released art
 
-[Isolated lab handover](../../GRAPHICS-LAB-STATUS.md) · No production or calibration changes. Build Show Director from the released CompletedShowView contract. Follow with Motion Desk, belt review, mobile tests and standalone delivery.
+[Isolated lab handover](../../GRAPHICS-LAB-STATUS.md) · No production or calibration changes. Build the sequential player and archive the old selector. Use node validate-card.mjs and python v2-assets.py for the fixed data and original films.
 
 ## Arena Pulse Visual Experience Lab
 
