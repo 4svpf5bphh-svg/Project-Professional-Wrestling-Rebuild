@@ -1,6 +1,6 @@
-## Isolated graphics lab · Finish F and G and preserve all eight packed interior scenes and final plates
+## Isolated graphics lab · Verify the complete static lab and publish the performance evidence
 
-[Checkpoint and active checklist](../../GRAPHICS-LAB-STATUS.md) · No game, calibration or production changes. No more rendering needed. Run the browser measurement and publication steps in BUILD.md, finish acceptance tests and verify the isolated Vercel delivery.
+[Checkpoint and active checklist](../../GRAPHICS-LAB-STATUS.md) · No game, calibration or production changes. Verify the committed package from a clean archive, deploy only ppw-arena-pulse-lab and check its alias.
 
 ## Arena Pulse Visual Experience Lab
 

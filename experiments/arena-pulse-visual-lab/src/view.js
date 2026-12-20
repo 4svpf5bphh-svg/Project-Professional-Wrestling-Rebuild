@@ -149,7 +149,31 @@ export function view(host, kind, opt, fail, canvas, context) {
       draw();
     }
   }
+  // A fast interaction pass on software WebGL, then full quality at rest.
+  let restore,
+    animating = false;
+  function inspect() {
+    if (live) {
+      if (!moving) draw();
+      return;
+    }
+    clearTimeout(restore);
+    const first = !animating;
+    animating = true;
+    if (first) {
+      r.setPixelRatio(Math.min(1, 768 / host.clientWidth));
+      obj.userData.detail?.(false);
+    }
+    draw();
+    restore = setTimeout(() => {
+      animating = false;
+      obj.userData.detail?.(true);
+      if (alive) resize();
+    }, 350);
+  }
   function update(values) {
+    clearTimeout(restore);
+    animating = false;
     clear();
     obj = live
       ? arena(values, draw)
@@ -200,7 +224,7 @@ export function view(host, kind, opt, fail, canvas, context) {
       pitch = T.MathUtils.clamp(pitch + (ev.clientY - y) * 0.01, -1.3, 1.3);
       x = ev.clientX;
       y = ev.clientY;
-      draw();
+      inspect();
     };
   };
   return {
@@ -219,10 +243,11 @@ export function view(host, kind, opt, fail, canvas, context) {
         yaw = -0.15;
         pitch = 0.14;
       }
-      draw();
+      inspect();
     },
     dispose() {
       if (disposed) return;
+      clearTimeout(restore);
       disposed = true;
       alive = false;
       cancelAnimationFrame(raf);

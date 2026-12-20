@@ -4,28 +4,13 @@ Single writer on `experiments/arena-pulse-visual-lab` only. [Full commission, §
 
 Work in [the lab](experiments/arena-pulse-visual-lab/). Meridian baseline a46bcdb1 has [measurements and failures](experiments/arena-pulse-visual-lab/evidence/REPORT.md), [editable project and build](experiments/arena-pulse-visual-lab/studio/README.md) and finished film. Reuse these. No need to render the edit again. No physical iPhone available.
 
-## Checkpoints in git log order
+## Completed
 
-- Preserve the full brief and Meridian recovery references
-
-- Build and inspect C with three modular metal finishes and a static fallback
-
-- Add D and E with three verified intro films, eight cues and 24 credited static photos
-
-- Add B with orbit controls, live branding, LED shader and low frame rate fallback
-
-- Model H and I, save eight editable F and G scenes after preview review
-
-- Save both A finals, the gallery, J and first finished interior
-
-- Compare EEVEE with Cycles, validate compressed office geometry and preserve Lockers
-
-- Verify touch interactions and broadcast sequencing, retain Press and Gorilla renders
-
-- Refine curved plates and apparel, save three room finals and rank all ten studies
-
-- Finish F and G and preserve all eight packed interior scenes and final plates
+- A–J are available independently from the selector. See [rankings, trade-offs and costs](experiments/arena-pulse-visual-lab/ASSESSMENT.md), [shot log](experiments/arena-pulse-visual-lab/evidence/RENDERS.md) and [performance](experiments/arena-pulse-visual-lab/evidence/MEASURED.md).
+- All ten new finals, packed backstage library, linked Encore scene, reusable models and original Meridian edit are saved. Use the [rebuild and verification guide](experiments/arena-pulse-visual-lab/BUILD.md). Do not repeat completed renders. See git log for individual checkpoints.
+- Chromium touch flow passed at 390 px, fallback at 320, 430 and 1366 px. Three intros and 24 portrait hashes checked. Software WebGL was slow in B, C and H. Real iPhone results and billed usage are unavailable. No private data or new service needed.
+- Verify the complete static lab and publish the performance evidence
 
 ## Next
 
-No more rendering needed. Run the browser measurement and publication steps in BUILD.md, finish acceptance tests and verify the isolated Vercel delivery.
+Verify the committed package from a clean archive, deploy only ppw-arena-pulse-lab and check its alias.

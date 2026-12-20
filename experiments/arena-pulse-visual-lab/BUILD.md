@@ -12,7 +12,7 @@ node capture.mjs C
 ffmpeg -i .build/C.png -quality 94 -y preview/public/media/lab/fallbackC.webp
 ```
 
-Open /#C to inspect. The models are editable JS in src, bundled into view.js with the pinned Three.js dependency. Keep three-license.txt. The original /meridian.html runs separately. Follow studio/README.md for that build only. Do not serve the repository root.
+Open /#C to inspect. The models are editable JS in src, bundled into media/lab/view.js with the pinned Three.js dependency. Keep three-license.txt. The original /meridian.html runs separately. Follow studio/README.md for that build only. Do not serve the repository root.
 
 Run `python sources.py` using Python 3.12 to copy the approved in-tree media and regenerate the stratified ID list with its licensing page. The three original intro films and portrait WebPs are identical Git blobs shared with apps/web/public. Use `node released.mjs` only to regenerate the production comparison from the read-only release commit (fetch 6530b8d6e9bb235aa12f4e8efc79cd4fb4fd6fec if missing). Playwright intercepts requests locally.
 
@@ -58,3 +58,5 @@ After a performance run use `node publish-samples.mjs` to refresh the in-page no
 - Deploy only a verified experimental ref to this existing standalone project, targeting its normal ppw-arena-pulse-lab.vercel.app alias. Verify READY, associated commit metadata or uploaded file hashes, alias and served HTML plus sample data. A documentation-only follow-up requires no new deployment. Never put credentials or deployment bypass tokens in git.
 
 `python verify-media.py` checks the original video manifest and content-addressed portrait names. Regenerate thumbnails with FFmpeg 7 and a libwebp-enabled build. CDN compression, CPU times and WebGL captures can differ across machines. Use the committed outputs on resume.
+
+The bundled engine is preview/public/media/lab/view.js. build.sh stamps its import URL with the first 16 hex digits of the bundle SHA-256. Run it after edits to src. Hashing avoids a stale module with the one-day media policy. On an artwork revision, version the media path or invalidate that asset. Static preview packaging is separate from the game build.

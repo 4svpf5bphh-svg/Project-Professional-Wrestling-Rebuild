@@ -22,6 +22,12 @@ const csp = JSON.parse(readFileSync("preview/vercel.json")).headers[0]
   .headers[0].value;
 const server = http.createServer((req, res) => {
   const route = new URL(req.url, "http://localhost").pathname;
+  if (route === "/probe") {
+    res
+      .writeHead(200, { "content-type": "text/html" })
+      .end('<!doctype html><link rel="icon" href="data:,">');
+    return;
+  }
   const file = path.resolve(
     root,
     "." + (route === "/" ? "/index.html" : route),
@@ -139,13 +145,18 @@ async function ui() {
       }
     };
     if (id === "0") {
+      await p.click("header a[href='meridian.html']");
+      await p.waitForSelector(".shot");
+      assert.equal(await p.locator(".shot").count(), 7);
+      await p.click("#lockup");
+      await ready(p, "0");
       assert.equal(await p.locator(".tile").count(), 9);
       assert.equal(
         await p.evaluate(() =>
           performance
             .getEntriesByType("resource")
             .some(
-              (x) => x.name.endsWith(".mp4") || x.name.endsWith("/view.js"),
+              (x) => x.name.endsWith(".mp4") || x.name.includes("/view.js"),
             ),
         ),
         false,
@@ -178,6 +189,13 @@ async function ui() {
       await p.click("#reset");
     }
     if (id === "A") {
+      assert(
+        !(await p.evaluate(() =>
+          performance
+            .getEntriesByType("resource")
+            .some((r) => r.name.endsWith("/Main.webp")),
+        )),
+      );
       await loop("#shots button", () =>
         p.locator("#master").evaluate((i) => i.decode()),
       );
@@ -277,6 +295,9 @@ async function ui() {
     }
     await p.click("summary");
     await p.waitForSelector("#stats");
+    await p.waitForFunction(() =>
+      document.querySelector("#observed")?.textContent.includes("KiB cold"),
+    );
   }
   await p.close();
 }
@@ -319,7 +340,7 @@ async function perf() {
       uploadThroughput: 375000,
     });
     if (!summary.device) {
-      await p.goto(url + "/credits.txt");
+      await p.goto(url + "/probe");
       summary.device = await p.evaluate(async () => {
         const gl = document.createElement("canvas").getContext("webgl2");
         const ext = gl.getExtension("WEBGL_debug_renderer_info");
@@ -372,6 +393,14 @@ async function perf() {
             requestAnimationFrame(frame);
           });
         }, id);
+        if (id === "B") {
+          await p.waitForFunction(
+            () => document.querySelector(".stage").dataset.fps,
+          );
+          sample.ledFps = Number(
+            await p.locator(".stage").getAttribute("data-fps"),
+          );
+        }
         sample.still = await p.locator(".stage img").count();
       }
       summary.samples.push({ id, pass, readyMs: Math.round(time), ...sample });
@@ -379,7 +408,16 @@ async function perf() {
     }
     await p.close();
   }
-  writeFileSync("evidence/browser-lab.json", JSON.stringify(summary, null, 2));
+  const file = "evidence/browser-lab.json";
+  if (process.argv[3] && existsSync(file)) {
+    const prior = JSON.parse(readFileSync(file));
+    assert.equal(prior.browser, summary.browser);
+    summary.samples = prior.samples
+      .filter((a) => !cases.includes(a.id))
+      .concat(summary.samples)
+      .sort((a, b) => a.id.localeCompare(b.id));
+  }
+  writeFileSync(file, JSON.stringify(summary, null, 2));
 }
 try {
   if (process.argv[2] === "perf") await perf();

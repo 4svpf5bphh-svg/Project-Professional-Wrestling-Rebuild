@@ -1,0 +1,225 @@
+{
+  "browser": "156.0.8078.79",
+  "samples": [
+    {
+      "id": "0",
+      "pass": "cold",
+      "readyMs": 692,
+      "transfer": 427931,
+      "loadMs": 619,
+      "jsHeap": 2941772
+    },
+    {
+      "id": "0",
+      "pass": "warm",
+      "readyMs": 340,
+      "transfer": 32702,
+      "loadMs": 282,
+      "jsHeap": 4340856,
+      "fps": 60,
+      "still": 0
+    },
+    {
+      "id": "A",
+      "pass": "cold",
+      "readyMs": 1457,
+      "transfer": 1359688,
+      "loadMs": 1380,
+      "jsHeap": 2629052
+    },
+    {
+      "id": "A",
+      "pass": "warm",
+      "readyMs": 342,
+      "transfer": 32702,
+      "loadMs": 286,
+      "jsHeap": 3405492,
+      "fps": 60,
+      "still": 0
+    },
+    {
+      "id": "B",
+      "pass": "cold",
+      "readyMs": 2141,
+      "transfer": 301000,
+      "loadMs": 303,
+      "draws": "18",
+      "triangles": "15650",
+      "jsHeap": 10271808
+    },
+    {
+      "id": "B",
+      "pass": "warm",
+      "readyMs": 2014,
+      "transfer": 179900,
+      "loadMs": 326,
+      "draws": "18",
+      "triangles": "15650",
+      "jsHeap": 15868608,
+      "fps": 12.4,
+      "still": 1
+    },
+    {
+      "id": "C",
+      "pass": "cold",
+      "readyMs": 2536,
+      "transfer": 179900,
+      "loadMs": 333,
+      "draws": "7",
+      "triangles": "133348",
+      "jsHeap": 22876100
+    },
+    {
+      "id": "C",
+      "pass": "warm",
+      "readyMs": 2239,
+      "transfer": 179900,
+      "loadMs": 296,
+      "draws": "7",
+      "triangles": "133348",
+      "jsHeap": 4954472,
+      "fps": 3.2,
+      "still": 0
+    },
+    {
+      "id": "D",
+      "pass": "cold",
+      "readyMs": 456,
+      "transfer": 105439,
+      "loadMs": 385,
+      "jsHeap": 2629200
+    },
+    {
+      "id": "D",
+      "pass": "warm",
+      "readyMs": 394,
+      "transfer": 32702,
+      "loadMs": 284,
+      "jsHeap": 3388544,
+      "fps": 54.1,
+      "still": 0
+    },
+    {
+      "id": "E",
+      "pass": "cold",
+      "readyMs": 595,
+      "transfer": 225435,
+      "loadMs": 539,
+      "jsHeap": 2596820
+    },
+    {
+      "id": "E",
+      "pass": "warm",
+      "readyMs": 345,
+      "transfer": 32702,
+      "loadMs": 291,
+      "jsHeap": 3383540,
+      "fps": 60,
+      "still": 0
+    },
+    {
+      "id": "F",
+      "pass": "cold",
+      "readyMs": 492,
+      "transfer": 182498,
+      "loadMs": 433,
+      "jsHeap": 2576872
+    },
+    {
+      "id": "F",
+      "pass": "warm",
+      "readyMs": 350,
+      "transfer": 32702,
+      "loadMs": 292,
+      "jsHeap": 3346820,
+      "fps": 60,
+      "still": 0
+    },
+    {
+      "id": "G",
+      "pass": "cold",
+      "readyMs": 468,
+      "transfer": 125118,
+      "loadMs": 376,
+      "jsHeap": 2575176
+    },
+    {
+      "id": "G",
+      "pass": "warm",
+      "readyMs": 350,
+      "transfer": 32702,
+      "loadMs": 290,
+      "jsHeap": 3346012,
+      "fps": 60,
+      "still": 0
+    },
+    {
+      "id": "H",
+      "pass": "cold",
+      "readyMs": 2052,
+      "transfer": 213671,
+      "loadMs": 451,
+      "draws": "4",
+      "triangles": "53752",
+      "jsHeap": 82201344
+    },
+    {
+      "id": "H",
+      "pass": "warm",
+      "readyMs": 1959,
+      "transfer": 179900,
+      "loadMs": 289,
+      "draws": "4",
+      "triangles": "53752",
+      "jsHeap": 6221300,
+      "fps": 5.7,
+      "still": 0
+    },
+    {
+      "id": "I",
+      "pass": "cold",
+      "readyMs": 1192,
+      "transfer": 179900,
+      "loadMs": 302,
+      "draws": "4",
+      "triangles": "10792",
+      "jsHeap": 5447804
+    },
+    {
+      "id": "I",
+      "pass": "warm",
+      "readyMs": 1221,
+      "transfer": 179900,
+      "loadMs": 293,
+      "draws": "4",
+      "triangles": "10792",
+      "jsHeap": 11116176,
+      "fps": 12.6,
+      "still": 0
+    },
+    {
+      "id": "J",
+      "pass": "cold",
+      "readyMs": 476,
+      "transfer": 164366,
+      "loadMs": 401,
+      "jsHeap": 2593980
+    },
+    {
+      "id": "J",
+      "pass": "warm",
+      "readyMs": 345,
+      "transfer": 32702,
+      "loadMs": 283,
+      "jsHeap": 3360576,
+      "fps": 60,
+      "still": 0
+    }
+  ],
+  "device": {
+    "webgl": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "webgpu": false,
+    "astc": true,
+    "etc": true
+  }
+}

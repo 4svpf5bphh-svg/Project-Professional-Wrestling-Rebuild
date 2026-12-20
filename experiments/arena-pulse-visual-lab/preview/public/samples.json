@@ -1,0 +1,79 @@
+{
+  "0": {
+    "test": "a frame callback test",
+    "cold": 418,
+    "warm": 32,
+    "ready": 692,
+    "rate": 60
+  },
+  "A": {
+    "test": "a frame callback test",
+    "cold": 880,
+    "warm": 32,
+    "ready": 1157,
+    "rate": 60
+  },
+  "B": {
+    "test": "the live LED test",
+    "cold": 294,
+    "warm": 32,
+    "ready": 2343,
+    "rate": 13.5
+  },
+  "C": {
+    "test": "lighting changes",
+    "cold": 176,
+    "warm": 32,
+    "ready": 2225,
+    "rate": 9.2
+  },
+  "D": {
+    "test": "the arena cue",
+    "cold": 103,
+    "warm": 32,
+    "ready": 431,
+    "rate": 54.7
+  },
+  "E": {
+    "test": "a frame callback test",
+    "cold": 220,
+    "warm": 32,
+    "ready": 607,
+    "rate": 60
+  },
+  "F": {
+    "test": "a frame callback test",
+    "cold": 178,
+    "warm": 32,
+    "ready": 506,
+    "rate": 60
+  },
+  "G": {
+    "test": "a frame callback test",
+    "cold": 122,
+    "warm": 32,
+    "ready": 424,
+    "rate": 60
+  },
+  "H": {
+    "test": "lighting changes",
+    "cold": 209,
+    "warm": 32,
+    "ready": 2062,
+    "rate": 12.9
+  },
+  "I": {
+    "test": "lighting changes",
+    "cold": 176,
+    "warm": 32,
+    "ready": 1248,
+    "rate": 30.3
+  },
+  "J": {
+    "test": "a replay",
+    "cold": 161,
+    "warm": 32,
+    "ready": 492,
+    "rate": 60
+  }
+}

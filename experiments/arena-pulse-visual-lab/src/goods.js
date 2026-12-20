@@ -274,7 +274,7 @@ export function merch(o, redraw) {
     cloth.bumpScale = 0.003;
     mesh(
       p,
-      drape(mergeVertices(new TessellateModifier(0.064, 12).modify(g))),
+      drape(mergeVertices(new TessellateModifier(0.082, 11).modify(g))),
       cloth,
     );
     const seam = (points, m, d) => {

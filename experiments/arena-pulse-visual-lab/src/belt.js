@@ -199,9 +199,13 @@ export function belt(o) {
     leather,
     0.045,
   );
+  const trim = new T.Group();
+  root.add(trim);
   const stud = new T.SphereGeometry(1, 10, 7);
   function dot(p, x, y, z, r, m) {
-    mesh(p, stud, m, x, y, z).scale.set(r, r, r * 0.55);
+    const bead = mesh(p, stud, m, x, y, z);
+    bead.scale.set(r, r, r * 0.55);
+    if (r < 0.03) trim.attach(bead);
   }
   for (const sign of [-1, 1]) {
     for (let i = 1; i < edge.length; i++) {
@@ -281,7 +285,13 @@ export function belt(o) {
       }
     });
   }
+  root.remove(trim);
   const model = batch(root);
+  const details = batch(trim).children.slice();
+  model.add(...details);
+  model.userData.detail = (visible) => {
+    for (const bead of details) bead.visible = visible;
+  };
   for (const { geometry: g } of model.children) {
     const { position: p, normal: n } = g.attributes;
     for (const v of [n, p])

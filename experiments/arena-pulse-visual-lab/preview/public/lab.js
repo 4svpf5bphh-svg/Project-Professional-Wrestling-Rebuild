@@ -131,7 +131,7 @@ async function viewer(config, setup) {
   }
   await document.fonts.load("32px Anton");
   try {
-    const { view } = await import("./view.js");
+    const { view } = await import("./media/lab/view.js?v=44a608a8f8963cf0");
     const engine = view(host, id, config, fallback, canvas, context);
     setup(engine);
     tools.inert = false;
@@ -642,7 +642,7 @@ function honours() {
 function arenaComparison() {
   main.insertAdjacentHTML(
     "beforeend",
-    '<div class="wrap" id="shots"></div><div class="compare"><img id="master" alt="Arena"><img id="before" src="media/Main.webp" alt="Meridian stage"><i></i></div><div class="row"><h2 id="shot"></h2><a class="tag" id="open">Full size</a></div><div id="splitter">' +
+    '<div class="wrap" id="shots"></div><div class="compare"><img id="master" alt="Arena"><img loading="lazy" id="before" alt="Meridian stage"><i></i></div><div class="row"><h2 id="shot"></h2><a class="tag" id="open">Full size</a></div><div id="splitter">' +
       range("split", "Compare Meridian with Salute", 0, 100, 50) +
       "</div>",
   );
@@ -657,6 +657,7 @@ function arenaComparison() {
         media + "released2.webp",
         media + "released0.webp",
       ][j];
+      if (j === 1) $("#before").src = "media/Main.webp";
       $("#master").src = url;
       $("#open").href = url;
       $("#before").hidden =
