@@ -60,9 +60,9 @@ export function mountStableDesk(root:HTMLElement,port:StableDeskPort,onBack?:()=
   try{
    const created=await port.startArc(command);
    if(!["APPLIED","REPLAYED"].includes(created.status)||!created.result)
-    throw new Error("The faction changed. Refresh before starting the programme.");
+    throw new Error("The faction changed. Refresh before starting the rivalry.");
    port.openProgramme?.(created.result.programmeId);
-  }catch(e){error=e instanceof Error?e.message:"The faction programme could not be started";}
+  }catch(e){error=e instanceof Error?e.message:"The faction rivalry could not be started";}
   finally{working=false;if(root.isConnected)render();}
  }
  function render(){
@@ -73,7 +73,7 @@ export function mountStableDesk(root:HTMLElement,port:StableDeskPort,onBack?:()=
   header.append(el("span","ppw-eyebrow","THE LOCKER ROOM / FACTIONS"),
    el("h1","","Stables"),
    el("p","ppw-muted",
-    "Build your factions and manage off-screen changes. Successful booked joins and exits take effect when their show is certified."));
+    "Build your factions and manage off-screen changes. Successful booked joins and exits take effect when their show airs."));
   root.append(header,talentWorkspaceFrame("stables",header));
   if(error)root.append(el("p","ppw-alert ppw-error",error));
   if(success)root.append(el("p","ppw-alert ppw-success",success));
@@ -119,7 +119,7 @@ export function mountStableDesk(root:HTMLElement,port:StableDeskPort,onBack?:()=
     "Faction heat "+stable.heat.toFixed(1)+(stable.cohesion!=null?
      " · Tag execution "+stable.cohesion.toFixed(1):"")));
    if(stable.tensionWeeks>0)card.append(el("p","ppw-muted",
-    stable.tensionWeeks+(stable.tensionWeeks===1?" recent week":" recent weeks")+" of certified tension"));
+    stable.tensionWeeks+(stable.tensionWeeks===1?" recent week":" recent weeks")+" of tension"));
    if(stable.lastCoup)card.append(el("p","",stable.lastCoup.status==="WON"?
     stable.lastCoup.name+" took leadership on air.":stable.lastCoup.name+" failed to take leadership on air."));
    if(view.canEdit&&port.startArc){
@@ -130,12 +130,12 @@ export function mountStableDesk(root:HTMLElement,port:StableDeskPort,onBack?:()=
     if(cast.length>=3){
      const ids=cast.map(member=>member.personId);
      const confirmArc=async(civilWar:boolean)=>{
-      const title=civilWar?"Start a faction civil war":"Start a faction programme";
-      const guidance=civilWar?" Book a linked expulsion with the challenger as actor and the current leader as target. A certified crowd response of 60 earns the challenger leadership.":"";
-      if(await confirmAction("Cast "+cast.map(member=>member.name).join(", ")+" in the programme?"+guidance,
-       {title,confirm:"Start programme"})&&card.isConnected)void startArc(stable.stableId,ids,civilWar);
+      const title=civilWar?"Start a faction civil war":"Start a faction rivalry";
+      const guidance=civilWar?" Book a linked expulsion with the challenger as actor and the current leader as target. A crowd response of 60 earns the challenger leadership.":"";
+      if(await confirmAction("Cast "+cast.map(member=>member.name).join(", ")+" in the rivalry?"+guidance,
+       {title,confirm:"Start rivalry"})&&card.isConnected)void startArc(stable.stableId,ids,civilWar);
      };
-     card.append(btn("Start faction programme",()=>void confirmArc(false),working));
+     card.append(btn("Start faction rivalry",()=>void confirmArc(false),working));
      if(stable.canStartCivilWar&&cast.some(member=>member.role==="LEADER"))
       card.append(btn("Start civil war",()=>void confirmArc(true),working));
     }

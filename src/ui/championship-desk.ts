@@ -293,7 +293,7 @@ export async function mountChampionshipDesk(root:HTMLElement,port:ChampionshipPo
      interimPanel.prepend(legacyArtwork("championship-unification"));
     }
     interimPanel.append(element("p","ppw-muted",
-     (title.interim.holderName?title.interim.defenses+" certified defence"+(title.interim.defenses===1?"":"s")+" · ":"")+
+     (title.interim.holderName?title.interim.defenses+" defence"+(title.interim.defenses===1?"":"s")+" · ":"")+
      (deadline===null?"Awaiting medical clearance":"Unification window through "+week(deadline))));
    }
    if(port.changeInterimTitle&&directory.canEdit&&title.promotionId===directory.viewerPromotionId&&
@@ -340,7 +340,7 @@ export async function mountChampionshipDesk(root:HTMLElement,port:ChampionshipPo
     element("section","ppw-belt-contender-board");
    if(contenderPanel&&contenders){
     contenderPanel.append(element("h3","","Title contenders"),
-     element("p","ppw-muted","Last 26 weeks · certified match form"));
+     element("p","ppw-muted","Last 26 weeks · match form"));
     if(contenders.length===0)
      contenderPanel.append(element("p","ppw-muted",
       "No earned contenders yet. Book matches to establish the rankings."));
@@ -381,10 +381,10 @@ export async function mountChampionshipDesk(root:HTMLElement,port:ChampionshipPo
      (title.defenceExemptWeeks??0));
     history.append(element("p","ppw-title-heritage-fact",
      title.currentReignId?"Defence clock · "+idleWeeks+" eligible weeks since the last contest":
-      "Last certified title contest · "+week(title.lastContestWeekIndex)));
+      "Last title contest · "+week(title.lastContestWeekIndex)));
    }
    else history.append(element("p","ppw-title-heritage-fact",
-    "No verified championship contest has been recorded yet."));
+    "No championship contest has been recorded yet."));
    details.append(head);
    if(interimPanel.childElementCount)details.append(interimPanel);
    const rules=element("section","ppw-belt-contender-board ppw-interim-title-panel");

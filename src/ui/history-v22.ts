@@ -23,7 +23,7 @@ export function historyHero(kind:keyof typeof art,compact=false){
  }
  const h=el("h1");const words=title.split(" ");const split=kind==="hall"?2:1;h.append(document.createTextNode(words.slice(0,split).join(" ")),document.createElement("br"),document.createTextNode(words.slice(split).join(" ")));h.setAttribute("aria-label",title);h.style.textTransform="uppercase";
  copy.append(el("small","",eyebrow),h,el("p","",desc));
- hero.append(graphic,copy,el("span","hi-fixture",kind==="wallet"?"ACCOUNT-OWNED REWARDS":"CERTIFIED WORLD ARCHIVE"));return hero;
+ hero.append(graphic,copy,el("span","hi-fixture",kind==="wallet"?"ACCOUNT-OWNED REWARDS":"WORLD ARCHIVE"));return hero;
 }
 export function historyBar(back:()=>void,balance?:number,legacy=false,action?:HTMLButtonElement){
  const bar=el("div","hi-subbar");const b=el("button","hi-back","‹") as HTMLButtonElement;b.type="button";b.setAttribute("aria-label","Back");b.onclick=back;

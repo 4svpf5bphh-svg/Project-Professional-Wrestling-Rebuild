@@ -81,7 +81,7 @@ test("refused, interrupted and successful angles stay distinguishable",()=>{
  const completed={...refused,slotId:"yes",outcome:"HAPPENS"};
  const story=showReactionWire(show([refused,interrupted,completed]));
  assert.equal(story[0]!.slotId,"yes");
- assert.match(story[0]!.reply?.text??"",/mask is off/);
+ assert.match(story[0]!.reply?.text??"",/mask is off|years|interesting/);
  assert.match(story.find(x=>x.slotId==="no")!.text,/refused/i);
  assert.match(story.find(x=>x.slotId==="partial")!.text,/interrupted/i);
  assert.doesNotMatch(story.find(x=>x.slotId==="no")!.text,/actually took place/i);
@@ -99,8 +99,8 @@ test("storyline fatigue versus heat is taken only from certified programme signa
  const hot=match("hot",68);
  hot.fallout!.linkedProgrammes=1;hot.fallout!.programmeSignal="HOT_PROGRAMME";
  const wire=showReactionWire(show([hot,tired]));
- assert.match(wire[0]!.text,/repetition/i);
- assert.match(wire[1]!.text,/heat/i);
+ assert.match(wire[0]!.text,/repetition|sofa|too many times/i);
+ assert.match(wire[1]!.text,/heat|louder|invested|hottest/i);
 });
 
 test("battle royal elimination order and named victory are factual",()=>{

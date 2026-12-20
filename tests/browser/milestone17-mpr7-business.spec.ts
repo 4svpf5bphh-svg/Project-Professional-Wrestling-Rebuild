@@ -219,7 +219,7 @@ test("two signed managers see their own commercial decisions at phone and deskto
    await expect(page.locator(".ppw-business-ledger")).toContainText("Ticket sales");
    await expect(page.locator(".ppw-business-ledger")).not.toContainText("Venue hire");
    await tab(page,"Featured Acts").click();
-   const choice=page.getByLabel("Recent certified sellers");
+   const choice=page.getByLabel("Recent sellers");
    await expect(choice).toBeVisible();
    await choice.selectOption("samoa-joe");
    await page.getByRole("button",{name:"Review commitment"}).click();
@@ -248,7 +248,7 @@ test("two signed managers see their own commercial decisions at phone and deskto
    await goals.getByRole("button",{name:/Live events/}).click();
    await expect(goals.getByRole("button",{name:/Live events/})).toHaveAttribute("aria-pressed","true");
    await page.getByRole("button",{name:"Set sporting goal"}).click();
-   await expect(page.getByText("A certified event with a positive margin",{exact:true})).toBeVisible();
+   await expect(page.getByText("An event with a positive margin",{exact:true})).toBeVisible();
    await page.getByRole("button",{name:"Clear goal"}).click();
    await expect(goals).toBeVisible();
    expect(host.providerRequests).toBe(0);

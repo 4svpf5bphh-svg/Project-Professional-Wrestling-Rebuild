@@ -274,7 +274,7 @@ export function mountTagTeamDesk(root:HTMLElement,port:TagTeamPort,onBack?:()=>v
      },working));
     }
     if(team.matchesTogether===0&&team.totalTitleReigns>0)
-     body.append(el("p","ppw-muted","Title lineage is recorded. No certified World match is available for this pairing."));
+     body.append(el("p","ppw-muted","Title lineage is recorded. This pairing hasn't wrestled a match yet."));
     if(port.disband&&team.canDisband&&view!.canEdit){
      if(team.currentTitles.length)body.append(el("p","ppw-muted",
       "Vacate the team’s current title in Championships before disbanding."));

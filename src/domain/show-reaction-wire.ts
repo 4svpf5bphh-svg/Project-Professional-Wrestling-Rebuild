@@ -43,13 +43,23 @@ function candidate(entry:ShowResultEntry,showId:string):Candidate|null{
      "That belt really has changed hands. "+f.title.winnerName+(plural?" take ":" takes ")+"the "+f.title.name+" — and everybody else has homework.",
     ],key,1),
     reply:{voice:"THE SKEPTICAL SMARK",
-     text:"Good moment for "+f.title.winnerName+". Let's see what that reign looks like once the celebrating stops."}};
+     text:pick([
+      "Good moment for "+f.title.winnerName+". Let's see what that reign looks like once the celebrating stops.",
+      "Winning it is the easy bit. "+f.title.winnerName+" has to hold on to it now.",
+      "Fine, I'll admit it. "+f.title.winnerName+" earned that one. First defence had better be good.",
+      "Great scenes. Now book "+f.title.winnerName+" a challenger who makes us nervous.",
+      "I give it three defences before somebody cheats "+f.title.winnerName+" out of it. Hope I'm wrong.",
+     ],key,11)}};
   }
   const injury=f?.injuries[0];
   if(injury)return {...base,voice:"THE CONCERNED FAN",mood:"CONCERN",source:"MEDICAL",priority:116,
-   text:injury.personName+" was hurt"+
-    (injury.stoppage?" badly enough for the referee to stop it":" during that match")+
-    ". Forget the arguments about the result — hoping they're all right."};
+   text:pick([
+    injury.personName+" was hurt"+(injury.stoppage?" badly enough for the referee to stop it":" during that match")+
+     ". Forget the arguments about the result — hoping they're all right.",
+    "Did anyone else see "+injury.personName+" struggling after that? Get well soon.",
+    "Not the way anyone wanted "+bout+" to end for "+injury.personName+". Sending good vibes.",
+    "Wrestling is still real enough to hurt people. Hoping "+injury.personName+" is back soon.",
+   ],key,12)};
   const rating=f?.ratingStars;
   if(rating!==undefined&&rating>=3.75&&entry.crowdResponse<50)
    return {...base,voice:"THE TAPE TRADER",mood:"DEBATE",source:"CRITIC_CROWD",priority:101,
@@ -74,25 +84,53 @@ function candidate(entry:ShowResultEntry,showId:string):Candidate|null{
   }
   if(entry.outcome==="DISQUALIFICATION")
    return {...base,voice:"THE HEEL DEFENDER",mood:"DEBATE",source:"FINISH",priority:94,
-    text:"I'm fine with the referee calling "+bout+". What are the rules for if nobody has to follow them?",
+    text:pick([
+     "I'm fine with the referee calling "+bout+". What are the rules for if nobody has to follow them?",
+     "A DQ in "+bout+"? Somebody lost their temper and the referee did their job.",
+     "Everybody hates a DQ until their favourite gets jumped. The ref got "+bout+" right.",
+    ],key,13),
     reply:{voice:"THE SKEPTICAL SMARK",
-     text:"The ref can be right and it can still be a lousy way to leave the match."}};
+     text:pick([
+      "The ref can be right and it can still be a lousy way to leave the match.",
+      "Right call, rubbish ending. Both things can be true.",
+      "Fine, but I didn't pay to watch a rulebook win.",
+     ],key,14)}};
   if(entry.outcome==="FOREIGN_OBJECT")
    return {...base,voice:"THE HEEL DEFENDER",mood:"DEBATE",source:"FINISH",priority:94,
     text:(f?.finishCheaterName?f.finishCheaterName+" knew exactly what they were doing. ":"Call it dirty if you want. ")+
      (winner?winner+" got the win. ":"")+
-     "I'd rather argue about a dirty win than forget how the match ended.",
+     pick(["I'd rather argue about a dirty win than forget how the match ended.",
+      "Wrestling has always had villains. Boo them louder.",
+      "Cheating works if you don't get caught. That's not my rule.",
+     ],key,15),
     reply:{voice:"THE SKEPTICAL SMARK",
-     text:"A dirty win is worth arguing about, sure. The referee missing it is exactly why I'm still annoyed."}};
+     text:pick([
+      "A dirty win is worth arguing about, sure. The referee missing it is exactly why I'm still annoyed.",
+      "Where was the referee looking? Honestly.",
+      "Someone get that referee an eye test before next week.",
+     ],key,16)}};
   if(f?.interference?.outcome==="SUCCESS")
    return {...base,voice:"THE SKEPTICAL SMARK",mood:"DEBATE",source:"FINISH",priority:91,
-    text:"A run-in changed the complexion of "+bout+". Next week someone had better have something to say about that."};
+    text:pick([
+     "A run-in changed the complexion of "+bout+". Next week someone had better have something to say about that.",
+     "Didn't see that interference coming in "+bout+". Somebody's making enemies.",
+     "Outside help in "+bout+"? That's going to start a war.",
+    ],key,17)};
   if(f?.programmeSignal==="PROGRAMME_REPETITION"&&f.linkedProgrammes)
    return {...base,voice:"THE SKEPTICAL SMARK",mood:"DEBATE",source:"RIVALRY",priority:87,
-    text:"Even a good feud needs a new chapter. "+bout+" is getting awfully familiar. Repetition isn't heat."};
+    text:pick([
+     "Even a good feud needs a new chapter. "+bout+" is getting awfully familiar. Repetition isn't heat.",
+     "I could have booked "+bout+" from my sofa. Surprise us next time.",
+     "Is it me, or have we seen "+bout+" a few too many times now?",
+    ],key,18)};
   if(f?.programmeSignal==="HOT_PROGRAMME"&&f.linkedProgrammes&&entry.crowdResponse>=65)
    return {...base,voice:"THE RIVALRY ADDICT",mood:"BUZZ",source:"RIVALRY",priority:83,
-    text:"That's the kind of heat that makes a rivalry feel alive. "+bout+" has me invested in what comes next."};
+    text:pick([
+     "That's the kind of heat that makes a rivalry feel alive. "+bout+" has me invested in what comes next.",
+     "Every chapter of "+bout+" gets louder. Don't you dare end it early.",
+     "I'm fully invested in "+bout+". Somebody tell me when the next chapter is.",
+     "The way that crowd reacted to "+bout+"? This feud is the hottest thing going.",
+    ],key,19)};
   if(rating!==undefined&&rating>=4.25)
    return {...base,voice:"THE TAPE TRADER",mood:"BUZZ",source:"MATCH",priority:82,
     text:pick([
@@ -122,9 +160,16 @@ function candidate(entry:ShowResultEntry,showId:string):Candidate|null{
     text:pick([
      "We wanted to care about "+bout+". It never quite hooked the room.",
      "Bit of a long night for "+bout+". Even the hecklers were running low on material.",
+     "Queue for the bar was busiest during "+bout+". Draw your own conclusions.",
+     "Not every match can be a classic. "+bout+" really wasn't.",
     ],key,6)};
   return {...base,voice:"THE BACK ROW",mood:"DEBATE",source:"MATCH",priority:20,
-   text:"Still thinking about "+bout+". There's always one match that divides the car ride home."};
+   text:pick([
+    "Still thinking about "+bout+". There's always one match that divides the car ride home.",
+    "Decent enough from "+bout+". Not one for the highlight reel, not one to skip either.",
+    "My mate loved "+bout+". I thought it was fine. We're still arguing.",
+    "Solid from "+bout+". Every card needs a match that does its job.",
+   ],key,7)};
  }
  if(entry.outcome==="REFUSED"||entry.outcome==="INTERRUPTED")
   return {...base,voice:"THE SKEPTICAL SMARK",mood:"DEBATE",source:"ANGLE",priority:85,
@@ -134,22 +179,50 @@ function candidate(entry:ShowResultEntry,showId:string):Candidate|null{
  if(entry.outcome!=="HAPPENS")return null;
  if(entry.intent==="TURN_OCCURRED")
   return {...base,voice:"THE FRONT ROW",mood:"BUZZ",source:"ANGLE",priority:108,
-   text:"That turn! "+entry.headline+". I saw the warning signs and still got caught out.",
+   text:pick([
+    "That turn! "+entry.headline+". I saw the warning signs and still got caught out.",
+    entry.headline+". I actually gasped. Out loud. In public.",
+    "Never trust anyone in wrestling. "+entry.headline+" proves it again.",
+   ],key,20),
    reply:{voice:"THE HEEL DEFENDER",
-    text:"Call it betrayal if you want. I want to see what they do now the mask is off."}};
+    text:pick([
+     "Call it betrayal if you want. I want to see what they do now the mask is off.",
+     "Best decision they've made in years. Fight me.",
+     "Took them long enough. Now it gets interesting.",
+    ],key,21)}};
  if(entry.intent==="DEBUT_OCCURRED")
   return {...base,voice:"THE DIEHARD",mood:"BUZZ",source:"ANGLE",priority:104,
-   text:"A debut worth getting out of your seat for. "+entry.headline+". Now give them something worth doing.",
+   text:pick([
+    "A debut worth getting out of your seat for. "+entry.headline+". Now give them something worth doing.",
+    entry.headline+". New faces, new possibilities. I'm in.",
+    "Didn't expect that debut tonight. "+entry.headline+". The roster just got deeper.",
+   ],key,22),
    reply:{voice:"THE SKEPTICAL SMARK",
-    text:"A grand entrance is one night. I'm more interested in the first real rivalry."}};
+    text:pick([
+     "A grand entrance is one night. I'm more interested in the first real rivalry.",
+     "Debuts are easy. Week three is where we find out.",
+     "Give it a month before you crown anyone.",
+    ],key,23)}};
  if(entry.crowdResponse>=84)
   return {...base,voice:"THE FRONT ROW",mood:"BUZZ",source:"ANGLE",priority:76,
-   text:"That "+(entry.segmentKind??"segment").toLowerCase().replaceAll("_"," ")+" really landed. The reactions were half the show."};
+   text:pick([
+    "That "+(entry.segmentKind??"segment").toLowerCase().replaceAll("_"," ")+" really landed. The reactions were half the show.",
+    entry.headline+". The whole place was on its feet.",
+    "Best bit of the night for me: "+entry.headline+".",
+   ],key,24)};
  if(entry.crowdResponse<40)
   return {...base,voice:"THE SKEPTICAL SMARK",mood:"COLD",source:"ANGLE",priority:58,
-   text:"Not every idea needs another week of airtime. That "+(entry.segmentKind??"segment").toLowerCase().replaceAll("_"," ")+" struggled."};
+   text:pick([
+    "Not every idea needs another week of airtime. That "+(entry.segmentKind??"segment").toLowerCase().replaceAll("_"," ")+" struggled.",
+    entry.headline+"? Toilet break, for most of my row.",
+    "That "+(entry.segmentKind??"segment").toLowerCase().replaceAll("_"," ")+" needed something it didn't have.",
+   ],key,25)};
  return {...base,voice:"THE BACK ROW",mood:"DEBATE",source:"ANGLE",priority:18,
-  text:entry.headline+". Half our row loved it, half hated it. That's wrestling for you."};
+  text:pick([
+   entry.headline+". Half our row loved it, half hated it. That's wrestling for you.",
+   entry.headline+". Fine. Moving on.",
+   entry.headline+". Did its job; I'll wait to see where it goes.",
+  ],key,26)};
 }
 /** The feed is fictional but the personalities shouldn't be interchangeable.
  * Only revisit the original certified match when adapting a generic reaction.

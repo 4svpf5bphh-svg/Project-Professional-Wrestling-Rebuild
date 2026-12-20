@@ -61,12 +61,12 @@ test("signed managers accept a Ratings War challenge and keep booking skeletons 
   await opponentPicker.click();
   await page.getByRole("dialog",{name:"Rival promotion"}).getByRole("button",{name:"Atlas Wrestling"}).click();
   await page.getByRole("button",{name:/^Compare ·/}).click();
-  await page.getByRole("dialog",{name:"Compare"}).getByRole("button",{name:"Average certified attendance"}).click();
-  await expect(page.getByRole("button",{name:"Compare · Average certified attendance"})).toBeVisible();
+  await page.getByRole("dialog",{name:"Compare"}).getByRole("button",{name:"Average attendance"}).click();
+  await expect(page.getByRole("button",{name:"Compare · Average attendance"})).toBeVisible();
   await page.getByRole("button",{name:"Preview invitation"}).click();
   const preview=page.getByRole("dialog",{name:"Review challenge"});
   await expect(preview).toContainText("Crown Wrestling challenges Atlas Wrestling");
-  await expect(preview).toContainText("two completed, certified regular shows");
+  await expect(preview).toContainText("two completed regular shows");
   const exact=await preview.locator("p").innerText();
   await preview.getByRole("button",{name:"Send invitation"}).click();
   await expect(page.getByText("Awaiting acceptance",{exact:true})).toBeVisible();

@@ -7,7 +7,7 @@ import {reaction,titleWin} from "../src/ui/arena-moments.js";
 import type {ShowResultEntry} from "../src/db/show-results-view.js";
 
 test("certified crowd response uses the calibrated bands without rounding",()=>{
- for(const [i,n] of [0,20,35,50,70,85,97].entries()){
+ for(const [i,n] of [0,20,35,50,72,90,97].entries()){
   assert.equal(reaction(n)?.level,i);
   if(n)assert.equal(reaction(n-.1)?.level,i-1);
  }

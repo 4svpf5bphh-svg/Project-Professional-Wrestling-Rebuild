@@ -189,7 +189,7 @@ test("certified human and AI shows publish public awards, kept replay-safe and i
   assert.equal(crown?.certainty,"CONFIRMED");
   assert.equal(crown?.sourceKind,"EVENT");
   assert.match(crown?.title??"",/King's Crown/);
-  assert.match(crown?.summary??"",/4\.00 verified stars/);
+  assert.match(crown?.summary??"",/4\.00 stars/);
   const champion=result.stories.find(x=>x.sourceKind==="TITLE");
   assert.equal(champion?.title,roster[0]!.name+" captures World Crown at Human Fight Night");
   assert.match(champion?.summary??"",/title was vacant heading into the contest/);

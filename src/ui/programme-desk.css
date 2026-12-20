@@ -288,7 +288,7 @@
 }
 
 /* The app's premium global masthead can enlarge and italicise h1.
-   At 320px "Programmes" must remain one complete, readable word. */
+   At 320px "Rivalries" must remain one complete, readable word. */
 .ppw-programme-desk>.ppw-top>h1{
  display:block;width:100%;max-width:100%;min-width:0;
  font-size:clamp(22px,7vw,29px)!important;

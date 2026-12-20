@@ -31,7 +31,7 @@ export async function mountCareerDesk(root:HTMLElement,port:Port){
  top.append(button("‹ Back",()=>{if(port.back)port.back();else location.hash="#/roster";}));
  const makingStars=el("section","ppw-v22-development-projects");
  makingStars.append(el("h2","","Making Stars"),
-  el("p","ppw-v22-career-message","Track certified performances and crowd response across eight weeks."),portfolio,message,panel);
+  el("p","ppw-v22-career-message","Track performances and crowd response across eight weeks."),portfolio,message,panel);
  const openProjects=()=>{
   selectWorkspace(false);
   portfolio.querySelector<HTMLButtonElement>("[aria-haspopup=dialog]")?.focus();

@@ -127,7 +127,7 @@ export function openPromoterDossier(input:OpenPromoterDossierInput){
   .filter(show=>show.promotionId===dossier.promotionId && show.publicResults)
   .slice(0,3);
  const showsSection=el("section","ppw-promoter-dossier-card");
- showsSection.append(el("h3","","Recent certified broadcasts"));
+ showsSection.append(el("h3","","Recent broadcasts"));
  if(recentShows.length){
   for(const show of recentShows){
    const row=el("div","ppw-promoter-dossier-show");
@@ -146,7 +146,7 @@ export function openPromoterDossier(input:OpenPromoterDossierInput){
    showsSection.append(row);
   }
  }else{
-  showsSection.append(el("p","ppw-promoter-dossier-muted","No certified broadcasts recorded in the current 12-week window."));
+  showsSection.append(el("p","ppw-promoter-dossier-muted","No broadcasts in the last 12 weeks."));
  }
  body.append(showsSection);
 

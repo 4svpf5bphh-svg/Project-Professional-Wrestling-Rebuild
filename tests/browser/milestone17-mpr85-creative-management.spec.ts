@@ -252,8 +252,8 @@ test("signed After the Bell gives Brick and Syble the certified crowd and manage
     await expect(heading).toBeVisible();
     await expect(review).toContainText(name==="BRICK"?"Brick":"Syble");
     await expect(review.getByText(/They cheered AJ Styles/)).toBeVisible();
-    await expect(review.getByText(/AJ Styles vs Kurt Angle recorded a negative chemistry signal/)).toBeVisible();
-    await expect(review.getByText(/Paul Heyman added 3.4 points/)).toBeVisible();
+    await expect(review.getByText(/AJ Styles vs Kurt Angle never found a rhythm together/)).toBeVisible();
+    await expect(review.getByText(/Paul Heyman in the corner made/)).toBeVisible();
     await expect(review.getByText(/Review curtain decisions/)).toHaveCount(0);
     await expect(page.getByText("Crew and Gorilla notes",{exact:true})).toBeVisible();
     await expect(page.getByText("Keep the running order.",{exact:false})).not.toBeVisible();

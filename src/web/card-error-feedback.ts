@@ -15,7 +15,7 @@ const messages:Readonly<Record<BookingErrorCode,string>>={
  MATCH:"Review the match participants, format, finish and scripted winner before saving.",
  MANAGER_MATCH:"Wrestling managers can appear in angles. Select wrestlers for this match.",
  ANGLE:"Review this segment's performers, targets and required storyline choices.",
- PROGRAMME:"The linked rivalry or creative agreement is not eligible for this booking. Check Programme participants and permissions.",
+ PROGRAMME:"The linked rivalry or creative agreement is not eligible for this booking. Check rivalry participants and permissions.",
  CONSENT:"A wrestler's contractual creative agreement is required or could not be recorded for this match. Review the match details and ask the wrestler before confirming.",
  DIVISION:"This bout mixes men’s and women’s booking divisions. Choose opponents from the same division.",
  ORDER:"Your running order is incomplete or has conflicting slots. Check the order of matches and angles.",
@@ -151,7 +151,7 @@ export function deskErrorCode(message:string,method:string):DeskErrorCode|null{
 export function deskErrorMessage(code:unknown):string|null{
  const map:Record<DeskErrorCode,string>={
   KP_RETIRED:"This transaction belongs to the previous KP balance. Open your wallet for the current balance.",
-  KP_BALANCE:"Not enough Kayfabe Points. Earn more from certified shows and try again.",
+  KP_BALANCE:"Not enough Kayfabe Points. Earn more from shows and try again.",
   ALREADY_OWNED:"You already own this collectible or style. Check your personal collection.",
   ART_PENDING:"This collectible is awaiting approved artwork and cannot be purchased yet.",
   LEGEND_LOCKED:"This legend has not entered the shared World yet. Check the Vault clues.",
@@ -181,16 +181,16 @@ export function deskErrorMessage(code:unknown):string|null{
   PROMOTER_TOPIC:"This story or reply has changed. Reopen the edition and choose a current topic.",
  PROMOTER_PENDING:"You already confirmed a public statement this week.",
  PROMOTER_CLOSED:"Public statements can be confirmed while booking is open.",
- MEDIA_PLAY_EVIDENCE:"Choose a recent, certified public PPV result from the press desk.",
+ MEDIA_PLAY_EVIDENCE:"Choose a recent, public PPV result from the press desk.",
   TAG_TEAM_TITLE:"Vacate the team’s current title in Championships before disbanding.",
   TAG_TEAM_TOURNAMENT:"This team has an active tournament commitment. Resolve it before disbanding.",
   TAG_TEAM_SUBMITTED:"This team is booked on a submitted card. Resolve that booking before disbanding.",
   TAG_TEAM_CONTROL:"Disbanding requires team control and both partners on your active roster.",
   TOURNAMENT_SHARED_ENTRANT:"Each wrestler can represent only one team in a tournament draw. Choose a team with different members.",
   STORY_CHANGED:"That chapter is no longer awaiting a decision. Reopen Backstage to review the latest story.",
-  PROGRAMME_ACTION:"This storyline action isn't valid for the selected programme or chapter. Refresh Programmes and review your selection.",
-  PROGRAMME_CLOSED:"Programme changes reopen with the next booking window.",
-  PROGRAMME_ACCESS:"This programme is not accessible to your active promotion."
+  PROGRAMME_ACTION:"This storyline action isn't valid for the selected rivalry or chapter. Refresh Rivalries and review your selection.",
+  PROGRAMME_CLOSED:"Rivalry changes reopen with the next booking window.",
+  PROGRAMME_ACCESS:"This rivalry is not accessible to your active promotion."
  };
  return typeof code==="string"&&Object.prototype.hasOwnProperty.call(map,code)?
   map[code as DeskErrorCode]:null;

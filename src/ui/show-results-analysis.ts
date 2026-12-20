@@ -239,7 +239,7 @@ export function mountCompletedContent(root:HTMLElement,show:CompletedShowView,po
     actions.append(dossier);
    }
    if(openProgrammes){
-    const develop=node("button","ppw-pop-wrestler-action","Develop programme") as HTMLButtonElement;
+    const develop=node("button","ppw-pop-wrestler-action","Develop rivalry") as HTMLButtonElement;
     develop.type="button";
     develop.onclick=()=>openProgrammes(post.personId);
     actions.append(develop);
@@ -269,7 +269,7 @@ export function mountCompletedContent(root:HTMLElement,show:CompletedShowView,po
    metrics.append(node("span","",reaction.emoji+" "+reaction.likes.toLocaleString("en-GB")),
     node("span","","💬 "+reaction.comments.toLocaleString("en-GB")),
     node("span","","🔁 "+reaction.reposts.toLocaleString("en-GB")));
-   card.append(metrics,node("span","ppw-crowd-noise-read","OPEN THE RECORDED MOMENT ↗"));
+   card.append(metrics,node("span","ppw-crowd-noise-read","WATCH THE MOMENT ↗"));
    card.onclick=()=>openMoment(reaction.slotId);
    wall.append(card);
   }
@@ -347,7 +347,7 @@ export function mountCompletedContent(root:HTMLElement,show:CompletedShowView,po
    article.append(copy);highlights.append(article);
   }
  }
- if(!show.entries.length)timeline.append(node("p","ppw-muted","There are no recorded card items."));
+ if(!show.entries.length)timeline.append(node("p","ppw-muted","Nothing was on this card."));
  const report=show.staffReport;
  const observations=report?postShowStaffObservations(show)
   .filter(observation=>observation.key!=="standout"):[];
@@ -423,7 +423,7 @@ export function mountCompletedContent(root:HTMLElement,show:CompletedShowView,po
    if(audience.estimatedViewers!==null)quickFact("Estimated viewers",audience.estimatedViewers.toLocaleString("en-GB"));
   }else if(audience?.format==="PPV"&&audience.ppvBuys!==null)
    quickFact("PPV buys",audience.ppvBuys.toLocaleString("en-GB"));
-  if(snapshot.medical.length)quickFact("Recorded injuries",String(snapshot.medical.length),
+  if(snapshot.medical.length)quickFact("Injuries",String(snapshot.medical.length),
    snapshot.medical.map(injury=>injury.name).join(" · "));
  }
  const overview=node("details","ppw-manager-snapshot");
@@ -432,7 +432,7 @@ export function mountCompletedContent(root:HTMLElement,show:CompletedShowView,po
  if(arena){
   overview.removeAttribute("aria-label");
   summary.append(node("span","ppw-manager-snapshot-hint","Segment ratings and event finances"));
- }else summary.append(node("span","ppw-eyebrow","CERTIFIED / THIS SHOW"),
+ }else summary.append(node("span","ppw-eyebrow","THIS SHOW"),
   node("h3","","The night in numbers"),
   node("span","ppw-manager-snapshot-hint","Ratings, audience, injuries and event finances"));
  overview.append(summary);
@@ -451,7 +451,7 @@ export function mountCompletedContent(root:HTMLElement,show:CompletedShowView,po
   Math.round(snapshot.crowdPeak.value)+"/100",snapshot.crowdPeak.headline);
  if(snapshot.crowdLow)fact("QUIETEST MOMENT",
   Math.round(snapshot.crowdLow.value)+"/100",snapshot.crowdLow.headline);
- if(snapshot.medical.length)fact("RECORDED INJURIES",
+ if(snapshot.medical.length)fact("INJURIES",
   String(snapshot.medical.length),
   snapshot.medical.map(x=>x.name+" · "+(x.weeksOut===null?
    "return date not recorded":x.weeksOut+" weeks out")).join(" / "));
@@ -462,11 +462,11 @@ export function mountCompletedContent(root:HTMLElement,show:CompletedShowView,po
   const number=(value:string)=>BigInt(value).toLocaleString("en-GB");
   const usd=(value:string)=>"$"+number(value);
   fact("LIVE ATTENDANCE",show.economics.attendance.toLocaleString("en-GB"),
-   show.economics.bookedDemand===undefined?"Recorded event attendance":
+   show.economics.bookedDemand===undefined?"Event attendance":
     show.economics.bookedDemand.toLocaleString("en-GB")+" tickets in demand when confirmed, before venue capacity and weekly competition");
-  fact("TICKET GATE",usd(show.economics.gateRevenue),"Recorded ticket receipts");
+  fact("TICKET GATE",usd(show.economics.gateRevenue),"Ticket sales");
   if(show.economics.ppvRevenue!==undefined)
-   fact("PPV DISTRIBUTION",usd(show.economics.ppvRevenue),"Net proceeds from certified buys");
+   fact("PPV DISTRIBUTION",usd(show.economics.ppvRevenue),"Net proceeds from buys");
   if(show.economics.merchandiseGross!==undefined)
    fact("MERCHANDISE SALES",usd(show.economics.merchandiseGross),
     usd(show.economics.merchandiseCost??"0")+" fulfilment");
@@ -513,7 +513,7 @@ export function mountCompletedContent(root:HTMLElement,show:CompletedShowView,po
  if(openNext&&show.economics&&BigInt(show.economics.netResult)<0n)
   overview.append(control("Review cash and commitments","ppw-ringside-text-button",()=>openNext("finances")));
  if(!facts.childElementCount)overview.append(node("p","ppw-muted",
-  "This show has no detailed certified ratings or business figures to compare."));
+  "This show has no detailed ratings or business figures to compare."));
  const crew=node("details","ppw-manager-snapshot ppw-show-crew");
  crew.setAttribute("aria-label","Crew and Gorilla notes");
  crew.append(node("summary","ppw-manager-snapshot-toggle","Crew and Gorilla notes"));
@@ -536,7 +536,7 @@ export function mountCompletedContent(root:HTMLElement,show:CompletedShowView,po
     line.append(node("h4","",observation.headline),
      node("p","",rewritten));
     if(observation.slotId&&storyLinks.has(observation.slotId))
-     line.append(control("See the recorded moment","ppw-ringside-text-button",()=>openMoment(observation.slotId!)));
+     line.append(control("See the moment","ppw-ringside-text-button",()=>openMoment(observation.slotId!)));
     specific.append(line);
    }
    office.append(specific);
@@ -590,7 +590,7 @@ export function mountCompletedContent(root:HTMLElement,show:CompletedShowView,po
  const after=node("section","ppw-results-page");after.dataset.page="after";
  const officialDispatch=show.shortform?.news?node("section","ppw-news-story ppw-postshow-dispatch"):null;
  if(officialDispatch&&show.shortform?.news)
-  officialDispatch.append(node("span","ppw-news-desk","OFFICIAL / CERTIFIED POST-SHOW WIRE"),
+  officialDispatch.append(node("span","ppw-news-desk","OFFICIAL POST-SHOW WIRE"),
    node("h3","",show.shortform.news.headline),
    node("p","",show.shortform.news.summary));
  const handoffHeading=skin?createResultsEdition(skin,"aftermath",show):

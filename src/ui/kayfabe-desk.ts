@@ -100,7 +100,7 @@ export function mountKayfabeDesk(root:HTMLElement,port:KayfabePort){
    const result=await port.claim() as {awarded:number;reason?:string;challenges?:number};
    view=await port.load();
    const met=result.challenges??0;
-   notice=result.awarded?format(result.awarded)+" earned from "+((result as {shows?:number}).shows??1)+" certified show"+(((result as {shows?:number}).shows??1)===1?"":"s")+
+   notice=result.awarded?format(result.awarded)+" earned from "+((result as {shows?:number}).shows??1)+" show"+(((result as {shows?:number}).shows??1)===1?"":"s")+
     (met?", including "+(met===1?"a Booker's Challenge bonus":met+" Booker's Challenge bonuses"):"")+".":
     result.reason??"No new Kayfabe Points available.";
   }catch(e){error=e instanceof Error?e.message:"Points could not be claimed";}
@@ -136,14 +136,14 @@ export function mountKayfabeDesk(root:HTMLElement,port:KayfabePort){
    const last=view.claim;
    grant.append(el("strong","","Year "+last.year+" · Week "+last.week),
     el("p","ppw-kp-muted",last.waiting>0&&last.dailyCapReached?
-     "Already claimed today. "+last.waiting+" certified show reward"+(last.waiting===1?" is":"s are")+" kept for tomorrow.":
-     last.waiting>1?last.waiting+" certified show rewards are waiting. Unclaimed rewards keep building up until you claim.":
-     last.waiting===1?"Certified show reward ready. If you forget, it keeps building up until you claim.":
+     "Already claimed today. "+last.waiting+" show reward"+(last.waiting===1?" is":"s are")+" kept for tomorrow.":
+     last.waiting>1?last.waiting+" show rewards are waiting. Unclaimed rewards keep building up until you claim.":
+     last.waiting===1?"Show reward ready. If you forget, it keeps building up until you claim.":
      last.beforeBetaReset?"This show predates your beta KP balance.":
-     "Every certified show reward has been claimed."));
+     "Every show reward has been claimed."));
    grant.append(btn("Claim "+format(view.weeklyAward*Math.max(1,last.waiting)),
     ()=>void claim(),busy||!last.eligible));
-  }else grant.append(el("p","ppw-kp-muted","Points appear after your first completed, certified show."));
+  }else grant.append(el("p","ppw-kp-muted","Points appear after your first completed show."));
   funds.append(grant);
   const challenge=view.bookersChallenge;
   if(challenge){
@@ -169,7 +169,7 @@ export function mountKayfabeDesk(root:HTMLElement,port:KayfabePort){
   achievements.append(el("span","ppw-kp-kicker","YOUR TROPHY CABINET"),
    el("h2","","Promoter milestones"),
    el("p","ppw-kp-muted",earned+" / "+view.achievements.length+
-    " earned · certified shows, profitable events and great matches. Milestones can't be bought."));
+    " earned · shows, profitable events and great matches. Milestones can't be bought."));
   // Purchased badge finishes only restyle genuine earned milestones. Show
   // exactly where the purchase is applied; it does not create an achievement.
   if(view.activeBadge){

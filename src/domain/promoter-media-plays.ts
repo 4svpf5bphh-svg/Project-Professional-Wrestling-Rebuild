@@ -83,7 +83,7 @@ export function promoterMediaOptions(own:PressOwner,world:readonly PressOwner[],
   if(own.series&&rival.series&&own.broadcast===rival.broadcast)add("quality","PROMISE","Outbook "+rival.name,
    "I’m backing our regular card to average a higher match rating than "+rival.name+" this week.",
    "Both companies run the same regular show format",rival,
-   {promise:{metric:"QUALITY",due:index,label:"Higher average match rating on comparable certified regular events in "+pressDate(index)+". Missing comparison makes this void."}});
+   {promise:{metric:"QUALITY",due:index,label:"Higher average match rating on comparable regular events in "+pressDate(index)+". Missing comparison makes this void."}});
   if(own.prestige<rival.prestige&&own.latest&&rival.latest)add("overtake","PROMISE","Overtake "+rival.name,
    "By "+pressDate(index+6)+", I want "+own.name+" ahead of "+rival.name+" in the published standings.",
    rival.name+" currently leads on published prestige",rival,

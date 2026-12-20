@@ -331,7 +331,7 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
     const item=button(label,fn);item.classList.add("ppw-profile-manage-button");
     extra.append(item);
    };
-   if(port.openProgrammes)next("Manage programmes",()=>port.openProgrammes?.(personId));
+   if(port.openProgrammes)next("Manage rivalries",()=>port.openProgrammes?.(personId));
    if(port.openTagTeams)next("Manage tag teams",()=>port.openTagTeams?.());
    if(port.openStables)next("Manage stables",()=>port.openStables?.());
    creative.append(extra);manage.append(creative);
@@ -383,11 +383,11 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
     drive.dataset.motivation=view.motivation.kind;
    }
    for(const story of view.activeProgrammes??[]){
-    const label=story.format==="RIVALRY"?"Rivalry":wrestlerLabel(story.format)+" programme";
+    const label=story.format==="RIVALRY"?"Rivalry":wrestlerLabel(story.format)+" rivalry";
     const headline=story.opposition.length?
      (story.format==="RIVALRY"?"Against ":"With ")+story.opposition.join(" & "):label;
-    fact("Active programme",headline,story.title??(story.opposition.length?label:undefined),
-     port.openProgrammes?button("Review programme",()=>port.openProgrammes?.(personId,story.id)):undefined);
+    fact("Active rivalry",headline,story.title??(story.opposition.length?label:undefined),
+     port.openProgrammes?button("Review rivalry",()=>port.openProgrammes?.(personId,story.id)):undefined);
    }
    const achievement=view.recentAchievement;
    if(achievement){
@@ -397,7 +397,7 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
     const detail="Y"+achievement.year+" W"+achievement.week+
      (achievement.title?" · "+achievement.showName:"")+
      (achievement.stars===null?"":" · "+achievement.stars.toFixed(2)+"★");
-    fact("Recent certified result",outcome,detail);
+    fact("Recent result",outcome,detail);
    }
    sections("OVERVIEW",context);
   }
@@ -756,7 +756,7 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
    const milestones:{kind:string;weekIndex:number;detail:string|null}[]=[...(career.milestones??[])];
    for(const record of appearancesByPromotion){
     if(record.firstWeekIndex!==null)milestones.push({
-     kind:"First verified appearance",weekIndex:record.firstWeekIndex,detail:record.promotion,
+     kind:"First appearance",weekIndex:record.firstWeekIndex,detail:record.promotion,
     });
    }
    for(const moment of milestones.sort((a,b)=>a.weekIndex-b.weekIndex)){
@@ -819,7 +819,7 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
     if(form.currentRun&&form.currentRun.length>=2){
      formSection.append(el("p","ppw-career-form-run",
       (form.currentRun.result==="W"?"Won ":"Lost ")+form.currentRun.length+
-      " consecutive verified matches"));
+      " consecutive matches"));
     }
     formSection.append(el("p","ppw-profile-muted",form.note));
    }
@@ -845,7 +845,7 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
    careerBody.append(formSection);
    const earned=el("section","ppw-profile-career-honors");
    earned.append(el("h3","","Earned reputations"),
-    el("p","ppw-profile-muted","Verified matches and championship honours; current form can change."));
+    el("p","ppw-profile-muted","Matches and championship honours; current form can change."));
    if(!(career.reputations??[]).length)earned.append(el("p","ppw-profile-muted",
     "No reputation has met the evidence threshold yet."));
    for(const reputation of career.reputations??[]){
@@ -860,7 +860,7 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
      "Only completed matches and live moments count. Video packages and unused bookings do not."));
    const history=career.liveAppearances??[];
    if(!history.length)appearances.append(el("p","ppw-profile-muted",
-    "No verified promotion appearance history is available."));
+    "No promotion appearance history is available."));
    for(const record of history){
     const row=el("article","ppw-profile-career-match");
     const note=record.status==="DEBUT_ELIGIBLE"?
@@ -874,11 +874,11 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
     if(record.recordedShows>0){
      row.append(el("p","ppw-profile-muted",
       record.historyComplete?"Shows appeared on: "+record.recordedShows:
-       "Verified appearances: "+record.recordedShows+" · older records may be missing"),
+       "Appearances: "+record.recordedShows+" · older records may be missing"),
       el("small","ppw-profile-muted",
-       "First verified: "+
+       "First appearance: "+
        (record.firstWeekIndex===null?"Unknown":timelineWeek(record.firstWeekIndex))+
-       " · Latest verified: "+
+       " · Latest: "+
        (record.lastWeekIndex===null?"Unknown":timelineWeek(record.lastWeekIndex))));
     }else if(record.status==="DEBUT_ELIGIBLE")row.append(
      el("p","ppw-profile-muted","No completed in-person appearance recorded here."));
@@ -922,7 +922,7 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
      "No current medical absence is recorded."));
    const incidents=career.injuryHistory??[];
    if(!incidents.length)medical.append(el("p","ppw-profile-muted",
-    "No verified match injuries on record."));
+    "No match injuries on record."));
    for(const injury of incidents){
     const item=el("article","ppw-profile-career-match");
     item.append(el("strong","",wrestlerLabel(injury.severity)+" injury"),
@@ -961,7 +961,7 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
      if(participants.length)row.append(el("p","ppw-profile-career-lineup",
       participants.join("  /  ")));
     }else row.append(el("p","ppw-profile-muted",
-     "Opponents not verified in older match records."));
+     "Opponents missing from older match records."));
     if(match.injury!==null)
      row.append(el("p","ppw-profile-career-injury",
       match.injury+" injury"+(match.weeksOut===null?"":" · "+match.weeksOut+" week"+(match.weeksOut===1?"":"s")+" out")));

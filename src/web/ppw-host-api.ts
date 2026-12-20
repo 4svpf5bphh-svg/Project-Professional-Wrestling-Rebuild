@@ -496,7 +496,7 @@ async function handleSignedHost(req:Request,pool:TransactionPool,basePool:Transa
       promotionId:promotion[0]!.promotion_id,showId:body.showId as string};
      show=await readCompletedShowView(pool,scope,true);
      try{memory=await readRingsideMemory(pool,scope,show);}
-     catch{console.warn("Ringside inspector history unavailable; showing certified card facts");}
+     catch{console.warn("Ringside inspector history unavailable; showing card facts");}
     }
     return json(200,{inspection:fixtureProvider?
      inspectRingsideFixture(show,effective,fixtureProvider as FixtureEditorialProvider):

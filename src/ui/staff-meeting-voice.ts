@@ -78,7 +78,7 @@ export function staffRecommendationVoice(input:{
   },
   MEDICAL:{
    FRANK:"A medical restriction is not negotiable. ",
-   PATIENT:"Build the next card around the recorded recovery timetable. ",
+   PATIENT:"Build the next card around the doctor's recovery timetable. ",
    AMBITIOUS:"Long-term wrestler availability matters more than one show. ",
    LOYAL:"Prioritise the injured performer's recovery over a rushed return. ",
    ECCENTRIC:"An elaborate entrance does not count as medical clearance. "

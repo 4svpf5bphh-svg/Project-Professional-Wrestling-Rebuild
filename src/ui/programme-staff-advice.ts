@@ -40,7 +40,7 @@ function baseProgrammeAdvice(p:ProgrammeAdviceEvidence){
    suggestion:"A short challenge, confrontation or character beat could give their next meeting more purpose."};
  if(gap>=2&&leading)
   return {headline:"The result needs a response",
-   observation:leading+" has taken the upper hand in their certified meetings.",
+   observation:leading+" has taken the upper hand in their meetings.",
    suggestion:"Give "+(p.sideAWins>p.sideBWins?p.sideBName??"the trailing side":
     p.sideAName??"the trailing side")+
     " a credible answer: a confrontation, a challenge or an earned opportunity. You still choose the winner."};
@@ -52,7 +52,7 @@ function baseProgrammeAdvice(p:ProgrammeAdviceEvidence){
     "Give the next major chapter space on an upcoming card rather than repeating last week's scene."};
  if(p.recentKind==="SEGMENT")
   return {headline:"Pay off the latest chapter",
-   observation:"The most recent verified activity was an angle, not a match.",
+   observation:"The most recent chapter was an angle, not a match.",
    suggestion:"Think about what the audience expects after that scene and whether a bout, another confrontation or some breathing room serves the story best."};
  return {headline:"Keep the story moving",
   observation:"There is established activity, but not yet a clear reason to rush another major confrontation.",
@@ -86,9 +86,9 @@ export function suggestProgrammeAdvice(p:ProgrammeAdviceEvidence):ProgrammeAdvic
  const options:Array<ProgrammeAdvice["options"][number]>=[];
  if(p.activityCount===0){
   options.push({choice:"PLAN_RETALIATION",label:"Establish the issue",
-   plan:a+" and "+b+" have no certified conflict yet. Introduce what each wants in an authored interview or challenge; decide who responds."});
+   plan:a+" and "+b+" have no conflict yet. Introduce what each wants in an authored interview or challenge; decide who responds."});
   options.push({choice:"PURSUE_REMATCH",label:"Let the ring tell the story",
-   plan:"Book "+a+" against "+b+" if they are eligible. The verified outcome will give the rivalry its first concrete direction."});
+   plan:"Book "+a+" against "+b+" if they are eligible. The result will give the rivalry its first concrete direction."});
   options.push({choice:"LET_STAND",label:"Build anticipation",
    plan:"Keep "+a+" and "+b+" apart while developing their characters. A future meeting should have a reason."});
  }else if(live){

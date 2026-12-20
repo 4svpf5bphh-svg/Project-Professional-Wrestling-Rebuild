@@ -37,25 +37,25 @@ export function pacedWorldLegendTarget(
  */
 export function worldLegendAchievement(metric:LegendMetric,target:number):string{
  switch(metric){
-  case "CLASSICS":return target+" certified matches rated at least 4¼ stars";
+  case "CLASSICS":return target+" matches rated at least 4¼ stars";
   case "WEEKLY_CLASSICS":return target+" regular-show matches rated at least four stars";
-  case "SUBMISSIONS":return target+" certified matches ending by submission";
+  case "SUBMISSIONS":return target+" matches ending by submission";
   case "HOT_ANGLES":return target+" completed angles with at least 88 crowd response";
-  case "DIRTY_FINISHES":return target+" certified cheating finishes";
-  case "MASTERPIECES":return target+" certified matches rated at least 4¾ stars";
+  case "DIRTY_FINISHES":return target+" cheating finishes";
+  case "MASTERPIECES":return target+" matches rated at least 4¾ stars";
   case "WOMENS_CLASSICS":return target+" women's matches rated at least four stars";
-  case "TAG_CLASSICS":return target+" certified tag matches rated at least 4¼ stars";
-  case "TITLE_CHANGES":return target+" certified championship changes";
+  case "TAG_CLASSICS":return target+" tag matches rated at least 4¼ stars";
+  case "TITLE_CHANGES":return target+" championship changes";
   case "LONGEST_REIGN":return "A single uninterrupted championship reign of "+target+" World weeks";
   case "PREMIUM_MAIN_EVENTS":return target+" premium-event main events rated at least 4¼ stars";
   case "HARDCORE_CLASSICS":return target+" hardcore or dangerous-stipulation matches rated at least four stars";
-  case "HARDCORE_MATCHES":return target+" certified hardcore or dangerous-stipulation matches";
-  case "BIG_REACTIONS":return target+" certified matches drawing at least 90 crowd response";
-  case "TAG_MASTERPIECES":return target+" certified tag matches rated at least 4¾ stars";
+  case "HARDCORE_MATCHES":return target+" hardcore or dangerous-stipulation matches";
+  case "BIG_REACTIONS":return target+" matches drawing at least 90 crowd response";
+  case "TAG_MASTERPIECES":return target+" tag matches rated at least 4¾ stars";
   case "WOMENS_MASTERPIECES":return target+" women's matches rated at least 4¾ stars";
   case "PREMIUM_CLASSICS":return target+" premium-show matches rated at least 4¼ stars";
   case "MAIN_EVENT_CLASSICS":return target+" show-closing main events rated at least 4½ stars";
-  case "FIVE_STARS":return target+" certified five-star matches";
+  case "FIVE_STARS":return target+" five-star matches";
   case "STIPULATED_CLASSICS":return target+" special-stipulation matches rated at least 4¼ stars";
  }
 }

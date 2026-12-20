@@ -2,7 +2,7 @@
 export type QuickBookKind="MATCH"|"ANGLE";
 const matchFields=new Set([
  "Winner","Stipulation","Finish","Championship","Minutes",
- "Storyline (optional)",
+ "Rivalry (optional)",
  "Weapon used","Referee spot","Who uses the foreign object?",
  "Who gets caught cheating?"
 ]);

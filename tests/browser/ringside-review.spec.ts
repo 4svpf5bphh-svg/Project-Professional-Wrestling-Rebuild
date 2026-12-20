@@ -340,7 +340,7 @@ test("Fictional fan disagreement links to the certified finish on a 320px iPhone
  await revealAllOwnedResults(page);
   await page.getByRole("button",{name:"After the Bell"}).click();
  const post=page.locator(".ppw-crowd-noise-card:not(.ppw-pop-wrestler-post)").first();
- await expect(post.locator(".ppw-crowd-noise-reply")).toContainText("The ref can be right");
+ await expect(post.locator(".ppw-crowd-noise-reply")).toContainText(/The ref can be right|Right call|rulebook/);
  await post.click();
  await expect(page.locator(".ppw-result-match")).toHaveAttribute("open","");
  await expect(page.locator(".ppw-result-trail").first()).toContainText("Disqualification");
@@ -380,11 +380,11 @@ for(const width of [320,390]){
   await expect(page.locator(".ppw-next-show-choice")).toHaveCount(3);
   await expect(page.getByRole("button",{name:"Check roster"})).toBeVisible();
   await expect(page.getByRole("button",{name:"View championships"})).toBeVisible();
-  await expect(page.getByRole("button",{name:"Review programmes"})).toBeVisible();
+  await expect(page.getByRole("button",{name:"Review rivalries"})).toBeVisible();
   await expect(page.getByRole("button",{name:"Plan a show"})).toHaveCount(0);
   await expect(page.locator(".ppw-next-show-actions button")).toHaveCount(3);
   await expect(page.getByRole("button",{name:"Open wrestler dossier"})).toHaveCount(0);
-  await expect(page.getByText(/who holds it now before planning/)).toBeVisible();
+  await expect(page.getByText(/Kenny Omega.*(first defence|challenger|someone worth beating)|(first defence|challenger).*Kenny Omega/)).toBeVisible();
   await expect(page.locator(".ppw-post-show-road-agent")).toHaveCount(1);
   expect(reads).toBe(1);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth))
@@ -409,7 +409,7 @@ for(const width of [320,390]){
   await page.getByRole("button",{name:"After the Bell"}).click();
   await expect(page.locator(".ppw-manager-snapshot-fact").first())
    .toContainText("4.50★");
-  await expect(page.getByText(/4.50 verified stars/)).toBeVisible();
+  await expect(page.getByText(/match of the night|stole the show|all week. Build on it|the one they.ll remember/).first()).toBeVisible();
   await expect(page.locator(".ppw-next-show-choice")).toHaveCount(0);
   await expect(page.getByRole("button",{name:"Open show planner"})).toHaveCount(0);
   await expect(page.getByRole("heading",{name:"The night in numbers"})).toBeVisible();
@@ -662,7 +662,7 @@ test("post-show evidence links reopen the certified match, without a second resu
  await expect(page.locator(".ppw-road-agent-observation").nth(1)).toContainText("9 minutes");
  await page.getByText("Crew and Gorilla notes",{exact:true}).click();
  await page.locator(".ppw-road-agent-observation").first()
-  .getByRole("button",{name:"See the recorded moment"}).click();
+  .getByRole("button",{name:"See the moment"}).click();
  await expect(page.getByRole("heading",{name:"Full show",exact:true})).toBeVisible();
  await expect(page.locator(".ppw-result-match")).toHaveAttribute("open","");
  expect(reads).toBe(1);
@@ -725,9 +725,9 @@ test("A certified HOT TAG wrestler post opens focused Programmes without booking
  await page.getByRole("button",{name:"After the Bell"}).click();
  const wrestler=page.locator(".ppw-pop-wrestler-post");
  await expect(wrestler).toContainText("Kenny Omega");
- await wrestler.getByRole("button",{name:"Develop programme"}).click();
+ await wrestler.getByRole("button",{name:"Develop rivalry"}).click();
  await expect(page).toHaveURL(/#\/programmes$/);
- await expect(page.getByRole("heading",{name:"Programmes"})).toBeVisible();
+ await expect(page.getByRole("heading",{name:"Rivalries",exact:true})).toBeVisible();
  await expect(page.locator(".ppw-programme-create-fold")).toHaveAttribute("open","");
  await expect(page.getByRole("button",{name:/^Side [AB] participant/}).first())
   .toContainText("Kenny Omega");
@@ -888,7 +888,7 @@ test("Arena Pulse offers only certified five-star and career moments, with no ea
  await expect(five).toHaveCount(1);await expect(star).toHaveCount(1);
  expect(mediaReads).toBe(0);expect(resultReads).toBe(1);
  await five.click();
- await expect(page.locator(".ppw-cinematic-offer")).toContainText(["Film unavailable · certified moment shown",""],{timeout:10000});
+ await expect(page.locator(".ppw-cinematic-offer")).toContainText(["Film unavailable · showing the moment",""],{timeout:10000});
  await expect(page.getByRole("dialog",{name:"The Five-Star Club cinematic"})).toHaveCount(0);
  await expect(five).toHaveCount(0);
  expect(mediaReads).toBeGreaterThan(0);expect(resultReads).toBe(1);
@@ -1138,7 +1138,7 @@ test("single owner Results separates live response from story investment and cle
  await page.getByRole("button",{name:/Dynamite.*Read ringside report/}).click();
  await expect(report.locator(".ppw-ringside-meta")).toHaveText("Year 1 · Week 4 · TV");
  await expect(report).not.toHaveAttribute("data-results-skin");
- await expect(report.getByRole("navigation",{name:"Certified shows this week"})).toHaveCount(0);
+ await expect(report.getByRole("navigation",{name:"Shows this week"})).toHaveCount(0);
  await expect(report.getByRole("button",{name:"View full show",exact:true})).toHaveCount(0);
  await expect(report.locator(".ppw-result-entry")).toHaveCount(0);
  await revealAllOwnedResults(report);

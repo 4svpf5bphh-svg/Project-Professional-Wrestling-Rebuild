@@ -157,7 +157,7 @@ test("iPhone dossier loads accurate in-person debut/return history only on deman
  await expect(dialog.getByText("Return available · 4 weeks since last appearance")).toBeVisible();
  await expect(dialog.getByText("Earlier on-screen history is incomplete")).toBeVisible();
  await expect(dialog.getByText(/Video packages and unused bookings do not/)).toBeVisible();
- await expect(dialog.getByText("First verified: Y1 W1 · Latest verified: Y1 W52")).toBeVisible();
+ await expect(dialog.getByText("First appearance: Y1 W1 · Latest: Y1 W52")).toBeVisible();
  await expect(dialog.getByText("Chapters written in the ring")).toBeVisible();
  await expect(dialog.getByText("Reigning singles champion")).toBeVisible();
  await expect(dialog.getByText(/Women's World Title · AEW · Since Y1 W50 · 4 recorded defences/))
@@ -170,7 +170,7 @@ test("iPhone dossier loads accurate in-person debut/return history only on deman
  await expect(dialog.getByText(/Original scheduled return · Y2 W7/))
   .toBeVisible();
  await expect(dialog.getByText("Tag partners: Kate  /  Opponents: Bob · Duke")).toBeVisible();
- await expect(dialog.getByText("Opponents not verified in older match records.")).toBeVisible();
+ await expect(dialog.getByText("Opponents missing from older match records.")).toBeVisible();
  expect(calls.filter(x=>x==="wrestlerCareer")).toHaveLength(1);
  const before=calls.filter(x=>x==="wrestlerDirectory").length;
  await dialog.getByRole("button",{name:"‹ Back"}).click();

@@ -455,8 +455,8 @@ export function projectUniqueHotTagNewsThread(story:HotTagNewsStory,excluded:Rea
   ],
   MATCH:[
    "That match made me forget my dinner was in the oven. Shit. 🔥",
-   "The star-rating police are already fighting in the car park.",
-   "A five-star match? The replies are still complaining about the collar-and-elbow.",
+   "My voice is gone and I watched it from my sofa.",
+   "The replies are still arguing about the collar-and-elbow. Let people enjoy things.",
    "I need a cigarette and I don't even smoke. 💀",
    "Put this on a compilation and stop asking me to be normal about wrestling.",
    "My fantasy league just died, but at least the match ruled.",
@@ -467,7 +467,7 @@ export function projectUniqueHotTagNewsThread(story:HotTagNewsStory,excluded:Rea
    "The group chat is on fire and none of us know why. Lovely.",
    "Professional wrestling: an endless source of silly little arguments. 💀",
    "The replies are pure bollocks today. Five stars.",
-   "I'm giving this discourse thirty minutes before someone posts a spreadsheet.",
+   "I'm giving this discourse thirty minutes before someone fantasy-books a stable out of it.",
    "My nan just asked why everyone's yelling about a fake sports press release. 🫠",
    "I came here for wrestling and somehow got an economics lecture.",
    "Can the timeline go one day without a civil war over a poster? 😂",
@@ -519,13 +519,10 @@ export function projectUniqueHotTagNewsThread(story:HotTagNewsStory,excluded:Rea
    [1]?.match(/^(.+?)\s+(?:vs\.?|versus)\s+(.+)$/i)??
   story.title.match(/^(.+?)\s+(?:vs\.?|versus)\s+(.+?)\s+(?:stands out|delivers|steals the show|earns the replay|at\s)/i):null;
  const pairing=named?named[1]!.trim()+" vs "+named[2]!.trim():null;
- const stars=kind==="MATCH"?
-  story.summary.match(/\b(\d(?:\.\d{1,2})?)-star match\b/i)?.[1]??null:null;
  const specific=kind==="MATCH"&&pairing?[
   pairing+" is the match I'd send to a friend who asks why I watch wrestling. 🔥",
-  "People are arguing about the score for "+pairing+". I thought the wrestling spoke for itself. 👀",
-  stars?stars+" stars for "+pairing+"? I'd still watch it again before arguing ratings. 📼":
-   "I need a second watch of "+pairing+" before I pick a favourite spot. 📼",
+  "People are already arguing about "+pairing+". I thought the wrestling spoke for itself. 👀",
+  "I need a second watch of "+pairing+" before I pick a favourite spot. 📼",
   "That "+pairing+" result has to matter for the next card. Don't waste it. 🧐",
   "Please let "+pairing+" breathe before the inevitable rematch discourse starts. 😂",
   "The crowd stayed with "+pairing+" all the way to the finish. That is what I wanted to see. 🍿",

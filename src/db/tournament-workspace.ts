@@ -432,7 +432,7 @@ export async function replaceTournamentEntrant(pool:TransactionPool,input:Replac
     WHERE t.world_id=$1 AND t.promotion_id=$2 AND t.tournament_id=$4 AND t.status='ACTIVE'
     FOR UPDATE OF t`,[input.worldId,input.promotionId,input.playerId,input.tournamentId]);
    if(!draw?.seed_order)throw new Error("Active seeded tournament unavailable");
-   if(draw.begun)throw new Error("Clear reserved fixtures before replacing an entrant. Certified fields stay fixed.");
+   if(draw.begun)throw new Error("Clear reserved fixtures before replacing an entrant. Once a result is in, the field stays fixed.");
    if(!draw.seed_order.includes(input.outgoingId)||draw.seed_order.includes(input.incomingId))
     throw new Error("Choose an existing seed and an unused entrant");
    const entrants=draw.seed_order.map(id=>id===input.outgoingId?input.incomingId:id);

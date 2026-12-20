@@ -279,7 +279,7 @@ export function cinematicOffer(scope:CinematicScope|undefined,kind:CinematicKind
   playCinematic(kind,fallback=>{
    remember(key);
    if(wrap.isConnected){
-    offer.remove();note.textContent=fallback?"Film unavailable · certified moment shown":"Cinematic viewed";
+    offer.remove();note.textContent=fallback?"Film unavailable · showing the moment":"Cinematic viewed";
     note.tabIndex=-1;note.focus({preventScroll:true});
     onFinish?.();
    }

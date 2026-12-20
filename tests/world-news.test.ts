@@ -74,7 +74,7 @@ test("certified tournament victory is Official News and three earned years defin
  const proof=composeTournamentVictory(verifiedCup);
  assert.match(proof.title,/Alice wins King's Crown at Fight Night/);
  assert.match(proof.summary,/three consecutive World seasons/);
- assert.match(proof.summary,/4\.60 verified stars/);
+ assert.match(proof.summary,/4\.60 stars/);
  const news=composeWorldNews([],[],[pub("s1","human")],[],names,[verifiedCup]);
  const trophy=news.find(n=>n.key==="tournament:cup-2026");
  assert.equal(trophy?.sourceKind,"EVENT");

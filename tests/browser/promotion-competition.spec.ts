@@ -57,8 +57,8 @@ for(const width of [320,390]){
   await expect(rivalry).toContainText("940");
   await expect(rivalry).toContainText("leads by 120");
   await expect(rivalry).toContainText("Regional Stars");
-  await expect(desk.locator(".ppw-ratings-war-faceoff")).toContainText("No recent certified TV result");
-  await expect(desk.getByText(/No certified TV broadcasts/)).toBeVisible();
+  await expect(desk.locator(".ppw-ratings-war-faceoff")).toContainText("No recent TV result");
+  await expect(desk.getByText(/No TV broadcasts/)).toBeVisible();
   expect(calls).toEqual(["business"]);
   const box=await rivalry.boundingBox();
   expect(box).not.toBeNull();
@@ -123,7 +123,7 @@ for(const width of [320,390]){
   await expect(war.getByRole("region",{name:"Your primary promotion rival"})).toContainText("CWA vs Revolution Pro");
   await expect(war.locator(".ppw-ratings-war-score[data-side=RIVAL]")).toContainText("Revolution Pro");
   await expect(war.locator(".ppw-ratings-war-score[data-side=RIVAL]")).not.toContainText("WWE");
-  await expect(war.locator(".ppw-ratings-war-result")).toContainText("has no recent certified TV");
+  await expect(war.locator(".ppw-ratings-war-result")).toContainText("has no recent TV");
   await war.getByRole("button",{name:"Compare against WWE"}).click();
   await expect(war.locator(".ppw-ratings-war-score[data-side=RIVAL]")).toContainText("WWE");
   expect(methods).toEqual(["business"]);

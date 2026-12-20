@@ -422,12 +422,12 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
   }
   const shortcuts=node("nav","","ppw-v22-production-tabs");shortcuts.setAttribute("aria-label","Production workspaces");
   const go=(label:string,target:string)=>button(label,()=>root.querySelector<HTMLElement>(target)?.scrollIntoView({block:"start",behavior:"auto"}));
-  const production=go("Production board",".ppw-planner-board-weeks");production.setAttribute("aria-pressed","true");const story=go("Storyline build",".ppw-planner-stories, .ppw-planner-outline");story.setAttribute("aria-pressed","false");for(const b of [production,story])b.addEventListener("click",()=>{production.setAttribute("aria-pressed",String(b===production));story.setAttribute("aria-pressed",String(b===story));});shortcuts.append(production,story);
+  const production=go("Production board",".ppw-planner-board-weeks");production.setAttribute("aria-pressed","true");const story=go("Rivalry build",".ppw-planner-stories, .ppw-planner-outline");story.setAttribute("aria-pressed","false");for(const b of [production,story])b.addEventListener("click",()=>{production.setAttribute("aria-pressed",String(b===production));story.setAttribute("aria-pressed",String(b===story));});shortcuts.append(production,story);
   section.append(shortcuts,node("h3","The booking window","ppw-v22-production-section-title"),tiles,selection,summary);
   if(snapshot.programmes.length){
    const stories=node("section","","ppw-planner-stories");
-   stories.append(node("h3","Storyline build"),
-    node("p","Active Programmes stay visible even before their next chapter is booked. "+
+   stories.append(node("h3","Rivalry build"),
+    node("p","Active rivalries stay visible even before their next chapter is booked. "+
      "Only actual linked matches and angles count as chapters; drafts remain provisional.",
      "ppw-planner-board-summary"));
    for(const lane of snapshot.programmes){
@@ -472,10 +472,10 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
    }
    if(snapshot.programmeCount>snapshot.programmes.length)
     stories.append(node("p","Showing "+snapshot.programmes.length+" of "+
-     snapshot.programmeCount+" active or booked Programmes.","ppw-planner-board-summary"));
+     snapshot.programmeCount+" active or booked rivalries.","ppw-planner-board-summary"));
    section.append(stories);
   }else{
-   section.append(node("p","Create a Programme or book a match or angle linked "+
+   section.append(node("p","Create a rivalry or book a match or angle linked "+
     "to an existing storyline to build your next PPV.",
     "ppw-planner-board-summary"));
   }
@@ -745,9 +745,9 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
      finance.replaceChildren(node("h3","Box office estimate"),
       node("p","Before the cast is booked. This uses local ticket demand and base costs. Cast, staff savings and rival shows can change the result."));
      if(premium)finance.append(node("p",(recentPremiumEvents?
-      "PPV estimate accounts for "+recentPremiumEvents+" certified premium event"+
+      "PPV estimate accounts for "+recentPremiumEvents+" premium event"+
        (recentPremiumEvents===1?"":"s")+" in the preceding six weeks.":
-      "No certified premium events in the preceding six weeks.")+
+      "No premium events in the preceding six weeks.")+
       " Unknown future events and booking stakes are not assumed."));
      const figures=node("dl","","ppw-planner-finance-figures");
      for(const [label,value] of [

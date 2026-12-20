@@ -86,7 +86,7 @@ export function mountRatingsChallenges(port:RatingsChallengePort){
     card.append(node("h4",row.challenger+" vs "+row.opponent),
      node("p",row.preview,"ppw-business-muted"));
     const state={INVITED:"Awaiting acceptance",ACTIVE:"In progress",DECLINED:"Declined",
-     EXPIRED:"Invitation expired",SETTLED:"Completed",VOID:"Void · insufficient certified shows"}[row.status];
+     EXPIRED:"Invitation expired",SETTLED:"Completed",VOID:"Void · insufficient shows"}[row.status];
     card.append(node("strong",state));
     if(row.status==="SETTLED"||row.status==="VOID"){
      card.append(node("p",row.challenger+" · "+(row.challengerAverage??"—")+" ("+row.challengerCount+" shows)"),

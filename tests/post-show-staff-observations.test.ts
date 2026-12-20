@@ -41,7 +41,7 @@ test("repetition is distinct from chemistry and only certified results trigger i
  a.fallout!.programmeSignal="PROGRAMME_REPETITION";
  const notes=postShowStaffObservations(view([a]));
  assert.equal(notes[0]?.key,"rivalry");
- assert.match(notes[0]!.note,/repetition/);
+ assert.match(notes[0]!.note,/seen before/);
 });
 
 

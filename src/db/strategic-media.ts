@@ -242,7 +242,7 @@ export async function resolveStrategicMedia(tx:SqlRows,worldId:string,year:numbe
     row.credible_redirect?"A standout match won over fans after the title tease":"The title teaser never made it to the ring",
     row.delivered?"The championship match lived up to the teaser.":
      row.credible_redirect?"The promised title match was absent. A four-star match gave fans another reason to talk.":
-     "Fans debated the bait-and-switch after the week's certified results showed no title match.");
+     "Fans debated the bait-and-switch after the week's results showed no title match.");
    outcomes.push({promotion:row.promotion_id,played:row.played_week,
     outcome:row.delivered?"DELIVERED":row.credible_redirect?"MISDIRECTED":"EXPOSED",
     effect:row.delivered||row.credible_redirect?1:-1});

@@ -193,7 +193,7 @@ test("four feuds are a compact switcher, not four 600-line creative cards",async
   const clipped=await tab.evaluate(el=>el.scrollWidth>el.clientWidth+1);
   expect(clipped,"Full "+name+" tab text must fit on iPhone").toBe(false);
  }
- const heading=page.getByRole("heading",{name:"Programmes"});
+ const heading=page.getByRole("heading",{name:"Rivalries",exact:true});
  await expect(heading).toBeVisible();
  expect(await heading.evaluate(el=>el.scrollWidth>el.clientWidth+1)).toBe(false);
  // Names and full-sized portraits occupy independent columns on a 320px iPhone.
@@ -266,7 +266,7 @@ test("a wrestler dossier opens their own active feud rather than the first unrel
  const dialog=page.getByRole("dialog",{name:"Wrestler dossier"});
  await expect(dialog).toBeVisible();
  await dialog.locator(".ppw-profile-manage-more > summary").click();
- await dialog.getByRole("button",{name:"Manage programmes"}).click();
+ await dialog.getByRole("button",{name:"Manage rivalries"}).click();
  await expect(page).toHaveURL(/#\/programmes$/);
  await expect(dialog).toHaveCount(0);
  await expect(page.locator(".ppw-programme-card")).toContainText("Samoa Joe");

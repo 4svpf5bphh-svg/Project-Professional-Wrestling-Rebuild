@@ -16,7 +16,7 @@ test("staff succession keeps person identity and no celebrity shortcut",()=>{
  assert.equal(retiredStaffCandidate({...veteran,status:"ACTIVE"},156),null);
  assert.equal(retiredStaffCandidate({...veteran,matches:0},156),null);
  assert.equal(retiredStaffCandidate({...veteran,careerExperience:null},156),null);
- assert.ok(member.careerNote.includes("36 certified matches"));
+ assert.ok(member.careerNote.includes("36 matches"));
 });
 test("trainer competence comes from verified ring background, not fame",()=>{
  const trainee=retiredStaffCandidate({...veteran,personId:"trainer",matchCraft:47,

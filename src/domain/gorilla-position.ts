@@ -241,7 +241,7 @@ function decideAudible(audible:GorillaAudible,match:CompletedShowReceipt["matche
    return hold("The booked aftermath did not earn a longer hold.");
   if(context.remaining<1)return hold("The card had no spare minute after the bell.");
   return {...base,applied:true,aftermathMinutes:1,crowdImpact:.8,
-   reason:"Gorilla stayed with the certified aftermath for one spare minute."};
+   reason:"Gorilla stayed with the aftermath for one spare minute."};
  }
  if(!context.extendable)return hold("This bout’s rules or planned closing sequence needed its original time.");
  const workload=fact.workload??[];

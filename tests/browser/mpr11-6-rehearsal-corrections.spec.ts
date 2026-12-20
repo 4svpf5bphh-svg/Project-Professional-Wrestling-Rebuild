@@ -275,7 +275,7 @@ for(const width of [320,390,430]){
   await expect(page.getByText("Achievement unlocked")).toHaveCount(0);
   // Verify exact example achievements show genuine requirements and recorded accomplishments
   for(const [name,requirement,recorded] of [
-   ["First Bell","Finish your first certified show.","Recorded: 4 shows"],
+   ["First Bell","Finish your first show.","Recorded: 4 shows"],
    ["Packed House","Bring 1,000 fans through your gates in total.","Recorded: 3,940 total fans"],
    ["Let Them Talk","Complete your first live on-screen segment.","Recorded: 3 on-screen segments"],
    ["Pipe Bomb","Deliver an on-screen segment rated at least 80 by the crowd.","Recorded: 2 hot segments"],

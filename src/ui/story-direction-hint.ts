@@ -29,6 +29,6 @@ export function storyDirectionHint(direction:StoryDirection,
    "Retaliation is on the horizon. A grudge match is an option, not an obligation; you decide the outcome.":
    "An attack, confrontation or sharp exchange could bring retaliation to the ring. You decide exactly what happens.";
  }
- if(match||angle)return "You chose to let the result stand, but the rivalry has had another verified chapter since. Review what actually changed.";
+ if(match||angle)return "You chose to let the result stand, but the rivalry has had another chapter since. Review what actually changed.";
  return "You chose to let the result stand. The story can rest here, or take a new turn when you're ready.";
 }

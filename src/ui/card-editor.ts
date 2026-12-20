@@ -1137,7 +1137,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     throw new Error("The storyline finale was not confirmed. Retry with your saved choice.");
    finaleRequests.delete(slotId);
    if(await load())
-    success="Storyline ending planned. Only the certified on-air scene can finish this story.";
+    success="Rivalry ending planned. Only the on-air scene can finish this story.";
    else
     error="The ending was planned, but the refreshed card could not load. Reload the card.";
   }catch(e){error=errorText(e);}
@@ -1502,7 +1502,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     el("strong","",focusedPerson.name),
     el("p","",promise?
      "Start with the promised "+(promise==="ANGLE"?"promo":"match")+
-      ". The wrestler must be available and the appearance must be certified.":
+      ". The wrestler must be available and the appearance must air.":
      "Choose a match or a promo. The wrestler's actual show-week "+
       "availability is checked before creating an unsaved slot."));
    const actions=el("div","ppw-card-wrestler-actions");
@@ -1559,7 +1559,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
      (slotNumber>0?"Slot "+slotNumber+" · ":"")+
      (match?matchLabel(match):"Previously saved match")));
     if(!dirty&&c.decision==="APPROVED"&&c.approvalSource==="STANDING_PROGRAMME")
-     box.append(el("small","","Covered by an active Programme agreement."));
+     box.append(el("small","","Covered by an active rivalry agreement."));
     if(!dirty&&c.decision==="APPROVED"&&c.approvalSource==="EXACT_MATCH")
      box.append(el("small","","Approved for the exact saved match."));
     if(match)box.append(button("Edit this match",()=>{
@@ -1747,9 +1747,9 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
      add("Venue capacity",count(eventContext.capacity));
      if(premiumBooking){
       add("Final-two-match billing",Math.round(premiumBooking.headliners)+" / 100");
-      add("Linked programme heat",Math.round(premiumBooking.programmeHeat)+" / 100");
+      add("Linked rivalry heat",Math.round(premiumBooking.programmeHeat)+" / 100");
       add("Title stakes",Math.round(premiumBooking.titlePrestige)+" / 100");
-      add("Certified PPVs in prior six weeks",String(premiumBooking.recentEvents));
+      add("PPVs in prior six weeks",String(premiumBooking.recentEvents));
       panel.append(el("p","","PPV estimate uses the current card and 2.5-star match quality. Future bookings, changing form and competition may alter the final receipt."));
      }
     }else panel.append(el("p","","Some drawing or fee information is missing. Save the card to refresh booked talent details."));
@@ -1764,7 +1764,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     const financials=view.bookingFinancials;
     if(financials&&quote.costs>Math.max(0,financials.cash-(financials.cashReserve??0)))
      panel.append(el("p","ppw-card-financial-warning","Paying these event costs before ticket income would put pressure on your cash reserve."));
-    panel.append(el("p","","Recognition, popularity and presentation among the strongest draws shape demand. Rival shows and attendance variation affect the gate. Network and sponsor guarantees are weekly income. Bonuses depend on certified results."));
+    panel.append(el("p","","Recognition, popularity and presentation among the strongest draws shape demand. Rival shows and attendance variation affect the gate. Network and sponsor guarantees are weekly income. Bonuses depend on results."));
     forecast.append(panel);financialRail.append(forecast);
    }
    if(feeEstimate.performers||finance){
@@ -1862,7 +1862,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   if(!dirty&&!loading&&!saving&&expanded===null)appendRightHand(root,view.rightHand,"Booker’s notes");
   if(mutable()&&!expanded&&view.programmes.length){
    const stories=el("section","ppw-booking-continue");
-   stories.append(el("h3","","Continue a programme"));
+   stories.append(el("h3","","Continue a rivalry"));
    const onCard=new Set([
     ...committedSegments.flatMap(s=>s.programmeId&&angleCastingReadiness(s).complete?[s.programmeId]:[]),
     ...committedMatches.flatMap(m=>matchCastingReadiness(m).complete?
@@ -1889,7 +1889,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     next.append(el("strong","",story.label),el("small","",idea.title+" · "+idea.minutes+" min ›"));
     stories.append(next);
    }
-   if(unfinished.length>2&&port.openProgrammes)stories.append(button("All programmes",port.openProgrammes));
+   if(unfinished.length>2&&port.openProgrammes)stories.append(button("All rivalries",port.openProgrammes));
    if(stories.childElementCount>1)root.append(stories);
   }
   // Match size and rules belong to the first guided screen, not a dropdown
@@ -2280,12 +2280,12 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
       const storyIds=m.programmeId?[m.programmeId]:savedStories.get(slotId)??[];
       for(const storyId of storyIds){
        const story=view.programmes.find(p=>p.programmeId===storyId);
-       if(story)facts.append(el("span","","Storyline · "+story.label));
+       if(story)facts.append(el("span","","Rivalry · "+story.label));
       }
     }
     if(segment?.programmeId){
      const feud=view.programmes.find(x=>x.programmeId===segment.programmeId);
-     if(feud)facts.append(el("span","","Storyline · "+feud.label));
+     if(feud)facts.append(el("span","","Rivalry · "+feud.label));
     }
     const terms=[...facts.children].filter(x=>!x.textContent?.startsWith("Planned winner")&&!x.textContent?.startsWith("No winner"));
     if(terms.length){
@@ -2493,7 +2493,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
         vacatedChampionshipId:why==="VACATE_CHAMPIONSHIP"?segment.vacatedChampionshipId:null});
       },!mutable())));
      if(scene.purpose==="ANNOUNCE_TITLE_OPPORTUNITY")
-      controls.append(el("p","ppw-angle-guidance","Cast the wrestler alone. A certified promo or interview can announce their agreed Backstage title opportunity."));
+      controls.append(el("p","ppw-angle-guidance","Cast the wrestler alone. A promo or interview can announce their agreed Backstage title opportunity."));
      if(scene.purpose==="VACATE_CHAMPIONSHIP"){
       const actorIds=new Set(segment.actors.map(p=>p.personId));
       const heldTitles=view.championships.filter(c=>!c.vacant);
@@ -2506,13 +2506,13 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
        [["","Choose a championship"],...options.map(c=>[c.championshipId,c.name+(c.holderName?" · "+c.holderName:"")] as [string,string])],
        value=>editSegment(segment,{vacatedChampionshipId:value||null}),!mutable())));
       controls.append(el("p","ppw-angle-guidance",
-       "Explicit booking decision: the selected champion voluntarily vacates this championship when the segment is certified on the show (not when saving a draft)."));
+       "Explicit booking decision: the selected champion voluntarily vacates this championship when the segment airs on the show (not when saving a draft)."));
      }
      controls.append(el("p","ppw-angle-guidance ppw-angle-purpose-disclaimer",
       "This is the booker's intention, not a guaranteed reaction or result."));
     }
     if(view.programmes.length)
-     body.append(field("Storyline (optional)",selector(segment.programmeId??"",
+     body.append(field("Rivalry (optional)",selector(segment.programmeId??"",
       [["","None"],...view.programmes.map(p=>[
        p.programmeId,p.label+" · Heat "+(p.heat??"—")])],
       v=>editSegment(segment,{programmeId:v||null}),!mutable())));
@@ -2645,7 +2645,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
       const status=dirty?"Recheck needed":
        issue.reason==="CONSULTATION_REQUESTED"?"Consultation only":
        issue.decision==="APPROVED"?
-        issue.approvalSource==="STANDING_PROGRAMME"?"Programme agreement":
+        issue.approvalSource==="STANDING_PROGRAMME"?"Rivalry agreement":
          "Exact match agreed":
        issue.decision==="DECLINED"?"Declined":
        "Approval needed";
@@ -2737,7 +2737,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
      (p.cast.some(member=>matchPeople.has(member.personId))||
       p.programmeId===m.programmeId));
     if(stories.length&&!m.tournamentId)
-     controls.append(field("Storyline (optional)",selector(m.programmeId??"",
+     controls.append(field("Rivalry (optional)",selector(m.programmeId??"",
       [["","None"],...stories.map(p=>[p.programmeId,p.label])],
       v=>edit(m,{programmeId:v||null}),!mutable())));
     controls.append(field("Intent",selector(m.intent,
@@ -3263,7 +3263,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
       }else if(segment?.programmeId){
        const story=view.programmes.find(p=>p.programmeId===segment.programmeId);
        if(story){
-        brief.append(el("h4","","Storyline connection"));
+        brief.append(el("h4","","Rivalry connection"));
         const members=new Set((story.cast??[]).map(p=>p.personId));
         const involved=reviewedIds.filter(id=>members.has(id));
         brief.append(el("p","",story.label+" · "+
@@ -3530,7 +3530,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
         const span=minutesField.querySelector("span");
         if(span)span.textContent="Duration (minutes)";
        }
-       const storylineField=take("Storyline (optional)");
+       const storylineField=take("Rivalry (optional)");
        const detailsBlock=block("Direction & duration",direction,grid(minutesField,storylineField));
        const title=view.championships.find(c=>c.championshipId===m.championshipId);
        const ids=assignedIds(m);
@@ -3540,7 +3540,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
         detailsBlock.append(el("p","ppw-booking-hint",storySummary(active)));
         if(active.kind==="LAST_CHANCE"&&ids.includes(active.personId)){
          const accepted=m.storyOverride===active.id;
-         detailsBlock.append(el("p","ppw-card-creative-advice","A certified early rematch breaks your word. Promotion trust with "+active.name+" falls by one."),
+         detailsBlock.append(el("p","ppw-card-creative-advice","An early rematch breaks your word. Promotion trust with "+active.name+" falls by one."),
           button(accepted?"Withdraw override":"Override last chance · −1 trust",
            ()=>edit(m,{storyOverride:accepted?undefined:active.id,storyClause:undefined}),!mutable(),"ppw-card-creative-edit"));
         }
@@ -3689,7 +3689,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
        else if(child.classList.contains("ppw-angle-guidance"))scene.append(child);
       }
       const participants=block("Participants");
-      const storyline=body.querySelector<HTMLElement>(':scope > .ppw-field:has([aria-label="Storyline (optional)"])');const story=popout(storyline,"Storyline (optional)");if(story)participants.append(story);
+      const storyline=body.querySelector<HTMLElement>(':scope > .ppw-field:has([aria-label="Rivalry (optional)"])');const story=popout(storyline,"Rivalry (optional)");if(story)participants.append(story);
       const feud=view.programmes.find(p=>p.programmeId===segment.programmeId);
       if(feud?.cast?.length){
        const quickCast=el("div","ppw-v22-edit-pair");
@@ -3764,7 +3764,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
       const essentials=el("div","ppw-control-grid ppw-guide-essentials");
       if(controlGrid)for(const child of [...controlGrid.children])essentials.append(child);
       const storyline=[...body.children].find(node=>
-       node.querySelector("[aria-label='Storyline (optional)']"));
+       node.querySelector("[aria-label='Rivalry (optional)']"));
       const remove=body.querySelector<HTMLElement>(":scope > .ppw-remove");
       const other=[...body.children].filter(node=>node!==controlGrid&&
        node!==remove&&node!==storyline&&!cast.includes(node)&&
@@ -3819,7 +3819,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
            "Why: "+selected.motivation+" · Audience: "+selected.desiredFeeling));
           if(view!.programmes.length){
            const storyLinks=el("div","ppw-story-blueprint-links");
-           storyLinks.append(el("strong","","Connect an active Programme (optional)"));
+           storyLinks.append(el("strong","","Connect an active rivalry (optional)"));
            const linkChoices=el("div","ppw-story-blueprint-link-chips");
            for(const [id,name] of [[null,"Standalone angle"] as const,
             ...view!.programmes.map(p=>[p.programmeId,p.label] as const)]){
@@ -4142,7 +4142,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    if(m.storyClause)foot.append(el("small","ppw-booking-hint",storyLabel(m.storyClause.kind)+" · "+title?.name+
      " · "+m.storyClause.weeks+" weeks if "+roster.get(m.storyClause.challengerId)?.name+" loses by clean pin or submission."));
    if(title?.story)foot.append(el("small","ppw-booking-hint",storySummary(title.story)+
-    (m.storyOverride?" · Early rematch costs one trust point once certified.":"")));
+    (m.storyOverride?" · Early rematch costs one trust point once it airs.":"")));
   }
   if(port.confirmReady)actionsRow.append(button(
    dirty?"Save & confirm show":view.ready?"Confirmed":"Confirm show",
@@ -4229,7 +4229,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
      "Solo stories have no Side B. Choose a real opponent or guest from your available roster."));
    if(focusedStory&&!current.showOther){
     const storyBox=el("section","ppw-picker-storyline");
-    storyBox.append(el("strong","","CAST FROM YOUR STORYLINE"),
+    storyBox.append(el("strong","","CAST FROM YOUR RIVALRY"),
      el("p","ppw-muted","Choose a name to check their availability for this show's date."));
     for(const person of [...(focusedStory.cast??[])].sort((a,b)=>a.name.localeCompare(b.name)))
      storyBox.append(button(person.name,()=>void findTalent(person.name),false,"ppw-picker-story-person"));

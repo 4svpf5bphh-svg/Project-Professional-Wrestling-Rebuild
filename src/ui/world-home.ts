@@ -169,7 +169,7 @@ function officeDecisions(promotion:NonNullable<PlayerWorldOverview["promotion"]>
  }
  if(programme&&port.openProgramme){
   const open=port.openProgramme;
-  choices.push({category:programme.titleName?"Championship programme":"Programme",
+  choices.push({category:programme.titleName?"Title rivalry":"Rivalry",
    headline:programme.titleName??programme.cast,
    detail:[programme.titleName?programme.cast:null,
     programme.heat===null?null:Math.round(programme.heat)+"/100 heat",
@@ -475,7 +475,7 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
    Number.isFinite(world.serverEpoch)&&world.nextLockEpoch-world.serverEpoch>30*86400;
   const detail=el("p","ppw-home-countdown",deadlineDue?"Booking deadline reached":bookingOpen?
    longTestWindow?"Booking is open":Number.isFinite(world.nextLockEpoch)&&Number.isFinite(world.serverEpoch)?"Booking closes soon":"Booking is open":
-   world.phase==="UPDATING"?"Certified results will appear after publication.":
+   world.phase==="UPDATING"?"Results appear once the show airs.":
    "Check the World for the latest status.");
   hero.append(detail);
   if(supershow&&supershowOffset!==null&&supershowOffset>=0){
@@ -723,7 +723,7 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
    const rival=el("div","rival");
    const ownRating=el("strong","rating"+(own==="—"?" ppw-home-ratings-pending":" ppw-home-ratings-tv"),own);
    ownRating.title=promotion.name+" · Last TV rating";
-   ownRating.setAttribute("aria-label",promotion.name+" · "+(own==="—"?"No certified TV rating":own+" TV rating"));
+   ownRating.setAttribute("aria-label",promotion.name+" · "+(own==="—"?"No TV rating":own+" TV rating"));
    const spark=document.createElementNS("http://www.w3.org/2000/svg","svg");
    spark.setAttribute("class","spark");spark.setAttribute("viewBox","0 0 56 29");
    spark.setAttribute("aria-hidden","true");
@@ -773,12 +773,12 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   const programme=attention?.programme;
   const champ=el("section","champ");
   champ.dataset.empty=String(!programme);
-  champ.append(v22Label(programme?.titleName?"Championship programme":"Programmes"),
+  champ.append(v22Label(programme?.titleName?"Title rivalry":"Rivalries"),
    el("h2","",programme?(programme.titleName??programme.cast).toUpperCase():"NO ACTIVE PROGRAMME"),
    el("p","",programme?[programme.titleName?programme.cast:null,
     programme.heat===null?null:Math.round(programme.heat)+"/100 heat"].filter(Boolean).join(" · "):
     "Plan your next wrestling storyline"),
-   v22Primary(programme?"Plan next chapter":"Open Programmes",
+   v22Primary(programme?"Plan next chapter":"Open Rivalries",
     programme&&port.openProgramme?()=>port.openProgramme!(programme.programmeId,"PLAN"):port.programmes??port.championships));
   root.append(champ);
 
@@ -845,7 +845,7 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   lower.append(list);
   // Preserve the actual decision context and both action paths, rather than
   // synthesising a simplified contract/promise from the approved example.
-  const opportunities=officeActions.filter(choice=>["Career development","Programme","Championship programme"].includes(choice.category));
+  const opportunities=officeActions.filter(choice=>["Career development","Rivalry","Title rivalry"].includes(choice.category));
   if(officeActions.length){
    for(const choice of officeActions.filter(choice=>choice.category!=="Contract approach"&&!opportunities.includes(choice))){
     urgentRows.append(row(choice.headline,choice.detail||choice.category,"clipboard",choice.action.open,choice.action.label));
@@ -855,7 +855,7 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   const moreActions=el("div","v22-secondary-actions ppw-home-show-controls");
   const last=promotion.latestShow;
   const lastAction=actionButton("",completed.length?"Results archive":"Last Show",port.results);
-  if(!completed.length)lastAction.setAttribute("aria-label",last?"Last show · LATEST CERTIFIED SHOW · "+last.showName:"Last show · RESULTS ARCHIVE");
+  if(!completed.length)lastAction.setAttribute("aria-label",last?"Last show · LATEST SHOW · "+last.showName:"Last show · RESULTS ARCHIVE");
   moreActions.append(lastAction,actionButton("",upcoming.length?"Show calendar":"Next Show",upcoming.length?port.calendar:
    legacyNext&&!legacyNext.ready?port.openUnfinishedCard??port.planner:port.planner));
   
@@ -912,7 +912,7 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
    }
    if(attention?.kpClaimAvailable){
     items.push({title:"Claim your show rewards",detail:
-     "Collect the Kayfabe Points from your certified shows. Unclaimed rewards keep building up.",
+     "Collect the Kayfabe Points from your shows. Unclaimed rewards keep building up.",
      action:()=>{if(claimingKP)return;
       if(!port.claimWeeklyKP){port.openKayfabe?.();return;}
       claimingKP=true;
@@ -1142,7 +1142,7 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
     entry.append(el("span","ppw-home-wire-status ppw-home-wire-accepted",
      item.holderType==="TEAM"?"TAG TITLE":"SINGLES TITLE"),
      el("strong","",item.winnerName+" won "+item.titleName),
-     el("p","","A verified championship change at Year "+item.year+
+     el("p","","A championship change at Year "+item.year+
       ", Week "+item.week+". Explore the title and its reign history."));
     const actions=el("div","ppw-home-wire-actions");
     const go=el("button","ppw-home-wire-button","Open Championships") as HTMLButtonElement;

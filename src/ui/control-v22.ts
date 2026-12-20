@@ -55,7 +55,7 @@ function notificationAlerts(overview:PlayerWorldOverview):Alert[]{
   add("expiry","Action","Contract renewals","Review expiring deals.","contracts",{focus:"EXPIRING"});
  if(a.pendingContractOffers)
   add("offers","Action","Contract negotiations","Review pending offers.","contracts",{focus:"PENDING"});
- if(a.kpClaimAvailable)add("kp","Action","Kayfabe Points available","Claim your certified weekly reward.","wallet");
+ if(a.kpClaimAvailable)add("kp","Action","Kayfabe Points available","Claim your weekly show reward.","wallet");
  if(a.unseenLegends)add("legend","Moment","New Legend discovery",a.unseenLegends+" unseen discoveries.","legends");
  for(const bid of a.marketResults??[]){
   const staff=bid.category==="STAFF";
@@ -87,7 +87,7 @@ function notificationAlerts(overview:PlayerWorldOverview):Alert[]{
    x.kind.replaceAll("_"," ").toLowerCase(),"news",{spoiler:true});
  if(p.latestShows?.length){
   const latest=p.latestShows[0]!;
-  add("results:"+latest.year+":"+latest.week,"Results","Certified show results",
+  add("results:"+latest.year+":"+latest.week,"Results","Show results",
    p.latestShows.length+(p.latestShows.length===1?" completed show":" completed shows"),"results");
  }
  return list;
@@ -112,7 +112,7 @@ export function mountNotifications(root:HTMLElement,port:NotificationsPort){
  function draw(){
   root.classList.add("ppw-v22-control");
   root.replaceChildren(controlBar(port.back),
-   controlHero("YOUR PROMOTION","NOTIFICATIONS","Decisions, updates and certified results."));
+   controlHero("YOUR PROMOTION","NOTIFICATIONS","Decisions, updates and results."));
   const tabs=el("nav","ct-tabs");
   tabs.setAttribute("aria-label","Notification filters");
   for(const label of ["All","Unread","Action","Moment","Results"]){

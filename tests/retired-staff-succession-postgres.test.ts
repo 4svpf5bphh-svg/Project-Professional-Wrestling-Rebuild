@@ -95,7 +95,7 @@ test("certified retired wrestler becomes a single contested World staff identity
   assert.ok(alumnus);
   assert.equal(alumnus.name,"Mara Bell");
   assert.equal(alumnus.role,"TRAINER");
-  assert.ok(alumnus.careerNote?.includes("14 certified matches"));
+  assert.ok(alumnus.careerNote?.includes("14 matches"));
   assert.equal(b.market.filter(e=>e.staffId===alumnus.staffId).length,1);
   assert.ok(!a.market.some(e=>e.formerWrestlerId==="famous-without-bouts"));
   const hire=await hireWorldStaff(db.pool,{...scope(playerA,"human-a"),

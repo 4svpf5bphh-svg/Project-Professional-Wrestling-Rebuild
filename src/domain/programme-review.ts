@@ -16,6 +16,6 @@ export function evaluateProgrammeReview(p:ProgrammeReviewInput){
  const verdict=p.finaleCompleted?
   score>=82?"A feud that delivered its payoff":score>=64?
   "A solid rivalry with room to improve":"The payoff fell short of its build":
-  "Closed without a certified on-screen payoff";
+  "Closed without an on-screen payoff";
  return {score,grade,verdict};
 }

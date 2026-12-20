@@ -66,7 +66,7 @@ test("certified PPV reopens with the purchased skin and its animated event poste
    await expect(page.locator(".ppw-results")).toBeVisible();
    await expect(page.locator(".ppw-results-event-poster [data-poster='inferno']")).toBeVisible();
    if(commercial){
-    const week=page.getByRole("navigation",{name:"Certified shows this week"});
+    const week=page.getByRole("navigation",{name:"Shows this week"});
     await expect(week).toContainText("PPV");
     await week.getByRole("button",{name:/TV.*Ascension/i}).tap();
     await expect(week.locator("[aria-current='page']")).toContainText("Ascension");

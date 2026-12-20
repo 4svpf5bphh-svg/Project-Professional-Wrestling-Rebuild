@@ -28,10 +28,10 @@ test("a medically interrupted match is excused, but a missed show affects trust"
  assert.equal(broken.stage,"BROKEN");assert.match(broken.detail,/trust -3/);
  const excused=describeBookingCommitment({...base,status:"EXCUSED",
   assessmentReason:"MEDICAL_UNAVAILABLE"},9)!;
- assert.equal(excused.stage,"EXCUSED");assert.match(excused.detail,/certified injury/);
- assert.match(excused.detail,/No trust penalty/);
+ assert.equal(excused.stage,"EXCUSED");assert.match(excused.detail,/An injury kept them out/);
+ assert.match(excused.detail,/wasn.t your fault|understand/);
  const kept=describeBookingCommitment({...base,status:"FULFILLED"},9)!;
- assert.equal(kept.stage,"FULFILLED");assert.match(kept.detail,/completed, certified show/);
+ assert.equal(kept.stage,"FULFILLED");assert.match(kept.detail,/completed show fulfilled/);
 });
 test("no declined or merely discussed request becomes a phantom booking debt",()=>{
  for(const choice of ["TALK","DECLINE","EXPLORE_RIVALRY"]){

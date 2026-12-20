@@ -46,7 +46,7 @@ export const careerAmbitionNotes:Record<CareerAmbition,{label:string;detail:stri
  CHAMPIONSHIP:{label:"Championship opportunity",detail:"A credible title programme can give this run a purpose."},
  HEADLINE:{label:"Headline major shows",detail:"Featured matches and a leading role in negotiations carry extra weight."},
  INTERNATIONAL:{label:"Build an international profile",detail:"Reach and the freedom to take other dates matter when weighing offers."},
- MENTORSHIP:{label:"Mentor the next generation",detail:"A career project can pair this veteran with a prospect for certified match or coaching work."},
+ MENTORSHIP:{label:"Mentor the next generation",detail:"A career project can pair this veteran with a prospect for match or coaching work."},
  STABILITY:{label:"Find a stable home",detail:"A longer agreement with reliable guaranteed pay carries extra weight."},
 };
 

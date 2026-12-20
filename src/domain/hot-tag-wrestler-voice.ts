@@ -25,6 +25,12 @@ const validName=(name:unknown):name is string=>
  typeof name==="string"&&name.trim().length>0&&name.length<=160;
 const choose=(key:string,lines:readonly string[])=>
  lines[stableHotTagHash(key)%lines.length]!;
+/** Same wrestler, same situation, consecutive weeks: step through the pool
+ * so a regular winner cannot repeat a line until the whole pool is used. */
+const rotation=(personId:string,situation:string,weekIndex:number)=>
+ stableHotTagHash(personId+":"+situation)+Math.max(0,Math.floor(weekIndex));
+const rotate=(personId:string,situation:string,weekIndex:number,lines:readonly string[])=>
+ lines[rotation(personId,situation,weekIndex)%lines.length]!;
 const handleSlug=(name:string)=>name.normalize("NFKD").replace(/[^a-zA-Z0-9]/g,"").slice(0,17);
 function identity(personId:string,name:string){
  const slug=handleSlug(name)||"Wrestler";
@@ -40,10 +46,13 @@ export function hotTagDisplayHandle(post:HotTagWrestlerPost,feed:readonly HotTag
  return "@"+slug;
 }
 function post(personId:string,name:string,slotId:string,origin:"SHOW"|"NEWS",
- key:string,lines:readonly string[],voice?:{character?:string|null;kind:"WIN"|"ANGLE"|"AWARD";team?:boolean}):HotTagWrestlerPost{
+ key:string,lines:readonly string[],voice?:{character?:string|null;kind:"WIN"|"ANGLE"|"AWARD";team?:boolean;
+  situation:string;weekIndex:number}):HotTagWrestlerPost{
  const seed=stableHotTagHash(key+":"+personId);
+ const text=voice?rotate(personId,voice.situation,voice.weekIndex,lines):choose(key+":"+personId,lines);
  return {personId,displayName:name,handle:identity(personId,name),avatar:"🎤",
-  slotId,origin,text:voice?publicWrestlerVoice(personId,name,voice.character,choose(key+":"+personId,lines),voice.kind,voice.team):choose(key+":"+personId,lines),
+  slotId,origin,text:voice?publicWrestlerVoice(personId,name,voice.character,text,voice.kind,voice.team,
+   rotation(personId,"signature:"+voice.kind,voice.weekIndex)):text,
   likes:90+seed%2150,replies:6+(seed>>>7)%205,reposts:3+(seed>>>13)%270};
 }
 function opponentText(name:string|undefined){
@@ -55,6 +64,9 @@ function opponentText(name:string|undefined){
  */
 export function projectHotTagShowWrestlerPosts(show:CompletedShowView):HotTagWrestlerPost[]{
  const candidates:Candidate[]=[];
+ const weekIndex=(show.year-1)*52+show.week;
+ const event=validName(show.showName)?show.showName.trim():"";
+ const at=event?" at "+event:"";
  for(const e of show.entries){
   if(e.type==="MATCH"){
    const match=e.matchContext;
@@ -73,34 +85,74 @@ export function projectHotTagShowWrestlerPosts(show:CompletedShowView):HotTagWre
     match.sideParticipants.find(side=>side!==winningSide)?.length===1?
     match.sideParticipants.find(side=>side!==winningSide)?.[0]?.name:undefined;
    const belt=e.fallout?.title;
+   const rival=validName(opponent)?opponent.trim():"";
+   const vs=rival?" "+rival:"";
+   const I=team?"We":"I",me=team?"us":"me",my=team?"our":"my";
+   const situation=belt?.changed?"BELT":e.outcome==="DISQUALIFICATION"?"DQ":
+    e.outcome==="FOREIGN_OBJECT"?"OBJECT":team?"TEAM":match.championshipContested?"DEFENCE":"WIN";
    const lines=belt?.changed?[
-    (team?"We":"I")+" can finally say it. "+belt.name+" is coming home with "+(team?"us.":"me."),
-    "Still looking at the "+belt.name+" and trying to take it in. Thank you to everyone who backed "+(team?"us.":"me.")
-   ]:e.outcome==="DISQUALIFICATION"?[
-    (team?"We got":"I got")+" the decision. That is a hell of a way for the match to end.",
-    "You can argue with the referee all you like. "+(team?"We":"I")+" heard the bell."
-   ]:e.outcome==="FOREIGN_OBJECT"?[
+    I+" can finally say it. The "+belt.name+" is coming home with "+me+".",
+    "Still looking at the "+belt.name+" and trying to take it in. Thank you to everyone who backed "+me+".",
+    "Champion"+(team?"s":"")+". Say it slowly. "+(belt.priorHolderName?belt.priorHolderName+" had a good run. ":"")+(team?"Ours":"Mine")+" starts now.",
+    "First thing "+(team?"we":"I")+" did backstage was put the "+belt.name+" on the bench and stare at it. Still staring.",
+    "Somebody wake "+me+" up when it stops feeling like a dream. Actually, don't.",
+    (belt.priorHolderName?"Respect to "+belt.priorHolderName+". ":"")+"Now line up, because the "+belt.name+" is defended, not decorated.",
+    "Every bump, every empty arena, every long drive. All of it was for tonight"+at+".",
+    "The "+belt.name+" looks better already. Don't argue with "+me+" on this.",
+    "Woke up a champion. Not getting used to that any time soon.",
+    "To everyone who said "+(team?"we":"I")+" wasn't ready: the "+belt.name+" says otherwise.",
+   ]:situation==="DQ"?[
+    I+" got the decision. That is a hell of a way for the match to end.",
+    "You can argue with the referee all you like. "+I+" heard the bell.",
+    (rival?rival+" lost the plot. ":"Somebody lost the plot. ")+I+" kept "+my+" focus. Simple as that.",
+    "Not how "+(team?"we":"I")+" wanted to win. A win is a win, though.",
+    "Rules exist for a reason. Ask the referee"+(rival?", or ask "+rival:"")+".",
+    "Ugly ending, clean conscience. "+I+" did nothing wrong out there.",
+   ]:situation==="OBJECT"?[
     "The decision stands. You don't have to like it.",
-    "Funny how everybody wants to talk about the finish. The result is there for anyone who missed it."
+    "Funny how everybody wants to talk about the finish. Nobody wants to talk about who's leaving with the win.",
+    "Winning is winning. Write your complaints on a postcard.",
+    (rival?rival+" can cry about it. ":"Cry about it. ")+"The referee counted, didn't they?",
+    "Everyone has a theory about what happened at the end. "+(team?"We have":"I have")+" the win.",
+    "Creative problem-solving. Look it up.",
    ]:team?[
-    "We earned that result together. The bell doesn't lie.",
+    "We earned that one together"+(vs?" against"+vs+" and company":"")+". Proud of this team.",
     "Everyone saw what our team did tonight. That's how you make a statement.",
     "A team wins and loses together. Tonight we got the win. Onto the next fight.",
-    "Talk about the finish all you want. Our name is in the results."
+    "Talk about the finish all you want. Our hands were raised.",
+    "Clean tags, hard hits, one finish. Teamwork isn't complicated.",
+    "Partner, I'd go to war with you every week. Tonight proved why.",
+    "Somebody pass the ice packs. Worth every bruise"+at+".",
+    "Tag team wrestling is alive. Come and see it.",
+    "The division just got a lot more interesting, and we're the reason.",
+    "Nobody believed in this team six months ago. Keep doubting us.",
    ]:match.championshipContested?[
-    "Championship matches demand everything. I got the result tonight.",
+    "Championship matches demand everything. I gave it"+(vs?" and"+vs+" made me earn every second":"")+".",
     "A title was at stake. I stepped up when the bell rang.",
     "You don't get many nights like that. I made this one count.",
-    "The record will show who got the decision. I worked for it."
+    "Next contender, take a number. I'll be here.",
+    (rival?rival+" came for the belt and left without it. ":"Another challenger, another night. ")+"That's what champions do.",
+    "Defending gold is harder than winning it. Ask anyone who's done both.",
+    "Still here. Still champion. Still hungry.",
+    "That one hurt. Glad it's me hurting with the title on my shoulder.",
+    "The title stays where it belongs. Thanks for being loud tonight.",
+    "Give me the toughest challenger you have. I mean it.",
    ]:[
-    "The bell rang, we fought, and I got the decision."+opponentText(opponent),
+    "The bell rang, we fought, and I got the win."+opponentText(opponent),
     "Winning is the easy part to post about. Earning it in the ring is another story.",
-    "The replay is there for everybody. I know what I did when the bell rang.",
-    "A good opponent pushes you. Tonight the result went my way.",
-    "I'm not asking anybody to agree with the result. Just watch the match."
+    "Watch the replay. I know what I did out there.",
+    "A good opponent pushes you."+(rival?" "+rival+" pushed me hard.":"")+" Tonight the win was mine.",
+    "I'm not asking anybody to agree with me. Just watch the match.",
+    (rival?"Respect to "+rival+". ":"")+"Hard night's work. Ice bath, then back to the gym.",
+    "One more win"+at+". Keep stacking them and they can't ignore you.",
+    "That crowd tonight"+at+"? Unreal. Thank you.",
+    "Feeling every one of those strikes this morning. Still smiling.",
+    (rival?rival+" will want another go. ":"")+"Door's open. I'll be ready.",
+    "No shortcuts. Just work. That's how I'll keep doing it.",
+    "Results speak. Mine's saying plenty lately.",
    ];
    const key=show.showId+":"+e.slotId+":WIN";
-   candidates.push({post:post(speaker.personId,name,e.slotId,"SHOW",key,lines,{kind:"WIN",team,character:e.performerIdentities?.find(p=>p.personId===speaker.personId)?.character}),
+   candidates.push({post:post(speaker.personId,name,e.slotId,"SHOW",key,lines,{kind:"WIN",team,situation,weekIndex,character:e.performerIdentities?.find(p=>p.personId===speaker.personId)?.character}),
     position:e.position,priority:match.championshipContested?94:
      match.isMainEvent?79:e.crowdResponse>=80?70:42});
    continue;
@@ -117,37 +169,66 @@ export function projectHotTagShowWrestlerPosts(show:CompletedShowView):HotTagWre
   const name=validName(alias)?alias:actorName;
   const target=e.segmentContext?.targetNames[0];
   const targetLine=validName(target)?" "+target.trim()+", your move.":"";
+  const who=validName(target)?target.trim():"";
   const lines:Record<string,string[]>={
    TURN:["Everybody saw where I stand. I'm not taking it back.",
     "I made my choice out there. People can deal with it.",
-    "Some of you looked surprised. I wasn't."],
+    "Some of you looked surprised. I wasn't.",
+    "I'm done pretending to be what you wanted.",
+    "Call it what you like. I call it honesty.",
+    "Read the replies. Can't say I care.",
+    "New chapter. Same name. Different rules."],
    STABLE_EXIT:["Some chapters end in front of everyone. You saw this one.",
     "Whatever comes next, I made my decision out there.",
-    "You saw the parting of ways. I have nothing to hide about that."],
+    "You saw the parting of ways. I have nothing to hide about that.",
+    "I gave that group everything. Time to find out what I can do alone.",
+    "No hard feelings. Actually, a few hard feelings.",
+    "Walking away is its own kind of statement."],
    POST_MATCH_ASSAULT:["The bell didn't end the message I wanted to send.",
     "I made my point after the match. The reaction tells me it landed.",
-    "You saw what I did. The next move isn't mine to make."],
+    "You saw what I did."+(who?" "+who+", your move.":" The next move isn't mine to make."),
+    "Match over? Not for me it wasn't.",
+    "Sometimes the bell rings too early.",
+    "Somebody had to finish what that match started."],
    ATTACK:["The message wasn't subtle. It wasn't meant to be.",
     "I did what I did in front of everyone. Now we see what happens.",
-    "We can settle this in the ring. You know where to find me."],
+    "We can settle this in the ring."+(who?" "+who+", you know where to find me.":" You know where to find me."),
+    (who?who+" should have seen it coming.":"Should have seen it coming."),
+    "Not sorry. Not even a little.",
+    "Want an apology? Wrong account."],
    CHALLENGE:["I said it in front of everybody."+targetLine,
     "The challenge is out there. I'm waiting for an answer.",
-    "I asked for the fight. Now let's see who responds."],
+    "I asked for the fight. Now let's see who responds.",
+    (who?who+", stop hiding behind the schedule.":"Stop hiding behind the schedule.")+" Sign it.",
+    "Said it out loud so nobody can pretend they didn't hear it.",
+    "I'll take the fight anywhere"+(who?". Your call, "+who+".":".")],
    RESCUE:["I wasn't going to stand there and watch. You saw the rest.",
     "Sometimes you have to step in. Tonight was one of those times.",
-    "What happened out there mattered. I'd do it again."],
+    "What happened out there mattered. I'd do it again.",
+    "Outnumbered isn't a fair fight. So I evened it.",
+    "Not my fight? It is now.",
+    "Somebody had to. Happy it was me."],
    CONFRONTATION:["We said what we needed to say. Now comes the hard part.",
     "You heard the words. I want to see what happens when the talking ends.",
-    "A face-to-face isn't a result. There's more to settle."],
+    "A face-to-face isn't a result. There's more to settle.",
+    (who?who+" blinked first.":"Somebody blinked first.")+" Everybody saw it.",
+    "Standing that close to someone tells you a lot. I learned plenty.",
+    "Talk's over. Book it."],
    DEBUT:["First night in front of this crowd. I won't forget it.",
     "You saw my first appearance. That's only the beginning.",
-    "New place, new opportunity. I'm here to wrestle."],
+    "New place, new opportunity. I'm here to wrestle.",
+    "Hello"+(event?", "+event:"")+". Remember the name.",
+    "Nerves gone. Hunger stays.",
+    "Thank you for that welcome. Now let me earn it."],
    STABLE_INVITATION:["An offer was made out there. We'll see where it leads.",
     "Everybody saw the invitation. Nobody can say it was kept quiet.",
-    "A big decision deserves some thought. I heard the offer."]
+    "A big decision deserves some thought. I heard the offer.",
+    "Strength in numbers? Maybe. Let me think.",
+    "Not every door that opens is one you walk through.",
+    "Flattered. Suspicious. Both."]
   };
   candidates.push({post:post(personId,name,e.slotId,"SHOW",
-   show.showId+":"+e.slotId+":"+kind,lines[kind]!,{kind:"ANGLE",character:e.performerIdentities?.find(p=>p.personId===personId)?.character}),
+   show.showId+":"+e.slotId+":"+kind,lines[kind]!,{kind:"ANGLE",situation:kind,weekIndex,character:e.performerIdentities?.find(p=>p.personId===personId)?.character}),
    position:e.position,priority:priority[kind]!});
  }
  const seen=new Set<string>();
@@ -177,15 +258,21 @@ export function projectHotTagNewsWrestlerPost(
  const lines=kind==="MATCH"?[
   "We went out there and wrestled. The match is there for everybody to watch.",
   "I saw the reactions to our match. There's nothing quite like that crowd.",
-  "Everybody's got a rating. I was the one in the ring.",
-  "You can debate the stars. The work happened between the bells.",
-  "Appreciate the people who watched. That was a fight worth having."
+  "Match of the week? I'll take it. Already thinking about the next one.",
+  "Appreciate the people who watched. That was a fight worth having.",
+  "Body hurts. Phone won't stop buzzing. Good week.",
+  "Watch it back with the sound up. That crowd was part of the match.",
+  "Proud of that one. Proud of who I was in there with, too.",
+  "People keep asking if I'll do it again. Ask the promoter.",
  ]:[
   "The whole crowd saw what happened tonight. We'll see where it leads.",
   "I know the cameras caught that moment. I haven't forgotten it either.",
   "That was one chapter. I'm interested in what comes next.",
-  "There's plenty of noise about what happened. Keep watching."
+  "There's plenty of noise about what happened. Keep watching.",
+  "Everybody's talking about it. Good. That was the point.",
+  "Moments like that don't happen by accident.",
  ];
  return post(personId,name,award.slotId,"NEWS",
-  story.id+":"+story.year+":"+story.week,lines,{kind:"AWARD"});
+  story.id+":"+story.year+":"+story.week,lines,{kind:"AWARD",situation:"AWARD:"+kind,
+   weekIndex:(story.year-1)*52+story.week});
 }

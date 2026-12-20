@@ -11,7 +11,7 @@ test("administrative closure does not earn a fictional payoff",()=>{
  const closed=evaluateProgrammeReview({...base,finaleCompleted:false});
  const certified=evaluateProgrammeReview({...base,finaleCompleted:true});
  assert.ok(closed.score<certified.score);
- assert.match(closed.verdict,/without a certified/);
+ assert.match(closed.verdict,/without an on-screen payoff/);
 });
 test("repeated chapters cannot increase grade indefinitely",()=>{
  const a=evaluateProgrammeReview({heat:66,repetition:20,matchCount:4,

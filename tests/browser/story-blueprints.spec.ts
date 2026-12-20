@@ -117,7 +117,7 @@ for(const width of [320,390]){
    await dialog.getByRole("button",{name:/^(Review booking|Next · Staff briefing)$/}).click();
   await expect(dialog.getByRole("group",{name:"Choose storyline ending"})).toBeVisible();
   await dialog.getByRole("button",{name:"Plan this storyline ending"}).click();
-  await expect(page.getByText(/Storyline ending planned/)).toBeVisible();
+  await expect(page.getByText(/Rivalry ending planned/)).toBeVisible();
   expect(calls.filter(x=>x==="planProgrammeFinale")).toHaveLength(1);
   expect(calls.filter(x=>x==="talent")).toHaveLength(1);
   expect(calls).not.toContain("groq");

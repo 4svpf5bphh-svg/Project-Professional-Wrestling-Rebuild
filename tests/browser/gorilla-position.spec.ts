@@ -49,7 +49,7 @@ test("320px Gorilla clipboard protects an exact match, saves conditional choices
  await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:"test-results/v22-gorilla-320.png",animations:"disabled"});
  const choice=page.getByRole("group",{name:"Exceptional crowd response"}).locator("[data-directive=RESET_COMMENTARY]");
  await choice.click();
- await page.getByRole("group",{name:"Verified major timing overrun"}).locator("[data-directive=TIGHTEN_TRANSITIONS]").click();
+ await page.getByRole("group",{name:"Major timing overrun"}).locator("[data-directive=TIGHTEN_TRANSITIONS]").click();
  await page.getByRole("button",{name:"Save match contingencies"}).click();
  await expect(page.getByText(/Gorilla contingencies saved before World Lock/)).toBeVisible();
  expect(saved).toBe(1);

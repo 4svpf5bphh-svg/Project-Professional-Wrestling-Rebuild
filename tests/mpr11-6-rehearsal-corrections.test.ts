@@ -23,7 +23,7 @@ test("completed achievements expose genuine requirement descriptions and recorde
  const firstBell=byKey.get("FIRST_BELL")!;
  assert.equal(firstBell.earned,true);
  assert.equal(firstBell.recorded,3);
- assert.equal(firstBell.description,"Finish your first certified show.");
+ assert.equal(firstBell.description,"Finish your first show.");
  assert.equal(formatAchievementRecorded(firstBell),"Recorded: 3 shows");
 
  const packedHouse=byKey.get("THOUSAND_FANS")!;

@@ -482,7 +482,7 @@ for(const width of [320,390]){
   const conflict=page.getByLabel("Message from Dr Lena Winters");
   await expect(conflict).toContainText("programme has repeated 5 times");
   await page.getByRole("button",{name:"Prioritise medical recovery"}).click();
-  await expect(conflict).toContainText("real fatigue or programme changes");
+  await expect(conflict).toContainText("real fatigue or rivalry changes");
   await expect(page.getByRole("button",{name:"Prioritise medical recovery"})).toHaveCount(0);
   await page.getByRole("button",{name:"Back to messages"}).click();
   await openDisclosure(page,".ppw-backstage-secondary");
@@ -733,8 +733,8 @@ for(const width of [320,390]){
   await expect(thread).toContainText("room to recover");
   await expect(page.getByRole("button",{name:"Prioritise medical recovery"})).toHaveCount(0);
   await expect(page.getByRole("button",{name:"Review medical workload"})).toBeVisible();
-  await expect(page.getByRole("button",{name:"Review active programmes"})).toBeVisible();
-  await page.getByRole("button",{name:"Review active programmes"}).click();
+  await expect(page.getByRole("button",{name:"Review active rivalries"})).toBeVisible();
+  await page.getByRole("button",{name:"Review active rivalries"}).click();
   await expect(page).toHaveURL(/#\/programmes/);
   expect(calls.filter(x=>x==="respondBackstageDisagreement")).toHaveLength(1);
   expect(calls.filter(x=>x==="markBackstageWorldRead")).toHaveLength(1);
@@ -807,9 +807,9 @@ for(const width of [320,390]){
   const thread=page.getByLabel("Message from Dr Lena Winters");
   await expect(thread).toContainText("Four weeks after you asked us to revisit this");
   await expect(thread.locator(".ppw-backstage-staff-voice")).toHaveCount(2);
-  await page.getByRole("button",{name:"Refresh the creative programme"}).click();
+  await page.getByRole("button",{name:"Refresh the rivalry"}).click();
   await expect(thread).toContainText("programme needs to genuinely change or finish");
-  await expect(page.getByRole("button",{name:"Refresh the creative programme"})).toHaveCount(0);
+  await expect(page.getByRole("button",{name:"Refresh the rivalry"})).toHaveCount(0);
   await page.getByRole("button",{name:"Back to messages"}).click();
   await openDisclosure(page,".ppw-backstage-secondary");
   await page.getByRole("button",{name:"Staff disagreements"}).click();

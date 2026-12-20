@@ -70,7 +70,7 @@ export function drawShowCard(canvas:HTMLCanvasElement,input:ShareCardInput){
   ctx.fillText("+ "+(input.entries.length-entries.length)+" more on the full card",60,500+entries.length*row);ctx.globalAlpha=1;
  }
  ctx.fillStyle=p.ink;ctx.globalAlpha=.55;ctx.font=font(700,24);
- ctx.fillText("PROJECT PROFESSIONAL WRESTLING · CERTIFIED RESULT",60,H-50);ctx.globalAlpha=1;
+ ctx.fillText("PROJECT PROFESSIONAL WRESTLING · OFFICIAL RESULT",60,H-50);ctx.globalAlpha=1;
  return true;
 }
 

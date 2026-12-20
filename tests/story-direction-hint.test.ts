@@ -18,7 +18,7 @@ test("booking continuity respects later certified matches and angles without cho
   laterAngleRecorded:true},"SEGMENT"),/on-screen beat followed/);
  assert.match(storyDirectionHint({...direction,choice:"LET_STAND"},"MATCH"),/let the result stand/i);
  assert.match(storyDirectionHint({...direction,choice:"LET_STAND",
-  laterAngleRecorded:true},"MATCH"),/verified chapter/);
+  laterAngleRecorded:true},"MATCH"),/another chapter since/);
  // Old test snapshots still render without misinterpreting unknown fields.
  assert.match(storyDirectionHint({choice:"LET_STAND",weekIndex:2,
   laterBeatRecorded:false},"MATCH"),/let the result stand/);
