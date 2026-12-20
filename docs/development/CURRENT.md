@@ -1,3 +1,7 @@
+## Production recovery retention
+
+Use rolling retention for pre-release backups. Keep the three latest routine release recovery points. At MPR11.7 these are the pre-MPR11.4, pre-MPR11.5 and pre-MPR11.7 recovery branches. Preserve the explicitly retained pre-MPR11.2 rehearsal checkpoint and any later checkpoints the owner designates as important. Verify the replacement and check dependencies before retiring older routine points.
+
 ## Standing artwork policy
 
 The owner consolidated all 235 approved wrestler and Legend overlays into the standard build. The original 197 are preserved. The 38 additions are tracked with source and output hashes and unverified redistribution rights. No gameplay or calibration change accompanies artwork consolidation.
