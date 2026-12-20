@@ -22,6 +22,8 @@ Work in [the lab](experiments/arena-pulse-visual-lab/). Meridian baseline a46bcd
 
 - Verify touch interactions and broadcast sequencing, retain Press and Gorilla renders
 
+- Refine curved plates and apparel, save three room finals and rank all ten studies
+
 ## Next
 
-Interview, Office, National and Local remain in the render queue. Continue missing shots using BUILD.md then run remaining full browser checks, assessment and deployment. No WebGPU adapter here. Full framing now defaults for groups.
+Only the Local room is still rendering. Use BUILD.md to finish it, measure browser runs, publish samples and create the final manifest. Standalone deployment still pending.

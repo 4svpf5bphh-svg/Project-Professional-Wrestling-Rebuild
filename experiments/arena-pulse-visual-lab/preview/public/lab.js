@@ -15,7 +15,12 @@ const names = {
 };
 const entries = Object.keys(names);
 const id = location.hash.slice(1);
-window.onhashchange = () => location.reload();
+history.scrollRestoration = "manual";
+window.onhashchange = () => {
+  window.scrollTo(0, 0);
+  location.reload();
+};
+document.title = (names[id] || "Graphics Lab") + " · PPW";
 const select = (key, label, choices) =>
   "<label>" +
   label +
@@ -61,6 +66,29 @@ function info(text) {
   );
   $("details").ontoggle = () => {
     const s = $(".stage")?.dataset;
+    if ($("details").open && !$("#observed")) {
+      const note = document.createElement("p");
+      note.id = "observed";
+      $("#stats").after(note);
+      fetch("samples.json")
+        .then((response) => response.json())
+        .then((data) => {
+          const m = data[id];
+          note.textContent =
+            "Chromium test at 390 px · " +
+            m.cold +
+            " KiB cold / " +
+            m.warm +
+            " KiB cached · " +
+            m.ready +
+            " ms to first view · " +
+            m.rate +
+            " fps during " +
+            m.test +
+            ". Software rendering on desktop, no physical iPhone measurement.";
+        })
+        .catch(() => note.remove());
+    }
     $("#stats").textContent =
       "Loaded resources · " +
       Math.round(
@@ -69,6 +97,7 @@ function info(text) {
           .reduce((n, x) => n + x.encodedBodySize, 0) / 1024,
       ) +
       " KiB encoded" +
+      (s?.fps ? " / " + s.fps + " fps in the LED loop" : "") +
       (s?.calls
         ? " / " +
           s.calls +
@@ -88,6 +117,8 @@ async function viewer(config, setup) {
     $(".tools").hidden = true;
     host.parentElement.classList.add("static");
   }
+  const tools = $(".tools");
+  tools.inert = true;
   const canvas = document.createElement("canvas");
   const context = canvas.getContext("webgl2", {
     antialias: true,
@@ -103,6 +134,7 @@ async function viewer(config, setup) {
     const { view } = await import("./view.js");
     const engine = view(host, id, config, fallback, canvas, context);
     setup(engine);
+    tools.inert = false;
     $("#zoom").oninput = $("#key").oninput = () =>
       engine.control(+$("#zoom").value, +$("#key").value);
     $("#reset").onclick = () => {

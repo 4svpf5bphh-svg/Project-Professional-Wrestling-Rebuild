@@ -48,3 +48,11 @@ node geometry.mjs
 ```
 
 Run `node check.mjs ui` (390 px touch and controls), `node check.mjs fallback` (320, 430 and 1366 px with WebGL suppressed), then `node check.mjs perf` on an idle machine. The third command writes evidence/browser-lab.json. The first two save review images under evidence/screens. The checks start their own server with the lab CSP and cache rules. A second argument after the mode selects cases, e.g. DE. 0 means the selector. No account, connection to a game instance or server state is required.
+
+After a performance run use `node publish-samples.mjs` to refresh the in-page notes and evidence/MEASURED.md. Then run the UI checks with the new numbers. Samples describe Chromium emulation. Keep the existing measurements when only editing prose.
+
+## Checkpoint acceptance
+
+- Run `sha256sum --check --quiet evidence/assets.sha256` in the lab and `(cd studio && sha256sum --check assets.sha256)` for original sources. Regenerate the full delivery list with `bash manifest.sh` only after intentional changes in a clean tree. Each preview file, actual scene, master and studio source has a path and digest. The only linked scene is Encore, relative to Meridian.
+- Serve preview/public only. The Vercel project is ppw-arena-pulse-lab, ID `prj_fU5PRxJ6ih3HQCZ101qKDvnJNBbV`. Its lab root is experiments/arena-pulse-visual-lab/preview. Do not use the game's project. Automatic deployment is off. Keep it off.
+- Deploy only a verified experimental ref to this existing standalone project, targeting its normal ppw-arena-pulse-lab.vercel.app alias. Verify READY, associated commit metadata or uploaded file hashes, alias and served HTML plus sample data. A documentation-only follow-up requires no new deployment. Never put credentials or deployment bypass tokens in git.

@@ -1,3 +1,5 @@
+import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
+import { TessellateModifier } from "three/addons/modifiers/TessellateModifier.js";
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { mesh, box, metal, batch, texture } from "./view.js";
@@ -232,30 +234,110 @@ export function merch(o, redraw) {
       bevelThickness: 0.044,
       bevelSize: 0.028,
     });
-    mesh(p, g, cloth);
-    tube(
+    // Drape the shell, seams and both print layers with the same displacement.
+    const drape = (g, dy = 0) => {
+      const v = g.attributes.position;
+      for (let i = 0; i < v.count; i++) {
+        const x = v.getX(i),
+          y = v.getY(i) + dy,
+          t = v.getZ(i);
+        const edge = Math.min(1, Math.abs(x) * 1.55);
+        const fold =
+          0.024 * Math.sin(18 * x + 2 * y + Math.sin(y * 4)) +
+          0.008 * Math.cos(37 * x + 3 * y);
+        const hem =
+          0.032 * Math.sin(x * 10) * Math.pow(Math.max(0, -y) / 1.22, 3);
+        v.setXYZ(
+          i,
+          x,
+          y + hem,
+          t +
+            fold * (edge + 0.35) +
+            0.12 * Math.cos(1.82 * x) +
+            0.014 * Math.sin(11 * y - 5 * x),
+        );
+      }
+      g.computeVertexNormals();
+      return g;
+    };
+    const knit = texture(128, 128, (c) => {
+      c.fillStyle = "#808080";
+      c.fillRect(0, 0, 128, 128);
+      c.fillStyle = "#bbb";
+      for (let y = 0; y < 128; y += 4)
+        for (let x = 0; x < 128; x += 4) c.fillRect(x, y, 2, 3);
+    });
+    knit.wrapS = knit.wrapT = T.RepeatWrapping;
+    knit.repeat.set(3, 3);
+    knit.colorSpace = T.NoColorSpace;
+    cloth.bumpMap = knit;
+    cloth.bumpScale = 0.003;
+    mesh(
       p,
+      drape(mergeVertices(new TessellateModifier(0.064, 12).modify(g))),
       cloth,
+    );
+    const seam = (points, m, d) => {
+      const o = tube(p, m, points, d);
+      drape(o.geometry);
+    };
+    seam(
       [
         [-0.385, 1.15, 0.14],
         [0, 0.893, 0.14],
         [0.385, 1.15, 0.14],
       ],
-      0.043,
+      cloth,
+      0.044,
     );
-    for (const x of [-0.67, -0.54, 0.58, 0.67])
-      tube(
-        p,
-        cloth,
+    seam(
+      [
+        [-0.397, 1.12, 0.151],
+        [0, 0.854, 0.151],
+        [0.397, 1.12, 0.151],
+      ],
+      gold,
+      0.009,
+    );
+    for (const s of [-1, 1]) {
+      for (const offset of [0, 0.048])
+        seam(
+          [
+            [s * (1.4 - offset), 0.437 + offset, 0.142],
+            [s * (1.18 - offset), 0.27 + offset, 0.142],
+            [s * (0.955 - offset), 0.105 + offset, 0.142],
+          ],
+          gold,
+          0.014,
+        );
+      seam(
         [
-          [x * 0.85, 0.51, 0.108],
-          [x, -0.39, 0.109],
-          [x * 0.93, -1.18, 0.125],
+          [s * 0.809, 1, 0.129],
+          [s * 0.715, 0.68, 0.135],
+          [s * 0.76, 0.31, 0.14],
         ],
-        0.035,
+        cloth,
+        0.015,
       );
-    mesh(p, new T.PlaneGeometry(1, 1), decal, 0, 0.24, 0.148);
-    mesh(p, new T.PlaneGeometry(1.02, 0.245), text, 0, -0.43, 0.144);
+    }
+    seam(
+      [
+        [-0.79, -1.16, 0.13],
+        [0, -1.16, 0.13],
+        [0.79, -1.16, 0.13],
+      ],
+      cloth,
+      0.018,
+    );
+    mesh(p, drape(new T.PlaneGeometry(1, 1, 42, 42), 0.24), decal, 0, 0, 0.152);
+    mesh(
+      p,
+      drape(new T.PlaneGeometry(1.02, 0.245, 42, 14), -0.43),
+      text,
+      0,
+      0,
+      0.15,
+    );
   } else if (o.item === 1) {
     const crown = [
       [1.08, -0.42],
@@ -281,7 +363,16 @@ export function merch(o, redraw) {
       0.066,
       0.93,
     );
-    mesh(p, new T.PlaneGeometry(0.7, 0.7), decal, 0, 0.13, 1.119);
+    const patch = new T.PlaneGeometry(0.71, 0.71, 24, 24);
+    const pos = patch.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i),
+        y = pos.getY(i) + 0.12;
+      const radius = 1.1 - (y < 0.02 ? (0.02 - y) * 0.046 : (y - 0.02) * 0.174);
+      pos.setXYZ(i, x, y, Math.sqrt(radius * radius - x * x) + 0.008);
+    }
+    patch.computeVertexNormals();
+    mesh(p, patch, decal);
   } else if (o.item === 3) {
     box(p, gold, 0, 0, 0, 1.91, 2.66, 0.1);
     const poster = new T.TextureLoader().load(

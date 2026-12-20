@@ -1,3 +1,4 @@
+import { TessellateModifier } from "three/addons/modifiers/TessellateModifier.js";
 import * as T from "three";
 import { metal, mesh, texture, batch } from "./view.js";
 const tau = Math.PI * 2;
@@ -165,7 +166,7 @@ export function belt(o) {
           (p.getY(i) - min.y) / (max.y - min.y),
         );
     }
-    mesh(group, geo, m, 0, 0, z);
+    mesh(group, new TessellateModifier(0.27, 9).modify(geo), m, 0, 0, z);
   }
   const edge = [
     [-4, 0.32],
@@ -283,7 +284,7 @@ export function belt(o) {
   const model = batch(root);
   for (const { geometry: g } of model.children) {
     const { position: p, normal: n } = g.attributes;
-    for (const v of [p, n])
+    for (const v of [n, p])
       for (let i = 0; i < v.count; i++) {
         const a = p.getX(i) / 4.6,
           x = v === p ? 0 : v.getX(i),

@@ -1,3 +1,7 @@
+## Isolated graphics lab · Refine curved plates and apparel, save three room finals and rank all ten studies
+
+[Checkpoint and active checklist](../../GRAPHICS-LAB-STATUS.md) · No game, calibration or production changes. Only the Local room is still rendering. Use BUILD.md to finish it, measure browser runs, publish samples and create the final manifest. Standalone deployment still pending.
+
 ## Isolated graphics lab · Verify touch interactions and broadcast sequencing, retain Press and Gorilla renders
 
 [Checkpoint and active checklist](../../GRAPHICS-LAB-STATUS.md) · No game, calibration or production changes. Interview, Office, National and Local remain in the render queue. Continue missing shots using BUILD.md then run remaining full browser checks, assessment and deployment. No WebGPU adapter here. Full framing now defaults for groups.

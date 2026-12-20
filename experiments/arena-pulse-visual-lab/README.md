@@ -1,6 +1,14 @@
+# PPW advanced graphics lab
+
+[Launch the mobile lab](https://ppw-arena-pulse-lab.vercel.app/) · [Resume checklist](../../GRAPHICS-LAB-STATUS.md) · [Commission](ASSIGNMENT.md) · [Findings](ASSESSMENT.md) · [Build and verify](BUILD.md)
+
+Start with [the interactive championship](https://ppw-arena-pulse-lab.vercel.app/#C). Drag across a plate, move the key light, then compare the three dies. In [Show director](https://ppw-arena-pulse-lab.vercel.app/#D), select the house lights or a match and change channels while keeping the cue. [Inside the arena](https://ppw-arena-pulse-lab.vercel.app/#B) is the real-time test. Choose **Use still** for the comparison. In A, slide the split across the matched cameras. The other six studies are independent and use fixtures. Open Studio notes for limitations and measurements.
+
+All review builds use preview/public. The app has no access to the game, accounts or database. The original Meridian is still available separately. Its historical measurements and instructions below concern that earlier build.
+
 # Arena Pulse · The Meridian
 
-[Open the standalone laboratory](https://ppw-arena-pulse-lab.vercel.app) · [Watch the eight-second intro](preview/public/media/intro.mp4) · [Full-size stills](renders/) · [Editable scene](studio/Meridian.blend) · [Animated scene](studio/Travelling.blend)
+[Open the original gallery](https://ppw-arena-pulse-lab.vercel.app/meridian.html) · [Watch the eight-second intro](preview/public/media/intro.mp4) · [Full-size stills](renders/) · [Editable scene](studio/Meridian.blend) · [Animated scene](studio/Travelling.blend)
 
 ![The Meridian from the house camera](preview/public/media/House.webp)
 
