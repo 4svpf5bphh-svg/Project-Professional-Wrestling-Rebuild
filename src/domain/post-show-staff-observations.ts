@@ -18,8 +18,7 @@ export function postShowStaffObservations(show:CompletedShowView):PostShowStaffO
  if(injured){
   const names=[...new Set(injured.fallout!.injuries.map(x=>x.personName))];
   add("injury",injured,"Medical comes first",
-   injured.headline+" recorded "+names.join(", ")+
-   (names.length===1?" with an injury.":" with injuries.")+
+   names.join(", ")+" came out of "+injured.headline+" hurt."+
    " Check current clearance before planning another match.");
  }
  const runLong=matches.map(entry=>({
@@ -36,26 +35,26 @@ export function postShowStaffObservations(show:CompletedShowView):PostShowStaffO
   e.fallout.executionQuality<55).sort((a,b)=>
    a.fallout!.executionQuality!-b.fallout!.executionQuality!||a.position-b.position)[0];
  if(rough)add("execution",rough,"The match execution needs attention",
-  pairing(rough)+" recorded an execution concern. Consider a clearer match structure "+
+  pairing(rough)+" got sloppy in places. Consider a clearer match structure "+
   "before revisiting that pairing.");
  const difficult=[...matches].filter(e=>typeof e.fallout?.chemistryModifier==="number"&&
   e.fallout.chemistryModifier<=-3).sort((a,b)=>
    a.fallout!.chemistryModifier!-b.fallout!.chemistryModifier!||a.position-b.position)[0];
  if(difficult)add("chemistry",difficult,"The pairing didn't click",
-  pairing(difficult)+" recorded a negative chemistry signal. A different role or opponent "+
-  "may serve the programme better than immediately repeating the match.");
+  pairing(difficult)+" never found a rhythm together. A different role or opponent "+
+  "may serve the rivalry better than immediately repeating the match.");
  const repetitive=matches.find(e=>e.fallout?.programmeSignal==="PROGRAMME_REPETITION"||
   e.fallout?.programmeSignal==="COOL_PROGRAMME");
  if(repetitive)add("rivalry",repetitive,"The rivalry needs a different beat",
-  repetitive.headline+" carried a certified "+
-  (repetitive.fallout?.programmeSignal==="PROGRAMME_REPETITION"?"repetition":"cooling")+
-  " signal. Revisit the story in Programmes before booking the same confrontation.");
+  repetitive.headline+(repetitive.fallout?.programmeSignal==="PROGRAMME_REPETITION"?
+   " felt like something the crowd had seen before.":" didn't get the reaction it used to.")+
+  " Revisit the story in Rivalries before booking the same confrontation.");
  const standout=[...matches].filter(e=>typeof e.fallout?.ratingStars==="number"&&
   Number.isFinite(e.fallout.ratingStars)&&e.fallout.ratingStars>=4)
   .sort((a,b)=>b.fallout!.ratingStars!-a.fallout!.ratingStars!||
    a.position-b.position)[0];
  if(standout)add("standout",standout,"One to build on",
-  standout.headline+" earned "+standout.fallout!.ratingStars!.toFixed(2)+
-  " stars. Give the follow-up its own reason to happen rather than running a copy.");
+  standout.headline+" was one of the best things on the show."+
+  " Give the follow-up its own reason to happen rather than running a copy.");
  return observations.slice(0,3);
 }
