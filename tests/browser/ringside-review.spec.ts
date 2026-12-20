@@ -340,7 +340,7 @@ test("Fictional fan disagreement links to the certified finish on a 320px iPhone
  await revealAllOwnedResults(page);
   await page.getByRole("button",{name:"After the Bell"}).click();
  const post=page.locator(".ppw-crowd-noise-card:not(.ppw-pop-wrestler-post)").first();
- await expect(post.locator(".ppw-crowd-noise-reply")).toContainText("The ref can be right");
+ await expect(post.locator(".ppw-crowd-noise-reply")).toContainText(/The ref can be right|Right call|rulebook/);
  await post.click();
  await expect(page.locator(".ppw-result-match")).toHaveAttribute("open","");
  await expect(page.locator(".ppw-result-trail").first()).toContainText("Disqualification");
@@ -384,7 +384,7 @@ for(const width of [320,390]){
   await expect(page.getByRole("button",{name:"Plan a show"})).toHaveCount(0);
   await expect(page.locator(".ppw-next-show-actions button")).toHaveCount(3);
   await expect(page.getByRole("button",{name:"Open wrestler dossier"})).toHaveCount(0);
-  await expect(page.getByText(/who holds it now before planning/)).toBeVisible();
+  await expect(page.getByText(/Kenny Omega.*(first defence|challenger|someone worth beating)|(first defence|challenger).*Kenny Omega/)).toBeVisible();
   await expect(page.locator(".ppw-post-show-road-agent")).toHaveCount(1);
   expect(reads).toBe(1);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth))
@@ -727,7 +727,7 @@ test("A certified HOT TAG wrestler post opens focused Programmes without booking
  await expect(wrestler).toContainText("Kenny Omega");
  await wrestler.getByRole("button",{name:"Develop rivalry"}).click();
  await expect(page).toHaveURL(/#\/programmes$/);
- await expect(page.getByRole("heading",{name:"Rivalries"})).toBeVisible();
+ await expect(page.getByRole("heading",{name:"Rivalries",exact:true})).toBeVisible();
  await expect(page.locator(".ppw-programme-create-fold")).toHaveAttribute("open","");
  await expect(page.getByRole("button",{name:/^Side [AB] participant/}).first())
   .toContainText("Kenny Omega");

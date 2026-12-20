@@ -64,7 +64,7 @@ for(const width of [320,390]){
   expect(staffLayout.inside).toBe(true);
   expect(staffLayout.textFits).toBe(true);
   await openDisclosure(page,".ppw-backstage-secondary");
-  await page.getByRole("button",{name:"Rivalries"}).click();
+  await page.getByRole("button",{name:"Rivalries",exact:true}).click();
   await expect(page.locator('.ppw-backstage-world-contact[data-story-chapter="true"]'))
    .toHaveCount(2);
   await expect(page.locator(".ppw-backstage-contact")).toHaveCount(2);
@@ -176,7 +176,7 @@ for(const width of [320,390]){
   });
   await page.goto("/#/backstage");
   await openDisclosure(page,".ppw-backstage-secondary");
-  await page.getByRole("button",{name:"Rivalries"}).click();
+  await page.getByRole("button",{name:"Rivalries",exact:true}).click();
   await page.getByRole("button",{name:/About that chapter/}).click();
   const thread=page.getByLabel("Message from Character B");
   await expect(thread.getByRole("button",{name:"Try a different approach"})).toBeVisible();

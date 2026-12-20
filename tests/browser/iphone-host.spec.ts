@@ -1213,7 +1213,7 @@ test("Programme casting opens the universal wrestler dossier without erasing its
     recent:[],singlesTitles:[]}:{}});
  });
  await page.goto("/#/programmes");
- await expect(page.getByRole("heading",{name:"Rivalries"})).toBeVisible();
+ await expect(page.getByRole("heading",{name:"Rivalries",exact:true})).toBeVisible();
  await expect(page.getByRole("button",{name:"Open Alice's wrestler dossier"})).toBeVisible();
  expect(calls.filter(x=>x==="wrestlerProfile")).toHaveLength(0);
  await page.getByText("New rivalry",{exact:true}).click();
