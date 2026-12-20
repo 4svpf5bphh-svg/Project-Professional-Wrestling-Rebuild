@@ -71,7 +71,7 @@ test("Staff Meeting discusses a named verified feud with one factual agenda, no 
  const briefs=page.locator(".ppw-staff-meeting-brief");
  await briefs.first().locator("summary").click();
  await expect(briefs.first()).toContainText("previous recorded match went to Matt Riddle");
- await expect(briefs.first().getByRole("button",{name:"Review programmes"})).toBeVisible();
+ await expect(briefs.first().getByRole("button",{name:"Review rivalries"})).toBeVisible();
  await expect(page.locator(".ppw-staff-dialogue")).toHaveCount(0);
  expect(reads).toBe(1);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth))

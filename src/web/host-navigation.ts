@@ -38,7 +38,7 @@ export const HOST_SECTIONS=[
  {id:"world-moments",label:"World Moments",glyph:"✦"},
  {id:"calendar",label:"Calendar",glyph:"▦"},
  {id:"results",label:"Results",glyph:"R"},
- {id:"programmes",label:"Programmes",glyph:"⚑"},
+ {id:"programmes",label:"Rivalries",glyph:"⚑"},
  {id:"championships",label:"My Champions",glyph:"♛"},
  {id:"tournaments",label:"Tournaments",glyph:"🏆"},
  {id:"teams",label:"Tag Teams",glyph:"♧"},
@@ -92,7 +92,7 @@ interface HostMenuGroup{label:string;icon:string;destinations:readonly [HostSect
 export const HOST_MORE_GROUPS:readonly HostMenuGroup[]=[
  {label:"Show week",icon:"◫",destinations:[
   ["planner","Planner"],["gorilla","Gorilla Position"],["backstage","Backstage"],["results","Show Results"],["calendar","Calendar"],
-  ["programmes","Programmes"],["staff","Staff Office"]]},
+  ["programmes","Rivalries"],["staff","Staff Office"]]},
  {label:"Business",icon:"$",destinations:[
   ["business","Business overview"],["finances","Finances & Accounts"],["commercials","Deals & Markets"],
   ["business-standing","Standing & Board"]]},

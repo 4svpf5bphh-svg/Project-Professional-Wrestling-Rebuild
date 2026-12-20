@@ -130,7 +130,7 @@ export function livingWrestlerMotivation(i:LivingMotivationInput):LivingMotivati
  if(direction?.kind==="RIVALRY_PITCH")
   return make("RIVALRY_FOLLOW_THROUGH",
    "Plan the rivalry with "+direction.relatedName,
-   "You agreed to explore their verified rivalry pitch. "+
+   "You agreed to explore their rivalry pitch. "+
    "A real programme with "+direction.relatedName+" has not been recorded yet.",
    "BACKSTAGE","PROGRAMMES");
  if(direction?.kind==="MENTORSHIP_PITCH")

@@ -227,7 +227,7 @@ export function mountGorillaDesk(root:HTMLElement,port:GorillaDeskPort){
      ["LET_CROWD_BREATHE","Let the crowd's big moment breathe"]
     ],current.crowdChoice,
     v=>edit(match.matchId,{crowdChoice:v}),disabled||current.protectScript),
-    select<GorillaTimingDirective>("Verified major timing overrun",[
+    select<GorillaTimingDirective>("Major timing overrun",[
      ["DELEGATE","Use the standing instruction"],
      ["PROTECT_SCRIPT","Preserve all transitions"],
      ["TIGHTEN_TRANSITIONS","Tighten only unscripted transitions"]

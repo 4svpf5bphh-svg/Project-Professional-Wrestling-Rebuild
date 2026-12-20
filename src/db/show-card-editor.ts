@@ -1136,7 +1136,7 @@ export function cardWriter(input:SaveCardEditorInput,mode:"PLAYER"|"PREVIEW"|"LO
      const restricted=active?.kind==="LAST_CHANCE"&&!m.payload.championshipContest&&
       m.payload.participants.some(p=>p.personId===active.personId);
      if(storyOverride!==(restricted?active!.id:undefined))
-      throw Error("Review the last chance. An early title rematch costs one point of promotion trust once certified.");
+      throw Error("Review the last chance. An early title rematch costs one point of promotion trust once it airs.");
      const ruleError=championshipRuleError(title.heritage_rule,m.payload);
      if(ruleError)throw new Error(ruleError);
      const kind=m.payload.championshipContest;

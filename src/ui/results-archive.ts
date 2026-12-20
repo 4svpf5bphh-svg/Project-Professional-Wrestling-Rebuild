@@ -27,7 +27,7 @@ export async function mountResultsArchive(root:HTMLElement,port:ArchivePort){
   back.type="button";back.onclick=port.back;heading.append(back);
  }
  heading.classList.add("ppw-v22-ringside-top","ppw-v22-tape-top");
- const copy=el("div","");copy.append(el("span","ppw-eyebrow","PPW / BROADCAST CENTRE"),el("h1","","THE TAPE LIBRARY"),el("p","ppw-muted","Your certified shows. Revisit every chapter."));heading.append(copy);
+ const copy=el("div","");copy.append(el("span","ppw-eyebrow","PPW / BROADCAST CENTRE"),el("h1","","THE TAPE LIBRARY"),el("p","ppw-muted","Your shows. Revisit every chapter."));heading.append(copy);
  const list=el("div","ppw-archive-list");
  const status=el("p","ppw-muted","");
  const more=el("button","ppw-archive-more","Load older shows") as HTMLButtonElement;

@@ -74,7 +74,7 @@ for(const width of [320,390]){
   expect(calls.filter(c=>c==="startProgramme")).toHaveLength(0);
   await link.click();
   await expect.poll(()=>page.evaluate(()=>location.hash)).toBe("#/programmes");
-  await expect(page.getByRole("heading",{name:"Programmes"})).toBeVisible();
+  await expect(page.getByRole("heading",{name:"Rivalries"})).toBeVisible();
   const create=page.locator(".ppw-programme-create-fold");
   await expect(create).toHaveAttribute("open","");
   const sides=create.getByRole("button",{name:/^Side [AB] participant/});

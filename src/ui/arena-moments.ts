@@ -7,8 +7,8 @@ export const bands = [
   [20, "WHAT?!", "#d3afff"],
   [35, "WEAK POP", "#89b4eb"],
   [50, "GOOD POP", "#59d9b2"],
-  [70, "HOT!", "#ffaf62"],
-  [85, "MASSIVE POP!", "#ff7768"],
+  [72, "HOT!", "#ffaf62"],
+  [90, "MASSIVE POP!", "#ff7768"],
   [97, "MEGA POP!", "#ffda73"],
 ] as const;
 export function reaction(score:number, reason?:string) {
@@ -18,9 +18,9 @@ export function reaction(score:number, reason?:string) {
   return {
     level,
     phrase: heat
-      ? score >= 85
+      ? score >= 90
         ? "NUCLEAR HEAT!"
-        : score >= 70
+        : score >= 72
           ? "LOUD BOOS!"
           : "HEEL HEAT"
       : bands[level][1],

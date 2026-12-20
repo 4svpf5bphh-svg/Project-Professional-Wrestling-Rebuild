@@ -125,7 +125,7 @@ for(const width of [320,390])test(`Phase 47 ${width}px private request outcomes 
  await expect(page.locator(".ppw-backstage-chapter")).toHaveAttribute(
   "data-commitment-stage","EXCUSED");
  await expect(page.locator(".ppw-backstage-chapter")).toContainText("certified injury");
- await expect(page.locator(".ppw-backstage-chapter")).toContainText("No trust penalty");
+ await expect(page.locator(".ppw-backstage-chapter")).toContainText(/They understand|wasn.t your fault/);
  await page.getByRole("button",{name:"Back to messages"}).click();
  await open("Delta");
  await expect(page.locator(".ppw-backstage-chapter")).toHaveAttribute(
@@ -165,7 +165,7 @@ for(const width of [320,390])test(`Phase 47 ${width}px private request outcomes 
  await page.goto("/#/staff");
  await frank.locator("summary").click();
  await frank.getByRole("button",{name:"Open conversation"}).click();
- await page.getByRole("button",{name:"Review programme"}).first().click();
+ await page.getByRole("button",{name:"Review rivalry"}).first().click();
  await expect(page.locator('.ppw-programme-switch[aria-pressed="true"]')).toContainText("Current chapter");
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
  expect(methods).not.toContain("saveCard");

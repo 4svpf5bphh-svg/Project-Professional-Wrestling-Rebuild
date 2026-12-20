@@ -17,7 +17,7 @@ export function storyBlueprintAngleStarter(slotId:string,beat:StoryBlueprintBeat
  if(!anglePurposesFor(beat.kind).includes(beat.purpose))
   throw new Error("That story intention is not valid for this scene");
  if(programmeId!==null&&(!programmeId.trim()||programmeId.length>200))
-  throw new Error("Choose an existing Programme");
+  throw new Error("Choose an existing rivalry");
  const initial=newEditorSegment(slotId,beat.kind);
  const scene={...initialAngleScene(beat.kind),purpose:beat.purpose};
  if(!isAngleScene(scene,beat.kind)||!initial.creativeBeat||

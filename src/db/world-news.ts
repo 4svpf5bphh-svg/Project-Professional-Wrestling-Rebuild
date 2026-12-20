@@ -56,6 +56,17 @@ export interface TournamentFinal extends Broadcast {
 /** Tournament winner headlines are based solely on certified completed facts.
  * A yearly tradition requires completed editions in three consecutive seasons.
  */
+/** Wire headlines describe the match in words; the star figure stays in the
+ * article body, where readers expect the reporter's rating. */
+function matchHeadlineQuality(stars:number,seed:string){
+ let hash=2166136261;
+ for(const c of seed){hash^=c.charCodeAt(0);hash=Math.imul(hash,16777619);}
+ const pick=(lines:readonly string[])=>lines[(hash>>>0)%lines.length]!;
+ return stars>=4.5?pick(["an instant classic","a match of the year contender","a show-stealer"]):
+  stars>=4?pick(["a standout bout","a hard-hitting main-card battle","a crowd-pleasing war"]):
+  stars>=3?pick(["a hard-fought bout","a solid contest","a gritty battle"]):
+  pick(["a scrappy encounter","an untidy bout","a rough night's work"]);
+}
 export function composeTournamentVictory(final:TournamentFinal){
  const years=[...new Set(final.series_years)].filter(y=>
   Number.isSafeInteger(y)&&y>=1);
@@ -77,7 +88,7 @@ export function composeTournamentVictory(final:TournamentFinal){
    (consecutive?" The tournament has now been contested in three consecutive World seasons.":
     editions>1?" Another completed chapter in the tournament's history.":"")+
    (validRating?" The final earned "+Number(final.final_rating_stars).toFixed(2)+
-    " verified stars.":"")
+    " stars.":"")
  };
 }
 export interface WeeklyAward{
@@ -331,7 +342,7 @@ export function composeWorldNews(bouts:readonly Bout[],angles:readonly Angle[],
   const matchTitle=prop?"A foreign object decides "+opposition:
    dq?opposition+" ends in disqualification":
    prospect?prospect+" in the spotlight at "+s.show_name:
-   winner&&s.rating_stars!==null?winner+" wins a "+Number(s.rating_stars).toFixed(2)+"-star bout at "+s.show_name:
+   winner&&s.rating_stars!==null?winner+" wins "+matchHeadlineQuality(Number(s.rating_stars),s.show_id+":"+s.slot_id)+" at "+s.show_name:
    opposition+" delivers at "+s.show_name;
   const replay=s.replay_moment;
   const replayLine=replay?narrateCertifiedMatchBeats({v:1,beats:[replay]},
@@ -696,7 +707,7 @@ export async function publishCertifiedWorldNews(tx:SqlRows,worldId:string,year:n
   key:"event:shared:"+show.show_id,desk:"OFFICIAL",certainty:"CONFIRMED",promotionId:show.promotion_id,
   promotionName:show.promotion_name+" & "+show.partner_name,showId:show.show_id,
   title:show.promotion_name+" and "+show.partner_name+" present "+show.show_name,
-  summary:"The two promotions co-promoted one certified premium event at "+show.show_name+".",
+  summary:"The two promotions co-promoted one premium event at "+show.show_name+".",
   sourceKind:"EVENT"
  } satisfies WorldNewsStory]:[]);
  const firstShow=shows[0];

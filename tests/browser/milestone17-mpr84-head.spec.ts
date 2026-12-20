@@ -111,7 +111,7 @@ test("signed Head Booker · preview, edit, discard, confirm and revoke",async({p
   await expect(btn("Let Syble book this show")).toBeDisabled();
   await btn("Ongoing delegation").click();
   const toggle=page.getByRole("checkbox",{name:/Syble books missing shows/});
-  const storyScope=page.getByRole("checkbox",{name:/Let Syble manage programmes/});
+  const storyScope=page.getByRole("checkbox",{name:/Let Syble manage rivalries/});
   await expect(btn("Showcase workrate")).toBeDisabled();
   await expect(toggle).not.toBeChecked();
   await expect(storyScope).toBeDisabled();

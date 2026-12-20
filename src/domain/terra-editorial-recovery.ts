@@ -134,7 +134,7 @@ function detailRule(error:unknown):RecapRule{
 function hasDecision(entry:ShowResultEntry,body:string){
  const text=ringsideDecisionText(body);
  switch(entry.outcome){
-  case "CLEAN_PIN":case "FLASH_PIN":return /\b(?:pinfall(?! attempt)|pinned|took the pin|pin gave [^.!?]{1,40} the win|three[- ]count|counted three|(?:cover|held|down|shoulders)[^.!?]{0,45}\bthree|win with a later cover)\b/i.test(text);
+  case "CLEAN_PIN":case "FLASH_PIN":return /\b(?:pinfall(?! attempt)|pinned|took the pin|(?:won|wins|winning|victory) (?:by|with|via) (?:a |an )?(?:sudden |quick |surprise |lightning )?(?:flash |small package |roll-?up |inside cradle )?pin|caught [^.!?]{1,40} in a (?:sudden |quick )?flash pin|pin gave [^.!?]{1,40} the win|three[- ]count|counted three|(?:cover|held|down|shoulders)[^.!?]{0,45}\bthree|win with a later cover)\b/i.test(text);
   case "SUBMISSION":return /\b(?:tapped(?: out)?|forced (?:a |the )?tap|submitted|by submission|submission victory)\b/i.test(text);
   case "RETRIEVAL":return /\b(?:retrieved|unhooked|(?:pulled|brought|took) down (?:the |his |her )?(?:championship|belt|title|prize|briefcase)|retrieval|unclipped)\b/i.test(text);
   case "DISQUALIFICATION":return /\b(?:disqualifi(?:ed|cation)|dq)\b/i.test(text);

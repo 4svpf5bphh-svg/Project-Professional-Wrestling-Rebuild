@@ -54,7 +54,7 @@ export function recommendProgrammeBlueprintBeat(input:ProgrammeBlueprintAdviceIn
  if(follow?.choice==="PLAN_RETALIATION"&&follow.nextAngleWeekIndex==null){
   const response=byKind(available,["ATTACK","CONFRONTATION","INTERRUPTION","CHALLENGE","PROMO","INTERVIEW"]);
   if(response)return choose(response,"RETALIATION",
-   "The booker chose retaliation after a certified match, but no later response has played out. This is one possible next scene.");
+   "The booker chose retaliation after a match, but no later response has played out. This is one possible next scene.");
  }
  if(follow?.choice==="PURSUE_REMATCH"&&follow.nextMatchWeekIndex==null){
   const challenge=byKind(available,["CHALLENGE","CONTRACT_SIGNING","INTERVIEW","PROMO","VIDEO_PACKAGE"]);
@@ -64,7 +64,7 @@ export function recommendProgrammeBlueprintBeat(input:ProgrammeBlueprintAdviceIn
  if(input.crowdTrend?.direction==="COOLING"){
   const clarify=byKind(available,["INTERVIEW","PROMO","VIDEO_PACKAGE","CONFRONTATION"]);
   if(clarify)return choose(clarify,"COOLING",
-   "Crowd response fell between certified show weeks. Give the audience a clear new reason to care before escalating.");
+   "Crowd response fell between show weeks. Give the audience a clear new reason to care before escalating.");
  }
  if(input.repetition>=55){
   const variety=byKind(available,["VIDEO_PACKAGE","INTERVIEW","PROMO","CHALLENGE"]);
@@ -79,16 +79,16 @@ export function recommendProgrammeBlueprintBeat(input:ProgrammeBlueprintAdviceIn
  if(input.latestChapter?.kind==="MATCH"&&input.latestChapter.winnerSide===null){
   const unresolved=byKind(available,["CHALLENGE","CONFRONTATION","INTERVIEW","PROMO"]);
   if(unresolved)return choose(unresolved,"UNRESOLVED",
-   "The latest certified match had no recorded winning side. Give the unresolved contest a clearer next objective.");
+   "The latest match had no recorded winning side. Give the unresolved contest a clearer next objective.");
  }
  if(input.latestChapter?.kind==="SEGMENT"&&input.latestChapter.segmentKind){
   const fresh=available.find(b=>b.kind!==input.latestChapter?.segmentKind);
   if(fresh&&fresh.id!==available[0]?.id)
    return choose(fresh,"VARIETY",
-    "The latest certified chapter already used this scene format. Vary the next presentation if it suits your story.");
+    "The latest chapter already used this scene format. Vary the next presentation if it suits your story.");
  }
  return choose(available[0]!,progress.played>0?"PROGRESS":"OPENING",
   progress.played>0?
   "A recorded chapter has advanced your story. This is the next unused idea, not a required sequence.":
-  "Start with this optional scene, or choose any other beat. Only actual certified shows earn story progress.");
+  "Start with this optional scene, or choose any other beat. Only actual shows earn story progress.");
 }

@@ -56,12 +56,12 @@ test("Staff Office keeps named consultation separate from the factual agenda, an
  expect(consultations).toBe(1);
  await page.getByRole("button",{name:"Check staff views"}).click();
  await expect(page.getByText(/Staff views are unavailable/)).toBeVisible();
- await expect(notes.first().getByRole("button",{name:"Review programmes"})).toBeVisible();
+ await expect(notes.first().getByRole("button",{name:"Review rivalries"})).toBeVisible();
  await page.getByRole("button",{name:"Ask for staff views"}).click();
  await expect(notes.first().locator(".ppw-staff-consultation-note")).toContainText("fresh question");
  await expect(notes.first().locator(".ppw-staff-consultation-note")).toContainText("Emilia Fox");
  await expect(notes.first().locator(".ppw-staff-meeting-recommendation")).toHaveCount(1);
- await expect(notes.first().getByRole("button",{name:"Review programmes"})).toHaveCount(1);
+ await expect(notes.first().getByRole("button",{name:"Review rivalries"})).toHaveCount(1);
  const nav=page.getByRole("navigation",{name:"Staff Office sections"});
  await nav.getByRole("button",{name:"My Staff"}).click();
  await nav.getByRole("button",{name:"Staff Meeting"}).click();

@@ -37,5 +37,5 @@ export function describeProgrammeChapter(
   parts.push("decision: "+words(beat.stableDecision));
  if(beat.angleOutcome&&beat.angleOutcome!=="HAPPENS")
   parts.push("on-screen outcome: "+words(beat.angleOutcome));
- return {headline:type,detail:parts.length?parts.join(" · "):"Recorded on-screen chapter",kind:"ANGLE"};
+ return {headline:type,detail:parts.length?parts.join(" · "):"On-screen chapter",kind:"ANGLE"};
 }

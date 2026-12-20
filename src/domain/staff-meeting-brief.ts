@@ -50,7 +50,7 @@ export const STAFF_PURPOSE:Record<StaffRole,{
   boundary:"Cannot declare an injured wrestler cleared or remove an actual injury."},
  CREATIVE:{responsibility:"Storylines, characters and on-screen chapters",
   effect:"Reviews aired storyline progress, lifts segment delivery and warns about repetition.",
-  boundary:"A suggested turn, alliance or payoff is not a booked or certified event."},
+  boundary:"A suggested turn, alliance or payoff is not a booked or aired event."},
  COMMENTATOR:{responsibility:"Broadcast booth and continuity (up to 2 seats)",
   effect:"Helps live presentation (a two-person booth at Global adds duo polish) and continuity.",
   boundary:"Does not invent a rivalry, announce a title change or change match outcomes."},

@@ -102,7 +102,7 @@ export async function readBackstagePromiseBook(pool:TransactionPool,scope:{
    row.status==="PROMISED"?"OUTSTANDING":row.status==="ACTIVATED"?"FULFILLED":row.status;
   const detail=story?(open?(row.decision==="LAST_CHANCE"?
    "Keep the challenger out of this title match. Overriding costs one promotion trust point after certification.":
-   "Give the challenger another shot during this reign. Only a certified title match counts."):
+   "Give the challenger another shot during this reign. Only a title match counts."):
    (row.assessment==="REIGN_ENDED"?"Reign ended":row.assessment==="NO_ELIGIBLE_SHOW"?"No eligible show":
     row.assessment==="CERTIFIED_REMATCH"?"Certified rematch":"Window ended")+" · promotion trust "+
     (row.trust_delta>0?"+":"")+row.trust_delta):booking?.detail??(renewal?

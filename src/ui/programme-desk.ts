@@ -110,7 +110,7 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
    }
    view=await port.load();success=result;refsA=[null];refsB=[null];
    newFormat="RIVALRY";titleId=null;pendingStart=null;
-  }catch(e){error=e instanceof Error?e.message:"Programme change failed";}
+  }catch(e){error=e instanceof Error?e.message:"Rivalry change failed";}
   finally{working=false;render();}
  }
  async function saveDirection(programmeId:string,showId:string,slotId:string,
@@ -200,7 +200,7 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
     view?.programmes.some(p=>p.programmeId===selectedArchiveId&&
      (p.programmeFormat??"RIVALRY")!=="RIVALRY")?
      "Story retrospective":"Rivalry retrospective"):
-    archiveView?"Past stories":"Programmes"));
+    archiveView?"Past stories":"Rivalries"));
   if(!selectedArchiveId){
    const heading=header.querySelector("h1")!;
    const banner=element("section","ppw-v22-programme-brand");
@@ -221,7 +221,7 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
     });
   }
   const active=view.programmes.filter(p=>p.status==="ACTIVE");
-  if(!selectedArchiveId){const tabs=element("nav","ppw-v22-programme-tabs");tabs.setAttribute("aria-label","Programme status");for(const [key,label] of [["ACTIVE","Active"],["COMPLETED","Completed"],["ALL","All"]] as const){const b=button(label,()=>{archiveView=key==="COMPLETED";showAllProgrammes=key==="ALL";selectedArchiveId=null;render();},working);b.setAttribute("aria-pressed",String(key===(archiveView?"COMPLETED":showAllProgrammes?"ALL":"ACTIVE")));tabs.append(b);}root.append(tabs);}
+  if(!selectedArchiveId){const tabs=element("nav","ppw-v22-programme-tabs");tabs.setAttribute("aria-label","Rivalry status");for(const [key,label] of [["ACTIVE","Active"],["COMPLETED","Completed"],["ALL","All"]] as const){const b=button(label,()=>{archiveView=key==="COMPLETED";showAllProgrammes=key==="ALL";selectedArchiveId=null;render();},working);b.setAttribute("aria-pressed",String(key===(archiveView?"COMPLETED":showAllProgrammes?"ALL":"ACTIVE")));tabs.append(b);}root.append(tabs);}
   // A dossier route selects the wrestler's real feud, including team
   // participation, rather than displaying the first unrelated programme.
   if(focusProgrammeId&&!focusResolved){
@@ -279,12 +279,12 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
   }
   if(focusWarning&&!focusPersonId)list.append(element("p","ppw-alert ppw-error",focusWarning));
    const rivalryOnly=active.every(p=>storyKind(p)==="RIVALRY");
-  const listHead=element("div","ppw-v22-programme-listhead");const listTitle=element("h2","","Your programmes");listTitle.setAttribute("aria-label",(rivalryOnly?"Active rivalries":"Active stories")+" · "+active.length);listHead.append(listTitle,element("small","",active.length+" active"));list.append(listHead);
+  const listHead=element("div","ppw-v22-programme-listhead");const listTitle=element("h2","","Your rivalries");listTitle.setAttribute("aria-label",(rivalryOnly?"Active rivalries":"Active stories")+" · "+active.length);listHead.append(listTitle,element("small","",active.length+" active"));list.append(listHead);
   if(!active.some(p=>p.programmeId===selectedProgrammeId))
    selectedProgrammeId=active[0]?.programmeId??null;
   // One-tap feud navigation, not four complete rivalry dossiers stacked.
   const overview=element("nav","ppw-programme-switcher");
-  overview.setAttribute("aria-label","Choose a Programme to manage");
+  overview.setAttribute("aria-label","Choose a rivalry to manage");
   for(const item of active){
    const name=storyLabel(item);
    const planned=item.plannedActivity?.[0];
@@ -310,7 +310,7 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
     if(index===1&&storyKind(item)==="RIVALRY")duel.append(element("span","ppw-v22-programme-vs","VS"));
     const group=element("span","ppw-v22-programme-member");group.append(face(member.name,member.kind==="PERSON"?member.refId:null),element("strong","",member.name));duel.append(group);
    }
-   pick.append(identity.querySelector("small")!,identity.querySelector("strong")!,duel,heat,element("span","ppw-programme-switch-sub",note),element("span","ppw-v22-programme-open","Open programme ›"));
+   pick.append(identity.querySelector("small")!,identity.querySelector("strong")!,duel,heat,element("span","ppw-programme-switch-sub",note),element("span","ppw-v22-programme-open","Open rivalry ›"));
    pick.setAttribute("aria-pressed",String(item.programmeId===selectedProgrammeId));
    pick.setAttribute("aria-label","Manage "+name);
    overview.append(pick);
@@ -367,7 +367,7 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
     row.append(element("strong","",
      "Crowd connection · "+crowdTrend.latestCrowd+"/100"));
     const trajectory=crowdTrend.delta===null?
-     "First certified show · More weeks needed for a trend":
+     "First show · More weeks needed for a trend":
      crowdTrend.direction==="RISING"?
       "Getting over · +"+crowdTrend.delta+" vs previous recorded week":
      crowdTrend.direction==="COOLING"?
@@ -375,7 +375,7 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
       "Holding steady · "+(crowdTrend.delta>0?"+":"")+
        crowdTrend.delta+" vs previous recorded week";
     row.append(element("span","",trajectory));
-    row.title="Certified crowd response grouped by show week, separate from rivalry heat";
+    row.title="Crowd response grouped by show week, separate from rivalry heat";
     glance.append(row);
    }
    if(p.story)glance.append(element("p","ppw-booking-hint",storySummary(p.story)));
@@ -437,7 +437,7 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
      note.append(element("small","ppw-programme-eyebrow","BACKSTAGE · YOUR NEXT CHAPTER"),
       element("strong","",STORY_FOLLOW_UPS[chosen.choice].label),
       element("p","",brief.direction),
-      element("small","","Based on certified Year "+
+      element("small","","Based on Year "+
        (Math.floor(chosen.sourceWeekIndex/52)+1)+" · Week "+
        (chosen.sourceWeekIndex%52+1)+". This is direction, not a booked event."));
      glance.append(note);
@@ -448,7 +448,7 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
    const story=element("section","ppw-programme-creative-intent");
    story.append(element("span","ppw-programme-eyebrow","YOUR STORY DIRECTION"),
     element("h3","","What is this story really about?"),
-    element("p","ppw-muted","Pick a familiar wrestling story, then make it your own. Only booked and certified moments change the World."));
+    element("p","ppw-muted","Pick a familiar wrestling story, then make it your own. Only moments that air change the World."));
    const draft=storyDrafts.get(p.programmeId)??{
     ...(p.creativeIntent??defaultProgrammeCreativeIntent())};
    storyDrafts.set(p.programmeId,draft);
@@ -518,8 +518,8 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
      storyDrafts.delete(p.programmeId);
      void run(()=>port.saveCreativeIntent({requestId:crypto.randomUUID(),
       expectedRevision:view!.worldRevision,programmeId:p.programmeId,creativeIntent:null}),
-      p.creativeIntent?.followUp?"Story notes cleared; your certified Backstage decision remains on record.":
-       "Story direction cleared. Booked and certified history stays intact.");
+      p.creativeIntent?.followUp?"Story notes cleared; your Backstage decision remains on record.":
+       "Story direction cleared. Aired history stays intact.");
     },working));
    }else story.append(element("p","ppw-muted",
     "Creative changes reopen with the next booking window."));
@@ -566,8 +566,8 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
       existing.payoff.replaceAll("_"," ").toLowerCase()+
       (existing.resolvedWeekIndex===null?
        (storyKind(p)==="RIVALRY"?" · This rivalry":" · This story")+
-        " remains active until the booked scene is certified.":
-       " · Certified and included in your story history.")));
+        " remains active until the booked scene airs.":
+       " · Aired and included in your story history.")));
     if(existing.resolvedWeekIndex===null&&!chosen)
      payoffPanel.append(element("p","ppw-programme-finale-warning",
       "The selected chapter is no longer booked in your next six weeks. Choose another, or remove this finale plan."));
@@ -647,7 +647,7 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
     const history=document.createElement("details");
     history.className="ppw-programme-history-timeline";
     history.open=true;
-    history.append(element("summary","","Story timeline · "+p.recentActivity.length+" certified chapters"));
+    history.append(element("summary","","Story timeline · "+p.recentActivity.length+" chapters"));
     const entries=element("div","ppw-programme-timeline");
     for(const activity of p.recentActivity){
      const year=Math.floor(activity.weekIndex/52)+1;
@@ -897,7 +897,7 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
    retire.append(element("summary","","Close without an on-screen payoff"));
    retire.append(element("p","ppw-muted",
     "This archives the story immediately without a final match or scene. For a satisfying ending, plan an on-screen finale instead."));
-   retire.append(button("End programme",()=>{
+   retire.append(button("End rivalry",()=>{
     void run(()=>port.end({requestId:crypto.randomUUID(),
      expectedRevision:view!.worldRevision,programmeId:p.programmeId}),
      "Story concluded");
@@ -921,7 +921,7 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
    list.append(panel);
   }
   if(!active.length)list.append(element("p","ppw-muted",
-   view.canEdit?"No active programmes. Start a story below.":"No active programmes."));
+   view.canEdit?"No active rivalries. Start a story below.":"No active rivalries."));
   if(!archiveView)root.append(list);
   if(view.canEdit&&!archiveView){
    const creation=element("section","ppw-programme-create");
@@ -930,7 +930,7 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
      "Choose the cast and type of story. Only genuine booked chapters affect the World."));
    const formats=element("div","ppw-programme-format-choices");
    formats.setAttribute("role","group");
-   formats.setAttribute("aria-label","Programme story format");
+   formats.setAttribute("aria-label","Rivalry story");
    for(const format of Object.keys(PROGRAMME_FORMATS) as ProgrammeFormat[]){
     const spec=PROGRAMME_FORMATS[format];
     const choose=button(spec.label,()=>{
@@ -976,7 +976,7 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
    createDetails.ontoggle=()=>{
     if(createDetails.isConnected)creationOpen=createDetails.open;
    };
-   const title=element("summary","","New programme");title.setAttribute("aria-label","+ Start a new "+(newFormat==="RIVALRY"?"rivalry":"story"));
+   const title=element("summary","","New rivalry");title.setAttribute("aria-label","+ Start a new "+(newFormat==="RIVALRY"?"rivalry":"story"));
    // Record the open state before a selection re-renders the creation form.
    // Native details.toggle is asynchronous and may not fire until after the
    // original element has been detached on the first roster selection.
@@ -1073,7 +1073,7 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
      storyKind(p)==="RIVALRY"?
       aName+" "+p.sideAWins+" — "+p.sideBWins+" "+bName+
       (p.draws?" · "+p.draws+" draw"+(p.draws===1?"":"s"):""):
-      storyLabel(p)+" · "+p.activityCount+" certified chapters"),
+      storyLabel(p)+" · "+p.activityCount+" chapters"),
      element("p","ppw-programme-archive-beats",
       p.matchCount+" in-ring "+(p.matchCount===1?"meeting":"meetings")+
       " · "+p.segmentCount+" on-screen "+(p.segmentCount===1?"chapter":"chapters")));

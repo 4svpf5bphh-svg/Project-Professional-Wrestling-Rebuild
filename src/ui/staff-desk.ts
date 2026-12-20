@@ -227,7 +227,7 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort,initialPane:Staff
    gorilla.append(el("span","ppw-staff-kicker","GORILLA POSITION"),
     el("h2","","Showtime instructions"),
     el("p","ppw-staff-muted",
-     "Choose your standing instruction before the one World Lock. Your Road Agent can respond to verified crowd, medical or timing incidents; scripted winners and finishes never change."));
+     "Choose your standing instruction before the one World Lock. Your Road Agent can respond to crowd, medical or timing incidents; scripted winners and finishes never change."));
    const choices=el("div","ppw-gorilla-choices");
    choices.setAttribute("role","group");
    choices.setAttribute("aria-label","Gorilla standing policy");
@@ -370,7 +370,7 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort,initialPane:Staff
      " · RELIABILITY "+candidate.reliability),
     el("small","","ASKING "+money(candidate.weeklySalary)+"/week"));
    if(candidate.formerWrestlerId)identity.append(el("small","",
-    "FORMER WRESTLER · "+(candidate.careerNote??"Verified career experience")));
+    "FORMER WRESTLER · "+(candidate.careerNote??"Career experience")));
    if(former)identity.append(el("small","",
     "PREVIOUSLY: "+former.promotionName+" · staff career record"));
    const amount=salaryInput(candidate.staffId,candidate.weeklySalary);
@@ -408,11 +408,11 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort,initialPane:Staff
   }
   continuity.append(el("h2","","Show cover and delegation"),
    toggle(booker==="Your Right Hand"?"Right Hand books missing shows":booker+" books missing shows",
-    "At World Lock, "+bookerTitle+" books missing regular cards and planned PPVs as your Head Booker. Your cards, talent agreements and commitments take priority.",
+    "At World Lock, "+bookerTitle+" books any regular card or planned PPV you leave empty. Your cards, talent agreements and commitments take priority.",
     headBooker,v=>{headBooker=v;if(!v)headBookerProgrammes=false;},!view.canEdit||saving),
    el("strong","ppw-staff-booker-tones-label","Approach at World Lock"),tones,
-   toggle("Let "+bookerTitle+" manage programmes",
-    "On delegated cards, start new feuds and other stories, book their chapters and finish them when the story is ready. Your own programmes and planned finales stay under your control. A one-show preview creates no programme.",
+   toggle("Let "+bookerTitle+" manage rivalries",
+    "On delegated cards, start new feuds and other stories, book their chapters and finish them when the story is ready. Your own rivalries and planned finales stay under your control. A one-show preview creates no rivalry.",
     headBookerProgrammes,v=>{headBookerProgrammes=v;},!headBooker||!view.canEdit||saving),
    toggle("Emergency cover for an unfinished show",
     "Emergency singles cover when "+bookerTitle+" is not booking for you. Existing scripts stay intact.",
@@ -483,7 +483,7 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort,initialPane:Staff
   const actions={
    contracts:["Review contracts",port.openContracts],
    roster:["Review roster",port.openRoster],
-   programmes:["Review programmes",port.openProgrammes],
+   programmes:["Review rivalries",port.openProgrammes],
    gorilla:["Open Gorilla Position",port.openGorilla],
    market:["Browse Talent Market",port.openMarket],
    staff:["Review staff",()=>selectPane("TEAM")]
@@ -557,7 +557,7 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort,initialPane:Staff
    if(shared.kind==="CONTRACT"&&port.openContracts)actions.append(button("Review contract",
     ()=>port.openContracts?.(shared.personId)));
    const programmeId=shared.context.programmeId;
-   if(port.openProgrammes&&programmeId)actions.append(button("Review programme",
+   if(port.openProgrammes&&programmeId)actions.append(button("Review rivalry",
     ()=>port.openProgrammes?.(programmeId)));
    if(contributing.some(brief=>brief.target==="gorilla"))appendMeetingAction(actions,"gorilla");
    followUp.append(actions);
@@ -588,7 +588,7 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort,initialPane:Staff
    }
    subjects.set(subject,slot);
    const opinion=views.get(brief.role);
-   const topic=brief.agendaSubject==="FEATURED_PROGRAMME"?"Featured programme":
+   const topic=brief.agendaSubject==="FEATURED_PROGRAMME"?"Featured rivalry":
     brief.agendaSubject==="FATIGUE"?"Roster fatigue":roles(brief.role);
    caption.append(el("strong","",topic+(scout?" · "+brief.staffName:"")),
     el("small","ppw-staff-meeting-byline",brief.staffName?agendaLabels[brief.urgency]??"Review":"Vacant · no specialist employed"));
@@ -687,7 +687,7 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort,initialPane:Staff
    ECCENTRIC:"Brings unusual ideas and an unconventional approach."
   };
   if(member.formerWrestlerId)profile.append(el("p","",
-   "Former wrestler · "+(member.careerNote??"Verified career history")));
+   "Former wrestler · "+(member.careerNote??"Career history")));
   profile.append(el("p","",temperament[member.personality]),
    el("p","",roles(member.role)+" specialist · "+member.specialism));
   profile.append(staffAttributes([["Craft",member.craft],["People",member.people],

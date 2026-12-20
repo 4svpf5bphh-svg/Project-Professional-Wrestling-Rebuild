@@ -247,7 +247,7 @@ test("Home alerts open expiring agreements or pending offers directly without an
   .getByRole("button",{name:/Needs action/})).toHaveAttribute("aria-current","page");
  await expect(page.getByText(/Contracts closest to expiry/)).toBeVisible();
  await page.goto("/#/home");
- await expect(page.getByRole("button",{name:/RESULTS ARCHIVE|LATEST CERTIFIED SHOW/})).toBeVisible();
+ await expect(page.getByRole("button",{name:/RESULTS ARCHIVE|LATEST SHOW/})).toBeVisible();
  await expect(page.getByRole("button",{name:/Offers awaiting decisions/})).toHaveCount(0);
  expect(methods).toEqual(["overview","contracts","overview"]);
  await expect(page.getByRole("dialog",{name:"More"})).toBeHidden();
@@ -1213,10 +1213,10 @@ test("Programme casting opens the universal wrestler dossier without erasing its
     recent:[],singlesTitles:[]}:{}});
  });
  await page.goto("/#/programmes");
- await expect(page.getByRole("heading",{name:"Programmes"})).toBeVisible();
+ await expect(page.getByRole("heading",{name:"Rivalries"})).toBeVisible();
  await expect(page.getByRole("button",{name:"Open Alice's wrestler dossier"})).toBeVisible();
  expect(calls.filter(x=>x==="wrestlerProfile")).toHaveLength(0);
- await page.getByText("New programme",{exact:true}).click();
+ await page.getByText("New rivalry",{exact:true}).click();
  const selectors=page.getByRole("button",{name:/^Side [AB] participant/});
  await selectors.nth(0).click();
  await page.getByRole("dialog",{name:"Side A participant 1"}).getByRole("button",{name:"Alice",exact:true}).click();
@@ -2262,7 +2262,7 @@ for(const width of [320,390]){
     method==="wrestlerCareer"?career:{}});
   });
   await page.goto("/#/programmes");
-  await page.getByText("New programme",{exact:true}).click();
+  await page.getByText("New rivalry",{exact:true}).click();
  const selectors=page.getByRole("button",{name:/^Side [AB] participant/});
   await selectors.nth(0).click();
   await page.getByRole("dialog",{name:"Side A participant 1"}).getByRole("button",{name:"Alice",exact:true}).click();
@@ -2278,7 +2278,7 @@ for(const width of [320,390]){
   await expect(modal.getByRole("heading",{name:"The last five matches"})).toBeVisible();
   await expect(modal.locator(".ppw-career-form-chip")).toHaveText(["W","W","L","W","L"]);
   await expect(modal.getByText("3 wins · 2 losses in the last 5 completed matches")).toBeVisible();
-  await expect(modal.getByText("Won 2 consecutive verified matches")).toBeVisible();
+  await expect(modal.getByText("Won 2 consecutive matches")).toBeVisible();
   await expect(modal.getByText("Higher match ratings")).toBeVisible();
   await expect(modal.getByText(/latest four matches averaged 4.15★ against 3.45★/)).toBeVisible();
   await expect(modal.getByText(/Ratings describe bouts, not skill changes/)).toBeVisible();
@@ -2307,7 +2307,7 @@ test("320/390 Home gives certified broadcast and unanswered Backstage decisions 
  for(const width of [320,390]){
   await page.setViewportSize({width,height:844});
   await page.goto("/#/home");
-  await expect(page.getByRole("button",{name:/LATEST CERTIFIED SHOW · Ascension/})).toBeVisible();
+  await expect(page.getByRole("button",{name:/LATEST SHOW · Ascension/})).toBeVisible();
   await expect(page.locator(".ppw-home-certified-score")).toHaveCount(0);
   await expect(page.locator(".ppw-home-backstage-action"))
    .toContainText("needs your decision");

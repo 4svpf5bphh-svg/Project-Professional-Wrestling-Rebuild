@@ -247,8 +247,8 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
   if(!view||!port.setBoardMandate||boardBusy)return;
   const confirm=objective===null?"Withdraw mandate":"Accept mandate";
   const detail=objective===null?"Close this season’s mandate? You can choose a fresh one next year.":
-   objective==="AUDIENCE"?"Set a season target based on certified crowd response and recent show form?":
-    "Set a season target for weeks with a certified show, operating surplus and positive cash?";
+   objective==="AUDIENCE"?"Set a season target based on crowd response and recent show form?":
+    "Set a season target for weeks with a show, operating surplus and positive cash?";
   if(!await confirmAction(detail,{title:confirm+"?",confirm,destructive:objective===null}))return;
   if(boardBusy)return;
   boardBusy=true;error="";draw();
@@ -414,7 +414,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
   const feature=business.featuredAct;
   const campaign=panel("Current featured act","ppw-business-featured");
   if(!feature){
-   campaign.append(el("p","ppw-business-muted","Featured acts become eligible after recording certified merchandise sales."));
+   campaign.append(el("p","ppw-business-muted","Featured acts become eligible after recording merchandise sales."));
    return campaign;
   }
   if(feature.lastReceipt){
@@ -428,7 +428,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
   section.append(campaign);
   if(business.phase==="OPEN"&&port.setFeaturedAct&&feature.options.length){
    const editor=panel(feature.commitment?"Change featured act":"Choose a featured act","ppw-business-featured");
-   const label=el("label","ppw-business-muted","Recent certified sellers");
+   const label=el("label","ppw-business-muted","Recent sellers");
    const select=el("select","ppw-business-action") as HTMLSelectElement;
    select.append(new Option("Choose a wrestler",""));
    for(const item of feature.options)
@@ -1016,7 +1016,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
    const rules=el("div","ppw-business-tier-rules");
    rules.append(el("p","ppw-business-muted",nextTier===view.tier?
      "Defend your standing at the annual review.":
-     "The annual review weighs certified show performance, live audiences, media reach and financial health."));
+     "The annual review weighs show performance, live audiences, media reach and financial health."));
    if(target){
     const late=target.lateWeeks;
     const evidence=view.seasonAudience;
@@ -1067,7 +1067,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
    if(view.financialDistress&&view.financialDistress!=="HEALTHY")growth.append(el("p","ppw-business-runway-warning",
     "The annual review requires healthy finances for a move up. Consolidating your home market can protect cash while you rebuild."));
    else rules.append(el("p","ppw-business-muted",
-    "Run profitable shows where your following is strongest. A new market adds breadth to a promotion bid when it has hosted a certified show and built a local following."));
+    "Run profitable shows where your following is strongest. A new market adds breadth to a promotion bid when it has hosted a show and built a local following."));
    section.append(tier,growth);
    const board=el("section","ppw-business-standing-card ppw-board-mandate");
    board.append(el("h3","","Board mandate"));
@@ -1076,7 +1076,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     const status={ACTIVE:"In progress",TURNAROUND:"Turnaround",ACHIEVED:"Achieved",MISSED:"Missed",
      WITHDRAWN:"Withdrawn"}[mandate.status];
     const label=mandate.objective==="AUDIENCE"?"Crowd response of "+mandate.audienceFloor+" or higher":
-     "Certified weeks with positive cash and non-negative operating result";
+     "Weeks with positive cash and non-negative operating result";
     const score=el("div","ppw-board-score");
     score.append(el("strong","",mandate.confidence+"/100"),
      el("span","","Year "+mandate.year+" · "+status));
@@ -1105,12 +1105,12 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     const audience=el("article","ppw-business-standing-card");
     audience.append(el("h4","","Audience"),
      el("p","ppw-business-muted",terms?
-      "At least one certified show reaching "+terms.audienceFloor+"/100 crowd response that week.":
-      "At least one certified show reaching the crowd response target based on recent form."),
+      "At least one show reaching "+terms.audienceFloor+"/100 crowd response that week.":
+      "At least one show reaching the crowd response target based on recent form."),
      button("Accept audience mandate",()=>void saveBoardMandate("AUDIENCE"),boardBusy));
     const operations=el("article","ppw-business-standing-card");
     operations.append(el("h4","","Operating result"),
-     el("p","ppw-business-muted","A certified show, positive company cash and a non-negative weekly operating result."),
+     el("p","ppw-business-muted","A show, positive company cash and a non-negative weekly operating result."),
      button("Accept operating mandate",()=>void saveBoardMandate("OPERATING_SURPLUS"),boardBusy));
     choices.append(audience,operations);board.append(choices);
    }else if(port.setBoardMandate&&view.phase==="OPEN"&&mandate?.year===view.year&&
@@ -1126,8 +1126,8 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     const goal=view.sportingGoal;
     const now=(view.year-1)*52+view.week-1;
     const goalPanel=panel("Sporting goal","ppw-business-sporting-goal");
-    goalPanel.append(el("p","ppw-business-muted","Set an optional 13-week challenge. Progress counts once per certified week."));
-    const text={TV:"A regular TV show with crowd response of 70 or higher",GATE:"A certified event with a positive margin"};
+    goalPanel.append(el("p","ppw-business-muted","Set an optional 13-week challenge. Progress counts once per show week."));
+    const text={TV:"A regular TV show with crowd response of 70 or higher",GATE:"An event with a positive margin"};
     const date=(index:number)=>{const {year,week}=dateAt(index);return "Year "+year+", Week "+week;};
     if(goal){
      const stillOpen=now<=goal.startWeekIndex+12;
@@ -1269,7 +1269,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
    }
    if(!view.standing){
     section.append(el("p","ppw-business-muted",
-     "No verified company standing is recorded for this world."));
+     "No company standing is recorded for this world."));
    }else{
     const score=el("div","ppw-business-standing-grid");
     for(const [label,value,description] of [
@@ -1348,7 +1348,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
 
    const labels:Record<string,string>={
     MEDIA_INCOME:"Broadcast income",SPONSOR_INCOME:"Sponsorship",
-    DOJO_STIPEND:"Developmental stipends",DISCIPLINARY_FINE:"Talent disciplinary fine",PERFORMANCE_BONUS:"Certified-show commercial reward", TALENT_SHARING:"Talent sharing fees", PPV_REVENUE:"Net PPV revenue",
+    DOJO_STIPEND:"Developmental stipends",DISCIPLINARY_FINE:"Talent disciplinary fine",PERFORMANCE_BONUS:"Commercial reward", TALENT_SHARING:"Talent sharing fees", PPV_REVENUE:"Net PPV revenue",
     FIXED_OVERHEAD:"Fixed overhead",STAFF_SALARY:"Staff salaries",
     STAFF_BUYOUT:"Staff contract buyouts",
     CONTRACT_GUARANTEE:"Talent guarantees",
@@ -1529,7 +1529,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
    header.append(el("span","ppw-business-kicker","PPW / INDUSTRY"),
     el("h2","","Ratings War"),
     el("p","ppw-business-muted",
-     "Certified TV broadcasts and audience history"));
+     "TV broadcasts and audience history"));
    const status=el("span","ppw-v22-world-week","W"+view.week);status.dataset.phase=String(view.phase??"").toLowerCase();header.append(status);
    section.append(header);
    const relations=port.openPromoterRelations?button("Promoter Relations",()=>port.openPromoterRelations?.(relations!)):undefined;
@@ -1562,7 +1562,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     metrics.append(
      pair("Average attendance",attendees(circuit.ownAvgAttendance),
       attendees(circuit.rivalAvgAttendance)),
-     pair("Certified shows",String(circuit.ownShowCount),
+     pair("Shows",String(circuit.ownShowCount),
       String(circuit.rivalShowCount)),
      pair("Broadcast reach",
       circuit.ownReach===null?"—":String(circuit.ownReach),
@@ -1578,12 +1578,12 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
        " average attendees.":circuit.name+" leads by "+
        Math.abs(difference).toLocaleString("en-GB")+" average attendees."));
     }else rivalry.append(el("p","ppw-ratings-circuit-status",
-     "Not enough certified attendance to compare yet."));
+     "Not enough attendance to compare yet."));
     if(circuit.targetName&&circuit.targetName!==circuit.name)
      rivalry.append(el("small","ppw-ratings-circuit-target",
       "NEXT COMPANY TO CATCH · "+circuit.targetName));
     rivalry.append(el("small","ppw-ratings-circuit-disclaimer",
-     "Rolling 13-week certified circuit results. Real TV viewers only move "+
+     "Rolling 13-week circuit results. Real TV viewers only move "+
      "between programmes sharing an airtime."));
    }else rivalry.append(el("h3","","The circuit is taking shape"),
     el("p","ppw-ratings-circuit-status",
@@ -1611,7 +1611,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
    const recentRanking=ranking.filter(episode=>episode.isRecent!==false);
    const ownRank=recentRanking.findIndex(episode=>episode.isYours);
    const compare=el("section","ppw-ratings-war-faceoff");
-   compare.setAttribute("aria-label","Certified TV ratings comparison");
+   compare.setAttribute("aria-label","TV ratings comparison");
    const cards=el("div","ppw-ratings-war-faceoff-scores");
    const scoreCard=(name:string,rating:number|null,kind:"OWNER"|"RIVAL",showName?:string,transfer?:number|null)=>{
     const tile=el("div","ppw-ratings-war-score");tile.dataset.side=kind;
@@ -1620,7 +1620,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     tile.append(el("span","",kind==="OWNER"?"YOUR PROMOTION":"CHALLENGER"),
      el("strong","ppw-ratings-war-promotion",name),
      el("b","ppw-ratings-war-rating",rating===null?"—":formatTvRating(rating)),
-     el("small","",rating===null?"No recent certified TV result":showName??"Household rating"));
+     el("small","",rating===null?"No recent TV result":showName??"Household rating"));
     if(rating!==null&&typeof transfer==="number")
      tile.append(el("small","ppw-ratings-war-raw","Before transfer · "+formatTvRating(rating-transfer)));
     return tile;
@@ -1633,7 +1633,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     cards.lastElementChild?.prepend(el("small","ppw-ratings-war-human-label",
      "HUMAN MANAGER"));
    compare.append(el("span","ppw-v22-rating-kicker",opponent&&slotRivals.includes(opponent)?
-    "SAME BROADCAST SLOT · COMPARISON":"CERTIFIED TV · COMPARISON"),cards);
+    "SAME BROADCAST SLOT · COMPARISON":"TV · COMPARISON"),cards);
    if(own&&opponent){
     const total=own.householdRating+opponent.householdRating;
     if(total>0){const split=el("div","ppw-v22-ratings-split");split.setAttribute("aria-hidden","true");const mine=el("i"),theirs=el("i");mine.style.flex=String(own.householdRating/total);theirs.style.flex=String(opponent.householdRating/total);split.append(mine,theirs);compare.append(split);}
@@ -1664,9 +1664,9 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     }
    }else compare.append(el("p","ppw-ratings-war-result",
     circuit&&!opponent?
-     circuit.name+" has no recent certified TV broadcast. Compare the "+
+     circuit.name+" has no recent TV broadcast. Compare the "+
       "actual circuit attendance above, or select another broadcaster below.":
-     "No certified same-slot TV challenger yet. Select a broadcaster "+
+     "No same-slot TV challenger yet. Select a broadcaster "+
       "below to compare public TV standings."));
    section.append(compare);
    if(view.humanRatings?.length){
@@ -1711,11 +1711,11 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     const trend=el("section","ppw-ratings-war-trend");
     trend.append(el("h3","",ownSeries?"Your last six TV broadcasts":name+" · TV history"));
     if(!episodes.length){
-     trend.append(el("p","ppw-business-muted","The first certified TV broadcast will appear here."));
+     trend.append(el("p","ppw-business-muted","Your first TV broadcast will appear here."));
      return trend;
     }
     const table=el("table","ppw-ratings-war-audience");
-    table.setAttribute("aria-label",name+" certified TV audience history");
+    table.setAttribute("aria-label",name+" TV audience history");
     const head=el("thead"),headers=el("tr");
     for(const label of ["Broadcast","TV rating","Viewers","Change"]){
      const header=el("th","",label);header.setAttribute("scope","col");headers.append(header);
@@ -1771,7 +1771,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
    const board=el("section","ppw-ratings-war-leaderboard");
    board.append(el("h3","","The field"));
    if(!ranking.length)board.append(el("p","ppw-business-muted",
-    "No certified TV broadcasts in the last six weeks."));
+    "No TV broadcasts in the last six weeks."));
    const days=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
    // Display the current promotion even when outside the first seven.
    const shown=recentRanking.slice(0,7);
@@ -1832,8 +1832,8 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     // MPR11.9: say how a contested partner decides, matching awardSealedCommercialBids.
     if(business.commercialMarketShared||business.preparationWeek)section.append(el("p","ppw-commercial-note ppw-commercial-tiebreak",
      "If more than one promotion bids for the same partner, the partner signs the best audience fit"+
-     (kind==="BROADCAST"?": certified TV ratings first, then crowds and completed shows.":
-      ": certified crowds, completed shows, TV ratings and PPV sales, weighted by what the sponsor values.")+
+     (kind==="BROADCAST"?": TV ratings first, then crowds and completed shows.":
+      ": crowds, completed shows, TV ratings and PPV sales, weighted by what the sponsor values.")+
      " An exact tie is settled by a fixed World draw, never by who bid first. The terms themselves do not change."));
     for(const bid of business.commercialBids??[]){
      if(bid.kind!==kind)continue;
@@ -1854,7 +1854,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
      audience.append(el("small","","YOUR TV AUDIENCE"),
       el("strong","",latest?.audience?.householdRating!==null&&latest?
        formatTvRating(latest.audience!.householdRating!)+" · "+latest.name:
-       "Awaiting a certified TV broadcast"));
+       "Awaiting a TV broadcast"));
      if(typeof business.averageTvRating==="number"&&business.recentTvEpisodes)
       audience.append(el("small","",
        business.recentTvEpisodes+" recent episodes · "+formatTvRating(business.averageTvRating)+
@@ -1876,7 +1876,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
      const terms=sponsorBonusTerms(code,business.tier);
      const fraction=(rate:number)=>new Intl.NumberFormat("en-GB",{style:"percent",maximumFractionDigits:1}).format(rate);
      const lines=[];
-     if(terms.hardcoreRate)lines.push(fraction(terms.hardcoreRate)+" for a certified hardcore match");
+     if(terms.hardcoreRate)lines.push(fraction(terms.hardcoreRate)+" for a hardcore match");
      if(terms.crowd)lines.push(fraction(terms.crowd.rate)+" at "+terms.crowd.crowd+"/100 crowd response");
      if(terms.tv)lines.push(fraction(terms.tv.rate)+" at "+formatTvRating(terms.tv.target)+" TV rating");
      return lines.length?"Weekly performance bonus · "+lines.join(" · "):null;
@@ -1903,7 +1903,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
       const status=review.status==="OFF_WEEK"?"SCHEDULED OFF WEEK":
        review.missedConsecutively>=3?"AT RISK":
        review.status==="OFF_SLOT"?"OFF-SLOT BROADCAST":
-       review.status==="NO_TV"?"NO CERTIFIED TV":
+       review.status==="NO_TV"?"NO TV YET":
        review.status==="SHORT_PROGRAMME"?"SHORT PROGRAMME":
        review.status==="SLOT_OVERRUN"?"SLOT OVERRUN":
        review.programmeStatus==="MARGINAL"?"TIMING WARNING":
@@ -1981,7 +1981,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
       (uplift>0?" unless you sign a new deal. Plan for "+money(uplift)+" less per week.":".")));
      if(deal.kind==="SPONSOR"){
       terms.append(el("small","", "Sponsor preference · "+
-       (COMMERCIAL_COMPANIES[deal.offerCode]?.preference??"Certified show performance determines bonuses")));
+       (COMMERCIAL_COMPANIES[deal.offerCode]?.preference??"Show performance determines bonuses")));
       const performance=sponsorBonus(deal.offerCode);
       if(performance)item.append(el("p","ppw-commercial-slot",performance));
      }
@@ -2024,7 +2024,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     if(kind==="BROADCAST"&&business.foundingBroadcastRecovery&&!current.some(d=>d.endWeekIndex>now)){
      const count=business.foundingBroadcastRecovery.completedShows;
      marketPanel.append(el("p","ppw-commercial-world-note",count<3?
-      "A missed opening TV deal is recoverable. Complete "+(3-count)+" more certified shows to meet the three-show regional TV entry requirement. Network crowd targets and exclusive availability still apply.":
+      "A missed opening TV deal is recoverable. Complete "+(3-count)+" more shows to meet the three-show regional TV entry requirement. Network crowd targets and exclusive availability still apply.":
       "Regional networks can now consider your live-show record. Review the available terms below; the crowd targets and exclusive market still apply."));
     }
     const brands=Object.entries(COMMERCIAL_COMPANIES)
@@ -2133,7 +2133,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
       if(!qualified&&requirements){
        const target=requirements.ratingRatio===undefined?null:
         (COMMERCIAL_TIER_RATING_TARGET[business.tier]??.25)*requirements.ratingRatio;
-       item.append(el("small","", "Entry requirements · "+(commercialRequiredShows(code,!!business.foundingBroadcastRecovery)??requirements.shows)+" certified shows, "+
+       item.append(el("small","", "Entry requirements · "+(commercialRequiredShows(code,!!business.foundingBroadcastRecovery)??requirements.shows)+" shows, "+
         requirements.crowd+" average crowd response"+
         (requirements.tiers?" · "+requirements.tiers.map(t=>t.toLowerCase()).join(" or ")+" tier":"")+
         (target!==null?" · "+target.toLocaleString("en-GB",{maximumFractionDigits:3})+

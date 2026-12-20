@@ -31,7 +31,7 @@ export function earnedWrestlerReputations(career:ReputationEvidence):EarnedReput
    evidence:summary.tag+" verified tag matches · recent appearances still favour teams"});
  if(recent.length>=4&&recent.slice(0,4).every(x=>x.won))
   found.push({id:"HOT_STREAK",name:"On a Roll",
-   evidence:"Four consecutive verified match victories"});
+   evidence:"Four consecutive match victories"});
  if(singlesTitles.length>=2&&
   singlesTitles.reduce((n,t)=>n+t.defenses,0)>=4)
   found.push({id:"CHAMPIONSHIP_VETERAN",name:"Championship Veteran",

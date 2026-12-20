@@ -82,7 +82,7 @@ export function mountAchievementDesk(root:HTMLElement,port:TrophyRoomPort){
    if(launch&&newTrophy){
     launch.show(root.firstElementChild as HTMLElement,{id:"trophy:"+newTrophy.key,kind:"trophy",label:"Trophy earned",
      title:newTrophy.label,description:newTrophy.description,
-     facts:[formatAchievementRecorded(newTrophy)].filter(Boolean).map(value=>({label:"Certified record",value})),
+     facts:[formatAchievementRecorded(newTrophy)].filter(Boolean).map(value=>({label:"Record",value})),
      artwork:()=>{
       const trophy=historyHero("achievements").querySelector("svg")!;
       const gradient=trophy.querySelector("linearGradient")!;
@@ -129,13 +129,13 @@ export function mountAchievementDesk(root:HTMLElement,port:TrophyRoomPort){
    a.target-b.target).slice(0,3);
   if(inProgress.length){
    const next=el("section","ppw-trophy-next");
-   next.append(historySection("Within reach","Nearest verified objectives"));
+   next.append(historySection("Within reach","Nearest objectives"));
    const panel=el("div","ppw-trophy-next-grid");
    inProgress.forEach(a=>panel.append(makeTrophy(a,true)));
    next.append(panel);root.append(next);
   }
   const filtersPanel=el("section","ppw-trophy-filter-panel");
-  filtersPanel.append(historySection("Every achievement","Certified progress"));
+  filtersPanel.append(historySection("Every achievement","Progress"));
   const bar=el("div","ppw-trophy-filter-list hi-tabs");
   for(const item of filters){
    const tab=button(item.label,()=>{filter=item.key;render();},"ppw-trophy-filter");
@@ -167,7 +167,7 @@ export function mountAchievementDesk(root:HTMLElement,port:TrophyRoomPort){
     section.append(grid);root.append(section);
    }
   }
-  const note=el("p","ppw-trophy-footer","This cabinet tracks the current promotion's certified history. It does not grant cash, alter wrestler ability or automatically award Kayfabe Points.");
+  const note=el("p","ppw-trophy-footer","This cabinet tracks the current promotion's history. It does not grant cash, alter wrestler ability or automatically award Kayfabe Points.");
   root.append(note);
  }
  void load();

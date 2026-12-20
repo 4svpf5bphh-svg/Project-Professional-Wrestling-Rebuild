@@ -193,7 +193,7 @@ test("four feuds are a compact switcher, not four 600-line creative cards",async
   const clipped=await tab.evaluate(el=>el.scrollWidth>el.clientWidth+1);
   expect(clipped,"Full "+name+" tab text must fit on iPhone").toBe(false);
  }
- const heading=page.getByRole("heading",{name:"Programmes"});
+ const heading=page.getByRole("heading",{name:"Rivalries"});
  await expect(heading).toBeVisible();
  expect(await heading.evaluate(el=>el.scrollWidth>el.clientWidth+1)).toBe(false);
  // Names and full-sized portraits occupy independent columns on a 320px iPhone.

@@ -142,7 +142,7 @@ function angleThermometer(score:number){
  tube.append(fill);
  const words=node("div","ppw-pulse-temperature-copy");
  words.append(node("small","","ANGLE HEAT"),node("strong","",warmth.label),
-  node("span","ppw-segment-score-detail","Certified angle execution · "+score.toFixed(2)+" / 5 · "+warmth.description));
+  node("span","ppw-segment-score-detail","Angle execution · "+score.toFixed(2)+" / 5 · "+warmth.description));
  wrap.append(tube,words);return wrap;
 }
 function renderCertifiedEntry(entry:ShowResultEntry,show:CompletedShowView,cinematicScope?:CinematicScope,broadcast=false){
@@ -274,7 +274,7 @@ function resultsHeader(navigation?:ResultsNavigation){
 
 function weekNavigation(show:CompletedShowView,navigation?:ResultsNavigation){
  const related=(show.weekShows??navigation?.weekShows)?.filter(item=>item.year===show.year&&item.week===show.week)??[];
- const shows=node("nav","ppw-ringside-week");shows.setAttribute("aria-label","Certified shows this week");
+ const shows=node("nav","ppw-ringside-week");shows.setAttribute("aria-label","Shows this week");
  if(navigation?.openShow&&related.length>1){
   for(const item of related){
    const format=item.bookingClass==="PREMIUM"?"PPV":item.broadcastFormat??"Live event";
@@ -480,7 +480,7 @@ function renderPublicEntry(entry:PublicShowEntry){
 
 function publicSummaryStrip(show:CompletedShowView){
  const strip=node("section","ppw-public-summary");
- strip.setAttribute("aria-label","Certified show summary");
+ strip.setAttribute("aria-label","Show summary");
  const tile=(caption:string,value:string)=>{
   const item=node("div","ppw-public-summary-stat");
   item.append(node("small","",caption),node("strong","",value));
@@ -493,7 +493,7 @@ function publicSummaryStrip(show:CompletedShowView){
  }else if(show.audience?.format==="TV"&&typeof show.audience.householdRating==="number"){
   strip.append(tile("TV RATING",formatTvRating(show.audience.householdRating)));
  }
- strip.append(tile("CERTIFIED CARD",
+ strip.append(tile("THE CARD",
   show.matchCount+(show.matchCount===1?" match":" matches")+" · "+
   show.angleCount+(show.angleCount===1?" angle":" angles")));
  return strip;
@@ -517,7 +517,7 @@ function renderResultsReport(root:HTMLElement,show:CompletedShowView,port:Result
  intro.append(resultsMasthead(show,isPublic),opening);
  if(skin)intro.append(createResultsEdition(skin,"card",show));
  if(isPublic)intro.append(node("p","ppw-industry-privacy",
-  "Published results include certified outcomes. Private reports and future creative remain private."));
+  "Published results include the outcomes. Private reports and future creative remain private."));
  const top=resultsHeader(navigation),related=weekNavigation(show,navigation);
  const sections=node("nav","ppw-results-sections");
  sections.setAttribute("aria-label","Show report sections");
@@ -536,7 +536,7 @@ function renderResultsReport(root:HTMLElement,show:CompletedShowView,port:Result
    card.dataset.slotId=publicEntry.slotId;
    timeline.append(card);
   }
-  if(!publicEntries!.length)timeline.append(node("p","ppw-muted","There are no recorded card items."));
+  if(!publicEntries!.length)timeline.append(node("p","ppw-muted","Nothing was on this card."));
   toTop.hidden=publicEntries!.length===0;
   root.replaceChildren(top,intro,full,toTop);
   return;
@@ -572,7 +572,7 @@ function renderResultsReport(root:HTMLElement,show:CompletedShowView,port:Result
     const status=root.querySelector(".ppw-ringside-ai-status");
     if(status)status.textContent="Ringside article · Preparing";
     const waiting=root.querySelector(".ppw-ringside-await");
-    if(waiting)waiting.textContent="The certified results are ready. Reopen this report later for the editorial.";
+    if(waiting)waiting.textContent="The results are ready. Reopen this report later for the editorial.";
    }else if(commentary.status==="unavailable")markRingsideFallback(root,show);
   }
  }
@@ -746,7 +746,7 @@ function insertRingsideEditorial(root:HTMLElement,show:CompletedShowView,copy:Ri
  region.dataset.aiStatus="ready";
  root.classList.add("ppw-editorial-ready");
  const status=region.querySelector(".ppw-ringside-ai-status");
- if(status)status.textContent="RINGSIDE ARTICLE · VERIFIED RECORD";
+ if(status)status.textContent="RINGSIDE ARTICLE";
  const headline=region.querySelector(".ppw-final-bell-headline");
  if(headline)headline.textContent=copy.showHeadline;
  region.append(node("p","ppw-final-bell-paragraph",copy.opening));
@@ -782,7 +782,7 @@ function renderSlotEditorial(entry:HTMLElement,slot:RingsideCopy["slots"][number
  if(entry.classList.contains("sd-entry")&&result.summary.trim()&&!slot.recap.includes(result.summary.trim())){
   const record=document.createElement("details");
   record.className="sd-certified-story";
-  record.append(node("summary","","Certified description"),node("p","",result.summary));
+  record.append(node("summary","","What happened"),node("p","",result.summary));
   report.after(record);
  }
  report.after(...missingCertifiedResultFacts(result,text).map(fact=>node("p","ppw-ringside-audience-note",fact)));
@@ -793,7 +793,7 @@ function markRingsideFallback(root:HTMLElement,show:CompletedShowView){
  region.querySelector(".ppw-ringside-await")?.remove();
  region.dataset.aiStatus="fallback";
  const status=region.querySelector(".ppw-ringside-ai-status");
- if(status)status.textContent="RECORDED RESULT · OFFICIAL REPORT";
+ if(status)status.textContent="OFFICIAL RESULT";
  const editorial=writeFinalBellEditorial(show);
  const header=region.querySelector(".ppw-final-bell-headline");
  if(header)header.textContent=editorial.headline;

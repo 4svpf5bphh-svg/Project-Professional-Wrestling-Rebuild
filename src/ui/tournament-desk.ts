@@ -45,7 +45,7 @@ export async function mountTournamentDesk(root:HTMLElement,
  head.append(legacyArtwork("tournaments"),button("← Promotion",onBack),
   el("span","ppw-eyebrow","MY PROMOTION / TOURNAMENTS"),
   el("h1","","The Road to the Final"),
-  el("p","ppw-muted","Book the matches on your ordinary shows. Winners advance only after certified results."));
+  el("p","ppw-muted","Book the matches on your ordinary shows. Winners advance once their matches air."));
  root.replaceChildren(head,talentWorkspaceFrame("tournaments",head));
  const history=el("section","ppw-tournament-heritage");
  history.append(el("h2","","The Tournament Record Book"),
@@ -73,7 +73,7 @@ export async function mountTournamentDesk(root:HTMLElement,
    }
    if(heritage.lastFinalRatingStars!==null)
     item.append(el("p","ppw-muted","Last final: "+
-     heritage.lastFinalRatingStars.toFixed(2)+" ★ (verified match rating)"));
+     heritage.lastFinalRatingStars.toFixed(2)+" ★ (match rating)"));
   }else item.append(el("p","ppw-muted","First champion still to be crowned."));
   if(view.canEdit&&!hasActive&&heritage.completedEditions>0)
    item.append(button("Plan another edition",()=>prepareEdition(heritage)));
@@ -107,10 +107,10 @@ export async function mountTournamentDesk(root:HTMLElement,
   }else{
    const progress=t.bouts.filter(b=>b.resolvedWeekIndex!=null||!!b.winnerPersonId||!!b.winnerTeamId).length;
    card.append(el("p","ppw-muted",progress+" / "+t.bouts.length+
-    " certified tournament matches"));
+    " tournament matches"));
    const meter=document.createElement("progress");
    meter.className="ppw-pulse-tournament-progress";meter.max=Math.max(1,t.bouts.length);meter.value=progress;
-   meter.setAttribute("aria-label",t.name+" certified match progress");card.append(meter);
+   meter.setAttribute("aria-label",t.name+" match progress");card.append(meter);
    const tables=t.crossover??(block&&t.standings?[t.standings]:[]);
    for(const [index,rows] of tables.entries()){
     const standing=el("div","ppw-tournament-standings");
@@ -150,7 +150,7 @@ export async function mountTournamentDesk(root:HTMLElement,
        "Awaiting quarterfinal winner":"Awaiting second finalist"))),
      el("span","",bout.winnerName?"Winner: "+bout.winnerName:
       bout.resolvedWeekIndex!=null?bout.noContest?"Medical no-contest":"Time-limit draw":
-      bout.showId?"Booked — awaiting certified show":
+      bout.showId?"Booked — awaiting the show":
       bout.personA&&bout.personB?
        block&&t.bouts.some(b=>b.round!==null&&bout.round!==null&&b.round<bout.round&&b.resolvedWeekIndex==null)?
         "Waiting for the earlier round":"Check availability in Booking":
@@ -168,7 +168,7 @@ export async function mountTournamentDesk(root:HTMLElement,
     "🏆 "+t.winnerName+" wins "+t.name+
     (finish!==null?" · Year "+(Math.floor(finish/52)+1):"")));
    if(t.finalRatingStars!==null)card.append(el("p","ppw-muted",
-    "Certified final rating: "+t.finalRatingStars.toFixed(2)+" ★"));
+    "Final rating: "+t.finalRatingStars.toFixed(2)+" ★"));
   }
   if(t.prizeChallenge&&port.planTitleChallenge){
    const prize=t.prizeChallenge;
@@ -236,7 +236,7 @@ export async function mountTournamentDesk(root:HTMLElement,
   }
   if(t.status==="ACTIVE"&&view.canEdit){
    const cancel=button("Cancel tournament",()=>{void(async()=>{
-    if(!await confirmAction("Certified results stay on record. First remove unfinished tournament matches from planned cards.",{
+    if(!await confirmAction("Finished results stay on record. First remove unfinished tournament matches from planned cards.",{
      title:"Cancel this tournament?",confirm:"Cancel tournament",destructive:true,
     }))return;
     cancel.disabled=true;
@@ -319,8 +319,8 @@ export async function mountTournamentDesk(root:HTMLElement,
    ],value=>{prize=value;drawFields(block()?"Contender prize":"Vacant championship prize");}),
    el("p","ppw-muted",block()?roundRobinRules:format==="TWO_BLOCKS"?
     "Seeds 1–4 form Block A and seeds 5–8 form Block B. The top two in each block cross over in the semifinals.":
-    "Both bouts feeding a round must be certified before that round opens."),
-   el("p","ppw-muted","Replace an entrant before any fixture is booked. Clear reservations first if needed. Once a result is certified, the field is fixed and injured entrants must wait for clearance.")
+    "Both bouts feeding a round must be decided before that round opens."),
+   el("p","ppw-muted","Replace an entrant before any fixture is booked. Clear reservations first if needed. Once a result is in, the field is fixed and injured entrants must wait for clearance.")
   );
   if(restore)fields.querySelector<HTMLElement>('[data-choice-label="'+restore+'"] button')?.focus();
  };

@@ -37,7 +37,7 @@ for(const width of [320,390])test(`Phase 47 ${width}px injured wrestler pauses i
   return r.fulfill({json:{}});
  });
  await page.goto("/#/programmes");
- await expect(page.getByRole("heading",{name:"Programmes"})).toBeVisible();
+ await expect(page.getByRole("heading",{name:"Rivalries"})).toBeVisible();
  const hold=page.locator(".ppw-programme-medical-hold");
  await expect(hold).toContainText("Samoa Joe");
  await expect(hold).toContainText("Y1 W10");

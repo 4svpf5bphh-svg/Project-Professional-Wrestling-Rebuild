@@ -41,7 +41,7 @@ export function composeBroadcastWorldNews(
    network.name+" praises "+a.promotionName+"'s TV turnaround":
    network.name+" demands better television from "+a.promotionName;
   const report=milestone==="RECOVERED"?
-   "The latest certified broadcast met the network target of "+
+   "The latest broadcast met the network target of "+
     a.review.target.toFixed(2)+" after three or more consecutive misses. ":
    "The promotion has fallen short of its broadcast delivery or audience "+
     "requirements for "+duration+" consecutive weeks. "+
@@ -50,7 +50,7 @@ export function composeBroadcastWorldNews(
      a.review.status==="SHORT_PROGRAMME"?"This week's episode fell materially short of its programme length. ":
      a.review.status==="SLOT_OVERRUN"?"This week's episode materially overran the agreed slot. ":
      a.review.status==="BELOW_TARGET"?
-     "Its latest certified household TV rating was "+
+     "Its latest household TV rating was "+
       a.review.rating!.toFixed(1)+" against a "+
       a.review.target.toFixed(2)+" target. ":"");
   stories.push({key:"broadcast:network:"+a.offerCode+":"+

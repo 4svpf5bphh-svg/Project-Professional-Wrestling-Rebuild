@@ -145,7 +145,7 @@ export async function recordOpeningNight(tx:SqlRows,worldId:string){
  const independents=landscape.filter(p=>p.tier==="INDEPENDENT").slice(0,5);
  for(const [key,group,title,summary] of [
   ["established",top,"The established names set the opening pace",
-   "The national and global promotions enter with established distribution and audiences. Their first certified results will show how much of that reach translates into viewers and paying crowds across this World."],
+   "The national and global promotions enter with established distribution and audiences. Their first results will show how much of that reach translates into viewers and paying crowds across this World."],
   ["independents",independents,"A crowded field for the independents",
    "The independent circuit brings new offices and established operations into the same calendar. The first shows will give fans a basis for comparing their cards and give promoters the evidence to pursue wider distribution."],
  ] as const){

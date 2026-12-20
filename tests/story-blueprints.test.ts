@@ -75,6 +75,6 @@ test("blueprint starter rejects forged beats and invented Programme references",
  assert.throws(()=>storyBlueprintAngleStarter("angle",{
   ...valid,purpose:"TARGET_CHAMPIONSHIP"
  }),/supported/i);
- assert.throws(()=>storyBlueprintAngleStarter("angle",valid," "),/existing Programme/);
+ assert.throws(()=>storyBlueprintAngleStarter("angle",valid," "),/existing rivalry/);
  assert.equal(storyBlueprint("NOT_REAL"),undefined);
 });

@@ -112,7 +112,7 @@ export function programmeAngleCastStarter(p:FeudCast,segment:EditorSegment,
 export function programmeStoryLeadStarter(p:FeudCast,segment:EditorSegment,
  personId:string):StarterResult<EditorSegment>{
  if(!p.programmeFormat||p.programmeFormat==="RIVALRY")
-  return notReady("Choose a rivalry side for this original Programme");
+  return notReady("Choose a rivalry side for this original rivalry");
  if(!p.cast?.length||p.cast.length>5)
   return notReady("This story has no usable cast. Choose wrestlers manually.");
  const person=p.cast.find(x=>x.personId===personId&&x.side==="A");

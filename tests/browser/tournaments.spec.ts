@@ -116,7 +116,7 @@ for(const width of [320,390]){
   await expect(page.getByText("3 completed editions")).toBeVisible();
   await expect(page.getByText("Defending tournament winner: Wrestler 2")).toBeVisible();
   await expect(page.getByText(/Record winners: Wrestler 2 \(2 wins\)/)).toBeVisible();
-  await expect(page.getByText("Last final: 4.25 ★ (verified match rating)")).toBeVisible();
+  await expect(page.getByText("Last final: 4.25 ★ (match rating)")).toBeVisible();
   const historical=page.locator(".ppw-tournament-archived-rounds");
   await expect(historical).toHaveCount(1);
   await expect(historical.getByText("Wrestler 2 vs Wrestler 3")).toBeHidden();

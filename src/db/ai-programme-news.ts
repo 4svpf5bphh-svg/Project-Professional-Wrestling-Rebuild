@@ -1,5 +1,4 @@
 import {describeMatchFinish} from "../domain/show-match-story.js";
-import { publicStoryBlueprintName } from "../domain/story-blueprints.js";
 import type { SqlRows } from "./world-operations.js";
 import type { WorldNewsStory } from "./world-news.js";
 
@@ -112,17 +111,42 @@ export async function readCertifiedAiProgrammeNews(tx: SqlRows, worldId: string,
    "The first encounter ended without a clean decision. The sheets are asking how long the two sides can be kept apart." :
    talk.purpose === "TEASE_BETRAYAL" ?
     "After the interview aired, the sheets picked up on the friction between the partners. Whether it costs them in the ring is open to speculation." :
-    "This week's chapter drew a muted response. The sheets are speculating about whether the programme needs a change of direction.",
+    "This week's chapter drew a muted response. The sheets are speculating about whether the rivalry needs a change of direction.",
  }] : [];
  return [...official, ...dirt];
 }
+
+/** Wire copy describes the story in words. Internal blueprint labels such as
+ * "A test of respect" read as menu items when dropped into a headline. */
+const STORY_PHRASES: Record<string, { one: string; many: string; noun: string }> = {
+ BETRAYAL: { one: "shows the first cracks in a partnership", many: "show the first cracks in their partnership", noun: "the fraying partnership" },
+ UNEASY_ALLIANCE: { one: "strikes an uneasy alliance", many: "strike an uneasy alliance", noun: "the uneasy alliance" },
+ FACTION_CIVIL_WAR: { one: "exposes a rift inside the faction", many: "expose a rift inside their faction", noun: "the faction's civil war" },
+ JEALOUSY: { one: "starts a fight for the spotlight", many: "start fighting over the spotlight", noun: "the fight for the spotlight" },
+ GENERATIONS: { one: "takes on the old guard", many: "begin a battle between generations", noun: "the generational clash" },
+ UNDERDOG: { one: "sets out to prove the doubters wrong", many: "set up an underdog story", noun: "the underdog's fight" },
+ RESPECT: { one: "demands respect", many: "begin a fight for respect", noun: "the fight for respect" },
+ MENTOR: { one: "takes on a protégé", many: "begin a mentor-and-protégé story", noun: "the mentor-and-protégé story" },
+ TITLE_CHASE: { one: "begins the road to the championship", many: "begin the road to the championship", noun: "the road to the championship" },
+ REDEMPTION: { one: "begins a road to redemption", many: "begin a redemption story", noun: "the redemption story" },
+ LOSING_STREAK: { one: "sets out to end a losing run", many: "begin a comeback story", noun: "the comeback" },
+ SLOW_BURN_VILLAIN: { one: "shows a darker side", many: "begin a slow-burning feud", noun: "the slow-burning feud" },
+ CORRUPTED_CHAMPION: { one: "starts bending the rules", many: "begin a fight over a corrupted reign", noun: "the corrupted reign" },
+ DESCENT: { one: "starts down a darker path", many: "begin a darker story", noun: "the descent into darkness" },
+ VENDETTA: { one: "starts a personal vendetta", many: "begin a personal vendetta", noun: "the personal vendetta" },
+ POWER_STRUGGLE: { one: "makes a play for power", many: "begin a power struggle", noun: "the power struggle" },
+};
+const DEFAULT_STORY = { one: "starts a new rivalry", many: "start a new rivalry", noun: "the rivalry" };
+const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+const plural = (names: string) => / & | and /.test(names);
 
 function composeChapter(c: PublicChapter): WorldNewsStory {
  const first = c.side_a[0] ?? c.promotion_name;
  const opponent = c.side_b.join(" & ") || c.side_a.slice(1).join(" & ");
  const firstSide = c.side_a.join(" & ") || first;
  const cast = opponent ? (c.side_b.length ? firstSide : first) + " and " + opponent : first;
- const format = publicStoryBlueprintName(c.blueprint_id) ?? "Featured programme";
+ const story = STORY_PHRASES[c.blueprint_id] ?? DEFAULT_STORY;
+ const format = story.noun;
  const event = c.show_name;
  const result = c.winner_names;
  const matchup=c.match_sides?.length?c.match_sides.map(side=>side.join(" & ")).join(" vs "):"";
@@ -135,16 +159,16 @@ function composeChapter(c: PublicChapter): WorldNewsStory {
   summary = "The title pursuit reached its showdown at " + event + ". " +
    (matchContext+method||"The deciding match closed the pursuit.");
  } else if (c.payoff) {
-  headline = c.payoff === "BETRAYAL" ? first + " turns on " + opponent : cast + (opponent ? " close " : " closes ") + format;
+  headline = c.payoff === "BETRAYAL" ? first + " turns on " + opponent : cast + (opponent ? " bring " : " brings ") + format + " to a close";
   summary = c.payoff === "BETRAYAL" ? "The partnership broke down in an on-air attack at " + event + "." :
-   format + " reached its final chapter at " + event + "." + (result ? " " + result + " won the deciding match." : "");
+   capital(format) + " reached its final chapter at " + event + "." + (result ? " " + result + " won the deciding match." : "");
  } else if (c.actual_finish === "INJURY_STOPPAGE") {
   headline = cast + " cut short by a referee stoppage";
   summary = (matchContext||"At "+event+", the match was stopped. ")+method;
  } else if (c.actual_finish === "PROTECTED_FINISH") {
   headline = matchup?matchup+" ends without a clean decision":first+" has unfinished business at "+event;
   summary = (matchup||"The match")+" at "+event+" ended without a clean decision."+
-   (result?" "+result+" took the decision.":"");
+   (result?" "+result+(plural(result)?" were":" was")+" awarded the win.":"");
  } else if (c.purpose === "TARGET_CHAMPIONSHIP") {
   headline = first + " sets sights on " + (c.title_name ?? "the championship");
   summary = "On " + event + ", " + first + (opponent && c.week_index>c.started_week_index ? " challenged " + opponent + " for a title opportunity." :
@@ -154,18 +178,18 @@ function composeChapter(c: PublicChapter): WorldNewsStory {
   summary = "A video on " + event + " retraced " + format + " for the audience.";
  } else if (c.week_index === c.started_week_index) {
   headline = (c.on_air[0] ?? first) +
-   (c.on_air.length > 1 ? " and " + c.on_air.slice(1).join(" and ") + " open " : " opens ") + format;
+   (c.on_air.length > 1 ? " and " + c.on_air.slice(1).join(" and ") + " " + story.many : " " + story.one);
   summary = "An opening scene on " + event + " gave the promotion's audience its first look at the story.";
  } else if (c.kind === "MATCH") {
-  headline = result ? result + " takes the decision at " + event : cast + " meet at " + event;
+  headline = result ? result + (plural(result) ? " win at " : " wins at ") + event : cast + " meet at " + event;
   summary = matchContext+(method||"The bout took place at "+event+".")+" It was part of "+format+".";
  } else {
   const performers = c.on_air.join(" and ") || cast;
   headline = c.purpose === "TEASE_BETRAYAL" ? "Cracks show between " + performers :
-   performers + " feature in " + format + " at " + event;
+   performers + (plural(performers) ? " add" : " adds") + " a chapter to " + format + " at " + event;
   summary = c.purpose === "TEASE_BETRAYAL" ?
    "The scene at " + event + " put the partnership under strain on screen." :
-   performers + " appeared in the latest " + format + " scene at " + event + ".";
+   performers + " appeared in the latest chapter of " + format + " at " + event + ".";
 
  }
  return { key: "programme:official:" + c.programme_id, desk: "OFFICIAL", certainty: "CONFIRMED",

@@ -109,8 +109,29 @@ test("public wrestler voice reflects the certified identity without inventing a 
   return projectHotTagShowWrestlerPosts(show([m]))[0]!;
  };
  const undertaker=variant("Undertaker"),mjf=variant("MJF");
- assert.match(undertaker.text,/The bell has spoken/);
- assert.match(mjf.text,/You're welcome/);
+ const signed=(name:string)=>Array.from({length:9},(_,week)=>{const m=structuredClone(match);
+  m.matchContext!.sides=[[name],["Matt Riddle"]];m.matchContext!.winnerNames=[name];
+  m.matchContext!.sideParticipants![0]![0]!.name=name;m.performerIdentities![0]!.ringName=name;
+  return projectHotTagShowWrestlerPosts({...show([m]),week:week+1})[0]!.text;}).join(" ");
+ assert.match(signed("Undertaker"),/The bell has spoken|Let the moment speak|The work speaks/);
+ assert.match(signed("MJF"),/You're welcome|Try to keep up|shocked/);
  assert.equal(undertaker.slotId,mjf.slotId);
  assert.ok(undertaker.text.length<=230&&mjf.text.length<=230);
+});
+
+test("a regular winner never repeats a post within ten straight weeks",()=>{
+ for(const variant of ["WIN","BELT","TEAM","DEFENCE"]){
+  const texts=Array.from({length:10},(_,i)=>{
+   const m=structuredClone(match);
+   if(variant==="BELT")m.fallout={injuries:[],eliminations:[],title:{name:"World Title",winnerName:"Samoa Joe",priorHolderName:"Matt Riddle",changed:true}};
+   if(variant==="DEFENCE")m.matchContext!.championshipContested=true;
+   if(variant==="TEAM"){m.matchContext!.sides=[["Samoa Joe","Partner"],["Riddle","B"]];
+    m.matchContext!.sideParticipants=[[{personId:"joe",name:"Samoa Joe"},{personId:"p",name:"Partner"}],
+     [{personId:"riddle",name:"Riddle"},{personId:"b",name:"B"}]];
+    m.matchContext!.winnerNames=["Samoa Joe","Partner"];}
+   return projectHotTagShowWrestlerPosts({...show([m]),showId:"show-"+i,week:i+1})[0]!.text;
+  });
+  assert.equal(new Set(texts).size,10,variant+" repeated: "+texts.join(" | "));
+  assert.ok(texts.every(t=>!/\bi (did|wanted)\b/.test(t)));
+ }
 });

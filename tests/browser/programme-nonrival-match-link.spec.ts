@@ -79,7 +79,7 @@ for(const width of [320,390]){
   const picker=dialog.getByRole("button",{name:/^Storyline \(optional\) ·/});
   await expect(picker).toBeVisible();
   await picker.click();
-  const storyDialog=page.getByRole("dialog",{name:"Storyline (optional)",exact:true});
+  const storyDialog=page.getByRole("dialog",{name:"Rivalry (optional)",exact:true});
   await expect(storyDialog.locator(".ppw-choice-options button")).toHaveCount(2);
   await storyDialog.getByRole("button",{name:"Samoa Joe · Solo journey"}).click();
   await dialog.getByRole("button",{name:"Next · Psychology"}).click();
@@ -91,7 +91,7 @@ for(const width of [320,390]){
   await page.locator(".ppw-card-bar .ppw-expand").first().click();
   dialog=page.getByRole("dialog",{name:"Edit match"});
   await dialog.getByRole("button",{name:"Next · Creative"}).click();
-  await expect(dialog.getByRole("button",{name:"Storyline (optional) · Samoa Joe · Solo journey"})).toBeVisible();
+  await expect(dialog.getByRole("button",{name:"Rivalry (optional) · Samoa Joe · Solo journey"})).toBeVisible();
   expect(calls.filter(m=>m==="save")).toHaveLength(1);
   expect(calls).not.toContain("startProgramme");
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth))

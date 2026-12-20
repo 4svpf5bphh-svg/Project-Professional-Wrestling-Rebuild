@@ -168,7 +168,7 @@ export function arenaBroadcast(show:CompletedShowView){
   if(title){
    const img=document.createElement("img");
    img.alt="";img.src=premiumChampionshipArtworkSource(title.name,title.division??"SINGLES");
-   const plate=el("div","sd-celebrate",img,el("div","",kicker("Certified title change"),el("strong","",title.name),
+   const plate=el("div","sd-celebrate",img,el("div","",kicker("Title change"),el("strong","",title.name),
     el("p","",[title.priorHolderName,title.winnerName].filter(Boolean).join(" → "))));
    if(first&&!reduced()){
     const skip=document.createElement("button");skip.type="button";skip.textContent="Skip";

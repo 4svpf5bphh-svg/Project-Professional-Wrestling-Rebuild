@@ -565,7 +565,7 @@ export async function startProgramme(pool:TransactionPool,input:StartProgrammeIn
      GROUP BY recent.tension_weeks`,[input.worldId,input.promotionId,unique,currentWeek,input.factionStableId]);
     if(faction?.members!==unique.length)throw new Error("Use eligible members of your active faction");
     if(input.civilWar&&(!faction.leader||faction.tension_weeks<factionWarTensionWeeks))
-     throw new Error("A civil war needs the faction leader and two recent certified weeks of tension");
+     throw new Error("A civil war needs the faction leader and two recent weeks of tension");
    }
    if(input.championshipId){
     const titles=await tx.query<{championship_id:string}>([

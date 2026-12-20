@@ -845,7 +845,7 @@ export function mountPersonaDesk(root:HTMLElement,
     const wellness=detail.kind==="WELLNESS";
     const warning=wellness&&detail.termsVersion===2&&detail.fineAmount==null&&detail.disciplineRepeats===0;
     const status={PENDING:"Reply by ",COMMITTED:"Deliver by ",DECLINED:"Passed",
-     DELIVERED:"Delivered on a certified show",MISSED:"Delivery window closed",
+     DELIVERED:"Delivered on a show",MISSED:"Delivery window closed",
      EXPIRED:"Reply window closed"}[detail.status];
     const incident=wellness||detail.kind==="TRAVEL";
     const receipt=wellness&&detail.status==="DECLINED"?
@@ -913,23 +913,23 @@ export function mountPersonaDesk(root:HTMLElement,
        const note=el("article","ppw-backstage-consultation-voice");
        note.append(el("strong","",item.staffName),el("p","",item.opinion),el("p","",item.suggestion));details.append(note);
       }
-      if(!relevant.length)details.append(el("p","","No additional verified views. The original staff positions remain available."));
+      if(!relevant.length)details.append(el("p","","No additional views. The original staff positions remain available."));
      }).catch(()=>{if(details.isConnected)details.replaceChildren(el("p","","Consultation unavailable. The original discussion remains available."));})
       .finally(()=>{if(ask.isConnected)ask.disabled=false;});
     });
     consultation.append(ask,details);chat.append(consultation);
    }
    if(!mail.curveball&&!mail.storyChapter&&!mail.adviceProgrammeId&&mail.kind!=="STAFF")chat.append(el("p","ppw-backstage-world-evidence",
-    mail.contentConcern?"From a completed television match with a verified hardcore stipulation.":
-    mail.kind==="NETWORK"?"From a certified, completed broadcast review.":
+    mail.contentConcern?"From a completed television match with a hardcore stipulation.":
+    mail.kind==="NETWORK"?"From a completed broadcast review.":
      mail.kind==="SCOUT"?"The prospect is currently uncontracted; talks are not guaranteed.":
      mail.kind==="FREE_AGENT"?"No contract or appearance has been agreed.":
       mail.kind==="LOCKER_ROOM"&&mail.staffReview?
-      "From your earlier staff decision and a completed review of real workload or programme progress.":
+      "From your earlier staff decision and a completed review of real workload or rivalry progress.":
      mail.kind==="LOCKER_ROOM"?"From actual teammate match history and an answered mediation request.":
      ""));
    if(mail.adviceProgrammeId&&port.openStoryProgramme)
-    chat.append(button("Open this programme",()=>port.openStoryProgramme?.(mail.adviceProgrammeId!)));
+    chat.append(button("Open this rivalry",()=>port.openStoryProgramme?.(mail.adviceProgrammeId!)));
    const actionNames:Record<WorldMailAction,string>={
     COMMERCIALS:"Review broadcaster →",CONTRACTS:"Review contracts →",
     PROGRAMMES:"Plan a creative response →",STAFF:"Open Staff Office →",
@@ -944,10 +944,10 @@ export function mountPersonaDesk(root:HTMLElement,
       "We stand by our creative direction. We understand the signed terms."));
     chat.append(el("p","ppw-backstage-world-evidence",
      answer.status==="PENDING"?
-      "Your promise will be measured against certified TV over the next three weeks.":
+      "Your promise will be measured against TV over the next three weeks.":
      answer.status==="KEPT"?
       answer.decision==="COMMIT_STANDARDS"?
-       "Your next certified TV show honoured the agreed content standard.":
+       "Your next TV show honoured the agreed content standard.":
        "Your next on-target TV broadcast kept the promise.":
      answer.status==="BROKEN"?
       answer.decision==="COMMIT_STANDARDS"?
@@ -964,7 +964,7 @@ export function mountPersonaDesk(root:HTMLElement,
       "Thanks for raising this. I'm not committing to a change just yet.":
      isTalent?"I authorise unchanged-terms renewal proposals at World Lock. I'll review the real negotiations.":
      isMedical?"I'll manage the workload and reduce the fatigue concerns.":
-      mail.adviceProgrammeId?"I'll give this programme a fresh chapter.":"I'll freshen up these rivalries. Check our creative progress."));
+      mail.adviceProgrammeId?"I'll give this rivalry a fresh chapter.":"I'll freshen up these rivalries. Check our creative progress."));
     chat.append(el("p","ppw-backstage-world-evidence",
      reply.status==="PENDING"?isTalent?
       "Delegation is enabled. Any eligible unchanged renewal offers are prepared at World Lock; wrestlers still decide.":
@@ -984,7 +984,7 @@ export function mountPersonaDesk(root:HTMLElement,
      reply.decision==="PRIORITISE_HEALTH"?
       "Protect their recovery. Reduce the workload until they are below the fatigue warning level.":
      reply.decision==="REFRESH_PROGRAMME"?
-      "Give Creative a new chapter. I want that programme genuinely refreshed or concluded.":
+      "Give Creative a new chapter. I want that rivalry genuinely refreshed or concluded.":
       "I hear both departments. I'm not making a commitment yet."));
     if(mail.staffDebate){
      for(const [role,staff] of [["MEDICAL",mail.staffDebate.medical],
@@ -997,14 +997,14 @@ export function mountPersonaDesk(root:HTMLElement,
     }
     chat.append(el("p","ppw-backstage-world-evidence",
      reply.status==="PENDING"?
-      "The decision will be checked against real fatigue or programme changes over the next three weeks.":
+      "The decision will be checked against real fatigue or rivalry changes over the next three weeks.":
      reply.status==="KEPT"?
       "The promised outcome actually occurred. The supported staff member's morale improved.":
      reply.status==="BROKEN"?
       "The three-week deadline passed without the promised change. The supported staff member's morale fell.":
      reply.status==="EXCUSED"?
       "The relevant appointment or wrestler contract ended before the review.":
-      "Your answer was recorded. No match, programme or workload was changed."));
+      "Your answer was recorded. No match, rivalry or workload was changed."));
    }
    if(mail.kind==="LOCKER_ROOM"&&mail.partnerResponse){
     const reply=mail.partnerResponse;
@@ -1019,7 +1019,7 @@ export function mountPersonaDesk(root:HTMLElement,
       "I'm not ready to promise anything. Trust and condition still matter. If you pair us, keep it simple and let the match do the talking.":
       "Fair enough. I'll focus on my own work for now."));
     chat.append(el("p","ppw-backstage-world-evidence",
-     "The original working relationship only changes from certified matches. This conversation made no booking or attribute change."));
+     "The original working relationship only changes from matches. This conversation made no booking or attribute change."));
    }
    if(mail.kind==="FREE_AGENT"&&mail.freeAgentResponse){
     const reply=mail.freeAgentResponse;
@@ -1068,7 +1068,7 @@ export function mountPersonaDesk(root:HTMLElement,
    if(mail.kind==="STAFF"&&mail.canDisagree&&!mail.disagreementResponse&&port.respondDisagreement){
     actions.append(button("Prioritise medical recovery",
      ()=>void answerDisagreement(mail.id,"PRIORITISE_HEALTH"),loading));
-    actions.append(button("Refresh the creative programme",
+    actions.append(button("Refresh the rivalry",
      ()=>void answerDisagreement(mail.id,"REFRESH_PROGRAMME"),loading));
     actions.append(button("Hear both sides",()=>void answerDisagreement(mail.id,"DEFER"),loading));
    }
@@ -1089,13 +1089,13 @@ export function mountPersonaDesk(root:HTMLElement,
    if(mail.kind==="STAFF"&&mail.staffDebate){
     actions.append(button("Review medical workload",()=>port.openDepartment?.("STAFF"),
      loading||!port.openDepartment));
-    actions.append(button("Review active programmes",()=>port.openDepartment?.("PROGRAMMES"),
+    actions.append(button("Review active rivalries",()=>port.openDepartment?.("PROGRAMMES"),
      loading||!port.openDepartment));
    }
    if(mail.kind==="STAFF"&&mail.canStaffRespond&&!mail.staffResponse&&port.respondStaff){
     actions.append(button(mail.action==="CONTRACTS"?
      "Authorise same-terms renewal proposals":mail.action==="STAFF"?
-     "I'll rest the tired roster":mail.adviceProgrammeId?"I'll refresh this programme":"I'll refresh the rivalries",
+     "I'll rest the tired roster":mail.adviceProgrammeId?"I'll refresh this rivalry":"I'll refresh the rivalries",
      ()=>void answerStaff(mail.id,"COMMIT"),loading));
     actions.append(button(mail.adviceProgrammeId?"Dismiss advice":"Not now",()=>void answerStaff(mail.id,"DEFER"),loading));
    }else if(mail.adviceProgrammeId&&!mail.staffResponse&&port.respondStaff)
@@ -1156,7 +1156,7 @@ export function mountPersonaDesk(root:HTMLElement,
    secondary.open=inboxFiltersOpen;
    const channels=[["UNREAD","Unread"],["WORLD","World Mail"],
     ["WRESTLERS","Wrestlers"],["STAFF","Staff"],["NETWORK","Networks"],
-    ["SCOUT","Scouting"],["FREE_AGENT","Free agents"],["STORIES","Storylines"],
+    ["SCOUT","Scouting"],["FREE_AGENT","Free agents"],["STORIES","Rivalries"],
     ["DISAGREEMENTS","Staff disagreements"],["LOCKER_ROOM","Locker room mail"],["HISTORY","History"]] as const;
    const filterSummary=el("summary","","Message filters");
    const activeChannel=channels.find(([filter])=>filter===inboxFilter);
@@ -1360,7 +1360,7 @@ export function mountPersonaDesk(root:HTMLElement,
     for(const colleague of view.backstageProfile.circle){
      const evidence=[colleague.teamWeeks>0?colleague.teamWeeks+" as teammates":"",
       colleague.opponentWeeks>0?colleague.opponentWeeks+" as opponents":""].filter(Boolean);
-     circle.append(el("p","",colleague.name+" · Certified good weeks · "+evidence.join(" · ")));
+     circle.append(el("p","",colleague.name+" · good weeks · "+evidence.join(" · ")));
     }
     profile.append(circle);
    }
@@ -1398,7 +1398,7 @@ export function mountPersonaDesk(root:HTMLElement,
     ({CONNECTED:"Connected",MIXED:"Mixed response",COOL:"Cool response"}[lab.lastLaunch.outcome])+
     " · "+managementWeek(lab.lastLaunch.weekIndex)));
    else if(lab.freshness==="NEW_DIRECTION"&&view.canEdit)live.append(el("p","ppw-muted",
-    "Introduce the agreed character with a Video Package and choose Reinvent their identity. The certified crowd response decides how the launch lands."));
+    "Introduce the agreed character with a Video Package and choose Reinvent their identity. The crowd response decides how the launch lands."));
   }
   for(const [title,moves] of [["Signature moves",persona.signatureMoves],
    ["Finishers",persona.finishingMoves]] as const){
@@ -1665,7 +1665,7 @@ export function mountPersonaDesk(root:HTMLElement,
    if(item.followThroughWeekIndex!==null)
     chat.append(el("small","ppw-backstage-promise",
      (item.followThroughKind==="RIVALRY_PROGRAMME_STARTED"?
-       "Rivalry programme started":
+       "Rivalry started":
        item.followThroughKind==="MEDIATION_MATCH_COMPLETED"?
        "Partnership back on track":
        item.followThroughKind==="MENTORSHIP_MATCH_COMPLETED"?
@@ -1811,7 +1811,7 @@ export function mountPersonaDesk(root:HTMLElement,
     (["PENDING","ANSWERED","PROMISED","FULFILLED"].includes(item.status))){
     const related=el("div","ppw-backstage-replies");
     const programmeId=item.activeProgrammeId===undefined?item.managementContext.programmeId:item.activeProgrammeId;
-    if(programmeId&&port.openStoryProgramme)related.append(button("Review programme",
+    if(programmeId&&port.openStoryProgramme)related.append(button("Review rivalry",
      ()=>port.openStoryProgramme?.(programmeId),loading));
     if(port.openDepartment){
      if(item.kind==="CONTRACT"&&view.personId&&port.openContract)related.append(button("Review contract",
@@ -1846,7 +1846,7 @@ export function mountPersonaDesk(root:HTMLElement,
     const activeNote=el("div","ppw-backstage-chapter");
     activeNote.dataset.commitmentStage="PLANNED";
     activeNote.append(el("strong","","Agreed rest in place"),
-     el("span","","Off your cards through "+managementWeek(activeRest.dueWeekIndex!)+". Head Booker will skip them and omission penalties are suspended."));
+     el("span","","Off your cards through "+managementWeek(activeRest.dueWeekIndex!)+". Your Right Hand will leave them off, and they won't mind missing TV."));
     chat.append(activeNote);
    }else if(!pendingRestRequest&&!recentRestDiscussion&&view.canEdit){
     const composer=el("section","ppw-backstage-composer ppw-backstage-rest-composer");
@@ -1854,7 +1854,7 @@ export function mountPersonaDesk(root:HTMLElement,
     composer.append(el("span","ppw-backstage-composer-caption","DISCUSS REST · WORKLOAD & RECOVERY"));
     const fatigueText=wrestler.fatigue!=null?"Current fatigue "+Math.round(wrestler.fatigue)+"/100. ":"";
     composer.append(el("p","ppw-backstage-rest-meta",
-     fatigueText+"Agreeing a short rest keeps them off your cards through the agreed week, protects morale/omission standing and lets them recover naturally. Fresh wrestlers may decline."));
+     fatigueText+"Agreeing a short rest keeps them off your cards through the agreed week, keeps them happy about missing TV and lets them recover naturally. Fresh wrestlers may decline."));
     const restActions=el("div","ppw-backstage-rest-actions");
     const oneWeek=button("Agree 1-week rest",()=>void proposeRest(1),loading);
     const twoWeeks=button("Agree 2-week rest",()=>void proposeRest(2),loading);

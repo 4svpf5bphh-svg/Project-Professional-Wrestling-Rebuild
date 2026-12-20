@@ -132,7 +132,7 @@ export function storyReactionVoice(e:Evidence):string{
 /** Append a short public-facing opinion, only to the independently verified
  * event copy. No backstage/private requests, new event or inferred winner. */
 export function publicWrestlerVoice(personId:string,name:string,character:string|null|undefined,
- text:string,kind:"WIN"|"ANGLE"|"AWARD",team=false):string{
+ text:string,kind:"WIN"|"ANGLE"|"AWARD",team=false,rotation?:number):string{
  if(team)return text;
  const n=voiceKey(name);
  const exact:Record<string,readonly [string,string,string]>={
@@ -158,7 +158,11 @@ export function publicWrestlerVoice(personId:string,name:string,character:string
  };
  const lines=(Object.hasOwn(exact,n)?exact[n]:undefined)??fallback[temperament(personId,name,character)];
  // Only a bounded suffix; keep the entire existing factual sentence.
- const line=lines[kind==="WIN"?0:kind==="ANGLE"?1:2]!;
+ // With a weekly rotation, a catchphrase is seasoning rather than a
+ // signature on every post: used one week in three, cycling its wording.
+ if(rotation!==undefined&&rotation%3!==0)return text;
+ const base=kind==="WIN"?0:kind==="ANGLE"?1:2;
+ const line=lines[rotation===undefined?base:(base+Math.floor(rotation/3))%lines.length]!;
  return text.length+line.length+1<=230?text+" "+line:text;
 }
 

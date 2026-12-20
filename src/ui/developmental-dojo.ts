@@ -24,7 +24,7 @@ export function developmentalDojo(port:DojoPort,openProjects:()=>void,dossier?:(
  const dojo=el("section");
  dojo.className="ppw-v22-career-panel ppw-dojo-panel";
  const body=el("section");
- dojo.append(el("h2","Training places"),el("p","Structured prospect training with a contracted Trainer. Complete lessons and certified match weeks to graduate."),body);
+ dojo.append(el("h2","Training places"),el("p","Structured prospect training with a contracted Trainer. Complete lessons and match weeks to graduate."),body);
  let view:Awaited<ReturnType<typeof readDevelopmentalDojo>>|null=null,busy=false,loading=false;
  let feedback="";
  function paint(){

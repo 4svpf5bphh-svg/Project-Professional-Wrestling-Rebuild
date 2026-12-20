@@ -23,9 +23,11 @@ test("medical, title and cooling rivalry give only evidence-backed recommendatio
  assert.deepEqual(advice.actions.map(x=>x.destination),
   ["roster","championships","programmes"]);
  assert.match(advice.actions[0]!.detail,/current status/);
- assert.match(advice.actions[1]!.detail,/who holds it now/);
+ assert.match(advice.actions[1]!.detail,/Omega/);
+ assert.doesNotMatch(advice.actions.map(x=>x.detail).join(" "),/verified|signal|certified/i);
  assert.ok(advice.actions.every(x=>!x.detail.includes("You must")));
- assert.ok(advice.standout?.includes("verified stars"));
+ assert.ok(advice.standout?.includes("Omega versus Joe"));
+ assert.doesNotMatch(advice.standout??"",/\d\.\d|verified/);
  assert.deepEqual(advice.actions.slice(0,3).map(x=>x.evidenceSlotId),["a","a","a"]);
  assert.equal(advice.actions.length,3);
  assert.equal(advice.actions[0]!.personId,undefined,
@@ -41,7 +43,7 @@ test("hot rivalries take priority over generic standout without redundant planne
 test("a strong match stays in the editorial report without adding a generic booking order",()=>{
  const advice=postShowHandoff(view([match("a",null,4.45)]));
  assert.deepEqual(advice.actions,[]);
- assert.match(advice.standout??"",/4.45 verified stars/);
+ assert.match(advice.standout??"",/Omega versus Joe/);
  const noFacts=match("b");noFacts.fallout={injuries:[],eliminations:[]};
  assert.equal(postShowHandoff(view([noFacts])).standout,null);
 });
@@ -94,4 +96,10 @@ test("one night of heel cheers gives Brick and Syble a choice without booking a 
  assert.doesNotMatch(brick.detail,/more than once/);
  assert.equal(brick.personId,"omega");
  assert.notEqual(brick.detail,syble.detail);
+});
+
+test("Brick and Syble vary their post-show advice from show to show",()=>{
+ const details=new Set(Array.from({length:8},(_,i)=>postShowHandoff({...view([match("a","HOT_PROGRAMME",4.8)]),showId:"show-"+i}).actions[0]!.detail));
+ assert.ok(details.size>=2,"the same hot-rivalry advice repeated every week");
+ for(const detail of details)assert.doesNotMatch(detail,/verified|signal|certified|\d\.\d/);
 });

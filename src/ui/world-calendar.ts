@@ -164,7 +164,7 @@ export function mountWorldCalendar(root:HTMLElement,port:CalendarPort,back:()=>v
   importance.setAttribute("aria-label","Event importance");
   section.append(field("Advertised show importance (1–100)",importance));
   section.append(node("p",
-   "Advertised importance affects booking presentation, not earned prestige. Heritage is recognised only after certified shows.",
+   "Advertised importance affects booking presentation, not earned prestige. Heritage is recognised only after the shows air.",
    "ppw-calendar-tradition"));
   const forecast=node("div","","ppw-calendar-forecast");
   forecast.setAttribute("aria-live","polite");
@@ -246,7 +246,7 @@ export function mountWorldCalendar(root:HTMLElement,port:CalendarPort,back:()=>v
  }
  function changeYearEvent(year:number,week:number,seriesId:string|null){
   if(premiumEdition(year,week)){
-   error="A booked or certified PPV has a protected identity. Select it to review the actual title.";
+   error="A booked or aired PPV has a protected identity. Select it to review the actual title.";
    render();return;
   }
   const previous=yearEvents(year).find(x=>x.week===week&&x.seriesId===seriesId);
@@ -387,7 +387,7 @@ export function mountWorldCalendar(root:HTMLElement,port:CalendarPort,back:()=>v
      (character==="BRICK"?"Keep a strong card in reserve. Add a date when the crowd and the roster can carry it.":
       "Hold cash for commitments first. Add a date when demand and talent availability support it.");
    const detail=annual.recentPpvNet==null?"Check the gate, production costs and talent fees in Event Planning.":
-    "Recent certified PPVs averaged $"+Math.abs(Math.round(annual.recentPpvNet)).toLocaleString("en-GB")+
+    "Recent PPVs averaged $"+Math.abs(Math.round(annual.recentPpvNet)).toLocaleString("en-GB")+
      (annual.recentPpvNet<0?" in event losses.":" in event net.");
    appendRightHand(rootSection,{character,editorialOptIn:false,
     weekIndex:weekIndex(data.year,data.week),items:[{category:"VENUE",id:"annual-ppv",

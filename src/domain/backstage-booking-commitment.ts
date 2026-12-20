@@ -45,7 +45,7 @@ export function describeBookingCommitment(input:PromiseEvidence,
  const countdown=remainingWeeks===null?"":` · ${remainingWeeks} ${remainingWeeks===1?"week":"weeks"} remaining`;
  if(input.status==="FULFILLED")return {
   stage:"FULFILLED",headline:kind+" delivered",
-  detail:"A completed, certified show fulfilled this booking commitment."+
+  detail:"A completed show fulfilled this booking commitment."+
    (input.trustDelta>0?" Keeping your word builds promotion trust.":""),
   canReviewBooking:false};
  if(input.status==="BROKEN")return {
@@ -56,15 +56,15 @@ export function describeBookingCommitment(input:PromiseEvidence,
  if(input.status==="EXCUSED")return {
   stage:"EXCUSED",headline:"Booking commitment excused",
   detail:input.assessmentReason==="MEDICAL_UNAVAILABLE"?
-   "A certified injury prevented the promised in-ring appearance. No trust penalty.":
+   "An injury kept them out of the promised match. They know it wasn't your fault.":
    input.assessmentReason==="NO_COMPLETED_SHOW"?
-   "No show was completed in the delivery window. No trust penalty.":
+   "There was no show in time to keep the promise. They understand.":
    input.assessmentReason==="EXTERNAL_BOOKING_UNAVAILABLE"?
-   "Other certified bookings used the available dates or weekly capacity. No trust penalty.":
+   "Their other bookings filled the available dates. They understand.":
    input.assessmentReason==="CONTRACT_UNAVAILABLE"?
-   "Valid contracted appearances were unavailable. No trust penalty.":
-   input.assessmentReason==="TITLE_UNAVAILABLE"?"The championship ceased to be eligible. No trust penalty.":
-   "Circumstances prevented the booking. No trust penalty.",
+   "Their contract had no appearances left to use. They understand.":
+   input.assessmentReason==="TITLE_UNAVAILABLE"?"The title situation changed before you could deliver. They understand.":
+   "Circumstances got in the way. They understand.",
   canReviewBooking:false};
  if(input.status!=="PROMISED")return null;
  const preview=input.plannedBooking;

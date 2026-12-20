@@ -140,7 +140,7 @@ test("iPhone World News awards, official and dirt sheets render on demand and ne
  const networkTotal=await networkThread.locator(".ppw-hot-tag-news-post").count();
  expect(networkTotal).toBeGreaterThanOrEqual(4);
  expect(networkTotal).toBeLessThanOrEqual(7);
- await expect(networkPost.getByRole("button",{name:"Develop programme"})).toHaveCount(0);
+ await expect(networkPost.getByRole("button",{name:"Develop rivalry"})).toHaveCount(0);
  await expect(page.getByText("Maya Storm becomes a special attraction")).toBeVisible();
  await expect(page.getByText("Alex Rook hangs up the boots")).toBeVisible();
  await expect(page.getByText(/Career stage: veteran → special attraction/)).toBeVisible();
@@ -203,8 +203,8 @@ test("iPhone World News awards, official and dirt sheets render on demand and ne
  const owned=page.locator(".ppw-news-official .ppw-news-story").filter({hasText:"Alice turns at Fight Night"}).locator(".ppw-hot-tag-thread");
  await owned.locator("summary").click();
  await expect(owned.locator(".ppw-hot-tag-wrestler")).toContainText("Alice");
- await expect(officialThread.getByRole("button",{name:"Develop programme"})).toHaveCount(0);
- await owned.getByRole("button",{name:"Develop programme"}).click();
+ await expect(officialThread.getByRole("button",{name:"Develop rivalry"})).toHaveCount(0);
+ await owned.getByRole("button",{name:"Develop rivalry"}).click();
  await expect(page).toHaveURL(/#\/programmes$/);
  await expect(page.locator(".ppw-programme-create-fold")).toHaveAttribute("open","");
  await expect(page.getByRole("button",{name:/^Side [AB] participant/}).first())
@@ -305,7 +305,7 @@ test("Final Bell uses the recorded MAJOR retirement flag and exact event id, nev
  await expect(page.getByRole("button",{name:/Watch The Final Bell/})).toHaveCount(1);
  const before=calls.length;
  await film.click();
- await expect(page.getByText("Film unavailable · certified moment shown")).toBeVisible();
+ await expect(page.getByText("Film unavailable · showing the moment")).toBeVisible();
  await expect(film).toHaveCount(0);expect(calls.length).toBe(before);
  await page.getByRole("button",{name:"Dirt Sheets"}).click();
  await page.getByRole("button",{name:"Official News"}).click();
