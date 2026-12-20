@@ -217,9 +217,47 @@ async function films() {
   console.log("passed films, preferences, skin parity");
 }
 
+async function motion(w) {
+  const p = await newPage(w, w === 390 ? "no-preference" : "reduce");
+  await p.goto(url + "/#motion");
+  await p.waitForSelector(".message");
+  assert.equal(await p.locator(".message").count(), 7);
+  await fit(p);
+  if (w === 390) await shot(p, "inbox");
+  for (let i = 0; i < 7; i++) {
+    await p.click('[data-event="' + i + '"]');
+    await fit(p);
+    await p.click("#replay");
+    if (w !== 390)
+      assert.equal(await p.evaluate(() => document.getAnimations().length), 0);
+    if (await p.locator(".notice summary").count())
+      await p.click(".notice summary");
+    await fit(p);
+    if (w === 390 || (w === 320 && [0, 3, 5].includes(i)))
+      await shot(p, "desk" + w + "-" + i);
+    if (i === 6) {
+      await p.click("#stats");
+      await p.waitForSelector(".metric");
+    }
+    await p.keyboard.press("Escape");
+    await p.waitForSelector(".message");
+  }
+  await p.click('[data-event="0"]');
+  await p.click("#nextEvent");
+  await p.waitForSelector(".award");
+  await p.click('nav a[href="#show"]');
+  await p.waitForSelector("#watch");
+  await p.close();
+  console.log("passed motion", w);
+}
+
 try {
-  await films();
-  for (const width of [390, 320, 430, 1366]) await run(width);
+  if (!process.argv[2] || process.argv[2] === "motion")
+    for (const width of [390, 320, 430, 1366]) await motion(width);
+  if (!process.argv[2] || process.argv[2] === "show") {
+    await films();
+    for (const width of [390, 320, 430, 1366]) await run(width);
+  }
   assert.deepEqual(failures, []);
 } finally {
   await browser.close();

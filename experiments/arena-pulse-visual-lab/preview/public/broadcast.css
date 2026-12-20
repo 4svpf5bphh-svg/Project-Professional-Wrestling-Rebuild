@@ -957,3 +957,355 @@ figcaption {
     font-size: clamp(13px, 3.65vw, 21px);
   }
 }
+.office,
+.message,
+.deal,
+.rivals,
+.noticebar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.office {
+  padding: 26px 5%;
+  background:
+    linear-gradient(105deg, #0c121c, #0c121c70),
+    url(media/lab/boardroom.webp) center/cover;
+}
+.office img {
+  width: 20%;
+}
+.office h1 {
+  font-size: clamp(26px, 7vw, 42px);
+}
+.group {
+  padding: 14px 5%;
+  background: var(--panel);
+  color: var(--soft);
+  font-size: 13px;
+}
+.group b,
+.noticebar b {
+  color: white;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.message {
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  text-align: left;
+  background: transparent;
+  width: 100%;
+  padding: 13px 5%;
+  min-height: 76px;
+  line-height: 1.2;
+}
+.message strong {
+  font-size: clamp(15px, 4.1vw, 19px);
+}
+.message .kicker {
+  font-size: 10px;
+  margin-bottom: 4px;
+}
+.message:hover,
+.message:focus-visible {
+  background: var(--panel);
+}
+.message:focus-visible {
+  outline-offset: -3px;
+}
+.message span {
+  margin-left: auto;
+  color: var(--soft);
+  font-size: 20px;
+}
+.message img {
+  width: 20%;
+  height: 50px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+.message.challenge img,
+.message.wire img {
+  object-fit: contain;
+}
+.message.wire .kicker {
+  color: #ff7c82;
+}
+.message.achievement .kicker,
+.message.victory .kicker,
+.award .kicker,
+.achievement .amount,
+.metric strong {
+  color: var(--gold);
+}
+.noticebar {
+  padding: 10px 4%;
+  gap: 6px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.noticebar b {
+  font-size: 12px;
+  text-align: center;
+}
+.noticebody {
+  background: #0c121c;
+  isolation: isolate;
+}
+.noticebody > .wide {
+  width: 90%;
+  margin: 0 5% 20px;
+}
+.slip,
+.wrapup {
+  padding: 20px 5%;
+  overflow: hidden;
+}
+.slip p,
+.noticebody details p,
+.award p,
+.wrapup p {
+  font-size: 16px;
+  color: #d2d9e3;
+  line-height: 1.55;
+  margin-top: 10px;
+}
+.fact {
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+}
+.fact span,
+.subtle,
+.metric span {
+  color: var(--soft);
+}
+.fact b {
+  text-align: right;
+}
+.deal,
+.award,
+.podium,
+.rivals,
+.wrapup {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.deal {
+  padding: 35px 5%;
+  background: #111822;
+  align-items: end;
+  gap: 5%;
+}
+.deal .backdrop {
+  opacity: 0.4;
+}
+.idpic {
+  width: 39%;
+  border: 2px solid #e8dcb8;
+  box-shadow: 0 5px 20px #0009;
+}
+.stamp {
+  display: inline-block;
+  padding: 5px 11px;
+  border: 3px solid currentColor;
+  color: #91ffcb;
+  font-size: 18px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  transform: rotate(-6deg);
+  background: #06281eae;
+  margin-bottom: 22px;
+}
+.deal h1,
+.slip h1,
+.podium h1 {
+  font-size: clamp(28px, 8vw, 40px);
+}
+.award,
+.rivals {
+  text-align: center;
+}
+.award div:not(.kicker) {
+  padding: 15px 5% 20px;
+  border-bottom: 1px solid #b78639;
+  background: linear-gradient(140deg, #272019, #130e0a);
+}
+.amount {
+  font: 34px Anton;
+  padding-top: 12px;
+}
+.bulletin {
+  padding: 8px 5%;
+  background: #c61a36;
+  font-weight: 900;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  font-size: 12px;
+}
+.wirepic {
+  float: right;
+  width: 37%;
+  margin: 0 0 15px 15px;
+  border-bottom: 4px solid #ea2349;
+}
+.rivals {
+  justify-content: center;
+  padding: 26px 5%;
+  background: linear-gradient(
+    115deg,
+    #0e2f56 49%,
+    #a88a57 49.2% 49.8%,
+    #261b3b 50%
+  );
+}
+.rivals img {
+  width: 35%;
+}
+.rivals b {
+  font: italic 32px Anton;
+  text-shadow: 1px 3px 8px black;
+}
+.legend {
+  margin-top: 16px;
+  text-align: right;
+  font-size: 13px;
+  color: var(--soft);
+}
+.legend b {
+  margin-left: 9px;
+  color: var(--gold);
+}
+.metric {
+  margin-top: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.metric i {
+  display: block;
+  height: 5px;
+  background: #6c7a92;
+  transform-origin: left;
+  margin-top: 7px;
+}
+.metric i:last-child {
+  background: var(--gold);
+  height: 10px;
+}
+.wrapup {
+  padding: 30px 5%;
+  background:
+    linear-gradient(90deg, #071324, #071324b0),
+    url(media/lab/home-arena.webp) center/cover;
+  border-left: 4px solid #78efbe;
+}
+.wrapup .kicker {
+  color: #78efbe;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stamp {
+    animation: stamp 0.32s ease-out;
+  }
+  .award:after,
+  .podium:after {
+    position: absolute;
+    content: "";
+    inset: 0 0 auto;
+    height: 60%;
+    background: linear-gradient(
+      110deg,
+      transparent 38%,
+      #fff8cf70,
+      transparent 62%
+    );
+    animation: sweep 0.64s ease-in-out both;
+    pointer-events: none;
+  }
+  .award h1,
+  .amount {
+    animation: bump 0.38s ease-out;
+  }
+  .bulletin,
+  .rivals b {
+    animation: slide 0.25s ease-out;
+  }
+  .wrapup,
+  .noticebar,
+  .group {
+    animation: line 0.17s ease-out;
+  }
+  .message .kicker,
+  .noticebody details[open] p {
+    animation: line 0.14s ease-out;
+  }
+  .victory .decision {
+    animation: champion 0.36s ease-out;
+  }
+  .rivals:after {
+    position: absolute;
+    content: "";
+    width: 3px;
+    height: 130%;
+    background: white;
+    transform: rotate(25deg);
+    animation: slash 0.4s ease-out both;
+    pointer-events: none;
+  }
+}
+@keyframes stamp {
+  0% {
+    transform: rotate(-10deg) scale(1.65);
+    opacity: 0.2;
+  }
+  70% {
+    transform: rotate(-6deg) scale(0.95);
+  }
+}
+@keyframes bump {
+  from {
+    transform: scale(0.91);
+    opacity: 0.5;
+  }
+}
+@keyframes slide {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+@keyframes champion {
+  from {
+    border-color: transparent;
+    box-shadow: inset 0 -15px var(--gold);
+  }
+}
+@keyframes slash {
+  0% {
+    transform: rotate(25deg) translateY(-100%);
+  }
+  100% {
+    transform: rotate(25deg) translateY(100%);
+    opacity: 0;
+  }
+}
+@media (max-width: 360px) {
+  .message {
+    gap: 10px;
+  }
+  .noticebar button {
+    padding-inline: 9px;
+  }
+  .noticebar b {
+    font-size: 11px;
+  }
+  .fact,
+  .metric {
+    font-size: 14px;
+  }
+  .office .kicker {
+    font-size: 9px;
+  }
+}
+.notice > .actions {
+  position: static;
+}

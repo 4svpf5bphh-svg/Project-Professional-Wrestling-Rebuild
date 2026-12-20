@@ -8,7 +8,8 @@ The [original A–J lab](https://github.com/4svpf5bphh-svg/Project-Professional-
 - Preserve the V2 brief and diagnose asset access and compute limits
 - Validate seven booked slots and seven presentation profiles against released art
 - Deliver sequential Show Director with released openings and an archived V1 lab
+- Add and test seven interruptible Motion Desk updates in a separate career
 
 ## Next
 
-Add Motion Desk and review a product detail viewer. Recheck all widths with node v2-check.mjs before deployment.
+Check the championship art at native detail, finish optional research and measurement, then verify the standalone deployment.

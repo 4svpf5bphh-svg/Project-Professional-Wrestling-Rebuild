@@ -1,6 +1,6 @@
-## Broadcast and Motion V2 · Deliver sequential Show Director with released openings and an archived V1 lab
+## Broadcast and Motion V2 · Add and test seven interruptible Motion Desk updates in a separate career
 
-[Isolated lab handover](../../GRAPHICS-LAB-STATUS.md) · No production or calibration changes. Add Motion Desk and review a product detail viewer. Recheck all widths with node v2-check.mjs before deployment.
+[Isolated lab handover](../../GRAPHICS-LAB-STATUS.md) · No production or calibration changes. Check the championship art at native detail, finish optional research and measurement, then verify the standalone deployment.
 
 ## Arena Pulse Visual Experience Lab
 

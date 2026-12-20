@@ -288,6 +288,106 @@ function director() {
     );
   }
 }
+// A separate career avoids revealing any outcome from Ignition.
+const events = [
+  ["Contract desk", "Signing confirmed", "contract-desk.webp", "signing"],
+  ["Trophy Room", "Achievement unlocked", "tournaments.webp", "achievement"],
+  ["PPW Wire", "Breaking news", "wire.webp", "wire"],
+  ["World", "Promoter challenge", "atlas-wrestling-emblem.svg", "challenge"],
+  ["Championships", "Title victory", "world.webp", "victory"],
+  ["Business", "Weekly statistics", "news-ratings-war.webp", "weekly"],
+  ["Home", "World Lock complete", "home-arena.webp", "lock"],
+];
+let openEvent = -1;
+function desk(returnTo = -1) {
+  openEvent = -1;
+  paint(`<section class="inbox"><div class="office">
+ ${art("crown-wrestling-emblem.svg", "Crown Wrestling")}
+ <div>${kicker("Crown Wrestling · Y1 W13")}<h1>Promoter inbox</h1></div></div>
+ <div class="row group"><b>This week</b><span>7 updates</span></div>
+ ${events.map(([name, title, file, code], i) => `<button class="message ${code}" data-event="${i}">${art(file)}<div>${kicker(name)}<strong>${title}</strong></div><span aria-hidden="true">›</span></button>`).join("")}</section>`);
+  document
+    .querySelectorAll(".message")
+    .forEach((b) => (b.onclick = () => notice(+b.dataset.event)));
+  if (returnTo >= 0) $('[data-event="' + returnTo + '"]').focus();
+}
+const line = (key, value) =>
+  `<div class="row fact"><span>${key}</span><b>${value}</b></div>`;
+const details = (title, body) =>
+  `<details><summary>${title}</summary>${body}</details>`;
+function notice(i) {
+  openEvent = i;
+  const [area, title, file, code] = events[i];
+  let html = "";
+  if (code === "signing") {
+    html = `<div class="deal">${art("contract-desk.webp", "", "backdrop")}${photo("person-0486", "idpic")}
+ <div><strong class="stamp">Signed</strong>${kicker("New signing")}<h1>Alex Windsor</h1></div></div>
+ <div class="slip">${kicker("Contract confirmed")}${line("Promotion", "Crown Wrestling") + line("Term", "52 weeks") + line("Weekly pay", "$2,400")}</div>
+ ${details("Roster details", "<p>Active wrestler · Singles division</p><p>Available for the next show. No match booked.</p>")}`;
+  } else if (code === "achievement") {
+    html = `<div class="award">${art(file, "Trophy Room", "full")}<div>${kicker("Silver · Promoter career")}<h1>The Regular</h1><p>10 certified shows</p></div></div>
+ <div class="slip">${kicker("Kayfabe Points · Ready to claim")}${line("Week 12 show", "100 KP") + line("Booker’s Challenge", "50 KP")}<div class="amount">150 KP</div>
+ <p>“Talk is money” met. An angle drew at least 75 crowd response. The trophy records your milestone separately.</p></div>`;
+  } else if (code === "wire") {
+    html = `${art(file, "PPW Wire", "full")}<div class="bulletin">Breaking &nbsp; / &nbsp; Talent movement</div>
+ <div class="slip">${photo("person-0486", "wirepic")}<h1>Crown lands Alex Windsor</h1>
+ <p>Crown Wrestling has confirmed a year-long deal for Alex Windsor. The signing puts a new name in contention for the singles division ahead of Week 13.</p><p>The promotion has yet to announce an opponent for his first outing.</p></div>`;
+  } else if (code === "challenge") {
+    html = `<div class="rivals">${art(file, "Atlas Wrestling")}<b>VS</b>${art("crown-wrestling-emblem.svg", "Crown Wrestling")}</div>
+ <div class="slip">${kicker("Invitation · Awaiting acceptance")}<h1>Atlas vs Crown</h1>
+ <p>Atlas Wrestling challenges Crown Wrestling to compare average certified TV rating.</p>
+ ${line("First week", "Y1 W15") + line("Final week", "Y1 W18")}</div>
+ ${details("Review challenge", "<p>Each promotion needs two completed, certified regular TV episodes or the challenge is void. Equal averages are a tie.</p><p>Preview only. No reply will be sent.</p>")}`;
+  } else if (code === "victory") {
+    html = `<div class="podium">${art(file, "Crown World Championship", "full")}<div class="decision gold"><div class="winners">${photo("person-0158")}</div><div>${kicker("New world champion")}<h1>Gabe Kidd</h1></div></div></div>
+ <div class="slip">${kicker("Crown Wrestling · Week 12")}<h2>World Championship</h2>${line("Defeated", "Taichi") + line("Finish", "Pinfall · 21 min") + line("Match rating", "★ 4.50 / 5")}</div>`;
+  } else if (code === "weekly") {
+    html = `<div class="slip">${kicker("Business · Week 12")}<h1>Weekly report</h1>
+ <p>Crown Wrestling <span class="subtle">/ Last two broadcasts</span></p>
+ <div class="legend">Previous <b>Latest</b></div>
+ ${[
+   ["Attendance", 5210, 6100, 7500],
+   ["TV rating", 1.4, 1.6, 2],
+   ["Crowd / 100", 79, 86, 100],
+   ["Gate", 156300, 183000, 225000],
+ ]
+   .map(([name, prev, now, range]) => {
+     const amount = (n) => (name === "Gate" ? "$" : "") + fmt(n);
+     return `<div class="metric"><div class="row"><b>${name}</b><span>${amount(prev)} &nbsp; <strong>${amount(now)}</strong></span></div><i style="width:${(100 * prev) / range}%"></i><i style="width:${(100 * now) / range}%"></i></div>`;
+   })
+   .join("")}</div>`;
+  } else {
+    html = `<div class="wrapup">${kicker("World Lock complete")}<h1>Week 13 is open</h1>
+ <p>Year 1 &nbsp; / &nbsp; Week 12 → Week 13</p></div>
+ <div class="slip">${kicker("Crown Wrestling · Home")}<h2>Last show certified</h2>
+ ${line("Crowd response", "86 / 100") + line("Attendance", "6,100") + line("Roster additions", "1")}</div>
+ ${btn("stats", "View weekly report ›", "primary wide")}`;
+  }
+  paint(`<section class="notice ${code}"><div class="row noticebar">${btn("inbox", "‹ Inbox")}<b>${area}</b>${btn("replay", "Replay")}</div>
+ <div class="noticebody">${html}</div>
+ <div class="actions">${btn("nextEvent", i === events.length - 1 ? "Back to inbox" : "Next update ›", "wide")}</div></section>`);
+  $("#inbox").onclick = () => desk(i);
+  $("#nextEvent").onclick = () =>
+    i === events.length - 1 ? desk() : notice(i + 1);
+  $("#replay").onclick = () => notice(i);
+  if ($("#stats")) $("#stats").onclick = () => notice(5);
+  if (!mutedMotion.matches) {
+    const el = $(".noticebody");
+    el.animate([{ clipPath: "inset(0 0 6% 0)" }, { clipPath: "inset(0)" }], {
+      duration: 150,
+      easing: "ease-out",
+    });
+    for (const [j, bar] of document
+      .querySelectorAll(".metric i:last-child")
+      .entries()) {
+      bar.animate([{ transform: "scaleX(.15)" }, { transform: "scaleX(1)" }], {
+        duration: 260 + j * 40,
+        easing: "ease-out",
+      });
+    }
+  }
+}
+
 function route() {
   section =
     { D: "show", J: "motion", C: "title" }[location.hash.slice(1)] ||
@@ -303,6 +403,14 @@ function route() {
       ),
     );
   document.body.dataset.skin = "arena-pulse";
+  document.title =
+    ({
+      show: "Show Director",
+      motion: "Motion Desk",
+      research: "Research",
+      title: "Championship Showcase",
+    }[section] || "Show Director") + " · PPW";
+  if (section === "motion") return desk();
   if (section === "research") {
     paint(
       '<article class="story"><h1>Research</h1><p>Seven fixed segments. Broadcast identity changes only the presentation. No player account or live results.</p><a href="archive.html">Earlier experiments ↗</a></article>',
@@ -313,6 +421,8 @@ function route() {
 }
 window.addEventListener("hashchange", route);
 window.addEventListener("keydown", (e) => {
+  if (section === "motion" && openEvent >= 0 && e.key === "Escape")
+    desk(openEvent);
   if (film && e.key === "Escape") go(1);
 });
 route();
