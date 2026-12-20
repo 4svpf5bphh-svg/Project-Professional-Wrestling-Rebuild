@@ -2,7 +2,8 @@
 
 Work only on `experiments/arena-pulse-visual-lab`. One writer. Fetch the branch and verify the exact remote SHA with `git ls-remote origin refs/heads/experiments/arena-pulse-visual-lab`. Only the existing standalone `ppw-arena-pulse-lab` Vercel project is in scope. Production data, gameplay, deployment, World Lock and cron are outside this assignment.
 
-- Starting and previously verified remote checkpoint `b3126ba158217cfb7a2494267ae74d7b27c51afc`.
+- Starting checkpoint `b3126ba158217cfb7a2494267ae74d7b27c51afc`.
+- First V3 checkpoint verified on GitHub and the standalone alias at `0572e9c0174fa580cbe1b00fff1633b1e507169b`. The final refinement adds the statistics comparison key and short figure highlight, plus press response continuity.
 - Recoverable deployed V2 `902af2bebc13d0eb512cd0d73dc205bfb53c7bbe`. Earlier lab experiments remain accessible through the archive and Git history.
 - Released game source read-only at `6530b8d6e9bb235aa12f4e8efc79cd4fb4fd6fec`.
 

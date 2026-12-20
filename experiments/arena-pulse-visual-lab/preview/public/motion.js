@@ -135,7 +135,8 @@ export function mountMotion(ui, { watchTitle }) {
       return `<div class="workspace-tabs" aria-label="Certified week">
        ${weeks.map((w, i) => command("week:" + i, "Week " + w.week, statsWeek === i ? "selected" : "")).join("")}</div>
        <div class="workspace-pane business"><div class="section-heading"><h2>Weekly performance</h2><span>Week ${current.week}</span></div>
-       ${values.map(([label, key, scale, number]) => `<div class="metric"><div class="row"><b>${label}</b><strong>${number(current[key])}</strong></div><i style="width:${(past[key] / scale) * 100}%"></i><i class="latest-stat" style="width:${(current[key] / scale) * 100}%"></i></div>`).join("")}
+       ${statsWeek ? '<div class="stat-key"><span>Week 11</span><span>Week 12</span></div>' : ""}
+       ${values.map(([label, key, scale, number]) => `<div class="metric"><div class="row"><b>${label}</b><strong class="stat-number">${number(current[key])}</strong></div>${statsWeek ? `<i aria-hidden="true" style="width:${(past[key] / scale) * 100}%"></i>` : ""}<i aria-hidden="true" class="latest-stat" style="width:${(current[key] / scale) * 100}%"></i></div>`).join("")}
        ${link("challenge", "Ratings Challenges")}</div>`;
     },
   };
@@ -189,6 +190,14 @@ export function mountMotion(ui, { watchTitle }) {
       <div class="workspace-view">${views[page]()}</div></section>`,
       focus,
     );
+    main
+      .querySelectorAll(".workspace-tabs button")
+      .forEach((button) =>
+        button.setAttribute(
+          "aria-pressed",
+          String(button.classList.contains("selected")),
+        ),
+      );
     main
       .querySelectorAll("[data-command]")
       .forEach(
@@ -295,6 +304,13 @@ export function mountMotion(ui, { watchTitle }) {
       if (session.challenge !== "INVITED") return;
       session.challenge = type === "accept" ? "ACTIVE" : "DECLINED";
     }
+    const oldStatsWeek = statsWeek;
+    const oldBars =
+      type === "week"
+        ? [...main.querySelectorAll(".latest-stat")].map((bar) =>
+            parseFloat(bar.style.width),
+          )
+        : [];
     if (type === "week") statsWeek = Number(value);
     if (type === "title") return watchTitle();
     render({ focus: false, stay: code });
@@ -309,18 +325,26 @@ export function mountMotion(ui, { watchTitle }) {
         { duration: 240, easing: "ease-out" },
       );
     }
-    if (!mutedMotion.matches && type === "week") {
-      main.querySelectorAll(".latest-stat").forEach((bar) => {
-        const oldWidth = parseFloat(bar.previousElementSibling.style.width);
+    if (!mutedMotion.matches && type === "week" && oldStatsWeek !== statsWeek) {
+      main.querySelectorAll(".latest-stat").forEach((bar, i) => {
         const width = parseFloat(bar.style.width);
         bar.animate(
           [
-            { transform: `scaleX(${oldWidth / width})` },
+            { transform: `scaleX(${oldBars[i] / width})` },
             { transform: "scaleX(1)" },
           ],
           { duration: 230, easing: "ease-out" },
         );
       });
+      main.querySelectorAll(".stat-number").forEach((number) =>
+        number.animate(
+          [
+            { opacity: 0.72, transform: "translateY(2px)" },
+            { opacity: 1, transform: "translateY(0)" },
+          ],
+          { duration: 170, easing: "ease-out" },
+        ),
+      );
     }
   }
   render();

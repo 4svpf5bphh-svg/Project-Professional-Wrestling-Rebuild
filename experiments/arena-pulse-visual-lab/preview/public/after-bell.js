@@ -66,6 +66,7 @@ export function mountAfterBell(show, ui, navigation) {
     crowdBand,
   } = ui;
   const { economics, audience, arenaSnapshot, staffReport, gorillaLog } = show;
+  let pressAnswered = show.pressProgress?.answered ?? 0;
   const roster = show.entries.flatMap((entry) => entry.fallout?.injuries ?? []);
   const dollars = (n) =>
     new Intl.NumberFormat("en-US", {
@@ -175,7 +176,7 @@ export function mountAfterBell(show, ui, navigation) {
       ${headToHead}<section class="analysis-block more-analysis">
         ${disclosure("crew", "Crew and Gorilla notes", crew)}
         ${disclosure("wire", "Official Wire dispatch", `<h3>${show.shortform.news.headline}</h3><p>${show.shortform.news.summary}</p>`)}
-        ${audience.format === "PPV" ? disclosure("press", "Meet the Press", `<p>Premium event media scrum · ${show.pressProgress.answered} answered</p>${action("press", "Open press room", 6)}`) : ""}
+        ${audience.format === "PPV" ? disclosure("press", "Meet the Press", `<p>Premium event media scrum · ${pressAnswered} answered</p>${action("press", "Open press room", 6)}`) : ""}
       </section>
       <section class="analysis-block social">${posts}</section>
       <section class="analysis-block share-strip">${btn("share-show", "Share show card")}<span id="share-status" role="status"></span></section>
@@ -351,9 +352,14 @@ export function mountAfterBell(show, ui, navigation) {
       <section class="analysis-block"><h2>${question}</h2>
       <p>PPW Wire · Ignition</p><div class="inline-actions">${btn("press-answer", "The champion will speak next week", "primary")}${btn("press-dismiss", "Close the scrum")}</div>
       <p id="press-status" role="status"></p>${btn("press-back", "‹ After the Bell")}</section></article>`);
-    $("#press-answer").onclick = () => {
+    function showAnswer() {
       $("#press-status").textContent = "Answer recorded in this fixture.";
       $("#press-answer").disabled = true;
+    }
+    if (pressAnswered) showAnswer();
+    $("#press-answer").onclick = () => {
+      pressAnswered += 1;
+      showAnswer();
     };
     $("#press-dismiss").onclick = back;
     $("#press-back").onclick = back;

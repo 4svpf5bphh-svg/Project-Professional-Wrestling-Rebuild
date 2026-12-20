@@ -678,3 +678,28 @@
   display: block;
   margin-top: 0.25rem;
 }
+.stat-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.8rem;
+  margin-top: 0.65rem;
+  color: var(--soft);
+  font-size: 0.8rem;
+}
+.stat-key span {
+  display: flex;
+  gap: 0.35rem;
+  align-items: center;
+}
+.stat-key span::before {
+  content: "";
+  width: 0.85rem;
+  height: 0.28rem;
+  background: #647783;
+}
+.stat-key span:last-child::before {
+  background: var(--accent);
+}
+.stat-number {
+  font-variant-numeric: tabular-nums;
+}

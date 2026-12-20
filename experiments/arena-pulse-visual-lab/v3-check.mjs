@@ -251,7 +251,14 @@ async function showRun(width, identity) {
   await click(page, "#wire summary");
   if (identity === 0)
     await text(page, ".head-to-head", /won the night by 0.15/);
-  if (identity === 5) await text(page, "#press summary", /Meet the Press/);
+  if (identity === 5) {
+    await click(page, "#press summary");
+    await page.getByRole("button", { name: "Open press room" }).click();
+    await click(page, "#press-answer");
+    await text(page, "#press-status", /Answer recorded/);
+    await click(page, "#press-back");
+    await text(page, "#press", /1 answered/);
+  }
   await page
     .getByRole("button", { name: "See moment", exact: true })
     .first()
@@ -359,6 +366,16 @@ async function motion(width, reducedMotion) {
   await text(page, ".business", /5,210/);
   await cmd("week:1");
   await text(page, ".business", /6,100/);
+  await text(page, ".stat-key", /Week 11.*Week 12/s);
+  if (reducedMotion === "reduce") {
+    assert.equal(
+      await page
+        .locator(".stat-number")
+        .first()
+        .evaluate((el) => el.getAnimations().length),
+      0,
+    );
+  }
   await check(page, "business", () => document.querySelector(".business"));
   if (width === 390) await screenshot(page, "390-business");
   await cmd("route:book");

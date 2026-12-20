@@ -49,8 +49,8 @@
     "pages": [
       {
         "name": "warm opening reload",
-        "elapsedMs": 224,
-        "transferred": 41897,
+        "elapsedMs": 245,
+        "transferred": 41968,
         "resources": [
           {
             "path": "/broadcast.css",
@@ -59,8 +59,8 @@
           },
           {
             "path": "/v3.css",
-            "transferred": 3676,
-            "body": 3376
+            "transferred": 3747,
+            "body": 3447
           },
           {
             "path": "/mark.svg",
@@ -73,6 +73,11 @@
             "body": 7250
           },
           {
+            "path": "/anton.woff2",
+            "transferred": 15520,
+            "body": 15220
+          },
+          {
             "path": "/receipt.js",
             "transferred": 5299,
             "body": 4999
@@ -81,11 +86,6 @@
             "path": "/released-presentation.js",
             "transferred": 1647,
             "body": 1347
-          },
-          {
-            "path": "/anton.woff2",
-            "transferred": 15520,
-            "body": 15220
           },
           {
             "path": "/media/lab/roster.json",
@@ -106,7 +106,7 @@
       },
       {
         "name": "arena reveal",
-        "elapsedMs": 182,
+        "elapsedMs": 169,
         "transferred": 625566,
         "resources": [
           {
@@ -123,13 +123,13 @@
       },
       {
         "name": "After the Bell",
-        "elapsedMs": 123,
-        "transferred": 49556,
+        "elapsedMs": 86,
+        "transferred": 49608,
         "resources": [
           {
             "path": "/after-bell.js",
-            "transferred": 6636,
-            "body": 6336
+            "transferred": 6688,
+            "body": 6388
           },
           {
             "path": "/media/lab/right-hand-brick.webp",
@@ -145,7 +145,7 @@
       }
     ],
     "frameMedianMs": 16.7,
-    "frameP95Ms": 16.7,
+    "frameP95Ms": 16.8,
     "browserVersion": "156.0.8078.79"
   },
   "issues": []
