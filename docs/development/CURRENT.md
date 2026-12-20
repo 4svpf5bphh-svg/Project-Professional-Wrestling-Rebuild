@@ -1,6 +1,6 @@
-## Broadcast and Motion V2 · Fit the static file check within the Vercel command length limit
+## Broadcast and Motion V2 · Record the verified standalone V2 release and recovery instructions
 
-[Isolated lab handover](../../GRAPHICS-LAB-STATUS.md) · No production or calibration changes. The first connector request failed validation before deployment. All public files are unchanged. Deploy this corrected candidate and verify the existing alias.
+[Isolated lab handover](../../GRAPHICS-LAB-STATUS.md) · No production or calibration changes. V2 delivered. Physical iPhone QA and cleared multi-angle belt assets remain outstanding before further development. No production integration without separate approval.
 
 ## Arena Pulse Visual Experience Lab
 
