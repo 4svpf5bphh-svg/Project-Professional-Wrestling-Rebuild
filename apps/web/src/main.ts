@@ -798,7 +798,7 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
   if(help)help.hidden=!activeMentor;
  };
  const scope:CardSessionScope={worldId:session.worldId,playerId:session.playerId,
-  promotionId:session.overview.promotion.id,showId:"",
+  promotionId:session.overview.promotion.id,promotionName:session.overview.promotion.name,showId:"",
   csrfToken:session.csrfToken,
   onWorkspaceRead:method=>{if(activeMentor?.root===view)activeMentor.read(method);},
   mentorSubscreen:(dialog,topic,trigger)=>{

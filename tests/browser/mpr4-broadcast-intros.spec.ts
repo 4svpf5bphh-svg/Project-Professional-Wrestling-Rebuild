@@ -105,9 +105,20 @@ for(const [id,asset] of Object.entries(assets) as [BroadcastIntroId,{durationSec
     const lines=await fit();
     if(show.includes(" "))expect(lines).toBeGreaterThan(1);
     else expect(lines).toBe(1);
+    // Portrait phones get a full-screen film: the picture covers the viewport,
+    // the names stay inside the visible area and the controls sit below them.
     const controls=await dialog.locator(".ppw-cinematic-controls").boundingBox();
     const picture=await frame.boundingBox();
-    expect(controls!.y).toBeGreaterThan(picture!.y+picture!.height);
+    const credit=await names.first().boundingBox();
+    expect(picture!.x).toBeLessThanOrEqual(0);
+    expect(picture!.y).toBeLessThanOrEqual(0);
+    expect(picture!.x+picture!.width).toBeGreaterThanOrEqual(width);
+    expect(picture!.y+picture!.height).toBeGreaterThanOrEqual(740);
+    expect(credit!.x).toBeGreaterThanOrEqual(0);
+    expect(credit!.x+credit!.width).toBeLessThanOrEqual(width);
+    expect(controls!.x).toBeGreaterThanOrEqual(0);
+    expect(controls!.x+controls!.width).toBeLessThanOrEqual(width);
+    expect(controls!.y).toBeGreaterThanOrEqual(credit!.y+credit!.height);
     expect(controls!.y+controls!.height).toBeLessThan(740);
     if(index===1||width===[320,390,390,430][index])
      await frame.screenshot({path:info.outputPath(`${id}-${index}-${width}.png`)});

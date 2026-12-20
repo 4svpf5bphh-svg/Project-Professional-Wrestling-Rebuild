@@ -1,3 +1,19 @@
+## MPR13 · After the Bell contrast
+
+The 35-presentation review found legacy ink in two further dark areas. Scoped the same exclusion to Night in Numbers notes and the Right Hand highlight in After the Bell. Extended all four legacy browser journeys through the completed report and verified all ten local MPR13 tests. No change to the report palettes or Crowd Flow.
+
+## MPR13 · Legacy Results Skins contrast
+
+Excluded Director card descendants from the legacy report ink rule. Browser coverage checks both score labels against their rendered surfaces on all four skins. Ten MPR13 Chromium tests passed. The Crowd Flow canvas and legacy SVG retain the released scales. The owner authorised a single standalone fixture preview retry, with the V3 alias preserved.
+
+## MPR13 · Signed broadcast verification and owner preview staging
+
+The arena reveal asserts two separately labelled, painted canvases. The signed booking journey still verifies the billed canvas, certified result, collapsed Participants disclosure and rival rejection. The catalogue journey checks decoded cover art and both arena shots with the recorded venue and attendance. The neutral post-show heading takes the established legacy-skin section styling. The isolated preview now stages the expected root and serves custom poster artwork locally. See the [delivery report](multiplayer-start/MPR13-BROADCAST-EXPERIENCE.md#17-delivery-report) for the exact-candidate gates and owner preview decision.
+
+## MPR13 · Broadcast Experience integration
+
+Verified released MPR12.1 and the documentation-only lab tip. Ported the approved V3 broadcast presentation to the signed results flow and reused the game’s two arena shots, cosmetic catalogue and completed analysis. Added scoped announcements and an offline owner review fixture. The first local visual pass corrected mobile portrait aspect ratios. The Night in Numbers heading retains its signed disclosure action, verified in the signed two-controller delivery journey. The canvas renderer loads its released Barlow lettering alongside the approved Anton screen type. Matched mobile reads and certified promise settlement retained the released query counts and byte figures. The [brief](multiplayer-start/MPR13-BROADCAST-EXPERIENCE.md) tracks the baseline, source audit, implementation and pending exact-candidate verification.
+
 ## MPR12.1 Right Hand booking fixes — 20 December 2026
 
 Owner feedback after playing MPR12. Booking room and Staff Office now name the Right Hand (Brick or Syble) instead of "AI Head Booker"; the approach choice is labelled in the booking panel, and Staff Office keeps a standing approach for World Lock cards (additive migration 0263). The player's Head Booker varies card shape week to week (a tag match from two undercard singles, or a triple threat) within the existing cast and fee limits; AI promotions unchanged. The Booker's Challenge shows in the booking room and sits above Needs attention on Home. [Brief](multiplayer-start/MPR12-1-RIGHT-HAND-BOOKING.md).

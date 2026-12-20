@@ -1,3 +1,4 @@
+import {motionOpportunity,type MotionScope} from "./motion-announcements.js";
 import {promoterTopicEligible,promoterWeek,PROMOTER_RESPONSE_WEEKS,type PromoterStatement,type PromoterTopic} from "../domain/promoter-dialogue.js";
 import {pendingPromoterCard,promoterHotTagPost,promoterStatementAction,promoterStatementCard,type ConfirmPromoterStatement} from "./promoter-statement.js";
 import {pulseSearchField} from "./pulse-search-field.js";
@@ -59,6 +60,7 @@ export function visibleIndustryPromotions<T extends {
 }
 export interface IndustryHubPort{
  cinematicScope?:CinematicScope;
+ motionScope?:MotionScope;
  promoterRelations?:PromoterRelationsPort;
  load():Promise<IndustryHubView>;
  news?(request:NewsRequest):Promise<IndustryNewsView>;
@@ -313,14 +315,45 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
  const currentEditions=new Map<string,IndustryNewsView>();
  const newsDesk=()=>active==="DIRT"?"DIRT" as const:"OFFICIAL" as const;
  const newsKey=()=>[newsDesk(),newsPeriod?.year,newsPeriod?.week,newsPage].join("/");
+ const tierName=(tier:string|null|undefined)=>tier?tier.charAt(0)+tier.slice(1).toLowerCase():"";
+ function announcePublishedLead(launch:ReturnType<typeof motionOpportunity>){
+  if(!launch||!news?.latestEdition||!view||active!=="OFFICIAL"||newsPeriod||newsPage!==1)return;
+  const issue=newsEditionPeriod(news,view);
+  if(issue.year!==news.latestEdition.year||issue.week!==news.latestEdition.week)return;
+  const current=root.querySelector<HTMLElement>(".ppw-news-official .ppw-news-edition-current");
+  const article=current?.querySelector<HTMLElement>(".ppw-news-lead");
+  const lead=article&&news.stories.find(story=>"story:"+story.id===article.dataset.newsKey&&
+   story.desk==="OFFICIAL"&&story.certainty==="CONFIRMED"&&story.year===issue.year&&story.week===issue.week);
+  const wire=()=>{
+   const art=document.createElement("img");art.src="/branding/arena-pulse/wire.webp";art.alt="PPW Wire";return art;
+  };
+  if(article&&lead&&(lead.id.startsWith("title:")||lead.id.startsWith("event:")&&lead.sourceKind==="EVENT")){
+   launch.show(article,{id:"wire:"+issue.year+":"+issue.week+":"+lead.id,kind:"news",label:"Breaking news",
+    title:weeklyDisplayHeadline(lead),description:weeklyDisplaySummary(lead),artwork:wire});
+   return;
+  }
+  const scale=["LOCAL","INDEPENDENT","RISING","NATIONAL","GLOBAL"];
+  const milestone=(news.headlines??view.headlines).find(story=>story.kind==="PROMOTION_TIER_CHANGED"&&
+   story.promotionId===view!.ownPromotionId&&story.year===issue.year&&story.week===issue.week&&
+   story.fromTier&&story.toTier&&scale.indexOf(story.fromTier)>=0&&scale.indexOf(story.toTier)>scale.indexOf(story.fromTier));
+  if(!milestone)return;
+  const target=Array.from(current?.querySelectorAll<HTMLElement>("[data-news-key]")??[])
+   .find(card=>card.dataset.newsKey==="headline:"+milestone.kind+":"+milestone.id);
+  if(target)launch.show(target,{id:"milestone:"+milestone.id,kind:"milestone",label:"Promotion milestone",
+   title:milestone.promotionName??"Your promotion",description:"Promoted to "+tierName(milestone.toTier)+" stature.",
+   facts:[{label:"Stature",value:tierName(milestone.fromTier)+" → "+tierName(milestone.toTier)}],artwork:wire});
+ }
  async function loadNews(){
   const key=newsKey();
   if(!port.news||key===loadedNewsKey){focusEdition=false;return;}
+  const launch=active==="OFFICIAL"&&!newsPeriod&&newsPage===1&&!focusEdition?
+   motionOpportunity(port.motionScope):undefined;
   const request=++newsRequest;
   loadedNewsKey=key;newsError="";
   const cached=currentEditions.get(key);
   if(cached){
    newsBusy=false;news=cached;render();
+   announcePublishedLead(launch);launch?.finish();
    return;
   }
   newsBusy=true;news=null;render();
@@ -334,8 +367,10 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
   }finally{
    if(request===newsRequest){
     newsBusy=false;render();
+    announcePublishedLead(launch);
     if(focusEdition){focusEdition=false;root.querySelector<HTMLElement>('[data-news-focus="editions"]')?.focus({preventScroll:true});}
    }
+   launch?.finish();
   }
  }
  function selectEdition(period?:NewsEdition){

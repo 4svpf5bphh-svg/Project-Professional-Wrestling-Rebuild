@@ -1,4 +1,4 @@
-import {revealAllOwnedResults,revealOwnedEntry} from "../fixtures/reveal-results.js";
+import {revealAllOwnedResults,revealOwnedEntry,startArena} from "../fixtures/reveal-results.js";
 import {randomUUID} from "node:crypto";
 import {mkdir,writeFile} from "node:fs/promises";
 import {join,resolve} from "node:path";
@@ -167,12 +167,21 @@ test("signed MPR2 catalogue, independent equipped styles and bounded workspace r
    }
    const base=await openShow(regular);
    await expect(base).not.toHaveAttribute("data-results-skin");
-   // This fixture has a certified gate. Its standard cover remains as the failed-art fallback.
+   // The standard cover uses arena art and the reveal shows the certified attendance.
    const cover=base.locator(".ppw-v22-ringside-intro .arena-broadcast");
-   await expect(cover.locator("canvas")).toBeVisible();
-   await expect(cover).toContainText("Crown Pavilion · 1,600 in attendance");
+   const coverArt=cover.locator(".sd-marquee > img.sd-backdrop");
+   await expect(coverArt).toBeVisible();
+   await expect(coverArt).toHaveAttribute("src","/branding/arena-pulse/home-arena.webp");
+   await expect.poll(()=>coverArt.evaluate((image:HTMLImageElement)=>image.naturalWidth)).toBeGreaterThan(0);
+   await expect(cover).toContainText("Crown Pavilion");
    await expect(base.locator(".ppw-ringside-marquee")).toBeHidden();
    await capture(cover,"tv-default");
+   await startArena(base,async phase=>{
+    if(phase!=="arena")return;
+    const arena=base.locator(".sd-arena.cinematic");
+    await expect(arena.getByRole("heading",{name:"Crown Pavilion",exact:true})).toBeVisible();
+    await expect(arena.getByText("1,600 in attendance",{exact:true})).toBeVisible();
+   });
    await revealAllOwnedResults(base);
    await capture(base.locator(".ppw-result-timeline"),"results-default");
    const premiumBase=await openShow(premium);
@@ -182,49 +191,21 @@ test("signed MPR2 catalogue, independent equipped styles and bounded workspace r
    await expect(office).toHaveAttribute("data-staff-office-theme","standard");
    await capture(office.locator(".ppw-v22-staff-brand"),"office-default");
 
+   // MPR13 retired results skins: the studio no longer offers them, and a skin
+   // already owned (still accepted by the dormant server catalogue) is ignored.
    await page.goto(host.origin+"/#/kayfabe");
-   const skins=page.locator(".ppw-kp-results-skins");
-   const territory=skins.locator(".ppw-kp-results-skin-row").filter({hasText:"Territory TV"});
-   await territory.getByRole("button",{name:"Unlock"}).click();
-   await expect(territory.getByRole("button",{name:"Applied"})).toBeDisabled();
-   await skins.getByRole("button",{name:"Use original PPW results"}).click();
-   await territory.getByRole("button",{name:"Apply"}).click();
-   await expect(territory.getByRole("button",{name:"Applied"})).toBeDisabled();
-
+   await expect(page.getByRole("heading",{name:"Presentation Studio"})).toBeVisible();
+   await expect(page.locator(".ppw-kp-results-skins")).toHaveCount(0);
    await actions({kind:"BUY",sku:"BROADCAST_MIDNIGHT_FREQUENCY"});
-   const resultStyles=KP_CATALOGUE.filter(item=>item.kind==="RESULTS_SKIN");
-   for(const skin of resultStyles) {
-    if(skin.sku!=="RESULTS_TERRITORY_TV")await actions({kind:"BUY",sku:skin.sku});
-    const key=styleClass(skin.sku.replace(/^RESULTS_/,""));
-    await page.evaluate(({worldId,managerId,showId})=>
-     localStorage.removeItem("ppw-ringside:v1:"+JSON.stringify([worldId,managerId,showId])),
-    {worldId,managerId,showId:regular.id});
+   for(const skin of KP_CATALOGUE.filter(item=>item.kind==="RESULTS_SKIN"))await actions({kind:"BUY",sku:skin.sku});
+   await page.evaluate(({worldId,managerId,showId})=>
+    localStorage.removeItem("ppw-ringside:v1:"+JSON.stringify([worldId,managerId,showId])),
+   {worldId,managerId,showId:regular.id});
+   {
     const report=await openShow(regular);
-    await expect(report).toHaveAttribute("data-results-skin",key);
-    await expect(report.getByRole("button",{name:"View full show",exact:true})).toHaveCount(0);
-    await expect(report.getByRole("progressbar",{name:"Segments revealed"})).toHaveAttribute("value","0");
-    await capture(report.locator(".ppw-v22-ringside-intro"),"results-opening-"+key);
-    await revealOwnedEntry(report);
-    await expect(report.getByRole("progressbar",{name:"Segments revealed"})).toHaveAttribute("value","1");
-    await expect(report.locator(".ppw-result-competitor-name").first()).toHaveText("Samoa Joe");
+    await expect(report).not.toHaveAttribute("data-results-skin");
     await revealAllOwnedResults(report);
-    await capture(report.locator(".ppw-result-match").last(),"results-match-"+key);
-    if(key==="territory-tv")await verifyTerritoryBand(report.locator(".ppw-result-match .ppw-result-category").last(),".ppw-result-meta");
-    await report.getByRole("button",{name:"After the Bell",exact:true}).click();
-    await capture(report.locator(".ppw-crowd-flow"),"crowd-"+key);
-    if(key==="territory-tv") {
-     await verifyTerritoryBand(report.locator(".ppw-audience-head .ppw-result-audience-label"),".ppw-audience-head");
-     await verifyTerritoryBand(report.locator(".ppw-crowd-flow-heading"),".ppw-crowd-flow-heading");
-     await verifyTerritoryBand(report.getByRole("heading",{name:"POST-SHOW MANAGEMENT BRIEF"}),".ppw-post-show-brief > .ppw-right-hand-header");
-    }
-    await expect(report.locator(".ppw-report-chart polyline")).toHaveCount(1);
-    await expect(report.locator(".ppw-report-chart circle")).toHaveCount(5);
-    if(evidence) {
-     await page.setViewportSize({width:390,height:844});
-     for(const [section,selector] of [
-      ["audience",".ppw-result-broadcast-audience"],["brief",".ppw-post-show-brief"],
-     ])await report.locator(selector).screenshot({path:join(evidence,"results-"+section+"-"+key+"-390.png"),animations:"disabled"});
-    }
+    await expect(report.locator("[data-results-skin]")).toHaveCount(0);
    }
 
    for(const pack of BROADCAST_PACKAGES) {
@@ -315,7 +296,7 @@ test("signed MPR2 catalogue, independent equipped styles and bounded workspace r
    await page.reload();
    await expect(office).toHaveAttribute("data-staff-office-theme","steelworks-office");
    const finalReport=await openShow(regular);
-   await expect(finalReport).toHaveAttribute("data-results-skin","retro-booker-02");
+   await expect(finalReport).not.toHaveAttribute("data-results-skin");
    await expect(finalReport.locator(".ppw-staff")).toHaveCount(0);
    await page.goBack();
    await expect(page.locator(".ppw-results-archive")).toBeVisible();

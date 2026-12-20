@@ -1,0 +1,34 @@
+{
+  "framework": null,
+  "installCommand": "cd ../../../.. && npm install --no-audit --no-fund --ignore-scripts",
+  "buildCommand": "cd ../../../.. && npm exec -- vite build --config tests/fixtures/mpr13-preview/vite.config.mjs --outDir git/public --emptyOutDir && test -s tests/fixtures/mpr13-preview/git/public/index.html && test -d tests/fixtures/mpr13-preview/git/public/assets && test ! -e tests/fixtures/mpr13-preview/git/public/api",
+  "outputDirectory": "public",
+  "git": {
+    "deploymentEnabled": {
+      "**": false
+    }
+  },
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    }
+  ]
+}

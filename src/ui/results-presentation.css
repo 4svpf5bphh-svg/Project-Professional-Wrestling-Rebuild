@@ -1,3 +1,7 @@
+#game .ppw-results[data-results-skin] .sd-after .ppw-post-show-highlight {
+ color:#f4f7fc;
+}
+
 /* Approved report palettes. Each palette belongs to Ringside and its shop edition. */
 [data-results-skin="territory-tv"] {
  --report-paper:#f4ecda;
@@ -137,7 +141,10 @@
  .ppw-gorilla-log,.ppw-media-scrum,.ppw-result-broadcast-audience
 ) :is(h2,h3,h4,p,li,strong,small,.ppw-result-headline,.ppw-ringside-slot-headline,
  .ppw-result-competitor-name,.ppw-result-team,.ppw-result-verdict,.ppw-pop-copy,
- .ppw-pop-display-name,.ppw-result-rating,.ppw-result-minutes,.ppw-result-more) {
+ .ppw-pop-display-name,.ppw-result-rating,.ppw-result-minutes,.ppw-result-more):not(:where(
+ .sd-report *,.sd-score-grid *,.sd-after .ppw-post-show-highlight *
+)) {
+ /* Embedded dark surfaces keep their own text colours. */
  color:var(--report-ink);
  text-shadow:none;
 }

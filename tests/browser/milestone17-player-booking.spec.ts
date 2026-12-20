@@ -139,28 +139,35 @@ test("A3 signed booking, TV and PPV Ringside",async({browser})=>{
    await capture("signed-ringside");
    const before=host.samples.length;
    await startArena(view,async label=>{
-    const target=view.locator(label==="arena"?".cinematic":".bill");
-    await expect(target.locator("canvas")).toBeVisible();
+    const target=view.locator(label==="arena"?".sd-arena.cinematic":".bill");
     if(label==="arena")await expect(target).toContainText("Crown Pavilion");
+    else{
+     const billingShot=target.locator(".sd-faces > .sd-shot > canvas");
+     await expect(billingShot).toBeVisible();
+     await expect(billingShot).toHaveAttribute("data-painted","true");
+    }
     await target.evaluate(node=>node.scrollIntoView({block:"center",behavior:"instant"}));
     await capture(label);
    });
    await action(view,"Reveal result").click();
-   await expect(view.locator(".ppw-result-competitor[data-winner]")).toContainText("Kurt Angle");
+   await expect(view.locator(".sd-report .ppw-result-verdict")).toContainText("Kurt Angle");
    await expect(action(view,"After the Bell")).toBeVisible();
-   await expect(view.locator(".ppw-result-story .ppw-result-lineup")).toHaveCount(0);
+   const story=view.locator(".ppw-result-story");
+   // Show Director's billing already names everyone, so there is no Participants dropdown.
+   await expect(story.getByText("Participants",{exact:true})).toHaveCount(0);
+   await expect(story.locator(".ppw-result-lineup")).toHaveCount(0);
    await expect(view.locator(".meter .number")).toHaveText(/^[0-9.]+ \/ 100$/);
    await expect(view.locator(".charging,.moment")).toHaveCount(0);
-   await view.locator(".bill").evaluate(node=>node.scrollIntoView({block:"center",behavior:"instant"}));
+   await story.locator(".sd-report").evaluate(node=>node.scrollIntoView({block:"center",behavior:"instant"}));
    await capture("revealed");
    expect(host.samples.slice(before).filter(sample=>sample.path.includes("results-commentary")).length)
     .toBeLessThanOrEqual(1);
    await action(view,/PPV The Lottery/).click();
    await expect(action(view,"Start show")).toBeVisible();
    await revealAllOwnedResults(view);
-   await expect(view.locator(".ppw-result-competitor[data-winner]")).toContainText("Will Ospreay");
+   await expect(view.locator(".sd-report .ppw-result-verdict").last()).toContainText("Will Ospreay");
    await page.reload();
-   await expect(view.locator(".ppw-result-competitor[data-winner]")).toContainText("Will Ospreay");
+   await expect(view.locator(".sd-report .ppw-result-verdict").last()).toContainText("Will Ospreay");
    const denied=await call(rival,visitor,promotionId,"the-lottery","results");
    expect(denied.ok()).toBe(false);
    await visit(rival,"home");

@@ -1,3 +1,4 @@
+import {motionOpportunity,newlyEarnedTrophies,type MotionScope} from "./motion-announcements.js";
 /** Standalone, on-demand Trophy Room for certified promoter achievements.
  *  No polling, browser persistence, prize purchasing or World writes.
  */
@@ -11,6 +12,7 @@ import {historyBar,historyHero,historyTabs,historySection} from "./history-v22.j
 export type TrophyRoomView=Awaited<ReturnType<typeof readPromoterAchievementWorkspace>>;
 export interface TrophyRoomPort{
  load():Promise<TrophyRoomView>;
+ motionScope?:MotionScope;
  back():void;
  openWallet():void;
 }
@@ -67,10 +69,29 @@ export function mountAchievementDesk(root:HTMLElement,port:TrophyRoomPort){
  let filter:StatusFilter="ALL",category:AchievementCategory|"ALL"="ALL";
  let busy=true,error="";
  const load=async()=>{
+  const launch=motionOpportunity(port.motionScope);
   busy=true;render();
+  const loadingHeader=root.firstElementChild;
   try{view=await port.load();error="";}
   catch(e){error=e instanceof Error?e.message:"The Trophy Room could not be opened.";}
-  finally{busy=false;render();}
+  finally{
+   busy=false;
+   if(!loadingHeader?.isConnected){launch?.cancel();return;}
+   render();
+   const newTrophy=view&&newlyEarnedTrophies(port.motionScope,view.achievements)[0];
+   if(launch&&newTrophy){
+    launch.show(root.firstElementChild as HTMLElement,{id:"trophy:"+newTrophy.key,kind:"trophy",label:"Trophy earned",
+     title:newTrophy.label,description:newTrophy.description,
+     facts:[formatAchievementRecorded(newTrophy)].filter(Boolean).map(value=>({label:"Certified record",value})),
+     artwork:()=>{
+      const trophy=historyHero("achievements").querySelector("svg")!;
+      const gradient=trophy.querySelector("linearGradient")!;
+      gradient.id="ppw-motion-trophy-gold";
+      trophy.querySelector('[fill="url(#hiGold)"]')?.setAttribute("fill","url(#"+gradient.id+")");
+      return trophy;
+     }});
+   }else launch?.cancel();
+  }
  };
  function render(){
   root.classList.add("ppw-editor","ppw-trophy-room","ppw-v22-rewards");root.replaceChildren();

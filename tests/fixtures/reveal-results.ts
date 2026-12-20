@@ -11,11 +11,17 @@ export async function startArena(scope:Page|Locator,capture?:(label:string)=>Pro
  await entries.page().evaluate(()=>{
   document.querySelector<HTMLButtonElement>("dialog[data-broadcast-intro][open] .ppw-cinematic-skip")?.click();
  });
- const scene=scope.locator(".cinematic");
+ const scene=scope.locator(".sd-arena.cinematic");
  await expect(scene).toBeVisible();
  await expect(entries).toHaveCount(0);
  if(capture){
-  await expect(scene.locator("canvas")).toBeVisible();
+  await expect(scene.locator("canvas")).toHaveCount(2);
+  const entranceShot=scene.getByRole("img",{name:"Entrance stage",exact:true});
+  const ringShot=scene.getByRole("img",{name:"Hard camera view of the full ring",exact:true});
+  await expect(entranceShot).toBeVisible();
+  await expect(ringShot).toBeVisible();
+  await expect(entranceShot).toHaveAttribute("data-painted","true",{timeout:20_000});
+  await expect(ringShot).toHaveAttribute("data-painted","true",{timeout:20_000});
   await capture("arena");
  }
  await button(scope,"Continue").click();

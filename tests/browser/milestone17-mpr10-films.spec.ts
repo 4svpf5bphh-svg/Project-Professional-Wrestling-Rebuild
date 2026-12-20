@@ -43,7 +43,9 @@ test("signed MPR10 films play Premium Live and the borderless milestone preview"
       left:controls.left,right:controls.right,bottom:controls.bottom,
       fit:getComputedStyle(node.querySelector("video")!).objectFit};
     });
-    expect(layout).toMatchObject({width,height:844,border:"0px",fit:"contain"});
+    // MPR13: portrait broadcast intros fill the phone (cover); other films keep contain.
+    const fit=await dialog.evaluate(node=>node.hasAttribute("data-broadcast-intro"))?"cover":"contain";
+    expect(layout).toMatchObject({width,height:844,border:"0px",fit});
     expect(layout.left).toBeGreaterThanOrEqual(0);
     expect(layout.right).toBeLessThanOrEqual(width);
     expect(layout.bottom).toBeLessThanOrEqual(844);

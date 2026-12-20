@@ -253,7 +253,7 @@ export function mountTournamentsPage(root:HTMLElement,scope:Scope,onBack:()=>voi
 
 function contractPort(call:ReturnType<typeof createCardClient>,
  root:HTMLElement,scope:Scope):ContractDeskPort{
- return {load:()=>call("contracts"),
+ return {load:()=>call("contracts"),motionScope:scope,
   requestDates:({requestId,expectedRevision,contractId,additionalDates,additionalPayment})=>
    call("requestContractDates",{requestId,expectedRevision,contractId,additionalDates,additionalPayment}),
   cancelDates:({requestId,expectedRevision,dateRequestId})=>
@@ -275,7 +275,7 @@ function contractPort(call:ReturnType<typeof createCardClient>,
 function industryPort(root:HTMLElement,scope:Scope,
  call:ReturnType<typeof createCardClient>,openResults?:(showId:string)=>void,onBack?:()=>void):IndustryHubPort{
  return {
-  cinematicScope:cinematicScope(scope),
+  cinematicScope:cinematicScope(scope),motionScope:scope,
   load:()=>call("industry"),
   promoterRelations:{
    mentor:scope.mentorSubscreen,
@@ -436,7 +436,7 @@ export function mountAchievementsPage(root:HTMLElement,scope:Scope,
  onBack:()=>void,onWallet:()=>void){
  const call=createCardClient(scope);
  return mountAchievementDesk(root,{
-  load:()=>call("achievements") as Promise<TrophyRoomView>,
+  load:()=>call("achievements") as Promise<TrophyRoomView>,motionScope:scope,
   back:onBack,openWallet:onWallet
  });
 }
@@ -446,7 +446,7 @@ function businessPort(root:HTMLElement,scope:Scope,
   load:()=>call("business"),
   loadTouringPlan:()=>call("planner"),
   loadProductionStaff:()=>call("staff"),
-  ratingsChallenges:{load:()=>call("ratingsChallenges"),change:input=>call("changeRatingsChallenge",input)},
+  ratingsChallenges:{load:()=>call("ratingsChallenges"),change:input=>call("changeRatingsChallenge",input),motionScope:scope},
   openPromoterRelations:trigger=>{void import("../ui/promoter-relations.js").then(({openPromoterRelations})=>{
    if(trigger.isConnected)openPromoterRelations(industryPort(root,scope,call).promoterRelations!,trigger);
   });},

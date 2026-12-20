@@ -205,13 +205,14 @@ test("signed PPV posters stay scoped and optional through booking, cleanup and c
    await expect(purchased).toBeVisible();
    await expect(results.locator(".ppw-custom-poster-stage")).toBeHidden();
    await revealAllOwnedResults(page);
-   await expect(results.locator(".ppw-result-competitor[data-winner]")).toContainText("Will Ospreay");
+   await expect(results.locator(".sd-report .ppw-result-verdict").last()).toContainText("Will Ospreay");
    failRead=false;
    await page.reload();
    const rendered=results.getByRole("img",{name:"The Lottery poster",exact:true});
    await expect(rendered).toBeVisible();
    await expect.poll(()=>rendered.evaluate((img:HTMLImageElement)=>img.naturalWidth)).toBeGreaterThan(0);
-   await expect(results).toHaveAttribute("data-results-skin","retro-booker-02");
+   // Results skins were retired in MPR13; an owned Retro Booker selection is ignored.
+   await expect(results).not.toHaveAttribute("data-results-skin");
    const opening=results.locator(".ppw-results-poster-opening");
    await expect(purchased).toBeHidden();
    await expect(opening.locator(".ppw-custom-poster-stage h1")).toHaveCSS("color","rgb(240, 246, 253)");
@@ -226,10 +227,11 @@ test("signed PPV posters stay scoped and optional through booking, cleanup and c
    }
    const beforeDetails=reads;
    await button(page,"After the Bell").click();
-   await button(page,"Full show").click();
+   // Show Director returns from After the Bell through its Final Bell action.
+   await button(page,"Final Bell").click();
    await expect(rendered).toBeVisible();
    expect(reads).toBe(beforeDetails);
-   await expect(results.locator(".ppw-result-competitor[data-winner]")).toContainText("Will Ospreay");
+   await expect(results.locator(".sd-report .ppw-result-verdict").last()).toContainText("Will Ospreay");
    expect((await poster("remove",await change())).status()).toBe(409);
    expect((await page.request.get(imageUrl(finalId))).status()).toBe(200);
    expect((await rival.request.get(imageUrl(finalId,rivalPromotionId))).status()).toBe(404);

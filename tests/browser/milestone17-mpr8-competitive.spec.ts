@@ -71,7 +71,9 @@ test("signed managers accept a Ratings War challenge and keep booking skeletons 
   await preview.getByRole("button",{name:"Send invitation"}).click();
   await expect(page.getByText("Awaiting acceptance",{exact:true})).toBeVisible();
   await ratings(rival);
-  await rival.getByRole("button",{name:"Accept challenge",exact:true}).click();
+  const bulletin=rival.getByRole("dialog",{name:/Promoter challenge · Crown Wrestling/});
+  await expect(bulletin).toContainText(exact);
+  await bulletin.getByRole("button",{name:"Accept challenge",exact:true}).click();
   const incoming=rival.getByRole("dialog",{name:"Review challenge"});
   await expect(incoming.locator("p")).toHaveText(exact);
   await incoming.getByRole("button",{name:"Accept challenge",exact:true}).click();

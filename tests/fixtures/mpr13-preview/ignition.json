@@ -1,0 +1,536 @@
+{
+  "showId": "lab-ignition-0",
+  "promotionName": "PPW",
+  "showName": "Ignition",
+  "year": 1,
+  "week": 12,
+  "crowdResponse": 87,
+  "assistantCharacter": "BRICK",
+  "hasRightHandReview": true,
+  "staffReport": {
+    "reporter": "PPW House Road Agent",
+    "staffId": null,
+    "headline": "The closing stretch earned the room",
+    "praise": "Akira and Titán kept their tags clear under pressure. Hold on to that pairing.",
+    "concern": "Allie needs a medical check before the next booking.",
+    "recommendation": "Give Narita his next chapter and keep the closing stretch focused.",
+    "strongestMatchId": "ignition-7",
+    "reviewedMatches": 4
+  },
+  "gorillaLog": {
+    "policy": "STICK_TO_CARD",
+    "staffId": null,
+    "staffName": "House production crew",
+    "incidents": [],
+    "audibles": [],
+    "crowdAdjustment": 0,
+    "crowdBefore": 87,
+    "crowdAfter": 87,
+    "guarantees": [
+      "SCRIPTED_WINNERS_UNCHANGED",
+      "FINISHES_UNCHANGED",
+      "MEDICAL_EVIDENCE_UNCHANGED"
+    ]
+  },
+  "shortform": {
+    "version": 1,
+    "wrestler": null,
+    "roadAgent": null,
+    "news": {
+      "slotId": "ignition-7",
+      "headline": "Oba Femi wins the PPW World Championship",
+      "summary": "Femi pinned Ivar in the main event of Ignition at Grand Hall."
+    }
+  },
+  "careerBreakthroughs": [
+    {
+      "personId": "person-0246",
+      "name": "Ren Narita",
+      "slotId": "ignition-6"
+    }
+  ],
+  "matchCount": 4,
+  "angleCount": 3,
+  "entries": [
+    {
+      "position": 1,
+      "slotId": "ignition-1",
+      "headline": "Axiom gets there first",
+      "summary": "Action Andretti lands on his feet after a springboard and catches Axiom turning with a kick to the ribs. The first cover gets two. Andretti keeps a hand on the wrist and goes straight back to the ropes.\n\nThis time Axiom steps in underneath him. Andretti rolls through, catches both legs and thinks he has the pin. Axiom shifts his weight, folds Andretti over his own knees and holds him there just long enough for three.",
+      "crowdResponse": 68,
+      "type": "MATCH",
+      "outcome": "FLASH_PIN",
+      "actorIds": [
+        "person-0006",
+        "person-0108"
+      ],
+      "targetIds": [],
+      "matchContext": {
+        "format": "SINGLES",
+        "intent": "COMPETITIVE",
+        "isMainEvent": false,
+        "plannedMinutes": null,
+        "sideParticipants": [
+          [
+            {
+              "personId": "person-0006",
+              "name": "Axiom"
+            }
+          ],
+          [
+            {
+              "personId": "person-0108",
+              "name": "Action Andretti"
+            }
+          ]
+        ],
+        "sides": [
+          [
+            "Axiom"
+          ],
+          [
+            "Action Andretti"
+          ]
+        ],
+        "winnerNames": [
+          "Axiom"
+        ],
+        "championshipContested": false
+      },
+      "fallout": {
+        "ratingStars": 3.75,
+        "actualMinutes": 12,
+        "injuries": [],
+        "eliminations": []
+      }
+    },
+    {
+      "position": 2,
+      "slotId": "ignition-2",
+      "headline": "Ivar draws a line in the ring",
+      "summary": "Ivar asks for the house lights. With the World Championship at his feet, he points to the row of fans pressed against the barricade. “You want to know how hard Oba hits? Ask them. They heard the last one.”\n\nHe drags a boot across the canvas and challenges Oba Femi to stand on that mark tonight. Ivar picks up the belt and heads up the aisle without waiting for an answer.",
+      "crowdResponse": 77,
+      "type": "SEGMENT",
+      "segmentKind": "PROMO",
+      "segmentMinutes": 5,
+      "segmentRatingStars": 3.5,
+      "outcome": "HAPPENS",
+      "actorIds": [
+        "person-0044"
+      ],
+      "targetIds": [
+        "person-0074"
+      ],
+      "segmentContext": {
+        "actorNames": [
+          "Ivar"
+        ],
+        "targetNames": [
+          "Oba Femi"
+        ],
+        "targetPresence": "MENTIONED",
+        "videoPurpose": null,
+        "stableDecision": null,
+        "turnTargetAlignment": null,
+        "scene": {
+          "location": "IN_RING",
+          "visual": "NONE",
+          "purpose": "DEFEND_REPUTATION"
+        }
+      },
+      "audienceReaction": {
+        "taste": "STORIES",
+        "reason": "HEEL_HEAT",
+        "investment": 82
+      }
+    },
+    {
+      "position": 3,
+      "slotId": "ignition-3",
+      "headline": "A blind tag opens the door",
+      "summary": "Doc Gallows cuts the ring in half. Every time Francesco Akira makes a little ground, Gallows hands him off to Bad Dude Tito and the work starts again. Akira finally slips out of a lift, only for Gallows to pull Titán from the apron.\n\nThe second time, Titán is ready. He vaults over the reaching arm and brushes Akira’s shoulder as Tito runs him into the ropes. Tito never sees the tag. Titán springs in with a crossbody and hooks the far leg while Akira keeps Gallows outside.",
+      "crowdResponse": 85,
+      "type": "MATCH",
+      "outcome": "CLEAN_PIN",
+      "actorIds": [
+        "person-0226",
+        "person-0311",
+        "person-0294",
+        "person-0214"
+      ],
+      "targetIds": [],
+      "matchContext": {
+        "format": "2v2",
+        "intent": "COMPETITIVE",
+        "isMainEvent": false,
+        "plannedMinutes": null,
+        "sideParticipants": [
+          [
+            {
+              "personId": "person-0226",
+              "name": "Francesco Akira"
+            },
+            {
+              "personId": "person-0311",
+              "name": "Titán"
+            }
+          ],
+          [
+            {
+              "personId": "person-0294",
+              "name": "Doc Gallows"
+            },
+            {
+              "personId": "person-0214",
+              "name": "Bad Dude Tito"
+            }
+          ]
+        ],
+        "sides": [
+          [
+            "Francesco Akira",
+            "Titán"
+          ],
+          [
+            "Doc Gallows",
+            "Bad Dude Tito"
+          ]
+        ],
+        "winnerNames": [
+          "Francesco Akira",
+          "Titán"
+        ],
+        "championshipContested": false
+      },
+      "fallout": {
+        "ratingStars": 4,
+        "actualMinutes": 16,
+        "injuries": [],
+        "eliminations": [],
+        "chemistryModifier": 4
+      }
+    },
+    {
+      "position": 4,
+      "slotId": "ignition-4",
+      "headline": "One question for the challenger",
+      "summary": "Backstage, the interviewer asks Oba Femi whether he heard the champion. Oba takes the microphone, waits for the monitor behind him to replay Ivar’s challenge and stops it on the image of the boot mark.\n\n“He just told me exactly where to find him.” Oba hands the microphone back. The camera holds on the frozen picture as the crowd in the arena picks up his name.",
+      "crowdResponse": 83,
+      "type": "SEGMENT",
+      "segmentKind": "INTERVIEW",
+      "segmentMinutes": 4,
+      "segmentRatingStars": 4,
+      "outcome": "HAPPENS",
+      "actorIds": [
+        "person-0074"
+      ],
+      "targetIds": [
+        "person-0044"
+      ],
+      "segmentContext": {
+        "actorNames": [
+          "Oba Femi"
+        ],
+        "targetNames": [
+          "Ivar"
+        ],
+        "targetPresence": "MENTIONED",
+        "videoPurpose": null,
+        "stableDecision": null,
+        "turnTargetAlignment": null,
+        "scene": {
+          "location": "INTERVIEW_AREA",
+          "visual": "NONE",
+          "purpose": "TARGET_CHAMPIONSHIP"
+        }
+      }
+    },
+    {
+      "position": 5,
+      "slotId": "ignition-5",
+      "headline": "Miku Aono finds the opening",
+      "summary": "Alex Windsor and Miku Aono trade forearms until Allie darts between them for a pair of near falls. Windsor plants Allie in the centre, but Aono breaks up the cover with a kick and tumbles through the ropes with Windsor.\n\nAllie is first to the apron. She sends Windsor into the barrier and tries to drag Aono back inside by the arm. Aono twists free, takes Allie down by the knee and sits back into the hold. Allie taps just as Windsor reaches the bottom rope.",
+      "crowdResponse": 88,
+      "type": "MATCH",
+      "outcome": "SUBMISSION",
+      "actorIds": [
+        "person-0486",
+        "person-0527",
+        "person-0623"
+      ],
+      "targetIds": [],
+      "matchContext": {
+        "format": "3-WAY",
+        "intent": "COMPETITIVE",
+        "isMainEvent": false,
+        "plannedMinutes": null,
+        "sideParticipants": [
+          [
+            {
+              "personId": "person-0486",
+              "name": "Alex Windsor"
+            }
+          ],
+          [
+            {
+              "personId": "person-0527",
+              "name": "Allie"
+            }
+          ],
+          [
+            {
+              "personId": "person-0623",
+              "name": "Miku Aono"
+            }
+          ]
+        ],
+        "sides": [
+          [
+            "Alex Windsor"
+          ],
+          [
+            "Allie"
+          ],
+          [
+            "Miku Aono"
+          ]
+        ],
+        "winnerNames": [
+          "Miku Aono"
+        ],
+        "championshipContested": false
+      },
+      "fallout": {
+        "ratingStars": 4.25,
+        "actualMinutes": 18,
+        "injuries": [
+          {
+            "personName": "Allie",
+            "severity": "MINOR",
+            "weeksOut": 2,
+            "stoppage": false
+          }
+        ],
+        "eliminations": []
+      }
+    },
+    {
+      "position": 6,
+      "slotId": "ignition-6",
+      "headline": "Ren Narita arrives in PPW",
+      "summary": "A single spotlight picks out Ren Narita on the ramp. He takes in the room, passes the outstretched hands along the aisle and walks a full lap of the ring.\n\nNarita stops at the timekeeper’s table, taps the face of the bell twice and leaves the way he came. His name fills the screen above the entrance as the broadcast confirms his PPW debut.",
+      "crowdResponse": 91,
+      "type": "SEGMENT",
+      "segmentKind": "DEBUT",
+      "segmentMinutes": 3,
+      "segmentRatingStars": 4.5,
+      "outcome": "HAPPENS",
+      "actorIds": [
+        "person-0246"
+      ],
+      "targetIds": [],
+      "segmentContext": {
+        "actorNames": [
+          "Ren Narita"
+        ],
+        "targetNames": [],
+        "targetPresence": null,
+        "videoPurpose": null,
+        "stableDecision": null,
+        "turnTargetAlignment": null,
+        "scene": {
+          "location": "ENTRANCE_RAMP",
+          "visual": "NONE",
+          "purpose": "INTRODUCE_WRESTLER"
+        }
+      }
+    },
+    {
+      "position": 7,
+      "slotId": "ignition-7",
+      "headline": "Oba Femi takes the crown",
+      "summary": "Ivar meets Oba Femi on the mark he drew earlier. Neither man gives ground on the first collision. On the second, Ivar slips a shoulder underneath the challenger and drives him through the ropes to the floor.\n\nBack inside, the champion leans on the ribs and stops every attempt to stand. Oba finally gets a foot underneath him, carries Ivar out of the corner and drops him across the top turnbuckle. The building comes up with him.\n\nIvar answers with a spinning kick. Two and a half. He takes the long climb to the top, checks over his shoulder and launches into a moonsault. Oba rolls clear. The champion gets up holding his middle, straight into a powerbomb.\n\nOba stacks both shoulders on the canvas. The referee slides into position and counts three. For a moment the new champion stays on his knees. Then the timekeeper passes him the PPW World Championship and he lifts it towards the hard camera.",
+      "crowdResponse": 97,
+      "type": "MATCH",
+      "outcome": "CLEAN_PIN",
+      "actorIds": [
+        "person-0044",
+        "person-0074"
+      ],
+      "targetIds": [],
+      "matchContext": {
+        "format": "SINGLES",
+        "intent": "COMPETITIVE",
+        "isMainEvent": true,
+        "plannedMinutes": null,
+        "sideParticipants": [
+          [
+            {
+              "personId": "person-0044",
+              "name": "Ivar"
+            }
+          ],
+          [
+            {
+              "personId": "person-0074",
+              "name": "Oba Femi"
+            }
+          ]
+        ],
+        "sides": [
+          [
+            "Ivar"
+          ],
+          [
+            "Oba Femi"
+          ]
+        ],
+        "winnerNames": [
+          "Oba Femi"
+        ],
+        "championshipContested": true
+      },
+      "fallout": {
+        "ratingStars": 4.75,
+        "actualMinutes": 26,
+        "injuries": [],
+        "eliminations": [],
+        "title": {
+          "championshipId": "ppw-world",
+          "name": "PPW World Championship",
+          "division": "SINGLES",
+          "priorHolderName": "Ivar",
+          "changed": true,
+          "winnerName": "Oba Femi"
+        },
+        "programmeSignal": "HOT_PROGRAMME"
+      }
+    }
+  ],
+  "arenaSnapshot": {
+    "version": 1,
+    "venueId": "hall1",
+    "venueName": "Grand Hall",
+    "capacity": 8400,
+    "productionLevel": "PREMIUM",
+    "promotionName": "PPW",
+    "showName": "Ignition",
+    "style": {
+      "color": 1,
+      "ropes": 1,
+      "stage": 1,
+      "lights": 0,
+      "mat": 1,
+      "eventApron": true
+    }
+  },
+  "economics": {
+    "attendance": 8400,
+    "gateRevenue": "252000",
+    "bookedDemand": 8920,
+    "attendanceBasis": {
+      "venueCapacity": 8400,
+      "competitiveDemand": 8720
+    },
+    "venueCost": "42000",
+    "productionCost": "34000",
+    "travelCost": "12000",
+    "appearanceFees": "68000",
+    "merchandiseGross": "24000",
+    "merchandiseCost": "8000",
+    "totalCost": "164000",
+    "netResult": "112000",
+    "incrementalCash": "180000",
+    "programmeDelivery": {
+      "status": "FULFILLED",
+      "format": "TV",
+      "slotMinutes": 120,
+      "deliveredMinutes": 88,
+      "targetMinutes": 89,
+      "satisfaction": 94,
+      "audienceLossPercent": 0,
+      "demandLoss": 0,
+      "bookedMinutes": 84,
+      "elapsedMinutes": 88,
+      "matchMinutes": 72,
+      "angleMinutes": 12,
+      "afterBellMinutes": 0
+    }
+  },
+  "bookingClass": "REGULAR",
+  "broadcastPackage": null,
+  "eventPosterStyle": null,
+  "headToHead": {
+    "own": {
+      "promotionName": "PPW",
+      "showName": "Ignition",
+      "crowd": 87,
+      "rating": 1.8,
+      "entries": [
+        68,
+        77,
+        85,
+        83,
+        88,
+        91,
+        97
+      ]
+    },
+    "rival": {
+      "promotionName": "Atlas Wrestling",
+      "showName": "Atlas Live",
+      "crowd": 81,
+      "rating": 1.65,
+      "entries": [
+        75,
+        74,
+        86,
+        79,
+        80,
+        82,
+        91
+      ]
+    },
+    "line": [
+      {
+        "own": 68,
+        "rival": 75
+      },
+      {
+        "own": 72.5,
+        "rival": 74.5
+      },
+      {
+        "own": 76.7,
+        "rival": 78.3
+      },
+      {
+        "own": 78.3,
+        "rival": 78.5
+      },
+      {
+        "own": 80.2,
+        "rival": 78.8
+      },
+      {
+        "own": 82,
+        "rival": 79.3
+      },
+      {
+        "own": 84.1,
+        "rival": 81
+      }
+    ],
+    "winner": "OWN",
+    "measure": "TV",
+    "margin": 0.15,
+    "swings": 1,
+    "verdict": "PPW won the night by 0.15 in the ratings. The lead changed hands once."
+  },
+  "audience": {
+    "format": "TV",
+    "householdRating": 1.8,
+    "estimatedViewers": 412000,
+    "ppvBuys": null
+  }
+}

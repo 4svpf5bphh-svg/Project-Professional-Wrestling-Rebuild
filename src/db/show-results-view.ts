@@ -77,6 +77,7 @@ export interface ShowResultEntry{
  segmentEditorial?:true;
  audienceReaction?:AudienceResponse;
  managerSupport?:import("../domain/completed-show-receipt.js").CompletedSegmentReceipt["managerSupport"];
+ ringsideManager?:{personId:string;name:string};
  performerIdentities?:BroadcastIdentity[];
  /** Programme history as it stood when this broadcast occurred. */
  programmeChapters?:VerifiedProgrammeBroadcast[];
@@ -300,7 +301,9 @@ export async function readCompletedShowView(
    return participants;
   }))];
   if(ids.length>200)throw new Error("Completed card exceeds talent capacity");
-  const people=ids.length?await tx.query<{person_id:string;name:string;
+  const peopleIds=[...new Set([...ids,...receipt.segments.flatMap(segment=>
+   segment.managerSupport?[segment.managerSupport.managerId]:[])])];
+  const people=peopleIds.length?await tx.query<{person_id:string;name:string;
    portable_gimmick_id:string|null;persona_record:unknown|null}>(`
    SELECT p.person_id,p.name,p.portable_gimmick_id,
     COALESCE(historical.previous_persona,
@@ -315,7 +318,7 @@ export async function readCompletedShowView(
     ORDER BY h.revision DESC LIMIT 1
    ) historical ON TRUE
    WHERE p.world_id=$1 AND p.person_id=ANY($2::text[])`,
-   [input.worldId,ids,(receipt.year-1)*52+receipt.week-1]):[];
+   [input.worldId,peopleIds,(receipt.year-1)*52+receipt.week-1]):[];
   const identities=projectBroadcastIdentities(people.map(p=>({
    personId:p.person_id,name:p.name,portableGimmickId:p.portable_gimmick_id??null,
    personaRecord:p.persona_record??null,
@@ -591,7 +594,10 @@ export async function readCompletedShowView(
      typeof angle.creativeBeat.presentation==="string"?
       angle.creativeBeat.presentation:null,
    };
+   const managerId=segment.managerSupport?.managerId;
+   const managerName=managerId?names.get(managerId):undefined;
    entries.push({slotId:segment.slotId,position:segment.position,type:"SEGMENT",
+    ...(managerId&&managerName?{ringsideManager:{personId:managerId,name:name(managerId)}}:{}),
     headline:editorial?.headline??story?.headline??human(segment.kind),
     summary:editorial?.summary??story?.summary.split(" The action unfolded:")[0]??
      "The "+human(segment.kind).toLowerCase()+" was recorded.",

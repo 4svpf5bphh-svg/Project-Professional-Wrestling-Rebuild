@@ -1,4 +1,3 @@
-import {createResultsEdition,resultsPresentation} from "./results-presentation.js";
 import {confirmAction} from "./confirm-action.js";
 /** Kayfabe Points: an on-demand, account-owned collection and identity desk.
  * No polling, extra global navigation, or generic wrestler-card catalogue.
@@ -47,7 +46,7 @@ function introPreview(id:BroadcastIntroId,promotion:string,show:string,descripti
  return preview;
 }
 export function mountKayfabeDesk(root:HTMLElement,port:KayfabePort){
- const mode=port.mode??"legacy";let family="results";
+ const mode=port.mode??"legacy";let family="posters";
  let view:KayfabeView|null=null,busy=false,error="",notice="";
  let name="",division:"MEN"|"WOMEN"="MEN",alias="",staffId="";
  let createOpen=false,reviewing=false,posterIndex=0,staffThemeIndex=0,broadcastIndex=0;
@@ -201,34 +200,8 @@ export function mountKayfabeDesk(root:HTMLElement,port:KayfabePort){
   achievements.id="ppw-wallet-milestones";root.append(achievements);
   // Legacy crest and trophy finishes retired from new purchase flows.
   // Existing entitlements and balances stay intact.
-  // Only the owner's completed shows are restyled. The World UI is unchanged.
-  const resultsShop=el("section","ppw-kp-section ppw-kp-results-skins");
-  resultsShop.append(el("span","ppw-kp-kicker","BROADCAST PRESENTATION"),
-   el("h2","","My results skins"),
-   el("p","ppw-kp-muted",
-    "Customise only your own completed show reports: headlines, Full Card, HOT TAG and the Post-show Brief. Booking, dashboard and match results never change."));
-  const resultsSkins=view.catalogue.filter(item=>item.kind==="RESULTS_SKIN");
-  for(const skin of resultsSkins){
-   const style=resultsPresentation(skin.sku);
-   if(!style)continue;
-   const preview=createResultsEdition(style,"preview");
-   const owned=view.entitlements.includes(skin.sku);
-   const active=resultsPresentation(view.activeResultsSkin)===style;
-   const row=el("div","ppw-kp-results-skin-row");
-   const info=el("div","ppw-kp-item-copy");
-   info.append(el("strong","",skin.label),
-    el("small","",owned?active?"Owned · applied to your results":"Owned · ready to apply":
-     "One-time "+format(skin.price)+" · account-wide"));
-   row.append(info,btn(active?"Applied":owned?"Apply":"Unlock",
-    ()=>void run(owned?
-     {kind:"APPLY_RESULTS_SKIN",sku:skin.sku,requestId:crypto.randomUUID()}:
-     {kind:"BUY",sku:skin.sku,requestId:crypto.randomUUID()}),
-    busy||active||(!owned&&view.balance<skin.price)));
-   resultsShop.append(preview,row);
-  }
-  if(view.activeResultsSkin)resultsShop.append(btn("Use original PPW results",()=>void run({
-   kind:"CLEAR_RESULTS_SKIN",requestId:crypto.randomUUID()}),busy));
-  resultsShop.id="ppw-wallet-results";root.append(resultsShop);
+  // Results skins are retired from sale and from results presentation.
+  // Existing entitlements stay recorded; the collection is no longer shown.
   const momentsShop=el("section","ppw-kp-section ppw-kp-special-moments");
   momentsShop.append(el("span","ppw-kp-kicker","BOOKER'S SPECTACLES"),
    el("h2","","Unlock Special Moments"),
@@ -548,7 +521,7 @@ export function mountKayfabeDesk(root:HTMLElement,port:KayfabePort){
   studio.append(el("span","ppw-kp-kicker","YOUR ACCOUNT COLLECTION"),el("h2","","Presentation Studio"),
    el("p","ppw-kp-muted","Choose a collection or creative contribution. Purchases and previews use the original Kayfabe Points rules."));
   const nav=el("nav","ppw-pulse-studio-grid");nav.setAttribute("aria-label","Presentation Studio collections");
-  for(const [label,id] of [["Browse results skins","results"],["Browse event posters","posters"],["Browse broadcast packages","broadcast"],["Browse office themes","offices"],["Browse special moments","moments"],["Staff identities","staff"],["Character studio","creator"],["Achievement collection","milestones"]] as const){
+  for(const [label,id] of [["Browse event posters","posters"],["Browse broadcast packages","broadcast"],["Browse office themes","offices"],["Browse special moments","moments"],["Staff identities","staff"],["Character studio","creator"],["Achievement collection","milestones"]] as const){
    const jump=btn(label,()=>{
     const target=root.querySelector<HTMLElement>("#ppw-wallet-"+id);
     if(!target)return;
@@ -557,9 +530,9 @@ export function mountKayfabeDesk(root:HTMLElement,port:KayfabePort){
    nav.append(jump);
   }
   studio.append(nav);
-  if(mode==="legacy"){funds.after(studio);}else if(mode==="wallet"){for(const node of [achievements,resultsShop,momentsShop,posterShop,themeShop,broadcastShop])node.remove();}else{
-   funds.hidden=true;people.remove();creation.remove();root.insertBefore(studio,achievements);studio.replaceChildren(historySection("Choose a collection",view.entitlements.filter(x=>!x.startsWith("BADGE_")&&!x.startsWith("BRAND_")).length+" owned"),nav);const sections=[["results",resultsShop],["posters",posterShop],["broadcast",broadcastShop],["offices",themeShop],["moments",momentsShop],["milestones",achievements]] as const;
-   const previewTitle=historySection("Live preview","Results skins");studio.after(previewTitle);const catalog=[["results","Results skins","RESULTS_SKIN"],["posters","Animated PPV posters","EVENT_POSTER"],["broadcast","TV broadcast packages","BROADCAST_PACKAGE"],["offices","Staff Office themes","STAFF_OFFICE_THEME"],["moments","Special moments","SPECIAL_MOMENT"]] as const;
+  if(mode==="legacy"){funds.after(studio);}else if(mode==="wallet"){for(const node of [achievements,momentsShop,posterShop,themeShop,broadcastShop])node.remove();}else{
+   funds.hidden=true;people.remove();creation.remove();root.insertBefore(studio,achievements);studio.replaceChildren(historySection("Choose a collection",view.entitlements.filter(x=>!x.startsWith("BADGE_")&&!x.startsWith("BRAND_")&&!x.startsWith("RESULTS_")).length+" owned"),nav);const sections=[["posters",posterShop],["broadcast",broadcastShop],["offices",themeShop],["moments",momentsShop],["milestones",achievements]] as const;
+   const previewTitle=historySection("Live preview","Animated PPV posters");studio.after(previewTitle);const catalog=[["posters","Animated PPV posters","EVENT_POSTER"],["broadcast","TV broadcast packages","BROADCAST_PACKAGE"],["offices","Staff Office themes","STAFF_OFFICE_THEME"],["moments","Special moments","SPECIAL_MOMENT"]] as const;
    const update=()=>{for(const [id,node] of sections)node.hidden=id!==family;for(const node of nav.querySelectorAll<HTMLButtonElement>("button"))node.setAttribute("aria-pressed",String(node.dataset.family===family));previewTitle.querySelector("small")!.textContent=catalog.find(x=>x[0]===family)?.[1]??"Milestone frames";};nav.replaceChildren();for(const [id,label,kind] of catalog){const entries=view!.catalogue.filter(x=>x.kind===kind);const tab=btn("",()=>{family=id;update();});tab.dataset.family=id;tab.setAttribute("aria-label",label);tab.append(el("strong","",label),el("small","",entries.filter(x=>view!.entitlements.includes(x.sku)).length+" / "+entries.length+" owned"));nav.append(tab);}if(view.activeBadge||view.entitlements.some(x=>x.startsWith("BADGE_"))){const tab=btn("Milestone frames",()=>{family="milestones";update();});tab.dataset.family="milestones";nav.append(tab);}update();
   }
  }
