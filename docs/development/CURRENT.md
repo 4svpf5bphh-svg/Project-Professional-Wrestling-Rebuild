@@ -10,7 +10,7 @@ Integration branch `multiplayer-start/mpr13-broadcast-experience` from `096dc14d
 
 Business Codex resumed from confirmed remote `19c257da`. Signed arena coverage now asserts both painted shots, the billing shot and the Participants disclosure. The rebuilt fixture includes the standalone preview root and local custom posters. The [delivery report](multiplayer-start/MPR13-BROADCAST-EXPERIENCE.md#17-delivery-report) tracks exact-candidate gates, visual evidence and the isolated preview.
 
-Following review of `73312617`, the embedded Director card keeps its score colours across all four legacy skins. All 35 presentations were exercised at 390 px. The owner authorised one protected fixture-only preview retry on the standalone project. Release still requires owner review.
+Following review of `73312617`, the embedded Director card keeps its score colours across all four legacy skins. Night in Numbers notes and the Right Hand highlight also keep their dark-surface colours. All 35 presentations were exercised at 390 px. The owner authorised one protected fixture-only preview retry on the standalone project. Release still requires owner review.
 
 ## MPR12.1 Right Hand booking fixes (released)
 

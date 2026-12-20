@@ -121,5 +121,6 @@ remain out of scope.
 
 - [x] Reproduced Territory TV (1.16:1) and Underground Zine (1.14:1) at 320, 390 and 430 px. Isolated the Director score surface from legacy ink. Rating now measures 12.27:1 and crowd label 10.27:1 at each width. Chromium enforces 4.5:1 for both on every legacy skin.
 - [x] Exercised all 35 choices through arena, billing, first result, Final Bell and After the Bell at 390 px. All ten MPR13 browser tests passed locally.
+- [x] Follow-up to `99348360` after inspecting the completed report. Fixed the same leak on Night in Numbers notes (13.14:1) and Right Hand highlight heading and body (8.96:1 and 13.81:1 on the two paper skins). Repeated the 35-presentation walkthrough and extended browser assertions through After the Bell. The first-result regression failed on exactly the two reported skins against `73312617`.
 - [x] Compared Crowd Flow with released `096dc14d`. The standard 960 × 160 canvas maps 68–97 to 39.44 intrinsic pixels, about 13 displayed pixels at 390 px with the existing height clamp. Legacy skins use the existing 300 × 100 SVG. Chart scales and styling are unchanged.
 - [ ] Confirm both hosted jobs on the pushed revision and record the single protected preview outcome in the owner handover.

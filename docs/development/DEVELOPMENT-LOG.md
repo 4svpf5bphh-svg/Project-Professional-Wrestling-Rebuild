@@ -1,3 +1,7 @@
+## MPR13 · After the Bell contrast
+
+The 35-presentation review found legacy ink in two further dark areas. Scoped the same exclusion to Night in Numbers notes and the Right Hand highlight in After the Bell. Extended all four legacy browser journeys through the completed report and verified all ten local MPR13 tests. No change to the report palettes or Crowd Flow.
+
 ## MPR13 · Legacy Results Skins contrast
 
 Excluded Director card descendants from the legacy report ink rule. Browser coverage checks both score labels against their rendered surfaces on all four skins. Ten MPR13 Chromium tests passed. The Crowd Flow canvas and legacy SVG retain the released scales. The owner authorised a single standalone fixture preview retry, with the V3 alias preserved.

@@ -1,4 +1,4 @@
-import {expect,test,type Page} from "@playwright/test";
+import {expect,test,type Locator,type Page} from "@playwright/test";
 import receipt from "../fixtures/mpr13-preview/ignition.json" with {type:"json"};
 import {revealAllOwnedResults,startArena} from "../fixtures/reveal-results.js";
 
@@ -147,18 +147,22 @@ for(const resultsSkin of ["TERRITORY_TV","FIGHT_NIGHT","UNDERGROUND_ZINE","RETRO
   await page.emulateMedia({reducedMotion:"reduce"});
   await page.route("**/api/session",route=>route.fulfill({json:session}));
   const report={...show,resultsSkin};
-  await page.route("**/api/card",route=>route.fulfill({json:route.request().postDataJSON().method==="resultsArchive"
-   ?{items:[{...report,entries:undefined}],nextCursor:null}:report}));
+  await page.route("**/api/card",route=>{
+   const method=route.request().postDataJSON().method;
+   if(method==="resultsArchive")return route.fulfill({json:{items:[{...report,entries:undefined}],nextCursor:null}});
+   if(method==="rightHandResults")return route.fulfill({json:{character:"BRICK",editorialOptIn:false,weekIndex:11,items:[]}});
+   return route.fulfill({json:report});
+  });
   await page.route("**/api/results-commentary",route=>route.fulfill({json:{status:"unavailable"}}));
   await page.goto("/#/results");
   await page.getByRole("button",{name:/Read ringside report/}).click();
   await startArena(page);
   await control(page,"Reveal result").click();
   const card=page.locator(`[data-results-skin="${resultsSkin.toLowerCase().replaceAll("_","-")}"] .sd-report`);
-  for(const selector of [".sd-rating .ppw-result-rating",".meter .reaction"]){
-   const label=card.locator(selector);
+  async function checkContrast(label:Locator,surface:string){
+   const selector=label.toString();
    await expect(label).toBeVisible();
-   const contrast=await label.evaluate(node=>{
+   const contrast=await label.evaluate((node,surface)=>{
     function luminance(rgb:string){
      const channels=rgb.match(/\d+/g)!.map(value=>{
       const s=Number(value)/255;
@@ -167,12 +171,20 @@ for(const resultsSkin of ["TERRITORY_TV","FIGHT_NIGHT","UNDERGROUND_ZINE","RETRO
      return 0.2126*channels[0]!+0.7152*channels[1]!+0.0722*channels[2]!;
     }
     const ink=luminance(getComputedStyle(node).color);
-    const background=getComputedStyle(node.closest(".sd-rating,.meter")!).backgroundColor;
-    if(!background.startsWith("rgb("))throw new Error("Expected an opaque score surface, got "+background);
+    const background=getComputedStyle(node.closest(surface)!).backgroundColor;
+    if(!background.startsWith("rgb("))throw new Error("Expected an opaque surface, got "+background);
     const paper=luminance(background);
     return (Math.max(ink,paper)+0.05)/(Math.min(ink,paper)+0.05);
-   });
+   },surface);
    expect(contrast,selector).toBeGreaterThanOrEqual(4.5);
+  }
+  await checkContrast(card.locator(".sd-rating .ppw-result-rating"),".sd-rating");
+  await checkContrast(card.locator(".meter .reaction"),".meter");
+  await revealAllOwnedResults(page);
+  await control(page,"After the Bell").click();
+  await checkContrast(page.locator(".sd-score-grid small").first(),".sd-score-grid > div");
+  for(const tag of ["h3","p"]){
+   await checkContrast(page.locator(".sd-after .ppw-post-show-highlight "+tag).first(),".ppw-post-show-highlight");
   }
  });
 }
