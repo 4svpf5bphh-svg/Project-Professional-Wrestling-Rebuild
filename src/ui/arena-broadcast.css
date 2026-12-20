@@ -1,3 +1,10 @@
+/* The production arena renderer uses this face for ribbon boards and aprons. */
+@font-face {
+  font-family: "Barlow Condensed";
+  font-weight: 800;
+  font-style: italic;
+  src: url("/arena/v1/barlow-extra-bold-italic.woff2") format("woff2");
+}
 html[data-ppw-screen="results"] #game:has(.arena-broadcast) {
   max-width: 680px;
   padding-inline: 0;
