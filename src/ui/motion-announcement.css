@@ -3,53 +3,213 @@
   src: url("/branding/arena-pulse/fonts/anton.woff2") format("woff2");
   font-display: swap;
 }
+/* Motion Desk bulletins: a full-screen broadcast takeover with one certified
+   story. Each kind has its own colour; the entrance is under a second and
+   every frame can be dismissed at once. */
 dialog.ppw-motion-announcement {
+  --motion-accent: #71d5ff;
+  --motion-glow: #1d6f9a;
+  --motion-deep: #07121d;
+  position: fixed;
+  inset: 0;
   box-sizing: border-box;
-  width: min(93vw,445px);
-  max-height: calc(100svh - 2rem);
-  padding: 0;
-  border: 1px solid #71d5ff;
-  background: #101923;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: max(18px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right))
+    max(18px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));
+  border: 0;
+  background: radial-gradient(120% 70% at 50% 30%,var(--motion-deep),#020408 72%);
   color: #fff;
-  box-shadow: 0 25px 80px #000c;
   font: 16px/1.42 system-ui,sans-serif;
+  overflow: hidden auto;
   overflow-wrap: anywhere;
+  color-scheme: dark;
 }
-dialog.ppw-motion-announcement::backdrop { background: #05080edb; }
-dialog.ppw-motion-announcement > div { padding: 1rem; border-top: 4px solid #71d5ff; }
-dialog.ppw-motion-announcement h2 {
-  font: 400 clamp(29px,7vw,42px)/1.12 "PPW Director Anton",Impact,sans-serif;
-  margin: .7rem 0;
+dialog.ppw-motion-announcement[open] { display: grid; place-items: center; }
+dialog.ppw-motion-announcement::backdrop { background: #020408; }
+dialog.ppw-motion-announcement[data-kind="trophy"] { --motion-accent: #ffce72; --motion-glow: #a8741d; --motion-deep: #1a1206; }
+dialog.ppw-motion-announcement[data-kind="news"] { --motion-accent: #ff5468; --motion-glow: #9a1d2f; --motion-deep: #1a070c; }
+dialog.ppw-motion-announcement[data-kind="challenge"] { --motion-accent: #ff9d4d; --motion-glow: #9a4b14; --motion-deep: #1a0d05; }
+dialog.ppw-motion-announcement[data-kind="milestone"] { --motion-accent: #c9a2ff; --motion-glow: #5b2fa0; --motion-deep: #10081f; }
+
+.ppw-motion-stage { position: absolute; inset: 0; overflow: hidden; pointer-events: auto; }
+.ppw-motion-beam {
+  position: absolute;
+  top: -20%;
+  left: 8%;
+  width: 34%;
+  height: 120%;
+  background: linear-gradient(180deg,color-mix(in srgb,var(--motion-accent) 38%,transparent),transparent 78%);
+  clip-path: polygon(42% 0,58% 0,100% 100%,0 100%);
+  filter: blur(10px);
+  opacity: .55;
+  transform: rotate(-14deg);
+  transform-origin: top center;
+}
+.ppw-motion-beam-right { left: auto; right: 8%; transform: rotate(14deg); }
+.ppw-motion-sweep {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg,transparent 30%,color-mix(in srgb,var(--motion-accent) 22%,transparent) 48%,transparent 62%);
+  opacity: 0;
+}
+
+.ppw-motion-card {
+  position: relative;
+  z-index: 1;
+  width: min(100%,440px);
+  display: grid;
+  justify-items: center;
+  gap: 0;
+  text-align: center;
+}
+.ppw-motion-banner {
+  display: flex;
+  align-items: stretch;
+  margin-bottom: 18px;
+  transform: skewX(-12deg);
+  box-shadow: 0 10px 30px #0009;
+}
+.ppw-motion-banner > * { transform: skewX(12deg); display: flex; align-items: center; }
+.ppw-motion-bug {
+  padding: 6px 10px;
+  background: #f8fafc;
+  color: #05101b;
+  font: 400 15px/1 "PPW Director Anton",Impact,sans-serif;
+  letter-spacing: .04em;
+}
+.ppw-motion-label {
+  padding: 6px 14px;
+  background: var(--motion-accent);
+  color: #05101b;
+  font: 900 12px/1 system-ui,sans-serif;
+  letter-spacing: .16em;
   text-transform: uppercase;
 }
-dialog.ppw-motion-announcement p { color: #d6dfec; white-space: pre-line; }
-dialog.ppw-motion-announcement small {
-  color: #71d5ff;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: .12em;
+.ppw-motion-hero {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(78vw,300px);
+  aspect-ratio: 4 / 4.4;
+  margin-bottom: 14px;
 }
-dialog.ppw-motion-announcement :is(img,svg) {
+.ppw-motion-halo {
+  position: absolute;
+  inset: 6% -8% -4%;
+  border-radius: 50%;
+  background: radial-gradient(circle,color-mix(in srgb,var(--motion-accent) 55%,transparent),transparent 68%);
+  filter: blur(6px);
+}
+.ppw-motion-hero .ppw-motion-art {
+  position: relative;
+  max-width: 100%;
+  max-height: 100%;
+}
+.ppw-motion-hero :is(img,svg) {
   display: block;
+  max-width: 100%;
+  max-height: min(42svh,330px);
   width: auto;
   height: auto;
-  max-width: 100%;
-  max-height: min(35svh,230px);
-  margin: 0 auto 1rem;
   object-fit: contain;
 }
-dialog.ppw-motion-announcement .ppw-motion-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 1rem; }
-dialog.ppw-motion-announcement button {
-  min-height: 46px;
-  border: 1px solid #ffffff24;
-  border-radius: 7px;
-  padding: 9px 13px;
-  background: #192330;
+/* Portrait signings: a framed hero shot with a promotion crest. */
+.ppw-motion-hero .ppw-motion-signing-art { display: grid; place-items: end center; height: 100%; }
+.ppw-motion-hero .ppw-motion-signing-art > :not(.ppw-authentic-promotion-logo) {
+  width: 100%;
+  height: 100%;
+  max-height: min(42svh,330px);
+  object-fit: cover;
+  object-position: 50% 15%;
+  border: 2px solid var(--motion-accent);
+  box-shadow: 0 0 0 6px #0008,0 0 42px var(--motion-glow);
+  -webkit-mask-image: linear-gradient(180deg,#000 72%,transparent);
+  mask-image: linear-gradient(180deg,#000 72%,transparent);
+}
+.ppw-motion-hero .ppw-motion-signing-art > .ppw-authentic-promotion-logo {
+  position: absolute;
+  right: -6%;
+  bottom: 4%;
+  z-index: 2;
+  width: 30%;
+  height: auto;
+  filter: drop-shadow(0 6px 14px #000c);
+}
+dialog[data-kind="news"] .ppw-motion-hero,
+dialog[data-kind="milestone"] .ppw-motion-hero { aspect-ratio: 16 / 6; width: min(88vw,380px); }
+dialog[data-kind="news"] .ppw-motion-hero :is(img,svg),
+dialog[data-kind="milestone"] .ppw-motion-hero :is(img,svg) { border: 1px solid #ffffff33; box-shadow: 0 0 36px var(--motion-glow); }
+
+.ppw-motion-title {
+  margin: 0;
   color: #fff;
-  font: 700 14px/1.3 system-ui,sans-serif;
+  font: 400 clamp(36px,11vw,60px)/1.02 "PPW Director Anton",Impact,sans-serif;
+  text-transform: uppercase;
+  text-shadow: 3px 3px 0 var(--motion-glow),0 0 32px color-mix(in srgb,var(--motion-accent) 45%,transparent);
 }
-dialog.ppw-motion-announcement button:focus-visible { outline: 3px solid #ffe793; outline-offset: 2px; }
+dialog[data-kind="news"] .ppw-motion-title {
+  font-size: clamp(28px,8vw,42px);
+  text-transform: none;
+  text-shadow: 0 2px 0 #000,0 0 24px color-mix(in srgb,var(--motion-accent) 35%,transparent);
+}
+.ppw-motion-copy { margin: 10px 0 0; color: #dfe7f1; font: 600 16px/1.45 system-ui,sans-serif; }
+.ppw-motion-facts {
+  width: 100%;
+  margin: 16px 0 0;
+  display: grid;
+  border-top: 2px solid var(--motion-accent);
+  background: #0b121ccc;
+  text-align: left;
+}
+.ppw-motion-facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 12px;
+  border-bottom: 1px solid #ffffff1f;
+}
+.ppw-motion-facts dt { color: #aab6c6; font: 800 11px/1.3 system-ui,sans-serif; letter-spacing: .1em; text-transform: uppercase; }
+.ppw-motion-facts dd { margin: 0; color: #fff; font: 700 14px/1.3 system-ui,sans-serif; text-align: right; }
+.ppw-motion-actions { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; margin-top: 18px; }
+.ppw-motion-actions button {
+  flex: 1 1 auto;
+  min-height: 50px;
+  padding: 0 16px;
+  border: 1px solid #ffffff33;
+  border-radius: 8px;
+  background: #142030;
+  color: #fff;
+  font: 800 15px/1.2 system-ui,sans-serif;
+}
+.ppw-motion-actions :is(.ppw-motion-primary,.ppw-motion-action:first-child) {
+  border: 0;
+  background: var(--motion-accent);
+  color: #05101b;
+}
+.ppw-motion-actions button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
 @media (prefers-reduced-motion: no-preference) {
-  dialog.ppw-motion-announcement[open] { animation: ppw-bulletin-in .22s ease-out; }
+  dialog.ppw-motion-announcement[open] { animation: ppw-motion-fade .28s ease-out both; }
+  dialog.ppw-motion-announcement[open] .ppw-motion-beam { animation: ppw-motion-beam 2.8s ease-in-out .1s infinite alternate; }
+  dialog.ppw-motion-announcement[open] .ppw-motion-beam-right { animation-delay: .5s; }
+  dialog.ppw-motion-announcement[open] .ppw-motion-sweep { animation: ppw-motion-sweep .9s ease-out .25s both; }
+  dialog.ppw-motion-announcement[open] .ppw-motion-banner { animation: ppw-motion-wipe .34s cubic-bezier(.2,.9,.2,1) .08s both; }
+  dialog.ppw-motion-announcement[open] .ppw-motion-hero { animation: ppw-motion-hero .6s cubic-bezier(.16,1,.3,1) .14s both; }
+  dialog.ppw-motion-announcement[open] .ppw-motion-halo { animation: ppw-motion-pulse 1.8s ease-in-out .6s infinite alternate; }
+  dialog.ppw-motion-announcement[open] .ppw-motion-title { animation: ppw-motion-title .5s cubic-bezier(.16,1,.3,1) .32s both; }
+  dialog.ppw-motion-announcement[open] :is(.ppw-motion-copy,.ppw-motion-facts,.ppw-motion-actions) { animation: ppw-motion-rise .4s ease-out .46s both; }
+  dialog.ppw-motion-announcement[data-kind="trophy"][open] .ppw-motion-hero { animation-name: ppw-motion-trophy; }
 }
-@keyframes ppw-bulletin-in { from { opacity: .3; transform: translateY(7px); } }
+@keyframes ppw-motion-fade { from { opacity: 0; } }
+@keyframes ppw-motion-beam { from { opacity: .3; } to { opacity: .7; } }
+@keyframes ppw-motion-sweep { from { opacity: 1; transform: translateX(-100%); } to { opacity: 0; transform: translateX(100%); } }
+@keyframes ppw-motion-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes ppw-motion-hero { from { opacity: 0; transform: scale(1.12) translateY(12px); filter: brightness(2.2); } }
+@keyframes ppw-motion-trophy { from { opacity: 0; transform: scale(.6) rotate(-8deg); filter: brightness(2.4); } 70% { transform: scale(1.06); } }
+@keyframes ppw-motion-pulse { from { opacity: .7; transform: scale(.96); } to { opacity: 1; transform: scale(1.04); } }
+@keyframes ppw-motion-title { from { opacity: 0; clip-path: inset(0 0 100% 0); transform: translateY(18px); } to { clip-path: inset(0 0 -20% 0); } }
+@keyframes ppw-motion-rise { from { opacity: 0; transform: translateY(10px); } }

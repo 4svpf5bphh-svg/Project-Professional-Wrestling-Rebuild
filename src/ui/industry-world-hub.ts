@@ -315,6 +315,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
  const currentEditions=new Map<string,IndustryNewsView>();
  const newsDesk=()=>active==="DIRT"?"DIRT" as const:"OFFICIAL" as const;
  const newsKey=()=>[newsDesk(),newsPeriod?.year,newsPeriod?.week,newsPage].join("/");
+ const tierName=(tier:string|null|undefined)=>tier?tier.charAt(0)+tier.slice(1).toLowerCase():"";
  function announcePublishedLead(launch:ReturnType<typeof motionOpportunity>){
   if(!launch||!news?.latestEdition||!view||active!=="OFFICIAL"||newsPeriod||newsPage!==1)return;
   const issue=newsEditionPeriod(news,view);
@@ -327,7 +328,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
    const art=document.createElement("img");art.src="/branding/arena-pulse/wire.webp";art.alt="PPW Wire";return art;
   };
   if(article&&lead&&(lead.id.startsWith("title:")||lead.id.startsWith("event:")&&lead.sourceKind==="EVENT")){
-   launch.show(article,{id:"wire:"+issue.year+":"+issue.week+":"+lead.id,label:"Breaking news",
+   launch.show(article,{id:"wire:"+issue.year+":"+issue.week+":"+lead.id,kind:"news",label:"Breaking news",
     title:weeklyDisplayHeadline(lead),description:weeklyDisplaySummary(lead),artwork:wire});
    return;
   }
@@ -338,8 +339,9 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
   if(!milestone)return;
   const target=Array.from(current?.querySelectorAll<HTMLElement>("[data-news-key]")??[])
    .find(card=>card.dataset.newsKey==="headline:"+milestone.kind+":"+milestone.id);
-  if(target)launch.show(target,{id:"milestone:"+milestone.id,label:"Promotion milestone",
-   title:milestone.promotionName??"Your promotion",description:milestone.fromTier+" → "+milestone.toTier,artwork:wire});
+  if(target)launch.show(target,{id:"milestone:"+milestone.id,kind:"milestone",label:"Promotion milestone",
+   title:milestone.promotionName??"Your promotion",description:"Promoted to "+tierName(milestone.toTier)+" stature.",
+   facts:[{label:"Stature",value:tierName(milestone.fromTier)+" → "+tierName(milestone.toTier)}],artwork:wire});
  }
  async function loadNews(){
   const key=newsKey();

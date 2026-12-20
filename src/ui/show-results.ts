@@ -180,6 +180,9 @@ function renderCertifiedEntry(entry:ShowResultEntry,show:CompletedShowView,cinem
  const trail=node("span","ppw-result-trail",
   "CARD "+String(entry.position+1)+"  ·  "+finishLabel(entry));
  append(summary,meta,heading);
+ // Show Director draws the segment's billing, result, stars and crowd itself.
+ // Keep the certified heading for focus, navigation and screen readers only.
+ if(broadcast)summary.className="sd-entry-summary";
  const portraits=!broadcast&&entry.type==="MATCH"?matchPortraits(entry):null;
  if(portraits)summary.append(portraits);
  summary.append(trail);
@@ -208,25 +211,29 @@ function renderCertifiedEntry(entry:ShowResultEntry,show:CompletedShowView,cinem
    ...text.split(/\n\s*\n/).map(paragraph=>node("p","",paragraph)));
  }else narrative.textContent=shortResultColour(entry,show.showId);
  append(body,narrative);
+ // Show Director gathers the certified crowd and story notes in one panel.
+ const notes=broadcast?node("div","sd-notes"):body;
+ if(broadcast)body.append(notes);
  if(entry.segmentContext?.stakes)
-  body.append(node("p","ppw-ringside-audience-note",broadcastAngleStakesLine(entry.segmentContext.stakes)));
+  notes.append(node("p","ppw-ringside-audience-note",broadcastAngleStakesLine(entry.segmentContext.stakes)));
  const afterBell=entry.fallout?.afterBell;
- if(afterBell)append(body,node("p","ppw-ringside-audience-note",afterBell.held?
+ if(afterBell)append(notes,node("p","ppw-ringside-audience-note",afterBell.held?
   "Medical took priority over the booked post-match beat.":
   AFTER_BELL[afterBell.beat].text+" · "+afterBell.minutes+" min"));
  const payoff=entry.programmeChapters?.map(certifiedPayoffLine).find(Boolean);
- if(payoff)append(body,node("p","ppw-ringside-audience-note",payoff));
+ if(payoff)append(notes,node("p","ppw-ringside-audience-note",payoff));
  if(entry.audienceReaction){
   const response=entry.audienceReaction;
   const feedback=certifiedAudienceFeedback(entry);
-  if(feedback)body.append(node("p","ppw-ringside-audience-note",feedback));
+  if(feedback)notes.append(node("p","ppw-ringside-audience-note",feedback));
   const investment=node("small","ppw-ringside-investment","Story investment · "+(response.investment>=70?"Strong":
    response.investment>=52?"Steady":"Low"));
   investment.title="Estimated engagement based on the buildup, stakes and crowd reaction.";
   investment.setAttribute("aria-description",investment.title);
-  body.append(investment);
+  notes.append(investment);
 
  }
+ if(broadcast&&!notes.childElementCount)notes.remove();
  if(review.bulletins.length){
   append(body,node("h3","ppw-result-fallout-title","CONFIRMED FALLOUT"));
   const bullets=document.createElement("ul");bullets.className="ppw-result-fallout";
@@ -411,7 +418,9 @@ export async function mountShowResults(root:HTMLElement,port:ResultsPort){
  const loading=node("p","ppw-muted","Opening show results…");
  root.replaceChildren(loading);
  try{
-  const show=await port.load();
+  // Results skins are retired: every completed show uses the Show Director
+  // presentation, whatever legacy selection an account still holds.
+  const show:CompletedShowView={...await port.load(),resultsSkin:null};
   if(!loading.isConnected)return;
   const art=show.customPoster;
   const customArt=art?posterImage(port.posterSource?.(show.showId,art)??ppvPosterUrl(art.promotionId,show.showId,art.id),art.fit,
@@ -589,11 +598,6 @@ function renderResultsReport(root:HTMLElement,show:CompletedShowView,port:Result
    const story=details.querySelector(".ppw-result-story")!;
    const report=arena.result(entry,finishLabel(entry),count,first);
    story.prepend(report);
-   const lineup=matchPortraits(entry);
-   if(lineup){
-    const participants=elParticipants(lineup);
-    story.append(participants);
-   }
   }
   details.dataset.slotId=entry.slotId;
   const copy=commentary.copy?.slots[count];
@@ -618,25 +622,26 @@ function renderResultsReport(root:HTMLElement,show:CompletedShowView,port:Result
   }
   actions.remove();liveStatus.remove();revealProgress?.remove();
   toTop.hidden=show.entries.length===0;
-  if(arena){
-   const summary=arena.finalBell(finishLabel,slotId=>{
-    const moment=entries.get(slotId);
-    const heading=moment?.querySelector("summary");
-    if(moment instanceof HTMLDetailsElement)moment.open=true;
-    heading?.focus({preventScroll:true});
-    moment?.scrollIntoView({block:"start",behavior:"instant"});
-   });
-   summary.querySelector<HTMLElement>(".sd-summary")!.tabIndex=-1;
-   full.insertBefore(summary,timeline);
-  }
   let requestedPage:1|2=1;
   let selectPage:((index:1|2)=>void)|undefined;
   const select=(index:1|2)=>{requestedPage=index;selectPage?.(index);};
+  if(arena){
+   const summary=arena.finalBell(finishLabel,slotId=>{
+    const moment=entries.get(slotId);
+    if(moment instanceof HTMLDetailsElement)moment.open=true;
+    moment?.querySelector<HTMLElement>("summary")?.focus({preventScroll:true});
+    (moment?.querySelector<HTMLElement>(".sd-report")??moment)?.scrollIntoView({block:"start",behavior:"instant"});
+   },()=>select(2));
+   summary.querySelector<HTMLElement>(".sd-summary")!.tabIndex=-1;
+   full.insertBefore(summary,timeline);
+   timeline.querySelector("h2")?.classList.add("sd-full-heading");
+  }
   const fullTab=control("Full show","ppw-results-section-tab",()=>select(1));
   fullTab.setAttribute("aria-pressed","true");
   const afterTab=control("After the Bell","ppw-results-section-tab",()=>select(2));
   afterTab.setAttribute("aria-pressed","false");
-  sections.append(fullTab,afterTab);
+  // Show Director moves between pages from the Final Bell and After the Bell.
+  if(!arena)sections.append(fullTab,afterTab);
   void import("./show-results-analysis.js").then(({mountCompletedContent})=>{
    if(!full.isConnected)return;
    selectPage=mountCompletedContent(root,show,port,full,timeline,sections,entries,fullTab,afterTab,arena);
@@ -717,12 +722,6 @@ function renderResultsReport(root:HTMLElement,show:CompletedShowView,port:Result
    (report??focus).scrollIntoView({block:"start",behavior:"instant"});
   }
  }
- function elParticipants(lineup:HTMLElement){
-  const participants=document.createElement("details");
-  participants.className="sd-participants";
-  participants.append(node("summary","","Participants"),lineup);
-  return participants;
- }
  const saved=progress.full?show.entries.length:Math.min(progress.revealed,show.entries.length);
  while(count<saved)appendNext();
  if(progress.full||count===show.entries.length){
@@ -751,7 +750,7 @@ function insertRingsideEditorial(root:HTMLElement,show:CompletedShowView,copy:Ri
  const headline=region.querySelector(".ppw-final-bell-headline");
  if(headline)headline.textContent=copy.showHeadline;
  region.append(node("p","ppw-final-bell-paragraph",copy.opening));
- const full=root.querySelector<HTMLElement>('.ppw-results-page[data-page="full"]');
+ const full=region.closest(".sd-after")?region:root.querySelector<HTMLElement>('.ppw-results-page[data-page="full"]');
  if(full){
   const conclusion=node("section","ppw-ringside-conclusion");
   conclusion.append(node("span","ppw-eyebrow","FINAL WORD"),

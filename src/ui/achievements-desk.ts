@@ -80,8 +80,9 @@ export function mountAchievementDesk(root:HTMLElement,port:TrophyRoomPort){
    render();
    const newTrophy=view&&newlyEarnedTrophies(port.motionScope,view.achievements)[0];
    if(launch&&newTrophy){
-    launch.show(root.firstElementChild as HTMLElement,{id:"trophy:"+newTrophy.key,label:"Trophy earned",
-     title:newTrophy.label,description:[newTrophy.description,formatAchievementRecorded(newTrophy)].filter(Boolean).join(" "),
+    launch.show(root.firstElementChild as HTMLElement,{id:"trophy:"+newTrophy.key,kind:"trophy",label:"Trophy earned",
+     title:newTrophy.label,description:newTrophy.description,
+     facts:[formatAchievementRecorded(newTrophy)].filter(Boolean).map(value=>({label:"Certified record",value})),
      artwork:()=>{
       const trophy=historyHero("achievements").querySelector("svg")!;
       const gradient=trophy.querySelector("linearGradient")!;

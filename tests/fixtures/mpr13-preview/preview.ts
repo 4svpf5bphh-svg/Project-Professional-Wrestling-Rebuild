@@ -23,6 +23,8 @@ import {mountShowResults} from "../../../src/ui/show-results.js";
 import {openMotionAnnouncement} from "../../../src/ui/motion-announcement-dialog.js";
 import {createWrestlerPortrait} from "../../../src/ui/wrestler-portrait.js";
 import {historyHero} from "../../../src/ui/history-v22.js";
+import {createPromotionLogo} from "../../../src/ui/promotion-logo.js";
+import {promotionBrand} from "../../../src/ui/broadcast-identity.js";
 import {BROADCAST_PACKAGES} from "../../../src/domain/broadcast-packages.js";
 import {EVENT_POSTER_SKINS} from "../../../src/domain/event-poster-skins.js";
 import {closeCinematic,cinematicPreferences} from "../../../src/ui/cinematic-player.js";
@@ -45,10 +47,6 @@ const variants:readonly {label:string;style:Partial<CompletedShowView>}[]=[
   bookingClass:"PREMIUM" as const,eventPosterStyle:"VEGAS_LIGHTS",
   customPoster:{id:"ignition-review-poster",promotionId:"preview",fit},
  }})),
- {label:"Territory TV",style:{resultsSkin:"TERRITORY_TV"}},
- {label:"Fight Night",style:{resultsSkin:"FIGHT_NIGHT"}},
- {label:"Underground Zine",style:{resultsSkin:"UNDERGROUND_ZINE"}},
- {label:"Retro Booker ’02",style:{resultsSkin:"RETRO_BOOKER_02"}},
 ];
 variants.forEach(({label},index)=>selector.add(new Option(label,String(index))));
 const settings=document.createElement("details");
@@ -82,16 +80,38 @@ rerender();
 const wire=()=>{
  const art=document.createElement("img");art.src="/branding/arena-pulse/wire.webp";art.alt="PPW Wire";return art;
 };
+const signingArt=(name:string,personId:string)=>{
+ const art=document.createElement("div");art.className="ppw-motion-signing-art";
+ const photo=createWrestlerPortrait(name,220,personId);
+ const logo=createPromotionLogo(promotionBrand("PPW").key,100);
+ if(photo)art.append(photo);
+ if(logo)art.append(logo);
+ return art;
+};
+const trophy=()=>{
+ const art=historyHero("achievements").querySelector("svg")!;
+ const gradient=art.querySelector("linearGradient")!;
+ gradient.id="ppw-motion-trophy-gold";
+ art.querySelector('[fill="url(#hiGold)"]')?.setAttribute("fill","url(#"+gradient.id+")");
+ return art;
+};
+// Mirrors the production call sites in contract-desk, achievements-desk,
+// industry-world-hub and ratings-challenge.
 const examples:MotionAnnouncement[]=[
- {id:"example-signing",label:"Contract signed",title:"Francesco Akira",description:"PPW\nLimited dates · 13 weeks\n6 dates · $2,000 per appearance",
-  artwork:()=>createWrestlerPortrait("Francesco Akira",220,"person-0226")},
- {id:"example-trophy",label:"Trophy earned",title:"First Bell",description:"Finish your first certified show. Recorded: 1 show.",
-  artwork:()=>historyHero("achievements").querySelector("svg")},
- {id:"example-wire",label:"Breaking news",title:"Oba Femi wins the PPW World Championship",
+ {id:"example-signing",kind:"signing",label:"Contract signed",title:"Francesco Akira",description:"Officially signed to PPW.",
+  facts:[{label:"Term",value:"Limited dates · 13 weeks"},{label:"Dates",value:"6 dates · $2,000 per appearance"},
+   {label:"Signing bonus",value:"$500"}],
+  artwork:()=>signingArt("Francesco Akira","person-0226")},
+ {id:"example-trophy",kind:"trophy",label:"Trophy earned",title:"First Bell",description:"Finish your first certified show.",
+  facts:[{label:"Certified record",value:"Recorded: 1 show"}],artwork:trophy},
+ {id:"example-wire",kind:"news",label:"Breaking news",title:"Oba Femi wins the PPW World Championship",
   description:"Femi pinned Ivar in the main event of Ignition at Grand Hall.",artwork:wire},
- {id:"example-challenge",label:"Promoter challenge",title:"Crown Wrestling",
-  description:"An invitation to compare average crowd response over four qualifying weeks.",artwork:wire},
- {id:"example-milestone",label:"Promotion milestone",title:"PPW",description:"Independent → Rising",artwork:wire},
+ {id:"example-challenge",kind:"challenge",label:"Promoter challenge",title:"Crown Wrestling",
+  description:"An invitation to compare average crowd response over four qualifying weeks.",
+  actions:[{label:"Accept challenge",run:()=>{}},{label:"Decline challenge",run:()=>{}}],
+  artwork:()=>createPromotionLogo(promotionBrand("Crown Wrestling").key,100)},
+ {id:"example-milestone",kind:"milestone",label:"Promotion milestone",title:"PPW",description:"Promoted to Rising stature.",
+  facts:[{label:"Stature",value:"Independent → Rising"}],artwork:wire},
 ];
 const menu=document.querySelector<HTMLElement>("#motion-examples")!;
 for(const event of examples){

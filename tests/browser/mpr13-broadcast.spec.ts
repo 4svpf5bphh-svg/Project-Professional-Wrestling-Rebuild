@@ -132,7 +132,7 @@ test("MPR13 Contract Desk announces only a settled signing and keeps its ordinar
  await page.reload();
  await expect(notice).toContainText("$2,000 per appearance");
  await expect(notice).toContainText("13 weeks");
- await notice.getByRole("button",match("Dismiss")).click();
+ await notice.getByRole("button",match("Continue")).click();
  await expect(notice).toHaveCount(0);
  await expect(page).toHaveURL(/#\/contracts$/);
  await page.reload();

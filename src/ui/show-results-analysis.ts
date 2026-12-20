@@ -21,6 +21,7 @@ import {broadcastShowPulse} from "../domain/show-broadcast-review.js";
 import type {arenaBroadcast} from "./arena-broadcast.js";
 import {createReportCrowdChart,createResultsEdition,resultsPresentation} from "./results-presentation.js";
 import {createWrestlerPortrait} from "./wrestler-portrait.js";
+import {reaction} from "./arena-moments.js";
 import {append,control,finishLabel,fractionalStars,node,type ResultsPort} from "./show-results.js";
 
 /** MPR12 4.1: both human weekly shows on the same night, card by card. */
@@ -111,9 +112,12 @@ export function mountCompletedContent(root:HTMLElement,show:CompletedShowView,po
   metric(String(pulse.hotMoments),"HOT MOMENTS"));
  // Verified operational numbers live in optional manager analysis, not the headline.
  const flowScores=showCrowdFlow(show);
+ const entriesById=new Map(show.entries.map(entry=>[entry.slotId,entry]));
  const crowdFlow=node("section","ppw-crowd-flow");
  if(flowScores.length){
-  append(crowdFlow,node("span","ppw-eyebrow","PPW / AUDIENCE RESPONSE"),
+  if(arena)append(crowdFlow,append(node("div","sd-flow-head"),node("h2","ppw-crowd-flow-heading","THE CROWD FLOW"),
+   node("span","","Opening bell → Main event")));
+  else append(crowdFlow,node("span","ppw-eyebrow","PPW / AUDIENCE RESPONSE"),
    node("h2","ppw-crowd-flow-heading","THE CROWD FLOW"),
    ...(skin?[]:[arenaPulseArt("crowd","ppw-pulse-crowd-art")]),
    node("p","ppw-crowd-flow-detail","How the crowd responded from opening bell to closing moment."));
@@ -125,8 +129,13 @@ export function mountCompletedContent(root:HTMLElement,show:CompletedShowView,po
    chart.width=960;chart.height=160;
    const ctx=chart.getContext("2d");
    if(ctx){
+    // Scale to the night's own range, as Head-to-Head does, so a 68-97 show
+    // reads as a shape rather than a flat line near the top of the chart.
+    const values=flowScores.map(point=>point.crowdResponse);
+    const low=Math.max(0,Math.min(...values)-6),high=Math.min(100,Math.max(...values)+4);
+    const span=Math.max(10,high-low);
     const points=flowScores.map((point,index)=>({
-     x:10+940*index/(flowScores.length-1),y:148-136*point.crowdResponse/100,
+     x:10+940*index/(flowScores.length-1),y:148-136*(point.crowdResponse-low)/span,
     }));
     ctx.lineWidth=3;
     ctx.strokeStyle="#86e5ef";
@@ -162,12 +171,22 @@ export function mountCompletedContent(root:HTMLElement,show:CompletedShowView,po
    const fill=node("span","ppw-flow-fill");
    fill.style.width=Math.min(100,Math.max(0,point.crowdResponse))+"%";
    append(graph,fill);
-   append(button,node("span","ppw-flow-score",
+   if(arena){
+    const entry=entriesById.get(point.slotId);
+    const band=reaction(point.crowdResponse,entry?.audienceReaction?.reason);
+    const copy=node("span","sd-flow-copy");
+    copy.append(node("b","",entry?.headline??point.title));
+    if(band){
+     const label=node("small","",band.phrase);label.style.color=band.tint;copy.append(label);
+    }
+    append(button,node("span","ppw-flow-slot",String(flowScores.indexOf(point)+1)),copy,
+     node("span","ppw-flow-score",String(Math.round(point.crowdResponse))));
+   }else append(button,node("span","ppw-flow-score",
     String(Math.round(point.crowdResponse))),
     graph,
     node("span","ppw-flow-slot",String(point.position+1)),
     node("span","ppw-flow-kind",kind.toUpperCase()));
-   if(point.markers.length)button.append(node("span","ppw-flow-markers",point.markers.join(" · ")));
+   if(point.markers.length&&!arena)button.append(node("span","ppw-flow-markers",point.markers.join(" · ")));
    button.onclick=()=>openMoment(point.slotId);
    append(bars,button);
   }
@@ -255,10 +274,18 @@ export function mountCompletedContent(root:HTMLElement,show:CompletedShowView,po
    wall.append(card);
   }
   noise.append(wall);
+  // Show Director keeps Hot Tag to four voices; the rest stay one tap away.
+  const extra=arena?Array.from(wall.children).slice(4):[];
+  if(extra.length){
+   const more=node("details","sd-more-reactions");
+   const rest=node("div","ppw-crowd-noise-wall ppw-pop-timeline");
+   rest.append(...extra);
+   more.append(node("summary","","More reactions ("+extra.length+")"),rest);
+   noise.append(more);
+  }
  }
  const highlights=node("section","ppw-ringside-moments");
  const featured=showBroadcastHighlights(show.entries,2);
- const entriesById=new Map(show.entries.map(entry=>[entry.slotId,entry]));
  function openMoment(slotId:string){
   changePage(1);
   const target=storyLinks.get(slotId);
@@ -361,7 +388,7 @@ export function mountCompletedContent(root:HTMLElement,show:CompletedShowView,po
   else if(character)management.append(node("p","ppw-post-show-guidance",character==="SYBLE"?
    "I see room to build from this card. There's no urgent call to make.":
    "Nobody needs an emergency rewrite. Take a breath and build from what worked."));
-  for(const highlight of highlights.slice(0,4-actions.length)){
+  for(const highlight of highlights.slice(0,Math.max(0,(arena?3:4)-actions.length))){
    const item=node("article","ppw-post-show-highlight");
    item.append(node("h3","",highlight.headline),node("p","",highlight.detail));
    management.append(item);
@@ -390,7 +417,9 @@ export function mountCompletedContent(root:HTMLElement,show:CompletedShowView,po
   }
   const audience=show.audience;
   if(audience?.format==="TV"){
-   if(audience.householdRating!==null)quickFact("TV rating",formatTvRating(audience.householdRating));
+   const war=audience.ratingsWarChange;
+   if(audience.householdRating!==null)quickFact("TV rating",formatTvRating(audience.householdRating),
+    typeof war==="number"&&war!==0?"Ratings War "+(war>0?"+":"")+war.toFixed(2).replace(/0$/,""):undefined);
    if(audience.estimatedViewers!==null)quickFact("Estimated viewers",audience.estimatedViewers.toLocaleString("en-GB"));
   }else if(audience?.format==="PPV"&&audience.ppvBuys!==null)
    quickFact("PPV buys",audience.ppvBuys.toLocaleString("en-GB"));
@@ -400,11 +429,12 @@ export function mountCompletedContent(root:HTMLElement,show:CompletedShowView,po
  const overview=node("details","ppw-manager-snapshot");
  overview.setAttribute("aria-label","The night in numbers");
  const summary=node("summary","ppw-manager-snapshot-toggle");
- summary.append(node("span","ppw-eyebrow","CERTIFIED / THIS SHOW"),
-  node("h3","","The night in numbers"));
- if(arena)summary.append(quickGrid);
- summary.append(node("span","ppw-manager-snapshot-hint",arena?"Segment ratings and event finances":
-  "Ratings, audience, injuries and event finances"));
+ if(arena){
+  overview.removeAttribute("aria-label");
+  summary.append(node("span","ppw-manager-snapshot-hint","Segment ratings and event finances"));
+ }else summary.append(node("span","ppw-eyebrow","CERTIFIED / THIS SHOW"),
+  node("h3","","The night in numbers"),
+  node("span","ppw-manager-snapshot-hint","Ratings, audience, injuries and event finances"));
  overview.append(summary);
  const facts=node("div","ppw-manager-snapshot-grid");
  const fact=(label:string,value:string,detail:string)=>{
@@ -450,16 +480,9 @@ export function mountCompletedContent(root:HTMLElement,show:CompletedShowView,po
    "Ticket gate"+(show.economics.ppvRevenue!==undefined?" and PPV proceeds":"")+
     (show.economics.merchandiseGross!==undefined?" plus merchandise sales":"")+" less event costs");
  }
- overview.append(scoreWrap,pulseRow,facts);
- if(arena&&show.entries.length){
-  const ratings=node("ol","sd-segment-ratings");
-  for(const entry of show.entries){
-   const score=entry.type==="MATCH"?entry.fallout?.ratingStars:entry.segmentRatingStars;
-   const label=entry.headline+(score===undefined?"":" · "+score.toFixed(2)+" / 5");
-   ratings.append(append(node("li",""),control(label,"ppw-ringside-text-button",()=>openMoment(entry.slotId))));
-  }
-  overview.insertBefore(ratings,facts);
- }
+ // Show Director's Crowd Flow lists every segment; keep its analysis to the facts.
+ if(arena)overview.append(facts);
+ else overview.append(scoreWrap,pulseRow,facts);
  const delivery=show.economics?.programmeDelivery;
  if(delivery){
   const result=delivery.status==="SHORT"?"Short programme":
@@ -557,8 +580,10 @@ export function mountCompletedContent(root:HTMLElement,show:CompletedShowView,po
   if(gorilla.crowdAdjustment>0)position.append(node("p","",
    "Production recovered its rhythm, and the building responded."));
  }
- if(highlights.childElementCount)full.insertBefore(highlights,timeline);
- full.insertBefore(feature,timeline);
+ if(!arena){
+  if(highlights.childElementCount)full.insertBefore(highlights,timeline);
+  full.insertBefore(feature,timeline);
+ }
  const after=node("section","ppw-results-page");after.dataset.page="after";
  const officialDispatch=show.shortform?.news?node("section","ppw-news-story ppw-postshow-dispatch"):null;
  if(officialDispatch&&show.shortform?.news)
@@ -595,7 +620,16 @@ export function mountCompletedContent(root:HTMLElement,show:CompletedShowView,po
  const feed=reactions.length||wrestlerPosts.length?[noise]:[];
  const shareStrip=share.childElementCount?[share]:[];
  const audience=audiencePanel?[audiencePanel]:[];
- if(arena)after.append(overview,management,...crowdSections,...comparison,...staff,...wire,...audience,...feed);
+ if(arena){
+  const numbers=node("section","sd-numbers");
+  numbers.setAttribute("aria-label","The night in numbers");
+  numbers.append(node("h2","sd-after-heading","The night in numbers"),quickGrid,overview);
+  const ringside=node("details","ppw-manager-snapshot sd-ringside-report");
+  ringside.append(node("summary","ppw-manager-snapshot-toggle","Ringside report"),feature);
+  const dispatch=officialDispatch?node("details","ppw-manager-snapshot sd-wire-dispatch"):null;
+  if(dispatch)dispatch.append(node("summary","ppw-manager-snapshot-toggle","Official Wire dispatch"),officialDispatch!);
+  after.append(numbers,management,...crowdSections,...comparison,...staff,ringside,...(dispatch?[dispatch]:[]),...feed);
+ }
  else after.append(handoffHeading,...shareStrip,management,...audience,overview,
   ...comparison,...staff,...crowdSections,...wire,...feed);
  if(show.bookingClass==="PREMIUM"&&openPress){
@@ -610,13 +644,13 @@ export function mountCompletedContent(root:HTMLElement,show:CompletedShowView,po
  if(arena){
   after.append(...shareStrip);
   const actions=node("div","sd-after-actions");
-  actions.append(control("Final Bell","ppw-results-next",()=>{
+  actions.append(control("Final Bell","ppw-results-next sd-back",()=>{
    changePage(1);
    const summary=full.querySelector<HTMLElement>(".sd-summary");
    summary?.focus({preventScroll:true});
    summary?.scrollIntoView({block:"start",behavior:"instant"});
   }));
-  if(port.navigation?.back)actions.append(control("Return to management","ppw-results-next",port.navigation.back));
+  if(port.navigation?.back)actions.append(control("Return to management","ppw-results-next sd-primary",port.navigation.back));
   after.append(actions);
  }
  const afterBody=arena?arena.wrap(after):after;

@@ -1007,14 +1007,14 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
     view!.resolvedOffers.some(offer=>offer.status==="ACCEPTED"&&!offer.sourceContractId&&
      row.contractId==="offer:"+offer.offerId&&row.personId===offer.personId));
    if(launch&&contract&&promotion){
-    const terms=[
-     title(contract.family)+" · "+(contract.expiresWeekIndex-contract.startWeekIndex+1)+" weeks",
-     ...(contract.family!=="EXCLUSIVE"?[contract.dateEntitlement+" dates · "+money(contract.appearanceFee)+" per appearance"]:[]),
-     money(contract.weeklyGuarantee)+" weekly guarantee",
-     money(contract.signingBonus)+" signing bonus",
+    const facts=[
+     {label:"Term",value:title(contract.family)+" · "+(contract.expiresWeekIndex-contract.startWeekIndex+1)+" weeks"},
+     ...(contract.family!=="EXCLUSIVE"?[{label:"Dates",value:contract.dateEntitlement+" dates · "+money(contract.appearanceFee)+" per appearance"}]:[]),
+     ...(contract.weeklyGuarantee?[{label:"Weekly guarantee",value:money(contract.weeklyGuarantee)}]:[]),
+     ...(contract.signingBonus?[{label:"Signing bonus",value:money(contract.signingBonus)}]:[]),
     ];
-    launch.show(root.firstElementChild as HTMLElement,{id:"signing:"+contract.contractId,label:"Contract signed",
-     title:contract.name,description:[promotion,...terms].join("\n"),artwork:()=>{
+    launch.show(root.firstElementChild as HTMLElement,{id:"signing:"+contract.contractId,kind:"signing",label:"Contract signed",
+     title:contract.name,description:"Officially signed to "+promotion+".",facts,artwork:()=>{
       const art=el("div","ppw-motion-signing-art");
       const logo=createPromotionLogo(promotionBrand(promotion).key,100);
       const person=createWrestlerPortrait(contract.name,220,contract.personId);

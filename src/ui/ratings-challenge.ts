@@ -103,7 +103,7 @@ export function mountRatingsChallenges(port:RatingsChallengePort){
      for(const action of actions)card.append(button(action.label,action.run));
      const currentWeek=(view.year-1)*52+view.week-1;
      if(launch&&row.startWeek>currentWeek&&view.eligible.some(p=>p.id===row.challengerId)){
-      launch.show(card,{id:"challenge:"+row.id,label:"Promoter challenge",title:row.challenger,
+      launch.show(card,{id:"challenge:"+row.id,kind:"challenge",label:"Promoter challenge",title:row.challenger,
        description:row.preview,actions,artwork:()=>createPromotionLogo(promotionBrand(row.challenger).key,100)});
      }
     }

@@ -1,9 +1,14 @@
 export type MotionScope={worldId:string;promotionId:string;playerId?:string};
+export type MotionKind="signing"|"trophy"|"news"|"challenge"|"milestone";
 export type MotionAnnouncement={
  id:string;
+ /** Selects the broadcast treatment: colour, art stage and entrance. */
+ kind:MotionKind;
  label:string;
  title:string;
  description:string;
+ /** Certified facts shown as a broadcast lower-third ledger. */
+ facts?:readonly {label:string;value:string}[];
  artwork?:()=>Element|null;
  actions?:readonly {label:string;run:()=>void}[];
 };

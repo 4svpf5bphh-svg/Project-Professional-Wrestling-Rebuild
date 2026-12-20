@@ -191,7 +191,7 @@ export function arenaBroadcast(show:CompletedShowView){
    if(isMatch){
     const lights=el("span","sd-stars");lights.setAttribute("aria-hidden","true");
     for(let i=0;i<5;i++){
-     const star=el("i","ppw-pulse-star","★");star.style.setProperty("--fill",Math.max(0,Math.min(100,(score-i)*100))+"%");
+     const star=el("i","sd-star");star.style.setProperty("--fill",Math.max(0,Math.min(100,(score-i)*100))+"%");
      lights.append(star);
     }
     bar.append(lights);
@@ -211,7 +211,7 @@ export function arenaBroadcast(show:CompletedShowView){
   body.append(meter(e,first));
   return wrap(body);
  }
- function finalBell(label:(e:ShowResultEntry)=>string,openMoment:(slotId:string)=>void){
+ function finalBell(label:(e:ShowResultEntry)=>string,openMoment:(slotId:string)=>void,openAfter?:()=>void){
   const audience=show.audience;
   const metrics=[audience?.format==="PPV"&&typeof audience.ppvBuys==="number"?number(audience.ppvBuys)+" PPV buys":"",
    audience?.format==="TV"&&typeof audience.householdRating==="number"?formatTvRating(audience.householdRating)+" TV rating":"",
@@ -225,8 +225,12 @@ export function arenaBroadcast(show:CompletedShowView){
    const changed=titleWin(e);
    if(changed)highlights.append(el("div","",kicker("Championship changed hands"),el("b","",changed.winnerName+" · "+changed.name)));
   }
-  const career=show.careerBreakthroughs?.[0];
-  if(career)highlights.append(el("div","",kicker("Career breakthrough"),el("b","",career.name)));
+  const best=show.entries.filter(e=>e.type==="MATCH"&&typeof e.fallout?.ratingStars==="number")
+   .sort((a,b)=>b.fallout!.ratingStars!-a.fallout!.ratingStars!||b.crowdResponse-a.crowdResponse)[0];
+  if(best&&show.entries.filter(e=>e.type==="MATCH").length>1)highlights.append(el("div","",kicker("Match of the night"),
+   el("b","",contest(best)||best.headline),el("span","sd-bell-note",best.fallout!.ratingStars!.toFixed(2)+" / 5 · "+best.crowdResponse+" / 100 crowd")));
+  for(const career of show.careerBreakthroughs??[])
+   highlights.append(el("div","",kicker("Career breakthrough"),el("b","",career.name)));
   if(highlights.childElementCount)summary.append(highlights);
   if(show.entries.length)summary.append(el("h3","","Full results"));
   for(const [i,e] of show.entries.entries()){
@@ -236,6 +240,12 @@ export function arenaBroadcast(show:CompletedShowView){
     kicker(format(e)+(rating===undefined?"":" · "+rating.toFixed(2)+" / 5")),
     el("b","",verdict(e)+(e.type==="MATCH"?" · "+label(e):""))),"›");
    button.onclick=()=>openMoment(e.slotId);summary.append(button);
+  }
+  if(openAfter){
+   const next=document.createElement("button");next.type="button";
+   next.className="ppw-results-next sd-after-next";next.textContent="After the Bell";
+   next.onclick=openAfter;
+   summary.append(el("div","ppw-ringside-experience-actions",next));
   }
   return wrap(summary);
  }

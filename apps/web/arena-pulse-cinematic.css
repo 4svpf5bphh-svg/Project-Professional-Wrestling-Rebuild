@@ -208,3 +208,32 @@
  --ppw-intro-animation:ppw-intro-iris;--ppw-intro-entry:610ms;--ppw-intro-rule-height:3px;
  --ppw-intro-rule:radial-gradient(circle,#ffbd67 1px,#0000 1.7px) 50% 50%/8px 3px repeat-x;
 }
+
+/* MPR13 owner pass: on a portrait phone the broadcast intro fills the screen.
+   The 9:16 frame covers the viewport (the film and its title plate scale
+   together) and the controls float over the film inside the safe area. */
+@media (max-aspect-ratio: 4/5) {
+ .ppw-cinematic-dialog[data-broadcast-intro][open] { display:block; padding:0; background:#000; overflow:hidden; }
+ .ppw-cinematic-dialog[data-broadcast-intro] .ppw-broadcast-intro-frame {
+  position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+  width:max(100vw,calc(100dvh * 9 / 16)); max-width:none; height:auto; aspect-ratio:9 / 16;
+ }
+ .ppw-cinematic-dialog[data-broadcast-intro] .ppw-broadcast-intro-frame video { object-fit:cover; }
+ /* Keep the live title inside the visible part of a side-cropped frame. */
+ .ppw-cinematic-dialog[data-broadcast-intro] .ppw-broadcast-intro-names {
+  inset-inline:max(var(--ppw-intro-title-inset,10%),calc((max(100vw,100dvh * 9 / 16) - 100vw) / 2 + 14px));
+ }
+ .ppw-cinematic-dialog[data-broadcast-intro] .ppw-cinematic-controls {
+  position:absolute; z-index:3; left:max(16px,env(safe-area-inset-left)); right:max(16px,env(safe-area-inset-right));
+  bottom:calc(max(14px,env(safe-area-inset-bottom)) + 10px); display:flex; justify-content:center; gap:10px;
+ }
+ .ppw-cinematic-dialog[data-broadcast-intro] .ppw-cinematic-controls button {
+  min-height:44px; padding:0 16px; border:1px solid #ffffff4d; border-radius:22px;
+  background:#05080cb3; color:#fff; backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+ }
+ .ppw-cinematic-dialog[data-broadcast-intro] .ppw-cinematic-status {
+  position:absolute; z-index:3; left:16px; right:16px; bottom:calc(max(14px,env(safe-area-inset-bottom)) + 64px);
+  text-shadow:0 1px 3px #000;
+ }
+ .ppw-cinematic-dialog[data-broadcast-intro] .ppw-cinematic-status:empty { display:none; }
+}
