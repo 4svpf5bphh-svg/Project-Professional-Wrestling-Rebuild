@@ -198,7 +198,7 @@ function vault() {
 // Gallery
 if (entries.includes(id)) {
   main.innerHTML =
-    '<a href="./" class="tag">← All experiments &nbsp; / &nbsp; ' +
+    '<a href="archive.html" class="tag">← All experiments &nbsp; / &nbsp; ' +
     id +
     "</a><h1>" +
     names[id] +
@@ -570,7 +570,7 @@ async function store() {
     $("#product").textContent =
       cfg.brand +
       " · " +
-      ["Home shirt", "Team cap", "Replica", "Tour poster", "Kingpin pin"][item];
+      ["Home shirt", "Team cap", "Replica", "Tour poster", "PPW pin"][item];
   }
   tabs($("#items"), ["Shirt", "Cap", "Belt", "Poster", "Pin"], (j) => {
     item = j;
@@ -587,7 +587,7 @@ async function store() {
   };
   viewer(data(), (v) => (e = v));
   info(
-    "Three original PPW emblems on shared display models. Compare the interactive items with the lower-cost static roster card. The shirt and cap use fixed folds and surface decals. The pin is a Kingpin reward concept only. No transactions or entitlement changes.",
+    "Three original PPW emblems on shared display models. Compare the interactive items with the lower-cost static roster card. The shirt and cap use fixed folds and surface decals. The pin is a PPW reward concept only. No transactions or entitlement changes.",
   );
 }
 function honours() {

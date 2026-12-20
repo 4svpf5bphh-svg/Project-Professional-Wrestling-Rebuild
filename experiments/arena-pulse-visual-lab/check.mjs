@@ -120,7 +120,7 @@ async function ready(p, id) {
   );
 }
 async function open(p, id, prefix = "") {
-  await p.goto(url + "/?run=" + prefix + id + (id === "0" ? "" : "#" + id));
+  await p.goto(url + "/archive.html?run=" + prefix + id + (id === "0" ? "" : "#" + id));
   await ready(p, id);
 }
 async function snap(p, id) {
@@ -314,7 +314,7 @@ async function fallback() {
     });
     for (const id of cases) {
       if (stage.includes(id)) {
-        await p.goto(url + "/?fallback=" + id + "#" + id);
+        await p.goto(url + "/archive.html?fallback=" + id + "#" + id);
         await p.waitForSelector(".stage img");
         await p.locator(".stage img").evaluate((i) => i.decode());
         assert(

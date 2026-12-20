@@ -7,7 +7,8 @@ The [original A–J lab](https://github.com/4svpf5bphh-svg/Project-Professional-
 ## Completed
 - Preserve the V2 brief and diagnose asset access and compute limits
 - Validate seven booked slots and seven presentation profiles against released art
+- Deliver sequential Show Director with released openings and an archived V1 lab
 
 ## Next
 
-Build the sequential player and archive the old selector. Use node validate-card.mjs and python v2-assets.py for the fixed data and original films.
+Add Motion Desk and review a product detail viewer. Recheck all widths with node v2-check.mjs before deployment.
