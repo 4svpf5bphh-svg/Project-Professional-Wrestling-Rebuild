@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s), main=$('main'), media='media/lab/'
-const names={C:'Championship vault',D:'Show director',E:'Tale of the tape'}
+const names={C:'Championship vault',D:'Show director',E:'Tale of the tape',B:'Inside the arena'}
 const entries=Object.keys(names)
 const id=location.hash.slice(1)
 window.onhashchange=()=>location.reload()
@@ -19,7 +19,7 @@ function info(text){
 }
 async function viewer(config,setup){
  const host=$('.stage')
- function fallback(){host.innerHTML='<img src="'+media+('fallback'+id+'.webp')+'" alt=""><small>Still view · 3D unavailable</small>';$('.tools').hidden=true}
+ function fallback(){host.innerHTML='<img src="'+(id==='B'?'media/Main-s.webp':media+'fallback'+id+'.webp')+'" alt=""><small>Still view · 3D unavailable</small>';$('.tools').hidden=true}
  await document.fonts.load('32px Anton')
  try{const {view}=await import('./view.js')
  const engine=view(host,id,config,fallback)
@@ -42,7 +42,7 @@ function vault(){
 function home(){main.innerHTML=entries.map(i=>'<a href="#'+i+'">'+names[i]+'</a>').join('')}
 if(entries.includes(id)){
  main.innerHTML='<a href="./" class="tag">← All experiments &nbsp; / &nbsp; '+id+'</a><h1>'+names[id]+'</h1>'
- ;({C:vault,D:broadcast,E:roster})[id]()
+ ;({C:vault,D:broadcast,E:roster,B:live})[id]()
 }else home()
 function broadcast(){
  const sets=[['The Grand Stage','the-grand-stage','Coronation','vegas-lights','Crown Wrestling'],['Midnight Frequency','midnight-frequency','After Hours','laser-grid','Atlas Wrestling'],['Prizefight','prizefight','Final Round','inferno','Titan Combat']]
@@ -103,4 +103,27 @@ async function roster(){
  $('#prev').onclick=()=>{start=(start+24-[2,4,6][mode])%24;draw()}
  $('#fit').onclick=()=>{full=!full;draw()}
  info('Every format covers the same 24 evenly spaced IDs from 181 eligible approved credits. Static photography, separate moving background lights. Compare full framing against cover crops. Group shots favour readable names over tight crops. Tap a name for <a href="media/lab/portraits.html">source and licence</a>.')
+}
+function live(){
+ main.insertAdjacentHTML('beforeend',studio('<div class="wrap" id="colors"></div><div class="fields">'+field('brand','Promotion',14)+field('title','Event',16)+'</div><div class="wrap"><button id="still">Use still</button><button id="motion">Pause LEDs</button></div>'))
+ let engine,t,paused=matchMedia('(prefers-reduced-motion:reduce)').matches
+ const look=[['PPW','Ignition','#ec1c33'],['Atlas','Collision','#087bff'],['Crown','Coronation','#fb9c13']]
+ let tint
+ const params=()=>({brand:$('#brand').value,title:$('#title').value,tint})
+ tabs($('#colors'),['Ignition','Collision','Coronation'],i=>{const [b,s,c]=look[i];tint=c;$('#brand').value=b;$('#title').value=s;engine?.update(params())})
+ viewer(params(),v=>{
+ engine=v
+ for(const k of ['brand','title'])$('#'+k).oninput=()=>{clearTimeout(t);t=setTimeout(()=>v.update(params()),160)}
+ const motion=$('#motion'),still=$('#still'),stage=$('.stage')
+ function set(){motion.textContent=paused?'Animate LEDs':'Pause LEDs';v.motion(!paused&&!stage.querySelector('img'))}
+ motion.onclick=()=>{paused=!paused;set()}
+ still.onclick=()=>{
+ const img=stage.querySelector('img')
+ if(img){img.remove();still.textContent='Use still';paused=true}
+ else{stage.insertAdjacentHTML('beforeend','<img style="z-index:1;background:black" src="media/Main-s.webp" alt="Meridian fallback">');still.textContent='Return to 3D';paused=true}
+ motion.disabled=!img
+ set()}
+ set()
+ })
+ info('Compare the 3D set with the Meridian still. Drag around the ring, adjust the zoom and try a custom event. The LED shader pauses for reduced motion and switches to a fixed PPW still below 12 fps. Repeated photographic terraces and baked floor shading save draw calls. No dynamic shadows. <a href="media/lab/arena-credits.txt">Crowd sources</a>.')
 }

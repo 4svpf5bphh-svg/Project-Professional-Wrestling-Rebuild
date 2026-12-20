@@ -68,3 +68,7 @@ fs.writeFileSync(
   read("apps/web/public/arena/v1/credits.txt"),
 );
 await b.close();
+fs.writeFileSync(
+  "preview/public/media/lab/stands.webp",
+  read("apps/web/public/arena/v1/b10-100.webp"),
+);

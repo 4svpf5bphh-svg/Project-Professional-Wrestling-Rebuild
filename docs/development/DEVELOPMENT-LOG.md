@@ -1,3 +1,7 @@
+## Isolated graphics lab · Add B with orbit controls, live branding, LED shader and low frame rate fallback
+
+[Checkpoint and active checklist](../../GRAPHICS-LAB-STATUS.md) · No game, calibration or production changes. B tested in software Chromium including automatic still and reduced motion. Crowd repeats. A finals rendering. Continue F–J, A comparisons, selector, assessment and verification.
+
 ## Isolated graphics lab · Add D and E with three verified intro films, eight cues and 24 credited static photos
 
 [Checkpoint and active checklist](../../GRAPHICS-LAB-STATUS.md) · No game, calibration or production changes. A preview complete, final images pending. See BUILD.md and studio/Encore.blend. Do B next, F–J, presentation, measurements and deployment. D uses public poster substitutes. E crops vary.

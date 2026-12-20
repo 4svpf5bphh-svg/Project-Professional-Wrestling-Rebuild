@@ -12,6 +12,8 @@ Work in [the lab](experiments/arena-pulse-visual-lab/). Meridian baseline a46bcd
 
 - Add D and E with three verified intro films, eight cues and 24 credited static photos
 
+- Add B with orbit controls, live branding, LED shader and low frame rate fallback
+
 ## Next
 
-A preview complete, final images pending. See BUILD.md and studio/Encore.blend. Do B next, F–J, presentation, measurements and deployment. D uses public poster substitutes. E crops vary.
+B tested in software Chromium including automatic still and reduced motion. Crowd repeats. A finals rendering. Continue F–J, A comparisons, selector, assessment and verification.

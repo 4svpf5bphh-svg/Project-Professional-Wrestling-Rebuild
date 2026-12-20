@@ -1,3 +1,4 @@
+import { arena } from "./arena.js";
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { belt } from "./belt.js";
@@ -69,6 +70,12 @@ export function view(host, kind, opt, fail) {
   const el = r.domElement,
     scene = new T.Scene(),
     cam = new T.PerspectiveCamera(33, 1, 0.05, 100);
+  const live = kind === "B";
+  if (live) {
+    scene.background = new T.Color(0x060718);
+    scene.fog = new T.FogExp2(0x12122d, 0.021);
+    cam.fov = 42;
+  }
   const light = new T.DirectionalLight(0xfff0ce, 2.2);
   scene.add(light, new T.HemisphereLight(0xffecdc, 0x7481bf, 0.66));
   scene.environment = studio();
@@ -106,6 +113,17 @@ export function view(host, kind, opt, fail) {
     cam.position.z = Math.max(5.9, 9.35 / cam.aspect) / zoom;
     light.position.set(key, 2.1, 4);
     scene.environmentRotation.y = key * 0.38;
+    if (live) {
+      const d = Math.min(16, Math.max(8, 13 / zoom));
+      const angle = yaw;
+      cam.position.set(
+        d * Math.sin(angle),
+        2.2 + Math.max(0.015, Math.min(0.68, pitch + 0.105)) * d,
+        d * Math.cos(angle),
+      );
+      cam.lookAt(0, 2.77, -1);
+      obj.rotation.set(0, 0, 0);
+    }
     r.render(scene, cam);
     host.dataset.calls = r.info.render.calls;
     host.dataset.tris = r.info.render.triangles;
@@ -116,18 +134,44 @@ export function view(host, kind, opt, fail) {
     if (w && h) {
       cam.aspect = w / h;
       cam.updateProjectionMatrix();
-      r.setPixelRatio(Math.min(devicePixelRatio, 2, 1536 / w));
+      r.setPixelRatio(Math.min(devicePixelRatio, live ? 1.35 : 2, 1536 / w));
       r.setSize(w, h);
       draw();
     }
   }
   function update(values) {
     clear();
-    obj = belt(values);
+    obj = live ? arena(values, draw) : belt(values);
     scene.add(obj);
     resize();
   }
   update(opt);
+  let moving = live && !matchMedia("(prefers-reduced-motion:reduce)").matches;
+  let start = 0,
+    frames = 0;
+  function step(ms) {
+    if (!alive || !moving) return;
+    if (!start) start = ms;
+    obj.userData.tick(ms / 1000);
+    draw();
+    frames++;
+    if (ms - start > 2800) {
+      const fps = (1000 * (frames - 1)) / (ms - start);
+      host.dataset.fps = fps.toFixed(1);
+      if (fps < 12 && !document.hidden) {
+        moving = false;
+        host.querySelector("small").textContent =
+          "Low frame rate · Motion paused";
+        document.querySelector("#still").click();
+        return;
+      }
+      frames = 0;
+      start = ms;
+    }
+    raf = requestAnimationFrame(step);
+  }
+  if (moving) raf = requestAnimationFrame(step);
+
   const ro = new ResizeObserver(resize);
   ro.observe(host);
   el.onpointerdown = (e) => {
@@ -145,6 +189,13 @@ export function view(host, kind, opt, fail) {
   };
   return {
     update,
+    motion(on) {
+      cancelAnimationFrame(raf);
+      moving = on;
+      start = 0;
+      frames = 0;
+      if (on) raf = requestAnimationFrame(step);
+    },
     control: (z, k, reset) => {
       zoom = z;
       key = k;
