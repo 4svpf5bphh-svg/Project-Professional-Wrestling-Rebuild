@@ -91,7 +91,7 @@ test("authenticated desk transitions, stable renders and linked moves",async({pa
    await page.reload();await expect(button("Skeletons")).toBeVisible();
   };
   await openCard();
-  await button("Delegate").click();
+  await button("Ask Brick").click();
   await button("Ongoing delegation").click();
   await expect(page.getByText("Show cover and delegation")).toBeVisible();
   await openCard();

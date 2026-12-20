@@ -42,7 +42,8 @@ type Office=Controller&{cadence:number;major:number;start_year:number;
  series:ShowSeries[];annual:AnnualPremiumEvent[]|null;plans:Plan[];terms:PromiseTerm[];
  managers:BookableCharacterManager[]|null;directions:{id:string;choice:string}[];protectedTitles:string[];last_nights:Record<string,number>|null;
  payoff_rivalries:PayoffRivalry[];adviser:"BRICK"|"SYBLE"|null;
- /** Player override for one previewed card (MPR11.9 3.2c). */
+ /** Player override for one previewed card (MPR11.9 3.2c), or the standing
+  * World Lock approach from the Staff Office (MPR12.1). */
  tone?:HeadBookerTone|null;
 };
 /** The tone replaces the adviser's default style for this card only. */
@@ -93,6 +94,7 @@ async function office(tx:SqlRows,owner:Controller,selected?:string,manageProgram
  )
  SELECT o.*,p.event_cadence_weeks cadence,p.name,p.tier,p.home_market_id home,p.ai_risk_tolerance risk,p.ai_match_quality_preference quality,
   (SELECT character FROM ppw_right_hand_preferences WHERE world_id=$1 AND promotion_id=$2 AND player_id=$3) adviser,
+  (SELECT ai_head_booker_tone FROM ppw_promotion_controls WHERE world_id=$1 AND promotion_id=$2 AND player_id=$3 AND active) tone,
   p.ai_star_preference stars,(p.cash-coalesce(plan.cash_reserve,0))::float8 cash,plan.show_talent_limit::float8 fee_limit,
   (coalesce(p.weekly_media_income,0)+coalesce(p.weekly_sponsor_income,0))::float8 support,
   coalesce(p.weekly_media_income,0)>0 legacy,network.offer_code offer,network.airing_day airing,
@@ -326,7 +328,7 @@ function suggestion(o:Office,plan:Plan,r:Resources,automatic:boolean,creative?:C
    eventType:plan.premium?"MAJOR":"REGULAR",tier:o.tier,appearanceRoom:room,
    strategy,creative:creativeBeat,activeVenues:venues.map(v=>v.id),
    preferredVenueIds:venues.filter(v=>v.market===o.home).map(v=>v.id),bookedShows:booked,
-   contractedDay:day,excludedDays:other.flatMap(x=>x.day?[x.day]:[]),delegated:true,allowMultiWay:true,certifiedLineups,recentResults,recentPairs,
+   contractedDay:day,excludedDays:other.flatMap(x=>x.day?[x.day]:[]),delegated:true,allowMultiWay:true,variety:true,certifiedLineups,recentResults,recentPairs,
    promisedPeople:promises.map(t=>t.id),featuredPairs:featured,
    protectedProgrammePairs:[
     ...stories.filter(s=>direction(s.programmeId)==="LET_STAND"||direction(s.programmeId)==="PLAN_RETALIATION")

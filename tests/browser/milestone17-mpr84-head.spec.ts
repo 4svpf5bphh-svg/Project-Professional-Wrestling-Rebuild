@@ -59,9 +59,13 @@ test("signed Head Booker · preview, edit, discard, confirm and revoke",async({p
   await withWorldTransaction(db.pool,tx=>tx.query("UPDATE ppw_championships SET name=$2 WHERE world_id=$1 AND championship_id='crown-world'",[worldId,longTitle]));
   const premium=await rpc("previewHeadBooker",{...input,showId:"the-lottery"});
   expect(premium.matches.some((m:{payload:{championshipId?:string}})=>m.payload.championshipId==="crown-world")).toBe(true);
-  await card("the-lottery");await btn("Delegate").click();
+  await card("the-lottery");
+  // MPR12.1: the week's Booker's Challenge shows where the card is booked.
+  await expect(page.getByRole("region",{name:"The Booker's Challenge"})).toContainText("THE BOOKER'S CHALLENGE");
+  await btn("Ask Brick").click();
+  await expect(page.getByRole("heading",{name:"Brick books this show"})).toBeVisible();
   await capture("delegate",".ppw-card-creative");
-  await btn("Let AI book this show").click();
+  await btn("Let Brick book this show").click();
   await expect(btn("Discard AI draft")).toBeVisible();
   await capture("ppv-draft","[data-booking-slot-id]");
   const title=page.locator("[data-booking-slot-id] details").filter({hasText:longTitle}).first();
@@ -70,17 +74,18 @@ test("signed Head Booker · preview, edit, discard, confirm and revoke",async({p
   await capture("title-expanded","[data-booking-slot-id] details[open]");
   await btn("Discard AI draft").click();
   await btn("Discard edits").click();
-  await expect(btn("Delegate")).toBeEnabled();
+  await expect(btn("Ask Brick")).toBeEnabled();
   expect((await rpc("load",{showId:"the-lottery"})).slots).toHaveLength(0);
   await withWorldTransaction(db.pool,tx=>tx.query(`INSERT INTO ppw_right_hand_preferences(world_id,promotion_id,player_id,character)
    VALUES($1,$2,$3,'SYBLE') ON CONFLICT(world_id,promotion_id,player_id) DO UPDATE SET character='SYBLE'`,[worldId,promotionId,managerId]));
   await card("tv-1");
-  await btn("Delegate").click();
+  await btn("Ask Syble").click();
   // MPR11.9 3.2c: a tone for this card replaces the adviser's default style.
-  await expect(btn("Adviser's style")).toHaveAttribute("aria-pressed","true");
+  await expect(page.getByRole("group",{name:"Booking approach"})).toBeVisible();
+  await expect(btn("Syble’s own style")).toHaveAttribute("aria-pressed","true");
   await btn("Protect the champion").click();
   await expect(btn("Protect the champion")).toHaveAttribute("aria-pressed","true");
-  await btn("Let AI book this show").click();
+  await btn("Let Syble book this show").click();
   await expect(btn("Discard AI draft")).toBeVisible();
   await expect(page.locator(".ppw-booker-note")).toContainText("The champion stays safe tonight, darling.");
   // MPR11.9: an unsaved AI card shows the same box office forecast as a hand-built one.
@@ -102,22 +107,25 @@ test("signed Head Booker · preview, edit, discard, confirm and revoke",async({p
   await btn("Confirm show").click();
   await expect(btn("Confirmed")).toBeVisible();
   expect((await retry()).reason).toMatch(/empty/);
-  await btn("Delegate").click();
-  await expect(btn("Let AI book this show")).toBeDisabled();
+  await btn("Ask Syble").click();
+  await expect(btn("Let Syble book this show")).toBeDisabled();
   await btn("Ongoing delegation").click();
-  const toggle=page.getByRole("checkbox",{name:/AI Head Booker/});
-  const storyScope=page.getByRole("checkbox",{name:/Let the Head Booker manage programmes/});
+  const toggle=page.getByRole("checkbox",{name:/Syble books missing shows/});
+  const storyScope=page.getByRole("checkbox",{name:/Let Syble manage programmes/});
+  await expect(btn("Showcase workrate")).toBeDisabled();
   await expect(toggle).not.toBeChecked();
   await expect(storyScope).toBeDisabled();
   for(const active of [true,false]){
    await toggle.setChecked(active);
-   if(active)await storyScope.check();
+   if(active){await storyScope.check();await btn("Showcase workrate").click();}
    else await expect(storyScope).not.toBeChecked();
    await btn("Save staff instructions").click();
    await expect(page.getByText("Staff instructions saved.",{exact:true})).toBeVisible();
-   const [policy]=await withWorldTransaction(db.pool,tx=>tx.query("SELECT ai_head_booker,ai_head_booker_programmes FROM ppw_promotion_controls WHERE world_id=$1 AND promotion_id=$2",[worldId,promotionId]));
+   const [policy]=await withWorldTransaction(db.pool,tx=>tx.query("SELECT ai_head_booker,ai_head_booker_programmes,ai_head_booker_tone FROM ppw_promotion_controls WHERE world_id=$1 AND promotion_id=$2",[worldId,promotionId]));
    expect(policy?.ai_head_booker).toBe(active);
    expect(policy?.ai_head_booker_programmes).toBe(active);
+   // MPR12.1: a standing approach for World Lock cards is kept when booking is off.
+   expect(policy?.ai_head_booker_tone).toBe("WORKRATE");
    if(active)await capture("ongoing",".ppw-staff-panel:has(input[type=checkbox])");
   }
   expect(host.providerRequests).toBe(0);

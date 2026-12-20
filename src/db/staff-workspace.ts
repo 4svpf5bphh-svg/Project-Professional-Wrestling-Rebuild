@@ -1,4 +1,5 @@
 import {rightHandColumn,rightHandView,type RightHandRow} from "./right-hand.js";
+import {isHeadBookerTone} from "../domain/booker-note.js";
 import type {StaffMarketReceipt} from "./sealed-staff-market.js";
 import {agreedNextTermSql,expiryInstructionSql} from "./contract-renewal-status-sql.js";
 import {managementProgrammeSql} from "./backstage-management-programme.js";
@@ -32,7 +33,7 @@ export async function readStaffWorkspace(pool:TransactionPool,input:{
    year:number;week:number;revision:string|number;can_edit:boolean;preparation_week:number|null;founding:boolean;
    allow_unfinished_fallback:boolean|null;allow_logistics_fallback:boolean|null;
    permitted_days:number[]|null;permitted_venue_ids:string[]|null;
-   booker_notice:string|null;ai_head_booker:boolean;ai_head_booker_programmes:boolean;frozen_logistics:boolean|null;auto_renew_same_terms:boolean|null;
+   booker_notice:string|null;ai_head_booker:boolean;ai_head_booker_programmes:boolean;ai_head_booker_tone:string|null;frozen_logistics:boolean|null;auto_renew_same_terms:boolean|null;
    gorilla_policy:GorillaPolicy|null;
    world_seed:string;promotion_cash:string;employments:unknown;staff_offers:StaffMarketReceipt[];
    contracts_due:unknown;repeated_programmes:number;medical_risks:number;medical_example:string|null;employment_history:unknown;
@@ -172,7 +173,7 @@ export async function readStaffWorkspace(pool:TransactionPool,input:{
     (w.phase='OPEN' AND w.next_lock_at>clock_timestamp()) AS can_edit,
     (SELECT gp.policy FROM ppw_gorilla_policies gp WHERE gp.world_id=w.world_id
      AND gp.promotion_id=$3 AND gp.owner_player_id=$2) AS gorilla_policy,
-    c.ai_head_booker,c.ai_head_booker_programmes,CASE WHEN c.ai_head_booker THEN (
+    c.ai_head_booker,c.ai_head_booker_programmes,c.ai_head_booker_tone,CASE WHEN c.ai_head_booker THEN (
      SELECT 'Y'||run.year||' W'||run.week||' · '||(gap->>'reason')
      FROM ppw_week_staff_fallback_runs run
      JOIN ppw_command_receipts rc ON rc.world_id=run.world_id AND rc.request_id=run.command_request_id
@@ -499,7 +500,8 @@ export async function readStaffWorkspace(pool:TransactionPool,input:{
    worldRevision:Number(current.revision),canEdit:current.can_edit&&!current.preparation_week,
    ...(current.preparation_week?{preparationWeek:current.preparation_week,canHire:current.can_edit&&current.founding}:{}),
    allowUnfinishedFallback:current.allow_unfinished_fallback===true,
-   aiHeadBooker:current.ai_head_booker===true,aiHeadBookerProgrammes:current.ai_head_booker_programmes===true,...(current.booker_notice?{bookerNotice:current.booker_notice}:{}),autoRenewSameTerms:current.auto_renew_same_terms===true,
+   aiHeadBooker:current.ai_head_booker===true,aiHeadBookerProgrammes:current.ai_head_booker_programmes===true,
+   ...(isHeadBookerTone(current.ai_head_booker_tone)?{aiHeadBookerTone:current.ai_head_booker_tone}:{}),...(current.booker_notice?{bookerNotice:current.booker_notice}:{}),autoRenewSameTerms:current.auto_renew_same_terms===true,
    talentManager:employed?{...employed,employmentId:current.employment_id!,
     weeklySalary:Number(current.manager_salary)}:null,
    availableManagers:employed?[]:managers.filter(m=>!busy.has(m.staffId)),

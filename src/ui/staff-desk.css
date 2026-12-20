@@ -250,3 +250,8 @@
 .ppw-staff-coverage-strip small{line-height:1.4;overflow-wrap:anywhere}
 .ppw-staff-coverage-alert{color:#ffd699}
 .ppw-staff-coverage-strip .ppw-staff-button{min-height:36px;padding:6px 10px;font-size:12px}
+/* MPR12.1: standing Right Hand approach for World Lock cards. */
+.ppw-staff-booker-tones-label{display:block;margin:10px 0 6px;font-size:14px}
+.ppw-staff-booker-tones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.ppw-staff-booker-tones button{min-height:44px;white-space:normal}
+.ppw-staff-booker-tones button[aria-pressed="true"]{border-color:#72d0ef;background:rgba(114,208,239,.16);color:#fff}

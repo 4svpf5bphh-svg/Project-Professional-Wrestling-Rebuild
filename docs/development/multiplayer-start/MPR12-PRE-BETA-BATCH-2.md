@@ -23,3 +23,4 @@ Adds migration **0262** (additive: `ppw_kp_week_grants.challenge_bonus integer N
 
 - 19 Dec: branch restarted from `main` `1cb0135f` after the MPR11.9 release; draft PR 211 opened.
 - 19 Dec: 3.1, 3.2c, 3.5c, 3.6b, 4.1, 4.2, 4.3 committed with targeted unit, Postgres and Chromium tests.
+- 19 Dec 18:03 UTC: released with owner approval (backup `br-rough-flower-zal2c1dg`, migration 0262 applied, PR #211 merged as `6530b8d6`, Vercel `dpl_EACb8ih1wK43tCr42z363kFToL9Y` READY). Owner feedback on 20 Dec continues in [MPR12.1](MPR12-1-RIGHT-HAND-BOOKING.md).

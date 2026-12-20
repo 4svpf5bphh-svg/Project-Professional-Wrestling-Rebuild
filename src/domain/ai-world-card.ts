@@ -52,6 +52,10 @@ export interface AiCardInput{
  // contender fields within its sustainable cast budget.
  delegated?:boolean;
  allowMultiWay?:boolean;attraction?:Attraction;
+ /** MPR12.1: a player's delegated Head Booker mixes in a triple threat on
+  * roughly half its cards, not only to break up a repeated pairing. AI
+  * promotions never set this, so their booking is unchanged. */
+ variety?:boolean;
  recentResults?:readonly CertifiedContenderResult[];
  establishedPartners?:readonly {aId:string;bId:string}[];
  separatedTagPairs?:ReadonlySet<string>;
@@ -885,14 +889,66 @@ function buildAiCard(input:AiCardInput,schedule:StaffScheduleChoice,
    payoff.stipulation="TWO_OUT_OF_THREE";payoff.plannedFinish="SECOND_FALL";
   }
  }
+ // MPR12.1: a player's Head Booker varies the card shape week to week: one
+ // week in three it books a tag match from two plain undercard singles bouts,
+ // another a triple threat. When the cast is already full it reuses booked
+ // talent (a triple threat drops one undercard worker), so it never adds cast
+ // or fees beyond the existing limits. AI promotions never set variety.
+ const varietyRoll=input.variety&&!input.attraction&&!input.strategy?.cautious?
+  deterministicSeedFromText(`${input.worldSeed}:${input.promotionId}:${input.year}:${input.week}:variety`)%3:0;
+ const plainUndercard=(m:AiCardMatch)=>!m.mainEvent&&m.participants.length===2&&(m.matchType??"SINGLES")==="SINGLES"&&
+  !m.programmeId&&!m.championshipId&&!m.supportingProgrammeId&&!m.creativePayoff;
+ const varietyMode=varietyRoll===0?null:varietyRoll===1&&!matches.some(m=>m.matchType==="TAG")?"TAG" as const:"TRIPLE" as const;
+ const varietyWeek=varietyMode==="TRIPLE";
+ const castFull=input.delegated&&new Set(matches.flatMap(m=>m.participants.map(p=>p.personId))).size>=
+  Math.min(Math.floor(coverage),tierCast,runtimeCast);
+ if(varietyMode&&(varietyMode==="TAG"||castFull)&&matches.length>=4){
+  const plain=matches.filter(plainUndercard);
+  const people=(m:AiCardMatch)=>m.participants.map(p=>byId.get(p.personId)!);
+  const pairs=plain.flatMap((first,i)=>plain.slice(i+1).map(second=>[first,second] as const))
+   .filter(([first,second])=>first.bookingDivision===second.bookingDivision);
+  if(varietyMode==="TAG"){
+   const pair=pairs.find(([first,second])=>{
+    const [a1,b1]=people(first),[a2,b2]=people(second);
+    return [a1,a2].every(x=>[b1,b2].every(y=>canMeet(x!,y!)))&&canTeam(a1!.personId,a2!.personId)&&canTeam(b1!.personId,b2!.personId);
+   });
+   if(pair){
+    const [first,second]=pair;
+    const sides=[{sideId:"A" as const,participants:[first.participants[0]!,second.participants[0]!]},
+     {sideId:"B" as const,participants:[first.participants[1]!,second.participants[1]!]}];
+    const winnerSide=first.scriptedWinner===first.participants[0]!.personId?"A" as const:"B" as const;
+    matches[matches.indexOf(first)]={...first,matchType:"TAG",family:"TEAMS",sides,
+     participants:sides.flatMap(side=>side.participants),scriptedWinnerSide:winnerSide,
+     scriptedWinner:sides.find(side=>side.sideId===winnerSide)!.participants[0]!.personId,
+     plannedFinish:"CLEAN_PIN",plannedLengthMinutes:Math.max(first.plannedLengthMinutes,second.plannedLengthMinutes)+3};
+    matches.splice(matches.indexOf(second),1);
+   }
+  }else{
+   const pick=pairs.flatMap(([first,second])=>[...people(second)].sort((a,b)=>b.popularity-a.popularity||
+    a.personId.localeCompare(b.personId,"en")).filter(third=>(third.fatigue??0)<55&&
+    people(first).every(other=>canMeet(third,other))).slice(0,1).map(third=>({first,second,third})))[0];
+   if(pick){
+    const {first,second,third}=pick;
+    const participants=[...first.participants,second.participants.find(p=>p.personId===third.personId)!];
+    const ids=["A","B","C"] as const;
+    matches[matches.indexOf(first)]={...first,matchType:"MULTI_PERSON",family:"INDIVIDUAL",participants,plannedFinish:"CLEAN_PIN",
+     sides:participants.map((person,index)=>({sideId:ids[index]!,participants:[person]})),
+     scriptedWinnerSide:first.scriptedWinner===participants[0]!.personId?"A":"B",
+     plannedLengthMinutes:Math.max(first.plannedLengthMinutes,second.plannedLengthMinutes)+2};
+    matches.splice(matches.indexOf(second),1);
+   }
+  }
+ }
  const angle=storyAngle?{...storyAngle,payload:{
   ...storyAngle.payload,position:Math.max(1,matches.length-1),
  }}:null;
- if(input.allowMultiWay&&!input.attraction&&!input.strategy?.cautious&&matches.length>=(input.delegated?2:3)){
+ if(input.allowMultiWay&&!input.attraction&&!input.strategy?.cautious&&matches.length>=(input.delegated?2:3)&&
+  !(input.variety&&matches.some(match=>match.matchType==="MULTI_PERSON"))){
   const opener=matches.find(m=>!m.mainEvent&&m.participants.length===2&&
    !m.programmeId&&!m.championshipId&&!m.supportingProgrammeId&&
    (singlesRepeat(m.participants[0]!.personId,m.participants[1]!.personId)>0||
-    premium&&(identity==="SPECTACLE"||m.intent==="SHOWCASE")));
+    premium&&(identity==="SPECTACLE"||m.intent==="SHOWCASE")||
+    varietyWeek));
   if(opener){
    const used=new Set([...matches.flatMap(m=>m.participants),...(angle?.payload.participants??[])].map(p=>p.personId));
    const spent=[...used].reduce((sum,id)=>sum+fee(byId.get(id)!),0);

@@ -1,3 +1,9 @@
+## MPR12.1 Right Hand booking fixes — 20 December 2026
+
+Owner feedback after playing MPR12. Booking room and Staff Office now name the Right Hand (Brick or Syble) instead of "AI Head Booker"; the approach choice is labelled in the booking panel, and Staff Office keeps a standing approach for World Lock cards (additive migration 0263). The player's Head Booker varies card shape week to week (a tag match from two undercard singles, or a triple threat) within the existing cast and fee limits; AI promotions unchanged. The Booker's Challenge shows in the booking room and sits above Needs attention on Home. [Brief](multiplayer-start/MPR12-1-RIGHT-HAND-BOOKING.md).
+
+**Released 19 Dec 2026 18:03 UTC (MPR12).** Owner approved at 18:00. Backup `br-rough-flower-zal2c1dg`; migration 0262 applied; PR #211 merged as `6530b8d6`; Vercel `dpl_EACb8ih1wK43tCr42z363kFToL9Y` READY. Code rollback: `dpl_7k7UBzKoSGMh256zp66QHqyvUoZo`.
+
 ## MPR12 pre-beta batch 2 — 19 December 2026
 
 Owner asked to finish phase 3 and build the three top phase 4 ideas before the beta World. On `claude/project-thread-69ve8n` (PR 211): PPV night opens cold on its main event with its own walkout, and the Wire names its rating and buys; Head Booker tone for one card (Build to the PPV, Workrate night, Protect the champion); Brick and Syble second opinion; broken promises cost close friends 1 trust and 1 morale; Head-to-Head Night after the bell when both humans aired on the same day; The Booker's Challenge (weekly goal, +50 KP when met, three Trophy Room milestones; additive migration 0262); shareable show card PNG drawn on the device. Talent raids and rival media plays already existed, so no new code. [Brief](multiplayer-start/MPR12-PRE-BETA-BATCH-2.md).

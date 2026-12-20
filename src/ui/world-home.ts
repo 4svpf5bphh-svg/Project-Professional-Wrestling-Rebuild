@@ -598,14 +598,15 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
 
   const priorities=el("section","ppw-home-priorities");
   priorities.setAttribute("aria-label","At your desk");
-  root.append(priorities);
-  // MPR12 4.2: the same optional goal for every manager this week.
+  // MPR12 4.2: the same optional goal for every manager this week. MPR12.1
+  // moves it above Needs attention so it is seen without scrolling past jobs.
   const challenge=bookersChallenge(world.year,world.week);
   const challengeNote=el("section","ppw-home-challenge");
   challengeNote.setAttribute("aria-label","The Booker's Challenge");
   challengeNote.append(el("span","ppw-home-challenge-kicker","THE BOOKER'S CHALLENGE · +"+BOOKERS_CHALLENGE_BONUS+" KP"),
    el("strong","",challenge.title),el("p","ppw-home-small",challenge.line));
   if(!world.preparationWeek)root.append(challengeNote);
+  root.append(priorities);
   const recap=promotion.weeklyRecap;
   const recapScope=JSON.stringify([world.id,port.ringsideScope?.playerId??promotion.id,promotion.id]);
   if(recap&&!weeklyRecapDismissed(recapScope,recap)){

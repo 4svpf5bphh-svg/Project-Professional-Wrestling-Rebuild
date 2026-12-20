@@ -2,7 +2,11 @@
 
 Approved game artwork ships from the public repository in ordinary builds. This applies to future Claude, Codex and Antigravity work. Keep the approved content, accurate credits and licensing status. Do not create a separate private artwork release requirement or remove existing content based on speculative commercial concerns. Bring genuine rights-holder requests to the owner. The release archive and unrelated material are excluded. Player-submitted private portraits keep their existing access rules.
 
-## Active assignment — MPR12 Pre-beta batch 2
+## Active assignment — MPR12.1 Right Hand booking fixes
+
+Claude sole implementation writer. Branch `claude/project-thread-69ve8n` from released MPR12 `6530b8d6`. Read the [brief and checklist](docs/development/multiplayer-start/MPR12-1-RIGHT-HAND-BOOKING.md). Adds migration 0263; one owner-approved release (backup, migration, merge). Same standing rules.
+
+## MPR12 Pre-beta batch 2 (released 19 Dec 2026, main 6530b8d6)
 
 Claude sole implementation writer. Branch `claude/project-thread-69ve8n` (PR 211) from released MPR11.9 `1cb0135f`. Read the [brief and checklist](docs/development/multiplayer-start/MPR12-PRE-BETA-BATCH-2.md). Adds migration 0262; one owner-approved release (backup, migration, merge). Same standing rules.
 

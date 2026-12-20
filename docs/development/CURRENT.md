@@ -4,7 +4,13 @@ The owner consolidated all 235 approved wrestler and Legend overlays into the st
 
 Approved game artwork ships from the public repository in ordinary builds. This applies to future Claude, Codex and Antigravity work. Keep the approved content, accurate credits and licensing status. Do not create a separate private artwork release requirement or remove existing content based on speculative commercial concerns. Bring genuine rights-holder requests to the owner. The release archive and unrelated material are excluded. Player-submitted private portraits keep their existing access rules.
 
-## Active assignment — MPR12 Pre-beta batch 2
+## Active assignment — MPR12.1 Right Hand booking fixes
+
+Owner feedback 20 Dec on the MPR12 release: Head Booker still named "AI Head Booker" in the booking room, cards always tag/singles/singles, approach option hard to find, Booker's Challenge not seen. Fixes stacked on `claude/project-thread-69ve8n` from `main` `6530b8d6` for one owner-approved release. [Brief and checklist](multiplayer-start/MPR12-1-RIGHT-HAND-BOOKING.md). Adds additive migration 0263 (apply to production before merging). Code rollback after release: `dpl_EACb8ih1wK43tCr42z363kFToL9Y`.
+
+## MPR12 Pre-beta batch 2 (released)
+
+**Released 19 Dec 2026 18:03 UTC.** Owner approved at 18:00. Neon backup branch `ppw-pre-mpr12-release-2026-12-19` (`br-rough-flower-zal2c1dg`, no compute); migration 0262 applied to production; PR #211 merged to `main` as `6530b8d6`; Vercel production `dpl_EACb8ih1wK43tCr42z363kFToL9Y` READY (index 200, `/api/card` 401 JSON, no error logs). Code rollback: `dpl_7k7UBzKoSGMh256zp66QHqyvUoZo` (MPR11.9).
 
 Owner 19 Dec (after the 15:04 release): finish phase 3, then the three top phase 4 ideas, stacked on `claude/project-thread-69ve8n` (draft PR 211, restarted from `main` `1cb0135f`) for one owner-approved release before the fresh beta World. [Brief, checklist and progress log](multiplayer-start/MPR12-PRE-BETA-BATCH-2.md). Adds additive migration 0262 (apply to production before merging). All items implemented: PPV night presentation, Head Booker tone, second opinion, locker-room ripple, Head-to-Head Night, The Booker's Challenge, shareable show card. Talent raids and rival media plays already exist. Remaining owner gates: physical iPhone pass and the fresh beta World reset decision.
 

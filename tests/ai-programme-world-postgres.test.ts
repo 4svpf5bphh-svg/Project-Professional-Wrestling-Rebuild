@@ -503,7 +503,7 @@ test("Delegated Head Booker builds programmes across TV and PPV with owner conse
   const workrate=await previewHeadBooker(db.pool,{...scope,showId:"tv-1",requestId:"preview-workrate",
    expectedRevision:await revision(),tone:"WORKRATE"});
   assert.ok("matches" in workrate&&workrate.matches?.length);
-  await assert.rejects(set("programme-without-booker",false,true),/Enable the AI Head Booker/);
+  await assert.rejects(set("programme-without-booker",false,true),/Let your Right Hand book missing shows/);
   assert.equal((await set("booker-only",true,false)).status,"APPLIED");
   let paused:Awaited<ReturnType<typeof facts>>|undefined;
   for(let week=1;week<=12;week++){
@@ -573,6 +573,24 @@ test("Delegated Head Booker builds programmes across TV and PPV with owner conse
   // 19 Dec gave 3, 4, 5, 5, 6, 7 and 9 of 42-44 pairs, so the bound is a
   // quarter; the 20% bound set in MPR11.9 failed hosted CI at 9 of 42.
   assert.ok(repeats*4<pairs,"Head Booker repeats few recent pairings: "+repeats+" of "+pairs);
+  // MPR12.1: the player's Head Booker varies card shape, booking tag matches
+  // and triple threats on some weeks rather than only singles.
+  const shapes=await q<{shape:string}>(`
+   SELECT DISTINCT s.payload->>'matchType'||jsonb_array_length(s.payload->'sides') AS shape FROM ppw_booking_drafts d JOIN ppw_card_slots s USING(world_id,draft_id)
+   WHERE d.world_id=$1 AND d.promotion_id=$2 AND s.kind='MATCH' AND s.slot_id LIKE 'booker-match-%'`,[promotionId]);
+  const kinds=new Set(shapes.map(row=>row.shape));
+  assert.ok(kinds.has("TAG2")&&kinds.has("SINGLES3"),"Head Booker books varied match types: "+[...kinds].join(","));
+  // MPR12.1: a standing World Lock approach is stored on the controller row,
+  // validated, and cleared with null.
+  const tone=async(requestId:string,value:unknown)=>setStaffContinuity(db.pool,{...scope,requestId,
+   expectedRevision:await revision(),allowUnfinishedFallback:false,aiHeadBookerTone:value as "WORKRATE"});
+  const stored=async()=>(await q<{tone:string|null}>(`SELECT ai_head_booker_tone AS tone FROM ppw_promotion_controls
+   WHERE world_id=$1 AND promotion_id=$2 AND active`,[promotionId]))[0]?.tone;
+  await assert.rejects(tone("tone-invalid","SHOCK_TV"),/Invalid Head Booker approach/);
+  assert.equal((await tone("tone-workrate","WORKRATE")).status,"APPLIED");
+  assert.equal(await stored(),"WORKRATE");
+  assert.equal((await tone("tone-clear",null)).status,"APPLIED");
+  assert.equal(await stored(),null);
   const manual=await q<{slot_id:string}>(`SELECT slot_id FROM ppw_card_slots WHERE world_id=$1 AND draft_id='tv-2'`);
   assert.deepEqual(manual,[{slot_id:"owner-main"}]);
   const duplicate=await q(`SELECT payload->>'programmeId' FROM ppw_ledger_events
