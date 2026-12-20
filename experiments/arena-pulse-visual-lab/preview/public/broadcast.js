@@ -289,6 +289,11 @@ function director() {
   }
 }
 // A separate career avoids revealing any outcome from Ignition.
+const thumbnails = {
+  signing: "news-signing.webp",
+  achievement: "desk-tournaments.webp",
+  victory: "desk-world.webp",
+};
 const events = [
   ["Contract desk", "Signing confirmed", "contract-desk.webp", "signing"],
   ["Trophy Room", "Achievement unlocked", "tournaments.webp", "achievement"],
@@ -305,7 +310,7 @@ function desk(returnTo = -1) {
  ${art("crown-wrestling-emblem.svg", "Crown Wrestling")}
  <div>${kicker("Crown Wrestling · Y1 W13")}<h1>Promoter inbox</h1></div></div>
  <div class="row group"><b>This week</b><span>7 updates</span></div>
- ${events.map(([name, title, file, code], i) => `<button class="message ${code}" data-event="${i}">${art(file)}<div>${kicker(name)}<strong>${title}</strong></div><span aria-hidden="true">›</span></button>`).join("")}</section>`);
+ ${events.map(([name, title, file, code], i) => `<button class="message ${code}" data-event="${i}">${art(thumbnails[code] || file)}<div>${kicker(name)}<strong>${title}</strong></div><span aria-hidden="true">›</span></button>`).join("")}</section>`);
   document
     .querySelectorAll(".message")
     .forEach((b) => (b.onclick = () => notice(+b.dataset.event)));

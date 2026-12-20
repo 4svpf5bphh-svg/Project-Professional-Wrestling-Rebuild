@@ -1,0 +1,769 @@
+{
+  "browser": "156.0.8078.79",
+  "records": [
+    {
+      "name": "show",
+      "pass": "cold",
+      "ready": 515,
+      "initial": {
+        "bytes": 55623,
+        "heap": 3165470,
+        "files": [
+          [
+            "/broadcast.css",
+            6823
+          ],
+          [
+            "/mark.svg",
+            572
+          ],
+          [
+            "/broadcast.js",
+            9555
+          ],
+          [
+            "/anton.woff2",
+            15520
+          ],
+          [
+            "/receipt.js",
+            4074
+          ],
+          [
+            "/media/lab/roster.json",
+            948
+          ],
+          [
+            "/mark.svg",
+            572
+          ],
+          [
+            "/media/lab/home-arena.webp",
+            16680
+          ]
+        ]
+      },
+      "total": {
+        "bytes": 1389577,
+        "heap": 3556737,
+        "files": [
+          [
+            "/broadcast.css",
+            6823
+          ],
+          [
+            "/mark.svg",
+            572
+          ],
+          [
+            "/broadcast.js",
+            9555
+          ],
+          [
+            "/anton.woff2",
+            15520
+          ],
+          [
+            "/receipt.js",
+            4074
+          ],
+          [
+            "/media/lab/roster.json",
+            948
+          ],
+          [
+            "/mark.svg",
+            572
+          ],
+          [
+            "/media/lab/home-arena.webp",
+            16680
+          ],
+          [
+            "/media/lab/released2.webp",
+            365340
+          ],
+          [
+            "/media/lab/released0.webp",
+            260226
+          ],
+          [
+            "/media/lab/person-0006-47bd51247534.webp",
+            32042
+          ],
+          [
+            "/media/lab/person-0108-7f63f89ee862.webp",
+            65118
+          ],
+          [
+            "/media/lab/person-0044-4db4e1857fef.webp",
+            27298
+          ],
+          [
+            "/media/lab/person-0226-f03aff841500.webp",
+            33164
+          ],
+          [
+            "/media/lab/person-0311-13215a60a892.webp",
+            49910
+          ],
+          [
+            "/media/lab/person-0294-4ea0de2a6d68.webp",
+            35890
+          ],
+          [
+            "/media/lab/person-0214-e3ef71fe156c.webp",
+            53430
+          ],
+          [
+            "/media/lab/person-0074-79cd6b1858a3.webp",
+            31696
+          ],
+          [
+            "/media/lab/backstage.webp",
+            16016
+          ],
+          [
+            "/media/lab/person-0486-7d79840175a8.webp",
+            73534
+          ],
+          [
+            "/media/lab/person-0527-2f8680af1a22.webp",
+            30842
+          ],
+          [
+            "/media/lab/person-0623-644adcddb8d6.webp",
+            91802
+          ],
+          [
+            "/media/lab/person-0246-812534e38fea.webp",
+            90614
+          ],
+          [
+            "/media/lab/world.webp",
+            77032
+          ]
+        ]
+      },
+      "fps": 60.1
+    },
+    {
+      "name": "show",
+      "pass": "warm",
+      "ready": 358,
+      "initial": {
+        "bytes": 37995,
+        "heap": 4897685,
+        "files": [
+          [
+            "/broadcast.css",
+            6823
+          ],
+          [
+            "/mark.svg",
+            572
+          ],
+          [
+            "/broadcast.js",
+            9555
+          ],
+          [
+            "/anton.woff2",
+            15520
+          ],
+          [
+            "/receipt.js",
+            4074
+          ],
+          [
+            "/media/lab/roster.json",
+            0
+          ],
+          [
+            "/media/lab/home-arena.webp",
+            0
+          ],
+          [
+            "/mark.svg",
+            572
+          ]
+        ]
+      },
+      "total": {
+        "bytes": 37995,
+        "heap": 4220069,
+        "files": [
+          [
+            "/broadcast.css",
+            6823
+          ],
+          [
+            "/mark.svg",
+            572
+          ],
+          [
+            "/broadcast.js",
+            9555
+          ],
+          [
+            "/anton.woff2",
+            15520
+          ],
+          [
+            "/receipt.js",
+            4074
+          ],
+          [
+            "/media/lab/roster.json",
+            0
+          ],
+          [
+            "/media/lab/home-arena.webp",
+            0
+          ],
+          [
+            "/mark.svg",
+            572
+          ],
+          [
+            "/media/lab/released2.webp",
+            0
+          ],
+          [
+            "/media/lab/released0.webp",
+            0
+          ],
+          [
+            "/media/lab/person-0006-47bd51247534.webp",
+            0
+          ],
+          [
+            "/media/lab/person-0108-7f63f89ee862.webp",
+            0
+          ],
+          [
+            "/media/lab/person-0044-4db4e1857fef.webp",
+            0
+          ],
+          [
+            "/media/lab/person-0226-f03aff841500.webp",
+            0
+          ],
+          [
+            "/media/lab/person-0311-13215a60a892.webp",
+            0
+          ],
+          [
+            "/media/lab/person-0294-4ea0de2a6d68.webp",
+            0
+          ],
+          [
+            "/media/lab/person-0214-e3ef71fe156c.webp",
+            0
+          ],
+          [
+            "/media/lab/person-0074-79cd6b1858a3.webp",
+            0
+          ],
+          [
+            "/media/lab/backstage.webp",
+            0
+          ],
+          [
+            "/media/lab/person-0486-7d79840175a8.webp",
+            0
+          ],
+          [
+            "/media/lab/person-0527-2f8680af1a22.webp",
+            0
+          ],
+          [
+            "/media/lab/person-0623-644adcddb8d6.webp",
+            0
+          ],
+          [
+            "/media/lab/person-0246-812534e38fea.webp",
+            0
+          ],
+          [
+            "/media/lab/world.webp",
+            0
+          ]
+        ]
+      },
+      "fps": 60.1
+    },
+    {
+      "name": "motion",
+      "pass": "cold",
+      "ready": 875,
+      "initial": {
+        "bytes": 499405,
+        "heap": 3111233,
+        "files": [
+          [
+            "/broadcast.css",
+            6823
+          ],
+          [
+            "/mark.svg",
+            572
+          ],
+          [
+            "/broadcast.js",
+            9555
+          ],
+          [
+            "/anton.woff2",
+            15520
+          ],
+          [
+            "/receipt.js",
+            4074
+          ],
+          [
+            "/media/lab/roster.json",
+            948
+          ],
+          [
+            "/mark.svg",
+            572
+          ],
+          [
+            "/media/lab/boardroom.webp",
+            124694
+          ],
+          [
+            "/media/lab/crown-wrestling-emblem.svg",
+            781
+          ],
+          [
+            "/media/lab/atlas-wrestling-emblem.svg",
+            769
+          ],
+          [
+            "/media/lab/wire.webp",
+            21232
+          ],
+          [
+            "/media/lab/world.webp",
+            77032
+          ],
+          [
+            "/media/lab/contract-desk.webp",
+            104040
+          ],
+          [
+            "/media/lab/tournaments.webp",
+            104238
+          ],
+          [
+            "/media/lab/news-ratings-war.webp",
+            10996
+          ],
+          [
+            "/media/lab/home-arena.webp",
+            16680
+          ]
+        ]
+      },
+      "total": {
+        "bytes": 606445,
+        "heap": 3657644,
+        "files": [
+          [
+            "/broadcast.css",
+            6823
+          ],
+          [
+            "/mark.svg",
+            572
+          ],
+          [
+            "/broadcast.js",
+            9555
+          ],
+          [
+            "/anton.woff2",
+            15520
+          ],
+          [
+            "/receipt.js",
+            4074
+          ],
+          [
+            "/media/lab/roster.json",
+            948
+          ],
+          [
+            "/mark.svg",
+            572
+          ],
+          [
+            "/media/lab/boardroom.webp",
+            124694
+          ],
+          [
+            "/media/lab/crown-wrestling-emblem.svg",
+            781
+          ],
+          [
+            "/media/lab/atlas-wrestling-emblem.svg",
+            769
+          ],
+          [
+            "/media/lab/wire.webp",
+            21232
+          ],
+          [
+            "/media/lab/world.webp",
+            77032
+          ],
+          [
+            "/media/lab/contract-desk.webp",
+            104040
+          ],
+          [
+            "/media/lab/tournaments.webp",
+            104238
+          ],
+          [
+            "/media/lab/news-ratings-war.webp",
+            10996
+          ],
+          [
+            "/media/lab/home-arena.webp",
+            16680
+          ],
+          [
+            "/media/lab/person-0486-7d79840175a8.webp",
+            73534
+          ],
+          [
+            "/media/lab/person-0158-8d1e07b13aad.webp",
+            33506
+          ]
+        ]
+      },
+      "fps": 60.1
+    },
+    {
+      "name": "motion",
+      "pass": "warm",
+      "ready": 376,
+      "initial": {
+        "bytes": 37995,
+        "heap": 5072656,
+        "files": [
+          [
+            "/broadcast.css",
+            6823
+          ],
+          [
+            "/mark.svg",
+            572
+          ],
+          [
+            "/broadcast.js",
+            9555
+          ],
+          [
+            "/anton.woff2",
+            15520
+          ],
+          [
+            "/receipt.js",
+            4074
+          ],
+          [
+            "/media/lab/roster.json",
+            0
+          ],
+          [
+            "/media/lab/crown-wrestling-emblem.svg",
+            0
+          ],
+          [
+            "/media/lab/contract-desk.webp",
+            0
+          ],
+          [
+            "/media/lab/tournaments.webp",
+            0
+          ],
+          [
+            "/media/lab/wire.webp",
+            0
+          ],
+          [
+            "/media/lab/atlas-wrestling-emblem.svg",
+            0
+          ],
+          [
+            "/media/lab/world.webp",
+            0
+          ],
+          [
+            "/media/lab/news-ratings-war.webp",
+            0
+          ],
+          [
+            "/media/lab/home-arena.webp",
+            0
+          ],
+          [
+            "/media/lab/boardroom.webp",
+            0
+          ],
+          [
+            "/mark.svg",
+            572
+          ]
+        ]
+      },
+      "total": {
+        "bytes": 37995,
+        "heap": 4826256,
+        "files": [
+          [
+            "/broadcast.css",
+            6823
+          ],
+          [
+            "/mark.svg",
+            572
+          ],
+          [
+            "/broadcast.js",
+            9555
+          ],
+          [
+            "/anton.woff2",
+            15520
+          ],
+          [
+            "/receipt.js",
+            4074
+          ],
+          [
+            "/media/lab/roster.json",
+            0
+          ],
+          [
+            "/media/lab/crown-wrestling-emblem.svg",
+            0
+          ],
+          [
+            "/media/lab/contract-desk.webp",
+            0
+          ],
+          [
+            "/media/lab/tournaments.webp",
+            0
+          ],
+          [
+            "/media/lab/wire.webp",
+            0
+          ],
+          [
+            "/media/lab/atlas-wrestling-emblem.svg",
+            0
+          ],
+          [
+            "/media/lab/world.webp",
+            0
+          ],
+          [
+            "/media/lab/news-ratings-war.webp",
+            0
+          ],
+          [
+            "/media/lab/home-arena.webp",
+            0
+          ],
+          [
+            "/media/lab/boardroom.webp",
+            0
+          ],
+          [
+            "/mark.svg",
+            572
+          ],
+          [
+            "/media/lab/person-0486-7d79840175a8.webp",
+            0
+          ],
+          [
+            "/media/lab/person-0158-8d1e07b13aad.webp",
+            0
+          ]
+        ]
+      },
+      "fps": 60.1
+    },
+    {
+      "name": "title",
+      "pass": "cold",
+      "ready": 559,
+      "initial": {
+        "bytes": 115975,
+        "heap": 3156034,
+        "files": [
+          [
+            "/broadcast.css",
+            6823
+          ],
+          [
+            "/mark.svg",
+            572
+          ],
+          [
+            "/broadcast.js",
+            9555
+          ],
+          [
+            "/anton.woff2",
+            15520
+          ],
+          [
+            "/receipt.js",
+            4074
+          ],
+          [
+            "/media/lab/roster.json",
+            948
+          ],
+          [
+            "/mark.svg",
+            572
+          ],
+          [
+            "/media/lab/world.webp",
+            77032
+          ]
+        ]
+      },
+      "total": {
+        "bytes": 115975,
+        "heap": 3315106,
+        "files": [
+          [
+            "/broadcast.css",
+            6823
+          ],
+          [
+            "/mark.svg",
+            572
+          ],
+          [
+            "/broadcast.js",
+            9555
+          ],
+          [
+            "/anton.woff2",
+            15520
+          ],
+          [
+            "/receipt.js",
+            4074
+          ],
+          [
+            "/media/lab/roster.json",
+            948
+          ],
+          [
+            "/mark.svg",
+            572
+          ],
+          [
+            "/media/lab/world.webp",
+            77032
+          ]
+        ]
+      },
+      "fps": 59.7
+    },
+    {
+      "name": "title",
+      "pass": "warm",
+      "ready": 341,
+      "initial": {
+        "bytes": 37995,
+        "heap": 4416178,
+        "files": [
+          [
+            "/broadcast.css",
+            6823
+          ],
+          [
+            "/mark.svg",
+            572
+          ],
+          [
+            "/broadcast.js",
+            9555
+          ],
+          [
+            "/anton.woff2",
+            15520
+          ],
+          [
+            "/receipt.js",
+            4074
+          ],
+          [
+            "/media/lab/roster.json",
+            0
+          ],
+          [
+            "/media/lab/world.webp",
+            0
+          ],
+          [
+            "/mark.svg",
+            572
+          ]
+        ]
+      },
+      "total": {
+        "bytes": 37995,
+        "heap": 4490906,
+        "files": [
+          [
+            "/broadcast.css",
+            6823
+          ],
+          [
+            "/mark.svg",
+            572
+          ],
+          [
+            "/broadcast.js",
+            9555
+          ],
+          [
+            "/anton.woff2",
+            15520
+          ],
+          [
+            "/receipt.js",
+            4074
+          ],
+          [
+            "/media/lab/roster.json",
+            0
+          ],
+          [
+            "/media/lab/world.webp",
+            0
+          ],
+          [
+            "/mark.svg",
+            572
+          ]
+        ]
+      },
+      "fps": 60.8
+    }
+  ]
+}

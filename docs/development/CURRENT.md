@@ -1,6 +1,6 @@
-## Broadcast and Motion V2 · Replace the procedural belt with a tested single-image detail viewer and add research notes
+## Broadcast and Motion V2 · Verify release contracts and mobile coverage and cut the inbox transfer by sixty percent
 
-[Isolated lab handover](../../GRAPHICS-LAB-STATUS.md) · No production or calibration changes. Measure cold, repeat and full-show costs, verify fallback cases and complete V2-REPORT.md before the isolated deploy.
+[Isolated lab handover](../../GRAPHICS-LAB-STATUS.md) · No production or calibration changes. Check the committed static tree from a clean archive and deploy this SHA to ppw-arena-pulse-lab only. Record the exact alias and response checks.
 
 ## Arena Pulse Visual Experience Lab
 

@@ -1,0 +1,32 @@
+{
+  "baseline": "185a6b95af73d47b39ed917655a955c9c61452b7",
+  "priorBytes": 21034618,
+  "newBytes": 28295706,
+  "addedBytes": 7261088,
+  "newMovieBytes": 6957127,
+  "gzipCodeBytes": {
+    "index.html": 581,
+    "broadcast.css": 6707,
+    "broadcast.js": 9273,
+    "receipt.js": 3797
+  },
+  "deltaByPath": {
+    "archive.html": 713,
+    "broadcast.css": 25988,
+    "broadcast.js": 24801,
+    "credits.txt": 487,
+    "index.html": 428,
+    "lab.js": 2,
+    "media/lab/desk-boardroom.webp": 68428,
+    "media/lab/desk-tournaments.webp": 12526,
+    "media/lab/desk-world.webp": 13962,
+    "media/lab/intro-arena-pulse.mp4": 1988412,
+    "media/lab/intro-premium-live.mp4": 2309652,
+    "media/lab/intro-vegas-lights.mp4": 2659063,
+    "media/lab/news-ratings-war.webp": 10696,
+    "media/lab/news-signing.webp": 11974,
+    "media/lab/tournaments.webp": 103938,
+    "media/lab/wire.webp": 20932,
+    "receipt.js": 9086
+  }
+}

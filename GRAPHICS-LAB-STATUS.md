@@ -10,7 +10,8 @@ The [original A–J lab](https://github.com/4svpf5bphh-svg/Project-Professional-
 - Deliver sequential Show Director with released openings and an archived V1 lab
 - Add and test seven interruptible Motion Desk updates in a separate career
 - Replace the procedural belt with a tested single-image detail viewer and add research notes
+- Verify release contracts and mobile coverage and cut the inbox transfer by sixty percent
 
 ## Next
 
-Measure cold, repeat and full-show costs, verify fallback cases and complete V2-REPORT.md before the isolated deploy.
+Check the committed static tree from a clean archive and deploy this SHA to ppw-arena-pulse-lab only. Record the exact alias and response checks.

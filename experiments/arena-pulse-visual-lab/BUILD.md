@@ -1,3 +1,31 @@
+# Broadcast & Motion V2 · current build
+
+A fresh checkout of experiments/arena-pulse-visual-lab contains the entire ready-to-serve site and the archive. Start from this lab directory. The active entry point is preview/public/index.html. No environment variables, paid accounts or game server required.
+
+```sh
+sha256sum --check --quiet evidence/assets.sha256
+python -m http.server 4173 --bind 127.0.0.1 --directory preview/public
+```
+
+Open http://127.0.0.1:4173/ and use #show, #motion, #title or #research. V2 is plain browser modules, with no bundling. Edit preview/public/broadcast.js, broadcast.css, receipt.js and index.html. The old selector lives at archive.html. Historical A–J hash links in earlier instructions belong on that archive. Keep the retained Blender files and packed imagery out of preview.
+
+Use Node 22+ and npm ci for testing. Set CHROMIUM to a system Chromium with H.264 support if outside /usr/bin/chromium. Tested with Node 24.22.3, Python 3.12, Chromium 156 and FFmpeg 7.1.5. From a complete Git checkout, fetch the pinned release `git fetch origin 6530b8d6e9bb235aa12f4e8efc79cd4fb4fd6fec` and the V1 base `git fetch origin 185a6b95af73d47b39ed917655a955c9c61452b7` if missing. No branch switch needed.
+
+```sh
+npm ci
+node validate-card.mjs
+node release-check.mjs
+python verify-media.py
+node v2-check.mjs
+# Only when performance or payload has changed
+node v2-check.mjs perf
+python v2-budget.py
+```
+
+The local runner starts and closes its own random loopback server. Use modes show, films, motion, title or safety to focus. UI checks rewrite evidence/v2 captures. The perf mode overwrites measurements.json. Keep before-thumbnails.json as the historical comparison. The receipt validator extracts pure release modules to ignored .build/contracts and writes a synthetic receipt only to evidence. No calls to the game.
+
+Only if regenerating media, run `python v2-assets.py` for the six original films and selected artwork, then `bash desk-thumbnails.sh` to regenerate inbox derivatives. Reuse the existing roster, TV backdrops and released captures. The archived instructions below describe their sources. Recreate the full manifest with `bash manifest.sh` after intended asset or preview edits. Verify it again after staging. The current vercel.json mandates the V2 entry files. Deploy manually by exact SHA to the existing lab project only. Confirm alias, Git metadata and served index.html, broadcast.js, receipt.js and broadcast.css. Keep the old site as a recoverable Git checkpoint. Record the deployment in evidence/v2.
+
 # Standalone lab
 
 Run commands from experiments/arena-pulse-visual-lab. The committed preview/public directory is ready to serve as-is. No secrets or backend. Use Node 22+, npm ci, Chromium and FFmpeg for rebuilding. Set CHROMIUM if outside /usr/bin/chromium.

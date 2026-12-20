@@ -1,8 +1,20 @@
+# PPW · Broadcast & Motion V2
+
+[Show Director](https://ppw-arena-pulse-lab.vercel.app/#show) · [Motion Desk](https://ppw-arena-pulse-lab.vercel.app/#motion) · [Championship Showcase](https://ppw-arena-pulse-lab.vercel.app/#title) · [Research](https://ppw-arena-pulse-lab.vercel.app/#research)
+
+[Current brief](BROADCAST-V2.md) · [Handover](../../GRAPHICS-LAB-STATUS.md) · [Findings and measurements](V2-REPORT.md) · [Access and assets](ENVIRONMENT.md) · [Build](BUILD.md)
+
+Start with Arena Pulse. The identity selector offers three purchased TV examples plus standard, series and custom PPV treatments. All show the same seven booked slots. The separate Crown Wrestling inbox lets you replay individual effects without affecting a player account. The World title uses the original approved still with touch inspection.
+
+## Previous laboratory · archived
+
+[Open the retained selector](https://ppw-arena-pulse-lab.vercel.app/archive.html). The material below documents the earlier studies.
+
 # PPW advanced graphics lab
 
-[Launch the mobile lab](https://ppw-arena-pulse-lab.vercel.app/) · [Resume checklist](../../GRAPHICS-LAB-STATUS.md) · [Commission](ASSIGNMENT.md) · [Findings](ASSESSMENT.md) · [Build and verify](BUILD.md)
+[Open archive](https://ppw-arena-pulse-lab.vercel.app/archive.html) · [Resume checklist](../../GRAPHICS-LAB-STATUS.md) · [Commission](ASSIGNMENT.md) · [Findings](ASSESSMENT.md) · [Build and verify](BUILD.md)
 
-Start with [the interactive championship](https://ppw-arena-pulse-lab.vercel.app/#C). Drag across a plate, move the key light, then compare the three dies. In [Show director](https://ppw-arena-pulse-lab.vercel.app/#D), select the house lights or a match and change channels while keeping the cue. [Inside the arena](https://ppw-arena-pulse-lab.vercel.app/#B) is the real-time test. Choose **Use still** for the comparison. In A, slide the split across the matched cameras. The other six studies are independent and use fixtures. Open Studio notes for limitations and measurements.
+Start with [the interactive championship](https://ppw-arena-pulse-lab.vercel.app/archive.html#C). Drag across a plate, move the key light, then compare the three dies. In [Show director](https://ppw-arena-pulse-lab.vercel.app/archive.html#D), select the house lights or a match and change channels while keeping the cue. [Inside the arena](https://ppw-arena-pulse-lab.vercel.app/archive.html#B) is the real-time test. Choose **Use still** for the comparison. In A, slide the split across the matched cameras. The other six studies are independent and use fixtures. Open Studio notes for limitations and measurements.
 
 All review builds use preview/public. The app has no access to the game, accounts or database. The original Meridian is still available separately. Its historical measurements and instructions below concern that earlier build.
 

@@ -66,11 +66,8 @@ const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM || "/usr/bin/chromium",
   args: ["--enable-unsafe-swiftshader"],
 });
-const failures = [],
-  summary = { browser: browser.version(), samples: [] };
-mkdirSync("evidence/screens", { recursive: true });
-const cases = process.argv[3] || "0ABCDEFGHIJ";
-const stage = "BCHI";
+const failures = [];
+mkdirSync("evidence/v2", { recursive: true });
 async function newPage(width, motion = "reduce") {
   const p = await browser.newPage({
     viewport: { width, height: width > 800 ? 768 : 844 },
@@ -87,6 +84,23 @@ async function newPage(width, motion = "reduce") {
   });
   p.on("console", (m) => {
     if (m.type() === "error") failures.push(m.text().slice(0, 200));
+  });
+  await p.addInitScript(() => {
+    window.sampleFrames = async (one, two) => {
+      const start = performance.now();
+      let frames = 0,
+        last = -1;
+      while (performance.now() - start < 1800) {
+        const tick = Math.floor((performance.now() - start) / 450);
+        if (tick !== last && tick < 4) {
+          document.querySelector(tick % 2 ? two : one).click();
+          last = tick;
+        }
+        await new Promise(requestAnimationFrame);
+        frames++;
+      }
+      return Math.round((frames * 10000) / (performance.now() - start)) / 10;
+    };
   });
   return p;
 }
@@ -181,7 +195,7 @@ async function films() {
   for (const [i, key] of keys.entries()) {
     await p.selectOption("#channel", String(i));
     await fit(p);
-    if ([1, 2, 5, 6].includes(i)) await shot(p, "identity" + i);
+    if ([1, 2, 3, 5, 6].includes(i)) await shot(p, "identity" + i);
     await p.click("#watch");
     await p.waitForFunction(
       () => document.querySelector("video")?.currentTime > 0,
@@ -284,7 +298,150 @@ async function title(w) {
   console.log("passed belt and archive", w);
 }
 
+async function measure() {
+  const records = [];
+  const observe = () => ({
+    bytes: [
+      ...performance.getEntriesByType("navigation"),
+      ...performance.getEntriesByType("resource"),
+    ].reduce((n, e) => n + e.transferSize, 0),
+    heap: performance.memory.usedJSHeapSize,
+    files: performance
+      .getEntriesByType("resource")
+      .map((r) => [new URL(r.name).pathname, r.transferSize]),
+  });
+  async function settle(p) {
+    return p.evaluate(async () => {
+      await Promise.all([
+        document.fonts.ready,
+        ...Array.from(document.images, (img) => img.decode()),
+      ]);
+      await new Promise((done) =>
+        requestAnimationFrame(() => requestAnimationFrame(done)),
+      );
+      return Math.round(performance.now());
+    });
+  }
+  for (const [name, selector] of [
+    ["show", "#watch"],
+    ["motion", ".message"],
+    ["title", "#loupe"],
+  ]) {
+    const p = await newPage(390, "no-preference");
+    const cdp = await p.context().newCDPSession(p);
+    await cdp.send("Network.enable");
+    await cdp.send("Network.emulateNetworkConditions", {
+      offline: false,
+      latency: 80,
+      downloadThroughput: 1250000,
+      uploadThroughput: 375000,
+    });
+    for (const pass of ["cold", "warm"]) {
+      await p.goto(url + "/probe");
+      await p.goto(url + "/?visit=" + pass + "#" + name);
+      await p.waitForSelector(selector);
+      const ready = await settle(p);
+      await p.waitForTimeout(350);
+      const initial = await p.evaluate(observe);
+      let fps = null;
+      if (name === "show") {
+        await p.evaluate(() => {
+          const box = document.querySelector("#intros");
+          if (box.checked) box.click();
+          document.querySelector("#watch").click();
+        });
+        await settle(p);
+        for (let i = 1; i <= 15; i++) {
+          await p.evaluate(() => document.querySelector("#next").click());
+          await settle(p);
+          if (i === 1)
+            fps = await p.evaluate(() => sampleFrames("#next", "#prev"));
+        }
+        assert.equal(await p.locator(".recap").count(), 7);
+      } else if (name === "motion") {
+        for (let i = 0; i < 7; i++) {
+          await p.click('[data-event="' + i + '"]');
+          await settle(p);
+          if (i === 5)
+            fps = await p.evaluate(() => sampleFrames("#replay", "#replay"));
+          await p.click("#inbox");
+        }
+      } else {
+        fps = await p.evaluate(() =>
+          sampleFrames('[data-lens="1"]', '[data-lens="3"]'),
+        );
+      }
+      await p.waitForTimeout(350);
+      const total = await p.evaluate(observe);
+      assert(
+        !total.files.some(
+          ([path]) => path.endsWith(".mp4") || path.endsWith("view.js"),
+        ),
+      );
+      records.push({ name, pass, ready, initial, total, fps });
+      console.log(name, pass, ready, initial.bytes, total.bytes, fps);
+    }
+    await p.close();
+  }
+  writeFileSync(
+    "evidence/v2/measurements.json",
+    JSON.stringify({ browser: browser.version(), records }, null, 2) + "\n",
+  );
+}
+async function safety() {
+  const p = await newPage(390);
+  const requested = [];
+  p.on("request", (r) => requested.push(r.url()));
+  await p.route("**/weekly-match.webp", (route) =>
+    route.fulfill({ status: 200, contentType: "image/webp", body: "broken" }),
+  );
+  await p.route("**/*.mp4", (route) =>
+    route.fulfill({ status: 200, contentType: "video/mp4", body: "broken" }),
+  );
+  await p.goto(url);
+  await p.selectOption("#channel", "6");
+  await p.waitForSelector(".custom", { state: "detached" });
+  assert(
+    (await p.getAttribute(".backdrop", "src")).endsWith("vegas-lights.svg"),
+  );
+  await p.click("#watch");
+  await p.waitForFunction(() => !!document.querySelector("video")?.error);
+  await p.click("#skip");
+  await p.waitForSelector(".arena");
+  await p.click("#prev");
+  await p.selectOption("#channel", "1");
+  await p.locator(".toggle").click();
+  await p.click("#watch");
+  for (const entry of entries) {
+    await p.click("#next");
+    assert.equal(
+      await p.locator(".report,.celebrate,.stars,.recap").count(),
+      0,
+    );
+    assert(!(await p.textContent("main")).includes(entry.headline));
+    await p.click("#next");
+    assert.equal(await p.textContent(".story h2"), entry.headline);
+    assert.equal(
+      await p.textContent(".rating strong"),
+      (entry.fallout?.ratingStars ?? entry.segmentRatingStars).toFixed(2) +
+        " / 5",
+    );
+  }
+  await p.click("#next");
+  assert.equal(await p.locator(".recap").count(), 7);
+  await shot(p, "final");
+  assert.equal(requested.filter((r) => r.endsWith(".mp4")).length, 1);
+  assert(requested.every((r) => r.startsWith(url)));
+  await p.close();
+  console.log(
+    "passed PPV fallback, video failure, no extra playback and premium card",
+  );
+}
+
 try {
+  if (process.argv[2] === "perf") await measure();
+  if (!process.argv[2] || process.argv[2] === "safety") await safety();
+  if (process.argv[2] === "films") await films();
   if (!process.argv[2] || process.argv[2] === "title")
     for (const width of [390, 320, 430, 1366]) await title(width);
   if (!process.argv[2] || process.argv[2] === "motion")

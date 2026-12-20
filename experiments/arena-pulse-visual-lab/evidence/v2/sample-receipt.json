@@ -1,0 +1,65 @@
+{
+  "worldId": "local-only",
+  "promotionId": "ppw",
+  "resolutionId": "local-lab-ignition-0",
+  "year": 1,
+  "week": 12,
+  "showId": "lab-ignition-0",
+  "crowdResponse": 87,
+  "matches": [
+    {
+      "matchId": "ignition-1",
+      "position": 1,
+      "crowdResponse": 81,
+      "actualFinish": "FLASH_PIN",
+      "actualWinnerSide": "A"
+    },
+    {
+      "matchId": "ignition-3",
+      "position": 3,
+      "crowdResponse": 85,
+      "actualFinish": "CLEAN_PIN",
+      "actualWinnerSide": "A"
+    },
+    {
+      "matchId": "ignition-5",
+      "position": 5,
+      "crowdResponse": 88,
+      "actualFinish": "SUBMISSION",
+      "actualWinnerSide": "C"
+    },
+    {
+      "matchId": "ignition-7",
+      "position": 7,
+      "crowdResponse": 97,
+      "actualFinish": "CLEAN_PIN",
+      "actualWinnerSide": "B"
+    }
+  ],
+  "segments": [
+    {
+      "slotId": "ignition-2",
+      "position": 2,
+      "crowdResponse": 77,
+      "outcome": "HAPPENS",
+      "kind": "PROMO",
+      "ratingStars": 3.5
+    },
+    {
+      "slotId": "ignition-4",
+      "position": 4,
+      "crowdResponse": 83,
+      "outcome": "HAPPENS",
+      "kind": "INTERVIEW",
+      "ratingStars": 4
+    },
+    {
+      "slotId": "ignition-6",
+      "position": 6,
+      "crowdResponse": 91,
+      "outcome": "HAPPENS",
+      "kind": "DEBUT",
+      "ratingStars": 4.5
+    }
+  ]
+}
