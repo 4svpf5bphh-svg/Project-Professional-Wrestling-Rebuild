@@ -1,3 +1,7 @@
+## Isolated graphics lab · Preserve the full brief and Meridian recovery references
+
+[Checkpoint and active checklist](../../GRAPHICS-LAB-STATUS.md) · No game, calibration or production changes. Inspect released media, then build C, D and B, followed by A and E–J, measurement, assessment and standalone delivery.
+
 ## Arena Pulse Visual Experience Lab
 
 Isolated branch `experiments/arena-pulse-visual-lab` from released main `c567c34d`. The standalone fixture-driven laboratory implements eight working demonstration areas. The application sources and build are under [the lab](../../experiments/arena-pulse-visual-lab/README.md). The packaged static and offline builds include a Chromium-verified delivery and 13 screenshots. [Assessment and continuation](../../experiments/arena-pulse-visual-lab/ASSESSMENT.md). Safari and physical iPhone verification remain open. Preserve the production application and World, and obtain separate approval for a hosted preview.
