@@ -1,0 +1,27 @@
+https://api.polyhaven.com/assets?t=textures curl: (56) CONNECT tunnel failed, response 403
+CONNECT=403 origin=000 bytes=0
+https://dl.polyhaven.org/ curl: (56) CONNECT tunnel failed, response 403
+CONNECT=403 origin=000 bytes=0
+https://ambientcg.com/api/v2/full_json?limit=1 curl: (56) CONNECT tunnel failed, response 403
+CONNECT=403 origin=000 bytes=0
+https://download.ambientcg.com/ curl: (56) CONNECT tunnel failed, response 403
+CONNECT=403 origin=000 bytes=0
+https://www.blenderkit.com/api/v1/search/?query=championship%20belt curl: (56) CONNECT tunnel failed, response 403
+CONNECT=403 origin=000 bytes=0
+https://api.sketchfab.com/v3/search?type=models&q=championship%20belt&downloadable=true curl: (56) CONNECT tunnel failed, response 403
+CONNECT=403 origin=000 bytes=0
+https://www.cgtrader.com/ curl: (56) CONNECT tunnel failed, response 403
+CONNECT=403 origin=000 bytes=0
+https://www.meshy.ai/pricing curl: (56) CONNECT tunnel failed, response 403
+CONNECT=403 origin=000 bytes=0
+https://www.tripo3d.ai/pricing curl: (56) CONNECT tunnel failed, response 403
+CONNECT=403 origin=000 bytes=0
+https://huggingface.co/tencent/Hunyuan3D-2 curl: (56) CONNECT tunnel failed, response 403
+CONNECT=403 origin=000 bytes=0
+https://raw.githubusercontent.com/Tencent-Hunyuan/Hunyuan3D-2/main/README.md CONNECT=200 origin=200 bytes=18798
+https://colab.research.google.com/faq.html curl: (56) CONNECT tunnel failed, response 403
+CONNECT=403 origin=000 bytes=0
+https://www.kaggle.com/docs/notebooks curl: (56) CONNECT tunnel failed, response 403
+CONNECT=403 origin=000 bytes=0
+https://www.sheepit-renderfarm.com/ curl: (56) CONNECT tunnel failed, response 403
+CONNECT=403 origin=000 bytes=0

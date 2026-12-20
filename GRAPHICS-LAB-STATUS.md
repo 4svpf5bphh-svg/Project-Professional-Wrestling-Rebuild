@@ -1,20 +1,12 @@
-# PPW graphics lab · resume here
+# Broadcast & Motion V2 · resume here
 
-Single writer on `experiments/arena-pulse-visual-lab` only. [Full commission, §§1–19](experiments/arena-pulse-visual-lab/ASSIGNMENT.md). Fetch origin, compare HEAD with `git ls-remote origin refs/heads/experiments/arena-pulse-visual-lab`, check for edits and fast-forward only. Update this checklist and docs/development/{CURRENT,DEVELOPMENT-LOG}.md at each checkpoint. Commit, push this branch and verify the remote SHA each time. No production changes, player data, paid services or gameplay. Only deploy the lab preview to ppw-arena-pulse-lab.
+Work only on `experiments/arena-pulse-visual-lab`. [Current full brief](experiments/arena-pulse-visual-lab/BROADCAST-V2.md) · [Lab](experiments/arena-pulse-visual-lab/) · [Access investigation](experiments/arena-pulse-visual-lab/ENVIRONMENT.md). One writer. Fetch, compare HEAD with `git ls-remote origin refs/heads/experiments/arena-pulse-visual-lab`, preserve edits and fast-forward only. Update this file, CURRENT and DEVELOPMENT-LOG at checkpoints, commit, push and verify the SHA. No game, data, World Lock, paid work or production changes. Only the existing ppw-arena-pulse-lab project may receive preview/.
 
-Work in [the lab](experiments/arena-pulse-visual-lab/). Meridian baseline a46bcdb1 has [measurements and failures](experiments/arena-pulse-visual-lab/evidence/REPORT.md), [editable project and build](experiments/arena-pulse-visual-lab/studio/README.md) and finished film. Reuse these. No need to render the edit again. No physical iPhone available.
+The [original A–J lab](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/tree/185a6b95af73d47b39ed917655a955c9c61452b7/experiments/arena-pulse-visual-lab) is fully recoverable. Preserve its [evidence](experiments/arena-pulse-visual-lab/evidence/DELIVERY.md), scenes and finals. No rerenders. Released main inspected read-only at 6530b8d6. No physical iPhone.
 
 ## Completed
-
-- A–J are available independently from the selector. See [rankings, trade-offs and costs](experiments/arena-pulse-visual-lab/ASSESSMENT.md), [shot log](experiments/arena-pulse-visual-lab/evidence/RENDERS.md) and [performance](experiments/arena-pulse-visual-lab/evidence/MEASURED.md).
-- All ten new finals, packed backstage library, linked Encore scene, reusable models and original Meridian edit are saved. Use the [rebuild and verification guide](experiments/arena-pulse-visual-lab/BUILD.md). Do not repeat completed renders. See git log for individual checkpoints.
-- Chromium touch flow passed at 390 px, fallback at 320, 430 and 1366 px. Three intros and 24 portrait hashes checked. Software WebGL was slow in B, C and H. Real iPhone results and billed usage are unavailable. No private data or new service needed.
-- [Live lab](https://ppw-arena-pulse-lab.vercel.app/) deployed from 8dcc5a36. [Delivery record](experiments/arena-pulse-visual-lab/evidence/DELIVERY.md) includes the verified alias, file comparisons and clean rebuild. All 164 manifest entries passed before and after rebuilding.
-
-## Checkpoint
-
-- Confirm standalone deployment and exact static tree
+- Preserve the V2 brief and diagnose asset access and compute limits
 
 ## Next
 
-All A–J studies delivered. Physical iPhone Safari, memory pressure and thermal testing remain unverified. No production integration without separate approval.
+Build Show Director from the released CompletedShowView contract. Follow with Motion Desk, belt review, mobile tests and standalone delivery.

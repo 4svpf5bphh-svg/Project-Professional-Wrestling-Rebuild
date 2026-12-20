@@ -1,6 +1,6 @@
-## Isolated graphics lab · Confirm standalone deployment and exact static tree
+## Broadcast and Motion V2 · Preserve the V2 brief and diagnose asset access and compute limits
 
-[Checkpoint and active checklist](../../GRAPHICS-LAB-STATUS.md) · No game, calibration or production changes. All A–J studies delivered. Physical iPhone Safari, memory pressure and thermal testing remain unverified. No production integration without separate approval.
+[Isolated lab handover](../../GRAPHICS-LAB-STATUS.md) · No production or calibration changes. Build Show Director from the released CompletedShowView contract. Follow with Motion Desk, belt review, mobile tests and standalone delivery.
 
 ## Arena Pulse Visual Experience Lab
 
