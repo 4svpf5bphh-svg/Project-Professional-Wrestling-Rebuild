@@ -58,7 +58,7 @@ for(const width of [320,390]){
   await expect(rivalry).toContainText("leads by 120");
   await expect(rivalry).toContainText("Regional Stars");
   await expect(desk.locator(".ppw-ratings-war-faceoff")).toContainText("No recent certified TV result");
-  await expect(desk.getByText(/No certified TV broadcasts/)).toBeVisible();
+  await expect(desk.getByText(/No TV broadcasts/)).toBeVisible();
   expect(calls).toEqual(["business"]);
   const box=await rivalry.boundingBox();
   expect(box).not.toBeNull();

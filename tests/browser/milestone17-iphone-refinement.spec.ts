@@ -671,7 +671,7 @@ test("signed show results reveal one timeline and gate the recap, archive and Me
    console.log("Broadcast signed results read "+JSON.stringify(resultRead));
    if(process.env.PPW_M8_BASELINE==="1")return;
    await expect(report.getByRole("button",{name:"View full show",exact:true})).toHaveCount(0);
-   await expect(report.getByRole("navigation",{name:"Certified shows this week"})).toContainText("The Lottery");
+   await expect(report.getByRole("navigation",{name:"Shows this week"})).toContainText("The Lottery");
    await expect(report.locator(".ppw-ringside-meta")).toHaveText("Year 1 · Week 1 · TV");
    await expect(report.locator(".ppw-ringside-masthead")).toHaveCount(0);
    const evidence=process.env.PPW_M8_EVIDENCE;
@@ -892,7 +892,7 @@ test("signed show results reveal one timeline and gate the recap, archive and Me
    await atlas.click();
    const privateReport=other.locator(".ppw-results");
    await expect(privateReport.getByRole("button",{name:"Reveal next segment"})).toBeVisible();
-   await expect(privateReport.getByRole("navigation",{name:"Certified shows this week"})).toHaveCount(0);
+   await expect(privateReport.getByRole("navigation",{name:"Shows this week"})).toHaveCount(0);
    await expect(privateReport.locator(".ppw-ringside-meta")).toHaveText("Year 1 · Week 1 · Live event");
    await expect(privateReport.locator(".ppw-result-entry")).toHaveCount(0);
    await expect(privateReport.getByRole("button",{name:"View full show"})).toHaveCount(0);

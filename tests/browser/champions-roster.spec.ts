@@ -75,7 +75,7 @@ test("Title totals respect promotion, filters and both championship holders",asy
  const belt=page.locator(".ppw-belt-card").first();
  await expect(belt.getByText("Lineal Champion",{exact:true}).first()).toBeVisible();
  await expect(belt.getByText("Interim Champion",{exact:true})).toBeVisible();
- await expect(belt.getByText(/1 certified defence ·/)).toBeVisible();
+ await expect(belt.getByText(/1 defence ·/)).toBeVisible();
  await search.fill("Interim Champion");
  await expect(summary).toHaveText("1 of 2 championships · 1 active");
  await search.fill("Rival World");

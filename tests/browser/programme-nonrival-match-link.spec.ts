@@ -76,7 +76,7 @@ for(const width of [320,390]){
   let dialog=page.getByRole("dialog",{name:"Edit match"});
   await expect(dialog).toBeVisible();
   await dialog.getByRole("button",{name:"Next · Creative"}).click();
-  const picker=dialog.getByRole("button",{name:/^Storyline \(optional\) ·/});
+  const picker=dialog.getByRole("button",{name:/^Rivalry \(optional\) ·/});
   await expect(picker).toBeVisible();
   await picker.click();
   const storyDialog=page.getByRole("dialog",{name:"Rivalry (optional)",exact:true});

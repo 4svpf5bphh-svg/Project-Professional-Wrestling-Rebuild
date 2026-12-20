@@ -117,14 +117,14 @@ for(const width of [320,390])test(`Phase 47 ${width}px private request outcomes 
  await open("Bruno");
  await expect(page.locator(".ppw-backstage-chapter")).toHaveAttribute(
   "data-commitment-stage","FULFILLED");
- await expect(page.locator(".ppw-backstage-chapter")).toContainText("certified show");
+ await expect(page.locator(".ppw-backstage-chapter")).toContainText("completed show");
  await expect(page.getByText("Follow-up · Y1 W8")).toBeVisible();
  await expect(page.getByText("I'll look for it on the card by Y1 W9.")).toBeVisible();
  await page.getByRole("button",{name:"Back to messages"}).click();
  await open("Charlie");
  await expect(page.locator(".ppw-backstage-chapter")).toHaveAttribute(
   "data-commitment-stage","EXCUSED");
- await expect(page.locator(".ppw-backstage-chapter")).toContainText("certified injury");
+ await expect(page.locator(".ppw-backstage-chapter")).toContainText("An injury kept them out");
  await expect(page.locator(".ppw-backstage-chapter")).toContainText(/They understand|wasn.t your fault/);
  await page.getByRole("button",{name:"Back to messages"}).click();
  await open("Delta");

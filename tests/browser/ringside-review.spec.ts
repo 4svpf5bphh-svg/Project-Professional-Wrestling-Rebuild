@@ -1138,7 +1138,7 @@ test("single owner Results separates live response from story investment and cle
  await page.getByRole("button",{name:/Dynamite.*Read ringside report/}).click();
  await expect(report.locator(".ppw-ringside-meta")).toHaveText("Year 1 · Week 4 · TV");
  await expect(report).not.toHaveAttribute("data-results-skin");
- await expect(report.getByRole("navigation",{name:"Certified shows this week"})).toHaveCount(0);
+ await expect(report.getByRole("navigation",{name:"Shows this week"})).toHaveCount(0);
  await expect(report.getByRole("button",{name:"View full show",exact:true})).toHaveCount(0);
  await expect(report.locator(".ppw-result-entry")).toHaveCount(0);
  await revealAllOwnedResults(report);

@@ -170,7 +170,7 @@ test("iPhone dossier loads accurate in-person debut/return history only on deman
  await expect(dialog.getByText(/Original scheduled return · Y2 W7/))
   .toBeVisible();
  await expect(dialog.getByText("Tag partners: Kate  /  Opponents: Bob · Duke")).toBeVisible();
- await expect(dialog.getByText("Opponents not verified in older match records.")).toBeVisible();
+ await expect(dialog.getByText("Opponents missing from older match records.")).toBeVisible();
  expect(calls.filter(x=>x==="wrestlerCareer")).toHaveLength(1);
  const before=calls.filter(x=>x==="wrestlerDirectory").length;
  await dialog.getByRole("button",{name:"‹ Back"}).click();

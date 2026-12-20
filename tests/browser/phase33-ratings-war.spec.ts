@@ -74,7 +74,7 @@ for(const width of [320,390,430,1280]){
   await expect(war.locator(".ppw-ratings-war-score").last()).toContainText("3.0");
   await expect(war.locator(".ppw-ratings-war-note")).toContainText("HEAD-TO-HEAD");
   await expect(war.locator(".ppw-ratings-war-result")).toContainText("North Wrestling leads by 0.6 rating points.");
-  const history=war.getByRole("table",{name:"CWA certified TV audience history"});
+  const history=war.getByRole("table",{name:"CWA TV audience history"});
   await expect(history.getByRole("row")).toHaveCount(4);
   await expect(history.getByRole("row").nth(1)).toContainText("+300,000");
   await expect(war.getByText("3 recent broadcasts · 2.3 average TV rating")).toBeVisible();
