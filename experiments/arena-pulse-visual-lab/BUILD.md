@@ -34,3 +34,15 @@ WIDTH=1440 SPP=20 FINAL=1 bash studio/interiors.sh
 Check frames/*.jpg before re-rendering individual finals with REDO=1. For the 3D goods, cup and arena covers run `node capture.mjs H I B` against the local server. Encode each capture with FFmpeg as above using quality 92 instead of 94, e.g. .build/H.png to preview/public/media/lab/fallbackH.webp. All 3D effects are generated locally from src and approved assets.
 
 Use `bash covers.sh` after A and F–I deliveries to refresh small thumbnails. The selector and all non-3D demos are plain HTML, CSS and JS in preview/public. The scene log is in evidence/RENDERS.md. F and G need all eight finals to display all options. See the root status for progress.
+
+### Technology probes
+
+Use the lab folder, the same Blender, Node and npm ci. These are optional measurement jobs and do not feed the 3D runtime. Keep intermediate GLBs under .build. The EEVEE comparison PNG lives in preview/public/media/lab.
+
+```sh
+blender -b studio/Backstage.blend -S Global -t 2 --python-exit-code 1 -P studio/eevee.py
+cp .build/eevee.png preview/public/media/lab/
+blender -b studio/Backstage.blend -S Global -t 2 --python-exit-code 1 -P studio/export.py
+node_modules/.bin/gltfpack -i .build/office.glb -o .build/office-packed.glb -cc
+node geometry.mjs
+```

@@ -18,6 +18,8 @@ Work in [the lab](experiments/arena-pulse-visual-lab/). Meridian baseline a46bcd
 
 - Save both A finals, the gallery, J and first finished interior
 
+- Compare EEVEE with Cycles, validate compressed office geometry and preserve Lockers
+
 ## Next
 
-F and G controls require missing room finals. Continue WIDTH=1440 SPP=20 FINAL=1 bash studio/interiors.sh then bash covers.sh. Reuse all existing WebPs. Finish browser checks, research, recommendations and standalone deployment.
+F and G still rendering. Resume missing rooms only using BUILD.md. Studio tests and evidence in evidence/RENDERS.md and geometry.json. Next verify all views, document suitability and costs, then deploy only the lab.

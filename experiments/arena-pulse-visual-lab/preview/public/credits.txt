@@ -29,3 +29,14 @@ https://github.com/google/fonts/tree/main/ofl/anton
 SIL Open Font License 1.1. An original TTF and a web subset are used. See OFL.txt.
 
 Rendered with Blender Cycles and Intel Open Image Denoise. Delivery uses static images, local JavaScript and silent AVC video. No gameplay services are contacted.
+
+ADVANCED GRAPHICS LAB
+The paragraph above about likenesses applies to the original Meridian scene.
+A and B use released PPW crowd layers. For the CC BY-SA 4.0 crowd,
+production comparisons and original attribution see media/lab/arena-credits.txt.
+Adapted comparisons retain that licence. The 24 unchanged PPW roster photos
+in E and H have individual attributions and licences in media/lab/portraits.html.
+The three original TV films, TV skins, sample PPV art, belt images and
+fictional promotion marks are from PPW. No private upload is used.
+Three.js is MIT licensed. See three-license.txt. The backstage monitors use
+Meridian renders and its font. The lab confers no third-party endorsement.

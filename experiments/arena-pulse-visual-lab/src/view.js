@@ -84,7 +84,12 @@ export function view(host, kind, opt, fail) {
   r.toneMapping = T.ACESFilmicToneMapping;
   r.toneMappingExposure = 1.14;
   host.append(el);
-  el.onwebglcontextlost = fail;
+  el.onwebglcontextlost = () => {
+    alive = false;
+    cancelAnimationFrame(raf);
+    ro.disconnect();
+    fail();
+  };
   let obj,
     tick,
     raf,
@@ -112,7 +117,10 @@ export function view(host, kind, opt, fail) {
     if (!alive) return;
     obj.rotation.set(pitch, yaw, kind === "C" ? -0.075 : 0, "YXZ");
     cam.position.z =
-      Math.max(kind==="I"?6.65:5.9, (kind === "C" ? 9.35 : 5.45) / cam.aspect) / zoom;
+      Math.max(
+        kind === "I" ? 6.65 : 5.9,
+        (kind === "C" ? 9.35 : 5.45) / cam.aspect,
+      ) / zoom;
     light.position.set(key, 2.1, 4);
     scene.environmentRotation.y = key * 0.38;
     if (live) {
@@ -174,7 +182,7 @@ export function view(host, kind, opt, fail) {
         return;
       }
       frames = 0;
-      start = ms;
+      start = 0;
     }
     raf = requestAnimationFrame(step);
   }

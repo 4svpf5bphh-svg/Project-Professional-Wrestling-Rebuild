@@ -8,3 +8,10 @@ On AMD EPYC 9V74, 5 visible vCPUs capped to 4, 16 GiB, no /dev/dri. Blender 4.3.
 | Salute | 1920 × 1080 | 24 | 196.53 |
 
 Room previews at 512 × 288 and 3 spp in render order took 3.10, 3.88, 3.08, 4.30, 6.10, 2.90, 2.69, 2.64 s. See review/ for the initial framing. Refinement added display supports, moved the interview monitor toward the press wall and shifted the adviser office viewpoint. Interior development omits Meridian exterior shafts.
+
+The Global EEVEE Next test at 512 × 288 and eight samples took 25.50 s including shader setup (23.22 s to sample one). Despite two EGL warnings and a read-only shader cache, Blender saved a usable image. It has crisp edges but flat cabinets, little bounce and weaker highlights. Cycles at three samples plus OIDN had smeared small type, stronger contact shading and convincing floor reflections. This is a first-frame comparison across different sample counts and finishing paths, not a steady-state benchmark.
+
+| Interior | 1440 × 810, 20 spp, seconds |
+|---|---:|
+| Global | 94.81 |
+| Lockers | 60.87 |

@@ -119,9 +119,9 @@ function live(){
  motion.onclick=()=>{paused=!paused;set()}
  still.onclick=()=>{
  const img=stage.querySelector('img')
- if(img){img.remove();still.textContent='Use still';paused=true}
+ if(img){img.remove();still.textContent='Use still';stage.querySelector('small').textContent='Drag to rotate';paused=true}
  else{stage.insertAdjacentHTML('beforeend','<img style="z-index:1;background:black" src="media/Main-s.webp" alt="Meridian fallback">');still.textContent='Return to 3D';paused=true}
- motion.disabled=!img
+ for(const control of document.querySelectorAll('.tools button:not(#still),.tools input'))control.disabled=!img
  set()}
  set()
  })
@@ -207,7 +207,7 @@ function rooms(){
  if(growth)$('#places').children[(at+1)%3].click()
  else{$('#context').hidden=!$('#context').hidden;$('#detail').textContent=$('#context').hidden?'Details':'Close'}
  }
- info(growth?'Compare with the <a href="media/lab/boardroom.webp">existing boardroom</a>. The same shell, camera and desk parts carry across three tiers. Use visual variants only when a suitable status already exists. No new progression state.':'Compare the <a href="media/lab/backstage.webp">existing compact image</a>. Fixed, denoised Cycles plates with a moving light treatment. Actions stay outside the image. The scenes share fixtures and room geometry. Keep full scenes for first visits and collapse them in frequently used management views.')
+ info(growth?'Compare with the <a href="media/lab/boardroom.webp">existing boardroom</a> and <a href="media/lab/eevee.png">EEVEE office preview</a>. The same shell, camera and desk parts carry across three tiers. Use visual variants only when a suitable status already exists. No new progression state.':'Compare the <a href="media/lab/backstage.webp">existing compact image</a>. Fixed, denoised Cycles plates with a moving light treatment. Actions stay outside the image. The scenes share fixtures and room geometry. Keep full scenes for first visits and collapse them in frequently used management views.')
 }
 function motionDesk(){
  const events=[

@@ -1,0 +1,22 @@
+[
+  {
+    "file": "office",
+    "bytes": 6327480,
+    "gzip": 1171892,
+    "meshes": 386,
+    "triangles": 141672,
+    "parseMs": 143
+  },
+  {
+    "file": "office-packed",
+    "bytes": 209120,
+    "gzip": 59395,
+    "meshes": 192,
+    "triangles": 141672,
+    "extensions": [
+      "KHR_mesh_quantization",
+      "EXT_meshopt_compression"
+    ],
+    "parseMs": 24
+  }
+]

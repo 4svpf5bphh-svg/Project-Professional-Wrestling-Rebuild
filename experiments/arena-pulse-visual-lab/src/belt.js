@@ -125,11 +125,17 @@ export function belt(o) {
     ruby = metal([0xb60920, 0x146bf9, 0x029969][o.shape], 0.15, 0.35);
   const grain = texture(512, 512, (c) => {
     let seed = 73;
+    const pixels = c.createImageData(512, 512);
     for (let i = 0; i < 512 * 512; i++) {
       seed = (seed * 16807) % 2147483647;
-      c.fillStyle = "hsl(0 0% " + (seed % 100) + "%)";
-      c.fillRect(i % 512, i >> 9, 1, 1);
+      const grey = Math.round((seed % 100) * 2.55);
+      pixels.data[i * 4] =
+        pixels.data[i * 4 + 1] =
+        pixels.data[i * 4 + 2] =
+          grey;
+      pixels.data[i * 4 + 3] = 255;
     }
+    c.putImageData(pixels, 0, 0);
   });
   grain.wrapS = grain.wrapT = T.RepeatWrapping;
   grain.repeat.set(1.5, 1.5);
