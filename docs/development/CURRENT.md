@@ -1,3 +1,7 @@
+## Broadcast & Motion V3 · isolated laboratory
+
+Show Director, After the Bell and Motion Desk V3 are implemented on the existing lab branch. Deploy only the tested preview to the standalone lab project. See the [live handover](../../GRAPHICS-LAB-STATUS.md) for the checkpoint, verification and the source-grounded assessment.
+
 ## Broadcast and Motion V2 · Record the verified standalone V2 release and recovery instructions
 
 [Isolated lab handover](../../GRAPHICS-LAB-STATUS.md) · No production or calibration changes. V2 delivered. Physical iPhone QA and cleared multi-angle belt assets remain outstanding before further development. No production integration without separate approval.

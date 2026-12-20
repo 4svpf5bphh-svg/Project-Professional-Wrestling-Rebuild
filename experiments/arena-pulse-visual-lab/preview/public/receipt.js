@@ -194,6 +194,19 @@ const entries = [
     },
   ),
 ];
+// Saved-format examples are explicitly local, including divergent audience reasons.
+entries[0].crowdResponse = 68;
+entries[1].audienceReaction = {
+  taste: "STORIES",
+  reason: "HEEL_HEAT",
+  investment: 82,
+};
+entries[2].fallout.chemistryModifier = 4;
+entries[4].fallout.injuries = [
+  { personName: "Allie", severity: "MINOR", weeksOut: 2, stoppage: false },
+];
+entries[6].fallout.programmeSignal = "HOT_PROGRAMME";
+
 const base = {
   showId: "lab-ignition",
   promotionName: "PPW",
@@ -201,6 +214,48 @@ const base = {
   year: 1,
   week: 12,
   crowdResponse: 87,
+  assistantCharacter: "BRICK",
+  hasRightHandReview: true,
+  staffReport: {
+    reporter: "PPW House Road Agent",
+    staffId: null,
+    headline: "The closing stretch earned the room",
+    praise:
+      "Akira and Titán kept their tags clear under pressure. Hold on to that pairing.",
+    concern: "Allie needs a medical check before the next booking.",
+    recommendation:
+      "Give Narita his next chapter and keep the closing stretch focused.",
+    strongestMatchId: "ignition-7",
+    reviewedMatches: 4,
+  },
+  gorillaLog: {
+    policy: "STICK_TO_CARD",
+    staffId: null,
+    staffName: "House production crew",
+    incidents: [],
+    audibles: [],
+    crowdAdjustment: 0,
+    crowdBefore: 87,
+    crowdAfter: 87,
+    guarantees: [
+      "SCRIPTED_WINNERS_UNCHANGED",
+      "FINISHES_UNCHANGED",
+      "MEDICAL_EVIDENCE_UNCHANGED",
+    ],
+  },
+  shortform: {
+    version: 1,
+    wrestler: null,
+    roadAgent: null,
+    news: {
+      slotId: "ignition-7",
+      headline: "Oba Femi wins the PPW World Championship",
+      summary: "Femi pinned Ivar in the main event of Ignition at Grand Hall.",
+    },
+  },
+  careerBreakthroughs: [
+    { personId: "person-0246", name: "Ren Narita", slotId: "ignition-6" },
+  ],
   matchCount: 4,
   angleCount: 3,
   entries,
@@ -224,6 +279,8 @@ const base = {
   economics: {
     attendance: 8400,
     gateRevenue: "252000",
+    bookedDemand: 8920,
+    attendanceBasis: { venueCapacity: 8400, competitiveDemand: 8720 },
     venueCost: "42000",
     productionCost: "34000",
     travelCost: "12000",
@@ -263,6 +320,66 @@ export const profiles = [
             },
           }
         : {}),
+      economics: ppv
+        ? {
+            ...base.economics,
+            ppvRevenue: "291600",
+            netResult: "403600",
+            incrementalCash: "471600",
+          }
+        : {
+            ...base.economics,
+            programmeDelivery: {
+              status: "FULFILLED",
+              format: "TV",
+              slotMinutes: 120,
+              deliveredMinutes: 88,
+              targetMinutes: 89,
+              satisfaction: 94,
+              audienceLossPercent: 0,
+              demandLoss: 0,
+              bookedMinutes: 84,
+              elapsedMinutes: 88,
+              matchMinutes: 72,
+              angleMinutes: 12,
+              afterBellMinutes: 0,
+            },
+          },
+      ...(ppv
+        ? { pressProgress: { answered: 0, dismissed: false } }
+        : {
+            headToHead: {
+              own: {
+                promotionName: "PPW",
+                showName: "Ignition",
+                crowd: 87,
+                rating: 1.8,
+                entries: entries.map((entry) => entry.crowdResponse),
+              },
+              rival: {
+                promotionName: "Atlas Wrestling",
+                showName: "Atlas Live",
+                crowd: 81,
+                rating: 1.65,
+                entries: [75, 74, 86, 79, 80, 82, 91],
+              },
+              line: [
+                { own: 68, rival: 75 },
+                { own: 72.5, rival: 74.5 },
+                { own: 76.7, rival: 78.3 },
+                { own: 78.3, rival: 78.5 },
+                { own: 80.2, rival: 78.8 },
+                { own: 82, rival: 79.3 },
+                { own: 84.1, rival: 81 },
+              ],
+              winner: "OWN",
+              measure: "TV",
+              margin: 0.15,
+              swings: 1,
+              verdict:
+                "PPW won the night by 0.15 in the ratings. The lead changed hands once.",
+            },
+          }),
       audience: ppv
         ? {
             format: "PPV",

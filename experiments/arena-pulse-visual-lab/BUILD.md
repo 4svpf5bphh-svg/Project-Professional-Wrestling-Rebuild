@@ -1,4 +1,33 @@
-# Broadcast & Motion V2 · current build
+# Broadcast & Motion V3 · current build
+
+Serve the committed static directory from this lab folder. The app needs no credentials, environment variables, game server or database.
+
+```sh
+python -m http.server 4173 --bind 127.0.0.1 --directory preview/public
+```
+
+Open `/#show`, `/#motion` or `/#research`. Show Director contains Final Bell and the After the Bell handoff. Motion Desk's Home, Book, Roster, World and More lead into the embedded demonstrations. The research page links the past experiments and integration assessment.
+
+Use Node 22+ and the pinned npm dependencies for QA. Set `CHROMIUM` if the local browser is outside `/usr/bin/chromium`. Playwright's WebKit runner requires an installed browser via `npx playwright install webkit`.
+
+```sh
+npm ci
+node sync-presentation.mjs --check
+node validate-card.mjs
+node release-check.mjs
+python verify-media.py
+sha256sum --check --quiet evidence/assets.sha256
+node v3-check.mjs
+node v3-check.mjs webkit
+```
+
+The pinned release source for the generated browser module and pure receipt checks is `6530b8d6e9bb235aa12f4e8efc79cd4fb4fd6fec`. Fetch that Git object when absent. Use `node sync-presentation.mjs` to regenerate the release-derived helpers for the current pin. Browser evidence defaults to `.build/v3`. Set `PPW_V3_EVIDENCE` to use another local output directory. Use `bash manifest.sh` after intended assets or preview edits. V2 evidence and its fixture are recoverable at `b3126ba1`.
+
+Only the existing project `ppw-arena-pulse-lab` (`prj_fU5PRxJ6ih3HQCZ101qKDvnJNBbV`) is in scope. Deploy by exact branch SHA using `experiments/arena-pulse-visual-lab/preview` as the root. Keep Git auto-deployment disabled and verify the existing alias serves the selected commit. The production PPW repository paths and deployment are outside the lab.
+
+---
+
+# Broadcast & Motion V2 · historical build
 
 A fresh checkout of experiments/arena-pulse-visual-lab contains the entire ready-to-serve site and the archive. Start from this lab directory. The active entry point is preview/public/index.html. No environment variables, paid accounts or game server required.
 

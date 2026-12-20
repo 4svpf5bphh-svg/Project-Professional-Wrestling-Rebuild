@@ -1,0 +1,152 @@
+{
+  "observations": [
+    {
+      "width": 320,
+      "identity": 0,
+      "journey": "seven segments, arena, post-show and local actions"
+    },
+    {
+      "width": 390,
+      "identity": 5,
+      "journey": "seven segments, arena, post-show and local actions"
+    },
+    {
+      "width": 430,
+      "identity": 0,
+      "journey": "seven segments, arena, post-show and local actions"
+    },
+    {
+      "width": 1366,
+      "identity": 2,
+      "journey": "seven segments, arena, post-show and local actions"
+    },
+    {
+      "width": 320,
+      "reducedMotion": "reduce",
+      "journey": "all Motion Desk surfaces and outcomes"
+    },
+    {
+      "width": 390,
+      "reducedMotion": "no-preference",
+      "journey": "all Motion Desk surfaces and outcomes"
+    },
+    {
+      "width": 430,
+      "reducedMotion": "reduce",
+      "journey": "all Motion Desk surfaces and outcomes"
+    },
+    {
+      "width": 1366,
+      "reducedMotion": "no-preference",
+      "journey": "all Motion Desk surfaces and outcomes"
+    },
+    {
+      "width": 390,
+      "journey": "all seven identities, six films, natural end, skip, Escape and preferences"
+    }
+  ],
+  "measurements": {
+    "pages": [
+      {
+        "name": "warm opening reload",
+        "elapsedMs": 224,
+        "transferred": 41897,
+        "resources": [
+          {
+            "path": "/broadcast.css",
+            "transferred": 7061,
+            "body": 6761
+          },
+          {
+            "path": "/v3.css",
+            "transferred": 3676,
+            "body": 3376
+          },
+          {
+            "path": "/mark.svg",
+            "transferred": 572,
+            "body": 272
+          },
+          {
+            "path": "/broadcast.js",
+            "transferred": 7550,
+            "body": 7250
+          },
+          {
+            "path": "/receipt.js",
+            "transferred": 5299,
+            "body": 4999
+          },
+          {
+            "path": "/released-presentation.js",
+            "transferred": 1647,
+            "body": 1347
+          },
+          {
+            "path": "/anton.woff2",
+            "transferred": 15520,
+            "body": 15220
+          },
+          {
+            "path": "/media/lab/roster.json",
+            "transferred": 0,
+            "body": 648
+          },
+          {
+            "path": "/media/lab/home-arena.webp",
+            "transferred": 0,
+            "body": 16380
+          },
+          {
+            "path": "/mark.svg",
+            "transferred": 572,
+            "body": 272
+          }
+        ]
+      },
+      {
+        "name": "arena reveal",
+        "elapsedMs": 182,
+        "transferred": 625566,
+        "resources": [
+          {
+            "path": "/media/lab/released2.webp",
+            "transferred": 365340,
+            "body": 365040
+          },
+          {
+            "path": "/media/lab/released0.webp",
+            "transferred": 260226,
+            "body": 259926
+          }
+        ]
+      },
+      {
+        "name": "After the Bell",
+        "elapsedMs": 123,
+        "transferred": 49556,
+        "resources": [
+          {
+            "path": "/after-bell.js",
+            "transferred": 6636,
+            "body": 6336
+          },
+          {
+            "path": "/media/lab/right-hand-brick.webp",
+            "transferred": 21286,
+            "body": 20986
+          },
+          {
+            "path": "/media/lab/hot.webp",
+            "transferred": 21634,
+            "body": 21334
+          }
+        ]
+      }
+    ],
+    "frameMedianMs": 16.7,
+    "frameP95Ms": 16.7,
+    "browserVersion": "156.0.8078.79"
+  },
+  "issues": []
+}

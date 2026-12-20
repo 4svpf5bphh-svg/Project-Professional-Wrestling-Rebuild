@@ -7,6 +7,8 @@ import { profiles } from "./preview/public/receipt.js";
 const ref = "6530b8d6e9bb235aa12f4e8efc79cd4fb4fd6fec";
 const root = ".build/contracts/";
 mkdirSync(root, { recursive: true });
+const evidence = ".build/v3";
+mkdirSync(evidence, { recursive: true });
 const modules = [
   "completed-show-receipt",
   "audience-reaction",
@@ -82,7 +84,7 @@ for (const { show } of profiles) {
   );
   if (show === profiles[0].show)
     writeFileSync(
-      "evidence/v2/sample-receipt.json",
+      evidence + "/sample-receipt.json",
       JSON.stringify(receipt, null, 2) + "\n",
     );
 }

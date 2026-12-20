@@ -1,3 +1,7 @@
+## Broadcast & Motion V3 · standalone presentation
+
+Reused released crowd and championship presentation, displayed complete arena plates, added a dedicated After the Bell handoff and moved motion demonstrations into representative PPW screens. V2 is recoverable by commit. The lab uses static fixtures and existing artwork with no production, World or calibration changes. [Handover and evidence](../../GRAPHICS-LAB-STATUS.md).
+
 ## Broadcast and Motion V2 · Record the verified standalone V2 release and recovery instructions
 
 [Isolated lab handover](../../GRAPHICS-LAB-STATUS.md) · No production or calibration changes. V2 delivered. Physical iPhone QA and cleared multi-angle belt assets remain outstanding before further development. No production integration without separate approval.
