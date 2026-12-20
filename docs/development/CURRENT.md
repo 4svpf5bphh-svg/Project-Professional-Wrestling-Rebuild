@@ -1,6 +1,6 @@
-## Broadcast and Motion V2 · Verify release contracts and mobile coverage and cut the inbox transfer by sixty percent
+## Broadcast and Motion V2 · Fit the static file check within the Vercel command length limit
 
-[Isolated lab handover](../../GRAPHICS-LAB-STATUS.md) · No production or calibration changes. Check the committed static tree from a clean archive and deploy this SHA to ppw-arena-pulse-lab only. Record the exact alias and response checks.
+[Isolated lab handover](../../GRAPHICS-LAB-STATUS.md) · No production or calibration changes. The first connector request failed validation before deployment. All public files are unchanged. Deploy this corrected candidate and verify the existing alias.
 
 ## Arena Pulse Visual Experience Lab
 

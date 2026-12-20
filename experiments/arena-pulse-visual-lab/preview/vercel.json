@@ -1,7 +1,7 @@
 {
   "framework": null,
   "installCommand": "",
-  "buildCommand": "test -s public/index.html && test -s public/broadcast.js && test -s public/receipt.js && test -s public/broadcast.css && test -s public/archive.html && test -s public/media/lab/intro-arena-pulse.mp4 && test -s public/media/intro.mp4 && test -s public/media/lab/view.js && test -s public/samples.json && test -s public/media/lab/Local.webp && test -s public/media/lab/Encore.webp",
+  "buildCommand": "cd public && for f in index.html broadcast.js receipt.js broadcast.css archive.html media/lab/intro-arena-pulse.mp4 media/intro.mp4 media/lab/view.js samples.json media/lab/Local.webp media/lab/Encore.webp; do test -s \"$f\" || exit 1; done",
   "outputDirectory": "public",
   "git": { "deploymentEnabled": { "**": false } },
   "headers": [

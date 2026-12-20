@@ -11,7 +11,8 @@ The [original A–J lab](https://github.com/4svpf5bphh-svg/Project-Professional-
 - Add and test seven interruptible Motion Desk updates in a separate career
 - Replace the procedural belt with a tested single-image detail viewer and add research notes
 - Verify release contracts and mobile coverage and cut the inbox transfer by sixty percent
+- Fit the static file check within the Vercel command length limit
 
 ## Next
 
-Check the committed static tree from a clean archive and deploy this SHA to ppw-arena-pulse-lab only. Record the exact alias and response checks.
+The first connector request failed validation before deployment. All public files are unchanged. Deploy this corrected candidate and verify the existing alias.
