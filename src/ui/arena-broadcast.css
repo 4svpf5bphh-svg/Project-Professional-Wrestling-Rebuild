@@ -808,7 +808,7 @@ html[data-ppw-screen="results"] #game:has(.arena-broadcast) {
   text-decoration: none !important;
   text-align: left;
 }
-#game .ppw-results .sd-after :is(.ppw-ringside-text-button,.ppw-next-show-route)::after { content: " ›"; }
+#game .ppw-results .sd-after :is(.ppw-ringside-text-button,.ppw-next-show-route)::after { content: " ›" / ""; }
 
 /* Right Hand: portrait, voice and up to three concise next steps. */
 #game .ppw-results .sd-after .ppw-right-hand-panel {
@@ -880,7 +880,7 @@ html[data-ppw-screen="results"] #game:has(.arena-broadcast) {
 #game .ppw-results .sd-after .sd-flow-copy b { font: 750 14px/1.3 system-ui,sans-serif; }
 #game .ppw-results .sd-after .sd-flow-copy small { font: 800 10px/1.2 system-ui,sans-serif; letter-spacing: .06em; }
 #game .ppw-results .sd-after .ppw-crowd-flow-point .ppw-flow-score { font: 800 15px/1 system-ui,sans-serif; color: #f8fafc; }
-#game .ppw-results .sd-after .ppw-crowd-flow-point .ppw-flow-score::after { content: " ›"; color: var(--sd-soft); }
+#game .ppw-results .sd-after .ppw-crowd-flow-point .ppw-flow-score::after { content: " ›" / ""; color: var(--sd-soft); }
 
 /* Head-to-Head keeps its chart and verdict in the Director palette. */
 #game .ppw-results .sd-after .ppw-head-to-head { background: none; border: 0; }
@@ -929,7 +929,7 @@ html[data-ppw-screen="results"] #game:has(.arena-broadcast) {
   font: 750 14px/1.3 system-ui,sans-serif;
   box-shadow: none;
 }
-#game .ppw-results .sd-after .ppw-pop-social .ppw-pop-wrestler-action::after { content: " ›"; }
+#game .ppw-results .sd-after .ppw-pop-social .ppw-pop-wrestler-action::after { content: " ›" / ""; }
 
 /* Collapsed reports keep their copy but read in the Director voice. */
 #game .ppw-results .sd-after :is(.sd-ringside-report,.sd-wire-dispatch) > section {
@@ -989,10 +989,10 @@ html[data-ppw-screen="results"] #game:has(.arena-broadcast) {
   background: var(--sd-accent) !important;
   color: #05101b !important;
 }
-#game .ppw-results .sd-after .sd-after-actions .sd-primary::after { content: " ›"; }
+#game .ppw-results .sd-after .sd-after-actions .sd-primary::after { content: " ›" / ""; }
 
 /* Final Bell: the route into After the Bell and the match of the night. */
-#game .arena-broadcast .sd-summary .sd-after-next::after { content: " ›"; }
+#game .arena-broadcast .sd-summary .sd-after-next::after { content: " ›" / ""; }
 #game .arena-broadcast .sd-bell-headlines .sd-bell-note { display: block; color: var(--sd-soft); font: 600 13px/1.4 system-ui,sans-serif; }
 #game .ppw-results .ppw-result-timeline .sd-full-heading {
   margin: 0;
@@ -1057,3 +1057,13 @@ html[data-ppw-screen="results"] #game:has(.arena-broadcast) {
   text-transform: uppercase;
 }
 #game .ppw-results .sd-after .ppw-right-hand-header .ppw-right-hand-date { color: var(--sd-soft); }
+/* The Hot Tag banner already names the feed. */
+#game .ppw-results .sd-after .ppw-pop-social :is(.ppw-pop-kicker,.ppw-pop-intro) { display: none; }
+#game .ppw-results .sd-after .ppw-pop-social .ppw-pop-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#game .ppw-results .sd-after .ppw-results-page > :is(.ppw-share-show-card,.sd-after-actions) { padding-block: .75rem; }

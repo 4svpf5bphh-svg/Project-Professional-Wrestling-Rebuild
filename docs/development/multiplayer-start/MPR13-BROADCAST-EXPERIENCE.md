@@ -124,3 +124,35 @@ remain out of scope.
 - [x] Follow-up to `99348360` after inspecting the completed report. Fixed the same leak on Night in Numbers notes (13.14:1) and Right Hand highlight heading and body (8.96:1 and 13.81:1 on the two paper skins). Repeated the 35-presentation walkthrough and extended browser assertions through After the Bell. The first-result regression failed on exactly the two reported skins against `73312617`.
 - [x] Compared Crowd Flow with released `096dc14d`. The standard 960 × 160 canvas maps 68–97 to 39.44 intrinsic pixels, about 13 displayed pixels at 390 px with the existing height clamp. Legacy skins use the existing 300 × 100 SVG. Chart scales and styling are unchanged.
 - [ ] Confirm both hosted jobs on the pushed revision and record the single protected preview outcome in the owner handover.
+
+### Owner iPhone pass follow-up (Claude, branch `claude/project-thread-km9xg1`)
+
+Josh tested the protected preview on iPhone on 20 Dec 2026 and asked Claude to
+take over. Built on Codex head `4a99db23`. Presentation only: no migration, no new
+queries or AI calls, no KP or entitlement changes.
+
+- [x] Motion Desk announcements rebuilt as full-screen broadcast moments (signing
+  portrait with promotion crest, trophy, news, challenge, milestone) with a facts
+  strip, per-kind accent and reduced-motion support. Single button reads Continue.
+- [x] Broadcast intro films fill portrait phones (cover crop of the 9:16 film);
+  names stay inside the visible screen and controls sit below them.
+- [x] Final Bell summary now ends with an After the Bell button, adds Match of the
+  night and every career breakthrough. The Full show / After the Bell tabs are
+  removed in the Show Director (still used by the classic results view).
+- [x] After the Bell slimmed to the V3 lab layout: Night in numbers, management,
+  Crowd Flow (rescaled so the line shows shape, one row per segment), Head-to-Head,
+  staff, collapsed Ringside report and Wire dispatch, Hot Tag (4 posts plus
+  "More reactions"). Repeated segment lists, score tiles and highlights removed.
+- [x] Old results banner (participants, stars, CARD n) hidden in Director mode,
+  which also removes the card-number vs segment-number mismatch. Participants
+  dropdown removed. Star rating drawn with clipped fills; title Skip button is a
+  pill inside the banner; promo notes (response and story investment) fit a panel.
+- [x] Results skins Territory TV, Fight Night, Underground Zine and Retro Booker 02
+  retired from presentation and the KP shop. Josh chose no refund (beta reset covers
+  it). Server catalogue, API and entitlement rows stay dormant; clean-up can follow
+  the reset.
+- [x] Browser tests updated to the new contract (full-screen intro geometry,
+  retired skins fall back to the default report, KP shop no longer offers skins).
+  Skin-only palette tests removed. Local: 519 browser pass (8 need ffmpeg, present
+  in CI), 1,639 unit pass, typecheck clean.
+- [ ] Owner re-check on iPhone, then release as backup branch + merge (no migration).

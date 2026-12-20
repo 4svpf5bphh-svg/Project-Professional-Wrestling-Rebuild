@@ -142,7 +142,7 @@ test("MPR13 Contract Desk announces only a settled signing and keeps its ordinar
 });
 
 for(const resultsSkin of ["TERRITORY_TV","FIGHT_NIGHT","UNDERGROUND_ZINE","RETRO_BOOKER_02"]){
- test("Director rating and crowd label contrast on "+resultsSkin,async({page})=>{
+ test("Retired "+resultsSkin+" results skin falls back to the readable Director",async({page})=>{
   await page.setViewportSize({width:390,height:844});
   await page.emulateMedia({reducedMotion:"reduce"});
   await page.route("**/api/session",route=>route.fulfill({json:session}));
@@ -158,7 +158,8 @@ for(const resultsSkin of ["TERRITORY_TV","FIGHT_NIGHT","UNDERGROUND_ZINE","RETRO
   await page.getByRole("button",{name:/Read ringside report/}).click();
   await startArena(page);
   await control(page,"Reveal result").click();
-  const card=page.locator(`[data-results-skin="${resultsSkin.toLowerCase().replaceAll("_","-")}"] .sd-report`);
+  await expect(page.locator("[data-results-skin]")).toHaveCount(0);
+  const card=page.locator(".sd-report").first();
   async function checkContrast(label:Locator,surface:string){
    const selector=label.toString();
    await expect(label).toBeVisible();
@@ -182,9 +183,7 @@ for(const resultsSkin of ["TERRITORY_TV","FIGHT_NIGHT","UNDERGROUND_ZINE","RETRO
   await checkContrast(card.locator(".meter .reaction"),".meter");
   await revealAllOwnedResults(page);
   await control(page,"After the Bell").click();
-  await checkContrast(page.locator(".sd-score-grid small").first(),".sd-score-grid > div");
-  for(const tag of ["h3","p"]){
-   await checkContrast(page.locator(".sd-after .ppw-post-show-highlight "+tag).first(),".ppw-post-show-highlight");
-  }
+  await expect(page.getByRole("region",{name:"The night in numbers"})).toBeVisible();
+  await expect(page.locator("[data-results-skin]")).toHaveCount(0);
  });
 }
