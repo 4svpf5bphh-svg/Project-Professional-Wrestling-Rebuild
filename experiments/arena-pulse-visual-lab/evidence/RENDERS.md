@@ -20,3 +20,4 @@ The Global EEVEE Next test at 512 × 288 and eight samples took 25.50 s includin
 | Interview | 60.11 |
 | Office | 62.11 |
 | National | 59.33 |
+| Local | 58.50 |

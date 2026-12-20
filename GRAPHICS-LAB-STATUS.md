@@ -24,6 +24,8 @@ Work in [the lab](experiments/arena-pulse-visual-lab/). Meridian baseline a46bcd
 
 - Refine curved plates and apparel, save three room finals and rank all ten studies
 
+- Finish F and G and preserve all eight packed interior scenes and final plates
+
 ## Next
 
-Only the Local room is still rendering. Use BUILD.md to finish it, measure browser runs, publish samples and create the final manifest. Standalone deployment still pending.
+No more rendering needed. Run the browser measurement and publication steps in BUILD.md, finish acceptance tests and verify the isolated Vercel delivery.

@@ -764,7 +764,7 @@ function rooms() {
   info(
     growth
       ? 'Compare with the <a href="media/lab/boardroom.webp">existing boardroom</a> and <a href="media/lab/eevee.png">EEVEE office preview</a>. The same shell, camera and desk parts carry across three tiers. Use visual variants only when a suitable status already exists. No new progression state.'
-      : 'Compare the <a href="media/lab/backstage.webp">existing compact image</a>. Fixed, denoised Cycles plates with a moving light treatment. Actions stay outside the image. The scenes share fixtures and room geometry. Keep full scenes for first visits and collapse them in frequently used management views.',
+      : 'Compare the <a href="media/lab/backstage.webp">existing compact image</a>, <a href="media/lab/news-press-room.webp">press room</a> and <a href="media/lab/contract-desk.webp">desk</a>. Fixed, denoised Cycles plates with a moving light treatment. Actions stay outside the image. The scenes share fixtures and room geometry. Keep full scenes for first visits and collapse them in frequently used management views.',
   );
 }
 function motionDesk() {

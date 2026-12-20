@@ -1,3 +1,7 @@
+## Isolated graphics lab · Finish F and G and preserve all eight packed interior scenes and final plates
+
+[Checkpoint and active checklist](../../GRAPHICS-LAB-STATUS.md) · No game, calibration or production changes. No more rendering needed. Run the browser measurement and publication steps in BUILD.md, finish acceptance tests and verify the isolated Vercel delivery.
+
 ## Isolated graphics lab · Refine curved plates and apparel, save three room finals and rank all ten studies
 
 [Checkpoint and active checklist](../../GRAPHICS-LAB-STATUS.md) · No game, calibration or production changes. Only the Local room is still rendering. Use BUILD.md to finish it, measure browser runs, publish samples and create the final manifest. Standalone deployment still pending.
