@@ -150,16 +150,12 @@ test("A3 signed booking, TV and PPV Ringside",async({browser})=>{
     await capture(label);
    });
    await action(view,"Reveal result").click();
-   await expect(view.locator(".ppw-result-competitor[data-winner]")).toContainText("Kurt Angle");
+   await expect(view.locator(".sd-report .ppw-result-verdict")).toContainText("Kurt Angle");
    await expect(action(view,"After the Bell")).toBeVisible();
    const story=view.locator(".ppw-result-story");
-   const lineup=story.locator(".ppw-result-lineup");
-   await expect(lineup).toHaveCount(1);
-   await expect(lineup).toBeHidden();
-   await story.getByText("Participants",{exact:true}).click();
-   await expect(lineup).toBeVisible();
-   await expect(lineup).toContainText("AJ Styles");
-   await expect(lineup).toContainText("Kurt Angle");
+   // Show Director's billing already names everyone, so there is no Participants dropdown.
+   await expect(story.getByText("Participants",{exact:true})).toHaveCount(0);
+   await expect(story.locator(".ppw-result-lineup")).toHaveCount(0);
    await expect(view.locator(".meter .number")).toHaveText(/^[0-9.]+ \/ 100$/);
    await expect(view.locator(".charging,.moment")).toHaveCount(0);
    await story.locator(".sd-report").evaluate(node=>node.scrollIntoView({block:"center",behavior:"instant"}));
@@ -169,9 +165,9 @@ test("A3 signed booking, TV and PPV Ringside",async({browser})=>{
    await action(view,/PPV The Lottery/).click();
    await expect(action(view,"Start show")).toBeVisible();
    await revealAllOwnedResults(view);
-   await expect(view.locator(".ppw-result-competitor[data-winner]")).toContainText("Will Ospreay");
+   await expect(view.locator(".sd-report .ppw-result-verdict").last()).toContainText("Will Ospreay");
    await page.reload();
-   await expect(view.locator(".ppw-result-competitor[data-winner]")).toContainText("Will Ospreay");
+   await expect(view.locator(".sd-report .ppw-result-verdict").last()).toContainText("Will Ospreay");
    const denied=await call(rival,visitor,promotionId,"the-lottery","results");
    expect(denied.ok()).toBe(false);
    await visit(rival,"home");

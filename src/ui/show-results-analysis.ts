@@ -484,6 +484,7 @@ export function mountCompletedContent(root:HTMLElement,show:CompletedShowView,po
  if(arena)overview.append(facts);
  else overview.append(scoreWrap,pulseRow,facts);
  const delivery=show.economics?.programmeDelivery;
+ let deliveryNote:HTMLElement|null=null;
  if(delivery){
   const result=delivery.status==="SHORT"?"Short programme":
    delivery.status==="OVERRUN"?"Broadcast overrun":delivery.status==="MARGINAL"?"Timing warning":"Programme fulfilled";
@@ -491,9 +492,11 @@ export function mountCompletedContent(root:HTMLElement,show:CompletedShowView,po
   const risk=loss?" Short runtime cut the TV audience by "+loss+
    "% before competition. No network bonus. Check Business → Commercials for your next review.":"";
   const note=delivery.demandLoss>0?" A short programme reduced local repeat demand.":"";
-  overview.append(node("p","ppw-manager-snapshot-note",
+  deliveryNote=node("p","ppw-manager-snapshot-note",
    result+" · "+delivery.deliveredMinutes+" of "+delivery.targetMinutes+" programme minutes · "+
-   "Audience satisfaction "+delivery.satisfaction+"/100."+note+risk));
+   "Audience satisfaction "+delivery.satisfaction+"/100."+note+risk);
+  // A short or overrun programme is a warning: Show Director keeps it outside the folded figures.
+  if(!arena)overview.append(deliveryNote);
  }
  if(show.economics?.attendanceBasis){
   const {attendance,bookedDemand,attendanceBasis}=show.economics;
@@ -623,7 +626,7 @@ export function mountCompletedContent(root:HTMLElement,show:CompletedShowView,po
  if(arena){
   const numbers=node("section","sd-numbers");
   numbers.setAttribute("aria-label","The night in numbers");
-  numbers.append(node("h2","sd-after-heading","The night in numbers"),quickGrid,overview);
+  numbers.append(node("h2","sd-after-heading","The night in numbers"),quickGrid,...(deliveryNote?[deliveryNote]:[]),overview);
   const ringside=node("details","ppw-manager-snapshot sd-ringside-report");
   ringside.append(node("summary","ppw-manager-snapshot-toggle","Ringside report"),feature);
   const dispatch=officialDispatch?node("details","ppw-manager-snapshot sd-wire-dispatch"):null;

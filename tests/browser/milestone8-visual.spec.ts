@@ -85,16 +85,15 @@ test("certified PPV reopens with the purchased skin and its animated event poste
    await page.screenshot({path:join(evidence!,"after-the-bell.png"),animations:"disabled"});
    await page.getByRole("button",{name:"Promoter profile"}).tap();
    await page.getByRole("button",{name:"Presentation Studio",exact:true}).tap();
-   const retro=page.locator(".ppw-kp-results-skin-row").filter({hasText:"Retro Booker"});
-   await expect(retro).toBeVisible();
-   const purchase=retro.getByRole("button",{name:/Unlock|Apply/});
-   if(await purchase.count())await purchase.tap();
-   await expect(retro.getByRole("button",{name:"Applied",exact:true})).toBeVisible();
+   // MPR13 retired results skins: the studio no longer sells or applies them.
+   await expect(page.getByRole("heading",{name:"Presentation Studio"})).toBeVisible();
+   await expect(page.locator(".ppw-kp-results-skin-row")).toHaveCount(0);
    const before=await wallet();
    await archive();
    await openPpv();
-   const report=page.locator(".ppw-results[data-results-skin='retro-booker-02']");
+   const report=page.locator(".ppw-results");
    await expect(report).toBeVisible();
+   await expect(report).not.toHaveAttribute("data-results-skin");
    await expect(report.locator(".ppw-results-event-poster [data-poster='inferno']")).toBeVisible();
    await page.screenshot({path:join(evidence!,"cosmetic-skin.png"),animations:"disabled"});
    await page.reload();

@@ -982,7 +982,7 @@ html[data-ppw-screen="results"] #game:has(.arena-broadcast) {
   background: #192330 !important;
   color: #f8fafc !important;
 }
-#game .ppw-results .sd-after .sd-after-actions .sd-back::before { content: "‹ "; }
+#game .ppw-results .sd-after .sd-after-actions .sd-back::before { content: "‹ " / ""; }
 #game .ppw-results .sd-after .sd-after-actions .sd-primary {
   flex: 1;
   border: 0 !important;
