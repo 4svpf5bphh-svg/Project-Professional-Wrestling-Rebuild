@@ -15,3 +15,5 @@ The Global EEVEE Next test at 512 × 288 and eight samples took 25.50 s includin
 |---|---:|
 | Global | 94.81 |
 | Lockers | 60.87 |
+| Gorilla | 54.71 |
+| Press | 69.54 |

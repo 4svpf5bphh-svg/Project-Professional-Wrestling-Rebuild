@@ -20,6 +20,8 @@ Work in [the lab](experiments/arena-pulse-visual-lab/). Meridian baseline a46bcd
 
 - Compare EEVEE with Cycles, validate compressed office geometry and preserve Lockers
 
+- Verify touch interactions and broadcast sequencing, retain Press and Gorilla renders
+
 ## Next
 
-F and G still rendering. Resume missing rooms only using BUILD.md. Studio tests and evidence in evidence/RENDERS.md and geometry.json. Next verify all views, document suitability and costs, then deploy only the lab.
+Interview, Office, National and Local remain in the render queue. Continue missing shots using BUILD.md then run remaining full browser checks, assessment and deployment. No WebGPU adapter here. Full framing now defaults for groups.

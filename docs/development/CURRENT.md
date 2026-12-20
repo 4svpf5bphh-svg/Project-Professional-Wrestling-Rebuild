@@ -1,6 +1,6 @@
-## Isolated graphics lab · Compare EEVEE with Cycles, validate compressed office geometry and preserve Lockers
+## Isolated graphics lab · Verify touch interactions and broadcast sequencing, retain Press and Gorilla renders
 
-[Checkpoint and active checklist](../../GRAPHICS-LAB-STATUS.md) · No game, calibration or production changes. F and G still rendering. Resume missing rooms only using BUILD.md. Studio tests and evidence in evidence/RENDERS.md and geometry.json. Next verify all views, document suitability and costs, then deploy only the lab.
+[Checkpoint and active checklist](../../GRAPHICS-LAB-STATUS.md) · No game, calibration or production changes. Interview, Office, National and Local remain in the render queue. Continue missing shots using BUILD.md then run remaining full browser checks, assessment and deployment. No WebGPU adapter here. Full framing now defaults for groups.
 
 ## Arena Pulse Visual Experience Lab
 

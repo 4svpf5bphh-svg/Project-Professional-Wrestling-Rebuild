@@ -46,3 +46,5 @@ blender -b studio/Backstage.blend -S Global -t 2 --python-exit-code 1 -P studio/
 node_modules/.bin/gltfpack -i .build/office.glb -o .build/office-packed.glb -cc
 node geometry.mjs
 ```
+
+Run `node check.mjs ui` (390 px touch and controls), `node check.mjs fallback` (320, 430 and 1366 px with WebGL suppressed), then `node check.mjs perf` on an idle machine. The third command writes evidence/browser-lab.json. The first two save review images under evidence/screens. The checks start their own server with the lab CSP and cache rules. A second argument after the mode selects cases, e.g. DE. 0 means the selector. No account, connection to a game instance or server state is required.

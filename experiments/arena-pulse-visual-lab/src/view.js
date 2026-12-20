@@ -61,12 +61,13 @@ function studio() {
   env.mapping = T.EquirectangularReflectionMapping;
   return env;
 }
-export function view(host, kind, opt, fail) {
+export function view(host, kind, opt, fail, canvas, context) {
   const r = new T.WebGLRenderer({
     alpha: true,
     antialias: true,
     powerPreference: "low-power",
-    preserveDrawingBuffer: true,
+    canvas,
+    context,
   });
   const el = r.domElement,
     scene = new T.Scene(),
@@ -91,7 +92,6 @@ export function view(host, kind, opt, fail) {
     fail();
   };
   let obj,
-    tick,
     raf,
     zoom = 1,
     yaw = -0.15,
