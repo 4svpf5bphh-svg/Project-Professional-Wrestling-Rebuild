@@ -126,7 +126,7 @@ export function arenaBroadcast(show:CompletedShowView){
     const teamName=ctx?.teamNames?.[i];
     if(teamName)team.append(el("b","sd-team-name",teamName));
     for(const person of side){
-     const photo=portrait(person.name,person.personId);
+     const photo=person.personId?portrait(person.name,person.personId):null;
      const initial=el("span","sd-no-portrait",person.name.split(/\s+/).slice(0,2).map(n=>n[0]).join(""));
      if(photo)photo.addEventListener("error",()=>photo.replaceWith(initial),{once:true});
      team.append(el("figure","",photo??initial,el("figcaption","",person.name)));

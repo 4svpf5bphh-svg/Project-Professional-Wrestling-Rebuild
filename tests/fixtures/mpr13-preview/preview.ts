@@ -34,14 +34,14 @@ import "./preview.css";
 
 const base=fixture as unknown as CompletedShowView;
 const scope={worldId:"mpr13-owner-preview",playerId:"fixture-owner"};
-const root=document.querySelector<HTMLElement>("#game")!;
+const root=document.querySelector<HTMLElement>("#fixture-report")!;
 const selector=document.querySelector<HTMLSelectElement>("#presentation")!;
 const variants:readonly {label:string;style:Partial<CompletedShowView>}[]=[
  {label:"Arena Pulse · standard TV",style:{}},
  ...BROADCAST_PACKAGES.map(({label,style})=>({label,style:{broadcastPackage:style}})),
  {label:"Premium Live · standard PPV",style:{bookingClass:"PREMIUM"}},
  ...EVENT_POSTER_SKINS.map(({label,style})=>({label,style:{bookingClass:"PREMIUM" as const,eventPosterStyle:style}})),
- ...(["fit","fill"] as const).map(fit=>({label:"Custom PPV poster · "+fit,style:{
+ ...(["fit","crop"] as const).map(fit=>({label:"Custom PPV poster · "+fit,style:{
   bookingClass:"PREMIUM" as const,eventPosterStyle:"VEGAS_LIGHTS",
   customPoster:{id:"ignition-review-poster",promotionId:"preview",fit},
  }})),
@@ -84,7 +84,7 @@ const wire=()=>{
 const examples:MotionAnnouncement[]=[
  {id:"example-signing",label:"Contract signed",title:"Francesco Akira",description:"PPW\nLimited dates · 13 weeks\n6 dates · $2,000 per appearance",
   artwork:()=>createWrestlerPortrait("Francesco Akira",220,"person-0226")},
- {id:"example-trophy",label:"Achievement unlocked",title:"First Bell",description:"Finish your first certified show. Recorded: 1 show.",
+ {id:"example-trophy",label:"Trophy earned",title:"First Bell",description:"Finish your first certified show. Recorded: 1 show.",
   artwork:()=>historyHero("achievements").querySelector("svg")},
  {id:"example-wire",label:"Breaking news",title:"Oba Femi wins the PPW World Championship",
   description:"Femi pinned Ivar in the main event of Ignition at Grand Hall.",artwork:wire},

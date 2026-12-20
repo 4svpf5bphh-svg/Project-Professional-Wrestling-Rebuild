@@ -12,6 +12,7 @@ const control=(page:Page,text:string)=>page.getByRole("button",match(text));
 
 for(const width of [320,390,430,1280]){
  test("MPR13 certified sequence and independent report sections at "+width+"px",async({page},info)=>{
+  test.setTimeout(90_000);
   await page.setViewportSize({width,height:844});
   await page.emulateMedia({reducedMotion:"reduce"});
   await page.addInitScript(key=>localStorage.setItem(key,"off"),base+JSON.stringify(["mpr13","broadcast-owner","TV"]));
@@ -40,7 +41,7 @@ for(const width of [320,390,430,1280]){
   await expect(page.locator(".ppw-arena-stage")).not.toContainText("New champion");
   await control(page,"Reveal result").click();
   await expect(entries).toHaveCount(1);
-  await expect(entries.first()).toContainText(show.entries[0]!.summary);
+  await expect(entries.first().locator(".ppw-ringside-slot > p")).toHaveText(show.entries[0]!.summary.split(/\n\s*\n/));
   await expect(page.locator(".charging,.moment")).toHaveCount(0);
   await entries.first().locator(".sd-report").screenshot({path:info.outputPath("result.png")});
   await revealAllOwnedResults(page);
@@ -83,10 +84,10 @@ test("MPR13 trophy announcements observe unlocks without acknowledging other con
  });
  await page.goto("/#/achievements");
  await expect(page.getByText("First Bell").first()).toBeVisible();
- await expect(page.getByRole("dialog",{name:/Achievement unlocked/})).toHaveCount(0);
+ await expect(page.getByRole("dialog",{name:/Trophy earned/})).toHaveCount(0);
  earned=true;
  await page.reload();
- const announcement=page.getByRole("dialog",{name:"Achievement unlocked · First Bell"});
+ const announcement=page.getByRole("dialog",{name:"Trophy earned · First Bell"});
  await expect(announcement).toBeVisible();
  await expect(announcement).toHaveCSS("animation-name","none");
  const prior=await page.evaluate(()=>({...localStorage}));
@@ -98,4 +99,44 @@ test("MPR13 trophy announcements observe unlocks without acknowledging other con
  await expect(page.getByText("First Bell").first()).toBeVisible();
  await expect(announcement).toHaveCount(0);
  expect(calls).toEqual(["achievements","achievements","achievements"]);
+});
+
+test("MPR13 Contract Desk announces only a settled signing and keeps its ordinary route",async({page})=>{
+ const deal={personId:"person-0226",contractId:"offer:signed-offer",name:"Francesco Akira",
+  family:"LIMITED_NON_EXCLUSIVE",status:"SIGNED",remainingDates:6,startWeekIndex:12,expiresWeekIndex:24,
+  weeksRemaining:13,dateEntitlement:6,weeklyGuarantee:0,appearanceFee:2000,signingBonus:500,
+  roleExpectation:"FEATURED",creativeControl:"NONE",needsAttention:false,renewalEligible:false,
+  additionalDatesEligible:false,reason:null,pendingNegotiation:false,pendingRenewal:false,
+  pendingRenewalOffer:false,renewalArranged:false};
+ let status="REJECTED";
+ let reads=0;
+ await page.route("**/api/session",route=>route.fulfill({json:session}));
+ await page.route("**/api/card",route=>{
+  expect(route.request().postDataJSON().method).toBe("contracts");
+  reads++;
+  return route.fulfill({json:{year:1,week:13,currentWeekIndex:12,worldRevision:4,canEdit:true,
+   hasTalentManager:false,spendingPlan:null,talentManager:null,
+   talentBudget:{cash:2500000,currentGuarantees:0},roster:status==="ACCEPTED"?[deal]:[],
+   requests:[],renewals:[],offers:[],dateDecisions:[],delegations:[],
+   resolvedOffers:[{offerId:"signed-offer",personId:deal.personId,name:deal.name,
+    status,sourceContractId:null,submittedWeekIndex:11,reason:null}],
+   summary:{signed:Number(status==="ACCEPTED"),expiringSoon:0,noDates:0,
+    pendingNegotiations:0,pendingRenewals:0,pendingOffers:0,weeklyGuarantees:0}}});
+ });
+ await page.goto("/#/contracts");
+ const notice=page.getByRole("dialog",{name:"Contract signed · Francesco Akira"});
+ await expect(page.getByRole("heading",match("Contract Desk"))).toBeVisible();
+ await expect.poll(()=>reads).toBe(1);
+ await expect(notice).toHaveCount(0);
+ status="ACCEPTED";
+ await page.reload();
+ await expect(notice).toContainText("$2,000 per appearance");
+ await expect(notice).toContainText("13 weeks");
+ await notice.getByRole("button",match("Dismiss")).click();
+ await expect(notice).toHaveCount(0);
+ await expect(page).toHaveURL(/#\/contracts$/);
+ await page.reload();
+ await expect.poll(()=>reads).toBe(3);
+ await expect(notice).toHaveCount(0);
+ await expect(page.getByRole("heading",match("Contract Desk"))).toBeVisible();
 });

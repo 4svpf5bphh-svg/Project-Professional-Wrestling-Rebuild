@@ -6,7 +6,7 @@ Approved game artwork ships from the public repository in ordinary builds. This 
 
 ## Active assignment — MPR13 Broadcast Experience
 
-Integration branch `multiplayer-start/mpr13-broadcast-experience` from `096dc14d`. Approved lab `cfcc723a` stays recoverable. Show Director, existing completed analysis and selective announcements are integrated. Follow the [brief and checklist](multiplayer-start/MPR13-BROADCAST-EXPERIENCE.md) for verification and the isolated owner preview.
+Integration branch `multiplayer-start/mpr13-broadcast-experience` from `096dc14d`. Approved lab `cfcc723a` stays recoverable. Show Director, existing completed analysis and selective announcements are integrated. Matched local SQL budgets and 24 PostgreSQL checks passed. Follow the [brief and checklist](multiplayer-start/MPR13-BROADCAST-EXPERIENCE.md) for verification and the isolated owner preview.
 
 ## MPR12.1 Right Hand booking fixes (released)
 

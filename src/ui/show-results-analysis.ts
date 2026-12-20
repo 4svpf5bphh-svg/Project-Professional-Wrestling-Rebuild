@@ -369,7 +369,6 @@ export function mountCompletedContent(root:HTMLElement,show:CompletedShowView,po
  renderDebrief();
  let requestedBrief=false;
  const snapshot=projectPostShowScorecard(show);
- const quick=node("section","sd-night-numbers");
  const quickGrid=node("dl","sd-score-grid");
  const quickFact=(label:string,value:string,detail?:string)=>{
   const cell=node("div","");
@@ -396,14 +395,15 @@ export function mountCompletedContent(root:HTMLElement,show:CompletedShowView,po
    quickFact("PPV buys",audience.ppvBuys.toLocaleString("en-GB"));
   if(snapshot.medical.length)quickFact("Recorded injuries",String(snapshot.medical.length),
    snapshot.medical.map(injury=>injury.name).join(" · "));
-  quick.append(node("h2","","The Night in Numbers"),quickGrid);
  }
  const overview=node("details","ppw-manager-snapshot");
  overview.setAttribute("aria-label","The night in numbers");
  const summary=node("summary","ppw-manager-snapshot-toggle");
  summary.append(node("span","ppw-eyebrow","CERTIFIED / THIS SHOW"),
-  node("h3","",arena?"Segment ratings and event finances":"The night in numbers"),
-  node("span","ppw-manager-snapshot-hint","Ratings, audience, injuries and event finances"));
+  node("h3","","The night in numbers"));
+ if(arena)summary.append(quickGrid);
+ summary.append(node("span","ppw-manager-snapshot-hint",arena?"Segment ratings and event finances":
+  "Ratings, audience, injuries and event finances"));
  overview.append(summary);
  const facts=node("div","ppw-manager-snapshot-grid");
  const fact=(label:string,value:string,detail:string)=>{
@@ -594,7 +594,7 @@ export function mountCompletedContent(root:HTMLElement,show:CompletedShowView,po
  const feed=reactions.length||wrestlerPosts.length?[noise]:[];
  const shareStrip=share.childElementCount?[share]:[];
  const audience=audiencePanel?[audiencePanel]:[];
- if(arena)after.append(quick,overview,management,...crowdSections,...comparison,...staff,...wire,...audience,...feed);
+ if(arena)after.append(overview,management,...crowdSections,...comparison,...staff,...wire,...audience,...feed);
  else after.append(handoffHeading,...shareStrip,management,...audience,overview,
   ...comparison,...staff,...crowdSections,...wire,...feed);
  if(show.bookingClass==="PREMIUM"&&openPress){
