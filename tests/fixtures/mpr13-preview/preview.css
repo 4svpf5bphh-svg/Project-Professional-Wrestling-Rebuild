@@ -1,0 +1,14 @@
+body { margin: 0; }
+.preview-controls {
+  box-sizing: border-box;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 14px;
+  color: #f8fafc;
+  background: #101722;
+  font: 14px/1.4 system-ui,sans-serif;
+}
+.preview-controls h1 { margin: 0; font-size: 20px; }
+.preview-controls label { display: block; }
+.preview-controls :is(select,button) { color: inherit; background: #192330; padding: 9px; min-height: 44px; margin: 4px; max-width: 100%; }
+.preview-controls #motion-examples[hidden] { display: none; }

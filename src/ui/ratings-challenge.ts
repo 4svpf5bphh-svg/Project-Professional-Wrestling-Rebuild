@@ -1,3 +1,6 @@
+import {motionOpportunity,type MotionScope} from "./motion-announcements.js";
+import {promotionBrand} from "./broadcast-identity.js";
+import {createPromotionLogo} from "./promotion-logo.js";
 import {createChoiceDialog} from "./choice-dialog.js";
 import {CHALLENGE_LABELS,CHALLENGE_METRICS,ratingsChallengePreview,type ChallengeMetric} from "../domain/ratings-challenge.js";
 import type {readRatingsChallenges,changeRatingsChallenge} from "../db/ratings-challenges.js";
@@ -5,6 +8,7 @@ import {confirmAction} from "./confirm-action.js";
 
 export type RatingsChallengePort={
  load:()=>ReturnType<typeof readRatingsChallenges>;
+ motionScope?:MotionScope;
  change:(input:Parameters<typeof changeRatingsChallenge>[2])=>ReturnType<typeof changeRatingsChallenge>;
 };
 const node=(tag:string,text:string,className="")=>{
@@ -31,7 +35,8 @@ export function mountRatingsChallenges(port:RatingsChallengePort){
  section.append(heading,messages,controls,archive);
  let pending=false;
  let lastRequest:{key:string;requestId:string}|null=null;
- const refresh=async()=>{
+ const refresh=async(announce=false)=>{
+  const launch=announce?motionOpportunity(port.motionScope):undefined;
   try{
    const view=await port.load();
    if(!section.isConnected)return;
@@ -89,20 +94,28 @@ export function mountRatingsChallenges(port:RatingsChallengePort){
      if(row.status==="SETTLED")card.append(node("p",row.challengerAverage===row.opponentAverage?"Tie":
       (row.challengerAverage!>row.opponentAverage!?row.challenger:row.opponent)+" wins"));
     }
-    if(view.canEdit&&row.status==="INVITED"&&row.opponentId===view.promotionId){
-     for(const [kind,label] of [["ACCEPT","Accept challenge"],["DECLINE","Decline challenge"]] as const)
-      card.append(button(label,()=>void submit({kind,challengeId:row.id,preview:row.preview},row.preview,label)));
-    }
     archive.append(card);
+    if(view.canEdit&&row.status==="INVITED"&&row.opponentId===view.promotionId){
+     const actions=(["ACCEPT","DECLINE"] as const).map(kind=>{
+      const label=kind==="ACCEPT"?"Accept challenge":"Decline challenge";
+      return {label,run:()=>void submit({kind,challengeId:row.id,preview:row.preview},row.preview,label)};
+     });
+     for(const action of actions)card.append(button(action.label,action.run));
+     const currentWeek=(view.year-1)*52+view.week-1;
+     if(launch&&row.startWeek>currentWeek&&view.eligible.some(p=>p.id===row.challengerId)){
+      launch.show(card,{id:"challenge:"+row.id,label:"Promoter challenge",title:row.challenger,
+       description:row.preview,actions,artwork:()=>createPromotionLogo(promotionBrand(row.challenger).key,100)});
+     }
+    }
     }
    }
   }catch(error){
    messages.textContent=error instanceof Error?error.message:"Challenge unavailable.";
-  }
+  }finally{launch?.finish();}
  };
  const load=button("Open challenges",()=>{
   load.remove();
-  void refresh();
+  void refresh(true);
  });
  controls.append(load);
  return section;

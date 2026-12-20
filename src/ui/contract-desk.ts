@@ -1,3 +1,6 @@
+import {motionOpportunity,type MotionScope} from "./motion-announcements.js";
+import {promotionBrand} from "./broadcast-identity.js";
+import {createPromotionLogo} from "./promotion-logo.js";
 import {contractRoleLabel,contractRoleOptions} from "../domain/contract-roles.js";
 import {activeRightHandCharacter,appendRightHand,rightHandContractLead,rightHandLabel} from "./right-hand.js";
 import {legacyArtwork} from "./legacy-artwork.js";
@@ -25,6 +28,7 @@ export type ContractDeskView=Awaited<ReturnType<typeof readContractDesk>>;
 type Mutation={requestId:string;expectedRevision:number};
 export interface ContractDeskPort{
  load():Promise<ContractDeskView>;
+ motionScope?:MotionScope&{promotionName?:string};
  requestDates(input:Mutation&{contractId:string;additionalDates:number;additionalPayment:number}):Promise<unknown>;
  cancelDates(input:Mutation&{dateRequestId:string}):Promise<unknown>;
  renewal(input:Mutation&{contractId:string;delegation?:RenewalDelegation}):Promise<unknown>;
@@ -979,7 +983,9 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
   paint();
  }
  async function load(){
+  const launch=!view&&!focusedPersonId?motionOpportunity(port.motionScope):undefined;
   working=true;render();
+  const loadingHeader=root.firstElementChild;
   try{
    view=await port.load();error="";
    if(!focusApplied&&focusedPersonId){
@@ -991,7 +997,33 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
    focusApplied=true;
   }
   catch(e){error=e instanceof Error?e.message:"Unable to load contract desk";}
-  finally{working=false;render();}
+  finally{
+   working=false;
+   if(!loadingHeader?.isConnected){launch?.cancel();return;}
+   render();
+   const promotion=port.motionScope?.promotionName;
+   const contract=view?.roster.find(row=>row.contractId.startsWith("offer:")&&
+    Math.abs(row.startWeekIndex-view!.currentWeekIndex)<=1&&
+    view!.resolvedOffers.some(offer=>offer.status==="ACCEPTED"&&!offer.sourceContractId&&
+     row.contractId==="offer:"+offer.offerId&&row.personId===offer.personId));
+   if(launch&&contract&&promotion){
+    const terms=[
+     title(contract.family)+" · "+(contract.expiresWeekIndex-contract.startWeekIndex+1)+" weeks",
+     ...(contract.family!=="EXCLUSIVE"?[contract.dateEntitlement+" dates · "+money(contract.appearanceFee)+" per appearance"]:[]),
+     money(contract.weeklyGuarantee)+" weekly guarantee",
+     money(contract.signingBonus)+" signing bonus",
+    ];
+    launch.show(root.firstElementChild as HTMLElement,{id:"signing:"+contract.contractId,label:"Contract signed",
+     title:contract.name,description:[promotion,...terms].join("\n"),artwork:()=>{
+      const art=el("div","ppw-motion-signing-art");
+      const logo=createPromotionLogo(promotionBrand(promotion).key,100);
+      const person=createWrestlerPortrait(contract.name,220,contract.personId);
+      if(logo)art.append(logo);
+      if(person)art.append(person);
+      return art.childElementCount?art:null;
+     }});
+   }else launch?.cancel();
+  }
  }
  void load();
 }

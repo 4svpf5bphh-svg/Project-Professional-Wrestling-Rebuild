@@ -1,0 +1,55 @@
+@font-face {
+  font-family: "PPW Director Anton";
+  src: url("/branding/arena-pulse/fonts/anton.woff2") format("woff2");
+  font-display: swap;
+}
+dialog.ppw-motion-announcement {
+  box-sizing: border-box;
+  width: min(93vw,445px);
+  max-height: calc(100svh - 2rem);
+  padding: 0;
+  border: 1px solid #71d5ff;
+  background: #101923;
+  color: #fff;
+  box-shadow: 0 25px 80px #000c;
+  font: 16px/1.42 system-ui,sans-serif;
+  overflow-wrap: anywhere;
+}
+dialog.ppw-motion-announcement::backdrop { background: #05080edb; }
+dialog.ppw-motion-announcement > div { padding: 1rem; border-top: 4px solid #71d5ff; }
+dialog.ppw-motion-announcement h2 {
+  font: 400 clamp(29px,7vw,42px)/1.12 "PPW Director Anton",Impact,sans-serif;
+  margin: .7rem 0;
+  text-transform: uppercase;
+}
+dialog.ppw-motion-announcement p { color: #d6dfec; white-space: pre-line; }
+dialog.ppw-motion-announcement small {
+  color: #71d5ff;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+}
+dialog.ppw-motion-announcement :is(img,svg) {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: min(35svh,230px);
+  margin: 0 auto 1rem;
+  object-fit: contain;
+}
+dialog.ppw-motion-announcement .ppw-motion-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 1rem; }
+dialog.ppw-motion-announcement button {
+  min-height: 46px;
+  border: 1px solid #ffffff24;
+  border-radius: 7px;
+  padding: 9px 13px;
+  background: #192330;
+  color: #fff;
+  font: 700 14px/1.3 system-ui,sans-serif;
+}
+dialog.ppw-motion-announcement button:focus-visible { outline: 3px solid #ffe793; outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  dialog.ppw-motion-announcement[open] { animation: ppw-bulletin-in .22s ease-out; }
+}
+@keyframes ppw-bulletin-in { from { opacity: .3; transform: translateY(7px); } }

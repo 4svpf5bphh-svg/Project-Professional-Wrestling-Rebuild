@@ -15,7 +15,12 @@ export async function startArena(scope:Page|Locator,capture?:(label:string)=>Pro
  await expect(scene).toBeVisible();
  await expect(entries).toHaveCount(0);
  if(capture){
-  await expect(scene.locator("canvas")).toBeVisible();
+  const entranceShot=scene.getByRole("img",{name:"Entrance stage",exact:true});
+  const ringShot=scene.getByRole("img",{name:"Hard camera view of the full ring",exact:true});
+  await expect(entranceShot).toBeVisible();
+  await expect(ringShot).toBeVisible();
+  await expect(entranceShot).toHaveAttribute("data-painted","true");
+  await expect(ringShot).toHaveAttribute("data-painted","true");
   await capture("arena");
  }
  await button(scope,"Continue").click();

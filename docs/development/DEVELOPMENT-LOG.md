@@ -1,3 +1,7 @@
+## MPR13 · Broadcast Experience integration
+
+Verified released MPR12.1 and the documentation-only lab tip. Ported the approved V3 broadcast presentation to the signed results flow and reused the game’s two arena shots, cosmetic catalogue and completed analysis. Added scoped announcements and an offline owner review fixture. The [brief](multiplayer-start/MPR13-BROADCAST-EXPERIENCE.md) tracks the baseline, source audit, implementation and pending exact-candidate verification.
+
 ## MPR12.1 Right Hand booking fixes — 20 December 2026
 
 Owner feedback after playing MPR12. Booking room and Staff Office now name the Right Hand (Brick or Syble) instead of "AI Head Booker"; the approach choice is labelled in the booking panel, and Staff Office keeps a standing approach for World Lock cards (additive migration 0263). The player's Head Booker varies card shape week to week (a tag match from two undercard singles, or a triple threat) within the existing cast and fee limits; AI promotions unchanged. The Booker's Challenge shows in the booking room and sits above Needs attention on Home. [Brief](multiplayer-start/MPR12-1-RIGHT-HAND-BOOKING.md).

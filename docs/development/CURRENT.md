@@ -4,7 +4,11 @@ The owner consolidated all 235 approved wrestler and Legend overlays into the st
 
 Approved game artwork ships from the public repository in ordinary builds. This applies to future Claude, Codex and Antigravity work. Keep the approved content, accurate credits and licensing status. Do not create a separate private artwork release requirement or remove existing content based on speculative commercial concerns. Bring genuine rights-holder requests to the owner. The release archive and unrelated material are excluded. Player-submitted private portraits keep their existing access rules.
 
-## Active assignment — MPR12.1 Right Hand booking fixes
+## Active assignment — MPR13 Broadcast Experience
+
+Integration branch `multiplayer-start/mpr13-broadcast-experience` from `096dc14d`. Approved lab `cfcc723a` stays recoverable. Show Director, existing completed analysis and selective announcements are integrated. Follow the [brief and checklist](multiplayer-start/MPR13-BROADCAST-EXPERIENCE.md) for verification and the isolated owner preview.
+
+## MPR12.1 Right Hand booking fixes (released)
 
 Owner feedback 20 Dec on the MPR12 release: Head Booker still named "AI Head Booker" in the booking room, cards always tag/singles/singles, approach option hard to find, Booker's Challenge not seen. Fixes stacked on `claude/project-thread-69ve8n` from `main` `6530b8d6` for one owner-approved release. [Brief and checklist](multiplayer-start/MPR12-1-RIGHT-HAND-BOOKING.md). Adds additive migration 0263 (apply to production before merging). Code rollback after release: `dpl_EACb8ih1wK43tCr42z363kFToL9Y`.
 

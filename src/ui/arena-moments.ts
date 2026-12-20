@@ -1,5 +1,4 @@
 import type {ShowResultEntry} from "../db/show-results-view.js"
-import {premiumChampionshipArtworkSource} from "./championship-artwork.js"
 export function el(tag:string,cls="",...children:(string|Node)[]){
  const item=document.createElement(tag); item.className=cls; item.append(...children); return item
 }
@@ -41,7 +40,7 @@ export function meter(entry:ShowResultEntry, first:boolean) {
   const box = el(
     "section",
     "meter",
-    el("div", "reading", el("span", "", "Crowd"), word, number),
+    el("div", "reading", el("div", "", el("div", "sd-kicker", "Crowd response"), word), number),
     rail,
   );
   box.dataset.level = String(r.level);
@@ -71,72 +70,4 @@ export function titleWin(entry:ShowResultEntry) {
     t.winnerName !== t.priorHolderName
     ? t
     : null;
-}
-function belt(t:NonNullable<ReturnType<typeof titleWin>>) {
-  const art = document.createElement("img");
-  art.alt = "";
-  art.src = premiumChampionshipArtworkSource(t.name,t.division??"SINGLES");
-  art.onerror = () => art.replaceWith(el("b", "missing-belt", "★"));
-  return art;
-}
-export function decision(entry:ShowResultEntry, finish:string, head:HTMLElement, first:boolean) {
-  const t = titleWin(entry);
-  const result = el("div", "decision");
-  const winners = entry.matchContext?.winnerNames??[];
-  if (!t) {
-    result.append(
-      el(
-        "strong",
-        "",
-        winners.length
-          ? (winners.length > 1 ? "Winners" : "Winner") +
-              " · " +
-              winners.join(" & ")
-          : "No winner",
-      ),
-      el("span", "", finish),
-    );
-    return result;
-  }
-  const caption = t.division === "TAG" ? "New champions" : "New champion";
-  result.classList.add("title-win");
-  result.append(
-    belt(t),
-    el("div", "", el("small", "", caption), el("strong", "", t.winnerName)),
-    el("span", "", finish),
-  );
-  if (first && !reduced()) {
-    const plate = el("div", "metal", el("div", "", belt(t)));
-    const close = () => {
-      const moveFocus = scene.contains(document.activeElement);
-      clearTimeout(timer);
-      scene.remove();
-      head.classList.remove("celebrating");
-      if (moveFocus)
-        head.parentElement
-          ?.querySelector<HTMLElement>(".ppw-ringside-slot")
-          ?.focus({ preventScroll: true });
-    };
-    const skip = document.createElement("button"); skip.type="button"; skip.textContent="Skip"; skip.onclick=close;
-    const scene = el(
-      "div",
-      "moment",
-      el("span", "title-name", t.name),
-      plate,
-      el(
-        "div",
-        "award-name",
-        el("small", "", caption),
-        el("strong", "", t.winnerName),
-      ),
-      skip,
-    );
-    const timer = setTimeout(close, 3150);
-    scene.onkeydown = (e) => {
-      if (e.key === "Escape") close();
-    };
-    head.classList.add("celebrating");
-    head.append(scene);
-  }
-  return result;
 }

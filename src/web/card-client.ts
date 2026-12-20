@@ -9,6 +9,7 @@ export interface CardSessionScope {
  worldId:string;promotionId:string;showId:string;csrfToken:string;
  /** Browser-only preference scope. Never sent in the card request. */
  playerId?:string;
+ promotionName?:string;
  /** Allows a suspended editor to resume after the same manager signs in again. */
  readCsrfToken?:()=>string|undefined;
  /** Cache-backed projections report their authoritative World snapshot. */
