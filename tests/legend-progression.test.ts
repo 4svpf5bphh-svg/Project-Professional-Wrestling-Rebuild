@@ -11,7 +11,7 @@ test("single-World targets reflect the live Week 21 volume, not fresh Worlds",()
  assert.ok(findLegend("jerry-lynn")!.target!>102);
  assert.ok(findLegend("d-lo-brown")!.target!>123);
  assert.equal(findLegend("taz")!.target,90);
- assert.match(findLegend("taz")!.achievement,/90 certified matches ending by submission/);
+ assert.match(findLegend("taz")!.achievement,/90 matches ending by submission/);
  assert.equal(findLegend("bruno-sammartino")!.target,52);
  assert.equal(pacedWorldLegendTarget("LONGEST_REIGN",52,"IMMORTAL"),52);
  assert.equal(worldLegendAchievement("LONGEST_REIGN",52),

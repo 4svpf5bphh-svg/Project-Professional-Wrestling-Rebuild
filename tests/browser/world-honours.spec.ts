@@ -61,7 +61,7 @@ test("World History is an on-demand accessible iPhone archive for annual honours
  await expect(page).toHaveURL(/#\/hall-of-fame$/);
  await expect(page.getByRole("heading",{name:"The Hall of Fame"})).toBeVisible();
  await expect(page.getByText("CLASS OF 1")).toBeVisible();
- await expect(page.getByText("143 certified matches",{exact:false})).toBeVisible();
+ await expect(page.getByText("143 matches",{exact:false})).toBeVisible();
  await expect(page.getByRole("button",{name:"Watch the Hall of Fame ceremony"})).toHaveCount(1);await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:info.outputPath("hall-of-fame-actual.png"),animations:"disabled"});
  await nav.getByRole("link",{name:"World Moments",exact:true}).click();
  await expect(page).toHaveURL(/#\/world-moments$/);

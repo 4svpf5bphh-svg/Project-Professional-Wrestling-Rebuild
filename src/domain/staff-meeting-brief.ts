@@ -160,7 +160,7 @@ export function staffMeetingBrief(role:StaffRole,f:StaffMeetingFacts,
  case "CREATIVE":
   if(discussion&&context&&(context.programmeId||context.strongMatches>=2)){
    const chapter=context.lastChapterWeek!==null?
-    " The last certified chapter was "+managementWeek(context.lastChapterWeek)+".":"";
+    " The last chapter was "+managementWeek(context.lastChapterWeek)+".":"";
    const direction=context.programmeId?
     ambitious&&nextShow?.premium?"Write a payoff that could carry "+nextShow.name+" once the cast's dates are confirmed.":
      "For "+discussion.personName+": "+(nextShow?"use "+nextShow.name+" for ":"plan ")+
@@ -171,7 +171,7 @@ export function staffMeetingBrief(role:StaffRole,f:StaffMeetingFacts,
      "Try a short character scene that shows what they want. Give it time before committing to a long arc.";
    return {target:"programmes",urgency:nextNeedsCover?"ACTION":"WATCH",conversationId:discussion.conversationId,
     message:discussion.personName+(context.programmeId?
-     " has an active Programme."+chapter:" has been getting a response in certified matches and has no active Programme."),
+     " has an active rivalry."+chapter:" has been getting a response in matches and has no active rivalry."),
     nextStep:nextNeedsCover?"Finish the next beat within the dates already signed, or write it around another available participant.":direction};
   }
   return story.creative?{target:"programmes",urgency:repeated?"ACTION":"WATCH",agendaSubject:"FEATURED_PROGRAMME",

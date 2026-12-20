@@ -61,7 +61,7 @@ export function verifiedCareerForm(
    direction:delta>=.3?"HIGHER":delta<=-.3?"LOWER":"SIMILAR"
   };
  }
- const note=!latest.length?"No certified matches are recorded yet.":
+ const note=!latest.length?"No matches are recorded yet.":
   latest.length<5?"Early form: only "+latest.length+" verified match"+
    (latest.length===1?" is":"es are")+" on record.":
   "These are completed match results, not a change in ability or a prediction.";

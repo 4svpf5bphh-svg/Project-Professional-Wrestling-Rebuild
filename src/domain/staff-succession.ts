@@ -53,6 +53,6 @@ export function retiredStaffCandidate(p:RetiredCareerEvidence,qualifiedWeekIndex
  return {staffId,formerWrestlerId:p.personId,name:p.name,role:choice.role,
   craft:staffCraft,people,reliability,insight:clamp((staffCraft*2+people+reliability)/4),
   weeklySalary:salary,personality:temperament,specialism:choice.specialism,
-  careerNote:p.matches+" certified matches · "+p.wins+" wins · "+
+  careerNote:p.matches+" matches · "+p.wins+" wins · "+
    p.tagMatches+" tag bouts",qualifiedWeekIndex};
 }
