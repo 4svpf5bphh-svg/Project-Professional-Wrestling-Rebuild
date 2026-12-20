@@ -251,7 +251,42 @@ async function motion(w) {
   console.log("passed motion", w);
 }
 
+async function title(w) {
+  const p = await newPage(w);
+  await p.goto(url + "/#title");
+  await p.waitForSelector("#loupe");
+  await fit(p);
+  if (w === 390 || w === 320) await shot(p, "belt" + w);
+  for (const i of [1, 2, 3]) {
+    await p.click('[data-lens="' + i + '"]');
+    await fit(p);
+    if (w === 390 && i === 2) await shot(p, "globe");
+  }
+  const box = await p.locator("#loupe").boundingBox();
+  const offset = () =>
+    p.locator("#loupe img").evaluate((el) => el.style.transform);
+  const start = await offset();
+  await p.mouse.move(box.x + box.width * 0.6, box.y + 80);
+  await p.mouse.down();
+  await p.mouse.move(box.x + box.width * 0.2, box.y + 80, { steps: 5 });
+  await p.mouse.up();
+  assert.notEqual(await offset(), start);
+  await p.focus("#zoom");
+  await p.keyboard.press("Home");
+  assert.equal(await p.inputValue("#zoom"), "1");
+  await p.click(".info");
+  await p.waitForSelector(".findings");
+  await fit(p);
+  await p.click('a[href="archive.html"]');
+  await p.waitForSelector(".hero");
+  assert.equal(await p.locator(".tile").count(), 9);
+  await p.close();
+  console.log("passed belt and archive", w);
+}
+
 try {
+  if (!process.argv[2] || process.argv[2] === "title")
+    for (const width of [390, 320, 430, 1366]) await title(width);
   if (!process.argv[2] || process.argv[2] === "motion")
     for (const width of [390, 320, 430, 1366]) await motion(width);
   if (!process.argv[2] || process.argv[2] === "show") {

@@ -40,3 +40,11 @@ The three original TV films, TV skins, sample PPV art, belt images and
 fictional promotion marks are from PPW. No private upload is used.
 Three.js is MIT licensed. See three-license.txt. The backstage monitors use
 Meridian renders and its font. The lab confers no third-party endorsement.
+
+BROADCAST AND MOTION V2
+The six original PPW opening films, event graphics, studio image of the World
+Championship, office artwork and promotion branding are reused from the PPW
+repository. Arena captures come from PPW's released renderer, credits and
+licences in media/lab/arena-credits.txt. Portraits retain their individual
+credits and licences in media/lab/portraits.html. The sample results, contracts
+and broadcasts are fictional and imply no endorsement or actual participation.

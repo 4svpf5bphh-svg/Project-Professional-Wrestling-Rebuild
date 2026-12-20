@@ -1,3 +1,7 @@
+## Broadcast and Motion V2 · Replace the procedural belt with a tested single-image detail viewer and add research notes
+
+[Isolated lab handover](../../GRAPHICS-LAB-STATUS.md) · No production or calibration changes. Measure cold, repeat and full-show costs, verify fallback cases and complete V2-REPORT.md before the isolated deploy.
+
 ## Broadcast and Motion V2 · Add and test seven interruptible Motion Desk updates in a separate career
 
 [Isolated lab handover](../../GRAPHICS-LAB-STATUS.md) · No production or calibration changes. Check the championship art at native detail, finish optional research and measurement, then verify the standalone deployment.

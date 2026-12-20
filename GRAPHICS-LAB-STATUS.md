@@ -9,7 +9,8 @@ The [original A–J lab](https://github.com/4svpf5bphh-svg/Project-Professional-
 - Validate seven booked slots and seven presentation profiles against released art
 - Deliver sequential Show Director with released openings and an archived V1 lab
 - Add and test seven interruptible Motion Desk updates in a separate career
+- Replace the procedural belt with a tested single-image detail viewer and add research notes
 
 ## Next
 
-Check the championship art at native detail, finish optional research and measurement, then verify the standalone deployment.
+Measure cold, repeat and full-show costs, verify fallback cases and complete V2-REPORT.md before the isolated deploy.

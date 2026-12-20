@@ -388,6 +388,109 @@ function notice(i) {
   }
 }
 
+function showcase() {
+  const studies = [
+    [
+      "Full belt",
+      0.5,
+      0.5,
+      "World Championship",
+      "The curved plate frames a black globe. Follow the laurel branches up to the crown.",
+    ],
+    [
+      "Crown",
+      0.5,
+      0.16,
+      "Crown & scrollwork",
+      "Narrow highlights pick out the raised leaves against a darker, textured field.",
+    ],
+    [
+      "Globe",
+      0.5,
+      0.46,
+      "Central medallion",
+      "Polished continents stand out against the grain between the fine gold lines.",
+    ],
+    [
+      "Side",
+      0.12,
+      0.52,
+      "Side plate",
+      "The globe repeats at a smaller scale. The gold rim catches light where it meets the black strap.",
+    ],
+  ];
+  paint(`<section class="exhibit">
+ <div class="museum">${kicker("Championship showcase")}<h1>World title</h1></div>
+ <div id="loupe">${art("world.webp", "Gold World Championship on black leather")}</div>
+ <div class="presets">${studies.map(([label], i) => `<button data-lens="${i}">${label}</button>`).join("")}</div>
+ <div class="closeup"><label for="zoom">Inspect</label><input id="zoom" min="1" max="2.15" step=".01" value="1" type="range"><output for="zoom"></output></div>
+ <div class="note" aria-live="polite"></div>
+ <p class="caption">Zoom and drag &nbsp; / &nbsp; Single studio image</p>
+ </section>`);
+  const box = $("#loupe"),
+    image = $("#loupe img"),
+    zoom = $("#zoom");
+  image.draggable = false;
+  let x = 0.5,
+    y = 0.5,
+    drag;
+  const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
+  function position() {
+    const z = +zoom.value,
+      edge = 0.5 / z;
+    x = clamp(x, edge, 1 - edge);
+    y = clamp(y, edge, 1 - edge);
+    image.style.transform = `translate(${(0.5 - z * x) * 100}%,${(0.5 - z * y) * 100}%) scale(${z})`;
+    box.classList.toggle("zoomed", z > 1);
+    $("output").textContent = z.toFixed(2) + "×";
+  }
+  function select(i) {
+    const [, px, py, title, description] = studies[i];
+    x = px;
+    y = py;
+    zoom.value = i ? 2.15 : 1;
+    document
+      .querySelectorAll("[data-lens]")
+      .forEach((b, j) => b.setAttribute("aria-pressed", j === i));
+    $(".note").innerHTML = `<h2>${title}</h2><p>${description}</p>`;
+    position();
+  }
+  document
+    .querySelectorAll("[data-lens]")
+    .forEach((b, i) => (b.onclick = () => select(i)));
+  zoom.oninput = () => {
+    if (+zoom.value === 1) select(0);
+    else position();
+  };
+  box.onpointerdown = (e) => {
+    if (!e.isPrimary || +zoom.value === 1) return;
+    box.setPointerCapture(e.pointerId);
+    drag = [x, y, e.clientX, e.clientY, e.pointerId];
+  };
+  box.onpointermove = (e) => {
+    if (!drag || drag[4] !== e.pointerId) return;
+    x = drag[0] - (e.clientX - drag[2]) / (box.clientWidth * zoom.value);
+    y = drag[1] - (e.clientY - drag[3]) / (box.clientHeight * zoom.value);
+    position();
+  };
+  box.onlostpointercapture = () => {
+    drag = null;
+  };
+  select(0);
+}
+function research() {
+  const docs =
+    "https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/blob/experiments/arena-pulse-visual-lab/experiments/arena-pulse-visual-lab/";
+  paint(`<article class="story findings">${kicker("Broadcast & motion · V2")}<h1>Research notes</h1>
+ <p>Ignition uses one seven-segment fixture. Compare the standard broadcast with three TV packages and three PPV examples. Change identity in Broadcast settings during a show to keep the same place.</p>
+ ${details("Results and ownership", "<p>The card is fixed before playback. Stars, angle execution, crowd response and the recorded championship decision come from separate fields. No outcome is generated here.</p><p>The lab simulates already eligible views. PPW should keep checking ownership and series eligibility on the server. Custom art stays private. Opening preferences are local and separate for TV and PPV.</p>")}
+ ${details("Motion and mobile", "<p>Motion Desk uses a separate Crown Wrestling career. Open any update to replay its effect. Use the device’s reduced-motion setting to remove transitions. Inbox actions never submit a challenge, sign a wrestler or grant points.</p><p>Chromium emulation covers 320, 390 and 430 px. Physical iPhone Safari, heat and battery use remain untested.</p>")}
+ ${details("Belt and environment", "<p>The 720 × 480 PPW World plate is a single approved image. The detail viewer has no 3D engine. Further angles need a cleared model or matched product images.</p><p>The Cloud proxy denied the external asset-library requests before origin contact. Four CPU cores and 16 GiB of memory are available, with no hardware GPU. Existing offline Blender work remains recoverable.</p>")}
+ <div class="links"><a href="${docs}V2-REPORT.md">Performance and integration ›</a><a href="${docs}ENVIRONMENT.md">Asset access and owner options ›</a>
+ <a href="media/lab/arena-credits.txt">Arena sources and licences ›</a>
+ <a href="archive.html">Previous lab archive ›</a></div></article>`);
+}
+
 function route() {
   section =
     { D: "show", J: "motion", C: "title" }[location.hash.slice(1)] ||
@@ -411,12 +514,8 @@ function route() {
       title: "Championship Showcase",
     }[section] || "Show Director") + " · PPW";
   if (section === "motion") return desk();
-  if (section === "research") {
-    paint(
-      '<article class="story"><h1>Research</h1><p>Seven fixed segments. Broadcast identity changes only the presentation. No player account or live results.</p><a href="archive.html">Earlier experiments ↗</a></article>',
-    );
-    return;
-  }
+  if (section === "title") return showcase();
+  if (section === "research") return research();
   director();
 }
 window.addEventListener("hashchange", route);
