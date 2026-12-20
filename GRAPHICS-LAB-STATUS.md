@@ -8,6 +8,8 @@ Work in [the lab](experiments/arena-pulse-visual-lab/). Meridian baseline a46bcd
 
 - Preserve the full brief and Meridian recovery references
 
+- Build and inspect C with three modular metal finishes and a static fallback
+
 ## Next
 
-Inspect released media, then build C, D and B, followed by A and E–J, measurement, assessment and standalone delivery.
+See experiments/arena-pulse-visual-lab/BUILD.md. C tested at 390 px in Chromium, back remains plain. Next D and E, B, A, F–J, selector, measurements and standalone deployment.

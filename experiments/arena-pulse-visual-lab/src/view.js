@@ -1,0 +1,171 @@
+import * as T from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { belt } from "./belt.js";
+
+export function texture(w, h, draw) {
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  draw(c.getContext("2d"), w, h);
+  const map = new T.CanvasTexture(c);
+  map.colorSpace = T.SRGBColorSpace;
+  map.anisotropy = 4;
+  return map;
+}
+export function mesh(parent, geo, mat, x = 0, y = 0, z = 0) {
+  const o = new T.Mesh(geo, mat);
+  o.position.set(x, y, z);
+  parent.add(o);
+  return o;
+}
+export const metal = (color, r = 0.28, m = 0.87, opts = {}) =>
+  new T.MeshStandardMaterial({ color, metalness: m, roughness: r, ...opts });
+export const box = (p, m, x, y, z, w, h, d) =>
+  mesh(p, new T.BoxGeometry(w, h, d), m, x, y, z);
+export function batch(root) {
+  const sets = new Map();
+  root.updateMatrixWorld();
+  root.traverse((o) => {
+    if (o.isMesh && !o.userData.keep) {
+      const g = o.geometry.clone().applyMatrix4(o.matrixWorld);
+      if (!sets.has(o.material)) sets.set(o.material, []);
+      sets.get(o.material).push(g.index ? g.toNonIndexed() : g);
+    }
+  });
+  const group = new T.Group();
+  for (const [mat, list] of sets) mesh(group, mergeGeometries(list), mat);
+  return group;
+}
+function studio() {
+  const env = texture(1024, 512, (c, w, h) => {
+    c.fillStyle = "#10121b";
+    c.fillRect(0, 0, w, h);
+    for (let [x, y, a, b, color] of [
+      [0, 145, 1024, 125, "#454751"],
+      [0, 332, 1024, 124, "#2c2220"],
+      [100, 60, 252, 142, "#fff6dc"],
+      [390, 85, 26, 290, "white"],
+      [607, 134, 110, 170, "#a4bfff"],
+      [740, 65, 66, 165, "white"],
+      [829, 226, 24, 211, "#ffd199"],
+      [860, 153, 180, 38, "#fffafa"],
+      [60, 260, 230, 19, "white"],
+      [330, 365, 174, 24, "#fff2cc"],
+    ]) {
+      c.fillStyle = color;
+      c.fillRect(x, y, a, b);
+    }
+  });
+  env.mapping = T.EquirectangularReflectionMapping;
+  return env;
+}
+export function view(host, kind, opt, fail) {
+  const r = new T.WebGLRenderer({
+    alpha: true,
+    antialias: true,
+    powerPreference: "low-power",
+    preserveDrawingBuffer: true,
+  });
+  const el = r.domElement,
+    scene = new T.Scene(),
+    cam = new T.PerspectiveCamera(33, 1, 0.05, 100);
+  const light = new T.DirectionalLight(0xfff0ce, 2.2);
+  scene.add(light, new T.HemisphereLight(0xffecdc, 0x7481bf, 0.66));
+  scene.environment = studio();
+  scene.environmentIntensity = 1.9;
+  r.toneMapping = T.ACESFilmicToneMapping;
+  r.toneMappingExposure = 1.14;
+  host.append(el);
+  el.onwebglcontextlost = fail;
+  let obj,
+    tick,
+    raf,
+    zoom = 1,
+    yaw = -0.15,
+    pitch = 0.14,
+    key = 2,
+    alive = true,
+    disposed = false;
+  function clear() {
+    if (!obj) return;
+    const maps = new Set();
+    obj.traverse((o) => {
+      if (o.isMesh) {
+        o.geometry.dispose();
+        for (const v of Object.values(o.material))
+          if (v?.isTexture) maps.add(v);
+        o.material.dispose();
+      }
+    });
+    maps.forEach((t) => t.dispose());
+    scene.remove(obj);
+  }
+  function draw() {
+    if (!alive) return;
+    obj.rotation.set(pitch, yaw, kind === "C" ? -0.075 : 0, "YXZ");
+    cam.position.z = Math.max(5.9, 9.35 / cam.aspect) / zoom;
+    light.position.set(key, 2.1, 4);
+    scene.environmentRotation.y = key * 0.38;
+    r.render(scene, cam);
+    host.dataset.calls = r.info.render.calls;
+    host.dataset.tris = r.info.render.triangles;
+  }
+  function resize() {
+    const w = host.clientWidth,
+      h = host.clientHeight;
+    if (w && h) {
+      cam.aspect = w / h;
+      cam.updateProjectionMatrix();
+      r.setPixelRatio(Math.min(devicePixelRatio, 2, 1536 / w));
+      r.setSize(w, h);
+      draw();
+    }
+  }
+  function update(values) {
+    clear();
+    obj = belt(values);
+    scene.add(obj);
+    resize();
+  }
+  update(opt);
+  const ro = new ResizeObserver(resize);
+  ro.observe(host);
+  el.onpointerdown = (e) => {
+    el.setPointerCapture(e.pointerId);
+    let x = e.clientX,
+      y = e.clientY;
+    el.onpointermove = (ev) => {
+      if (!el.hasPointerCapture(ev.pointerId)) return;
+      yaw += (ev.clientX - x) * 0.012;
+      pitch = T.MathUtils.clamp(pitch + (ev.clientY - y) * 0.01, -1.3, 1.3);
+      x = ev.clientX;
+      y = ev.clientY;
+      draw();
+    };
+  };
+  return {
+    update,
+    control: (z, k, reset) => {
+      zoom = z;
+      key = k;
+      if (reset) {
+        yaw = -0.15;
+        pitch = 0.14;
+      }
+      draw();
+    },
+    dispose() {
+      if (disposed) return;
+      disposed = true;
+      alive = false;
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      clear();
+      scene.environment.dispose();
+      r.dispose();
+      el.onwebglcontextlost = null;
+      r.forceContextLoss();
+      el.remove();
+    },
+  };
+}

@@ -1,3 +1,7 @@
+## Isolated graphics lab · Build and inspect C with three modular metal finishes and a static fallback
+
+[Checkpoint and active checklist](../../GRAPHICS-LAB-STATUS.md) · No game, calibration or production changes. See experiments/arena-pulse-visual-lab/BUILD.md. C tested at 390 px in Chromium, back remains plain. Next D and E, B, A, F–J, selector, measurements and standalone deployment.
+
 ## Isolated graphics lab · Preserve the full brief and Meridian recovery references
 
 [Checkpoint and active checklist](../../GRAPHICS-LAB-STATUS.md) · No game, calibration or production changes. Inspect released media, then build C, D and B, followed by A and E–J, measurement, assessment and standalone delivery.

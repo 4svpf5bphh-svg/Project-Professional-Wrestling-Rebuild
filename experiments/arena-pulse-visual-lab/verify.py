@@ -45,7 +45,7 @@ def until(page, expr):
 
 
 def load(page):
-    page.goto(URL)
+    page.goto(URL+"/meridian.html")
     until(page, 'document.querySelectorAll(".shot").length===7')
     page.evaluate("document.fonts.ready")
     page.evaluate("Promise.all([...document.images].map(x=>x.decode()))")

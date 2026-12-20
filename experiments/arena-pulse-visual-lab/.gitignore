@@ -6,3 +6,6 @@
 /studio/blank/
 *.blend1
 __pycache__/
+
+/node_modules/
+/.build/
