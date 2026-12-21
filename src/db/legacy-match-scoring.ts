@@ -104,7 +104,7 @@ export async function previewArchivedShowMatchScoresInTransaction(
       event_importance:number|null;injury_rate_multiplier:string|number|null;
       tier:ShowTier;staff_grace_until_week_index:number|null;current_broadcast_valuation:boolean;network_day:number|null;offer_code:string|null;legacy_tv:boolean;programme_name:string|null;
       media_reach:number|null;alignment_history_loaded:boolean;programme_history_loaded:boolean;
-      dirty_finish_history_loaded:boolean;linked_programme_matches:boolean;
+      dirty_finish_history_loaded:boolean;linked_programme_matches:boolean;rivalry_slot_ids:string[];
       audience_profile:AudienceProfile|null;house_style?:HouseStyleTransition|null; booking_philosophy?:Philosophy|null;
       show_staff:{staffId:string;role:StaffRole;roleSlot:number;alumnus:unknown}[];
       recent_staff_vacancies:{role:StaffRole;roleSlot:number;endedWeekIndex:number}[]}>(
@@ -141,7 +141,11 @@ export async function previewArchivedShowMatchScoresInTransaction(
           EXISTS(SELECT 1 FROM ppw_programme_match_activities a
             WHERE a.world_id=d.world_id AND a.draft_id=d.draft_id
               AND a.promotion_id=d.promotion_id AND a.kind='MATCH')
-          AS linked_programme_matches
+          AS linked_programme_matches,
+          ARRAY(SELECT DISTINCT a.slot_id FROM ppw_programme_match_activities a
+           JOIN ppw_programmes rivalry USING(world_id,promotion_id,programme_id)
+           WHERE (a.world_id,a.promotion_id,a.draft_id)=(d.world_id,d.promotion_id,d.draft_id)
+            AND rivalry.status='ACTIVE' AND rivalry.programme_format='RIVALRY') AS rivalry_slot_ids
         FROM ppw_booking_drafts d
         JOIN ppw_worlds w ON w.world_id=d.world_id
           AND w.year=d.year AND w.week=d.week AND w.phase='RESOLVING'
@@ -931,7 +935,7 @@ export async function previewArchivedShowMatchScoresInTransaction(
      veteranMatches:new Set(includeMatchBeats?layouts.flatMap((layout,i)=>
       layout.participants.some(({personId})=>["VETERAN","SPECIAL_ATTRACTION"]
        .includes(interfererProfiles.get(personId)?.career_stage??""))?[matches[i]!.slot_id]:[]):[]),
-     audienceProfile,audienceMatches,
+     audienceProfile,audienceMatches,rivalrySlotIds:show.rivalry_slot_ids,
      ratingContext:pacingCard.map((match,i)=>({
       intent:match.intent,prestige:matches[i]!.title_prestige??0,
       earnedBuildHeat:earnedBuildHeat.get(match.matchId)??0,

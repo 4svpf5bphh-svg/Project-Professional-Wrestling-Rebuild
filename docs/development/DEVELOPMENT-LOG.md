@@ -1,3 +1,7 @@
+## MPR14 M4 rivalry load and wrestler stakes
+
+The Rivalry Desk and selected Right Hand advise a lighter schedule when four or more rivalries are active. Crowded cards carry a small overall crowd penalty. Contracted wrestlers react to hot and sustained cold rivalries in weekly morale, and the decisive winner of a payoff can earn the existing finale momentum award. The PR #215 save upgrade rehearsal passed through migration 0271.
+
 ## MPR14 M3.9 story Blueprints
 
 The Return, Mystery Attacker, Number One Contender, Loser Leaves Town, Last Stand and Respect Earned now appear in the Rivalry Desk and Booking Room. The signed fixture saves and reopens all 105 beats. See the [MPR14 handover](multiplayer-start/MPR14-HANDOVER.md#test-results).

@@ -7,11 +7,11 @@ Living handover for [MPR14 — Top-tier rivalry system](MPR14-RIVALRY-SYSTEM.md)
 - Branch `multiplayer-start/mpr14-rivalry-system`
 - Base `3d3fd8cd559cd993351b5639573e7effdd94b832`, the merge of PR #215 to `main`
 - Draft [PR #216](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/216) targets `main`. The published branch tip is the head SHA on the draft PR and can be verified with `git ls-remote origin refs/heads/multiplayer-start/mpr14-rivalry-system`.
-- M0 and M1 are complete. M2 is complete. M3 is complete. The 22 Blueprints offer 105 bookable beats. M4 and M5 are pending.
+- M0 and M1 are complete. M2 is complete. M3 is complete. The 22 Blueprints offer 105 bookable beats. M4 is complete. M5 integration proof is in progress.
 
 ## Next step
 
-Implement M4 (R13). Add soft Rivalry Desk and Right Hand guidance above three active rivalries, a mild show crowd adjustment from four delivered rivalry chapters, and bounded morale and payoff momentum effects. Verify the existing career and World rollover paths before M5.
+Finish M5. Run the 20-week mixed human and AI booking sweep, exercise the signed mobile journeys at 320, 390 and 430 px, capture the changed screens and owner test script, and confirm both hosted jobs are green on the PR head. The 0263 save upgrade rehearsal has passed.
 
 ## Done
 
@@ -49,10 +49,11 @@ Implement M4 (R13). Add soft Rivalry Desk and Right Hand guidance above three ac
 | M3 Higher Stakes | `MPR14 M3.8: add higher-stakes singles stipulations (Loser Leaves Town, Career on the Line, Mask vs Mask, Hair vs Hair)` | Added migration `0271_rivalry_higher_stakes.sql` (`ppw_rivalry_exiles`, `ppw_wrestler_stake_outcomes`) and unified `matchStakes` on one-on-one singles matches. Enforces exclusive-contract, loan/guest, multiplayer other-human protection, uncontested-title, veteran-only + explicit confirmation (Career on the Line), and masked-only (Mask vs Mask) guards in `saveCardEditor`. Settles 12-week promotion exile (blocking matches/angles except `SURPRISE_RETURN` with a `-4` early-return crowd penalty), permanent in-ring retirement + staff-alumni eligibility, permanent unmasking, and presentation-only hair loss across Results, Ringside, Reaction Wire, Hot Tag, World News and Booking Room. Head Booker and autonomous AI respect active exiles. |
 | M3 Mask vs Mask correction | `MPR14: preserve gimmicks after unmasking` | The signed PostgreSQL case verifies that a masked monster keeps their portable gimmick and persona. The recorded unmasking still prevents rebooking the mask stipulation. |
 | M3.9 new Blueprints | `MPR14 M3.9: add six story Blueprints using the new beats` | The Return, Mystery Attacker, Number One Contender, Loser Leaves Town, Last Stand and Respect Earned are manager-started. Stake-specific progress requires the actual booked stakes. The return and reveal require certified evidence. Handshakes can prefill an earlier bout featuring the two cast members. |
+| M4 load and wrestler effects | `MPR14 M4: pace rivalry cards and settle wrestler stakes` | Above three active rivalries the Rivalry Desk and selected Right Hand offer soft guidance. Four or more delivered linked chapters lower the overall crowd score by one to three points. Hot chapters and sustained cold, idle rivalries change contracted participants’ morale by one point at weekly rollover. Decisive payoff winners use the existing once-per-week finale momentum award. |
 
 ## In progress
 
-M4 (Feud load + wrestler stakes) is next, followed by M5 (Integration proof). An authored finale can still close the rivalry early. The Blueprint payoff beat earns credit only after a Build beat.
+M5 verification is in progress. An authored finale can still close the rivalry early. The Blueprint payoff beat earns credit only after a Build beat.
 
 ### AI booking and human-only options
 
@@ -97,7 +98,7 @@ Both Blueprint entry points share `startBlueprintBeatBooking`. It prefills an an
 
 - `0264_blueprint_beat_impact.sql` adds a nullable award size to existing completed Blueprint rewards. Original reward rows retain their existing values.
 - `0265_rivalry_match_progress.sql` records whether a certified match continued its story. Existing activity defaults to false.
-- `0266_rivalry_follow_ups.sql` adds an optional same-promotion link to the completed source rivalry.
+- `0266_rivalry_follow_ups.sql` adds an optional same-promotion link to the completed source rivalry. The constraint is guarded for the hosted double-application rehearsal.
 - `0267_rivalry_blueprint_changes.sql` adds a control-tenure-scoped record of Blueprint switches.
 - `0268_rivalry_go_home_faceoffs.sql` records whether a certified rivalry chapter was the go-home face-off.
 - `0269_rivalry_mystery_attackers.sql` stores mystery attackers privately per promotion and records when a certified reveal settles the mystery.
@@ -141,6 +142,7 @@ Both Blueprint entry points share `startBlueprintBeatBooking`. It prefills an an
 | 2026-12-21 | Promo catalogue correction | Hosted run started | 1,817 passed and 346 database-dependent skips | — | — | All five legacy angle catalogue tests pass. |
 | 2026-12-21 | Mask vs Mask correction | — | — | 1 focused signed case passed | — | Checks the preserved masked-monster gimmick and persona, permanent unmasking and continued booking guard. |
 | 2026-12-21 | M3.9 | Passed | 198 passed | 8 passed | 19 Chromium journeys | The signed fixture saves and reopens all 105 beats. The staged release build and approved artwork checks passed. The hosted PostgreSQL migration loop now includes 0270 and 0271. |
+| 2026-12-21 | M4 and old-save rehearsal | Passed | 31 targeted domain and PostgreSQL tests passed | Right Hand and morale assertion rerun passed | 5 Chromium journeys at 320, 390 and 430 px | Rivalry Desk stays within seven reads. PR #215 code created a signed human rivalry with a saved Blueprint, a linked card and a seeded AI rivalry at schema 0263. After applying 0264–0271 twice, the current code reopened the old save and published a World week with certified activity for both existing rivalries. |
 
 ## Open questions for the owner or Claude
 

@@ -1,6 +1,7 @@
 import {storyRecordSql} from "./story-commitments.js";
 import type {StoryRecord} from "../domain/story-commitment.js";
-import {rightHandColumn,rightHandView,type RightHandRow} from "./right-hand.js";
+import {rivalryLoadAdvice} from "../domain/right-hand.js";
+import {rightHandColumn,rightHandBrief,type RightHandRow} from "./right-hand.js";
 import {weekDateRangeSql} from "./week-date-sql.js";
 /** Canonical programme lifecycle from the original PPW, adapted to row-scoped
  * Neon access. A programme belongs to one promotion, not the whole roster.
@@ -477,7 +478,15 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
       matchType:a.match_type,permittedOutcome:a.permitted_outcome}))
    };
   });
-  return {...rightHandView(auth.right_hand),year:auth.year,week:auth.week,worldRevision:Number(auth.revision),
+  const activeRivalries=programmesView.filter(p=>p.status==="ACTIVE"&&p.programmeFormat==="RIVALRY");
+  const rightHand=auth.right_hand?rightHandBrief({...auth.right_hand,continuity:null}):null;
+  if(rightHand&&activeRivalries.length){
+   const target=rightHand.items.find(item=>activeRivalries.some(p=>p.programmeId===item.id))?.id??
+    activeRivalries[0]!.programmeId;
+   const advice=rivalryLoadAdvice(activeRivalries.length,target,rightHand.character);
+   if(advice)rightHand.items=[advice,...rightHand.items.filter(item=>item.id!==target)];
+  }
+  return {...(rightHand?.items.length?{rightHand}:{}),year:auth.year,week:auth.week,worldRevision:Number(auth.revision),
    canEdit:auth.booking_open,programmes:programmesView,
    championships:championships.map(c=>({
     championshipId:c.championship_id,name:c.name,division:c.division})),

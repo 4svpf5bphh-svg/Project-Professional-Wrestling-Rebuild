@@ -284,8 +284,14 @@ export async function settleCompletedProgrammeHistory(
   const earned=record.crowd_response>=67&&record.impact>=63&&
    new Set(build.map(row=>row.week_index)).size>=2&&new Set(build.map(row=>row.signature)).size>=2;
   const featured=(payload as {actorIds?:string[]}).actorIds;
-  const rewarded=earned?(link.kind==="MATCH"?readCardParticipants(payload).map(person=>person.personId):
+  const featuredPeople=earned?(link.kind==="MATCH"?readCardParticipants(payload).map(person=>person.personId):
    featured??[]):[];
+  const match=resolvedMatches.get(link.slot_id);
+  const winners=match?readCanonicalMatchLayout(payload).sides.find(side=>
+   side.sideId===match.actualWinnerSide)?.participants.map(person=>person.personId)??[]:[];
+  // A decisive winner can earn the existing finale momentum award without an
+  // earned-build bonus. A wrestler can only receive one such award per week.
+  const rewarded=[...new Set([...featuredPeople,...winners])];
   return [{programme_id:link.programme_id,show_id:input.showId,
    slot_id:link.slot_id,payoff:link.finale_payoff,week_index:index,
    crowd_response:record.crowd_response,winner_side:record.winner_side,rewarded,
@@ -324,6 +330,7 @@ export async function settleCompletedProgrammeHistory(
       AND e.event_type='PROGRAMME_FINALE_DELIVERED' AND e.payload->'breakout' ? person.person_id
     ) THEN 2.4 ELSE 1.2 END)
    WHERE person.world_id=$1 AND person.person_id=ANY($2::text[]) AND person.momentum IS NOT NULL
+    AND person.status<>'RETIRED'
     AND NOT EXISTS(SELECT FROM ppw_ledger_events e WHERE e.world_id=$1 AND e.year=$3 AND e.week=$4
      AND e.event_type='PROGRAMME_FINALE_DELIVERED' AND e.payload->'rewarded' ? person.person_id)
   `,[input.worldId,rewarded,input.year,input.week,breakout,index]);

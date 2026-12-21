@@ -219,6 +219,7 @@ test("a booked programme finale cannot close a feud until its exact angle happen
    matches:[{matchId:"decider",position:0,crowdResponse:86,
     actualFinish:"CLEAN_PIN",actualWinnerSide:"A"}],segments:[]};
   const certifiedMatch=await withWorldTransaction(db.pool,async tx=>{
+   await tx.query("UPDATE ppw_people SET momentum=50 WHERE world_id=$1",[worldId]);
    await tx.query("UPDATE ppw_booking_drafts SET status='SUBMITTED'"+
     " WHERE world_id=$1 AND draft_id='final-match-show'",[worldId]);
    await tx.query("INSERT INTO ppw_completed_shows("+
@@ -232,6 +233,10 @@ test("a booked programme finale cannot close a feud until its exact angle happen
     matches:[{slotId:"decider",executionQuality:81}]},matchReceipt);
   });
   assert.deepEqual(certifiedMatch,{recorded:1,programmes:1});
+  assert.deepEqual(await withWorldTransaction(db.pool,tx=>tx.query(
+   "SELECT name,momentum FROM ppw_people WHERE world_id=$1 ORDER BY name",[worldId])),[
+   {name:"Alice",momentum:51.2},{name:"Bob",momentum:50},
+  ]);
   const postMatch=await readProgrammeWorkspace(db.pool,scope);
   const secondHistory=postMatch.programmes.find(x=>x.programmeId===newProgramme)!;
   assert.equal(secondHistory.status,"COMPLETED");

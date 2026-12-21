@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {evaluateProgrammeSignals,programmeHeatBand,programmeHeatBrief,PROGRAMME_HEAT_BANDS} from "../src/domain/programme-signals.js";
+import {evaluateProgrammeSignals,programmeHeatBand,programmeHeatBrief,PROGRAMME_HEAT_BANDS,weeklyRivalryMorale} from "../src/domain/programme-signals.js";
 const a=(weekIndex:number,signature="SEGMENT:a|b",impact=80)=>({
  programmeId:"feud",weekIndex,signature,impact});
 test("the public heat bands and the payoff gate use the shared cutoffs",()=>{
@@ -56,4 +56,15 @@ test("six distinct weekly chapters build heat without weekly presence becoming r
  assert.equal(fresh.repetition,0);
  assert.ok(stale.repetition>=40);
  assert.ok(fresh.heat!-stale.heat!>=10);
+});
+
+test("weekly rivalry morale requires fresh heat or a sustained cold spell",()=>{
+ const signal=(heat:number|null,latestActivityAgeWeeks:number|null)=>({
+  heat,latestActivityAgeWeeks,repetition:0,recentActivityCount:0});
+ assert.equal(weeklyRivalryMorale(signal(null,null)),0);
+ assert.equal(weeklyRivalryMorale(signal(58,0)),1);
+ assert.equal(weeklyRivalryMorale(signal(58,1)),0);
+ assert.equal(weeklyRivalryMorale(signal(39,3)),0);
+ assert.equal(weeklyRivalryMorale(signal(39,4)),-1);
+ assert.equal(weeklyRivalryMorale(signal(39,null)),-1);
 });

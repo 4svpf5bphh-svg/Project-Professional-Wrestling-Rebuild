@@ -1,6 +1,6 @@
 import {storySummary} from "../domain/story-commitment.js";
 import {activeRightHandCharacter,appendRightHand,rightHandLabel} from "./right-hand.js";
-import {programmeHeatBand,programmeHeatBrief} from "../domain/programme-signals.js";
+import {programmeHeatBand,programmeHeatBrief,RIVALRY_LOAD_GUIDANCE_LIMIT} from "../domain/programme-signals.js";
 import {createChoiceDialog} from "./choice-dialog.js";
 import {activateWorkspaceRoot} from "./workspace-root.js";
 /** Mobile PPW feud desk. Uses server-validated original programme sides.
@@ -256,10 +256,13 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
   const active=view.programmes.filter(p=>p.status==="ACTIVE");
   if(!selectedArchiveId){const tabs=element("nav","ppw-v22-programme-tabs");tabs.setAttribute("aria-label","Rivalry status");for(const [key,label] of [["ACTIVE","Active"],["COMPLETED","Completed"],["ALL","All"]] as const){const b=button(label,()=>{archiveView=key==="COMPLETED";showAllProgrammes=key==="ALL";selectedArchiveId=null;render();},working);b.setAttribute("aria-pressed",String(key===(archiveView?"COMPLETED":showAllProgrammes?"ALL":"ACTIVE")));tabs.append(b);}root.append(tabs);}
   if(!archiveView&&!selectedArchiveId){
+   if(active.filter(p=>storyKind(p)==="RIVALRY").length>RIVALRY_LOAD_GUIDANCE_LIMIT)
+    root.append(element("p","ppw-alert","Your rivalries are sharing a crowded schedule. Advance a few at a time so each chapter has room to land."));
    const rules=element("details","ppw-rivalry-rules");
    rules.append(element("summary","","How rivalries work"),
     element("p","","Aired matches and angles build heat. Fresh chapters that land with the crowd keep the rivalry moving. Repetition and time off cool it."),
-    element("p","","Give the crowd strong, distinct chapters across at least two show weeks to earn a payoff. Choose the match or angle that settles it."));
+    element("p","","Give the crowd strong, distinct chapters across at least two show weeks to earn a payoff. Choose the match or angle that settles it."),
+    element("p","","Four or more rivalry chapters on one card can wear the crowd out. A hot chapter lifts the wrestlers’ morale. A cold rivalry left idle for weeks can bring it down."));
    root.append(rules);
   }
   // A dossier route selects the wrestler's real feud, including team

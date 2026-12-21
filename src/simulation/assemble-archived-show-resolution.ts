@@ -1,3 +1,4 @@
+import {crowdedRivalryCardPenalty} from "../domain/programme-signals.js";
 import {matchStoryContinues} from "../domain/match-story-intent.js";
 import {resolveAfterBell} from "../domain/booking-psychology.js";
 /** Whole-show assembly from DB-backed match projections and canonical,
@@ -161,10 +162,14 @@ export function assembleArchivedShowResolution(
   const response=responseByPosition.get(slot.position);
   return response?{...slot,crowdResponse:response.crowd,audienceReaction:response.response}:slot;
  };
+ const rivalrySlots=new Set(projection.rivalrySlotIds);
+ const chapters=matches.filter(m=>rivalrySlots.has(m.receipt.matchId)).length+
+  scoredSegments.filter(scene=>scene.outcome==="HAPPENS"&&rivalrySlots.has(scene.slotId)).length;
+ const crowdPenalty=crowdedRivalryCardPenalty(chapters);
  const receipt=validateCompletedShowReceipt({
   worldId:projection.worldId,promotionId:projection.promotionId,
   showId:projection.showId,year:projection.year,week:projection.week,
-  resolutionId,crowdResponse:clamp(Math.round((weighted/total+boost)*10)/10,0,100),
+  resolutionId,crowdResponse:clamp(Math.round((weighted/total+boost-crowdPenalty)*10)/10,0,100),
   matches:matches.map(m=>withReaction(m.receipt)),
   segments:scoredSegments.map(s=>withReaction({slotId:s.slotId,position:s.position,
    kind:kinds.get(s.slotId)!,outcome:s.outcome,

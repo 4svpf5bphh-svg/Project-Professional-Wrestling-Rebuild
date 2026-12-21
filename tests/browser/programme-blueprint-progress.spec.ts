@@ -1,6 +1,6 @@
 import {test,expect} from "@playwright/test";
 
-for(const width of [320,390]){
+for(const width of [320,390,430]){
  test("certified and booked Story Blueprint beats guide real actions at "+width+"px",async({page})=>{
   await page.setViewportSize({width,height:844});
   const session={worldId:"world",playerId:"booker",csrfToken:"csrf",
@@ -55,7 +55,9 @@ for(const width of [320,390]){
    const p=r.request().postDataJSON() as {method:string;showId?:string};
    calls.push(p.method);
    if(p.method==="programmes")return r.fulfill({json:{
-    year:1,week:6,worldRevision:8,canEdit:true,programmes:[programme],
+    year:1,week:6,worldRevision:8,canEdit:true,programmes:width===430?
+     [programme,...Array.from({length:3},(_,i)=>({...programme,programmeId:"other-"+i,
+      sideA:[{kind:"PERSON",refId:"other-"+i,name:"Other wrestler "+i}]}))]:[programme],
     people:[],teams:[],championships:[]}});
    if(p.method==="planner")return r.fulfill({json:planner});
    if(p.method==="load"){
@@ -69,7 +71,8 @@ for(const width of [320,390]){
    throw Error("Reviewing a booked Blueprint must not invoke "+p.method);
   });
   await page.goto("/#/programmes");
-  await page.getByRole("button",{name:"Plan",exact:true}).click();
+  if(width===430)await expect(page.getByText("Your rivalries are sharing a crowded schedule.",{exact:false})).toBeVisible();
+  await page.getByRole("button",{name:"Plan",exact:true}).first().click();
   const beats=page.locator(".ppw-programme-next-beats");
   await expect(beats).toContainText("1 performed · 1 booked · 3 still to explore");
   const performed=beats.locator('[data-beat-id="resent"]');

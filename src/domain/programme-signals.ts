@@ -17,6 +17,18 @@ export const PROGRAMME_HEAT_BANDS={
 } as const;
 export const PROGRAMME_BUILD_WINDOW={weeks:8,distinctWeeks:2,distinctChapters:2,matchCrowd:58,segmentImpact:57} as const;
 export const PROGRAMME_REPETITION_FATIGUE=35;
+export const RIVALRY_LOAD_GUIDANCE_LIMIT=3;
+
+export function crowdedRivalryCardPenalty(chapters:number):number{
+ return Math.min(3,Math.max(0,chapters-3));
+}
+
+export function weeklyRivalryMorale(signal:ProgrammeSignal):number{
+ if(signal.heat===null)return 0;
+ if(signal.heat>=PROGRAMME_HEAT_BANDS.hot&&signal.latestActivityAgeWeeks===0)return 1;
+ if(signal.heat<PROGRAMME_HEAT_BANDS.building&&(signal.latestActivityAgeWeeks??Infinity)>=4)return -1;
+ return 0;
+}
 const clamp=(n:number,a:number,b:number)=>Math.max(a,Math.min(b,n));
 const round2=(n:number)=>Math.round(n*100)/100;
 const recency=(age:number,window:number)=>age<0||age>=window?0:(window-age)/window;

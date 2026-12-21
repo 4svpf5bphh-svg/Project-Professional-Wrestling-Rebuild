@@ -26,6 +26,19 @@ test("full card produces match, segment, weighted show and evidence",()=>{
  assert.equal(x.evidence.length,1);
  assert.ok(x.receipt.crowdResponse>0&&x.receipt.crowdResponse<100);
 });
+test("only delivered linked chapters contribute to the crowded-card adjustment",()=>{
+ const scenes=Array.from({length:4},(_,i)=>({...segment,segment:{...segment.segment,slotId:"angle-"+i,position:i+1}}));
+ const run=(rivalrySlotIds:string[],items=scenes)=>assembleArchivedShowResolution(
+  {...projection,rivalrySlotIds} as never,items as never,"crowded").receipt;
+ const ids=["m",...scenes.map(scene=>scene.segment.slotId)];
+ const base=run([]);
+ assert.equal(run(ids.slice(0,3)).crowdResponse,base.crowdResponse);
+ assert.equal(run(ids.slice(0,4)).crowdResponse,base.crowdResponse-1);
+ assert.equal(run(ids).crowdResponse,base.crowdResponse-2);
+ assert.deepEqual(run(ids).segments,base.segments);
+ const refused=scenes.map((scene,i)=>i>1?{...scene,segment:{...scene.segment,kind:"INTERVIEW",outcome:"REFUSED"}}:scene);
+ assert.equal(run(ids,refused).crowdResponse,run([],refused).crowdResponse);
+});
 test("cross-type duplicate slot or position fails before persistence",()=>{
  assert.throws(()=>assembleArchivedShowResolution(projection as never,
   [{...segment,segment:{...segment.segment,position:0}}] as never,"r"),/Duplicate show slot/);
