@@ -43,7 +43,7 @@ export function crowdPath(slotId:string,final:number,lines:number):number[]{
 export interface Playback{element:HTMLElement;stop():void}
 
 /** Play the report out before the winner, headline and stars are shown. */
-export function playReport(entry:ShowResultEntry,text:string,onFinished:()=>void):Playback{
+export function playReport(entry:Pick<ShowResultEntry,"slotId"|"crowdResponse"|"audienceReaction">,text:string,onFinished:()=>void):Playback{
  const lines=reportLines(text.trim());
  const path=crowdPath(entry.slotId,entry.crowdResponse,lines.length);
  const word=el("strong","reaction"),fill=el("i"),rail=el("div","rail",fill);

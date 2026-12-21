@@ -23,7 +23,7 @@ export async function mountPhoneNotifications(root:HTMLElement,call:Call){
  }
  const registration=await navigator.serviceWorker.ready;
  let device=await registration.pushManager.getSubscription();
- const toggle=document.createElement("button");toggle.type="button";
+ const toggle=document.createElement("button");toggle.type="button";toggle.className="ppw-access-button";
  const paint=()=>{
   toggle.textContent=device?"Turn off notifications":"Turn on notifications";
   toggle.setAttribute("aria-pressed",String(!!device));

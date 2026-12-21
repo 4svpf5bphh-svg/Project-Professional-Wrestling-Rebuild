@@ -1,3 +1,4 @@
+import type {WrestlerDirectoryData} from "../ui/roster-market.js";
 import {mountWorldHome,type WorldHomePort} from "../ui/world-home.js";
 import "../ui/world-home.css";
 import {createCardClient,type CardSessionScope,rivalCommand} from "./card-client.js";
@@ -80,6 +81,7 @@ export function mountWorldHomePage(root:HTMLElement,scope:CardSessionScope,
   business:go("business"),commercials:go("commercials"),
   favour:fields=>call("callInFavour",fields),
   finances:go("finances"),
+  tryoutRoster:async()=>(await call("wrestlerDirectory",{filter:{view:"ROSTER",sort:"POPULARITY",limit:40}}) as WrestlerDirectoryData).people,
   rivalNight:{load:()=>call("rivalNight"),
    call:(targetShowId,picked)=>rivalCommand(call,"callMainEvent",{targetShowId,picked}),
    nameShow:(challengeId,name)=>rivalCommand(call,"nameForfeitShow",{challengeId,name})},

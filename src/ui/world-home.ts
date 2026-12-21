@@ -1,3 +1,4 @@
+import type {TryoutWrestler} from "../domain/tryout-match.js";
 import type {RivalNightPort} from "./rival-night.js";
 import {openingNight} from "./opening-night.js";
 import {foundingFavourMaximum} from "../domain/founding-favour.js";
@@ -46,6 +47,8 @@ export interface WorldHomePort{
  finances?():void;
  ratingsWar?():void;
  rivalNight?:RivalNightPort;
+ /** Everyone who could work a practice match during Preparation. */
+ tryoutRoster?():Promise<readonly TryoutWrestler[]>;
  industry():void;calendar():void;championships():void;news?():void;
  dismissAttention?(attentionId:string):Promise<unknown>;
  dismissAttentionBatch?(attentionIds:string[]):Promise<unknown>;
@@ -368,6 +371,22 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
      advice:brick?"Give your opening card one clear main event. Check who can work the date before you promise anyone a spot.":
       "Give the crowd a reason to come back after Opening Night. Decide which story the main event starts and where you want it to go."},
    ]));
+
+   if(port.tryoutRoster){
+    const tryout=el("section","ppw-favour ppw-prep-tryout"),seen="ppw-tryout:"+world.id+":"+promotion.id;
+    let watched=false;
+    try{watched=localStorage.getItem(seen)==="1";}catch{/* Private browsing: offer it as new. */}
+    tryout.append(el("h2","sectionhead","Tryout match"),
+     el("p","","Pick two of your roster, choose how it ends and ring the bell. It's practice, so nothing counts."),
+     v22Primary(watched?"Run another tryout":"Book a tryout match",()=>{
+      void import("./tryout-match.js").then(({openTryoutMatch})=>{
+       if(tryout.isConnected)openTryoutMatch(root,character,port.tryoutRoster!,()=>{
+        try{localStorage.setItem(seen,"1");}catch{/* Nothing depends on it. */}
+       });
+      }).catch(()=>undefined);
+     }));
+    root.append(tryout);
+   }
 
    const setup=el("section","ppw-favour");
    setup.append(el("h2","sectionhead","Set up your promotion"),
