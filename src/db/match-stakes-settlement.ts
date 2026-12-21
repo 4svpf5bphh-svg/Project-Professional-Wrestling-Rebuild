@@ -2,7 +2,7 @@
  * - LOSER_LEAVES_TOWN: 12-week promotion exile + modest morale dip + vacate remaining reigns
  * - CAREER_ON_THE_LINE: retire at-risk veteran (`RETIRED`), vacate reigns, end tag memberships,
  *   record WRESTLER_RETIRED ledger event, and publish retired staff candidacy
- * - MASK_VS_MASK: record unmasking and switch masked gimmick/persona to unmasked style
+ * - MASK_VS_MASK: record permanent unmasking
  * - HAIR_VS_HAIR: record presentation-only shaved-head outcome
  * Also closes active promotion exiles when an exiled wrestler returns via SURPRISE_RETURN.
  */
@@ -11,7 +11,7 @@ import type {CompletedShowReceipt} from "../domain/completed-show-receipt.js";
 import type {BookableMatch} from "../domain/bookable-match.js";
 import type {AuthoredSegment} from "../simulation/legacy/show-segments.js";
 import {
- LOSER_LEAVES_TOWN_WEEKS,MASKED_GIMMICK_IDS,stakesTriggeredForLoser,
+ LOSER_LEAVES_TOWN_WEEKS,stakesTriggeredForLoser,
 } from "../domain/match-stakes.js";
 import {publishRetiredStaffCandidates} from "./retired-staff-succession.js";
 
@@ -140,15 +140,6 @@ export async function settleCertifiedMatchStakes(
     VALUES($1,$2,$3,$4,$5,'UNMASKED',$6)
     ON CONFLICT (world_id,show_id,slot_id) DO NOTHING`,
     [receipt.worldId,loserId,receipt.promotionId,receipt.showId,slotId,weekIndex]);
-   await tx.query(`
-    UPDATE ppw_people SET portable_gimmick_id='HIGH_FLYING_DAREDEVIL'
-    WHERE world_id=$1 AND person_id=$2 AND portable_gimmick_id=ANY($3::text[])`,
-    [receipt.worldId,loserId,[...MASKED_GIMMICK_IDS]]);
-   await tx.query(`
-    UPDATE ppw_portable_personas
-    SET persona=jsonb_set(persona,'{gimmickId}','"HIGH_FLYING_DAREDEVIL"'::jsonb,false)
-    WHERE world_id=$1 AND person_id=$2 AND persona->>'gimmickId'=ANY($3::text[])`,
-    [receipt.worldId,loserId,[...MASKED_GIMMICK_IDS]]);
   }else if(stakes.kind==="HAIR_VS_HAIR"){
    await tx.query(`
     INSERT INTO ppw_wrestler_stake_outcomes(world_id,person_id,promotion_id,show_id,slot_id,kind,week_index)

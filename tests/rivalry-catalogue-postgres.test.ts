@@ -1,3 +1,4 @@
+import {originalPersonaBaseline} from "../src/domain/portable-persona.js";
 import assert from "node:assert/strict";
 import {randomUUID} from "node:crypto";
 import test from "node:test";
@@ -672,7 +673,7 @@ test("higher-stakes stipulations enforce safety/multiplayer guards and settle ex
     {p:veteran,stage:"VETERAN",age:41,exp:18,gimmick:"VETERAN_GRINDER",family:"EXCLUSIVE"},
     {p:rookie,stage:"PROSPECT",age:22,exp:2,gimmick:"UNDERDOG",family:"EXCLUSIVE"},
     {p:maskedA,stage:"PRIME",age:28,exp:6,gimmick:"LUCHADOR",family:"EXCLUSIVE"},
-    {p:maskedB,stage:"PRIME",age:27,exp:6,gimmick:"MASKED_AVENGER",family:"EXCLUSIVE"},
+    {p:maskedB,stage:"PRIME",age:27,exp:6,gimmick:"MONSTER_LUCHADOR",family:"EXCLUSIVE"},
     {p:sharedOtherHuman,stage:"VETERAN",age:40,exp:17,gimmick:"LUCHADOR",family:"EXCLUSIVE"},
     {p:nonExcl,stage:"VETERAN",age:39,exp:16,gimmick:"BRAWLER",family:"LIMITED_NON_EXCLUSIVE"},
     {p:champ,stage:"VETERAN",age:40,exp:16,gimmick:"BRAWLER",family:"EXCLUSIVE"},
@@ -687,6 +688,9 @@ test("higher-stakes stipulations enforce safety/multiplayer guards and settle ex
      family,status,expires_week_index,remaining_dates) VALUES($1,$2,$3,$4,$5,'SIGNED',52,$6)`,
      [worldId,s.p.contractId,s.p.personId,promotionId,s.family,s.family==="EXCLUSIVE"?null:10]);
    }
+   await tx.query(`INSERT INTO ppw_portable_personas(world_id,person_id,persona,provenance,introduced_week_index)
+    VALUES($1,$2,$3,'LEGACY_MIGRATED',0)`,
+    [worldId,maskedB.personId,JSON.stringify(originalPersonaBaseline(maskedB.name,"MONSTER_LUCHADOR"))]);
    // Second human promotion also holds a signed contract on sharedOtherHuman to verify multiplayer protection.
    await tx.query(`INSERT INTO ppw_contracts(world_id,contract_id,person_id,promotion_id,
     family,status,expires_week_index,remaining_dates) VALUES($1,'c-rival-other',$2,$3,'LIMITED_NON_EXCLUSIVE','SIGNED',52,10)`,
@@ -745,7 +749,11 @@ test("higher-stakes stipulations enforce safety/multiplayer guards and settle ex
   assert.equal(vetStatus?.status,"RETIRED");
   const [unmaskedPerson]=await withWorldTransaction(db.pool,tx=>tx.query<{portable_gimmick_id:string}>(
    "SELECT portable_gimmick_id FROM ppw_people WHERE world_id=$1 AND person_id=$2",[worldId,maskedB.personId]));
-  assert.equal(unmaskedPerson?.portable_gimmick_id,"HIGH_FLYING_DAREDEVIL");
+  assert.equal(unmaskedPerson?.portable_gimmick_id,"MONSTER_LUCHADOR");
+  const [unmaskedPersona]=await withWorldTransaction(db.pool,tx=>tx.query<{gimmick_id:string}>(
+   "SELECT persona->>'gimmickId' AS gimmick_id FROM ppw_portable_personas WHERE world_id=$1 AND person_id=$2",
+   [worldId,maskedB.personId]));
+  assert.equal(unmaskedPersona?.gimmick_id,"MONSTER_LUCHADOR");
   const outcomes=await withWorldTransaction(db.pool,tx=>tx.query<{person_id:string;kind:string}>(
    "SELECT person_id,kind FROM ppw_wrestler_stake_outcomes WHERE world_id=$1 ORDER BY kind",[worldId]));
   assert.deepEqual(outcomes,[
@@ -815,7 +823,7 @@ test("higher-stakes stipulations enforce safety/multiplayer guards and settle ex
     "ppw_completed_match_evidence","ppw_completed_match_report_facts",
     "ppw_completed_show_matches","ppw_completed_show_segments","ppw_gorilla_show_logs","ppw_completed_shows",
     "ppw_week_resource_clearances","ppw_ledger_events","ppw_command_receipts","ppw_card_slots","ppw_booking_drafts",
-    "ppw_championship_reigns","ppw_championships","ppw_contracts","ppw_people","ppw_venues",
+    "ppw_championship_reigns","ppw_championships","ppw_contracts","ppw_portable_personas","ppw_people","ppw_venues",
     "ppw_promotion_controls","ppw_memberships","ppw_promotions","ppw_worlds"])
     await tx.query("DELETE FROM "+table+" WHERE world_id=$1",[worldId]);
    await tx.query("DELETE FROM ppw_players WHERE player_id IN ($1,$2)",[playerId,rivalPlayerId]);
