@@ -14,3 +14,5 @@ M2 cef6d887. M3 • node road-test.mjs passed fixed clash, repeat, draw, unavail
 M3 e5bd09a0. M4 • Chromium opened all ten jumps. Week 10 was 4 each, final scenarios 6–5, 5–6 and 6 each. Replay uses the resolved log. Two views, winner pennant and next season implemented. Next run full width, input, privacy, brand and budget checks, verify V3 again and deploy one SHA to the standalone lab. Physical iPhone untested.
 
 M4 b4532eb9. M5 candidate • see [report](TERRITORY-REPORT.md) and [build](BUILD.md#territory-war). All Chromium and rules checks passed, including full-map bounds after fixing 320 and landscape. 406,688 bytes, 1.36 seconds, 60 fps. No WebKit, VoiceOver or device coverage. Next deploy this exact candidate once to prj_fU5PRxJ6ih3HQCZ101qKDvnJNBbV with preview root, check alias and source, then record delivery in docs only. Check existing deployment status before any retry.
+
+M5 082f535a passed local checks. Vercel rejected the request before creating a deployment (buildCommand over 256 characters). Moved the same file checks into preview/check.sh, verified locally. Public tree unchanged. Deploy the corrected HEAD.
