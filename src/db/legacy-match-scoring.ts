@@ -31,7 +31,7 @@ import {industryEraAudience} from "../domain/industry-era.js";
 import {crowdFollowingSql} from "./crowd-following.js";
 import {readMatchStipulation,permittedStipulationFinishes,stipulationScoringFinish,
  stipulationInjuryRisk,stipulationMinimumMinutes,type MatchStipulation} from "../domain/match-stipulations.js";
-import type {MatchIntent,MatchStyleProfile} from "../simulation/legacy/types.js";
+import {isMatchIntent,type MatchIntent,type MatchStyleProfile} from "../simulation/legacy/types.js";
 import {adaptBookedSinglesMatch,type WrestlerSimReadiness}
   from "../simulation/booked-match-adapter.js";
 import {scoreArchivedSinglesBeforeInjuries,type ScoredWrestler}
@@ -403,8 +403,7 @@ export async function previewArchivedShowMatchScoresInTransaction(
         const scoringFinish=format==="BATTLE_ROYAL"?"CLEAN_PIN":
          stipulationScoringFinish(String(finish));
         const length=raw.plannedLengthMinutes??18;
-        if(!["COMPETITIVE","SHOWCASE","DOMINANT","TECHNICAL",
-         "HIGH_RISK","STORY","PROTECTIVE","EPIC"].includes(String(intent))||
+        if(!isMatchIntent(intent)||
           !permittedStipulationFinishes(stip,format).includes(String(finish))||
           raw.interference!==undefined||raw.style!==undefined||
           typeof length!=="number"||!Number.isInteger(length)||
@@ -430,7 +429,7 @@ export async function previewArchivedShowMatchScoresInTransaction(
           layout,wrestlers:talent,worldSeed:String(show.seed),
           matchId:`${input.showId}:${slot.slot_id}`,
           order:index+1,eventImportance:show.event_importance!,
-          intent:intent as MatchIntent,style:stipulatedMatchStyle(stip,defaultMatchStyleForIntent(intent as MatchIntent)),
+          intent,style:stipulatedMatchStyle(stip,defaultMatchStyleForIntent(intent)),
           chemistryModifier:modifier,stipulation:stip,plannedFinish:
            scoringFinish as "CLEAN_PIN"|"FLASH_PIN"|"SUBMISSION"|"PROTECTED_FINISH",
           plannedLengthMinutes:length,
@@ -459,15 +458,13 @@ export async function previewArchivedShowMatchScoresInTransaction(
         const participantIds=layout.participants.map(x=>x.personId);
         if(new Set(participantIds.map(id=>divisions.get(id))).size!==1)
           throw new Error("Mixed booking divisions cannot form a team match");
-        const allowed=["COMPETITIVE","SHOWCASE","DOMINANT","TECHNICAL",
-          "HIGH_RISK","STORY","PROTECTIVE","EPIC"];
         const intent=raw.intent??"COMPETITIVE";
         const stipulated=readMatchStipulation(raw.stipulation,format);
         const authoredFinish=String(raw.plannedFinish??"CLEAN_PIN");
         const plannedFinish=stipulationScoringFinish(authoredFinish) as MatchFinish;
         if(isNoWinnerMatchFinish(authoredFinish)||stipulated==="FACTION_WAR")normalizeBookableMatch(raw);
         const length=raw.plannedLengthMinutes??18;
-        if(typeof intent!=="string"||!allowed.includes(intent)||
+        if(!isMatchIntent(intent)||
           !permittedStipulationFinishes(stipulated,format).includes(authoredFinish)||
           !isBookableMatchFinish(plannedFinish)||
           typeof length!=="number"||!Number.isInteger(length)||
@@ -518,8 +515,8 @@ export async function previewArchivedShowMatchScoresInTransaction(
           layout,wrestlers:talent,worldSeed,
           matchId:`${input.showId}:${slot.slot_id}`,order:index+1,
           eventImportance:show.event_importance!,
-          intent:intent as MatchIntent,plannedFinish,
-          style:stipulatedMatchStyle(stipulated,defaultMatchStyleForIntent(intent as MatchIntent)),
+          intent,plannedFinish,
+          style:stipulatedMatchStyle(stipulated,defaultMatchStyleForIntent(intent)),
           plannedLengthMinutes:length,chemistryModifier:modifier,
           stipulation:stipulated,injuryRateMultiplier:Math.min(10,rate*staffInjuryFactor*stipulationInjuryRisk(stipulated)*(effects.extraRisk??1)),
           mediaReach:show.media_reach,

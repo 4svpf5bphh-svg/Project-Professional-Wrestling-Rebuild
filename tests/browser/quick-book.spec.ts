@@ -135,10 +135,14 @@ test("Quick Book completes a team match and a tag-team turn using the ordinary s
  await expect(dialog.locator(".ppw-winner-choice")).toHaveCount(2);
  await dialog.locator(".ppw-winner-choice").nth(1).click();
  await dialog.getByLabel("Duration (minutes)").fill("22");
- await expect(dialog.locator(".ppw-guide-direction-tile")).toHaveCount(8);
- await dialog.getByRole("button",{name:"Epic",exact:true}).tap();
- await expect(dialog.getByRole("button",{name:"Epic",exact:true}))
-  .toHaveAttribute("aria-pressed","true");
+ const intents=dialog.locator(".ppw-guide-direction-tile");
+ const intentLabels=["Competitive","Technical","Dominant","Storytelling","Spectacle","Showcase","Protective","Epic"];
+ await expect(intents).toHaveText(intentLabels);
+ for(const label of intentLabels){
+  const intent=dialog.getByRole("button",{name:label,exact:true});
+  await intent.tap();
+  await expect(intents.and(dialog.locator('[aria-pressed="true"]'))).toHaveText(label);
+ }
  await expect(dialog.getByLabel("Intent")).toHaveCount(0);
  await dialog.getByRole("button",{name:"Next · Psychology"}).click();
  await expect(dialog.getByText("STEP 3 OF 3 · PSYCHOLOGY")).toBeVisible();

@@ -11,7 +11,7 @@ import {readCanonicalMatchLayout,sideIdAt} from "../domain/match-sides.js";
 import {defaultMatchStyleForIntent,normalizeMatchStyle,evaluateMatchStyleLoad,
  assessMatchStyleReadiness,
  type MatchStyleDimension,type MatchStyleProfile} from "../simulation/legacy/match-style.js";
-import type {MatchIntent} from "../simulation/legacy/types.js";
+import {isMatchIntent,type MatchIntent} from "../simulation/legacy/types.js";
 import {readBookedInterference,type BookedInterference} from "../simulation/legacy/match-interference.js";
 import {readMatchStipulation,defaultStipulationFinish,permittedStipulationFinishes,stipulationMinimumMinutes,stipulationLabel,
  type MatchStipulation} from "../domain/match-stipulations.js";
@@ -117,18 +117,20 @@ export function restoreEditorMatch(slotId:string,payload:unknown):EditorMatch{
   ...(typeof raw.finishProp==="string"?{finishProp:raw.finishProp as FinishProp}:{}),
   ...(typeof raw.refereeSpot==="string"?{refereeSpot:raw.refereeSpot as RefereeSpot}:{})};
 }
-/** These are the existing match-scoring styles, not estimated new ratings. */
-const matchIntents=new Set(["COMPETITIVE","SHOWCASE","DOMINANT","TECHNICAL",
- "HIGH_RISK","STORY","PROTECTIVE","EPIC"]);
+/** Keep the guided editor's wording and presentation order. */
+export const GUIDED_MATCH_INTENT_LABELS:Readonly<Record<MatchIntent,string>>={
+ COMPETITIVE:"Competitive",TECHNICAL:"Technical",DOMINANT:"Dominant",STORY:"Storytelling",
+ HIGH_RISK:"Spectacle",SHOWCASE:"Showcase",PROTECTIVE:"Protective",EPIC:"Epic",
+};
 export function editorMatchStyle(match:EditorMatch):MatchStyleProfile{
- const intent=matchIntents.has(match.intent)?match.intent as MatchIntent:"COMPETITIVE";
+ const intent=isMatchIntent(match.intent)?match.intent:"COMPETITIVE";
  return match.style===undefined?defaultMatchStyleForIntent(intent):
   normalizeMatchStyle(match.style as MatchStyleProfile);
 }
 export function changeMatchIntent(match:EditorMatch,intent:string):EditorMatch{
- if(!matchIntents.has(intent))throw new Error("Unknown match presentation");
+ if(!isMatchIntent(intent))throw new Error("Unknown match presentation");
  return {...match,intent,style:match.format==="SINGLES"?
-  defaultMatchStyleForIntent(intent as MatchIntent):undefined};
+  defaultMatchStyleForIntent(intent):undefined};
 }
 export function changeMatchStyle(match:EditorMatch,key:MatchStyleDimension,value:number):EditorMatch{
  if(match.format!=="SINGLES")throw new Error("Detailed styles are limited to singles matches");

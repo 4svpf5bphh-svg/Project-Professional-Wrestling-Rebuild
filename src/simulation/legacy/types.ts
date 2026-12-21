@@ -2,9 +2,13 @@
  * Only the imports, not the original mathematical algorithms, were changed.
  * Full old WorldState is intentionally NOT imported into the new DB runtime.
  */
-export type MatchIntent=
- |"COMPETITIVE"|"SHOWCASE"|"DOMINANT"|"TECHNICAL"
- |"HIGH_RISK"|"STORY"|"PROTECTIVE"|"EPIC";
+export const MATCH_INTENTS=[
+ "COMPETITIVE","SHOWCASE","DOMINANT","TECHNICAL","HIGH_RISK","STORY","PROTECTIVE","EPIC",
+] as const;
+export type MatchIntent=(typeof MATCH_INTENTS)[number];
+export function isMatchIntent(value:unknown):value is MatchIntent{
+ return MATCH_INTENTS.some(intent=>intent===value);
+}
 export interface MatchStyleProfile {
  competitiveness:number;technical:number;story:number;
  intensity:number;risk:number;epic:number;

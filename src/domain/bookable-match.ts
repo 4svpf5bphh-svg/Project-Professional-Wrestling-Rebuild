@@ -9,6 +9,7 @@ import {readCanonicalMatchLayout,requireSupportedScoringLayout,
  type MatchSideId} from "./match-sides.js";
 import {isBookableMatchFinish,isNoWinnerMatchFinish} from "../simulation/legacy/match-finishes.js";
 import {normalizeMatchStyle} from "../simulation/legacy/match-style.js";
+import {isMatchIntent,type MatchIntent} from "../simulation/legacy/types.js";
 import {readBookedInterference} from "../simulation/legacy/match-interference.js";
 import {readMatchStipulation,permittedStipulationFinishes,
  defaultStipulationFinish,stipulationAllowsRunIn,stipulationMinimumMinutes,type MatchStipulation} from "./match-stipulations.js";
@@ -35,8 +36,6 @@ export const finishPropLabel=(value:FinishProp)=>
 const validProps=new Set<string>(FINISH_PROPS.map(x=>x.value));
 const validRefSpots=new Set<string>(REFEREE_SPOTS.map(x=>x.value));
 
-const intents=new Set(["COMPETITIVE","SHOWCASE","DOMINANT","TECHNICAL",
- "HIGH_RISK","STORY","PROTECTIVE","EPIC"]);
 const multiFinishes=new Set(["CLEAN_PIN","FLASH_PIN","SUBMISSION","PROTECTED_FINISH"]);
 export interface BookableMatch extends MatchPsychology {
  storyClause?:StoryClause;storyOverride?:string;
@@ -50,7 +49,7 @@ export interface BookableMatch extends MatchPsychology {
  eliminationOrder?:MatchSideId[];
  plannedFinish:string;
  plannedLengthMinutes:number;
- intent:string;
+ intent:MatchIntent;
  championshipId?:string;
  championshipContest?:InterimContestKind;
  titleOpportunityId?:string;
@@ -78,7 +77,7 @@ export function normalizeBookableMatch(input:unknown):BookableMatch{
  if(typeof length!=="number"||!Number.isInteger(length)||length<3||length>60)
   throw new Error("Match minutes must be between 3 and 60");
  const intent=raw.intent??"COMPETITIVE";
- if(typeof intent!=="string"||!intents.has(intent))
+ if(!isMatchIntent(intent))
   throw new Error("Invalid match intent");
  const stipulation=readMatchStipulation(raw.stipulation,format);
  if(length<stipulationMinimumMinutes(stipulation))

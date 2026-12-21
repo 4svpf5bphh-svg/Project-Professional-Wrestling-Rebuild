@@ -9,11 +9,8 @@ import {
   defaultPlannedFinishForIntent,isBookableMatchFinish,isNoWinnerMatchFinish,resolveBookedFinishCheater,
   type MatchFinish,
 } from "./legacy/match-finishes.js";
-import type {MatchIntent,MatchStyleProfile} from "./legacy/types.js";
+import {isMatchIntent,type MatchIntent,type MatchStyleProfile} from "./legacy/types.js";
 
-const INTENTS=new Set<MatchIntent>([
-  "COMPETITIVE","SHOWCASE","DOMINANT","TECHNICAL","HIGH_RISK","STORY","PROTECTIVE","EPIC",
-]);
 export interface WrestlerSimReadiness {
   skills:MatchStyleSkillProfile;fatigue:number;wear:number;
 }
@@ -41,16 +38,15 @@ export function adaptBookedSinglesMatch(payload:unknown,
   const ids=[people[0]!.personId,people[1]!.personId] as [string,string];
   const authoredWinner=layout.sides.find(
     x=>x.sideId===layout.scriptedWinnerSide)?.participants[0]?.personId??null;
-  const intent=p.intent===undefined?"COMPETITIVE":p.intent;
-  if(typeof intent!=="string"||!INTENTS.has(intent as MatchIntent))
+  const intent=p.intent??"COMPETITIVE";
+  if(!isMatchIntent(intent))
     throw new Error("Unknown legacy match intent");
-  const typedIntent=intent as MatchIntent;
   const length=p.plannedLengthMinutes===undefined?15:p.plannedLengthMinutes;
   if(typeof length!=="number"||!Number.isInteger(length)||length<3||length>60)
     throw new Error("Invalid match length");
-  const style=p.style===undefined?defaultMatchStyleForIntent(typedIntent):
+  const style=p.style===undefined?defaultMatchStyleForIntent(intent):
     normalizeMatchStyle(p.style as MatchStyleProfile);
-  const finish=p.plannedFinish===undefined?defaultPlannedFinishForIntent(typedIntent):
+  const finish=p.plannedFinish===undefined?defaultPlannedFinishForIntent(intent):
     p.plannedFinish;
   if(!isBookableMatchFinish(finish)||(authoredWinner===null)!==isNoWinnerMatchFinish(finish))
     throw new Error("Only original bookable finishes may be planned");
@@ -73,7 +69,7 @@ export function adaptBookedSinglesMatch(payload:unknown,
   const readiness=records.map(r=>assessMatchStyleReadiness(style,r.skills,length,r.fatigue,r.wear));
   return {
     personIds:ids,contractIds:[people[0]!.contractId,people[1]!.contractId],
-    winnerId:authoredWinner,intent:typedIntent,style,explicitStyle:p.style!==undefined,plannedFinish:finish,
+    winnerId:authoredWinner,intent,style,explicitStyle:p.style!==undefined,plannedFinish:finish,
     finishCheaterId:cheater,plannedLengthMinutes:length,
     styleEvaluations:evaluations,readiness,
     status:readiness.some(x=>x.status==="REFUSES")?"NEEDS_STYLE_REVIEW":"READY",
@@ -89,12 +85,12 @@ export function adaptBookedTagReadiness(payload:unknown,
   throw new Error("Teams readmodel requires equal sides of 2–5");
  const p=payload as Record<string,unknown>;
  const intent=p.intent??"COMPETITIVE";
- if(typeof intent!=="string"||!INTENTS.has(intent as MatchIntent))
+ if(!isMatchIntent(intent))
   throw new Error("Invalid tag match intent");
  const length=p.plannedLengthMinutes??18;
  if(typeof length!=="number"||!Number.isInteger(length)||length<3||length>60)
   throw new Error("Invalid tag match duration");
- const style=p.style===undefined?defaultMatchStyleForIntent(intent as MatchIntent):
+ const style=p.style===undefined?defaultMatchStyleForIntent(intent):
   normalizeMatchStyle(p.style as MatchStyleProfile);
  const records=layout.participants.map(x=>{
   const r=talent.get(x.personId);
@@ -122,11 +118,11 @@ export function adaptBookedMultiIndividualReadiness(payload:unknown,
  const p=payload as Record<string,unknown>;
  const intent=p.intent??"COMPETITIVE";
  const length=p.plannedLengthMinutes??18;
- if(typeof intent!=="string"||!INTENTS.has(intent as MatchIntent)||
+ if(!isMatchIntent(intent)||
    typeof length!=="number"||!Number.isInteger(length)||
    length<3||length>60||p.style!==undefined||p.interference!==undefined)
   throw new Error("Unsupported multi-person match readiness rules");
- const style=defaultMatchStyleForIntent(intent as MatchIntent);
+ const style=defaultMatchStyleForIntent(intent);
  const performers=layout.participants.map(x=>{
   const r=talent.get(x.personId);
   if(!r)throw new Error("Missing canonical multi-person wrestler");

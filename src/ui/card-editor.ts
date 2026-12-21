@@ -12,7 +12,7 @@ import {bookersChallenge,BOOKERS_CHALLENGE_BONUS} from "../domain/bookers-challe
 import {challengeChoice,openChallengePrompt,shouldOfferChallenge} from "./bookers-challenge-prompt.js";
 import {bookingPacingStyle,evaluateArchivedMatchPacing,type ShowFlowReasonCode}
  from "../simulation/legacy/show-pacing.js";
-import type {MatchIntent} from "../simulation/legacy/types.js";
+import {MATCH_INTENTS,type MatchIntent} from "../simulation/legacy/types.js";
 import {MATCH_TEMPOS,MATCH_DIRECTIVES,THREE_WAY_DIRECTIVES,AFTER_BELL,acceptsDirective,afterBellMinutes,
  type MatchTempo,type MatchDirective,type AfterBell} from "../domain/booking-psychology.js";
 import {FINISH_PROPS,REFEREE_SPOTS,type FinishProp,type RefereeSpot} from "../domain/bookable-match.js";
@@ -25,7 +25,7 @@ import {newEditorMatch,restoreEditorMatch,assignPerformer,changeWinner,
  resizeMatch,moveElimination,buildBookedMatch,assignedIds,assignBookedTeam,
  editorMatchStyle,changeMatchIntent,changeMatchStyle,changeMatchStipulation,editorStyleLoad,bookedMatchHeadline,
  bookedStyleReadiness,bookedConditionReport,type ConditionSnapshot,
- FORMATS,type EditorMatch,type Format,type PersonPick}
+ FORMATS,GUIDED_MATCH_INTENT_LABELS,type EditorMatch,type Format,type PersonPick}
  from "./card-editor-model.js";
 import {ANGLE_TYPES,VIDEO_PURPOSES,REQUIRED_TARGETS,LIMITED_ACTORS,newEditorSegment,
  restoreEditorSegment,addSegmentPerson,buildEditorSegment,liveSegmentPersonIds,type EditorSegment}
@@ -2751,8 +2751,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
       [["","None"],...stories.map(p=>[p.programmeId,p.label])],
       v=>edit(m,{programmeId:v||null}),!mutable())));
     controls.append(field("Intent",selector(m.intent,
-     ["COMPETITIVE","SHOWCASE","DOMINANT","TECHNICAL","HIGH_RISK",
-      "STORY","PROTECTIVE","EPIC"].map(x=>[x,nice(x)]),
+     MATCH_INTENTS.map(x=>[x,nice(x)]),
       v=>setMatch(slotId,changeMatchIntent(matches.get(slotId)??m,v)),!mutable())));
     const simFormat=m.format==="MULTI_TEAM"?"MULTI_TEAM":
      ["TRIOS","FOUR_V_FOUR","FIVE_V_FIVE"].includes(m.format)?"LARGE_TEAM":m.format;
@@ -3516,18 +3515,12 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
         take("Who gets caught cheating?"),take("Who uses the foreign object?"));
        if(finishExtras.childElementCount)finishBlock.append(finishExtras);
 
-       const directions:[string,string][]=[
-        ["COMPETITIVE","Competitive"],["TECHNICAL","Technical"],
-        ["DOMINANT","Dominant"],["STORY","Storytelling"],
-        ["HIGH_RISK","Spectacle"],["SHOWCASE","Showcase"],
-        ["PROTECTIVE","Protective"],["EPIC","Epic"]
-       ];
        const direction=el("div","ppw-guide-direction");
        direction.append(el("span","ppw-v22-edit-label","Match intent"));
        const choices=el("div","ppw-guide-direction-tiles");
-       for(const [value,name] of directions){
+       for(const [value,name] of Object.entries(GUIDED_MATCH_INTENT_LABELS)){
         const pick=button(name,()=>setMatch(slotId,
-         changeMatchIntent(matches.get(slotId)??m,value as typeof m.intent)),!mutable(),
+         changeMatchIntent(matches.get(slotId)??m,value)),!mutable(),
          "ppw-guide-direction-tile");
         pick.setAttribute("aria-pressed",String(m.intent===value));
         choices.append(pick);

@@ -6,6 +6,7 @@
 import type {ShowResultEntry} from "../db/show-results-view.js";
 import {angleSceneLabel,angleSceneLocationPhrase} from "./angle-scene.js";
 import {audienceResponseNote,audienceTasteLabel} from "./audience-reaction.js";
+import {isMatchIntent,type MatchIntent} from "../simulation/legacy/types.js";
 export type BroadcastTone="RED_HOT"|"OVER"|"MIXED"|"FLAT";
 export interface BroadcastReview{
  tone:BroadcastTone;reaction:string;recap:string;verdict:string;
@@ -59,7 +60,7 @@ function verdict(tone:BroadcastTone,key:string,isAngle:boolean):string{
  return pick(lines[tone],key,8);
 }
 function intentOpening(intent:string,key:string):string{
- const lines:Record<string,string[]>={
+ const lines:Record<MatchIntent,string[]>={
   TECHNICAL:["A technical contest was the brief.",
    "The card called for mat craft rather than spectacle."],
   HIGH_RISK:["High-risk wrestling was the booking.",
@@ -77,7 +78,7 @@ function intentOpening(intent:string,key:string):string{
   COMPETITIVE:["Bragging rights were the premise.",
    "A straightforward contest was the booking."],
  };
- return pick(lines[intent]??lines.COMPETITIVE!,key,10);
+ return pick(lines[isMatchIntent(intent)?intent:"COMPETITIVE"],key,10);
 }
 export function formatTitle(format:string,certified?:{format:string;stipulation:string}):string{
  // Older views encode the stipulated rules and format together. Parse the

@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {cardWriter,type EditedMatchSlot,type EditedSegmentSlot} from "../src/db/show-card-editor.js";
+import type {ShowResultEntry} from "../src/db/show-results-view.js";
 import {
  ANGLE_INTENSITIES,ANGLE_VISUALS,angleLocationsFor,anglePurposesFor,
  angleSceneLabel,initialAngleScene,type AngleScene,
 } from "../src/domain/angle-scene.js";
-import type {BookableMatch} from "../src/domain/bookable-match.js";
+import {normalizeBookableMatch,type BookableMatch} from "../src/domain/bookable-match.js";
 import {readCanonicalMatchLayout} from "../src/domain/match-sides.js";
 import {
  MATCH_STIPULATIONS,permittedStipulationFinishes,stipulationLabel,stipulationScoringFinish,
@@ -17,17 +18,24 @@ import {PROGRAMME_PAYOFFS,certifiedFinaleDelivered,eligibleProgrammePayoffs,
  type ProgrammePayoff} from "../src/domain/programme-finales.js";
 import {SEGMENT_BOOKING_RULES} from "../src/domain/segment-booking.js";
 import {describeAuthoredSegment} from "../src/domain/segment-results.js";
+import {reviewCompletedEntry} from "../src/domain/show-broadcast-review.js";
 import {replayVerifiedMatchFinish} from "../src/domain/show-finish-replay.js";
 import {describeMatchFinish} from "../src/domain/show-match-story.js";
 import {STORY_BLUEPRINTS} from "../src/domain/story-blueprints.js";
+import {adaptBookedSinglesMatch,adaptBookedTagReadiness,adaptBookedMultiIndividualReadiness}
+ from "../src/simulation/booked-match-adapter.js";
 import {isBookableMatchFinish} from "../src/simulation/legacy/match-finishes.js";
 import {scoreArchivedSinglesBeforeInjuries} from "../src/simulation/legacy/match-scoring.js";
+import {defaultMatchStyleForIntent} from "../src/simulation/legacy/match-style.js";
 import {evaluateAuthoredSegmentCrowd} from "../src/simulation/legacy/segment-crowd.js";
+import {stipulatedMatchStyle} from "../src/simulation/legacy/show-pacing.js";
 import {SEGMENT_KINDS,type SegmentKind} from "../src/simulation/legacy/show-segments.js";
+import {MATCH_INTENTS,type MatchIntent} from "../src/simulation/legacy/types.js";
+import {simulateMultiIndividualMatch} from "../src/simulation/multi-individual-match.js";
 import {simulateBookedTagMatch} from "../src/simulation/tag-match-simulation.js";
 import {angleCastStageReadiness,angleCastingReadiness,matchCastingReadiness} from "../src/ui/card-booking-readiness.js";
-import {assignPerformer,bookedMatchHeadline,buildBookedMatch,changeMatchStipulation,
- newEditorMatch,restoreEditorMatch,type Format} from "../src/ui/card-editor-model.js";
+import {assignPerformer,bookedMatchHeadline,buildBookedMatch,changeMatchIntent,changeMatchStipulation,
+ FORMATS,GUIDED_MATCH_INTENT_LABELS,newEditorMatch,resizeMatch,restoreEditorMatch,type Format} from "../src/ui/card-editor-model.js";
 import {
  ANGLE_TYPES,VIDEO_PURPOSES,addSegmentPerson,buildEditorSegment,newEditorSegment,restoreEditorSegment,
  type EditorSegment,
@@ -35,7 +43,7 @@ import {
 import {startBlueprintBeatBooking} from "../src/ui/story-blueprint-starter.js";
 
 const talent=["Alex Stone","Bill Reyes","Casey Kane","Devon Lake",
- "Ellis King","Frank Moss","Glen Fox","Harley Shaw"].map((name,index)=>({
+ "Ellis King","Frank Moss","Glen Fox","Harley Shaw","Isaac Finn","Jack West"].map((name,index)=>({
  personId:`person-${index}`,contractId:`deal-${index}`,name,
  popularity:60,presentation:65,momentum:55,
 }));
@@ -101,6 +109,7 @@ function assertBookableAngle(angle:EditorSegment,option:string){
 
 function castMatch(stipulation:MatchStipulation,format:Format="SINGLES"){
  let bout=newEditorMatch("rivalry-bout",format);
+ if(format==="BATTLE_ROYAL")bout=resizeMatch(bout,6);
  for(const [side,positions] of bout.teams.entries())
   for(const position of positions.keys())
    bout=assignPerformer(bout,side,position,talent[side*positions.length+position]!);
@@ -112,19 +121,29 @@ const wrestlers=new Map(talent.map(({personId,popularity,momentum,presentation})
  popularity,recognition:65,momentum,fatigue:10,wear:5,
 }]));
 
-function assertStipulatedResult(bout:BookableMatch,slotId:string,option:string){
- const plannedFinish=stipulationScoringFinish(bout.plannedFinish);
+function assertMatchResult(bout:BookableMatch,slotId:string,option:string){
+ const plannedFinish=bout.matchType==="BATTLE_ROYAL"?"CLEAN_PIN":stipulationScoringFinish(bout.plannedFinish);
  assert.ok(isBookableMatchFinish(plannedFinish),`${option} scoring finish`);
  const scoring={worldSeed:"14",matchId:slotId,order:1,eventImportance:65,
-  intent:"COMPETITIVE" as const,style:null,plannedFinish,
-  plannedLengthMinutes:bout.plannedLengthMinutes,chemistryModifier:0,stipulation:bout.stipulation};
+  intent:bout.intent,style:stipulatedMatchStyle(bout.stipulation??"STANDARD",
+   defaultMatchStyleForIntent(bout.intent)),plannedFinish,plannedLengthMinutes:bout.plannedLengthMinutes,
+  chemistryModifier:0,stipulation:bout.stipulation};
  const layout=readCanonicalMatchLayout(bout);
- const score=bout.family==="TEAMS"?simulateBookedTagMatch({
-  ...scoring,layout,wrestlers,injuryRateMultiplier:0,mediaReach:80,isMainEvent:true,
- }).score:scoreArchivedSinglesBeforeInjuries({
-  ...scoring,people:[wrestlers.get(talent[0]!.personId)!,wrestlers.get(talent[1]!.personId)!],
- });
+ const simulation={...scoring,layout,wrestlers,injuryRateMultiplier:0,mediaReach:80,isMainEvent:true};
+ let score;
+ if(bout.family==="TEAMS")score=simulateBookedTagMatch(simulation).score;
+ else if(layout.sides.length>2)score=simulateMultiIndividualMatch(simulation).score;
+ else{
+  const saved=adaptBookedSinglesMatch({...bout,plannedFinish},wrestlers);
+  const [a,b]=saved.personIds;
+  assert.equal(saved.intent,bout.intent,option);
+  score=scoreArchivedSinglesBeforeInjuries({...scoring,intent:saved.intent,
+   style:saved.explicitStyle?saved.style:null,people:[wrestlers.get(a)!,wrestlers.get(b)!],
+  });
+ }
  assert.ok(Number.isFinite(score.crowdResponse),`${option} crowd response`);
+ assert.ok(Number.isFinite(score.executionQuality),`${option} execution`);
+ assert.ok(Number.isFinite(score.criticalRatingStars),`${option} match rating`);
  const sides=layout.sides.map(side=>side.participants.map(person=>names.get(person.personId)!));
  const winnerNames=sides[layout.sides.findIndex(side=>side.sideId===bout.scriptedWinnerSide)]??[];
  const copy=describeMatchFinish({actualFinish:bout.plannedFinish,actualWinnerSide:bout.scriptedWinnerSide,
@@ -132,17 +151,21 @@ function assertStipulatedResult(bout:BookableMatch,slotId:string,option:string){
  assertPlayerCopy(copy.headline,option);
  assertPlayerCopy(copy.summary,option);
  assert.doesNotMatch(copy.summary,/^The referee brought the match to a close\./,option);
- const baseFormat=bout.family==="TEAMS"?"Tag":"Singles";
+ const baseFormat=bout.matchType==="BATTLE_ROYAL"?"BATTLE ROYAL":
+  bout.family==="TEAMS"?`${sides[0]!.length}v${sides[0]!.length}`:
+  sides.length===2?"SINGLES":`${sides.length}-WAY`;
  const format=bout.stipulation?stipulationLabel(bout.stipulation)+" · "+baseFormat:baseFormat;
- const replay=replayVerifiedMatchFinish({
+ const entry={
   slotId,position:0,type:"MATCH",outcome:bout.plannedFinish,...copy,
   crowdResponse:score.crowdResponse,actorIds:[],targetIds:[],
   matchContext:{format,intent:bout.intent,plannedMinutes:bout.plannedLengthMinutes,
    sides,winnerNames,championshipContested:Boolean(bout.championshipId)},
- });
+ } satisfies ShowResultEntry;
+ const replay=replayVerifiedMatchFinish(entry);
  assert.ok(replay&&replay.tone!=="UNKNOWN",`${option} finish replay`);
  assertPlayerCopy(replay.title,option);
  assertPlayerCopy(replay.description,option);
+ return {entry,score};
 }
 
 test("Booking Room options cover the segment catalogue exactly once",()=>{
@@ -204,11 +227,65 @@ for(const {value:stipulation,label,summary} of MATCH_STIPULATIONS){
     const headline=bookedMatchHeadline(restored,person=>names.get(person!.personId)!);
     assertPlayerCopy(headline,option);
     if(stipulation!=="STANDARD")assert.ok(headline.startsWith(label+" · "),option);
-    assertStipulatedResult(payload,bout.slotId,option);
+    assertMatchResult(payload,bout.slotId,option);
    }
   }
  });
 }
+
+const intentOpenings:Readonly<Record<MatchIntent,RegExp>>={
+ COMPETITIVE:/bragging rights|straightforward contest/i,
+ SHOWCASE:/shop window|seize the spotlight/i,
+ DOMINANT:/make a statement|dominance/i,
+ TECHNICAL:/technical contest|mat craft/i,
+ HIGH_RISK:/high-risk wrestling|push the risk dial/i,
+ STORY:/story between the wrestlers|chapter in a bigger story/i,
+ PROTECTIVE:/protecting reputations|balancing act/i,
+ EPIC:/epic was the ambition|big-match drama/i,
+};
+
+for(const intent of MATCH_INTENTS){
+ test(`${intent} survives booking, scoring and results in every match format`,()=>{
+  assertPlayerCopy(GUIDED_MATCH_INTENT_LABELS[intent],intent);
+  for(const {value:format} of FORMATS){
+   const option=`${format} ${intent}`;
+   const original=castMatch("STANDARD",format);
+   const edited=changeMatchIntent(original,intent);
+   const readiness=matchCastingReadiness(edited);
+   assert.ok(readiness.complete,`${option}: ${readiness.hint}`);
+   const payload=buildBookedMatch(edited);
+   assert.equal(payload.intent,intent,option);
+   assert.equal(payload.plannedFinish,original.plannedFinish,option);
+   assert.deepEqual(payload.style,format==="SINGLES"?defaultMatchStyleForIntent(intent):undefined,option);
+   assertCardPayload({slotId:edited.slotId,payload},[],option);
+   assert.deepEqual(buildBookedMatch(restoreEditorMatch(edited.slotId,payload)),payload,option);
+   const {entry,score}=assertMatchResult(payload,edited.slotId,option);
+   assert.equal(score.styleResolver,format==="SINGLES"?"DIMENSIONAL":"INTENT",option);
+   const review=reviewCompletedEntry(entry,"show");
+   assert.match(review.paragraphs[0]!,intentOpenings[intent],option);
+   for(const paragraph of review.paragraphs)assertPlayerCopy(paragraph,option);
+  }
+ });
+}
+
+test("older bookings with no intent use Competitive in booking and scoring",()=>{
+ const singles=buildBookedMatch(castMatch("STANDARD"));
+ const tag=buildBookedMatch(castMatch("STANDARD","TAG"));
+ const field=buildBookedMatch(castMatch("STANDARD","TRIPLE_THREAT"));
+ for(const intent of [undefined,null]){
+  assert.equal(adaptBookedSinglesMatch({...singles,intent},wrestlers).intent,"COMPETITIVE");
+  for(const [payload,adapt] of [[tag,adaptBookedTagReadiness],[field,adaptBookedMultiIndividualReadiness]] as const)
+   assert.deepEqual(adapt({...payload,intent},wrestlers),adapt(payload,wrestlers));
+  assert.equal(normalizeBookableMatch({...singles,intent}).intent,"COMPETITIVE");
+ }
+ const invalid="UNSUPPORTED_INTENT";
+ assert.throws(()=>changeMatchIntent(castMatch("STANDARD"),invalid),/Unknown match presentation/);
+ assert.throws(()=>normalizeBookableMatch({...singles,intent:invalid}),/Invalid match intent/);
+ assert.throws(()=>adaptBookedSinglesMatch({...singles,intent:invalid},wrestlers),/Unknown legacy match intent/);
+ const {entry}=assertMatchResult(singles,"legacy-bout","Legacy bout");
+ const review=reviewCompletedEntry({...entry,matchContext:{...entry.matchContext,intent:invalid}},"show");
+ assert.match(review.paragraphs[0]!,intentOpenings.COMPETITIVE);
+});
 
 const payoffBookings={
  FINAL_CHAPTER:{segmentKind:"PROMO"},
