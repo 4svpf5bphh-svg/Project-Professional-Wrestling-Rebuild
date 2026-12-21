@@ -1912,7 +1912,8 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    const panel=el("section","ppw-card-creative");
    const blocked=!mutable()||view.ready||order.length>0||dirty||!!view.skeletonPlan;
    // A started card is the player's own: one line, not a page of disabled choices.
-   if(blocked&&!saving)panel.append(el("p","",bookerName+" can only book an empty, unconfirmed show. Your card is safe."));
+   if(blocked&&!saving)panel.append(el("p","",bookerName+" can only book an empty, unconfirmed show. Your card is safe."),
+    button("Ongoing delegation",port.openDelegation,saving||dirty));
    else panel.append(el("h3","",bookerName==="Your Right Hand"?"Your Right Hand books this show":bookerName+" books this show"),
     el("p","",
      "Pick an approach, then preview one editable card. Nothing is saved or confirmed until you decide."),
