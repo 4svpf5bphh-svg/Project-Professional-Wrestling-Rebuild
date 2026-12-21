@@ -6,3 +6,5 @@ M0 • npm ci with writable cache, pinned presentation, card, release, media, SH
 Chromium V3 journeys running, 390 captures complete. Record final outcome at M1.
 
 M0 e0bf874d finished all nine Chromium journeys. M1 • see evidence/territory/A.png and B.png. Both 18/18 touch probes and 60 fps at 390. Cycles 101802 bytes / 162 ms versus tilted glTF 707573 / 237 ms on loopback. Choose A for shadow depth, stable labels and smaller delivery. Next finish terrain, live text, controls and List view. Check narrow labels.
+
+M1 18e8b1e6. M2 • 20/20 touch sheets opened and Back dismissed in 390 Chromium. Live labels, mask, zoom, list and split desktop layout on #territory. Provisional display scores only. Next bind real seeded trips and choices. Verify other widths in M5.

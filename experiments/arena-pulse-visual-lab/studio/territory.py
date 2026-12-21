@@ -41,6 +41,17 @@ def mat(name,color,metal=.15):
     bump.inputs['Distance'].default_value=.34
     m.node_tree.links.new(noise.outputs[0],bump.inputs['Height'])
     m.node_tree.links.new(bump.outputs[0],shader.inputs['Normal'])
+    if not pilot and name=="Slate":
+        noise.inputs["Scale"].default_value=5
+        noise.inputs["Detail"].default_value=8
+        bump.inputs["Distance"].default_value=3
+        ramp=n.new("ShaderNodeValToRGB")
+        ramp.color_ramp.elements[0].position=.31
+        ramp.color_ramp.elements[0].color=(.04,.075,.095,1)
+        ramp.color_ramp.elements[1].position=.74
+        ramp.color_ramp.elements[1].color=(.43,.43,.35,1)
+        m.node_tree.links.new(noise.outputs[0],ramp.inputs[0])
+        m.node_tree.links.new(ramp.outputs[0],shader.inputs["Base Color"])
     return m
 sea=mat('Midnight enamel',(.012,.042,.067))
 gold=mat('Brass',(.83,.48,.16),.52)
@@ -81,7 +92,7 @@ for i,r in enumerate(rows,1):
     if i==16:
         for x,y in [(131,109),(163,136),(160,112)]:
             b.ops.mesh.primitive_uv_sphere_add(segments=16,ring_count=8,location=(x,-y,7.3))
-            b.context.object.scale=(12,6,.6)
+            b.context.object.scale=(12,6,.6) if pilot else (13,7,1.2)
             b.context.object.data.materials.append(water)
 if not pilot:
     curve=b.data.curves.new('Estuary','CURVE')

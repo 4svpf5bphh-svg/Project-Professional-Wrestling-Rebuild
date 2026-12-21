@@ -1,0 +1,219 @@
+body:has(.war) {
+  max-width: 940px;
+}
+.war {
+  background: linear-gradient(130deg, #202c3c, #090c12 60%);
+  overflow-wrap: anywhere;
+}
+.war .brief {
+  padding: 12px 14px 0;
+}
+.war .mast,
+.war .score,
+.war .score div,
+.war .key,
+.war .tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.war .mast strong,
+.war .due,
+.war .score {
+  font: 17px Anton;
+  text-transform: uppercase;
+}
+.war h1 {
+  font-size: 32px;
+}
+.war .mast strong,
+.war .key strong {
+  color: #ffcc70;
+}
+.war .score {
+  margin-top: 10px;
+  font-size: clamp(13px, 4vw, 19px);
+}
+.war .score div {
+  flex: 1;
+  padding: 0 9px;
+  border-left: 4px solid var(--team);
+  background: linear-gradient(
+    95deg,
+    color-mix(in srgb, var(--team) 22%, #101723),
+    #0c101a
+  );
+}
+.war .score b {
+  font: 26px Anton;
+}
+.war .key {
+  font-size: 12px;
+  color: #ccd6df;
+  margin: 6px 0;
+}
+.war .due {
+  text-align: center;
+  padding: 6px;
+  background: #b22038;
+  letter-spacing: 0.04em;
+}
+.war .chart {
+  position: relative;
+  margin: auto;
+  width: min(100%, 52svh);
+  aspect-ratio: 390/500;
+  background: url(board.webp) center/cover;
+  container-type: inline-size;
+  box-shadow: inset 0 0 26px #0007;
+}
+.war canvas {
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+.war .pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  padding: 0;
+  background: none;
+  border: 0;
+  min-height: 44px;
+  min-width: 44px;
+}
+.war .pin span {
+  font: 4cqw/1.15 Anton;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 3px black;
+  padding: 2px 4px;
+  background: #060c14ce;
+  border-radius: 3px;
+}
+.war .pin b {
+  font: bold 5cqw/1 system-ui;
+  color: var(--team);
+  background: #09101b;
+  border-radius: 50%;
+  width: 6cqw;
+  height: 6cqw;
+}
+.war .tools {
+  padding: 10px;
+}
+.war .tools button {
+  flex: 1;
+  font-size: 14px;
+}
+.war .market {
+  display: block;
+  text-align: left;
+  width: 100%;
+  border-radius: 0;
+  font-size: 14px;
+}
+.war .market strong {
+  display: block;
+  font-size: 17px;
+}
+.war dialog {
+  position: fixed;
+  margin: auto auto 0;
+  width: min(100%, 480px);
+  max-width: 100%;
+  max-height: 88dvh;
+  border: 1px solid #495665;
+  border-top: 3px solid var(--gold);
+  background: linear-gradient(145deg, #202f42, #080e16);
+  padding: 18px 16px max(18px, env(safe-area-inset-bottom));
+  border-radius: 16px 16px 0 0;
+  box-shadow: 0 -12px 50px #0008;
+}
+.war dialog::backdrop {
+  background: #02060d70;
+}
+.war .dismiss {
+  float: right;
+  margin-left: 6px;
+  font-size: 13px;
+}
+.war dialog p {
+  font-size: 14px;
+  color: #d7dfe9;
+  margin: 12px 0;
+}
+.war .kicker {
+  color: var(--gold);
+  margin: 4px 0;
+}
+.war table {
+  width: 100%;
+  font-size: 13px;
+  border-collapse: collapse;
+}
+.war th,
+.war td {
+  padding: 7px 3px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+.war th:first-child {
+  width: 45%;
+}
+.war td {
+  font-weight: 800;
+}
+@media (min-width: 740px) {
+  .war #campaign {
+    display: grid;
+    grid-template-columns: 42% 58%;
+    grid-template-rows: auto 1fr;
+  }
+  .war .surface {
+    grid-area: 1/2/4/3;
+  }
+  .war .chart {
+    width: min(100%, max(300px, 62svh));
+  }
+  .war .tools {
+    align-self: start;
+  }
+  .war .score {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .war dialog {
+    margin: auto;
+    border-radius: 16px;
+  }
+}
+.war .surface {
+  min-width: 0;
+}
+.war .zoom {
+  overflow: auto;
+  max-height: 65svh;
+}
+.war .zoom .chart {
+  width: 175%;
+}
+.war .tools button {
+  padding: 6px 2px;
+}
+@media (max-height: 680px) and (orientation: portrait) {
+  body:has(.war) > header {
+    display: none;
+  }
+  .war .chart {
+    width: min(100%, 57svh);
+  }
+  .war .brief {
+    padding-top: 5px;
+  }
+  .war .score {
+    margin-top: 4px;
+  }
+}

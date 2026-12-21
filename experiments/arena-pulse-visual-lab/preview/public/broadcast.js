@@ -410,7 +410,7 @@ async function route() {
     { D: "show", J: "motion" }[location.hash.slice(1)] ||
     location.hash.slice(1) ||
     "show";
-  if (!["show", "motion", "research"].includes(section)) section = "show";
+  if (!["show", "motion", "research", "territory"].includes(section)) section = "show";
   film = false;
   review = false;
   reviewReturn = undefined;
@@ -428,7 +428,14 @@ async function route() {
       show: "Show Director",
       motion: "Motion Desk",
       research: "Integration notes",
+      territory: "Territory War",
     }[section] + " · PPW";
+  if (section === "territory") {
+    paint("");
+    const { mount } = await import("./war/map.js");
+    if (section === "territory") mount(main, register);
+    return;
+  }
   if (section === "motion") {
     const { mountMotion } = await import("./motion.js");
     if (section !== "motion") return;
