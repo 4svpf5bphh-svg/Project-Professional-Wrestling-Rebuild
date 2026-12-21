@@ -1,3 +1,4 @@
+import {hidesMysteryActor} from "../domain/segment-mystery.js";
 import {matchStoryContinues} from "../domain/match-story-intent.js";
 import {STORY_BLUEPRINTS,matchesBlueprintBeat,storyBlueprint} from "../domain/story-blueprints.js";
 import {blueprintBeatSpecs,blueprintSlotMatchesSql} from "./programme-blueprint-sql.js";
@@ -283,7 +284,9 @@ export async function settleCompletedProgrammeHistory(
   const build=history.filter(row=>row.programme_id===link.programme_id&&row.week_index<index&&row.impact>=57);
   const earned=record.crowd_response>=67&&record.impact>=63&&
    new Set(build.map(row=>row.week_index)).size>=2&&new Set(build.map(row=>row.signature)).size>=2;
-  const featured=(payload as {actorIds?:string[]}).actorIds;
+  const angle=payload as {actorIds?:string[];scene?:{purpose?:string}};
+  const reveal=receipt.segments.find(scene=>scene.slotId===link.slot_id)?.certifiedReveal;
+  const featured=hidesMysteryActor(angle.scene?.purpose,reveal)?[]:angle.actorIds;
   const featuredPeople=earned?(link.kind==="MATCH"?readCardParticipants(payload).map(person=>person.personId):
    featured??[]):[];
   const match=resolvedMatches.get(link.slot_id);

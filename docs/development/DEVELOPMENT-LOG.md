@@ -1,3 +1,7 @@
+## MPR14 PR #216 review fixes
+
+Results, Ringside, Reaction Wire, Hot Tag and AI programme news use only the aired cast before a certified mystery reveal. Reopening a pre-reveal chapter keeps its private pairing hidden. Anonymous appearances give their performer no popularity, crowd following or merchandise attribution. World Lock rejects ordinary appearances by wrestlers under active Loser Leaves Town exile in the promotion that exiled them. Signed coverage checks the reveal order on the card and merchandise at settlement. The 20-week mixed season passed again. [Handover and test evidence](multiplayer-start/MPR14-HANDOVER.md#test-results)
+
 ## MPR14 M5 integration proof
 
 The 20-week mixed World aired all 22 Blueprints and exercised the new match stakes and scenes. The signed Chromium journey ran at 320, 390 and 430 px. The run caught a weekly certification failure after a career match and missing broadcast copy for a verified early exile return. Both are covered by the final regressions. The hosted WebKit job pins Ubuntu 24.04 after the Ubuntu 26.04 image’s Microsoft APT feed returned 403. See the [handover](multiplayer-start/MPR14-HANDOVER.md#m5-booking-sweep) and [owner playtest](multiplayer-start/mpr14/OWNER-PLAYTEST.md).

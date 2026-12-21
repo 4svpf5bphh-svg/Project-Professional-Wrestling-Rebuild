@@ -1,4 +1,4 @@
-import {isRevealAttackerPurpose} from "./angle-scene.js";
+import {isMysteryAttackPurpose,isRevealAttackerPurpose} from "./angle-scene.js";
 import type {AuthoredSegment} from "../simulation/legacy/show-segments.js";
 
 export type MysteryRevealReason="ALLY_OR_STABLEMATE"|"HISTORY"|"RIVALRY"|"STAR";
@@ -27,6 +27,10 @@ export interface CertifiedMysteryReveal{
  meaningfulReason?:MysteryRevealReason;
  pop:number;
  rivalryImpactBonus:number;
+}
+
+export function hidesMysteryActor(purpose:unknown,reveal?:CertifiedMysteryReveal|null):boolean{
+ return isMysteryAttackPurpose(purpose)||isRevealAttackerPurpose(purpose)&&!reveal;
 }
 
 const VALID_REASONS:readonly MysteryRevealReason[]=["ALLY_OR_STABLEMATE","HISTORY","RIVALRY","STAR"];

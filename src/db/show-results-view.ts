@@ -1,3 +1,5 @@
+import {hidesMysteryActor} from "../domain/segment-mystery.js";
+import {privateMysteryChapterSql} from "./mystery-broadcast-sql.js";
 import {headToHeadSql,headToHeadView} from "./head-to-head.js";
 import type {HeadToHeadNight} from "../domain/head-to-head.js";
 import {arenaSnapshot,certifiedCosmeticSql} from "./arena-snapshot.js";
@@ -487,6 +489,8 @@ export async function readCompletedShowView(
    "AND activity.week_index-1) past ON TRUE",
    "WHERE activity.world_id=$1 AND activity.show_id=$2",
    "AND activity.promotion_id=$3",
+   `AND NOT ${privateMysteryChapterSql({world:"activity.world_id",promotion:"activity.promotion_id",
+    programme:"activity.programme_id",show:"activity.show_id",slot:"activity.slot_id",week:"activity.week_index"})}`,
    "ORDER BY source,slot_id LIMIT 401"
   ].join(" "),[input.worldId,input.showId,input.promotionId]);
   if(stories.length>400)throw new Error("Completed show story context exceeds capacity");
@@ -622,16 +626,17 @@ export async function readCompletedShowView(
    };
    const parsedScene=angle.scene===undefined?null:isAngleScene(angle.scene,segment.kind)?angle.scene:null;
    const mystery=isMysteryAttackPurpose(parsedScene?.purpose);
+   const certifiedReveal=segment.certifiedReveal??story?.certifiedReveal??null;
+   const hiddenActor=hidesMysteryActor(parsedScene?.purpose,certifiedReveal);
    const rawActorIds=cast.actorIds;
-   const actorIds=mystery?[]:(story?.actorIds??cast.actorIds);
+   const actorIds=hiddenActor?[]:(story?.actorIds??cast.actorIds);
    const targetIds=story?.targetIds??cast.targetIds;
-   const actorNames=mystery?[]:actorIds.map(name),targetNames=targetIds.map(name);
+   const actorNames=hiddenActor?[]:actorIds.map(name),targetNames=targetIds.map(name);
    if(angle.scriptedActions!==undefined&&
     !isAuthoredAngleSequence(angle.scriptedActions,cast))
     throw new Error("Invalid certified scripted angle");
-   const scriptedActions=mystery?undefined:angle.scriptedActions as AuthoredAngleAction[]|undefined;
+   const scriptedActions=hiddenActor?undefined:angle.scriptedActions as AuthoredAngleAction[]|undefined;
    const certifiedReturn=segment.certifiedReturn??story?.certifiedReturn??null;
-   const certifiedReveal=segment.certifiedReveal??story?.certifiedReveal??null;
    const authorityName=typeof story?.authorityName==="string"&&story.authorityName.trim()?story.authorityName.trim():null;
    let editorial:Pick<ShowResultEntry,"headline"|"summary">|undefined;
    try{
@@ -661,8 +666,12 @@ export async function readCompletedShowView(
      typeof angle.creativeBeat.presentation==="string"?
       angle.creativeBeat.presentation:null,
    };
-   const managerId=mystery?undefined:segment.managerSupport?.managerId;
+   const managerId=hiddenActor?undefined:segment.managerSupport?.managerId;
    const managerName=managerId?names.get(managerId):undefined;
+   const reaction=segment.audienceReaction;
+   const visibleReaction=reaction&&hiddenActor?{...reaction,
+    performers:reaction.performers?.filter(p=>targetIds.includes(p.personId)),
+    supportedUnderdogIds:reaction.supportedUnderdogIds?.filter(id=>targetIds.includes(id))}:reaction;
    entries.push({slotId:segment.slotId,position:segment.position,type:"SEGMENT",
     ...(managerId&&managerName?{ringsideManager:{personId:managerId,name:name(managerId)}}:{}),
     headline:editorial?.headline??story?.headline??human(segment.kind),
@@ -671,14 +680,14 @@ export async function readCompletedShowView(
     ...(editorial?{segmentEditorial:true as const}:{}),
     ...(typeof segmentMinutes==="number"&&segment.outcome==="HAPPENS"?{segmentMinutes}:{}),
     crowdResponse:segment.crowdResponse,outcome:segment.outcome,
-    ...(segment.audienceReaction?{audienceReaction:segment.audienceReaction}:{}),
-    ...(!mystery&&segment.managerSupport?{managerSupport:segment.managerSupport}:{}),
+    ...(visibleReaction?{audienceReaction:visibleReaction}:{}),
+    ...(!hiddenActor&&segment.managerSupport?{managerSupport:segment.managerSupport}:{}),
     ...(segment.ratingStars!==undefined?
      {segmentRatingStars:segment.ratingStars}:{}),
     actorIds:[...actorIds],targetIds:[...targetIds],
     intent:story?.intent??null,segmentKind:segment.kind,segmentContext,
-    programmeChapters:programmesBySlot.get(segment.slotId)??[],
-    performerIdentities:personaFor(mystery?[...targetIds]:story?[
+    programmeChapters:hiddenActor?[]:programmesBySlot.get(segment.slotId)??[],
+    performerIdentities:personaFor(hiddenActor?[...targetIds]:story?[
      ...story.actorIds,...story.targetIds]:readCardParticipants(slot.payload)
       .map(x=>x.personId))});
   }

@@ -5,7 +5,7 @@ import {guestRightExistsSql,guestRightSql} from "./talent-sharing.js";
 import {noRegularShowRequiredSql,premiumOnlyWeekSql} from "./premium-only-week.js";
 import type {SqlRows} from "./world-operations.js";
 import {createHash} from "node:crypto";
-import {appearancesFromSlots} from "../domain/card-participants.js";
+import {appearancesFromSlots,exileRestrictedAppearances} from "../domain/card-participants.js";
 import {uniqueShowAppearances} from "../domain/appearance-policy.js";
 import type {ResourceClaim} from "../domain/resource-arbitration.js";
 import {verifyFactionWarRosters} from "./faction-development.js";
@@ -103,16 +103,16 @@ export async function inspectWeekConflicts(tx:SqlRows,worldId:string):Promise<We
   );
   if(slots.length>20000) throw new Error("World card slots exceed weekly inspection capacity");
   const blockers:WeekBlocker[]=[];
-  const slotMap=new Map<string,unknown[]>();
+  const slotMap=new Map<string,typeof slots>();
   for(const slot of slots) {
     const existing=slotMap.get(slot.draft_id)??[];
-    existing.push(slot.payload);
+    existing.push(slot);
     slotMap.set(slot.draft_id,existing);
   }
   // A booking may be submitted early. Arrival order never resolves a conflict.
   const venues=new Map<string,{promotionId:string;showId:string;day:number;venueId:string}>();
   const wrestlers=new Map<string,{promotionId:string;showId:string;day:number;personId:string}>();
-  const requested:Array<{promotionId:string;showId:string;day:number;personId:string;contractId:string;alreadyResolved:boolean;alreadyCompleted:boolean;bookingClass:"REGULAR"|"PREMIUM"}>=[];
+  const requested:Array<{promotionId:string;showId:string;day:number;personId:string;contractId:string;alreadyResolved:boolean;alreadyCompleted:boolean;requiresExileClearance:boolean;bookingClass:"REGULAR"|"PREMIUM"}>=[];
   const venuesNeeded=new Set<string>();
   const reservedContractDates=new Map<string,number>();
   const foundingGuestShows=new Map<string,Set<string>>();
@@ -152,12 +152,15 @@ export async function inspectWeekConflicts(tx:SqlRows,worldId:string):Promise<We
       });
       else if(!prev) venues.set(key,{promotionId:p.promotion_id,showId,day:p.show_day,venueId:p.venue_id});
     }
-    const payloads=slotMap.get(showId)??[];
-    if(!payloads.length){blockers.push({code:"EMPTY_CARD",promotionIds:[p.promotion_id],showIds:[showId]});continue;}
-    if(payloads.length>100){blockers.push({code:"INVALID_CARD",promotionIds:[p.promotion_id],showIds:[showId]});continue;}
+    const bookedSlots=slotMap.get(showId)??[];
+    if(!bookedSlots.length){blockers.push({code:"EMPTY_CARD",promotionIds:[p.promotion_id],showIds:[showId]});continue;}
+    if(bookedSlots.length>100){blockers.push({code:"INVALID_CARD",promotionIds:[p.promotion_id],showIds:[showId]});continue;}
     let appearances:ReturnType<typeof uniqueShowAppearances>;
+    let requiresExileClearance:Set<string>;
     try {
-      appearances=uniqueShowAppearances(appearancesFromSlots(payloads));
+      appearances=uniqueShowAppearances(appearancesFromSlots(bookedSlots.map(slot=>slot.payload)));
+      requiresExileClearance=new Set(bookedSlots.flatMap(slot=>slot.kind==="SEGMENT"?
+        exileRestrictedAppearances(slot.payload):appearancesFromSlots([slot.payload])).map(a=>a.personId));
       if(appearances.length>100) throw new Error("Too many show appearances");
     }catch{
       blockers.push({code:"INVALID_CARD",promotionIds:[p.promotion_id],showIds:[showId]});
@@ -182,6 +185,7 @@ export async function inspectWeekConflicts(tx:SqlRows,worldId:string):Promise<We
     for(const a of appearances) {
       requested.push({promotionId:p.promotion_id,showId,day:p.show_day,personId:a.personId,
         contractId:a.contractId,alreadyResolved:p.already_resolved,alreadyCompleted:p.already_completed,
+        requiresExileClearance:requiresExileClearance.has(a.personId),
         bookingClass:p.booking_class??"REGULAR"});
       if(!p.already_resolved)reservedContractDates.set(a.contractId,
         (reservedContractDates.get(a.contractId)??0)+1);
@@ -219,7 +223,7 @@ export async function inspectWeekConflicts(tx:SqlRows,worldId:string):Promise<We
       person_status:string|null;weekly_service_capacity:number|null;
       contract_status:string|null;family:string|null;guest_remaining:number|null;joint_right:boolean|null;founding_guest?:boolean;founding_travel?:boolean;
       remaining_dates:number|null;expires_week_index:number|null;
-      exclusive_elsewhere:boolean;retired_this_week?:boolean;
+      exclusive_elsewhere:boolean;retired_this_week?:boolean;exile_started_week_index?:number|null;
     }>(
       `SELECT (req.position-1)::integer AS request_position,
            CASE WHEN ${incidentRestrictedSql("$1","req.person_id","$5")} THEN 'TEMPORARILY_UNAVAILABLE' ELSE p.status END AS person_status,p.weekly_service_capacity,
@@ -228,6 +232,10 @@ export async function inspectWeekConflicts(tx:SqlRows,worldId:string):Promise<We
             WHERE stake.world_id=p.world_id AND stake.person_id=p.person_id
              AND stake.kind='CAREER_RETIRED' AND stake.week_index=$5
            ) END AS retired_this_week,
+           (SELECT min(ex.exiled_week_index) FROM ppw_rivalry_exiles ex
+            WHERE (ex.world_id,ex.promotion_id,ex.person_id)=($1,req.promotion_id,req.person_id)
+             AND ex.returned_show_id IS NULL AND $5 BETWEEN ex.exiled_week_index AND ex.until_week_index
+           ) AS exile_started_week_index,
            c.status AS contract_status,c.family,c.remaining_dates,c.expires_week_index,
            guest.remaining AS guest_remaining,(c.founding_home_contract_id IS NOT NULL) AS founding_guest,
            CASE WHEN ${foundingGuestConflictSql("$1","req.person_id","$5","req.show_id")} THEN true END AS founding_travel,
@@ -287,7 +295,11 @@ export async function inspectWeekConflicts(tx:SqlRows,worldId:string):Promise<We
       const wasClearedBeforeOutcome=a.alreadyResolved&&a.alreadyCompleted&&(
        r.person_status==="INJURED"&&injuredThisWeek.has(a.personId)||
        r.person_status==="RETIRED"&&r.retired_this_week);
-      if(r.person_status!=="ACTIVE"&&!wasClearedBeforeOutcome)
+      // A career-changing result does not invalidate appearances already
+      // charged and certified in the week it took place.
+      const exiled=a.requiresExileClearance&&r.exile_started_week_index!=null&&
+       !(r.exile_started_week_index===weekIndex&&a.alreadyResolved&&a.alreadyCompleted);
+      if(exiled||r.person_status!=="ACTIVE"&&!wasClearedBeforeOutcome)
         blockers.push({code:"WRESTLER_UNAVAILABLE",promotionIds:[a.promotionId],
           showIds:[a.showId],resourceId:a.personId,day:a.day});
       // The durable show resolution receipt proves a charged appearance.

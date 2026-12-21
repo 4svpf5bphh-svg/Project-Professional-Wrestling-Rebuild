@@ -6,12 +6,12 @@ Living handover for [MPR14 — Top-tier rivalry system](MPR14-RIVALRY-SYSTEM.md)
 
 - Branch `multiplayer-start/mpr14-rivalry-system`
 - Base `3d3fd8cd559cd993351b5639573e7effdd94b832`, the merge of PR #215 to `main`
-- Draft [PR #216](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/216) targets `main`. The published branch tip is the head SHA on the draft PR and can be verified with `git ls-remote origin refs/heads/multiplayer-start/mpr14-rivalry-system`.
-- M0 and M1 are complete. M2 is complete. M3 is complete. The 22 Blueprints offer 105 bookable beats. M4 is complete. M5 local verification is complete. Hosted verification is tracked on the draft PR.
+- [PR #216](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/216) targets `main` and is open for review. Verify its published head with `git ls-remote origin refs/heads/multiplayer-start/mpr14-rivalry-system`.
+- M0 through M5 are complete locally. The 22 Blueprints offer 105 bookable beats. The review fixes cover mystery casting, credit for anonymous scenes and World Lock exile clearance.
 
 ## Next step
 
-Confirm Verify rebuild and the hosted WebKit job on the exact PR #216 head. After both pass, mark the draft ready for Claude’s review. The owner can follow the [playtest script](mpr14/OWNER-PLAYTEST.md) alongside the screenshots in the same directory.
+Confirm Verify rebuild and hosted WebKit on the review-fix commit before approval. In review, check the linked match and angle coverage around the reveal, the first credit at the reveal, and World Lock clearance for a stale card after a Loser Leaves Town loss. The [owner playtest](mpr14/OWNER-PLAYTEST.md) includes the signed Booking Room journeys.
 
 ## Done
 
@@ -51,10 +51,11 @@ Confirm Verify rebuild and the hosted WebKit job on the exact PR #216 head. Afte
 | M3.9 new Blueprints | `MPR14 M3.9: add six story Blueprints using the new beats` | The Return, Mystery Attacker, Number One Contender, Loser Leaves Town, Last Stand and Respect Earned are manager-started. Stake-specific progress requires the actual booked stakes. The return and reveal require certified evidence. Handshakes can prefill an earlier bout featuring the two cast members. |
 | M4 load and wrestler effects | `MPR14 M4: pace rivalry cards and settle wrestler stakes` | Above three active rivalries the Rivalry Desk and selected Right Hand offer soft guidance. Four or more delivered linked chapters lower the overall crowd score by one to three points. Hot chapters and sustained cold, idle rivalries change contracted participants’ morale by one point at weekly rollover. Decisive payoff winners use the existing once-per-week finale momentum award. |
 | M5 integration proof | `MPR14 M5: verify signed rivalry seasons and mobile journeys` | The 20-week signed human and AI season exercised every Blueprint. Career match retirement now leaves completed, charged shows eligible for the weekly seal. Early exile returns have certified public copy and keep the existing crowd penalty. The AI keeps its established premium-show hold for personal rivalries. |
+| PR #216 review fixes | `MPR14: protect mystery casting and enforce exile at World Lock` | Completed Results withholds private rivalry pairings on the attack and other chapters that aired before the certified reveal. The same boundary applies when reopening the archive or composing AI programme news. Uncertified reveal scenes preserve anonymity. The anonymous role contributes no personal crowd response, overness, gimmick reception, finale momentum or merchandise. World Lock checks submitted cards for active promotion-scoped exile. Only the wrestler making the Return can use the exception. |
 
 ## In progress
 
-The local gates have passed. The hosted jobs remain the review gate. The first integrated WebKit run stopped at Playwright installation when the Ubuntu 26.04 runner’s Microsoft APT feed returned 403. The WebKit job now uses Ubuntu 24.04. An authored finale can still close the rivalry early. The Blueprint payoff beat earns credit only after a Build beat.
+Verify rebuild and hosted WebKit both passed on the original review head `7271cfd3`. Check both jobs again for the review-fix head. The WebKit job uses Ubuntu 24.04. An authored finale can still close the rivalry early. The Blueprint payoff beat earns credit only after a Build beat.
 
 ### AI booking and human-only options
 
@@ -145,6 +146,8 @@ Both Blueprint entry points share `startBlueprintBeatBooking`. It prefills an an
 | 2026-12-21 | M3.9 | Passed | 198 passed | 8 passed | 19 Chromium journeys | The signed fixture saves and reopens all 105 beats. The staged release build and approved artwork checks passed. The hosted PostgreSQL migration loop now includes 0270 and 0271. |
 | 2026-12-21 | M4 and old-save rehearsal | Passed | 31 targeted domain and PostgreSQL tests passed | Right Hand and morale assertion rerun passed | 5 Chromium journeys at 320, 390 and 430 px | Rivalry Desk stays within seven reads. PR #215 code created a signed human rivalry with a saved Blueprint, a linked card and a seeded AI rivalry at schema 0263. After applying 0264–0271 twice, the current code reopened the old save and published a World week with certified activity for both existing rivalries. |
 | 2026-12-21 | M5 integration | Passed | 1,844 passed, 346 database-dependent skips in the full local unit suite | 20-week mixed season, 13-week legacy mixed season and signed catalogue passed | Three signed Chromium journeys at 320, 390 and 430 px | All 22 Blueprints aired through the signed player API. The release build verified the approved film and Legends assets. |
+
+| 2026-12-21 | PR #216 review fixes | Passed | Full unit suite and 221 focused tests passed | Signed linked mystery attack and reveal, AI and human programme news, merchandise settlement, and submitted-card exile clearance passed | Covered an intervening linked match and promo, an interrupted reveal, and linked scenes before and after the reveal on the same card. The 20-week mixed season aired all 22 Blueprints with zero validation errors. |
 
 ### M5 booking sweep
 

@@ -51,7 +51,8 @@ export function verifiedSlotStoryThreads(
  const showWeekIndex=(show.year-1)*52+show.week-1;
  const result:Array<RingsideStoryThread|null>=[];
  for(const [index,entry] of show.entries.entries()){
-  const chapter=entry.programmeChapters?.[0];
+  const chapters=entry.segmentContext?.mysteryAttack?[]:entry.programmeChapters??[];
+  const chapter=chapters[0];
   const prev=chapter?used.get(chapter.programmeId):undefined;
   const thread:RingsideStoryThread={};
   if(chapter){
@@ -94,7 +95,7 @@ export function verifiedSlotStoryThreads(
   result.push(Object.keys(thread).length?thread:null);
   // Only a *certified* programme link can join chapters within this
   // broadcast. An unrelated promo never becomes storyline evidence.
-  for(const link of entry.programmeChapters??[]){
+  for(const link of chapters){
    used.set(link.programmeId,{card:index+1,kind:entry.type});
   }
  }

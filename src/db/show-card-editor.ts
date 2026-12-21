@@ -27,7 +27,7 @@ import type {TransactionPool} from "./transaction.js";
 import {characterManagerCastSql,type BookableCharacterManager} from "./character-managers.js";
 import {applyWorldCommand} from "./world-commands.js";
 import {withSqlClient} from "./postgres.js";
-import {readCardParticipants,appearancesFromSlots} from "../domain/card-participants.js";
+import {readCardParticipants,appearancesFromSlots,exileRestrictedAppearances} from "../domain/card-participants.js";
 import {uniqueShowAppearances} from "../domain/appearance-policy.js";
 import {normalizeBookableMatch} from "../domain/bookable-match.js";
 import {reserveBookedTournamentBouts}
@@ -1083,13 +1083,9 @@ export function cardWriter(input:SaveCardEditorInput,mode:"PLAYER"|"PREVIEW"|"LO
       (1+Math.floor((ex.exiled_until!+1)/52))+" Week "+(1+((ex.exiled_until!+1)%52))+
       " (or until brought back through a Return scene).");
     }
-    const blockedInSegment=segments.find(s=>{
-     const segPayload=s.payload as {scene?:{purpose?:string}};
-     if(segPayload.scene?.purpose==="SURPRISE_RETURN")return false;
-     return appearancesFromSlots([s.payload]).some(p=>exiledPeople.has(p.personId));
-    });
-    if(blockedInSegment){
-     const offender=appearancesFromSlots([blockedInSegment.payload]).find(p=>exiledPeople.has(p.personId))!;
+    const offender=segments.flatMap(s=>exileRestrictedAppearances(s.payload))
+     .find(p=>exiledPeople.has(p.personId));
+    if(offender){
      const ex=exiledPeople.get(offender.personId)!;
      throw new Error((ex.name??"This wrestler")+" is exiled from this promotion under Loser Leaves Town. Only a Return scene can bring them back early.");
     }

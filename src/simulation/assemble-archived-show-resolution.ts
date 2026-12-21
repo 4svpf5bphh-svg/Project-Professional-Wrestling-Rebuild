@@ -123,7 +123,7 @@ export function assembleArchivedShowResolution(
    const {segment,performers,storylineHeat,earnedFinale,repetitionCount}=segments[index]!;
    const payoff=earnedFinale&&result.crowdResponse>=67&&result.ratingStars>=3?2.5:0;
    const mystery=segment.scene?.purpose==="MYSTERY_ATTACK";
-   const onScreen=new Set(mystery?segment.targetIds:onScreenSegmentPeople(segment));
+   const onScreen=new Set(onScreenSegmentPeople(segment,result.certifiedReveal));
    const talent=result.outcome==="HAPPENS"?performers.filter(p=>onScreen.has(p.personId)).map(p=>({
     id:p.personId,popularity:p.popularity,recognition:p.recognition??p.popularity,
     stage:null,alignment:p.alignment??null,gimmickReception:p.gimmickReception,

@@ -247,15 +247,15 @@ export async function resolveCanonicalShow(
       supportedUnderdogIds:m.audienceReaction?.supportedUnderdogIds,
       ...(winners.length?{winnerIds:winners}:{})};
     }),
-    receipt.segments.filter(s=>s.outcome!=="REFUSED").map(s=>{
+    receipt.segments.filter(s=>s.outcome!=="REFUSED").flatMap(s=>{
      const booked=segments.find(x=>x.segment.slotId===s.slotId)?.segment;
      if(!booked)throw new Error("Certified overness segment missing booking");
-     return {slotId:s.slotId,actorIds:booked.actorIds,
-      targetIds:booked.targetIds,targetPresence:
-       booked.targetPresence??(
-        ["PROMO","INTERVIEW","CHALLENGE"].includes(booked.kind)?"MENTIONED":"ON_SCREEN"),
+     const visible=onScreenSegmentPeople(booked,s.certifiedReveal);
+     if(!visible.length)return [];
+     return [{slotId:s.slotId,actorIds:booked.actorIds.filter(id=>visible.includes(id)),
+      targetIds:booked.targetIds.filter(id=>visible.includes(id)),
       crowdResponse:s.crowdResponse,ratingStars:s.ratingStars??2.5,
-      audienceReaction:s.audienceReaction};
+      audienceReaction:s.audienceReaction}];
     })
    );
    const reinventions=await settleGimmickPresentations(tx,input,segments,receipt.segments,turns.changedPeople);
@@ -299,7 +299,7 @@ export async function resolveCanonicalShow(
    for(const {segment} of segments){
     const certified=receipt.segments.find(s=>s.slotId===segment.slotId);
     if(!certified||certified.outcome==="REFUSED"||segment.kind==="VIDEO_PACKAGE")continue;
-    for(const id of onScreenSegmentPeople(segment)){
+    for(const id of onScreenSegmentPeople(segment,certified.certifiedReveal)){
      const spotlight=sceneMerchandiseSpotlight({
       delivered:certified.outcome==="HAPPENS",crowd:certified.crowdResponse,specialMoment:Boolean(segment.specialMoment),
       clientSupport:certified.managerSupport?.clientId===id?certified.managerSupport.impact:undefined,

@@ -1,7 +1,7 @@
 import {normalizeBookedSegment} from "./segment-booking.js";
 import {specialMomentNarrative,specialMomentBySku} from "./special-moments.js";
 import {angleSceneLocationPhrase,initialAngleScene,angleSceneLabel,isAuthorityMatchPurpose,isHandshakePurpose,isMysteryAttackPurpose} from "./angle-scene.js";
-import type {CertifiedMysteryReveal} from "./segment-mystery.js";
+import {hidesMysteryActor,type CertifiedMysteryReveal} from "./segment-mystery.js";
 import type {CertifiedSegmentReturn} from "./segment-return.js";
 import {describeAngleSequenceStep,reportAngleSequenceStep} from "./angle-sequence.js";
 import type {AuthoredSegment} from "../simulation/legacy/show-segments.js";
@@ -27,6 +27,12 @@ export function describeAuthoredSegment(payload:AuthoredSegment,
  authorityName:string|null=null):SegmentResult{
  const segment=normalizeBookedSegment(payload,new Set([...payload.actorIds,...payload.targetIds]));
  const mystery=isMysteryAttackPurpose(segment.scene?.purpose);
+ const hiddenActor=hidesMysteryActor(segment.scene?.purpose,
+  segment.outcome==="HAPPENS"?certifiedReveal:null);
+ if(hiddenActor&&!mystery)return {slotId:segment.slotId,position:segment.position,kind:segment.kind,
+  outcome:segment.outcome,headline:"Mystery attacker remains unidentified",
+  summary:"The identity of the mystery attacker remains unconfirmed.",
+  actorIds:[],targetIds:[...segment.targetIds],scenePurpose:segment.scene?.purpose};
  const displayNames=mystery?new Map([...names.entries()].map(([id,label])=>
   [id,segment.actorIds.includes(id)?"a mystery attacker":label])):names;
  const actors=mystery?["A mystery attacker"]:segment.actorIds.map(id=>displayNames.get(id)??"Unknown wrestler");

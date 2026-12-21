@@ -23,3 +23,6 @@ CREATE TABLE IF NOT EXISTS ppw_rivalry_mystery_attacks (
 CREATE INDEX IF NOT EXISTS ppw_mystery_attacks_open ON ppw_rivalry_mystery_attacks
  (world_id,promotion_id,attacker_person_id,victim_person_id)
  WHERE revealed_show_id IS NULL;
+
+CREATE INDEX IF NOT EXISTS ppw_mystery_attacks_programme ON ppw_rivalry_mystery_attacks
+ (world_id,promotion_id,programme_id) WHERE programme_id IS NOT NULL;

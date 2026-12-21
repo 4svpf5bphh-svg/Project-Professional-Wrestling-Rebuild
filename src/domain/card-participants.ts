@@ -1,4 +1,5 @@
 import type { BookedAppearance } from "../domain/appearance-policy.js";
+import {isReturnPurpose} from "./angle-scene.js";
 import {readBookedInterference} from "../simulation/legacy/match-interference.js";
 
 export interface CardParticipant { personId:string; contractId:string }
@@ -42,4 +43,15 @@ export function appearancesFromSlots(payloads:readonly unknown[]):BookedAppearan
       personId:spot.personId,contractId:spot.contractId
     }]:cast;
   });
+}
+
+/** Only the wrestler actually coming back can appear during their exile.
+ * Other performers in the scene still require ordinary clearance.
+ */
+export function exileRestrictedAppearances(payload:unknown):BookedAppearance[]{
+ const booked=appearancesFromSlots([payload]);
+ const angle=payload as {kind?:unknown;scene?:{purpose?:unknown};actorIds?:unknown};
+ if(!isReturnPurpose(angle.scene?.purpose)||!Array.isArray(angle.actorIds))return booked;
+ const returner=angle.actorIds[angle.kind==="RESCUE"?1:0];
+ return booked.filter(person=>person.personId!==returner);
 }

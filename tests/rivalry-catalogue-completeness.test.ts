@@ -303,13 +303,21 @@ const featuredAngles:ReadonlySet<SegmentKind>=new Set([
 ]);
 
 function assertPublicAngle(payload:ReturnType<typeof buildEditorSegment>,option:string){
- const story=describeAuthoredSegment(payload,names,true);
- const performed=story.outcome==="HAPPENS";
  const mystery=payload.scene?.purpose==="MYSTERY_ATTACK";
  const [score]=evaluateAuthoredSegmentCrowd([{
   segment:payload,performers:talent,storylineHeat:55,repetitionCount:0,
+  ...(payload.scene?.purpose==="REVEAL_ATTACKER"?{mysteryContext:{currentWeekIndex:1,openAttacks:[{
+   attackShowId:"opening-show",attackSlotId:"mystery-attack",attackWeekIndex:0,
+   attackerPersonId:payload.actorIds[0]!,
+   victimPersonId:payload.targetIds[0]??talent.find(person=>!payload.actorIds.includes(person.personId))!.personId,
+   programmeId:"rivalry",sharedAllyOrStable:true,workingFamiliarity:0,workingAffinity:0,
+   sameActiveRivalry:true,attackerIsChampion:false,
+  }]}}:{}),
  }]);
  assert.ok(score,option);
+ const reveal=score.certifiedReveal;
+ const story=describeAuthoredSegment(payload,names,true,null,reveal);
+ const performed=story.outcome==="HAPPENS";
  const entry:ShowResultEntry={
   slotId:story.slotId,position:story.position,type:"SEGMENT",segmentKind:story.kind,
   outcome:story.outcome,headline:story.headline,summary:story.summary,segmentEditorial:true,
@@ -319,6 +327,7 @@ function assertPublicAngle(payload:ReturnType<typeof buildEditorSegment>,option:
    actorNames:mystery?[]:story.actorIds.map(id=>names.get(id)!),targetNames:story.targetIds.map(id=>names.get(id)!),
    targetPresence:payload.targetPresence??(angleSequenceRoles(payload).mentioned.length?"MENTIONED":null),scene:payload.scene,
    ...(mystery?{mysteryAttack:true as const}:{}),
+   ...(reveal?{certifiedReveal:{...reveal,attackerName:names.get(reveal.attackerId)!,victimName:names.get(reveal.victimId)!}}:{}),
    scriptedActions:mystery?undefined:payload.scriptedActions,videoPurpose:payload.videoPurpose??null,
    stableDecision:story.stableDecision??null,turnTargetAlignment:payload.turnTargetAlignment??null,
   },
@@ -326,7 +335,7 @@ function assertPublicAngle(payload:ReturnType<typeof buildEditorSegment>,option:
  const {show,recap,wire,hotTag,review}=assertPublicSlot(entry,option);
  const direction=directRingsideAngle(entry);
  assert.ok(direction,option);
- const featured=performed&&(featuredAngles.has(story.kind)||isHandshakePurpose(payload.scene?.purpose)||isAuthorityMatchPurpose(payload.scene?.purpose));
+ const featured=performed&&(Boolean(reveal)||featuredAngles.has(story.kind)||isHandshakePurpose(payload.scene?.purpose)||isAuthorityMatchPurpose(payload.scene?.purpose));
  const [wrestler]=projectHotTagShowWrestlerPosts(show);
  assert.equal(Boolean(wrestler),featured,option);
  if(wrestler){
@@ -505,6 +514,17 @@ test("mystery attacks never leak the attacker and reveals pay off extra impact f
  assert.throws(()=>buildEditorSegment({...castAngle("PROMO"),
   scene:{...initialAngleScene("PROMO"),purpose:"MYSTERY_ATTACK"}}),/Invalid authored segment/);
 
+ const attackPayload=buildEditorSegment(attack);
+ const evaluateAttack=(attackerSkill:number,victimSkill:number)=>evaluateAuthoredSegmentCrowd([{
+  segment:attackPayload,storylineHeat:55,repetitionCount:0,
+  performers:talent.map(person=>{
+   const skill=person.personId===talent[0]!.personId?attackerSkill:victimSkill;
+   return {...person,popularity:skill,overness:skill,presentation:skill,momentum:skill,gimmickReception:skill};
+  }),
+ }])[0];
+ assert.deepEqual(evaluateAttack(100,65),evaluateAttack(0,65));
+ assert.notDeepEqual(evaluateAttack(100,90),evaluateAttack(100,25));
+
  const reveal:EditorSegment={...castAngle("CONFRONTATION"),slotId:"mys-rev",
   actors:[talent[0]!],targets:[talent[2]!],
   scene:{...initialAngleScene("CONFRONTATION"),purpose:"REVEAL_ATTACKER"}};
@@ -514,6 +534,9 @@ test("mystery attacks never leak the attacker and reveals pay off extra impact f
   mysteryContext:{currentWeekIndex:4,openAttacks:[]},
  }]);
  assert.equal(noOpen?.certifiedReveal,undefined);
+ const unairedReveal=describeAuthoredSegment(revealPayload,names,true);
+ assert.deepEqual(unairedReveal.actorIds,[]);
+ assert.doesNotMatch(unairedReveal.headline,/Alex Stone/);
 
  const [plainReveal]=evaluateAuthoredSegmentCrowd([{
   segment:revealPayload,performers:talent.map(p=>({...p,popularity:65})),storylineHeat:55,repetitionCount:0,

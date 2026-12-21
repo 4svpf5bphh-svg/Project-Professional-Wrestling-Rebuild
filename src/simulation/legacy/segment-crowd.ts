@@ -3,10 +3,10 @@ import {angleSceneFit} from "../../domain/angle-scene-fit.js";
  * Does not alter storylines, alignments, contracts or recorded show results.
  * Tunable first-pass parameters are explicit, not claimed as archived formulas.
  */
-import {isAuthorityMatchPurpose,isMysteryAttackPurpose} from "../../domain/angle-scene.js";
+import {isAuthorityMatchPurpose} from "../../domain/angle-scene.js";
 import {EARLY_EXILE_RETURN_CROWD_PENALTY} from "../../domain/match-stakes.js";
 import {PROGRAMME_HEAT_BANDS} from "../../domain/programme-signals.js";
-import {certifyMysteryReveal,type CertifiedMysteryReveal,type OpenMysteryAttackContext} from "../../domain/segment-mystery.js";
+import {certifyMysteryReveal,hidesMysteryActor,type CertifiedMysteryReveal,type OpenMysteryAttackContext} from "../../domain/segment-mystery.js";
 import {certifySegmentReturn,type CertifiedSegmentReturn,type ReturnPerformerHistory} from "../../domain/segment-return.js";
 import {validateAuthoredSegments,type AuthoredSegment} from "./show-segments.js";
 import {characterManagerEffect,characterManagerScene,type CharacterManagerContext} from "../../domain/character-managers.js";
@@ -32,10 +32,11 @@ export interface SegmentCrowdContext {
 }
 const clamp=(n:number,a:number,b:number)=>Math.max(a,Math.min(b,n));
 const round1=(n:number)=>Math.round(n*10)/10;
-export function onScreenSegmentPeople(segment:AuthoredSegment):string[]{
+export function onScreenSegmentPeople(segment:AuthoredSegment,reveal?:CertifiedMysteryReveal):string[]{
  const absentTarget=segment.targetPresence==="MENTIONED"||
   (segment.targetPresence===undefined&&["PROMO","INTERVIEW","CHALLENGE"].includes(segment.kind));
- return [...segment.actorIds,...(absentTarget?[]:segment.targetIds)];
+ return [...(hidesMysteryActor(segment.scene?.purpose,reveal)?[]:segment.actorIds),
+  ...(absentTarget?[]:segment.targetIds)];
 }
 const baseByKind:Record<AuthoredSegment["kind"],number>={
  PROMO:2,INTERVIEW:2,CONFRONTATION:4,CHALLENGE:3,CELEBRATION:2,
@@ -70,19 +71,25 @@ export function evaluateAuthoredSegmentCrowd(
    throw new Error("Invalid segment crowd context");
   // A named target in a solo PROMO may be mentioned, not present on camera.
   // Never count their star power or presentation as part of the segment.
-  const ids=onScreenSegmentPeople(segment);
-  if(ids.length===0||ids.some(id=>!performers.some(p=>p.personId===id)))
+  const certifiedReveal=mysteryContext?certifyMysteryReveal({
+   segment,currentWeekIndex:mysteryContext.currentWeekIndex,
+   openAttacks:mysteryContext.openAttacks,performers,
+  }):null;
+  const hiddenActor=hidesMysteryActor(segment.scene?.purpose,certifiedReveal);
+  const ids=onScreenSegmentPeople(segment,certifiedReveal??undefined);
+  const required=hiddenActor?[...segment.actorIds,...ids]:ids;
+  if(required.length===0||required.some(id=>!performers.some(p=>p.personId===id)))
    throw new Error("Missing segment participant");
   const featured=performers.filter(p=>ids.includes(p.personId));
   // Never emit ringside manager attribution on a mystery attack, which would leak the attacker.
-  const manager=segment.outcome==="HAPPENS"&&!isMysteryAttackPurpose(segment.scene?.purpose)&&
+  const manager=segment.outcome==="HAPPENS"&&!hiddenActor&&
    characterManagers?.length&&characterManagerScene(segment.kind)?characterManagerEffect(
     characterManagers,segment.actorIds,ids,new Map(featured.map(p=>[p.personId,p.presentation]))):null;
-  const delivery=featured.reduce((sum,p)=>
-   sum+p.presentation*0.72+p.momentum*0.28,0)/featured.length;
-  const performer=featured.reduce((n,p)=>n+
+  const delivery=featured.length?featured.reduce((sum,p)=>
+   sum+p.presentation*0.72+p.momentum*0.28,0)/featured.length:50;
+  const performer=featured.length?featured.reduce((n,p)=>n+
    p.popularity*0.22+(p.overness??p.popularity)*0.23+
-   p.presentation*0.4+p.momentum*0.15,0)/featured.length;
+   p.presentation*0.4+p.momentum*0.15,0)/featured.length:50;
   const storyline=(storylineHeat-50)*0.14;
   // A live arrival is scripted by the booker. Its presentation and chosen
   // purpose shape reception, but never replace the arrival or invent a rival.
@@ -97,7 +104,7 @@ export function evaluateAuthoredSegmentCrowd(
     debut.objective==="UNSETTLE_RIVAL"?(storylineHeat>=PROGRAMME_HEAT_BANDS.debutDisruption?2:-1):
     debut.objective==="REIGNITE_PROGRAMME"?(storylineHeat>=PROGRAMME_HEAT_BANDS.debutReignite?3:-2):0)
   ):0;
-  const reception=featured.reduce((sum,p)=>sum+(p.gimmickReception??50),0)/featured.length;
+  const reception=featured.length?featured.reduce((sum,p)=>sum+(p.gimmickReception??50),0)/featured.length:50;
   const lead=featured.find(p=>p.personId===segment.actorIds[segment.kind==="RESCUE"?1:0]);
   const sceneFit=segment.scene&&segment.outcome==="HAPPENS"?angleSceneFit({
    kind:segment.kind,scene:segment.scene,heat:storylineHeat,blueprintId,lead,delivery,reception,
@@ -105,10 +112,6 @@ export function evaluateAuthoredSegmentCrowd(
   const certifiedReturn=returnContext?certifySegmentReturn({
    segment,currentWeekIndex:returnContext.currentWeekIndex,
    histories:returnContext.histories,performers:featured,storylineHeat,
-  }):null;
-  const certifiedReveal=mysteryContext?certifyMysteryReveal({
-   segment,currentWeekIndex:mysteryContext.currentWeekIndex,
-   openAttacks:mysteryContext.openAttacks,performers:featured,
   }):null;
   const authorityPop=segment.outcome==="HAPPENS"&&isAuthorityMatchPurpose(segment.scene?.purpose)?
    (storylineHeat>=PROGRAMME_HEAT_BANDS.hot?2:storylineHeat>=PROGRAMME_HEAT_BANDS.building?1:0):0;

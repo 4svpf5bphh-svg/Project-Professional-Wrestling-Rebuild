@@ -1,3 +1,4 @@
+import {privateMysteryChapterSql} from "./mystery-broadcast-sql.js";
 import {describeMatchFinish} from "../domain/show-match-story.js";
 import {PROGRAMME_HEAT_BANDS} from "../domain/programme-signals.js";
 import type { SqlRows } from "./world-operations.js";
@@ -25,7 +26,8 @@ export async function readCertifiedProgrammeNews(tx: SqlRows, worldId: string, y
     CASE WHEN d.booking_origin='AI' THEN p.championship_id END championship_id,
     CASE WHEN d.booking_origin='AI' THEN p.creative_intent->>'blueprintId' END blueprint_id,
     d.booking_origin<>'AI' AS human,prior.crowd_response AS prior_crowd,
-    played.kind AS segment_kind,left(played.story_json->>'headline',180) AS segment_headline,
+    played.kind AS segment_kind,coalesce(played.story_json ? 'certifiedReveal',false) AS revealed,
+    left(played.story_json->>'headline',180) AS segment_headline,
     left(played.story_json->>'summary',420) AS segment_summary,
     a.show_id,a.slot_id,a.kind,a.week_index,a.crowd_response,a.winner_side,
     f.payoff,d.booking_class,coalesce(d.show_name,
@@ -88,7 +90,8 @@ export async function readCertifiedProgrammeNews(tx: SqlRows, worldId: string, y
   LEFT JOIN LATERAL (
    SELECT array_agg(person.name ORDER BY role.ordinality) on_air
    FROM jsonb_array_elements_text(
-    CASE WHEN slot.payload#>>'{scene,purpose}'='MYSTERY_ATTACK' THEN '[]'::jsonb
+    CASE WHEN slot.payload#>>'{scene,purpose}'='MYSTERY_ATTACK' OR
+     (slot.payload#>>'{scene,purpose}'='REVEAL_ATTACKER' AND NOT c.revealed) THEN '[]'::jsonb
      ELSE coalesce(slot.payload->'actorIds','[]'::jsonb) END ||
     CASE WHEN slot.payload->>'targetPresence'='MENTIONED' OR
      (c.segment_kind IN ('PROMO','INTERVIEW','CHALLENGE','VIDEO_PACKAGE') AND slot.payload->>'targetPresence' IS DISTINCT FROM 'ON_SCREEN')
@@ -125,11 +128,18 @@ export async function readCertifiedProgrammeNews(tx: SqlRows, worldId: string, y
    JOIN ppw_people person ON person.world_id=ref.world_id AND person.person_id=ref.ref_id
    WHERE (ref.world_id,ref.promotion_id,ref.programme_id)=($1,c.promotion_id,c.programme_id)
   ) names ON NOT c.human
+   AND CASE slot.payload#>>'{scene,purpose}'
+    WHEN 'MYSTERY_ATTACK' THEN false
+    WHEN 'REVEAL_ATTACKER' THEN c.revealed
+    ELSE true END
+   AND NOT ${privateMysteryChapterSql({world:"$1",promotion:"c.promotion_id",
+    programme:"c.programme_id",show:"c.show_id",slot:"c.slot_id",week:"c.week_index"})}
   ORDER BY c.desk_position,(c.payoff IS NOT NULL) DESC,(c.booking_class='PREMIUM') DESC,c.crowd_response DESC,c.promotion_id
   LIMIT 6
  `, [worldId, year, week]);
- const official = rows.map(chapter=>chapter.human?composeHumanRivalryChapter(chapter):composeChapter(chapter));
- const talk = rows.find(chapter => !chapter.human&&(chapter.actual_finish === "PROTECTED_FINISH" ||
+ const official = rows.map(chapter=>chapter.human||!chapter.side_a.length?
+  composeHumanRivalryChapter(chapter):composeChapter(chapter));
+ const talk = rows.find(chapter => !chapter.human&&chapter.side_a.length>0&&(chapter.actual_finish === "PROTECTED_FINISH" ||
   chapter.purpose === "TEASE_BETRAYAL" || !chapter.payoff && chapter.crowd_response < 43));
  const dirt: WorldNewsStory[] = talk ? [{
   ...composeChapter(talk), key: "programme:dirt:" + talk.programme_id,
