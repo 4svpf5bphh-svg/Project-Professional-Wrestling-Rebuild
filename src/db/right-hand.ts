@@ -3,7 +3,7 @@ import {matchCastSql} from "./career-episodes.js";
 import {lockerFriendsSql} from "./backstage-conversations.js";
 import {randomUUID} from "node:crypto";
 import {
- rightHandAdvice,rightHandContinuityCopy,rightHandSecondOpinion,
+ rightHandAdvice,rightHandContinuityCopy,
  type RightHandBrief,type RightHandCharacter,type RightHandContinuity,
  type RightHandEvidence,type RightHandPreference,
 } from "../domain/right-hand.js";
@@ -48,10 +48,9 @@ export function rightHandBrief(row:RightHandRow,archived=false):RightHandBrief{
    const copy=row.editorial_copy?.[key];
    return typeof copy==="string"&&copy?{...item,copy}:item;
   });
- const second=archived?undefined:rightHandSecondOpinion(items,row.evidence??{},row.character,row.week_index);
+ // Only the player's chosen Right Hand speaks (Josh, 21 Dec): no second opinion.
  return {character:row.character,editorialOptIn:row.editorial_opt_in,weekIndex:row.week_index,items,
   continuity:rightHandContinuityCopy(row.continuity??undefined,row.character),...(archived?{archived}:{}),
-  ...(second?{secondOpinion:second}:{}),
  };
 }
 
@@ -88,8 +87,6 @@ export function rightHandColumn(world:string,promotion:string,player:string,cate
 export function rightHandView(row:RightHandRow|null|undefined,showId?:string):{rightHand?:RightHandBrief}{
  if(!row)return {};
  const brief=rightHandBrief({...row,continuity:null});
- // Page-scoped briefs show only that page's items, so no second opinion.
- delete brief.secondOpinion;
  if(showId)brief.items=brief.items.filter(item=>item.category==="MEDICAL"||item.id===showId);
  return brief.items.length?{rightHand:brief}:{};
 }

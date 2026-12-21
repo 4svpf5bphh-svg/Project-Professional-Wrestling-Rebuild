@@ -363,11 +363,6 @@ export function mountCompletedContent(root:HTMLElement,show:CompletedShowView,po
   const {actions,highlights}=postShowHandoff({...show,assistantCharacter:character});
   const voice=brief?.items.find(item=>item.category==="RESULTS"&&item.id===show.showId);
   if(brief?.continuity)management.append(node("p","ppw-right-hand-continuity",brief.continuity));
-  if(brief?.secondOpinion){
-   const second=node("p","ppw-right-hand-second",brief.secondOpinion.copy);
-   second.dataset.character=brief.secondOpinion.character.toLowerCase();
-   management.append(second);
-  }
   if(voice)management.append(node("p","ppw-right-hand-voice",voice.copy));
   else if(!observations.length&&report?.recommendation)
    management.append(node("p","ppw-road-agent-next",report.recommendation));

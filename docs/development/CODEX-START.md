@@ -1,3 +1,7 @@
+## Active assignment — MPR14 Top-tier rivalry system
+
+Codex sole implementation writer on owner launch, branch `multiplayer-start/mpr14-rivalry-system` from `main` after PR #215 (or PR #215 head if still open). Read [full assignment](multiplayer-start/MPR14-RIVALRY-SYSTEM.md) and resume from the [handover](multiplayer-start/MPR14-HANDOVER.md), which is updated in every commit so the work can move between accounts.
+
 ## Active assignment — MPR11.5 Final Multiplayer Polish & Rivalry
 
 Business Codex sole implementation writer on owner launch, branch `multiplayer-start/mpr11-5-final-multiplayer-polish` from released MPR11.4 `d947e37b6a43285265364c74f06ac0e855b3663c`. Read [full assignment](multiplayer-start/MPR11-5-FINAL-MULTIPLAYER-POLISH.md). All 20 rehearsal screenshot corrections, clean beta reset rehearsal, living AI preparation and editorial, expanded media plays/promoter rivalries, multiplayer trophies and records. Preserve current World/accounts/private art; no main merge, deployment, production mutation, live reset, cron or new paid calls. All earlier assignments are historical. Resume the verified remote branch tip and check [MPR11.5 evidence](multiplayer-start/MPR11-5-EVIDENCE.md) and the exact-tip hosted runs.

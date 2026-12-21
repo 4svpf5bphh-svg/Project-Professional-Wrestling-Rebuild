@@ -580,6 +580,8 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
     if(c.additionalDatesEligible&&!c.pendingNegotiation&&!view!.preparationWeek&&view!.canEdit&&maxExtra===0)
      body.append(el("p","ppw-contract-renew-hint",
       "No extra appearances fit before this agreement expires."+(c.letExpire?"":" Consider a renewal instead.")));
+    // 21 Dec: renewal choices lead; extra dates for the current term follow them.
+    let datesSection:HTMLElement|null=null;
     if(c.additionalDatesEligible&&!c.pendingNegotiation&&!view!.preparationWeek&&view!.canEdit&&maxExtra>0){
      const values=amounts.get(c.contractId)??{dates:Math.min(3,maxExtra),payment:0};
      values.dates=Math.min(values.dates,maxExtra);
@@ -613,7 +615,7 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
       " before expiry · one booked appearance per week"),
       el("label","","Dates"),dates,
       el("label","","Extra payment ($)"),pay,submit);
-     body.append(section);
+     datesSection=section;
     }
     const negotiatedPending=c.renewalArranged||view!.offers.some(o=>o.source_contract_id===c.contractId)||
      view!.renewals.some(r=>r.contract_id===c.contractId);
@@ -621,10 +623,11 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
      "The next term has been agreed."+(c.nextTermStart===null?"":
       " It begins in Year "+(Math.floor(c.nextTermStart/52)+1)+" Week "+(c.nextTermStart%52+1)+".")+
       (c.reason==="NO_DATES"?" No appearances remain under the current term.":"")));
+    let expirySection:HTMLElement|null=null;
     if(!view!.preparationWeek&&!c.contractId.startsWith("favour:")&&!c.renewalArranged&&c.family!=="ONE_OFF"&&c.startWeekIndex<=view!.currentWeekIndex&&c.weeksRemaining>0){
      const expiry="Year "+(Math.floor(c.expiresWeekIndex/52)+1)+", Week "+(c.expiresWeekIndex%52+1);
      const instruction=el("section","ppw-contract-expiry-instruction");
-     instruction.append(el("h4","","Renewal instruction"),
+     instruction.append(el("h4","",c.letExpire?"This deal will not be renewed":"Or let the deal end"),
       el("p","ppw-muted",c.letExpire?
        "This deal ends after "+expiry+". Clear the instruction before offering another term.":
        "Let this deal end after "+expiry+". This keeps current dates and withdraws any unanswered renewal offers or queued instructions."));
@@ -632,53 +635,67 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
       ()=>void action("expiry:"+c.contractId,m=>port.setExpiryInstruction({...m,contractId:c.contractId,
        letExpire:!c.letExpire}),c.letExpire?"Expiry instruction cleared. You can renew this deal again.":
        "Expiry instruction saved. Any pending renewals for this deal were withdrawn."),!editable()));
-     body.append(instruction);
+     expirySection=instruction;
     }
     if(!view!.preparationWeek&&!c.letExpire&&c.renewalEligible&&!c.pendingRenewal&&view!.canEdit&&!negotiatedPending){
-     if(c.sameTermsUnavailableReason)body.append(el("p","ppw-contract-renew-hint",
+     // 21 Dec owner layout: one "Renew" block. Handing it to the Talent Manager
+     // comes first (easiest), then negotiating yourself, then letting it end.
+     const renew=el("section","ppw-contract-renew-choices");
+     renew.append(el("h4","ppw-contract-renew-title","Renew "+c.name.split(" ")[0]+"?"));
+     body.append(renew);
+     if(c.sameTermsUnavailableReason)renew.append(el("p","ppw-contract-renew-hint",
       c.sameTermsUnavailableReason));
-     else body.append(btn("Offer same-terms renewal",()=>void action(
+     else if(!view?.talentManager)renew.append(btn("Offer same-terms renewal",()=>void action(
       "renew:"+c.contractId,m=>port.renewal({...m,contractId:c.contractId}),
       "Offer sent. The wrestler decides at World Lock."),!editable()));
      if(view?.talentManager&&!c.sameTermsUnavailableReason){
+      const managerName=view.talentManager.name;
       const staff=el("section","ppw-contract-delegation");
-      staff.append(el("h4","","Delegate to "+view.talentManager.name),
-       el("p","ppw-muted","The Talent Manager prepares the offer at World Lock. The wrestler decides whether to accept."));
+      staff.append(el("h4","","Hand it to "+managerName),
+       el("p","ppw-muted","Pick an approach. "+managerName.split(" ")[0]+
+        " makes the offer at World Lock and the wrestler decides whether to accept."));
       const send=(delegation:RenewalDelegation)=>void action("delegate:"+c.contractId,m=>
        port.renewal({...m,contractId:c.contractId,delegation}),"Renewal queued for World Lock.");
-      staff.append(btn("Ask Talent Manager to renew on existing terms",()=>send({strategy:"EXISTING_TERMS",
-       maxWeeklyGuarantee:c.weeklyGuarantee,maxAppearanceFee:c.appearanceFee}),!editable()));
-      const panel=document.createElement("details");panel.className="ppw-contract-strategies";
-      panel.append(el("summary","","Choose a negotiation strategy"));
       const plan=renewalPlans.get(c.contractId)??{strategy:"BALANCED",maxWeeklyGuarantee:c.weeklyGuarantee,
        maxAppearanceFee:c.appearanceFee};
       renewalPlans.set(c.contractId,plan);
       const strategies=document.createElement("fieldset");
       strategies.className="ppw-contract-strategy-options";
-      strategies.append(el("legend","","Strategy"));
-      const explanation=el("p","ppw-muted");
-      const notes={EXISTING_TERMS:"",PRIORITY_RETENTION:"The manager can improve terms up to your limits.",
-       BALANCED:"The offer reflects market value, roster position and leverage.",
-       REDUCE_COSTS:"The manager tries a lower offer. The wrestler may decline."};
-      for(const key of ["PRIORITY_RETENTION","BALANCED","REDUCE_COSTS"] as const){
+      strategies.append(el("legend","","Approach"));
+      const cards={
+       EXISTING_TERMS:{name:"Same terms",line:"Offer the current deal again. No haggling.",cost:"Cost unchanged"},
+       PRIORITY_RETENTION:{name:"Keep them",line:"Pay more if needed, up to your limits.",cost:"May cost more"},
+       BALANCED:{name:"Fair market",line:"Offer what they are worth today.",cost:"Market rate"},
+       REDUCE_COSTS:{name:"Save money",line:"Try a cheaper deal. They may say no.",cost:"Risk of losing them"},
+      } as const;
+      const limits=el("div","ppw-contract-strategy-limits");
+      for(const key of ["EXISTING_TERMS","BALANCED","PRIORITY_RETENTION","REDUCE_COSTS"] as const){
        const option=el("label","ppw-contract-strategy-option");
+       option.dataset.strategy=key.toLowerCase();
        const radio=document.createElement("input");radio.type="radio";
        radio.name="renewal-strategy-"+c.contractId;radio.value=key;radio.checked=plan.strategy===key;
        radio.disabled=!editable();
-       radio.onchange=()=>{plan.strategy=key;explanation.textContent=notes[key];};
-       option.append(radio,el("span","",strategyNames[key]));strategies.append(option);
+       radio.setAttribute("aria-label",cards[key].name);
+       radio.onchange=()=>{plan.strategy=key;limits.hidden=key==="EXISTING_TERMS";};
+       const text=el("span","ppw-contract-strategy-copy");
+       text.append(el("strong","",cards[key].name),el("span","",cards[key].line),
+        el("small","ppw-contract-strategy-cost",cards[key].cost));
+       option.append(radio,text);strategies.append(option);
       }
-      explanation.textContent=notes[plan.strategy];
-      panel.append(strategies,explanation);
+      limits.hidden=plan.strategy==="EXISTING_TERMS";
       for(const [label,key] of [["Maximum weekly guarantee","maxWeeklyGuarantee"],
        ["Maximum fee per appearance","maxAppearanceFee"]] as const){
        const field=el("label","ppw-contract-field",label);
        const input=document.createElement("input");input.type="number";input.min="0";
        input.max="1000000000";input.step="1";input.value=String(plan[key]);
-       input.oninput=()=>{plan[key]=input.valueAsNumber;};field.append(input);panel.append(field);
+       input.oninput=()=>{plan[key]=input.valueAsNumber;};field.append(input);limits.append(field);
       }
-      panel.append(btn("Queue Talent Manager negotiation",()=>send({...plan}),!editable()));
-      staff.append(panel);body.append(staff);
+      const go=btn("Hand to "+managerName,()=>send(plan.strategy==="EXISTING_TERMS"?
+       {strategy:"EXISTING_TERMS",maxWeeklyGuarantee:c.weeklyGuarantee,maxAppearanceFee:c.appearanceFee}:{...plan}),
+       !editable());
+      go.dataset.ppwAction="primary";
+      staff.append(strategies,limits,go);
+      renew.append(staff);
      }
      const open=expandedRenewals.has(c.contractId);
      const toggle=btn(open?"Close renewal terms":"Negotiate a new package",()=>{
@@ -688,7 +705,10 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
       paint();
      },!editable());
      toggle.className+=" ppw-contract-renewal-toggle";
-     body.append(toggle);
+     const yourself=el("section","ppw-contract-self-negotiate");
+     yourself.append(el("h4","",view?.talentManager?"Or negotiate it yourself":"Negotiate it yourself"),
+      el("p","ppw-muted","Set the length, dates and pay with a renewal brief to guide you."),toggle);
+     renew.append(yourself);
      const negotiate=el("section","ppw-contract-renegotiate");
      negotiate.append(el("h4","","New contract terms"),
       el("p","ppw-muted",
@@ -969,8 +989,10 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
        ...m,personId:c.personId,sourceContractId:c.contractId,terms:draft}),
        "Renewal offer sent. The wrestler will respond at the end of the week.");
      },!editable()));
-     if(open)body.append(negotiate);
+     if(open)yourself.append(negotiate);
     }
+    if(expirySection)body.append(expirySection);
+    if(datesSection)body.append(datesSection);
     card.append(body);
     list.append(card);
    }

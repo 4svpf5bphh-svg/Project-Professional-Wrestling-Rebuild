@@ -4,6 +4,10 @@ The owner consolidated all 235 approved wrestler and Legend overlays into the st
 
 Approved game artwork ships from the public repository in ordinary builds. This applies to future Claude, Codex and Antigravity work. Keep the approved content, accurate credits and licensing status. Do not create a separate private artwork release requirement or remove existing content based on speculative commercial concerns. Bring genuine rights-holder requests to the owner. The release archive and unrelated material are excluded. Player-submitted private portraits keep their existing access rules.
 
+## MPR13.2 Home, contracts and rivalry polish (in review)
+
+Owner feedback 21 Dec. Branch `claude/project-thread-m6715h` from released MPR13.1 `5f92b1f7`. One Right Hand voice on Home, Booker's Challenge as a Booking Room pop-up only, contract renewals led by Talent Manager approach cards, rivalry page redesign. Presentation only, no migration. [Brief and checklist](multiplayer-start/MPR13-2-HOME-CONTRACTS-RIVALRY.md).
+
 ## Active assignment — MPR13 Broadcast Experience
 
 Integration branch `multiplayer-start/mpr13-broadcast-experience` from `096dc14d`. Approved lab `cfcc723a` stays recoverable. Show Director, existing completed analysis and selective announcements are integrated. Matched local SQL budgets, 24 PostgreSQL checks and the signed delivery journey passed. The arena uses its existing Barlow lettering. Follow the [brief and checklist](multiplayer-start/MPR13-BROADCAST-EXPERIENCE.md) for verification and the isolated owner preview.

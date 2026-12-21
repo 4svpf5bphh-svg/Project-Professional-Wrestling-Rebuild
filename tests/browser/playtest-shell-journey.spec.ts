@@ -230,7 +230,7 @@ test("MPR11.9: Home counts down to the owner's PPV and calls out the go-home wee
  expect(box!.x+box!.width).toBeLessThanOrEqual(320);
 });
 
-test("MPR11.9: the other adviser's different first call shows on Home as a second opinion",async({page})=>{
+test("Only the chosen Right Hand speaks on Home: the other adviser's take is never shown",async({page})=>{
  await page.setViewportSize({width:320,height:700});
  const overview={...session.overview,world:{...world,id:"genesis"},
   promotion:{...promotion,rightHand:{character:"BRICK",editorialOptIn:false,weekIndex:4,
@@ -245,9 +245,7 @@ test("MPR11.9: the other adviser's different first call shows on Home as a secon
   return route.fulfill({json:overview});
  });
  await page.goto("/#/home");
- const second=page.locator(".ppw-right-hand-second");
- await expect(second).toHaveText(/^Syble would start somewhere else: “Model the additional ticket income/);
- await expect(second).toHaveAttribute("data-character","syble");
- const box=await second.boundingBox();
- expect(box!.x+box!.width).toBeLessThanOrEqual(320);
+ await expect(page.getByText("Show what’s at stake before you give away the finish.")).toBeVisible();
+ await expect(page.locator(".ppw-right-hand-second")).toHaveCount(0);
+ await expect(page.getByText(/Syble would start somewhere else/)).toHaveCount(0);
 });
