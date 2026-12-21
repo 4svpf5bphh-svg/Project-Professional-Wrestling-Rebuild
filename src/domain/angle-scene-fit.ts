@@ -58,6 +58,9 @@ export function angleSceneFit(input:{
  }else if(scene.purpose==="BUILD_RIVALRY"||scene.purpose==="RECAP_RIVALRY"){
   add(clamp((heat-50)/12,-2,2),heat>=50?"The rivalry has enough heat to carry this scene.":
    "The rivalry is still finding an audience.");
+ }else if(scene.purpose==="SURPRISE_RETURN"&&
+  (scene.location==="ENTRANCE_RAMP"||scene.location==="IN_RING"||scene.location==="IN_CROWD")){
+  add(1,"The arena gives a returning wrestler a clear stage.");
  }
  const impact=clamp(factors.reduce((total,factor)=>total+factor.impact,0),-6,6);
  const reason=factors.filter(factor=>impact===0||Math.sign(factor.impact)===Math.sign(impact))

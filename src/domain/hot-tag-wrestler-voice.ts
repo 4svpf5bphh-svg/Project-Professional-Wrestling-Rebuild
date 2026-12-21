@@ -164,20 +164,25 @@ export function projectHotTagShowWrestlerPosts(show:CompletedShowView):HotTagWre
   }
   if(e.type!=="SEGMENT"||e.outcome!=="HAPPENS")continue;
   const purpose=e.segmentContext?.scene?.purpose;
-  const kind=isHandshakePurpose(purpose)?purpose:e.segmentKind??"";
-  const priority:Record<string,number>={TURN:100,STABLE_EXIT:93,
+  const returned=e.segmentContext?.certifiedReturn;
+  const kind=returned?"SURPRISE_RETURN":isHandshakePurpose(purpose)?purpose:e.segmentKind??"";
+  const priority:Record<string,number>={TURN:100,SURPRISE_RETURN:94,STABLE_EXIT:93,
    RESPECT_HANDSHAKE:80,REFUSED_HANDSHAKE:91,
    POST_MATCH_ASSAULT:92,ATTACK:90,CHALLENGE:86,RESCUE:83,
    CONFRONTATION:75,DEBUT:70,STABLE_INVITATION:67};
   if(!(kind in priority))continue;
-  const speakerIndex=kind==="RESCUE"?1:0;
-  const personId=e.actorIds[speakerIndex],actorName=e.segmentContext?.actorNames[speakerIndex];
+  const speakerIndex=returned?Math.max(0,e.actorIds.indexOf(returned.personId)):kind==="RESCUE"?1:0;
+  const personId=returned?.personId??e.actorIds[speakerIndex];
+  const actorName=returned?.personName??e.segmentContext?.actorNames[speakerIndex];
   if(!validId(personId)||!validName(actorName))continue;
   const alias=e.performerIdentities?.find(p=>p.personId===personId)?.ringName;
   const name=validName(alias)?alias:actorName;
   const target=e.segmentContext?.targetNames[0];
   const who=validName(target)?target.trim():"";
   const lines:Record<string,string[]>={
+   SURPRISE_RETURN:["I told you I wasn't done here. Good to be back.",
+    "Long time waiting for that noise. Worth every week.",
+    "Missed me? Doesn't matter. I'm back."],
    RESPECT_HANDSHAKE:["We shook hands because the fight earned it.",
     "I offered my hand after the bell and meant it.","We went hard. The handshake was earned."],
    REFUSED_HANDSHAKE:["I offered my hand. The rest was their choice.",

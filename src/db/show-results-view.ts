@@ -59,6 +59,8 @@ export interface CompletedAngleContext{
  /** Exact manager-authored turn direction, not implied wrestler history. */
  turnPresentation?:string|null;
  scene?:AngleScene|null;
+ /** Certified return facts when the returning performer qualified from history or cleared injury. */
+ certifiedReturn?:import("../domain/segment-return.js").CertifiedSegmentReturn&{personName:string};
  /** The validated filmed sequence, not a speculative post-show narrative. */
  scriptedActions?:readonly AuthoredAngleAction[];
 }
@@ -586,19 +588,21 @@ export async function readCompletedShowView(
     !isAuthoredAngleSequence(angle.scriptedActions,cast))
     throw new Error("Invalid certified scripted angle");
    const scriptedActions=angle.scriptedActions as AuthoredAngleAction[]|undefined;
+   const certifiedReturn=segment.certifiedReturn??story?.certifiedReturn??null;
    let editorial:Pick<ShowResultEntry,"headline"|"summary">|undefined;
    try{
     if(angle.kind===segment.kind)editorial=describeAuthoredSegment({
      ...angle,...cast,actorIds,targetIds,slotId:segment.slotId,position:segment.position,
      outcome:segment.outcome,
     } as import("../simulation/legacy/show-segments.js").AuthoredSegment,
-    new Map([...actorIds,...targetIds].map(id=>[id,name(id)])),true);
+    new Map([...actorIds,...targetIds].map(id=>[id,name(id)])),true,certifiedReturn);
    }catch{/* Migrated result rows can predate the current locked-card format. */}
    const segmentContext:CompletedAngleContext={
     actorNames,targetNames,
     ...(scriptedActions?.length?{scriptedActions:scriptedActions.map(x=>({...x}))}:{}),
     targetPresence:cast.targetPresence??(angleSequenceRoles(cast).mentioned.length?"MENTIONED":null),
     scene:angle.scene===undefined?null:isAngleScene(angle.scene,segment.kind)?angle.scene:null,
+    ...(certifiedReturn?{certifiedReturn:{...certifiedReturn,personName:name(certifiedReturn.personId)}}:{}),
     videoPurpose:typeof angle.videoPurpose==="string"?angle.videoPurpose:null,
     stableDecision:decision==="ACCEPTED"||decision==="REJECTED"?decision:null,
     turnTargetAlignment:typeof angle.turnTargetAlignment==="string"?

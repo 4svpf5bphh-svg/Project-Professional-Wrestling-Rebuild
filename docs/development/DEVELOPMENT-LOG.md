@@ -1,3 +1,7 @@
+## MPR14 The Return — 21 December 2026
+
+Interruption, Attack and Rescue scenes can now stage a return (`SURPRISE_RETURN`). Canonical resolution certifies the returning performer from promotion-scoped physical appearance history (4+ weeks away) or an unreturned cleared injury without extra SQL round trips, awards a modest +2 to +6 return pop, preserves medical holds, and keeps ordinary appearances playable when expected absences change. Certified returns reach Results, Ringside, Reaction Wire, Hot Tag, World News and the Rivalry Desk. See the [MPR14 handover](multiplayer-start/MPR14-HANDOVER.md#test-results).
+
 ## MPR14 go-home face-offs — 21 December 2026
 
 A confrontation or signing on the last booked regular show before a premium payoff earns go-home credit when both sides feature. Migration 0268 retains the fact for Results, Ringside and the Rivalry Desk. See the [MPR14 handover](multiplayer-start/MPR14-HANDOVER.md#test-results).

@@ -11,7 +11,7 @@ Living handover for [MPR14 — Top-tier rivalry system](MPR14-RIVALRY-SYSTEM.md)
 
 ## Next step
 
-Add The Return to the existing Interruption, Attack and Rescue scenes. Certify the returning performer from the scoped appearance history or a cleared injury and give the aired scene a modest pop. Preserve medical eligibility and keep ordinary appearances playable when the expected absence changes.
+Add Mystery Attacker and Reveal to the existing Attack / Post-Match Assault / Interruption / Promo / Confrontation scenes (preferring purposes and private attacker storage over new kinds where clean). Store the real attacker privately, keep Results, Ringside commentary, Reaction Wire, Hot Tag, World News and AI recaps from ever leaking the identity before the reveal, and award extra impact when the reveal names a meaningful rival or ally.
 
 ## Done
 
@@ -40,11 +40,12 @@ Add The Return to the existing Interruption, Attack and Rescue scenes. Certify t
 | M2 AI Blueprint acts | `MPR14 M2.7: book blueprint acts in AI programmes` | Autonomous and delegated cards use supported Setup and Build scenes and the suggested match presentation. Protected Build bouts carry Keep it going. Payoffs use compatible authored endings and keep the existing availability and title gates. |
 | M3 Blueprint branching | `MPR14 M3.1: branch blueprints after a certified build` | A completed Build beat unlocks switching a named Blueprint after the story has aired. Branch history retains both Blueprint IDs and the week in the current control tenure. The rivalry keeps its heat and chapters. |
 | M3 post-match handshake scenes | `MPR14 M3.2: book and certify post-match handshakes` | Celebration can stage respect after the bell. Confrontation can stage an offered handshake that the rival refuses. Both require the actual opponents and an earlier booked bout. The certified decision reaches Results, Ringside, World News and Hot Tag. |
-| M3 go-home face-off | `MPR14 M3.3: certify go-home face-offs before premium payoffs` | When the last booked regular show before the premium payoff features both sides in a confrontation or signing, settlement marks the chapter and adds three impact. The flag is retained in Results, Ringside and rivalry history. |
+| M3 go-home face-off | `adaca315c9798754427a5c86f3a25b8f56d6d3a3` | When the last booked regular show before the premium payoff features both sides in a confrontation or signing, settlement marks the chapter and adds three impact. The flag is retained in Results, Ringside and rivalry history. |
+| M3 The Return scenes | `MPR14 M3.4: certify return scenes from absence or cleared injury` | Added `SURPRISE_RETURN` to Interruption, Attack and Rescue. Canonical evaluation certifies 4+ weeks off promotion shows or an unreturned cleared injury in the existing people query, awards a modest +2 to +6 pop scaled by length/severity/heat, preserves medical holds, and lets ordinary appearances air cleanly if the expected absence changes. |
 
 ## In progress
 
-M3 continues with returns, mystery attackers, authority scenes, contender commitments and higher stakes. An authored finale can still close the rivalry early. The Blueprint payoff beat earns credit only after a Build beat.
+M3 continues with mystery attackers, authority scenes, contender commitments, higher stakes and new blueprints. An authored finale can still close the rivalry early. The Blueprint payoff beat earns credit only after a Build beat.
 
 ### AI booking and human-only options
 
@@ -122,6 +123,7 @@ Both Blueprint entry points share `startBlueprintBeatBooking`. It prefills an an
 | 2026-12-21 | M3 Blueprint branching | Passed | No simulation change | 5 passed | 1 Chromium passed at 390 px | The signed test rejects an early switch, accepts and replays a switch after a certified Build, preserves heat and chapters, and hides branch history across control tenures. The workspace remains seven reads. |
 | 2026-12-21 | M3 handshakes | Passed | 172 across the targeted catalogue and PostgreSQL run | Signed save-to-certification and public publisher tests passed | 2 Chromium passed at 390 px | Accepting and refusing the handshake both save and certify. The gate rejects the wrong bout cast and duplicate handshake outcomes on one match. |
 | 2026-12-21 | M3 go-home face-off | Passed | Existing catalogue gate | 5 passed | 2 Chromium passed at 320 and 390 px | A qualifying final TV confrontation is marked. The same scene without a booked premium payoff stays ordinary. Results keeps the same reads. |
+| 2026-12-21 | M3 The Return | Passed | 179 passed | 8 passed (2 catalogue/return + 6 finale/card-editor) | 9 Chromium passed at 320 and 390 px | Certified 4+ week promotion absence and cleared injury returns on Interruption, Attack and Rescue with modest +2 to +6 pop. Active injury blocked at save; changed absence stayed playable as an ordinary scene. Query budgets unchanged (7/14). Staged web build passed. |
 
 ## Open questions for the owner or Claude
 

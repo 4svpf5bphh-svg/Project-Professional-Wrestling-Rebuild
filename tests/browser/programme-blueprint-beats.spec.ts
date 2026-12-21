@@ -18,6 +18,8 @@ for(const scenario of [
   purpose:"REFUSED_HANDSHAKE",actors:["joe"],targets:["riddle"],handshake:true},
  {width:390,blueprint:"CORRUPTED_CHAMPION",beat:"Celebrate superiority",kind:"CELEBRATION",
   purpose:"RESPECT_HANDSHAKE",actors:["joe"],targets:["riddle"],handshake:true},
+ {width:390,blueprint:"POWER_STRUGGLE",beat:"Undermine a rival",kind:"INTERRUPTION",
+  purpose:"SURPRISE_RETURN",actors:["joe"],targets:["riddle"],choosePurpose:true},
 ]){
  const {width}=scenario;
  test(`${scenario.beat} opens an editable prefilled booking at ${width}px via ${"browse" in scenario?"the Blueprint picker":"the Rivalry Desk"}`,async({page})=>{
@@ -165,7 +167,7 @@ for(const scenario of [
   }
   await next.click();
   await expect(dialog.locator(".ppw-angle-scene-fit")).toContainText(/(Strong|Fair|Weak) fit/);
-  if("handshake" in scenario)await dialog.locator(
+  if("handshake" in scenario||"choosePurpose" in scenario)await dialog.locator(
    `.ppw-guide-script-choice[data-field="Storytelling purpose"] [data-value="${scenario.purpose}"]`
   ).click();
   await expect(dialog.locator(

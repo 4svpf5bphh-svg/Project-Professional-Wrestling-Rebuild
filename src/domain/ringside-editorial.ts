@@ -1210,7 +1210,7 @@ export function buildVerifiedRingsideFallback(show:CompletedShowView):RingsideCo
     const absent=namedTargets&&context?.targetPresence==="MENTIONED"&&
      ["PROMO","INTERVIEW","CHALLENGE","CONTRACT_SIGNING"].includes(kind)?
      " "+namedTargets+" did not appear in the scene.":"";
-    const composed=entry.segmentEditorial===true||isHandshakePurpose(context?.scene?.purpose);
+    const composed=entry.segmentEditorial===true||isHandshakePurpose(context?.scene?.purpose)||Boolean(context?.certifiedReturn);
     return {slotId:entry.slotId,headline:(composed?entry.headline:headline).slice(0,140),
      recap:(composed?entry.summary:setup+scripted+absent+reception).slice(0,1600-callback.length)+callback};
    }

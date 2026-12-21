@@ -12,7 +12,8 @@ import {validateAuthoredSegments,type AuthoredSegment}
  from "../simulation/legacy/show-segments.js";
 import {buildBookedSegmentPayload} from "../domain/segment-booking.js";
 import type {SegmentCreativeBeat} from "../domain/segment-creative-beats.js";
-import type {AngleScene} from "../domain/angle-scene.js";
+import {isReturnPurpose,returnCandidateIds,type AngleScene} from "../domain/angle-scene.js";
+import type {ReturnMedicalRecord} from "../domain/segment-return.js";
 import type {SpecialMomentSku} from "../domain/special-moments.js";
 import {validatePostMatchLinks} from "../domain/post-match-links.js";
 import type {SegmentCrowdContext}
@@ -129,10 +130,14 @@ export async function readCanonicalSegmentContextsInTransaction(
    const group=linked.get(link.slot_id)??[];
    group.push(link);linked.set(link.slot_id,group);
   }
+  const currentWeekIndex=(scope.year-1)*52+scope.week-1;
+  const returnIds=[...new Set(segments.filter(s=>isReturnPurpose(s.scene?.purpose))
+   .flatMap(s=>returnCandidateIds(s.kind,s.actorIds)))];
   const people=await tx.query<{person_id:string;name:string;popularity:number|null;
    presentation:number|null;momentum:number|null;recognition:number|null;alignment:string|null;
    overness:number|null;gimmick_reception:number|null;local_following:number;
-   primary_style:string|null;character_manager:CharacterManagerContext|null}>(`
+   primary_style:string|null;character_manager:CharacterManagerContext|null;
+   last_appeared_week_index:number|null;medical_absence:ReturnMedicalRecord|null}>(`
    SELECT p.person_id,p.name,p.popularity,p.presentation,p.momentum,p.recognition,
     coalesce(a.alignment,p.default_alignment) AS alignment,
     identity.persona->>'primaryStyle' AS primary_style,
@@ -142,7 +147,29 @@ export async function readCanonicalSegmentContextsInTransaction(
     CASE WHEN guide.person_id IS NOT NULL THEN jsonb_build_object('clientId',p.person_id,
      'managerId',guide.person_id,'presentation',guide.presentation,'recognition',coalesce(guide.recognition,50),
      'timing',coalesce(guide.wrestling_manager_skill,guide.match_craft),'trust',coalesce(working.professional_trust,55),
-     'affinity',coalesce(working.affinity,0)) END AS character_manager
+     'affinity',coalesce(working.affinity,0)) END AS character_manager,
+    CASE WHEN p.person_id=ANY($5::text[]) THEN (
+     SELECT max((sh.year-1)*52+sh.week-1)::integer FROM ppw_completed_shows sh
+     WHERE sh.world_id=$1 AND sh.promotion_id=$3 AND (sh.year-1)*52+sh.week-1<$4
+      AND (
+       EXISTS(SELECT 1 FROM ppw_individual_field_career_effects e
+        WHERE e.world_id=sh.world_id AND e.show_id=sh.show_id AND e.person_id=p.person_id)
+       OR EXISTS(SELECT 1 FROM ppw_tag_match_career_effects e
+        WHERE e.world_id=sh.world_id AND e.show_id=sh.show_id AND e.person_id=p.person_id)
+       OR EXISTS(SELECT 1 FROM ppw_completed_show_segments seg
+        LEFT JOIN ppw_card_slots cs ON cs.world_id=seg.world_id AND cs.draft_id=seg.show_id
+         AND cs.slot_id=seg.slot_id AND cs.kind='SEGMENT'
+        WHERE seg.world_id=sh.world_id AND seg.show_id=sh.show_id
+         AND seg.kind<>'VIDEO_PACKAGE' AND seg.authored_outcome IN ('HAPPENS','INTERRUPTED')
+         AND (seg.story_json @> jsonb_build_object('actorIds',jsonb_build_array(p.person_id))
+          OR (seg.story_json @> jsonb_build_object('targetIds',jsonb_build_array(p.person_id))
+           AND (seg.kind NOT IN ('PROMO','INTERVIEW','CHALLENGE')
+            OR coalesce(cs.payload->>'targetPresence','MENTIONED')='ON_SCREEN'))))
+      )
+    ) END AS last_appeared_week_index,
+    CASE WHEN p.person_id=ANY($5::text[]) AND med.person_id IS NOT NULL THEN jsonb_build_object(
+     'injuredWeekIndex',med.injured_week_index,'clearedWeekIndex',med.cleared_week_index,
+     'weeksOut',med.weeks_out,'severity',med.severity,'status',med.status) END AS medical_absence
    FROM ppw_people p LEFT JOIN ppw_promotion_wrestler_alignments a
     ON (a.world_id,a.promotion_id,a.person_id)=(p.world_id,$3,p.person_id)
     AND a.wrestler_approved AND a.approval_receipt_id IS NOT NULL
@@ -150,6 +177,7 @@ export async function readCanonicalSegmentContextsInTransaction(
    LEFT JOIN ppw_portable_personas identity ON (identity.world_id,identity.person_id)=(p.world_id,p.person_id)
    LEFT JOIN ppw_crowd_following fan ON (fan.world_id,fan.promotion_id,fan.person_id,fan.context)
     =(p.world_id,$3,p.person_id,'SEGMENT')
+   LEFT JOIN ppw_medical_absences med ON (med.world_id,med.person_id)=(p.world_id,p.person_id)
    LEFT JOIN ppw_character_managers pair ON (pair.world_id,pair.promotion_id,pair.client_id)
     =(p.world_id,$3,p.person_id) AND pair.assigned_week_index<=$4
     AND ${characterManagerRights("p","$3","$4",false)}
@@ -161,12 +189,20 @@ export async function readCanonicalSegmentContextsInTransaction(
    LEFT JOIN ppw_wrestler_relationships working ON (working.world_id,working.person_a_id,working.person_b_id)
     =(p.world_id,least(p.person_id,guide.person_id),greatest(p.person_id,guide.person_id))
    WHERE p.world_id=$1 AND p.person_id=ANY($2::text[])`,
-   [scope.worldId,[...allIds],scope.promotionId,(scope.year-1)*52+scope.week-1]);
+   [scope.worldId,[...allIds],scope.promotionId,currentWeekIndex,returnIds]);
   if(people.length!==allIds.size)throw new Error("Missing canonical segment performer");
   const byId=new Map(people.map(p=>[p.person_id,p]));
   return segments.map(segment=>({
    segment,
    blueprintId:(linked.get(segment.slotId)??[]).find(link=>link.status==="ACTIVE")?.blueprint_id,
+   ...(isReturnPurpose(segment.scene?.purpose)?{returnContext:{
+    currentWeekIndex,
+    histories:returnCandidateIds(segment.kind,segment.actorIds).map(id=>{
+     const row=byId.get(id)!;
+     return {personId:id,lastAppearedWeekIndex:row.last_appeared_week_index,
+      medicalAbsence:row.medical_absence};
+    }),
+   }}:{}),
    characterManagers:[...segment.actorIds,...segment.targetIds].flatMap(id=>{
     const guide=byId.get(id)!.character_manager;
     return guide?[guide]:[];

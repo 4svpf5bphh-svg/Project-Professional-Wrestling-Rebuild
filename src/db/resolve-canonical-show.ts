@@ -134,9 +134,10 @@ export async function resolveCanonicalShow(
    }
   }
   const receipt=gorilla?{...completed.receipt,crowdResponse:gorilla.crowdAfter}:completed.receipt;
+  const certifiedReturns=new Map(receipt.segments.flatMap(s=>s.certifiedReturn?[[s.slotId,s.certifiedReturn] as const]:[]));
   const stories=segments.map(({segment,performers})=>{
    const names=new Map(performers.map(p=>[p.personId,p.name??p.personId]));
-   const story=describeAuthoredSegment(segment,names,true);
+   const story=describeAuthoredSegment(segment,names,true,certifiedReturns.get(segment.slotId)??null);
    const intent=authoredConsequenceIntents(segment)[0]?.intent??null;
    return {...story,intent};
   });

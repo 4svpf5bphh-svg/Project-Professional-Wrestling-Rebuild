@@ -131,7 +131,7 @@ export function assembleArchivedShowResolution(
     spectacle:["ATTACK","POST_MATCH_ASSAULT","INTERFERENCE"].includes(segment.kind)?72:32,
     story:result.outcome==="HAPPENS"?75:35,strength:50,heat:storylineHeat,
     execution:result.ratingStars*20,repetition:repetitionCount*9,talent,
-    progressed:segment.kind==="TURN"&&result.outcome==="HAPPENS"};
+    progressed:(segment.kind==="TURN"||Boolean(result.certifiedReturn))&&result.outcome==="HAPPENS"};
   }),
  ]).map(r=>[r.position,r]):[]);
  const ids=new Set<string>(),positions=new Set<number>();
@@ -168,7 +168,8 @@ export function assembleArchivedShowResolution(
   segments:scoredSegments.map(s=>withReaction({slotId:s.slotId,position:s.position,
    kind:kinds.get(s.slotId)!,outcome:s.outcome,
    crowdResponse:s.crowdResponse,ratingStars:s.ratingStars,
-   ...(s.managerSupport?{managerSupport:s.managerSupport}:{})})),
+   ...(s.managerSupport?{managerSupport:s.managerSupport}:{}),
+   ...(s.certifiedReturn?{certifiedReturn:s.certifiedReturn}:{})})),
  });
  const rateMatch=(index:number,actualMinutes:number)=>{
   const match=projection.projections[index]!;

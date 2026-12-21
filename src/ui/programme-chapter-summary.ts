@@ -2,7 +2,7 @@
  * Describes only recorded script and official match result, never inferred reactions.
  */
 export interface CertifiedChapter{
- kind:string;weekIndex:number;storyContinued?:boolean;goHome?:boolean;winnerSide?:"A"|"B"|null;
+ kind:string;weekIndex:number;storyContinued?:boolean;goHome?:boolean;certifiedReturn?:boolean;winnerSide?:"A"|"B"|null;
  segmentKind?:string|null;sceneLocation?:string|null;
  sceneIntensity?:string|null;sceneVisual?:string|null;
  scenePurpose?:string|null;angleOutcome?:string|null;
@@ -25,7 +25,8 @@ export function describeProgrammeChapter(
   return {headline:result,detail:beat.storyContinued?"The rivalry is far from over.":
    "Official rivalry match result",kind:"MATCH"};
  }
- const type=beat.goHome?"Go-home face-off":beat.scenePurpose==="REFUSED_HANDSHAKE"?"Handshake refused":
+ const type=beat.goHome?"Go-home face-off":beat.certifiedReturn?"Return appearance":
+  beat.scenePurpose==="REFUSED_HANDSHAKE"?"Handshake refused":
   beat.scenePurpose==="RESPECT_HANDSHAKE"?"Respect after the bell":words(beat.segmentKind??"On-screen angle");
  const parts:string[]=[];
  if(beat.sceneLocation)parts.push("at "+words(beat.sceneLocation));

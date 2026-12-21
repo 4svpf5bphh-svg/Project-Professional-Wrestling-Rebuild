@@ -382,6 +382,97 @@ test("post-match handshake scenes use the exact opposing sides and distinct film
  })),[match.slotId,accepted.slotId,refused.slotId]),/one handshake outcome/);
 });
 
+test("return scenes certify scoped absence or cleared injury, scale pop modestly, and stay playable as ordinary appearances",()=>{
+ const interruption:EditorSegment={...castAngle("INTERRUPTION"),slotId:"ret-int",
+  actors:[talent[0]!],targets:[talent[2]!],
+  scene:{...initialAngleScene("INTERRUPTION"),purpose:"SURPRISE_RETURN"}};
+ const attack:EditorSegment={...castAngle("ATTACK"),slotId:"ret-atk",
+  actors:[talent[0]!],targets:[talent[2]!],
+  scene:{...initialAngleScene("ATTACK"),purpose:"SURPRISE_RETURN"}};
+ const rescue:EditorSegment={...castAngle("RESCUE"),slotId:"ret-res",
+  actors:[talent[1]!,talent[0]!],targets:[talent[2]!],
+  scene:{...initialAngleScene("RESCUE"),purpose:"SURPRISE_RETURN"}};
+ for(const scene of [interruption,attack,rescue]){
+  const payload=assertBookableAngle(scene,scene.slotId);
+  assert.deepEqual(buildEditorSegment(restoreEditorSegment(scene.slotId,payload)),payload);
+ }
+ // Unsupported kinds reject SURPRISE_RETURN.
+ assert.throws(()=>buildEditorSegment({...castAngle("PROMO"),
+  scene:{...initialAngleScene("PROMO"),purpose:"SURPRISE_RETURN"}}),/Invalid authored segment/);
+
+ const payload=buildEditorSegment(interruption);
+ const [ordinary]=evaluateAuthoredSegmentCrowd([{
+  segment:payload,performers:talent,storylineHeat:55,repetitionCount:0,
+  returnContext:{currentWeekIndex:6,histories:[{personId:talent[0]!.personId,lastAppearedWeekIndex:5}]},
+ }]);
+ assert.equal(ordinary?.certifiedReturn,undefined);
+
+ const [neverAppeared]=evaluateAuthoredSegmentCrowd([{
+  segment:payload,performers:talent,storylineHeat:55,repetitionCount:0,
+  returnContext:{currentWeekIndex:6,histories:[{personId:talent[0]!.personId,lastAppearedWeekIndex:null}]},
+ }]);
+ assert.equal(neverAppeared?.certifiedReturn,undefined);
+
+ const [medBlocked]=evaluateAuthoredSegmentCrowd([{
+  segment:payload,performers:talent,storylineHeat:55,repetitionCount:0,
+  returnContext:{currentWeekIndex:6,histories:[{personId:talent[0]!.personId,lastAppearedWeekIndex:0,
+   medicalAbsence:{injuredWeekIndex:2,clearedWeekIndex:8,weeksOut:6,severity:"MAJOR",status:"ACTIVE"}}]},
+ }]);
+ assert.equal(medBlocked?.certifiedReturn,undefined);
+
+ const [fourWeeks]=evaluateAuthoredSegmentCrowd([{
+  segment:payload,performers:talent,storylineHeat:55,repetitionCount:0,
+  returnContext:{currentWeekIndex:6,histories:[{personId:talent[0]!.personId,lastAppearedWeekIndex:2}]},
+ }]);
+ assert.ok(fourWeeks?.certifiedReturn);
+ assert.equal(fourWeeks.certifiedReturn.basis,"ABSENCE");
+ assert.equal(fourWeeks.certifiedReturn.weeksAway,4);
+ assert.ok(fourWeeks.crowdResponse>ordinary!.crowdResponse);
+
+ const [longCleared]=evaluateAuthoredSegmentCrowd([{
+  segment:payload,performers:talent,storylineHeat:70,repetitionCount:0,
+  returnContext:{currentWeekIndex:14,histories:[{personId:talent[0]!.personId,lastAppearedWeekIndex:2,
+   medicalAbsence:{injuredWeekIndex:2,clearedWeekIndex:14,weeksOut:12,severity:"MAJOR",status:"RECOVERED"}}]},
+ }]);
+ assert.ok(longCleared?.certifiedReturn);
+ assert.equal(longCleared.certifiedReturn.basis,"CLEARED_INJURY");
+ assert.ok(longCleared.certifiedReturn.pop>fourWeeks.certifiedReturn.pop);
+ assert.ok(longCleared.certifiedReturn.pop<=6);
+
+ // Refused return never certifies a return pop.
+ const [refusedReturn]=evaluateAuthoredSegmentCrowd([{
+  segment:{...payload,outcome:"REFUSED"},performers:talent,storylineHeat:70,repetitionCount:0,
+  returnContext:{currentWeekIndex:14,histories:[{personId:talent[0]!.personId,lastAppearedWeekIndex:2}]},
+ }]);
+ assert.equal(refusedReturn?.certifiedReturn,undefined);
+
+ // Certified return reaches Results, Ringside, Reaction Wire, Hot Tag and World News.
+ const story=describeAuthoredSegment(payload,names,true,fourWeeks.certifiedReturn);
+ assert.match(story.headline,/returns to interrupt/);
+ assert.match(story.summary,/after 4 weeks away/);
+ assert.deepEqual(story.certifiedReturn,fourWeeks.certifiedReturn);
+ const entry:ShowResultEntry={
+  slotId:story.slotId,position:story.position,type:"SEGMENT",segmentKind:story.kind,
+  outcome:story.outcome,headline:story.headline,summary:story.summary,segmentEditorial:true,
+  crowdResponse:fourWeeks.crowdResponse,actorIds:[...story.actorIds],targetIds:[...story.targetIds],
+  segmentContext:{
+   actorNames:story.actorIds.map(id=>names.get(id)!),targetNames:story.targetIds.map(id=>names.get(id)!),
+   targetPresence:"ON_SCREEN",scene:payload.scene,videoPurpose:null,stableDecision:null,
+   turnTargetAlignment:null,
+   certifiedReturn:{...fourWeeks.certifiedReturn,personName:names.get(fourWeeks.certifiedReturn.personId)!},
+  },
+ };
+ const {show,wire}=assertPublicSlot(entry,"certified return interruption");
+ assert.equal(wire.mood,"BUZZ");
+ const [wrestlerPost]=projectHotTagShowWrestlerPosts(show);
+ assert.ok(wrestlerPost);
+ assert.equal(wrestlerPost.personId,talent[0]!.personId);
+ const news=composeWorldNews([],[{...publicBroadcast,slot_id:story.slotId,position:story.position,
+  kind:story.kind,authored_outcome:story.outcome,angle_crowd:entry.crowdResponse,story_json:story}],
+  [publicBroadcast],[],names).filter(r=>r.sourceKind==="ANGLE");
+ assert.ok(news.some(r=>r.key==="angle:"+show.showId+":"+story.slotId));
+});
+
 test("Booking Room options cover the segment catalogue exactly once",()=>{
  const values=ANGLE_TYPES.map(({value})=>value);
  assert.deepEqual([...values].sort(),[...SEGMENT_KINDS].sort());

@@ -1,6 +1,7 @@
 import {normalizeBookedSegment} from "./segment-booking.js";
 import {specialMomentNarrative,specialMomentBySku} from "./special-moments.js";
 import {angleSceneLocationPhrase,initialAngleScene,angleSceneLabel,isHandshakePurpose} from "./angle-scene.js";
+import type {CertifiedSegmentReturn} from "./segment-return.js";
 import {describeAngleSequenceStep,reportAngleSequenceStep} from "./angle-sequence.js";
 import type {AuthoredSegment} from "../simulation/legacy/show-segments.js";
 import type {SegmentKind,SegmentOutcome} from "../simulation/legacy/show-segments.js";
@@ -8,6 +9,7 @@ export interface SegmentResult{
  slotId:string;position:number;kind:SegmentKind;outcome:SegmentOutcome;
  headline:string;summary:string;actorIds:readonly string[];targetIds:readonly string[];
  scenePurpose?:NonNullable<AuthoredSegment["scene"]>["purpose"];
+ certifiedReturn?:CertifiedSegmentReturn;
  specialMoment?:import("./special-moments.js").SpecialMomentSku;
  stableId?:string;stableDecision?:"ACCEPTED"|"REJECTED";
  stableDeparture?:"WALKOUT"|"EXPULSION_SCENE"|"PUBLIC_DENUNCIATION"|"BEATDOWN";
@@ -16,7 +18,8 @@ export interface SegmentResult{
  * No random success, rejection, membership change or alignment change.
  */
 export function describeAuthoredSegment(payload:AuthoredSegment,
- names:ReadonlyMap<string,string>,editorial=false):SegmentResult{
+ names:ReadonlyMap<string,string>,editorial=false,
+ certifiedReturn:CertifiedSegmentReturn|null=null):SegmentResult{
  const segment=normalizeBookedSegment(payload,new Set([...payload.actorIds,...payload.targetIds]));
  const actors=segment.actorIds.map(id=>names.get(id)??"Unknown wrestler");
  const targets=segment.targetIds.map(id=>names.get(id)??"Unknown wrestler");
@@ -76,9 +79,18 @@ export function describeAuthoredSegment(payload:AuthoredSegment,
   scene.intensity==="BRUTAL"?" The assault was especially vicious.":
   scene.intensity==="WARNING"?" The exchange was brief but pointed.":"":"";
  const handshake=isHandshakePurpose(scene?.purpose);
+ const verifiedReturn=segment.outcome==="HAPPENS"&&certifiedReturn?certifiedReturn:null;
+ const returner=verifiedReturn?(names.get(verifiedReturn.personId)??(segment.kind==="RESCUE"?actors[1]??subject:subject)):"";
+ const absenceText=verifiedReturn?(verifiedReturn.basis==="CLEARED_INJURY"?
+  "after recovering from injury":"after "+verifiedReturn.weeksAway+" weeks away"):"";
+ const returnBase=verifiedReturn?(segment.kind==="INTERRUPTION"?
+  `${returner} returns ${absenceText} to interrupt ${object}`:
+  segment.kind==="ATTACK"?`${returner} returns ${absenceText} to attack ${object}`:
+  segment.kind==="RESCUE"?`${actors[0]??"An attacker"} assaults ${object} before ${returner} returns ${absenceText} to make the save`:
+  planned[segment.kind]):null;
  const base=(handshake?(scene?.purpose==="RESPECT_HANDSHAKE"?
   subject+" and "+object+" shake hands after the match":
-  object+" refuses "+subject+"’s offered handshake after the match"):planned[segment.kind])+located;
+  object+" refuses "+subject+"’s offered handshake after the match"):returnBase??planned[segment.kind])+located;
  // The authored on-screen ending changes the write-up, not simulation
  // facts. A failed rescue must never read like the attacker was beaten.
  const beat=segment.creativeBeat;
@@ -202,7 +214,7 @@ export function describeAuthoredSegment(payload:AuthoredSegment,
   "make the aggressor look dangerous":scene?.purpose==="BUILD_CHARACTER"?
    "show another side of the performer":scene?.purpose==="BUILD_RIVALRY"?
     "raise tensions between the rivals":scene?angleSceneLabel(scene.purpose).toLowerCase():"";
- const intention=scene&&scene.purpose!==initialAngleScene(segment.kind).purpose?
+ const intention=scene&&!verifiedReturn&&scene.purpose!==initialAngleScene(segment.kind).purpose?
   " The intention was to "+intentDescription.replace(/[.!]$/,"")+".":"";
  const repeatedSeparation=scene?.visual==="OFFICIALS_SEPARATE"&&
   ((beat?.kind==="POST_MATCH_ASSAULT"&&beat.ending==="OFFICIALS_SEPARATE")||
@@ -214,7 +226,8 @@ export function describeAuthoredSegment(payload:AuthoredSegment,
   " The action unfolded: "+segment.scriptedActions.map((step,index)=>
    (index+1)+". "+describeAngleSequenceStep(step,names)+".").join(" "):"";
  let headline=handshake?(scene?.purpose==="RESPECT_HANDSHAKE"?
-  "Respect after the bell":"Handshake refused"):labels[segment.kind];
+  "Respect after the bell":"Handshake refused"):
+  verifiedReturn?"A surprise return":labels[segment.kind];
  let summary=segment.outcome==="HAPPENS"?base+"."+screenplay+
   (ending?" "+ending:"")+spectacular+severity+
   (!repeatedSeparation&&visual?" "+visual:"")+intention:
@@ -240,12 +253,15 @@ export function describeAuthoredSegment(payload:AuthoredSegment,
   const vacating=scene?.purpose==="VACATE_CHAMPIONSHIP"&&Boolean(segment.vacatedChampionshipId);
   if(segment.outcome==="HAPPENS"){
    headline=vacating?`${subject} vacates a championship`:
+    verifiedReturn?(segment.kind==="INTERRUPTION"?`${returner} returns to interrupt ${object}`:
+     segment.kind==="ATTACK"?`${returner} returns to ambush ${object}`:
+     `${returner} returns to rescue ${object}`):
     brawl?`${subject} and ${object} erupt into a brawl`:
     retiring?`${subject} weighs the final chapter`:
     betrayal&&betrayal.to?`${names.get(betrayal.by)??subject} betrays ${names.get(betrayal.to)??object}`:
     `${subject} ${verbs[segment.kind]}`;
-   const opening=first&&(segment.kind==="PROMO"||segment.kind==="ATTACK")?"":
-    segment.kind==="INTERRUPTION"?`${subject} cut in on ${object}${located}.`:base+".";
+   const opening=first&&(segment.kind==="PROMO"||segment.kind==="ATTACK")&&!verifiedReturn?"":
+    segment.kind==="INTERRUPTION"&&!verifiedReturn?`${subject} cut in on ${object}${located}.`:base+".";
    const action=sequence.map(step=>reportAngleSequenceStep(step,names)).join(" ");
    const consequence=vacating?`${subject} formally relinquished the championship on air.`:
     (scene?.purpose==="ELEVATE_INITIATOR"||scene?.purpose==="ASSERT_DOMINANCE")&&object?
@@ -264,6 +280,7 @@ export function describeAuthoredSegment(payload:AuthoredSegment,
  return {slotId:segment.slotId,position:segment.position,kind:segment.kind,
   outcome:segment.outcome,headline,summary,
   ...(handshake&&scene?{scenePurpose:scene.purpose}:{}),
+  ...(verifiedReturn?{certifiedReturn:verifiedReturn}:{}),
   actorIds:[...segment.actorIds],targetIds:[...segment.targetIds],
   ...(segment.specialMoment?{specialMoment:segment.specialMoment}:{}),
   ...(segment.stableId?{stableId:segment.stableId}:{}),

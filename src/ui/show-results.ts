@@ -226,6 +226,12 @@ function renderCertifiedEntry(entry:ShowResultEntry,show:CompletedShowView,cinem
   notes.append(node("p","ppw-ringside-audience-note","The rivalry is far from over."));
  if(entry.programmeChapters?.some(chapter=>chapter.goHome))
   notes.append(node("p","ppw-ringside-audience-note","Go-home face-off"));
+ if(entry.segmentContext?.certifiedReturn){
+  const returned=entry.segmentContext.certifiedReturn;
+  notes.append(node("p","ppw-ringside-audience-note",returned.basis==="CLEARED_INJURY"?
+   returned.personName+" returned after recovering from injury":
+   returned.personName+" returned after "+returned.weeksAway+" weeks away"));
+ }
  const payoff=entry.programmeChapters?.map(certifiedPayoffLine).find(Boolean);
  if(payoff)append(notes,node("p","ppw-ringside-audience-note",payoff));
  if(entry.audienceReaction){

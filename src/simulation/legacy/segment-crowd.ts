@@ -4,6 +4,7 @@ import {angleSceneFit} from "../../domain/angle-scene-fit.js";
  * Tunable first-pass parameters are explicit, not claimed as archived formulas.
  */
 import {PROGRAMME_HEAT_BANDS} from "../../domain/programme-signals.js";
+import {certifySegmentReturn,type CertifiedSegmentReturn,type ReturnPerformerHistory} from "../../domain/segment-return.js";
 import {validateAuthoredSegments,type AuthoredSegment} from "./show-segments.js";
 import {characterManagerEffect,characterManagerScene,type CharacterManagerContext} from "../../domain/character-managers.js";
 export interface SegmentPerformerContext {
@@ -19,6 +20,7 @@ export interface SegmentCrowdContext {
  segment:AuthoredSegment;performers:readonly SegmentPerformerContext[];
  storylineHeat:number;repetitionCount:number;earnedFinale?:boolean;blueprintId?:string|null;
  characterManagers?:readonly CharacterManagerContext[];
+ returnContext?:{currentWeekIndex:number;histories:readonly ReturnPerformerHistory[]};
 }
 const clamp=(n:number,a:number,b:number)=>Math.max(a,Math.min(b,n));
 const round1=(n:number)=>Math.round(n*10)/10;
@@ -41,13 +43,14 @@ export function evaluateAuthoredSegmentCrowd(
  /** A separate certified promo/angle execution rating; not audience size. */
  ratingStars:number;
  managerSupport?:NonNullable<ReturnType<typeof characterManagerEffect>>;
+ certifiedReturn?:CertifiedSegmentReturn;
  outcome:AuthoredSegment["outcome"];components:{
   performer:number;storyline:number;kind:number;repetition:number;
  }}[]{
  if(contexts.length===0)return [];
  const people=new Set(contexts.flatMap(x=>x.performers.map(p=>p.personId)));
  validateAuthoredSegments(contexts.map(x=>x.segment),people);
- return contexts.map(({segment,performers,storylineHeat,repetitionCount,characterManagers,blueprintId})=>{
+ return contexts.map(({segment,performers,storylineHeat,repetitionCount,characterManagers,blueprintId,returnContext})=>{
   if(!Number.isFinite(storylineHeat)||storylineHeat<0||storylineHeat>100||
    !Number.isSafeInteger(repetitionCount)||repetitionCount<0||
    performers.length===0||performers.length>40||
@@ -89,7 +92,11 @@ export function evaluateAuthoredSegmentCrowd(
   const sceneFit=segment.scene&&segment.outcome==="HAPPENS"?angleSceneFit({
    kind:segment.kind,scene:segment.scene,heat:storylineHeat,blueprintId,lead,delivery,reception,
   }).impact:0;
-  const kind=baseByKind[segment.kind]+arrivalFit+sceneFit+
+  const certifiedReturn=returnContext?certifySegmentReturn({
+   segment,currentWeekIndex:returnContext.currentWeekIndex,
+   histories:returnContext.histories,performers:featured,storylineHeat,
+  }):null;
+  const kind=baseByKind[segment.kind]+arrivalFit+sceneFit+(certifiedReturn?.pop??0)+
    (segment.videoPurpose?videoByPurpose[segment.videoPurpose]:0);
   const repetition=-Math.min(14,repetitionCount*2);
   const crowdResponse=round1(clamp(performer+storyline+kind+repetition+(manager?.impact??0),0,100));
@@ -102,6 +109,7 @@ export function evaluateAuthoredSegmentCrowd(
   const ratingStars=Math.round(clamp(craft/20,0,5)*4)/4;
   return {slotId:segment.slotId,position:segment.position,crowdResponse,
    ratingStars,...(manager?{managerSupport:{...manager,impact:round1(manager.impact)}}:{}),
+   ...(certifiedReturn?{certifiedReturn}:{}),
    outcome:segment.outcome,components:{performer:round1(performer),
     storyline:round1(storyline),kind,repetition}};
  });

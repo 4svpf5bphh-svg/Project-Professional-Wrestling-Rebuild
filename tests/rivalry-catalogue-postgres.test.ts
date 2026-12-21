@@ -150,3 +150,133 @@ test("the signed Booking Room saves and certifies every existing angle kind on o
   }).finally(()=>db.close());
  }
 });
+
+test("return scenes certify scoped absence and cleared injury, respect medical holds, and keep ordinary appearances playable",{
+ skip:!url?"No disposable PostgreSQL":false,
+},async()=>{
+ const key=randomUUID(),db=postgresPool(url!,3),playerId="return-owner-"+key;
+ const worldId="mpr14-return-"+key,promotionId="local";
+ const people=[
+  {personId:"absent",contractId:"c-absent",name:"Alex Stone"},
+  {personId:"injured",contractId:"c-injured",name:"Bill Reyes"},
+  {personId:"active-inj",contractId:"c-active-inj",name:"Casey Kane"},
+  {personId:"ordinary",contractId:"c-ordinary",name:"Devon Lake"},
+  {personId:"target",contractId:"c-target",name:"Ellis King"},
+  {personId:"attacker",contractId:"c-attacker",name:"Frank Moss"},
+ ] as const;
+ const [absent,injured,activeInj,ordinary,target,attacker]=people;
+ try{
+  await withWorldTransaction(db.pool,async tx=>{
+   await createWorld(tx,{id:worldId,name:"Return Test",seed:141,rulesetVersion:"test"});
+   await addPromotion(tx,worldId,{id:promotionId,name:"Return Wrestling",tier:"LOCAL"});
+   await tx.query("INSERT INTO ppw_players(player_id) VALUES($1)",[playerId]);
+   await tx.query("INSERT INTO ppw_memberships(world_id,player_id,status) VALUES($1,$2,'ACTIVE')",[worldId,playerId]);
+   await tx.query("INSERT INTO ppw_promotion_controls(world_id,promotion_id,player_id) VALUES($1,$2,$3)",
+    [worldId,promotionId,playerId]);
+   await tx.query("INSERT INTO ppw_venues(world_id,venue_id,name) VALUES($1,'hall','Return Hall')",[worldId]);
+   for(const p of people){
+    await tx.query(`INSERT INTO ppw_people(world_id,person_id,name,booking_division,
+     in_ring_quality,match_craft,presentation,stamina,safety,fatigue,wear,popularity,recognition,momentum,default_alignment)
+     VALUES($1,$2,$3,'MEN',78,80,75,88,96,5,5,65,70,70,'FACE')`,[worldId,p.personId,p.name]);
+    await tx.query(`INSERT INTO ppw_contracts(world_id,contract_id,person_id,promotion_id,
+     family,status,expires_week_index) VALUES($1,$2,$3,$4,'EXCLUSIVE','SIGNED',52)`,
+     [worldId,p.contractId,p.personId,promotionId]);
+   }
+   // Week 1 completed show establishes prior physical appearances for absent & injured.
+   await tx.query(`INSERT INTO ppw_booking_drafts(world_id,draft_id,promotion_id,year,week,status,show_day,venue_id,show_name,event_importance)
+    VALUES($1,'show-w1',$2,1,1,'SUBMITTED',3,'hall','Week 1',65),
+          ($1,'show-w5',$2,1,5,'SUBMITTED',3,'hall','Week 5',65),
+          ($1,'show-w6',$2,1,6,'DRAFT',3,'hall','Week 6',65)`,[worldId,promotionId]);
+   await tx.query(`INSERT INTO ppw_completed_shows(world_id,show_id,promotion_id,year,week,resolution_id,crowd_response,receipt_digest,receipt_json)
+    VALUES($1,'show-w1',$2,1,1,'r-w1',70,$3,'{}'::jsonb),
+          ($1,'show-w5',$2,1,5,'r-w5',70,$4,'{}'::jsonb)`,[worldId,promotionId,"a".repeat(64),"b".repeat(64)]);
+   // 'absent' last appeared in Week 1 (week_index 0). 'ordinary' appeared in Week 5 (week_index 4).
+   await tx.query(`INSERT INTO ppw_completed_show_segments(world_id,show_id,slot_id,position,kind,authored_outcome,crowd_response,story_json)
+    VALUES($1,'show-w1','w1-seg',0,'PROMO','HAPPENS',70,$2::jsonb),
+          ($1,'show-w5','w5-seg',0,'PROMO','HAPPENS',70,$3::jsonb)`,[
+    worldId,
+    JSON.stringify({slotId:"w1-seg",position:0,kind:"PROMO",outcome:"HAPPENS",headline:"W1",summary:"W1",actorIds:[absent.personId,injured.personId],targetIds:[]}),
+    JSON.stringify({slotId:"w5-seg",position:0,kind:"PROMO",outcome:"HAPPENS",headline:"W5",summary:"W5",actorIds:[ordinary.personId],targetIds:[]}),
+   ]);
+   // 'injured' cleared on Week 6 (week_index 5); 'active-inj' still medically absent until Week 9 (week_index 8).
+   await tx.query(`INSERT INTO ppw_medical_absences(world_id,person_id,show_id,match_id,injured_week_index,cleared_week_index,weeks_out,severity,status)
+    VALUES($1,$2,'show-w1','m1',0,5,5,'MAJOR','RECOVERED'),
+          ($1,$3,'show-w5','m2',4,8,4,'MODERATE','ACTIVE')`,
+    [worldId,injured.personId,activeInj.personId]);
+   await tx.query("UPDATE ppw_worlds SET year=1,week=6 WHERE world_id=$1",[worldId]);
+  });
+  const context={pool:db.pool,actor:{playerId}};
+  const bout=assignPerformer(assignPerformer(newEditorMatch("main","SINGLES"),0,0,
+   {personId:target.personId,contractId:target.contractId}),1,0,
+   {personId:attacker.personId,contractId:attacker.contractId});
+  // Active injury must still be rejected by Booking Room save.
+  let blockedReturn=newEditorSegment("blocked-ret","INTERRUPTION");
+  blockedReturn=addSegmentPerson(addSegmentPerson(blockedReturn,"actors",{personId:activeInj.personId,contractId:activeInj.contractId}),
+   "targets",{personId:target.personId,contractId:target.contractId});
+  blockedReturn.scene={...blockedReturn.scene!,purpose:"SURPRISE_RETURN"};
+  await assert.rejects(()=>saveCardEditorAsActor(context,{worldId,promotionId,showId:"show-w6",
+   requestId:"blocked-injury-return",expectedRevision:0,
+   matches:[{slotId:bout.slotId,payload:buildBookedMatch(bout)}],
+   segments:[{slotId:blockedReturn.slotId,payload:buildEditorSegment(blockedReturn)}],
+   runningOrder:[bout.slotId,blockedReturn.slotId],
+  }),/injured|medical|cleared/i);
+
+  // Save 3 return scenes on Week 6: 5-week absence (Interruption), cleared injury (Rescue), and changed absence (Attack, appeared Week 5).
+  let retAbsent=newEditorSegment("ret-absent","INTERRUPTION");
+  retAbsent=addSegmentPerson(addSegmentPerson(retAbsent,"actors",{personId:absent.personId,contractId:absent.contractId}),
+   "targets",{personId:target.personId,contractId:target.contractId});
+  retAbsent.scene={...retAbsent.scene!,purpose:"SURPRISE_RETURN"};
+
+  let retInjured=newEditorSegment("ret-injured","RESCUE");
+  retInjured=addSegmentPerson(addSegmentPerson(addSegmentPerson(retInjured,"actors",{personId:attacker.personId,contractId:attacker.contractId}),
+   "actors",{personId:injured.personId,contractId:injured.contractId}),
+   "targets",{personId:target.personId,contractId:target.contractId});
+  retInjured.scene={...retInjured.scene!,purpose:"SURPRISE_RETURN"};
+
+  let retOrdinary=newEditorSegment("ret-ordinary","ATTACK");
+  retOrdinary=addSegmentPerson(addSegmentPerson(retOrdinary,"actors",{personId:ordinary.personId,contractId:ordinary.contractId}),
+   "targets",{personId:target.personId,contractId:target.contractId});
+  retOrdinary.scene={...retOrdinary.scene!,purpose:"SURPRISE_RETURN"};
+
+  const segments=[retAbsent,retInjured,retOrdinary].map(s=>({slotId:s.slotId,payload:buildEditorSegment(s)}));
+  const runningOrder=[bout.slotId,...segments.map(s=>s.slotId)];
+  const saved=await saveCardEditorAsActor(context,{worldId,promotionId,showId:"show-w6",
+   requestId:"book-returns",expectedRevision:0,
+   matches:[{slotId:bout.slotId,payload:buildBookedMatch(bout)}],segments,runningOrder});
+  assert.equal(saved.status,"APPLIED");
+
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query("UPDATE ppw_booking_drafts SET status='SUBMITTED' WHERE world_id=$1 AND draft_id='show-w6'",[worldId]);
+   await tx.query("UPDATE ppw_worlds SET phase='RESOLVING',injury_rate_multiplier=0 WHERE world_id=$1",[worldId]);
+   await tx.query(`INSERT INTO ppw_week_resource_clearances(world_id,year,week,eligible_promotions,inspected_slots,command_request_id)
+    VALUES($1,1,6,1,$2,'return-check')`,[worldId,runningOrder.length]);
+  });
+  assert.equal(await resolveCanonicalShow(db.pool,{worldId,promotionId,showId:"show-w6",year:1,week:6,resolutionId:"return-check"}),"RECORDED");
+  const view=await readCompletedShowView(db.pool,{worldId,promotionId,showId:"show-w6",playerId});
+  const bySlot=new Map(view.entries.map(e=>[e.slotId,e]));
+  assert.equal(bySlot.get("ret-absent")?.segmentContext?.certifiedReturn?.basis,"ABSENCE");
+  assert.equal(bySlot.get("ret-absent")?.segmentContext?.certifiedReturn?.weeksAway,5);
+  assert.match(bySlot.get("ret-absent")!.summary,/returns after 5 weeks away/);
+  assert.equal(bySlot.get("ret-injured")?.segmentContext?.certifiedReturn?.basis,"CLEARED_INJURY");
+  assert.equal(bySlot.get("ret-injured")?.segmentContext?.certifiedReturn?.personId,injured.personId);
+  assert.match(bySlot.get("ret-injured")!.summary,/returns after recovering from injury/);
+  // Appeared Week 5 -> plays out cleanly as an ordinary attack with no false return certification.
+  assert.equal(bySlot.get("ret-ordinary")?.segmentContext?.certifiedReturn,undefined);
+  assert.doesNotMatch(bySlot.get("ret-ordinary")!.summary,/returns after/i);
+  const broadcast=buildVerifiedRingsideFallback(view);
+  assert.match(broadcast.slots.find(s=>s.slotId==="ret-absent")!.recap,/5 weeks away/);
+  assert.match(broadcast.slots.find(s=>s.slotId==="ret-injured")!.recap,/recovering from injury/);
+ }finally{
+  await withWorldTransaction(db.pool,async tx=>{
+   for(const table of ["ppw_medical_absences","ppw_gimmick_presentations","ppw_crowd_following",
+    "ppw_wrestler_relationship_changes","ppw_wrestler_relationships",
+    "ppw_promotion_alignment_changes","ppw_promotion_wrestler_alignments",
+    "ppw_completed_match_evidence","ppw_completed_match_report_facts",
+    "ppw_completed_show_matches","ppw_completed_show_segments","ppw_gorilla_show_logs","ppw_completed_shows",
+    "ppw_week_resource_clearances","ppw_ledger_events","ppw_command_receipts","ppw_card_slots","ppw_booking_drafts",
+    "ppw_contracts","ppw_people","ppw_venues","ppw_promotion_controls","ppw_memberships","ppw_promotions","ppw_worlds"])
+    await tx.query("DELETE FROM "+table+" WHERE world_id=$1",[worldId]);
+   await tx.query("DELETE FROM ppw_players WHERE player_id=$1",[playerId]);
+  }).finally(()=>db.close());
+ }
+});

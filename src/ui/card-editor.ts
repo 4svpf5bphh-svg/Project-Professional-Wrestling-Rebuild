@@ -2549,6 +2549,8 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
       },!mutable())));
      if(scene.purpose==="ANNOUNCE_TITLE_OPPORTUNITY")
       controls.append(el("p","ppw-angle-guidance","Cast the wrestler alone. A promo or interview can announce their agreed Backstage title opportunity."));
+     if(scene.purpose==="SURPRISE_RETURN")
+      controls.append(el("p","ppw-angle-guidance","Earns a return pop when the returning wrestler is back from a cleared injury or four or more weeks off your shows. If they appear sooner, the scene still airs normally. Injured wrestlers remain unavailable until cleared."));
      if(scene.purpose==="VACATE_CHAMPIONSHIP"){
       const actorIds=new Set(segment.actors.map(p=>p.personId));
       const heldTitles=view.championships.filter(c=>!c.vacant);
