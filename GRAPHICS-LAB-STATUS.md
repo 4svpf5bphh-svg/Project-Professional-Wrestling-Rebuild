@@ -1,6 +1,6 @@
-[Territory War handover](experiments/arena-pulse-visual-lab/TERRITORY-HANDOVER.md)
+[Territory War handover](experiments/arena-pulse-visual-lab/TERRITORY-HANDOVER.md) · [Report and screenshots](experiments/arena-pulse-visual-lab/TERRITORY-REPORT.md) · [Open Territory War](https://ppw-arena-pulse-lab.vercel.app/#territory)
 
-# Broadcast & Motion V3 handover
+# Broadcast & Motion V3 handover (historical)
 
 Work only on `experiments/arena-pulse-visual-lab`. One writer. Fetch the branch and verify the exact remote SHA with `git ls-remote origin refs/heads/experiments/arena-pulse-visual-lab`. Only the existing standalone `ppw-arena-pulse-lab` Vercel project is in scope. Production data, gameplay, deployment, World Lock and cron are outside this assignment.
 

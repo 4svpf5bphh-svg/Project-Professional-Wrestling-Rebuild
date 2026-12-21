@@ -38,3 +38,14 @@ Store a season baseline and resolved weekly changes against the existing World, 
 At the existing scheduled World Lock, recheck eligibility, handle missing or invalid picks under an agreed rule, resolve once transactionally and publish both trips together. Both choosing early must never advance the World. Keep canonical TV and title records separate. Store the final winner for the following season. Production requires a separate brief and approval.
 
 For two promoters, budget 12 private road choices and 12 weekly summaries per season, plus 20 baseline rows. At 1 KB per row this is roughly 44 KB before indexes and history. Two cold loads per week for 12 weeks would transfer about 9.8 MB. With spare included storage, requests, compute and bandwidth the estimated incremental bill is $0. Paid overages depend on actual plans, cache behaviour and database wake time. No account usage or live data was queried.
+
+## Verified delivery
+
+The [standalone alias](https://ppw-arena-pulse-lab.vercel.app/#territory) resolved to READY deployment `dpl_4NEkGu39Q4492QbFNUsbrQDRKFM9` on `experiments/arena-pulse-visual-lab`, SHA `2626a2669a3a6e413faf5ccbf1bbe131e0096b4e`. Project `prj_fU5PRxJ6ih3HQCZ101qKDvnJNBbV`, root `experiments/arena-pulse-visual-lab/preview`, public tree `e947ae9c37e036086d2cd1d03d4dbcf3cf72e443`. Vercel Authentication remains in place. One deployment created. The initial request failed validation before creation due to the 256-character build command limit. Moving the same checks to check.sh left the tested public tree identical. Git automatic deployment stays off.
+
+Authenticated HTTP 200 bodies for /, broadcast.js, war/map.js, war/rules.js, war/map.css and war/markets.json matched Git exactly. The protected fetch tool decodes binary responses as text. Both decoded bodies matched the same decoding locally. For binary verification the served lengths and ETags also matched local byte counts and MD5 digests.
+
+| File | Bytes | ETag |
+|---|---:|---|
+| war/board.webp | 249376 | 6906a47d5ba884f446a12e2ed94b1a34 |
+| war/mask.png | 28034 | 8ac5beeb28b08a1c0136e967d6a16c7c |
