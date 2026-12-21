@@ -45,6 +45,11 @@ test("certified feedback distinguishes angle purpose from the market's technical
  assert.ok(match.audienceReaction!.investment>=52&&match.audienceReaction!.investment<70);
  assert.match(certifiedAudienceFeedback(match)!,/technical wrestling/);
  assert.equal(certifiedAudienceFeedback({...match,matchContext:undefined}),null);
+ // The crowd's standing taste is named once per show, not under every match.
+ const second:ShowResultEntry={...match,slotId:"second",crowdResponse:40};
+ assert.equal(certifiedAudienceFeedback(second,[match]),null);
+ assert.match(certifiedAudienceFeedback(second)!,/technical wrestling.*(?:did not|quiet|never caught)/i);
+ assert.notEqual(certifiedAudienceFeedback(second),certifiedAudienceFeedback(match));
 });
 test("broadcast reviews are deterministic, score-banded and format aware",()=>{
  const entry:ShowResultEntry={...basic,type:"MATCH",headline:"Winners victorious",

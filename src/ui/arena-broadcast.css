@@ -695,18 +695,6 @@ html[data-ppw-screen="results"] #game:has(.arena-broadcast) {
   color: #d9e1ed;
   font: 15px/1.5 system-ui,sans-serif;
 }
-#game .ppw-results .sd-entry .sd-certified-story {
-  margin-block: 10px;
-  color: #d9e1ed;
-}
-#game .ppw-results .sd-entry .sd-certified-story > summary {
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  color: #71d5ff;
-  font: 700 14px/1.3 system-ui,sans-serif;
-}
-
 /* MPR13 owner pass: After the Bell follows the approved V3 lab's compact order:
    numbers, the Right Hand's brief, Crowd Flow, comparisons, collapsed notes,
    Hot Tag and the two exits. */
@@ -958,6 +946,15 @@ html[data-ppw-screen="results"] #game:has(.arena-broadcast) {
   text-transform: none !important;
 }
 #game .ppw-results .sd-after :is(.sd-ringside-report,.sd-wire-dispatch) p { margin: 0 0 10px; color: #dbe4ef; font: 15px/1.55 system-ui,sans-serif; }
+
+/* MPR13.3: the Right Hand hands over the ringside article in the open. */
+#game .ppw-results .sd-after .ppw-right-hand-press { padding: 4px 5% 6px; }
+#game .ppw-results .sd-after .ppw-right-hand-press > .ppw-right-hand-press-lead {
+  margin: 0 0 10px;
+  color: var(--sd-link);
+  font: italic 600 15px/1.45 system-ui,sans-serif;
+}
+#game .ppw-results .sd-after .ppw-show-audibles { margin: 0 5% 14px; }
 
 /* Share, press and exits. */
 #game .ppw-results .sd-after :is(.ppw-share-show-card,.ppw-media-scrum,.sd-after-actions) { border-bottom: 0 !important; }
