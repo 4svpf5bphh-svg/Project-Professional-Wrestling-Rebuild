@@ -20,6 +20,7 @@ import {settleCompletedProgrammeHistory} from "./programme-resolution-history.js
 import {settleCanonicalAuthoredTurns} from "./segment-alignment-settlement.js";
 import {settleGimmickPresentations} from "./gimmick-lab-settlement.js";
 import {settleCertifiedStableStories} from "./segment-stable-settlement.js";
+import {settleCertifiedMatchStakes} from "./match-stakes-settlement.js";
 import {assembleArchivedShowResolution}
  from "../simulation/assemble-archived-show-resolution.js";
 import {recordCompletedShowInTransaction}
@@ -218,6 +219,8 @@ export async function resolveCanonicalShow(
    await settleCanonicalSinglesCareerConsequences(tx,projection);
    await settleCanonicalTagCareerConsequences(tx,projection);
    await settleMultiIndividualCareerConsequences(tx,projection);
+   await settleCertifiedMatchStakes(tx,receipt,projection.stakesMatches,
+    segments.map(s=>({slotId:s.segment.slotId,segment:s.segment})));
    await settleCompletedProgrammeHistory(tx,{
     ...input,eventImportance:projection.eventImportance,
     matches:projection.projections.map(p=>({

@@ -102,7 +102,7 @@ export function arenaBroadcast(show:CompletedShowView){
  function bill(e:ShowResultEntry,index:number){
   const ctx=e.matchContext,angle=e.segmentContext,isMatch=e.type==="MATCH";
   const title=ctx?.championshipContested?e.fallout?.title:undefined;
-  const label=title?.name??(ctx?.contenderStakes?"No. 1 Contender · "+ctx.contenderStakes.championshipName:format(e));
+  const label=title?.name??(ctx?.matchStakes?ctx.matchStakes.label:ctx?.contenderStakes?"No. 1 Contender · "+ctx.contenderStakes.championshipName:format(e));
   const caption=ctx?.isMainEvent?"Main event · "+format(e):isMatch?"Match introduction":"On location";
   const sides:readonly (readonly {name:string;personId?:string}[])[]=isMatch?
    ctx?.sideParticipants??ctx?.sides.map(side=>side.map(name=>({name})))??[]:
@@ -113,6 +113,11 @@ export function arenaBroadcast(show:CompletedShowView){
   if(angle?.targetPresence==="MENTIONED"&&angle.targetNames.length)
    billing.firstElementChild?.append(el("p","","Addresses "+angle.targetNames.join(" & ")));
   if(ctx&&!title&&ctx.championshipContested)billing.firstElementChild?.append(el("p","","Championship match"));
+  if(ctx?.matchStakes)billing.firstElementChild?.append(el("p","",
+   ctx.matchStakes.kind==="LOSER_LEAVES_TOWN"?"The loser leaves the promotion":
+   ctx.matchStakes.kind==="CAREER_ON_THE_LINE"?"An in-ring career is on the line":
+   ctx.matchStakes.kind==="MASK_VS_MASK"?"The loser must unmask":
+    "The loser loses their hair"));
   if(ctx?.contenderStakes)billing.firstElementChild?.append(el("p","",
    ctx.contenderStakes.earned?"Winner earns a championship shot within "+ctx.contenderStakes.weeks+" weeks":
     "No. 1 contender eliminator"));

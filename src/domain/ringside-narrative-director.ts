@@ -4,6 +4,7 @@
  */
 import type {CompletedShowView,ShowResultEntry} from "../db/show-results-view.js";
 import {describeNoWinnerFinish} from "./show-match-story.js";
+import {describeMatchStakesOutcome} from "./match-stakes.js";
 import {wrestlingMatchIQ} from "./wrestling-iq.js";
 
 const concise=(s:string,max=130)=>s.trim().slice(0,max);
@@ -35,7 +36,8 @@ export function directRingsideMatch(e:ShowResultEntry):MatchDirection|null{
  const setup=(formats[format]??formats.SINGLES)+
   (m.contenderStakes?" No. 1 contender match for the "+concise(m.contenderStakes.championshipName,80)+
    (m.contenderStakes.earned?": the winner earns a promised championship shot within "+m.contenderStakes.weeks+" weeks.":
-    ": no contender was decided."):"");
+    ": no contender was decided."):"")+
+  (m.matchStakes?" "+m.matchStakes.label+" stakes: "+describeMatchStakesOutcome(m.matchStakes):"");
  const turn=length!==null&&length<=6?
   "One quick tactical opening, little extended control; no lengthy near-fall sequence.":
   typeof stars==="number"&&stars<2.5?
@@ -167,6 +169,7 @@ function salience(e:ShowResultEntry):number{
  const quality=typeof stars==="number"?stars*15:e.crowdResponse*.35;
  const crowd=e.crowdResponse*.55;
  const title=e.type==="MATCH"&&e.matchContext?.championshipContested?12:
+  e.type==="MATCH"&&e.matchContext?.matchStakes?.triggered?10:
   e.type==="MATCH"&&e.matchContext?.contenderStakes?6:0;
  const changed=e.fallout?.title?.changed?25:0;
  const moment=e.type==="MATCH"&&e.outcome==="FOREIGN_OBJECT"?8:

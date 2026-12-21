@@ -18,6 +18,7 @@ import type {HotTagNewsPost} from "../domain/hot-tag-news.js";
 import type {RoadAgentReport} from "../domain/road-agent-report.js";
 import {readPostShowVoiceCopy,blendPostShowVoiceCopy,type PostShowVoiceCopy} from "../domain/postshow-voice-batch.js";
 import {readMatchStipulation,stipulationLabel} from "../domain/match-stipulations.js";
+import {matchStakesLabel,readMatchStakes,stakesTriggeredForLoser} from "../domain/match-stakes.js";
 import type {GorillaShowLog} from "../domain/gorilla-position.js";
 import {withSqlClient} from "./postgres.js";
 import {validateCompletedShowReceipt,type CompletedShowReceipt}
@@ -50,6 +51,8 @@ export interface CompletedMatchBroadcastContext{
  teamNames?:readonly (string|null)[];
   winnerNames:string[];championshipContested:boolean;
   contenderStakes?:{championshipName:string;weeks:number;earned:boolean};
+  matchStakes?:{kind:import("../domain/match-stakes.js").MatchStakesKind;label:string;
+   loserName?:string;triggered:boolean;atRiskSide?:import("../domain/match-stakes.js").StakesRiskSide};
 }
 export interface CompletedAngleContext{
  actorNames:string[];targetNames:string[];stakes?:BroadcastAngleStakes;
@@ -551,6 +554,18 @@ export async function readCompletedShowView(
        earned:match.actualWinnerSide!==null&&
         !["TIME_LIMIT_DRAW","DOUBLE_COUNT_OUT","DOUBLE_DISQUALIFICATION","NO_CONTEST","INJURY_STOPPAGE"].includes(match.actualFinish),
       }}:{}),
+     ...(()=>{
+      const parsed=readMatchStakes(payload,stipFormat).matchStakes;
+      if(!parsed)return {};
+      const decisive=match.actualWinnerSide!==null&&
+       !["TIME_LIMIT_DRAW","DOUBLE_COUNT_OUT","DOUBLE_DISQUALIFICATION","NO_CONTEST","INJURY_STOPPAGE"].includes(match.actualFinish);
+      const loserSide=match.actualWinnerSide==="A"?"B":match.actualWinnerSide==="B"?"A":null;
+      const triggered=stakesTriggeredForLoser(parsed,loserSide,decisive);
+      const loser=loserSide?layout.sides.find(s=>s.sideId===loserSide)?.participants[0]:undefined;
+      return {matchStakes:{kind:parsed.kind,label:matchStakesLabel(parsed.kind),triggered,
+       ...(loser?{loserName:name(loser.personId)}:{}),
+       ...(parsed.atRiskSide?{atRiskSide:parsed.atRiskSide}:{})}};
+     })(),
      // Older imported cards can specify a witnessed DQ prop. Never
      // project a planned weapon across a changed finish or unknown foul.
      ...((match.actualFinish==="FOREIGN_OBJECT"||
@@ -568,6 +583,7 @@ export async function readCompletedShowView(
     ironMan:matchContext?.format.startsWith("Iron Man Match · "),
     finishProp:matchContext?.finishProp,refereeSpot:matchContext?.refereeSpot,
     contenderTitleName:matchContext?.contenderStakes?.championshipName,
+    matchStakes:matchContext?.matchStakes?{...matchContext.matchStakes,promotionName:rows[0]!.promotion_name}:undefined,
    });
    const fallout=projectVerifiedBroadcastFallout(byFallout.get(match.matchId),
     receipt,match,name,new Map(matchContext?.sides.map((side,i)=>[

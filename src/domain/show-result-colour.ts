@@ -1,4 +1,5 @@
 import {describeNoWinnerFinish,matchSideBillings,matchWinnerBilling} from "./show-match-story.js";
+import {describeMatchStakesOutcome} from "./match-stakes.js";
 import {finishPropLabel} from "./bookable-match.js";
 /** Succinct, result-compatible match colour when a Groq report is unavailable. */
 import type {ShowResultEntry} from "../db/show-results-view.js";
@@ -90,7 +91,8 @@ export function shortResultColour(entry:ShowResultEntry,showId:string):string{
  const contenderLine=contender?(contender.earned&&winner?
   winner+" earned a shot at the "+contender.championshipName+" within "+contender.weeks+" weeks.":
   "No No. 1 contender was decided for the "+contender.championshipName+"."):"";
- return [intervention,story,titleConsequence(entry.fallout?.title),contenderLine,mood].filter(Boolean).join(" ");
+ const stakesLine=entry.matchContext?.matchStakes?describeMatchStakesOutcome(entry.matchContext.matchStakes):"";
+ return [intervention,story,titleConsequence(entry.fallout?.title),contenderLine,stakesLine,mood].filter(Boolean).join(" ");
 }
 
 export function certifiedMatchFeature(entry:ShowResultEntry,showId:string){
@@ -155,7 +157,8 @@ export function certifiedMatchFeature(entry:ShowResultEntry,showId:string){
  const contenderLine=contender?(contender.earned&&winner?
   winner+" earned a shot at the "+contender.championshipName+" within "+contender.weeks+" weeks.":
   "No No. 1 contender was decided for the "+contender.championshipName+"."):"";
+ const stakesLine=matchContext?.matchStakes?describeMatchStakesOutcome(matchContext.matchStakes):"";
  return {headline:headline.slice(0,140),recap:[
-  lead,...action,intervention,finishLine,titleConsequence(title),contenderLine,medical,judgement
+  lead,...action,intervention,finishLine,titleConsequence(title),contenderLine,stakesLine,medical,judgement
  ].filter(Boolean).join(" ")};
 }

@@ -1,4 +1,5 @@
 import {isAuthorityMatchPurpose,isHandshakePurpose} from "./angle-scene.js";
+import {describeMatchStakesOutcome} from "./match-stakes.js";
 import {broadcastAngleStakesLine} from "./broadcast-stakes.js";
 import {certifiedInterferenceLine} from "./verified-broadcast-fallout.js";
 import {certifiedMatchFeature} from "./show-result-colour.js";
@@ -1251,13 +1252,15 @@ export function buildVerifiedRingsideFallback(show:CompletedShowView):RingsideCo
     " The finish involved "+finishPropLabel(entry.matchContext.finishProp).toLowerCase()+".":"";
    const title=entry.fallout?.title;
    const contender=entry.matchContext?.contenderStakes;
-   const titleNote=title?title.changed?
+   const stakes=entry.matchContext?.matchStakes;
+   const titleNote=(title?title.changed?
     " "+title.winnerName+" is the new champion.":!title.priorHolderName?
     " The "+title.name+" remains vacant.":
     " "+title.priorHolderName+" remains champion.":
     contender?(contender.earned&&names.length?
      " "+winner+" earned a shot at the "+contender.championshipName+" within "+contender.weeks+" weeks.":
-     " No No. 1 contender was decided for the "+contender.championshipName+"."):"";
+     " No No. 1 contender was decided for the "+contender.championshipName+"."):"")+
+    (stakes?" "+describeMatchStakesOutcome(stakes):"");
    const quarter=entry.fallout?.ratingStars;
    const reaction=quarter!==undefined&&quarter>=4.25?
     (entry.crowdResponse>=75?(names.length?"The finish gave a strong match the payoff it deserved.":
@@ -1522,6 +1525,7 @@ export function ringsideBrief(show:CompletedShowView,memory:RingsideMemory={prio
      ...(e.matchContext.sides.flat().length>2?{fallScorer:null,fallVictim:null}:{})}:{}),
     titleContested:e.matchContext.championshipContested,
     ...(e.matchContext.contenderStakes?{contenderStakes:e.matchContext.contenderStakes}:{}),
+    ...(e.matchContext.matchStakes?{matchStakes:e.matchContext.matchStakes}:{}),
     ...(stipulationRules?{stipulationRules}:{})}}:{}),
    ...(e.segmentContext?{angle:creative?creativeAngleBrief(e):
     editorialAngle(e)}:{}),

@@ -1,6 +1,7 @@
 import {foundingHomeActiveSql,otherExclusiveSql,foundingGuestOnCardSql,foundingGuestConflictSql,foundingDateUnavailableSql} from "./founding-guest-rights.js";
 import {openStorySql} from "./story-commitments.js";
 import type {StoryRecord} from "../domain/story-commitment.js";
+import {isMaskedGimmick,isVeteranForCareerStakes} from "../domain/match-stakes.js";
 import {rightHandColumn,rightHandView,type RightHandRow} from "./right-hand.js";
 import {angleDuration,showProgramme} from "../domain/show-delivery.js";
 import type {ShowTier} from "../domain/legacy-show-economics.js";
@@ -127,6 +128,9 @@ type ContractRow={guest:boolean;invasion?:boolean|null;loan_fee:string|null;pers
  status:string|null;start_week_index:number|null;expires_week_index:number|null;
  incident_blocked?:boolean;med:number|null;appearance_fee:string|null;creative_control:string|null;
   remaining_dates:number|null;exclusive_elsewhere:boolean;founding_guest?:boolean;guest_conflict?:boolean;guest_dates_reserved?:boolean;
+ contract_promotion_id?:string|null;career_stage?:string|null;biological_age?:number|null;career_experience?:number|null;
+ effective_gimmick_id?:string|null;exiled_until?:number|null;already_unmasked?:boolean;other_human_contract?:boolean;
+ held_title_id?:string|null;held_title_name?:string|null;
  working_connections:WorkingPairSnapshot[]|null};
 async function readShowScope(tx:SqlRows,id:CardEditorIdentity,
  includeTournament=false):Promise<ShowRow>{
@@ -657,7 +661,9 @@ export async function readBookableCardTalent(pool:TransactionPool,id:CardEditorI
     "p.presentation,p.stamina,p.safety,p.fatigue,p.wear,"+
     workingPairsSql("p")+" AS working_connections,",
     "p.default_alignment,aligned.alignment AS active_alignment,",
-    "p.portable_gimmick_id,(identity.persona IS NOT NULL) AS identity_exists,",
+    "p.portable_gimmick_id,p.career_stage,p.biological_age,p.career_experience,c.promotion_id AS contract_promotion_id,(identity.persona IS NOT NULL) AS identity_exists,",
+    "EXISTS(SELECT 1 FROM ppw_wrestler_stake_outcomes u WHERE u.world_id=p.world_id AND u.person_id=p.person_id AND u.kind='UNMASKED') AS already_unmasked,",
+    "(SELECT ex.until_week_index FROM ppw_rivalry_exiles ex WHERE ex.world_id=p.world_id AND ex.promotion_id=$2 AND ex.person_id=p.person_id AND ex.returned_show_id IS NULL AND ex.until_week_index>=$5 ORDER BY ex.until_week_index DESC LIMIT 1) AS exiled_until,",
     "identity.persona->>'personaName' AS identity_name,",
     "identity.persona->>'gimmickId' AS identity_gimmick,",
     "identity.persona->>'primaryStyle' AS identity_style,",
@@ -731,6 +737,10 @@ export async function readBookableCardTalent(pool:TransactionPool,id:CardEditorI
     ...(c.founding_guest&&{foundingGuest:true}),
     ...(c.invasion===true&&{invitedRunIn:true}),
     ringName,gimmickId:gimmick??null,primaryStyle:identityStyle,
+    veteran:isVeteranForCareerStakes({careerStage:c.career_stage,biologicalAge:c.biological_age,careerExperience:c.career_experience}),
+    masked:isMaskedGimmick(gimmick)&&!c.already_unmasked,
+    ownExclusive:c.contract_promotion_id===id.promotionId&&c.family==="EXCLUSIVE"&&!c.guest&&!c.founding_guest,
+    ...(c.exiled_until!=null?{exiledUntilWeek:c.exiled_until}:{}),
     signatureMove:signatureName,finisherMove:finisherName,
     alignment:effectiveWrestlerAlignment(show.seed,c.person_id,c.default_alignment,c.active_alignment),
     popularity:c.popularity,recognition:c.recognition,momentum:c.momentum,overness:c.overness??null,
@@ -1025,6 +1035,13 @@ export function cardWriter(input:SaveCardEditorInput,mode:"PLAYER"|"PREVIEW"|"LO
    }
    const rows=appearances.length?await tx.query<ContractRow>([
     "SELECT booked.person_id,booked.contract_id,p.name,p.booking_division,p.manager_only,guest.pact_id IS NOT NULL AS guest,guest.invasion,",
+    "c.promotion_id AS contract_promotion_id,p.career_stage,p.biological_age,p.career_experience,",
+    "coalesce(identity.persona->>'gimmickId',p.portable_gimmick_id) AS effective_gimmick_id,",
+    "(SELECT ex.until_week_index FROM ppw_rivalry_exiles ex WHERE ex.world_id=$1 AND ex.promotion_id=$2 AND ex.person_id=booked.person_id AND ex.returned_show_id IS NULL AND ex.until_week_index>=$5 ORDER BY ex.until_week_index DESC LIMIT 1) AS exiled_until,",
+    "EXISTS(SELECT 1 FROM ppw_wrestler_stake_outcomes u WHERE u.world_id=$1 AND u.person_id=booked.person_id AND u.kind='UNMASKED') AS already_unmasked,",
+    "EXISTS(SELECT 1 FROM ppw_contracts other_h JOIN ppw_promotion_controls pc ON pc.world_id=other_h.world_id AND pc.promotion_id=other_h.promotion_id AND pc.active WHERE other_h.world_id=$1 AND other_h.person_id=booked.person_id AND other_h.promotion_id<>$2 AND other_h.status='SIGNED' AND other_h.expires_week_index>=$5) AS other_human_contract,",
+    "(SELECT c2.championship_id FROM ppw_championships c2 JOIN ppw_championship_reigns r2 ON (r2.world_id,r2.promotion_id,r2.championship_id,r2.reign_id)=(c2.world_id,c2.promotion_id,c2.championship_id,c2.current_reign_id) AND r2.status='ACTIVE' WHERE c2.world_id=$1 AND c2.promotion_id=$2 AND c2.status='ACTIVE' AND (r2.person_id=booked.person_id OR EXISTS(SELECT 1 FROM ppw_tag_team_members tm WHERE tm.world_id=r2.world_id AND tm.team_id=r2.team_id AND tm.person_id=booked.person_id AND tm.active)) LIMIT 1) AS held_title_id,",
+    "(SELECT c2.name FROM ppw_championships c2 JOIN ppw_championship_reigns r2 ON (r2.world_id,r2.promotion_id,r2.championship_id,r2.reign_id)=(c2.world_id,c2.promotion_id,c2.championship_id,c2.current_reign_id) AND r2.status='ACTIVE' WHERE c2.world_id=$1 AND c2.promotion_id=$2 AND c2.status='ACTIVE' AND (r2.person_id=booked.person_id OR EXISTS(SELECT 1 FROM ppw_tag_team_members tm WHERE tm.world_id=r2.world_id AND tm.team_id=r2.team_id AND tm.person_id=booked.person_id AND tm.active)) LIMIT 1) AS held_title_name,",
     "(SELECT a.cleared_week_index FROM ppw_medical_absences a WHERE a.world_id=$1 AND a.person_id=booked.person_id AND a.status='ACTIVE' AND a.injured_week_index<$5 AND a.cleared_week_index>$5 LIMIT 1) AS med,",
     `${incidentRestrictedSql("$1","booked.person_id","$5")} AS incident_blocked,`,
     "p.status AS person_status,COALESCE(renewal.terms->>'family',c.family) AS family,c.status,",
@@ -1052,10 +1069,31 @@ export function cardWriter(input:SaveCardEditorInput,mode:"PLAYER"|"PREVIEW"|"LO
     `LEFT JOIN LATERAL (${guestRightSql("c","$2","$5","$7")}) guest ON c.promotion_id<>$2 AND $6`,
     "LEFT JOIN LATERAL (SELECT r.proposed_terms AS terms FROM ppw_contract_renewal_proposals r WHERE r.world_id=c.world_id AND r.contract_id=c.contract_id AND r.status='ACCEPTED' AND $5 BETWEEN c.expires_week_index+1 AND c.expires_week_index+(r.proposed_terms->>'termWeeks')::integer ORDER BY r.proposal_id LIMIT 1) renewal ON TRUE",
     "LEFT JOIN ppw_people p ON p.world_id=$1 AND p.person_id=booked.person_id",
+    "LEFT JOIN ppw_portable_personas identity ON identity.world_id=$1 AND identity.person_id=booked.person_id",
    ].join(" "),[input.worldId,input.promotionId,ids,contracts,week,show.is_current_week,input.showId]):[];
    if(rows.length!==appearances.length)
     throw new Error("Incomplete contract lookup for booked show");
    const byContract=new Map(rows.map(r=>[r.person_id+"\0"+r.contract_id,r]));
+   const exiledPeople=new Map(rows.filter(r=>r.exiled_until!=null&&r.exiled_until>=week).map(r=>[r.person_id,r]));
+   if(exiledPeople.size){
+    const blockedInMatch=[...matches.flatMap(m=>m.payload.participants),...runIns].find(p=>exiledPeople.has(p.personId));
+    if(blockedInMatch){
+     const ex=exiledPeople.get(blockedInMatch.personId)!;
+     throw new Error((ex.name??"This wrestler")+" lost a Loser Leaves Town match and cannot wrestle here until Year "+
+      (1+Math.floor((ex.exiled_until!+1)/52))+" Week "+(1+((ex.exiled_until!+1)%52))+
+      " (or until brought back through a Return scene).");
+    }
+    const blockedInSegment=segments.find(s=>{
+     const segPayload=s.payload as {scene?:{purpose?:string}};
+     if(segPayload.scene?.purpose==="SURPRISE_RETURN")return false;
+     return appearancesFromSlots([s.payload]).some(p=>exiledPeople.has(p.personId));
+    });
+    if(blockedInSegment){
+     const offender=appearancesFromSlots([blockedInSegment.payload]).find(p=>exiledPeople.has(p.personId))!;
+     const ex=exiledPeople.get(offender.personId)!;
+     throw new Error((ex.name??"This wrestler")+" is exiled from this promotion under Loser Leaves Town. Only a Return scene can bring them back early.");
+    }
+   }
    for(const appearance of appearances){
     const c=byContract.get(appearance.personId+"\0"+appearance.contractId);
     if(c?.guest_dates_reserved)throw Error("All available guest dates are used or reserved. Release a confirmed date or replace them.");
@@ -1091,9 +1129,9 @@ export function cardWriter(input:SaveCardEditorInput,mode:"PLAYER"|"PREVIEW"|"LO
     runIns.some(p=>guests.has(p.personId)&&!byContract.get(p.personId+"\0"+p.contractId)?.invasion)||
     matches.some(m=>(
       (m.payload.championshipId&&m.payload.participants.some(p=>pactGuests.has(p.personId)))||
-      ((m.payload.titleOpportunityId||m.payload.tournamentId||m.payload.afterBell==="BEATDOWN")&&
+      ((m.payload.titleOpportunityId||m.payload.tournamentId||m.payload.afterBell==="BEATDOWN"||m.payload.matchStakes)&&
        m.payload.participants.some(p=>guests.has(p.personId)))))))
-    throw Error("Guest dates support non-title matches and promotional angles. After-bell attacks, turns, run-ins and tournament bouts require other rights.");
+    throw Error("Guest dates support non-title matches and promotional angles. After-bell attacks, turns, run-ins, higher-stakes matches and tournament bouts require other rights.");
    if([...matches.flatMap(match=>match.payload.participants),...runIns]
     .some(person=>byContract.get(person.personId+"\0"+person.contractId)?.manager_only))
     throw new Error("Wrestling managers can appear in angles. Select wrestlers for the match.");
@@ -1103,6 +1141,32 @@ export function cardWriter(input:SaveCardEditorInput,mode:"PLAYER"|"PREVIEW"|"LO
     if(divisions.size!==1||
      !["MEN","WOMEN"].includes([...divisions][0]??""))
      throw new Error("Mixed or missing booking division in match");
+    const stakes=m.payload.matchStakes;
+    if(stakes){
+     const sideA=m.payload.sides[0]?.participants[0];
+     const sideB=m.payload.sides[1]?.participants[0];
+     const atRisk=stakes.kind==="CAREER_ON_THE_LINE"?
+      (stakes.atRiskSide==="A"?[sideA!]:stakes.atRiskSide==="B"?[sideB!]:[sideA!,sideB!]):
+      [sideA!,sideB!];
+     for(const pick of atRisk){
+      const c=byContract.get(pick.personId+"\0"+pick.contractId)!;
+      const who=c.name??"This wrestler";
+      if(c.guest||c.founding_guest)
+       throw new Error(who+" is a loaned or guest wrestler and cannot be placed in a higher-stakes match.");
+      if(stakes.kind!=="HAIR_VS_HAIR"&&(c.contract_promotion_id!==input.promotionId||c.family!=="EXCLUSIVE"))
+       throw new Error(who+" must hold an exclusive contract with your promotion for this stipulation.");
+      if((stakes.kind==="CAREER_ON_THE_LINE"||stakes.kind==="MASK_VS_MASK")&&c.other_human_contract)
+       throw new Error(who+" is contracted to another player's promotion and cannot be retired or unmasked here.");
+      if((stakes.kind==="LOSER_LEAVES_TOWN"||stakes.kind==="CAREER_ON_THE_LINE")&&
+       c.held_title_id&&c.held_title_id!==m.payload.championshipId)
+       throw new Error(who+" holds the "+(c.held_title_name??"championship")+". Defend or vacate it before putting their roster spot or career on the line.");
+      if(stakes.kind==="CAREER_ON_THE_LINE"&&!isVeteranForCareerStakes({
+       careerStage:c.career_stage,biologicalAge:c.biological_age,careerExperience:c.career_experience}))
+       throw new Error("Career on the Line is only available for veteran wrestlers ("+who+" is not a veteran).");
+      if(stakes.kind==="MASK_VS_MASK"&&(!isMaskedGimmick(c.effective_gimmick_id)||c.already_unmasked))
+       throw new Error("Mask vs Mask requires two currently masked wrestlers ("+who+" does not wear a mask).");
+     }
+    }
    }
    // Only the controlled promotion's active championships may be booked.
    // The original title champion must be in the bout. A vacant title may

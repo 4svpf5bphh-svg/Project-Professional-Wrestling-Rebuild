@@ -191,6 +191,18 @@ function candidate(entry:ShowResultEntry,showId:string):Candidate|null{
      "I could have booked "+bout+" from my sofa. Surprise us next time.",
      "Is it me, or have we seen "+bout+" a few too many times now?",
     ],key,18)};
+  if(entry.matchContext?.matchStakes?.triggered){
+   const stakes=entry.matchContext.matchStakes;
+   const loser=stakes.loserName??"the defeated wrestler";
+   const text=stakes.kind==="LOSER_LEAVES_TOWN"?
+    loser+" is gone after "+bout+". That stipulation actually bit, and the crowd felt every second of it.":
+    stakes.kind==="CAREER_ON_THE_LINE"?
+     "Still taking in "+bout+". Watching "+loser+"’s in-ring career end like that hits hard.":
+    stakes.kind==="MASK_VS_MASK"?
+     loser+" had to unmask after "+bout+". That is the kind of moment fans remember for years.":
+     loser+" lost their hair after "+bout+". Brutal stipulation, loud building.";
+   return {...base,voice:"THE FRONT ROW",mood:"BUZZ",source:"FINISH",priority:95,text};
+  }
   if(entry.matchContext?.contenderStakes){
    const stakes=entry.matchContext.contenderStakes;
    return {...base,voice:"THE RIVALRY ADDICT",mood:stakes.earned?"BUZZ":"DEBATE",source:"TITLE",priority:86,

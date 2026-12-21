@@ -1,5 +1,6 @@
 import {arenaBroadcast} from "./arena-broadcast.js";
 import {broadcastAngleStakesLine} from "../domain/broadcast-stakes.js";
+import {describeMatchStakesOutcome} from "../domain/match-stakes.js";
 import type {RightHandBrief} from "../domain/right-hand.js";
 import {ppvPosterUrl} from "../domain/custom-ppv-poster.js";
 import {posterImage,rememberCertifiedPoster} from "./custom-ppv-poster.js";
@@ -240,6 +241,11 @@ function renderCertifiedEntry(entry:ShowResultEntry,show:CompletedShowView,cinem
  }
  if(entry.segmentContext?.scene?.purpose==="AUTHORITY_MAKES_MATCH"&&!entry.segmentContext.stakes&&entry.outcome==="HAPPENS")
   notes.append(node("p","ppw-ringside-audience-note",(entry.segmentContext.authorityName??"Management")+" made the match official"));
+ if(entry.matchContext?.matchStakes){
+  const stakes=entry.matchContext.matchStakes;
+  notes.append(node("p","ppw-ringside-audience-note",stakes.label+" · "+describeMatchStakesOutcome({
+   kind:stakes.kind,triggered:stakes.triggered,loserName:stakes.loserName})));
+ }
  if(entry.matchContext?.contenderStakes){
   const stakes=entry.matchContext.contenderStakes;
   const winner=entry.matchContext.winnerNames.join(" & ");

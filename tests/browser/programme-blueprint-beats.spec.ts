@@ -25,9 +25,10 @@ for(const scenario of [
  {width:390,blueprint:"POWER_STRUGGLE",beat:"Force a confrontation",kind:"CONFRONTATION",
   purpose:"AUTHORITY_MAKES_MATCH",actors:["joe"],targets:["riddle"],choosePurpose:true},
  {...interview,width:390,beat:"Put them under pressure",matchIntent:"STORY",contender:true},
+ {...interview,width:390,beat:"Put them under pressure",matchIntent:"STORY",higherStakes:"CAREER_ON_THE_LINE"},
 ]){
  const {width}=scenario;
- test(`${scenario.beat}${"contender" in scenario?" (No. 1 contender)":""} opens an editable prefilled booking at ${width}px via ${"browse" in scenario?"the Blueprint picker":"the Rivalry Desk"}`,async({page})=>{
+ test(`${scenario.beat}${"contender" in scenario?" (No. 1 contender)":"higherStakes" in scenario?" (Career on the Line)":""} opens an editable prefilled booking at ${width}px via ${"browse" in scenario?"the Blueprint picker":"the Rivalry Desk"}`,async({page})=>{
   await page.setViewportSize({width,height:844});
   const matchIntent="matchIntent" in scenario?scenario.matchIntent:null;
   const session={worldId:"world",playerId:"booker",csrfToken:"csrf",
@@ -155,12 +156,20 @@ for(const scenario of [
     await matchDialog.getByRole("button",{name:/No\. 1 contender stakes/}).click();
     await page.getByRole("button",{name:"World Championship · 4 weeks",exact:true}).click();
    }
+   if("higherStakes" in scenario){
+    await matchDialog.getByRole("button",{name:/Special stakes/}).click();
+    await page.getByRole("button",{name:"Career on the Line",exact:true}).click();
+    await matchDialog.getByLabel(/Confirm permanent in-ring retirement risk/).check();
+   }
    await matchDialog.locator(".ppw-winner-picker").getByRole("button",{name:/Samoa Joe/}).click();
    await matchDialog.getByRole("button",{name:"Next · Psychology"}).click();
    await matchDialog.getByRole("button",{name:"Complete match"}).click();
    await page.getByRole("button",{name:/Save card|Save changes/}).click();
    await expect(page.getByText("Show card saved")).toBeVisible();
    expect(saved).not.toBeNull();
+   if("higherStakes" in scenario)
+    expect((saved as {matchStakes?:unknown}|null)?.matchStakes).toEqual({
+     kind:"CAREER_ON_THE_LINE",atRiskSide:"BOTH",confirmed:true});
    expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth))
     .toBeLessThanOrEqual(1);
    return;

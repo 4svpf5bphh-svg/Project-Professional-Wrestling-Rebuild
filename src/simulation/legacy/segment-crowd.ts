@@ -4,6 +4,7 @@ import {angleSceneFit} from "../../domain/angle-scene-fit.js";
  * Tunable first-pass parameters are explicit, not claimed as archived formulas.
  */
 import {isAuthorityMatchPurpose,isMysteryAttackPurpose} from "../../domain/angle-scene.js";
+import {EARLY_EXILE_RETURN_CROWD_PENALTY} from "../../domain/match-stakes.js";
 import {PROGRAMME_HEAT_BANDS} from "../../domain/programme-signals.js";
 import {certifyMysteryReveal,type CertifiedMysteryReveal,type OpenMysteryAttackContext} from "../../domain/segment-mystery.js";
 import {certifySegmentReturn,type CertifiedSegmentReturn,type ReturnPerformerHistory} from "../../domain/segment-return.js";
@@ -23,6 +24,8 @@ export interface SegmentCrowdContext {
  storylineHeat:number;repetitionCount:number;earnedFinale?:boolean;blueprintId?:string|null;
  characterManagers?:readonly CharacterManagerContext[];
  returnContext?:{currentWeekIndex:number;histories:readonly ReturnPerformerHistory[]};
+ /** True when a SURPRISE_RETURN breaks an active Loser Leaves Town exile early. */
+ earlyExileReturn?:boolean;
  mysteryContext?:{currentWeekIndex:number;openAttacks:readonly OpenMysteryAttackContext[]};
  /** Existing promotion owner display name when staging an authority ruling. */
  authorityName?:string|null;
@@ -56,7 +59,7 @@ export function evaluateAuthoredSegmentCrowd(
  if(contexts.length===0)return [];
  const people=new Set(contexts.flatMap(x=>x.performers.map(p=>p.personId)));
  validateAuthoredSegments(contexts.map(x=>x.segment),people);
- return contexts.map(({segment,performers,storylineHeat,repetitionCount,characterManagers,blueprintId,returnContext,mysteryContext})=>{
+ return contexts.map(({segment,performers,storylineHeat,repetitionCount,characterManagers,blueprintId,returnContext,mysteryContext,earlyExileReturn})=>{
   if(!Number.isFinite(storylineHeat)||storylineHeat<0||storylineHeat>100||
    !Number.isSafeInteger(repetitionCount)||repetitionCount<0||
    performers.length===0||performers.length>40||
@@ -109,7 +112,8 @@ export function evaluateAuthoredSegmentCrowd(
   }):null;
   const authorityPop=segment.outcome==="HAPPENS"&&isAuthorityMatchPurpose(segment.scene?.purpose)?
    (storylineHeat>=PROGRAMME_HEAT_BANDS.hot?2:storylineHeat>=PROGRAMME_HEAT_BANDS.building?1:0):0;
-  const kind=baseByKind[segment.kind]+arrivalFit+sceneFit+(certifiedReturn?.pop??0)+(certifiedReveal?.pop??0)+authorityPop+
+  const exilePenalty=segment.outcome==="HAPPENS"&&earlyExileReturn?EARLY_EXILE_RETURN_CROWD_PENALTY:0;
+  const kind=baseByKind[segment.kind]+arrivalFit+sceneFit+(certifiedReturn?.pop??0)+(certifiedReveal?.pop??0)+authorityPop+exilePenalty+
    (segment.videoPurpose?videoByPurpose[segment.videoPurpose]:0);
   const repetition=-Math.min(14,repetitionCount*2);
   const crowdResponse=round1(clamp(performer+storyline+kind+repetition+(manager?.impact??0),0,100));

@@ -181,6 +181,8 @@ async function office(tx:SqlRows,owner:Controller,selected?:string,manageProgram
   AND NOT ${incidentRestrictedSql("p.world_id","p.person_id","$3")}
   AND NOT EXISTS(SELECT FROM ppw_medical_absences a WHERE a.world_id=$1 AND a.person_id=p.person_id
    AND a.status='ACTIVE' AND a.cleared_week_index>$3)
+  AND NOT EXISTS(SELECT FROM ppw_rivalry_exiles ex WHERE ex.world_id=$1 AND ex.promotion_id=$2
+   AND ex.person_id=p.person_id AND ex.returned_show_id IS NULL AND ex.until_week_index>=$3)
   AND NOT EXISTS(SELECT FROM ppw_contracts x WHERE x.world_id=$1 AND x.person_id=p.person_id
    AND x.promotion_id<>$2 AND x.status='SIGNED' AND x.family='EXCLUSIVE' AND $3 BETWEEN x.start_week_index AND x.expires_week_index)
  ORDER BY c.person_id,c.contract_id LIMIT 257`,[owner.worldId,owner.promotionId,row.idx,manageProgrammes]);

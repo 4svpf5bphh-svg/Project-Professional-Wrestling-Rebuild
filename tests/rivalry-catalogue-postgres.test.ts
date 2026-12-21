@@ -638,4 +638,189 @@ test("number one contender matches reject the reigning champion, create a certif
  }
 });
 
+test("higher-stakes stipulations enforce safety/multiplayer guards and settle exile, early return, retirement, unmasking, and hair loss",{
+ skip:!url?"No disposable PostgreSQL":false,
+},async()=>{
+ const db=postgresPool(url!,3);
+ const worldId="w-stk-"+randomUUID().slice(0,8);
+ const playerId="p-stk-"+randomUUID().slice(0,8);
+ const rivalPlayerId="p-stk2-"+randomUUID().slice(0,8);
+ const promotionId="prom-stk";
+ const rivalPromotionId="prom-stk-rival";
+ const winner={personId:"stk-win",contractId:"c-stk-win",name:"Victor Creed"};
+ const exiled={personId:"stk-exile",contractId:"c-stk-exile",name:"Jude Mercer"};
+ const veteran={personId:"stk-vet",contractId:"c-stk-vet",name:"Arthur Hale"};
+ const rookie={personId:"stk-rookie",contractId:"c-stk-rookie",name:"Toby Lane"};
+ const maskedA={personId:"stk-mask-a",contractId:"c-stk-mask-a",name:"El Cometa"};
+ const maskedB={personId:"stk-mask-b",contractId:"c-stk-mask-b",name:"Sombra Azul"};
+ const sharedOtherHuman={personId:"stk-rival",contractId:"c-stk-rival",name:"Damien Cross"};
+ const nonExcl={personId:"stk-nonexcl",contractId:"c-stk-nonexcl",name:"Owen Shaw"};
+ const champ={personId:"stk-champ",contractId:"c-stk-champ",name:"Baron Cole"};
+ try{
+  await withWorldTransaction(db.pool,async tx=>{
+   await createWorld(tx,{id:worldId,name:"Stakes World",seed:41,rulesetVersion:"test"});
+   await addPromotion(tx,worldId,{id:promotionId,name:"Stakes Pro",tier:"LOCAL"});
+   await addPromotion(tx,worldId,{id:rivalPromotionId,name:"Rival Pro",tier:"LOCAL"});
+   await tx.query("INSERT INTO ppw_players(player_id) VALUES($1),($2)",[playerId,rivalPlayerId]);
+   await tx.query("INSERT INTO ppw_memberships(world_id,player_id,status) VALUES($1,$2,'ACTIVE'),($1,$3,'ACTIVE')",[worldId,playerId,rivalPlayerId]);
+   await tx.query("INSERT INTO ppw_promotion_controls(world_id,promotion_id,player_id) VALUES($1,$2,$3),($1,$4,$5)",
+    [worldId,promotionId,playerId,rivalPromotionId,rivalPlayerId]);
+   await tx.query("INSERT INTO ppw_venues(world_id,venue_id,name) VALUES($1,'hall','Stakes Arena')",[worldId]);
+   const rosterSpecs=[
+    {p:winner,stage:"PRIME",age:30,exp:8,gimmick:"TECHNICIAN",family:"EXCLUSIVE"},
+    {p:exiled,stage:"PRIME",age:29,exp:7,gimmick:"BRAWLER",family:"EXCLUSIVE"},
+    {p:veteran,stage:"VETERAN",age:41,exp:18,gimmick:"VETERAN_GRINDER",family:"EXCLUSIVE"},
+    {p:rookie,stage:"PROSPECT",age:22,exp:2,gimmick:"UNDERDOG",family:"EXCLUSIVE"},
+    {p:maskedA,stage:"PRIME",age:28,exp:6,gimmick:"LUCHADOR",family:"EXCLUSIVE"},
+    {p:maskedB,stage:"PRIME",age:27,exp:6,gimmick:"MASKED_AVENGER",family:"EXCLUSIVE"},
+    {p:sharedOtherHuman,stage:"VETERAN",age:40,exp:17,gimmick:"LUCHADOR",family:"EXCLUSIVE"},
+    {p:nonExcl,stage:"VETERAN",age:39,exp:16,gimmick:"BRAWLER",family:"LIMITED_NON_EXCLUSIVE"},
+    {p:champ,stage:"VETERAN",age:40,exp:16,gimmick:"BRAWLER",family:"EXCLUSIVE"},
+   ];
+   for(const s of rosterSpecs){
+    await tx.query(`INSERT INTO ppw_people(world_id,person_id,name,booking_division,
+     career_stage,biological_age,career_experience,portable_gimmick_id,
+     in_ring_quality,match_craft,presentation,stamina,safety,fatigue,wear,popularity,recognition,momentum,default_alignment)
+     VALUES($1,$2,$3,'MEN',$4,$5,$6,$7,76,78,76,84,94,5,5,74,72,66,'FACE')`,
+     [worldId,s.p.personId,s.p.name,s.stage,s.age,s.exp,s.gimmick]);
+    await tx.query(`INSERT INTO ppw_contracts(world_id,contract_id,person_id,promotion_id,
+     family,status,expires_week_index,remaining_dates) VALUES($1,$2,$3,$4,$5,'SIGNED',52,$6)`,
+     [worldId,s.p.contractId,s.p.personId,promotionId,s.family,s.family==="EXCLUSIVE"?null:10]);
+   }
+   // Second human promotion also holds a signed contract on sharedOtherHuman to verify multiplayer protection.
+   await tx.query(`INSERT INTO ppw_contracts(world_id,contract_id,person_id,promotion_id,
+    family,status,expires_week_index,remaining_dates) VALUES($1,'c-rival-other',$2,$3,'LIMITED_NON_EXCLUSIVE','SIGNED',52,10)`,
+    [worldId,sharedOtherHuman.personId,rivalPromotionId]);
+   await tx.query(`INSERT INTO ppw_championships(world_id,promotion_id,championship_id,name,division,booking_division,prestige,status)
+    VALUES($1,$2,'stakes-belt','Stakes Championship','SINGLES','MEN',80,'ACTIVE')`,[worldId,promotionId]);
+   await tx.query(`INSERT INTO ppw_championship_reigns(world_id,promotion_id,championship_id,reign_id,holder_type,person_id,status,start_week_index)
+    VALUES($1,$2,'stakes-belt','reign-stk','PERSON',$3,'ACTIVE',0)`,[worldId,promotionId,champ.personId]);
+   await tx.query(`UPDATE ppw_championships SET current_reign_id='reign-stk' WHERE world_id=$1 AND promotion_id=$2 AND championship_id='stakes-belt'`,
+    [worldId,promotionId]);
+   await tx.query(`INSERT INTO ppw_booking_drafts(world_id,draft_id,promotion_id,year,week,status,show_day,venue_id,show_name,event_importance)
+    VALUES($1,'stk-w1',$2,1,1,'DRAFT',3,'hall','Stakes Night',75),
+          ($1,'stk-w2',$2,1,2,'DRAFT',3,'hall','Aftermath Night',70),
+          ($1,'stk-w3',$2,1,3,'DRAFT',3,'hall','Return Night',70)`,[worldId,promotionId]);
+  });
+  const context={pool:db.pool,actor:{playerId}};
+  const makeSingles=(slotId:string,a:{personId:string;contractId:string},b:{personId:string;contractId:string},
+   matchStakes:NonNullable<ReturnType<typeof buildBookedMatch>["matchStakes"]>)=>
+   buildBookedMatch({...assignPerformer(assignPerformer(newEditorMatch(slotId,"SINGLES"),0,0,a),1,0,b),matchStakes});
+
+  // Safety & multiplayer rejections.
+  await assert.rejects(()=>saveCardEditorAsActor(context,{worldId,promotionId,showId:"stk-w1",requestId:"rej-nonexcl",expectedRevision:0,
+   matches:[{slotId:"bad-1",payload:makeSingles("bad-1",winner,nonExcl,{kind:"LOSER_LEAVES_TOWN"})}],segments:[],runningOrder:["bad-1"]}),/exclusive contract/i);
+  await assert.rejects(()=>saveCardEditorAsActor(context,{worldId,promotionId,showId:"stk-w1",requestId:"rej-champ",expectedRevision:0,
+   matches:[{slotId:"bad-2",payload:makeSingles("bad-2",winner,champ,{kind:"LOSER_LEAVES_TOWN"})}],segments:[],runningOrder:["bad-2"]}),/Defend or vacate it/i);
+  await assert.rejects(()=>saveCardEditorAsActor(context,{worldId,promotionId,showId:"stk-w1",requestId:"rej-rookie",expectedRevision:0,
+   matches:[{slotId:"bad-3",payload:makeSingles("bad-3",winner,rookie,{kind:"CAREER_ON_THE_LINE",atRiskSide:"B",confirmed:true})}],segments:[],runningOrder:["bad-3"]}),/veteran wrestlers/i);
+  await assert.rejects(()=>saveCardEditorAsActor(context,{worldId,promotionId,showId:"stk-w1",requestId:"rej-human",expectedRevision:0,
+   matches:[{slotId:"bad-4",payload:makeSingles("bad-4",winner,sharedOtherHuman,{kind:"CAREER_ON_THE_LINE",atRiskSide:"B",confirmed:true})}],segments:[],runningOrder:["bad-4"]}),/another player's promotion/i);
+  await assert.rejects(()=>saveCardEditorAsActor(context,{worldId,promotionId,showId:"stk-w1",requestId:"rej-unmasked",expectedRevision:0,
+   matches:[{slotId:"bad-5",payload:makeSingles("bad-5",maskedA,winner,{kind:"MASK_VS_MASK"})}],segments:[],runningOrder:["bad-5"]}),/currently masked/i);
+
+  // Week 1: book all four stipulations cleanly on one card and resolve.
+  const mExile=makeSingles("m-exile",winner,exiled,{kind:"LOSER_LEAVES_TOWN"});
+  const mCareer=makeSingles("m-career",rookie,veteran,{kind:"CAREER_ON_THE_LINE",atRiskSide:"B",confirmed:true});
+  const mMask=makeSingles("m-mask",maskedA,maskedB,{kind:"MASK_VS_MASK"});
+  const mHair=makeSingles("m-hair",champ,nonExcl,{kind:"HAIR_VS_HAIR"});
+  const saved1=await saveCardEditorAsActor(context,{worldId,promotionId,showId:"stk-w1",requestId:"book-stk-1",expectedRevision:0,
+   matches:[{slotId:"m-exile",payload:mExile},{slotId:"m-career",payload:mCareer},{slotId:"m-mask",payload:mMask},{slotId:"m-hair",payload:mHair}],
+   segments:[],runningOrder:["m-exile","m-career","m-mask","m-hair"]});
+  assert.equal(saved1.status,"APPLIED");
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query("UPDATE ppw_booking_drafts SET status='SUBMITTED' WHERE world_id=$1 AND draft_id='stk-w1'",[worldId]);
+   await tx.query("UPDATE ppw_worlds SET phase='RESOLVING',injury_rate_multiplier=0 WHERE world_id=$1",[worldId]);
+   await tx.query(`INSERT INTO ppw_week_resource_clearances(world_id,year,week,eligible_promotions,inspected_slots,command_request_id)
+    VALUES($1,1,1,1,4,'stk-w1')`,[worldId]);
+  });
+  assert.equal(await resolveCanonicalShow(db.pool,{worldId,promotionId,showId:"stk-w1",year:1,week:1,resolutionId:"stk-w1"}),"RECORDED");
+
+  // Verify DB state after Week 1 resolution.
+  const [exileRow]=await withWorldTransaction(db.pool,tx=>tx.query<{person_id:string;until_week_index:number;returned_show_id:string|null}>(
+   "SELECT person_id,until_week_index,returned_show_id FROM ppw_rivalry_exiles WHERE world_id=$1",[worldId]));
+  assert.deepEqual(exileRow,{person_id:exiled.personId,until_week_index:12,returned_show_id:null});
+  const [vetStatus]=await withWorldTransaction(db.pool,tx=>tx.query<{status:string}>(
+   "SELECT status FROM ppw_people WHERE world_id=$1 AND person_id=$2",[worldId,veteran.personId]));
+  assert.equal(vetStatus?.status,"RETIRED");
+  const [unmaskedPerson]=await withWorldTransaction(db.pool,tx=>tx.query<{portable_gimmick_id:string}>(
+   "SELECT portable_gimmick_id FROM ppw_people WHERE world_id=$1 AND person_id=$2",[worldId,maskedB.personId]));
+  assert.equal(unmaskedPerson?.portable_gimmick_id,"HIGH_FLYING_DAREDEVIL");
+  const outcomes=await withWorldTransaction(db.pool,tx=>tx.query<{person_id:string;kind:string}>(
+   "SELECT person_id,kind FROM ppw_wrestler_stake_outcomes WHERE world_id=$1 ORDER BY kind",[worldId]));
+  assert.deepEqual(outcomes,[
+   {person_id:veteran.personId,kind:"CAREER_RETIRED"},
+   {person_id:nonExcl.personId,kind:"SHAVED_HEAD"},
+   {person_id:maskedB.personId,kind:"UNMASKED"},
+  ]);
+  const view1=await readCompletedShowView(db.pool,{worldId,promotionId,showId:"stk-w1",playerId});
+  for(const slotId of ["m-exile","m-career","m-mask","m-hair"]){
+   const entry=view1.entries.find(e=>e.slotId===slotId)!;
+   assert.equal(entry.matchContext?.matchStakes?.triggered,true);
+  }
+  const broadcast1=buildVerifiedRingsideFallback(view1);
+  assert.ok(JSON.stringify(broadcast1).includes("Jude Mercer"));
+  assert.ok(JSON.stringify(broadcast1).includes("Arthur Hale"));
+  assert.ok(JSON.stringify(broadcast1).includes("Sombra Azul"));
+
+  // Week 2: exiled wrestler is blocked from normal matches and ordinary angles,
+  // unmasked wrestler cannot enter Mask vs Mask again, and SURPRISE_RETURN ends exile early.
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query("UPDATE ppw_worlds SET phase='OPEN',year=1,week=2,revision=revision+1 WHERE world_id=$1",[worldId]);
+  });
+  const [{revision:rev2}]=await withWorldTransaction(db.pool,tx=>tx.query<{revision:number}>(
+   "SELECT revision FROM ppw_worlds WHERE world_id=$1",[worldId]));
+  const exiledMatch=assignPerformer(assignPerformer(newEditorMatch("ex-bad","SINGLES"),0,0,winner),1,0,exiled);
+  await assert.rejects(()=>saveCardEditorAsActor(context,{worldId,promotionId,showId:"stk-w2",requestId:"rej-exile-m",expectedRevision:Number(rev2),
+   matches:[{slotId:"ex-bad",payload:buildBookedMatch(exiledMatch)}],segments:[],runningOrder:["ex-bad"]}),/Loser Leaves Town|exiled/i);
+  await assert.rejects(()=>saveCardEditorAsActor(context,{worldId,promotionId,showId:"stk-w2",requestId:"rej-remask",expectedRevision:Number(rev2),
+   matches:[{slotId:"remask-bad",payload:makeSingles("remask-bad",maskedA,maskedB,{kind:"MASK_VS_MASK"})}],segments:[],runningOrder:["remask-bad"]}),/currently masked/i);
+
+  const w2Match=assignPerformer(assignPerformer(newEditorMatch("w2-m","SINGLES"),0,0,winner),1,0,rookie);
+  let earlyReturn=newEditorSegment("w2-ret","INTERRUPTION");
+  earlyReturn=addSegmentPerson(addSegmentPerson(earlyReturn,"actors",exiled),"targets",winner);
+  earlyReturn.scene={...earlyReturn.scene!,purpose:"SURPRISE_RETURN"};
+  const saved2=await saveCardEditorAsActor(context,{worldId,promotionId,showId:"stk-w2",requestId:"book-stk-2",expectedRevision:Number(rev2),
+   matches:[{slotId:"w2-m",payload:buildBookedMatch(w2Match)}],
+   segments:[{slotId:"w2-ret",payload:buildEditorSegment(earlyReturn)}],
+   runningOrder:["w2-m","w2-ret"]});
+  assert.equal(saved2.status,"APPLIED");
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query("UPDATE ppw_booking_drafts SET status='SUBMITTED' WHERE world_id=$1 AND draft_id='stk-w2'",[worldId]);
+   await tx.query("UPDATE ppw_worlds SET phase='RESOLVING',injury_rate_multiplier=0 WHERE world_id=$1",[worldId]);
+   await tx.query(`INSERT INTO ppw_week_resource_clearances(world_id,year,week,eligible_promotions,inspected_slots,command_request_id)
+    VALUES($1,1,2,1,2,'stk-w2')`,[worldId]);
+  });
+  assert.equal(await resolveCanonicalShow(db.pool,{worldId,promotionId,showId:"stk-w2",year:1,week:2,resolutionId:"stk-w2"}),"RECORDED");
+  const [closedExile]=await withWorldTransaction(db.pool,tx=>tx.query<{returned_show_id:string|null;early_return:boolean}>(
+   "SELECT returned_show_id,early_return FROM ppw_rivalry_exiles WHERE world_id=$1",[worldId]));
+  assert.deepEqual(closedExile,{returned_show_id:"stk-w2",early_return:true});
+
+  // Week 3: after the return angle settled, the wrestler can be booked in a match again.
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query("UPDATE ppw_worlds SET phase='OPEN',year=1,week=3,revision=revision+1 WHERE world_id=$1",[worldId]);
+  });
+  const [{revision:rev3}]=await withWorldTransaction(db.pool,tx=>tx.query<{revision:number}>(
+   "SELECT revision FROM ppw_worlds WHERE world_id=$1",[worldId]));
+  const w3Match=assignPerformer(assignPerformer(newEditorMatch("w3-m","SINGLES"),0,0,winner),1,0,exiled);
+  const saved3=await saveCardEditorAsActor(context,{worldId,promotionId,showId:"stk-w3",requestId:"book-stk-3",expectedRevision:Number(rev3),
+   matches:[{slotId:"w3-m",payload:buildBookedMatch(w3Match)}],segments:[],runningOrder:["w3-m"]});
+  assert.equal(saved3.status,"APPLIED");
+ }finally{
+  await withWorldTransaction(db.pool,async tx=>{
+   for(const table of ["ppw_rivalry_exiles","ppw_wrestler_stake_outcomes","ppw_staff_alumni",
+    "ppw_portable_personas","ppw_gimmick_presentations","ppw_crowd_following",
+    "ppw_wrestler_relationship_changes","ppw_wrestler_relationships",
+    "ppw_promotion_alignment_changes","ppw_promotion_wrestler_alignments",
+    "ppw_completed_match_evidence","ppw_completed_match_report_facts",
+    "ppw_completed_show_matches","ppw_completed_show_segments","ppw_gorilla_show_logs","ppw_completed_shows",
+    "ppw_week_resource_clearances","ppw_ledger_events","ppw_command_receipts","ppw_card_slots","ppw_booking_drafts",
+    "ppw_championship_reigns","ppw_championships","ppw_contracts","ppw_people","ppw_venues",
+    "ppw_promotion_controls","ppw_memberships","ppw_promotions","ppw_worlds"])
+    await tx.query("DELETE FROM "+table+" WHERE world_id=$1",[worldId]);
+   await tx.query("DELETE FROM ppw_players WHERE player_id IN ($1,$2)",[playerId,rivalPlayerId]);
+  }).finally(()=>db.close());
+ }
+});
+
 

@@ -142,8 +142,8 @@ export async function readCanonicalSegmentContextsInTransaction(
    overness:number|null;gimmick_reception:number|null;local_following:number;
    primary_style:string|null;character_manager:CharacterManagerContext|null;
    last_appeared_week_index:number|null;medical_absence:ReturnMedicalRecord|null;
-   open_mystery_attacks:OpenMysteryAttackContext[]|null;
-   authority_name:string|null}>(`
+    open_mystery_attacks:OpenMysteryAttackContext[]|null;
+    authority_name:string|null;active_exile:boolean}>(`
    SELECT p.person_id,p.name,p.popularity,p.presentation,p.momentum,p.recognition,
     coalesce(a.alignment,p.default_alignment) AS alignment,
     identity.persona->>'primaryStyle' AS primary_style,
@@ -213,7 +213,12 @@ export async function readCanonicalSegmentContextsInTransaction(
      SELECT nullif(btrim(profile.display_name),'') FROM ppw_promotion_controls ctrl
      JOIN ppw_player_profiles profile ON profile.player_id=ctrl.player_id
      WHERE ctrl.world_id=$1 AND ctrl.promotion_id=$3 AND ctrl.active LIMIT 1
-    ) END AS authority_name
+    ) END AS authority_name,
+    CASE WHEN p.person_id=ANY($5::text[]) THEN EXISTS(
+     SELECT 1 FROM ppw_rivalry_exiles ex
+     WHERE ex.world_id=$1 AND ex.promotion_id=$3 AND ex.person_id=p.person_id
+      AND ex.returned_show_id IS NULL AND ex.until_week_index>=$4
+    ) ELSE false END AS active_exile
    FROM ppw_people p LEFT JOIN ppw_promotion_wrestler_alignments a
     ON (a.world_id,a.promotion_id,a.person_id)=(p.world_id,$3,p.person_id)
     AND a.wrestler_approved AND a.approval_receipt_id IS NOT NULL
@@ -241,14 +246,16 @@ export async function readCanonicalSegmentContextsInTransaction(
    segment,
    blueprintId:(linked.get(segment.slotId)??[]).find(link=>link.status==="ACTIVE")?.blueprint_id,
    ...(isAuthorityMatchPurpose(segment.scene?.purpose)?{authorityName}:{}),
-   ...(isReturnPurpose(segment.scene?.purpose)?{returnContext:{
-    currentWeekIndex,
-    histories:returnCandidateIds(segment.kind,segment.actorIds).map(id=>{
-     const row=byId.get(id)!;
-     return {personId:id,lastAppearedWeekIndex:row.last_appeared_week_index,
-      medicalAbsence:row.medical_absence};
-    }),
-   }}:{}),
+   ...(isReturnPurpose(segment.scene?.purpose)?{
+    earlyExileReturn:returnCandidateIds(segment.kind,segment.actorIds).some(id=>Boolean(byId.get(id)?.active_exile)),
+    returnContext:{
+     currentWeekIndex,
+     histories:returnCandidateIds(segment.kind,segment.actorIds).map(id=>{
+      const row=byId.get(id)!;
+      return {personId:id,lastAppearedWeekIndex:row.last_appeared_week_index,
+       medicalAbsence:row.medical_absence};
+     }),
+    }}:{}),
    ...(isRevealAttackerPurpose(segment.scene?.purpose)?{mysteryContext:{
     currentWeekIndex,
     openAttacks:segment.actorIds.flatMap(id=>byId.get(id)?.open_mystery_attacks??[]),

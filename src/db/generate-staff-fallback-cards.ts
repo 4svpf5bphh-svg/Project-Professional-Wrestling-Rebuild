@@ -302,6 +302,10 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
             AND (c.remaining_dates>0 OR (c.family='EXCLUSIVE' AND c.remaining_dates IS NULL))
             AND p.status IN ('ACTIVE','INJURED') AND (p.booking_division IS NOT NULL OR p.manager_only)
             AND NOT ${incidentRestrictedSql("p.world_id","p.person_id","$3")}
+            AND NOT EXISTS (SELECT 1 FROM ppw_rivalry_exiles ex
+                 WHERE ex.world_id=c.world_id AND ex.promotion_id=booking.promotion_id
+                   AND ex.person_id=c.person_id AND ex.returned_show_id IS NULL
+                   AND ex.until_week_index >= $3)
             AND NOT EXISTS (SELECT 1 FROM ppw_contracts x
                  WHERE x.world_id=c.world_id AND x.person_id=c.person_id
                    AND x.promotion_id<>c.promotion_id AND x.status='SIGNED'

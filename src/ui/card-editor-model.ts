@@ -1,6 +1,7 @@
 import {readMatchStoryIntent,type MatchStoryIntent} from "../domain/match-story-intent.js";
 import {stipulationAllowsRunIn} from "../domain/match-stipulations.js";
 import {readContenderStakes,readStoryTerms,type ContenderStakes,type StoryClause} from "../domain/story-commitment.js";
+import {readMatchStakes,type MatchStakes} from "../domain/match-stakes.js";
 import {readInterimContestKind,type InterimContestKind} from "../domain/interim-championship.js";
 import {readMatchPsychology,acceptsDirective,type MatchPsychology} from "../domain/booking-psychology.js";
 import {isTournamentBlockBout,isTournamentFixtureNo,TOURNAMENT_FORMATS,type TournamentBoutNo,type TournamentFormat} from "../domain/tournament-bracket.js";
@@ -21,7 +22,7 @@ export type Format="SINGLES"|"TRIPLE_THREAT"|"FOUR_WAY"|"TAG"|"TRIOS"|
  "FOUR_V_FOUR"|"FIVE_V_FIVE"|"MULTI_TEAM"|"BATTLE_ROYAL";
 export type PersonPick={personId:string;contractId:string};
 export interface EditorMatch extends MatchPsychology{
- storyClause?:StoryClause;storyOverride?:string;contenderStakes?:ContenderStakes;
+ storyClause?:StoryClause;storyOverride?:string;contenderStakes?:ContenderStakes;matchStakes?:MatchStakes;
  slotId:string;format:Format;
  teams:(PersonPick|null)[][];
  winnerSide:number|null;
@@ -88,6 +89,7 @@ export function restoreEditorMatch(slotId:string,payload:unknown):EditorMatch{
  return {...newEditorMatch(slotId,format),
   ...readStoryTerms(raw,layout.participants.map(p=>p.personId)),
   ...readContenderStakes(raw,layout.family),
+  ...readMatchStakes(raw,format),
   teams:layout.sides.map(s=>s.participants.map(x=>({...x}))),
   winnerSide:layout.scriptedWinnerSide===null?null:sideIndex,intent:typeof raw.intent==="string"?
    raw.intent:"COMPETITIVE",
@@ -324,6 +326,7 @@ export function buildBookedMatch(match:EditorMatch):BookableMatch{
    match.eliminationOrder.map(sideIdAt)}:{}),
   plannedFinish:match.plannedFinish,storyClause:match.storyClause,storyOverride:match.storyOverride,
   ...(match.contenderStakes?{contenderStakes:match.contenderStakes}:{}),
+  ...(match.matchStakes?{matchStakes:match.matchStakes}:{}),
   plannedLengthMinutes:match.plannedLengthMinutes,intent:match.intent,storyIntent:match.storyIntent,
   tempo:match.tempo,directive:match.directive,afterBell:match.afterBell,
   ...(match.championshipId?{championshipId:match.championshipId,championshipContest:match.championshipContest}:{}),

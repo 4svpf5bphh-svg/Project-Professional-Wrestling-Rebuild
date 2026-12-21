@@ -58,6 +58,7 @@ import {
 } from "../src/ui/card-segment-model.js";
 import {startBlueprintBeatBooking} from "../src/ui/story-blueprint-starter.js";
 import {storyLabel} from "../src/domain/story-commitment.js";
+import {MATCH_STAKES_KINDS,describeMatchStakesOutcome,matchStakesLabel,stakesTriggeredForLoser} from "../src/domain/match-stakes.js";
 import {careerLine} from "../src/domain/career-episodes.js";
 
 const talent=["Alex Stone","Bill Reyes","Casey Kane","Devon Lake",
@@ -657,6 +658,61 @@ test("number one contender matches validate individual formats, round-trip, and 
  assert.ok(contenderStory);
  assert.match(contenderStory.title,/earns a World Championship shot/);
  assertPlayerCopy(contenderStory.title+" "+contenderStory.summary,"NUMBER_ONE_CONTENDER news");
+});
+
+test("higher-stakes stipulations validate singles-only, require Career confirmation, round-trip, and reach every public surface",()=>{
+ const singlesBout=assignPerformer(assignPerformer(newEditorMatch("stk-single","SINGLES"),0,0,talent[0]!),1,0,talent[2]!);
+ let tagBout=newEditorMatch("stk-tag","TAG");
+ tagBout=assignPerformer(assignPerformer(assignPerformer(assignPerformer(tagBout,0,0,talent[0]!),0,1,talent[1]!),1,0,talent[2]!),1,1,talent[3]!);
+ assert.throws(()=>buildBookedMatch({...tagBout,matchStakes:{kind:"LOSER_LEAVES_TOWN"}}),/singles match/);
+ assert.throws(()=>buildBookedMatch({...singlesBout,matchStakes:{kind:"CAREER_ON_THE_LINE",atRiskSide:"B"}}),/Confirm that a decisive loss/);
+ assert.throws(()=>buildBookedMatch({...singlesBout,matchStakes:{kind:"CAREER_ON_THE_LINE",confirmed:true}}),/whose career/);
+ assert.throws(()=>buildBookedMatch({...singlesBout,contenderStakes:{championshipId:"world-belt",weeks:4},matchStakes:{kind:"HAIR_VS_HAIR"}}),/cannot combine/);
+
+ for(const kind of MATCH_STAKES_KINDS){
+  assertPlayerCopy(matchStakesLabel(kind),kind+" label");
+  const matchStakes=kind==="CAREER_ON_THE_LINE"?{kind,atRiskSide:"B" as const,confirmed:true as const}:{kind};
+  const saved=buildBookedMatch({...singlesBout,slotId:"stk-"+kind.toLowerCase(),matchStakes});
+  assert.deepEqual(saved.matchStakes,matchStakes);
+  assert.deepEqual(buildBookedMatch(restoreEditorMatch("stk-"+kind.toLowerCase(),saved)),saved);
+  assert.equal(stakesTriggeredForLoser(matchStakes,"B",true),true);
+  assert.equal(stakesTriggeredForLoser(matchStakes,"B",false),false);
+  if(kind==="CAREER_ON_THE_LINE")assert.equal(stakesTriggeredForLoser(matchStakes,"A",true),false);
+
+  const loserName=talent[2]!.name;
+  const finished=describeMatchFinish({
+   actualFinish:"CLEAN_PIN",actualWinnerSide:"A",
+   winnerNames:[talent[0]!.name],participants:[talent[0]!.name,loserName],
+   matchStakes:{kind,triggered:true,loserName},
+  });
+  const outcomeSentence=describeMatchStakesOutcome({kind,triggered:true,loserName});
+  assert.ok(finished.summary.includes(outcomeSentence));
+  const entry:ShowResultEntry={
+   slotId:"stk-"+kind.toLowerCase(),position:1,type:"MATCH",outcome:"CLEAN_PIN",
+   headline:finished.headline,summary:finished.summary,crowdResponse:80,
+   actorIds:[talent[0]!.personId,talent[2]!.personId],targetIds:[],
+   matchContext:{format:"SINGLES",intent:"COMPETITIVE",plannedMinutes:15,
+    sides:[[talent[0]!.name],[loserName]],
+    sideParticipants:[[{personId:talent[0]!.personId,name:talent[0]!.name}],[{personId:talent[2]!.personId,name:loserName}]],
+    winnerNames:[talent[0]!.name],championshipContested:false,
+    matchStakes:{kind,label:matchStakesLabel(kind),triggered:true,loserName}},
+  };
+  const {show,wire,review}=assertPublicSlot(entry,kind);
+  assert.ok(review.paragraphs.join(" ").includes(outcomeSentence));
+  assert.equal(wire.mood,"BUZZ");
+  const direction=directRingsideMatch(entry);
+  assert.ok(direction);
+  assert.ok(direction.setup.includes(matchStakesLabel(kind)));
+  const [wrestler]=projectHotTagShowWrestlerPosts(show);
+  assert.ok(wrestler);
+  assertFanCopy(wrestler.text,kind+" wrestler post");
+
+  const reports=composeWorldNews([{...publicBroadcast,slot_id:entry.slotId,position:1,rating_stars:4,
+   match_crowd:80,payload:saved,actual_finish:"CLEAN_PIN",actual_winner_side:"A"}],[],[publicBroadcast],[],names);
+  const stakesStory=reports.find(r=>r.key==="stakes:"+show.showId+":"+entry.slotId);
+  assert.ok(stakesStory);
+  assertPlayerCopy(stakesStory.title+" "+stakesStory.summary,kind+" news");
+ }
 });
 
 test("Booking Room options cover the segment catalogue exactly once",()=>{

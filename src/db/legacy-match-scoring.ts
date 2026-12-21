@@ -187,7 +187,9 @@ export async function previewArchivedShowMatchScoresInTransaction(
       named_teams?:{name:string;people:string[]}[];
     }>(
       `SELECT slot_id,position,kind,payload,
-        coalesce(c.prestige, CASE WHEN contender_c.prestige IS NOT NULL THEN round(contender_c.prestige * 0.45)::integer END) AS title_prestige,
+        coalesce(c.prestige,
+         CASE WHEN contender_c.prestige IS NOT NULL THEN round(contender_c.prestige * 0.45)::integer
+          WHEN slot.payload ? 'matchStakes' THEN 50 END) AS title_prestige,
         c.promotion_id AS title_promotion_id,c.heritage_rule
        ${includeMatchBeats?`,CASE WHEN slot.kind='MATCH' AND payload->>'matchType' IN ('TAG','MULTI_TEAM') THEN ARRAY(
          SELECT jsonb_build_object('name',team.name,'people',array_agg(member.person_id))
@@ -920,7 +922,11 @@ export async function previewArchivedShowMatchScoresInTransaction(
      seriesName:show.programme_name,offerCode:show.offer_code,hasLegacyTv:show.legacy_tv});
     if(programme.format==="TV"&&show.offer_code&&show.current_broadcast_valuation)programme.contracted=true;
     if(programme.format==="TV"&&show.network_day)programme.networkDay=show.network_day;
-    return {titleBookings,tagTitleBookings,titleOpportunityDefences,eventImportance:show.event_importance,programme,
+    const stakesMatches=matches.flatMap(slot=>{
+     const raw=slot.payload as Record<string,unknown>;
+     return raw.matchStakes?[{slotId:slot.slot_id,payload:normalizeBookableMatch(slot.payload)}]:[];
+    });
+    return {titleBookings,tagTitleBookings,titleOpportunityDefences,stakesMatches,eventImportance:show.event_importance,programme,
      matchBeatContexts,teamNamesByMatch,repertoires,psychologyByMatch,physicalByMatch,
      veteranMatches:new Set(includeMatchBeats?layouts.flatMap((layout,i)=>
       layout.participants.some(({personId})=>["VETERAN","SPECIAL_ATTRACTION"]

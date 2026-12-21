@@ -7,6 +7,7 @@ import {characterManagerScene} from "../domain/character-managers.js";
 import {createAnimatedEventPoster} from "./animated-event-poster.js";
 import {openNotebook} from "./bookers-notebook.js";
 import {storyLabel,storySummary,type ContenderStakes,type StoryClause} from "../domain/story-commitment.js";
+import {MATCH_STAKES_KINDS,matchStakesLabel,type MatchStakesKind,type StakesRiskSide} from "../domain/match-stakes.js";
 import {shortBroadcastLoss} from "../domain/show-delivery.js";
 import type {readBookingSkeletons,changeBookingSkeleton} from "../db/booking-skeletons.js";
 import type {SkeletonSlot} from "../domain/booking-skeleton.js";
@@ -568,6 +569,11 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    if(!individual||next.championshipId||next.tournamentId||next.titleOpportunityId||
     (target?.holderId&&ids.includes(target.holderId)))
     next={...next,contenderStakes:undefined};
+  }
+  if(next.matchStakes){
+   if(next.format!=="SINGLES"||next.tournamentId||next.titleOpportunityId||
+    next.championshipContest||next.storyClause||next.contenderStakes)
+    next={...next,matchStakes:undefined};
   }
   if(next.elimination||next.format!=="SINGLES"&&next.format!=="TAG"&&next.format!=="TRIPLE_THREAT")
    next={...next,tempo:undefined,directive:undefined,afterBell:undefined};
@@ -2332,6 +2338,11 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
       const contenderTitle=view.championships.find(c=>c.championshipId===m.contenderStakes!.championshipId);
       facts.append(el("span","","No. 1 contender · "+(contenderTitle?.name??"Championship")+" · "+m.contenderStakes.weeks+" weeks"));
      }
+     if(m.matchStakes){
+      const status=m.matchStakes.kind==="CAREER_ON_THE_LINE"?
+       (m.matchStakes.confirmed?" · Retirement confirmed":" · Confirmation required"):"";
+      facts.append(el("span","",matchStakesLabel(m.matchStakes.kind)+status));
+     }
      if(m.titleOpportunityDefence)facts.append(el("span","","Title opportunity defence"));
      if(m.titleOpportunityAfterSlotId)facts.append(el("span","","Post-match cash-in"));
      if(m.tournamentId)facts.append(el("span","","Tournament bout"));
@@ -2348,7 +2359,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     const terms=[...facts.children].filter(x=>!x.textContent?.startsWith("Planned winner")&&!x.textContent?.startsWith("No winner"));
     if(terms.length){
      const details=document.createElement("details");
-     const labels=[m?.championshipId?"Title":null,m?.storyClause||m?.contenderStakes||view.championships.some(t=>t.championshipId===m?.championshipId&&t.story)?"Commitment":null,
+     const labels=[m?.championshipId?"Title":null,m?.matchStakes?"Stakes":null,m?.storyClause||m?.contenderStakes||view.championships.some(t=>t.championshipId===m?.championshipId&&t.story)?"Commitment":null,
       segment?.programmeId||m?.programmeId||savedStories.get(slotId)?.length?"Story":null,m?.tournamentId?"Tournament":null];
      details.append(el("summary","",labels.filter(Boolean).join(" · ")||"Stakes"),...terms);
      facts.append(details);
@@ -3661,8 +3672,51 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
            value:cKey(c),
            label:(eligibleTitles.find(t=>t.championshipId===c.championshipId)?.name??"Championship")+" · "+c.weeks+" weeks"
           }))],
-          value=>edit(m,{contenderStakes:contenderChoices.find(c=>cKey(c)===value)}),!mutable()),
+          value=>edit(m,{contenderStakes:contenderChoices.find(c=>cKey(c)===value),matchStakes:value?undefined:m.matchStakes}),!mutable()),
           el("p","ppw-booking-hint","A decisive winner becomes the certified No. 1 contender and earns a promised championship match within the selected window during this reign."));
+        }
+       }
+       if(m.format==="SINGLES"&&!m.tournamentId&&!m.titleOpportunityId&&!m.championshipContest&&!m.storyClause&&!m.contenderStakes){
+        const sideAId=m.teams[0]?.[0]?.personId;
+        const sideBId=m.teams[1]?.[0]?.personId;
+        const sideAName=(sideAId?roster.get(sideAId)?.name:undefined)??"Side A";
+        const sideBName=(sideBId?roster.get(sideBId)?.name:undefined)??"Side B";
+        detailsBlock.append(createChoiceDialog("Special stakes",m.matchStakes?.kind??"",
+         [{value:"",label:"Standard stakes"},...MATCH_STAKES_KINDS.map(kind=>({value:kind,label:matchStakesLabel(kind)}))],
+         value=>{
+          if(!value){edit(m,{matchStakes:undefined});return;}
+          const kind=value as MatchStakesKind;
+          if(kind==="CAREER_ON_THE_LINE")
+           edit(m,{matchStakes:{kind,atRiskSide:m.matchStakes?.atRiskSide??"BOTH"}});
+          else edit(m,{matchStakes:{kind}});
+         },!mutable()));
+        if(m.matchStakes){
+         const hint=m.matchStakes.kind==="LOSER_LEAVES_TOWN"?
+          "Exclusive roster wrestlers only (no uncontested promotion title). A decisive loser leaves the promotion for 12 weeks.":
+          m.matchStakes.kind==="CAREER_ON_THE_LINE"?
+           "Exclusive veteran wrestlers only (no uncontested promotion title or rival human contract). A decisive loss permanently retires the wrestler from in-ring competition.":
+          m.matchStakes.kind==="MASK_VS_MASK"?
+           "Exclusive masked wrestlers only (no rival human contract). A decisive loser permanently unmasks.":
+           "A decisive loser loses their hair in the aftermath.";
+         detailsBlock.append(el("p","ppw-booking-hint",hint));
+         if(m.matchStakes.kind==="CAREER_ON_THE_LINE"){
+          const risk=m.matchStakes.atRiskSide??"BOTH";
+          detailsBlock.append(createChoiceDialog("Career on the line for",risk,
+           [{value:"BOTH",label:"Both careers ("+sideAName+" & "+sideBName+")"},
+            {value:"A",label:sideAName+"'s career"},
+            {value:"B",label:sideBName+"'s career"}],
+           value=>edit(m,{matchStakes:{kind:"CAREER_ON_THE_LINE",atRiskSide:value as StakesRiskSide}}),!mutable()));
+          const confirmWrap=el("label","ppw-check");
+          const confirmBox=document.createElement("input");
+          confirmBox.type="checkbox";
+          confirmBox.checked=m.matchStakes.confirmed===true;
+          confirmBox.disabled=!mutable();
+          confirmBox.onchange=()=>edit(m,{matchStakes:{
+           kind:"CAREER_ON_THE_LINE",atRiskSide:risk,
+           ...(confirmBox.checked?{confirmed:true as const}:{})}});
+          confirmWrap.append(confirmBox,el("span","","Confirm permanent in-ring retirement risk on a decisive loss"));
+          detailsBlock.append(confirmWrap);
+         }
         }
        }
        if(view.programmes.some(p=>p.cast?.length&&
@@ -4256,6 +4310,12 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     const cTitle=view.championships.find(t=>t.championshipId===m.contenderStakes!.championshipId);
     foot.append(el("small","ppw-booking-hint","No. 1 contender · "+(cTitle?.name??"Championship")+
      " · winner earns a promised title shot within "+m.contenderStakes.weeks+" weeks."));
+   }
+   if(m.matchStakes){
+    foot.append(el("small","ppw-booking-hint",matchStakesLabel(m.matchStakes.kind)+
+     (m.matchStakes.kind==="CAREER_ON_THE_LINE"&&!m.matchStakes.confirmed?
+      " · confirm permanent retirement risk inside the match before saving.":
+      " · high-stakes stipulation settles on a decisive finish.")));
    }
   }
   if(port.confirmReady)actionsRow.append(button(

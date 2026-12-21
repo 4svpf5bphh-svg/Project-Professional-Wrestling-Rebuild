@@ -18,6 +18,7 @@ import type {SqlRows} from "./world-operations.js";
 import {readCardParticipants} from "../domain/card-participants.js";
 import {readCanonicalMatchLayout} from "../domain/match-sides.js";
 import {readMatchStipulation,stipulationLabel} from "../domain/match-stipulations.js";
+import {describeMatchStakesOutcome,matchStakesLabel,readMatchStakes,stakesTriggeredForLoser} from "../domain/match-stakes.js";
 import {publishCertifiedWorldHeritage} from "./world-honours.js";
 import {weeklyRumourPremise,type RumourSubject} from "../domain/wrestling-rumour-cases.js";
 import {continueWorldRumours} from "./world-rumour-continuity.js";
@@ -290,6 +291,30 @@ export function composeWorldNews(bouts:readonly Bout[],angles:readonly Angle[],
    winner+" won a No. 1 contender "+matchNewsFormat(b,sides.map(side=>side.names))+" at "+
     b.promotion_name+"’s "+b.show_name+" to earn a "+b.contender_title_name+" opportunity"+windowText+". "+decision,
    "TITLE");
+ }
+ for(const b of [...bouts].sort((a,b)=>byId(a,b))){
+  const raw=(b.payload&&typeof b.payload==="object"&&!Array.isArray(b.payload)?b.payload:null) as Record<string,unknown>|null;
+  if(!raw||raw.matchStakes===undefined)continue;
+  let stakes;
+  try{stakes=readMatchStakes(raw,"SINGLES").matchStakes;}catch{continue;}
+  if(!stakes)continue;
+  const decisive=Boolean(b.actual_winner_side)&&
+   !["TIME_LIMIT_DRAW","DOUBLE_COUNT_OUT","DOUBLE_DISQUALIFICATION","NO_CONTEST","INJURY_STOPPAGE"].includes(b.actual_finish??"");
+  const loserSide=b.actual_winner_side==="A"?"B":b.actual_winner_side==="B"?"A":null;
+  if(!stakesTriggeredForLoser(stakes,loserSide,decisive))continue;
+  const sides=matchNewsSides(b,names);
+  const winners=sides.find(side=>side.key===b.actual_winner_side)?.names??[];
+  const losers=sides.find(side=>side.key===loserSide)?.names??[];
+  const loserName=losers[0];
+  if(!loserName||!winners.length)continue;
+  const outcome=describeMatchStakesOutcome({kind:stakes.kind,triggered:true,loserName,promotionName:b.promotion_name});
+  const decision=matchNewsDecision(b,winners,sides.map(side=>side.names));
+  const title=stakes.kind==="LOSER_LEAVES_TOWN"?loserName+" forced out of "+b.promotion_name+" at "+b.show_name:
+   stakes.kind==="CAREER_ON_THE_LINE"?loserName+"’s in-ring career ends at "+b.show_name:
+   stakes.kind==="MASK_VS_MASK"?loserName+" unmasked at "+b.show_name:
+    loserName+" loses hair in "+matchStakesLabel(stakes.kind)+" at "+b.show_name;
+  add("OFFICIAL",b,"stakes:"+b.show_id+":"+b.slot_id,title,
+   outcome+" "+decision,"MATCH");
  }
  for(const s of [...angles].filter(x=>x.authored_outcome==="HAPPENS"&&
   (significant.has(x.kind)||isHandshakePurpose((x.story_json as {scenePurpose?:unknown}|null)?.scenePurpose)||

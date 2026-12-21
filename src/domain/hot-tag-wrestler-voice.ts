@@ -90,13 +90,14 @@ export function projectHotTagShowWrestlerPosts(show:CompletedShowView):HotTagWre
    const titleResult=matchWinnerTitleResult(match,belt);
    const wonTitle=belt&&titleResult==="WON";
    const defended=titleResult==="RETAINED";
+   const stakes=match.matchStakes?.triggered?match.matchStakes:undefined;
    const contenderWin=Boolean(match.contenderStakes?.earned);
    const contenderBelt=match.contenderStakes?.championshipName??"the championship";
    const rival=validName(opponent)?opponent.trim():"";
    const vs=rival?" "+rival:"";
    const I=team?"We":"I",me=team?"us":"me",my=team?"our":"my";
    const situation=wonTitle?"BELT":e.outcome==="DISQUALIFICATION"?"DQ":
-    e.outcome==="FOREIGN_OBJECT"?"OBJECT":team?"TEAM":defended?"DEFENCE":contenderWin?"CONTENDER":"WIN";
+    e.outcome==="FOREIGN_OBJECT"?"OBJECT":team?"TEAM":defended?"DEFENCE":stakes?"STAKES":contenderWin?"CONTENDER":"WIN";
    const lines=wonTitle?[
     I+" can finally say it. The "+belt.name+" is coming home with "+me+".",
     "Still looking at the "+belt.name+" and trying to take it in. Thank you to everyone who backed "+me+".",
@@ -144,6 +145,20 @@ export function projectHotTagShowWrestlerPosts(show:CompletedShowView):HotTagWre
     "That one hurt. Glad it's me hurting with the title on my shoulder.",
     "The title stays where it belongs. Thanks for being loud tonight.",
     "Give me the toughest challenger you have. I mean it.",
+   ]:situation==="STAKES"&&stakes?[
+    ...(stakes.kind==="LOSER_LEAVES_TOWN"?[
+     "The stipulation was clear before the bell. "+(stakes.loserName?stakes.loserName+" is out of here.":"Pack your bags."),
+     "Put everything on the line"+at+" and walked out still standing."+(stakes.loserName?" "+stakes.loserName+" knows the terms.":""),
+    ]:stakes.kind==="CAREER_ON_THE_LINE"?[
+     "Nothing easy about ending a career"+at+". Respect to "+(stakes.loserName??"a great rival")+".",
+     "We both knew what the bell meant tonight. "+(stakes.loserName?stakes.loserName+" gave everything.":"Everything was on the line."),
+    ]:stakes.kind==="MASK_VS_MASK"?[
+     "My mask stays on. "+(stakes.loserName?stakes.loserName+" had to face the crowd without theirs.":"The stipulation held."),
+     "Mask vs Mask"+at+" — you remember nights like that forever.",
+    ]:[
+     "Hair vs Hair"+at+". I walked out intact and kept my word.",
+     "When you sign a Hair vs Hair match, you better win it. I did.",
+    ])
    ]:situation==="CONTENDER"?[
     "No. 1 contender for the "+contenderBelt+". I earned my place at the front of the line.",
     "Keep the "+contenderBelt+" polished. I won the eliminator and I'm coming for it.",
@@ -166,6 +181,7 @@ export function projectHotTagShowWrestlerPosts(show:CompletedShowView):HotTagWre
    const key=show.showId+":"+e.slotId+":WIN";
    candidates.push({post:post(speaker.personId,name,e.slotId,"SHOW",key,lines,{kind:"WIN",team,situation,weekIndex,character:e.performerIdentities?.find(p=>p.personId===speaker.personId)?.character}),
     position:e.position,priority:match.championshipContested?94:
+     stakes?93:
      contenderWin?90:
      match.isMainEvent?79:e.crowdResponse>=80?70:42});
    continue;
