@@ -330,3 +330,20 @@ html[data-ppw-screen=backstage] body{background:#0b1724!important}
 
 /* MPR11.9 PPV build-up adviser nudge */
 #game .ppw-home[data-office].v22-home .hero .ppw-home-ppv-nudge{margin:6px 0 0;font-size:12px;line-height:1.4;color:var(--muted,#b8c0cc);overflow-wrap:anywhere}
+
+/* MPR15: calls, records and forfeits between two players. */
+#game .ppw-home[data-office].v22-home .ppw-rival-night{display:grid;gap:10px;margin:0 0 12px}
+#game .ppw-home[data-office].v22-home .ppw-rival-night:empty,#game .ppw-home[data-office].v22-home .ppw-forfeit-flags:empty{display:none}
+#game .ppw-home[data-office].v22-home .ppw-rival-night>.panel{display:grid;gap:8px;margin:0;padding:14px;font-size:14px;line-height:1.45}
+#game .ppw-home[data-office].v22-home .ppw-rival-night :is(h3,p){margin:0}
+#game .ppw-home[data-office].v22-home .ppw-rival-call h3{font-size:17px}
+#game .ppw-home[data-office].v22-home .ppw-rival-sides{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+#game .ppw-home[data-office].v22-home .ppw-rival-sides button{min-height:52px;padding:8px 10px;border:1px solid #58718a;border-radius:12px;background:#0f1b29;color:#f3f7fb;font:700 14px/1.25 system-ui}
+#game .ppw-home[data-office].v22-home .ppw-rival-sides button[aria-pressed="true"]{border-color:#ffc65c;background:#3a2c10;color:#ffe2a6}
+#game .ppw-home[data-office].v22-home .ppw-rival-status,#game .ppw-home[data-office].v22-home .ppw-rival-record small{color:#b9cad9;font-size:13px}
+#game .ppw-home[data-office].v22-home .ppw-forfeit-claim label{display:grid;gap:6px;font-weight:700}
+#game .ppw-home[data-office].v22-home .ppw-forfeit-claim input{min-height:46px;padding:0 12px;border:1px solid #58718a;border-radius:10px;background:#0a131e;color:#f3f7fb;font:600 16px system-ui}
+#game .ppw-home[data-office].v22-home .ppw-forfeit-claim button{min-height:46px}
+#game .ppw-home[data-office].v22-home .ppw-forfeit-banner{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:12px 14px;border:1px solid #c5a363;border-radius:12px;background:repeating-linear-gradient(115deg,#2a1d0d 0 22px,#33240f 22px 44px)}
+#game .ppw-home[data-office].v22-home .ppw-forfeit-banner strong{display:block;font-size:17px;color:#ffe2a6}
+#game .ppw-home[data-office].v22-home .ppw-forfeit-banner span{font-size:13px;color:#eadfca}

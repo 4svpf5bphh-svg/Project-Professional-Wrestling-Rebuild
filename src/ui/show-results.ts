@@ -1,3 +1,4 @@
+import {CROWD_SIGNS,type CrowdSign} from "../domain/rival-night.js";
 import {bellCallMatch,bellCallPanel,playReport,type BellCall,type Playback} from "./ringside-playback.js";
 import {arenaBroadcast} from "./arena-broadcast.js";
 import {broadcastAngleStakesLine} from "../domain/broadcast-stakes.js";
@@ -473,7 +474,12 @@ export async function mountShowResults(root:HTMLElement,port:ResultsPort){
  }
 }
 /** Rival reports open their entire certified public card directly without progressive controls or private data. */
-export function renderPublicResults(root:HTMLElement,show:PublicCompletedShow,back:()=>void,backLabel:string){
+export interface PublicWatchPort{
+ scope?:CinematicScope;
+ raiseSign?:(showId:string,sign:CrowdSign)=>Promise<unknown>;
+}
+export function renderPublicResults(root:HTMLElement,show:PublicCompletedShow,back:()=>void,backLabel:string,
+ watch:PublicWatchPort={}){
  activateWorkspaceRoot(root,"ppw-results");
  root.classList.add("ppw-industry");
  const bookingClass=show.bookingClass==="PREMIUM"?"PREMIUM" as const:"REGULAR" as const;
@@ -497,7 +503,8 @@ export function renderPublicResults(root:HTMLElement,show:PublicCompletedShow,ba
   entries,matchCount:entries.filter(entry=>entry.type==="MATCH").length,
   angleCount:entries.filter(entry=>entry.type==="SEGMENT").length
  };
- renderResultsReport(root,result,{load:async()=>result,navigation:{back,backLabel}},undefined,show.entries);
+ renderResultsReport(root,result,{load:async()=>result,cinematicScope:watch.scope,navigation:{back,backLabel}},undefined,show.entries,
+  show.sign===undefined||!watch.raiseSign?undefined:{current:show.sign,raise:sign=>watch.raiseSign!(show.showId,sign)});
 }
 function renderPublicEntry(entry:PublicShowEntry){
  const card=node("article","ppw-result-entry ppw-public-result");
@@ -513,6 +520,72 @@ function renderPublicEntry(entry:PublicShowEntry){
  if(entry.programme)card.append(node("small","ppw-muted",entry.programme));
  card.tabIndex=-1;
  return card;
+}
+
+type SignPort={current:CrowdSign|null;raise:(sign:CrowdSign)=>Promise<unknown>};
+function crowdSignPicker(port:SignPort,promotion:string){
+ const panel=node("section","ppw-crowd-signs");
+ panel.setAttribute("aria-label","Hold up a sign");
+ const status=node("p","ppw-muted",port.current?"Your sign is up. "+promotion+" will see it with their results.":
+  promotion+" will see it with their results. One sign a show.");
+ status.setAttribute("role","status");
+ const list=node("div","ppw-crowd-sign-list");
+ const buttons=(Object.keys(CROWD_SIGNS) as CrowdSign[]).map(sign=>{
+  const button=control(CROWD_SIGNS[sign],"ppw-crowd-sign",()=>{
+   for(const other of buttons)other.disabled=true;
+   void port.raise(sign).then(()=>{
+    for(const other of buttons)other.setAttribute("aria-pressed",String(other===button));
+    status.textContent="Your sign is up. "+promotion+" will see it with their results.";
+   }).catch(error=>{status.textContent=error instanceof Error?error.message:"The sign didn't go up. Try again.";})
+    .finally(()=>{for(const other of buttons)other.disabled=false;});
+  });
+  button.setAttribute("aria-pressed",String(port.current===sign));
+  return button;
+ });
+ list.append(...buttons);
+ panel.append(node("h2","ppw-broadcast-section-title","Hold up a sign"),status,list);
+ return panel;
+}
+/** A rival's show opens unspoiled. Results come one at a time, or all at once. */
+function mountPublicWatch(full:HTMLElement,timeline:HTMLElement,toTop:HTMLElement,show:CompletedShowView,
+ entries:readonly PublicShowEntry[],scope:CinematicScope|undefined,signs?:SignPort){
+ const progress=readRingsideProgress(scope,show.showId);
+ let count=0;
+ const add=()=>{
+  const entry=entries[count++]!,card=renderPublicEntry(entry);
+  card.dataset.slotId=entry.slotId;timeline.append(card);return card;
+ };
+ const stage=node("section","ppw-public-stage");
+ const finish=()=>{
+  while(count<entries.length)add();
+  stage.remove();timeline.hidden=false;
+  full.prepend(publicSummaryStrip(show));
+  if(!entries.length)timeline.append(node("p","ppw-muted","Nothing was on this card."));
+  else if(signs)timeline.after(crowdSignPicker(signs,show.promotionName??"They"));
+  toTop.hidden=entries.length===0;
+  writeRingsideProgress(scope,show.showId,{revealed:count,full:true});
+ };
+ full.append(timeline,stage);
+ if(!entries.length||progress.full)return finish();
+ while(count<Math.min(progress.revealed,entries.length-1))add();
+ const upcoming=()=>{
+  const entry=entries[count]!,match=entry.type==="MATCH",last=count===entries.length-1;
+  const title=match?entry.headline:"Something is about to happen";
+  const reveal=control(match?"Ring the bell":"Roll it","ppw-results-next",()=>{
+   const card=add();timeline.hidden=false;
+   writeRingsideProgress(scope,show.showId,{revealed:count,full:count===entries.length});
+   if(count===entries.length)finish();else upcoming();
+   card.focus({preventScroll:true});card.scrollIntoView({block:"start",behavior:"instant"});
+  });
+  timeline.hidden=count===0;
+  stage.replaceChildren(node("p","ppw-eyebrow",(last&&match?"Main event · ":"")+"Segment "+(count+1)+" of "+entries.length),
+   node("h2","ppw-public-stage-title",title),
+   ...(!count?[node("p","ppw-muted","Watch it the way the crowd did. Nothing is given away until the bell.")]:[]),
+   reveal,control("Go straight to the results","ppw-ringside-text-button",()=>{
+    finish();full.scrollIntoView({block:"start",behavior:"instant"});
+   }));
+ };
+ upcoming();
 }
 
 function publicSummaryStrip(show:CompletedShowView){
@@ -537,7 +610,7 @@ function publicSummaryStrip(show:CompletedShowView){
 }
 
 function renderResultsReport(root:HTMLElement,show:CompletedShowView,port:ResultsPort,
- customArt?:HTMLImageElement,publicEntries?:readonly PublicShowEntry[]){
+ customArt?:HTMLImageElement,publicEntries?:readonly PublicShowEntry[],signs?:SignPort){
  const {navigation,cinematicScope}=port;
  const isPublic=Boolean(publicEntries);
  const poster=isPublic?null:applyResultsPresentation(root,show);
@@ -568,14 +641,7 @@ function renderResultsReport(root:HTMLElement,show:CompletedShowView,port:Result
  const toTop=backToTop(top.querySelector("h1")!);
  toTop.hidden=true;
  if(isPublic){
-  full.append(publicSummaryStrip(show),timeline);
-  for(const publicEntry of publicEntries!){
-   const card=renderPublicEntry(publicEntry);
-   card.dataset.slotId=publicEntry.slotId;
-   timeline.append(card);
-  }
-  if(!publicEntries!.length)timeline.append(node("p","ppw-muted","Nothing was on this card."));
-  toTop.hidden=publicEntries!.length===0;
+  mountPublicWatch(full,timeline,toTop,show,publicEntries!,cinematicScope,signs);
   root.replaceChildren(top,intro,full,toTop);
   return;
  }
@@ -731,13 +797,14 @@ function renderResultsReport(root:HTMLElement,show:CompletedShowView,port:Result
   if(!arena||!entry||phase!=="bill")return;
   watch.hidden=true;next.classList.remove("ppw-ringside-secondary");
   next.textContent="Skip to the result";
+  actions.classList.add("sd-playing");
   playback=playReport(entry,playbackText(entry),()=>{next.textContent="See the result";});
   stage.replaceChildren(arena.live(entry,count,playback.element));
   stage.scrollIntoView({block:"start",behavior:"instant"});
  }
  function startProgressiveResults(){
   if(phase==="bill"){
-   playback?.stop();playback=null;watch.hidden=true;next.classList.remove("ppw-ringside-secondary");
+   playback?.stop();playback=null;actions.classList.remove("sd-playing");watch.hidden=true;next.classList.remove("ppw-ringside-secondary");
    stage.replaceChildren();phase="ready";next.textContent="Reveal next segment";reveal(false);return;
   }
   if(phase==="arena"||phase==="entrance")return present();

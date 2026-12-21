@@ -1,3 +1,4 @@
+import type {CrowdSign} from "../domain/rival-night.js";
 import {motionOpportunity,type MotionScope} from "./motion-announcements.js";
 import {promoterTopicEligible,promoterWeek,PROMOTER_RESPONSE_WEEKS,type PromoterStatement,type PromoterTopic} from "../domain/promoter-dialogue.js";
 import {pendingPromoterCard,promoterHotTagPost,promoterStatementAction,promoterStatementCard,type ConfirmPromoterStatement} from "./promoter-statement.js";
@@ -79,6 +80,7 @@ export interface IndustryHubPort{
  openWrestler?(personId:string):void;
  openProgrammes?(personId:string):void;
  openOwnResults?(showId:string):void;
+ raiseSign?:(showId:string,sign:CrowdSign)=>Promise<unknown>;
  publicResults?(targetPromotionId:string,showId:string):Promise<PublicCompletedShow>;
  openBusiness?():void;openPlanner?():void;openMarket?():void;back?():void;
 }
@@ -276,7 +278,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
   };
   if(watched&&publicResultsRenderer){
    const destination=active==="BROADCASTS"?"Broadcasts":active==="OFFICIAL"||active==="DIRT"||active==="HOT"?"News":"Promotions";
-   publicResultsRenderer(root,watched,back,"← Back to "+destination);return;
+   publicResultsRenderer(root,watched,back,"← Back to "+destination,{scope:port.cinematicScope,raiseSign:port.raiseSign});return;
   }
   activateWorkspaceRoot(root,"ppw-industry");
   const section=el("section","ppw-public-results");

@@ -32,12 +32,12 @@ Branch `claude/project-thread-pccuyc`.
 
 Branch `claude/project-thread-pccuyc-batch2`, stacked on batch 1.
 
-- [ ] Results play out: the AI report a sentence at a time, crowd meter moving, winner, headline and stars last, Skip always there.
-- [ ] After-the-bell call: handshake, beatdown or walk away. Never changes the result. Sets the mood of the rivalry's next chapter.
-- [ ] Watch a rival's show unspoiled, with crowd-sign reactions.
-- [ ] Call the rival's main event. Bragging rights only. Never reveal a planned winner.
-- [ ] Promoter statement in your own words, 140 characters, one a week, printed in the Hot Tag.
-- [ ] Forfeits: loser flies the winner's banner for four weeks, or the winner names the loser's next show.
+- [x] Results play out: the AI report a sentence at a time, crowd meter moving, winner, headline and stars last, Skip always there.
+- [x] After-the-bell call: handshake, beatdown or walk away. Never changes the result. Sets the mood of the rivalry's next chapter.
+- [x] Watch a rival's show unspoiled, with crowd-sign reactions.
+- [x] Call the rival's main event. Bragging rights only. Never reveal a planned winner.
+- [x] Promoter statement in your own words, 140 characters, one a week, printed in the Hot Tag.
+- [x] Forfeits: loser flies the winner's banner for four weeks, or the winner names the loser's next show.
 - [ ] Phone notifications: show ready, rival move needs an answer, booking closes soon.
 - [ ] Tryout match during Preparation. Own roster, outside World records.
 
@@ -52,6 +52,7 @@ Branch `claude/project-thread-pccuyc-batch3`, stacked on batch 2.
 
 ## Release notes
 
+- Batch 2: apply `0272_rival_night.sql` (additive) before merging.
 - Batch 1: no migration. Existing Worlds show the new alignments at once; the match engine only knows them after a World reset.
 
 ## Test log

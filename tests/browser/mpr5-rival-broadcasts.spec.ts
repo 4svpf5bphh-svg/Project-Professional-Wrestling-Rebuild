@@ -116,6 +116,11 @@ test("MPR5 Section A: rival broadcasts show certified PPV buys/unavailable, STAR
   await expect(page.getByRole("button",{name:"View full show"})).toHaveCount(0);
   await expect(page.getByRole("button",{name:"After the Bell"})).toHaveCount(0);
   await expect(page.locator(".ppw-public-opening img.ppw-ringside-event-art")).toHaveAttribute("src","/branding/arena-pulse/weekly-match.webp");
+  // Unspoiled the first time. Once watched, the show reopens on its results.
+  if(width===320){
+   await expect(page.locator(".ppw-public-summary")).toHaveCount(0);
+   await page.getByRole("button",{name:"Go straight to the results"}).click();
+  }
   await expect(page.locator(".ppw-public-summary")).toContainText("64,200");
   await expect(page.locator(".ppw-public-result")).toHaveCount(2);
   await expect(page.getByText("Opening World Challenge")).toBeVisible();
@@ -134,16 +139,19 @@ test("MPR5 Section A: rival broadcasts show certified PPV buys/unavailable, STAR
  // Check genuine zero and historical missing PPV buys + rival TV rating in public reports
  await page.setViewportSize({width:390,height:844});
  await page.locator(".ppw-industry-broadcast").filter({hasText:"Atlas Zero Hour"}).getByRole("button",{name:/Read Results/}).click();
+ await page.getByRole("button",{name:"Go straight to the results"}).click();
  await expect(page.locator(".ppw-public-summary")).toContainText("PPV BUYS");
  await expect(page.locator(".ppw-public-summary strong").nth(1)).toHaveText("0");
  await page.getByRole("button",{name:"← Back to Broadcasts"}).click();
 
  await page.locator(".ppw-industry-broadcast").filter({hasText:"Legacy Title Night"}).getByRole("button",{name:/Read Results/}).click();
+ await page.getByRole("button",{name:"Go straight to the results"}).click();
  await expect(page.locator(".ppw-public-summary")).toContainText("Unavailable");
  await page.getByRole("button",{name:"← Back to Broadcasts"}).click();
 
  await page.locator(".ppw-industry-broadcast").filter({hasText:"STARDOM Live"}).getByRole("button",{name:/Read Results/}).click();
  await expect(page.locator(".ppw-public-opening img.ppw-ringside-event-art")).toHaveAttribute("src","/branding/arena-pulse/home-arena.webp");
+ await page.getByRole("button",{name:"Go straight to the results"}).click();
  await expect(page.locator(".ppw-public-summary")).toContainText("0.42");
  await page.getByRole("button",{name:"← Back to Broadcasts"}).click();
 

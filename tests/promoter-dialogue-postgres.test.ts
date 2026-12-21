@@ -8,7 +8,7 @@ import {readIndustryWorldNews} from "../src/db/industry-news.js";
 import {publishWeeklyWorldEditorial} from "../src/db/weekly-world-editorial.js";
 import {estimateTerraStandardUsd} from "../src/domain/paid-editorial-cost.js";
 import {openAiIncentiveModel} from "../src/domain/openai-incentive-policy.js";
-import {promoterChoices,type PromoterStatement,type PromoterTopic} from "../src/domain/promoter-dialogue.js";
+import {OWN_WORDS_OPTION,promoterChoices,type PromoterStatement,type PromoterTopic} from "../src/domain/promoter-dialogue.js";
 import {managerId,promotionId,rivalManagerId,rivalPromotionId,seedMilestone8World} from "./fixtures/milestone8-local-world.js";
 import {closePressFixtureWeek,firstPressSubjects,pressAiB} from "./fixtures/promoter-press.js";
 
@@ -184,7 +184,10 @@ test("quiet editions, replay and stale ownership preserve owner agency",{skip:!u
   assert.deepEqual((await readIndustryWorldNews(db.pool,a)).promoters,[]);
   await closePressFixtureWeek(db.pool,worldId,2,[rivalPromotionId]);
   const two=await readIndustryWorldNews(db.pool,a);
-  const chosen=selection(two,topic(two.stories.find(s=>s.promotionId===rivalPromotionId)!),null,rivalPromotionId);
+  const ready=selection(two,topic(two.stories.find(s=>s.promotionId===rivalPromotionId)!),null,rivalPromotionId);
+  const chosen={...ready,option:OWN_WORDS_OPTION,text:"My nan could book a better main event. She's 84."};
+  for(const text of ["","x".repeat(141)," padded","see www.example.com","two\nlines"])
+   await assert.rejects(confirmPromoterStatement(db.pool,a,{...chosen,text}),/Choose a public promoter statement/);
   assert.equal((await confirmPromoterStatement(db.pool,a,chosen)).status,"APPLIED");
   await withWorldTransaction(db.pool,tx=>tx.query("UPDATE ppw_promotion_controls SET active=false WHERE world_id=$1 AND player_id=$2",[worldId,a.playerId]));
   await closePressFixtureWeek(db.pool,worldId,3,[]);

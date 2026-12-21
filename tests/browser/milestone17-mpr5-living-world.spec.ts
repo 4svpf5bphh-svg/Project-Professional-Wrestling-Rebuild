@@ -196,6 +196,7 @@ test("signed two-manager MPR5 Living Wrestling World journey (rival broadcasts, 
 
    // Open rival PPV -> full certified public card directly, zero progressive/private/legacy controls
    await page.locator(".ppw-industry-broadcast").filter({hasText:"The Lottery"}).getByRole("button",{name:"Read Results"}).click();
+   await page.getByRole("button",{name:"Go straight to the results"}).click();
    const publicReport=page.locator(".ppw-public-results");
    await expect(publicReport).toBeVisible();
    await expect(page.locator("#game")).toContainText("The Lottery");

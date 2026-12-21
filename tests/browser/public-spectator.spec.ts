@@ -45,6 +45,10 @@ test("iPhone can read another human's completed results without viewing any unbo
  await expect(page.getByRole("heading",{name:"Saturday Slam"})).toBeVisible();
  await expect(page.getByRole("button",{name:"Reveal next segment"})).toHaveCount(0);
  await expect(page.getByRole("button",{name:"View full show"})).toHaveCount(0);
+ // A rival's show opens unspoiled: the match is announced, the winner is not.
+ await expect(page.getByRole("heading",{name:"Samoa Joe vs Matt Riddle"})).toBeVisible();
+ await expect(page.getByText(/WINNER|CROWD/)).toHaveCount(0);
+ await page.getByRole("button",{name:"Ring the bell"}).click();
  await expect(page.locator(".ppw-public-opening img.ppw-ringside-event-art")).toHaveAttribute("src",/^\/branding\/arena-pulse\//);
  await expect(page.getByText("Samoa Joe vs Matt Riddle")).toBeVisible();
  await expect(page.getByText("WINNER · Matt Riddle")).toBeVisible();

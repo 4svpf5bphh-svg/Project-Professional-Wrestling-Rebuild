@@ -72,7 +72,7 @@ export function cardActionDomain(method:string):
   return "business";
  return "general";
 }
-export type DeskErrorCode="CHALLENGE_PREPARATION"|"CHALLENGE_UNAVAILABLE"|"CONTRACT_PREPARATION"|"KP_RETIRED"|"KP_BALANCE"|"ALREADY_OWNED"|"ART_PENDING"|"LEGEND_LOCKED"|
+export type DeskErrorCode="RIVAL_CALL"|"RIVAL_SIGN"|"FORFEIT_NAME"|"FORFEIT_DONE"|"FORFEIT_WAIT"|"CHALLENGE_PREPARATION"|"CHALLENGE_UNAVAILABLE"|"CONTRACT_PREPARATION"|"KP_RETIRED"|"KP_BALANCE"|"ALREADY_OWNED"|"ART_PENDING"|"LEGEND_LOCKED"|
  "FAVOUR_UNAVAILABLE"|"FAVOUR_FINAL"|"RENEWAL_ARRANGED"|"RENEWAL_VETO"|"RENEWAL_MANUAL"|"CONTRACT_EXPIRED"|"STORY_CHANGED"|
  "OFFER_PENDING"|"OFFER_OVERLAP"|"OFFER_MINIMUM"|"OFFER_START"|
  "OFFER_CAPACITY"|"OFFER_TERMS"|"RENEWAL_SOURCE"|"CAREER_PROJECT"|
@@ -81,6 +81,13 @@ export type DeskErrorCode="CHALLENGE_PREPARATION"|"CHALLENGE_UNAVAILABLE"|"CONTR
  "PROGRAMME_ACTION"|"PROGRAMME_CLOSED"|"PROGRAMME_ACCESS"|"PROMOTER_TOPIC"|"PROMOTER_PENDING"|"PROMOTER_CLOSED";
 export function deskErrorCode(message:string,method:string):DeskErrorCode|null{
  const domain=cardActionDomain(method);
+ if(method==="callMainEvent"&&/main event|World booking deadline passed/i.test(message))return "RIVAL_CALL";
+ if(method==="raiseCrowdSign"&&/sign/i.test(message))return "RIVAL_SIGN";
+ if(method==="nameForfeitShow"){
+  if(/^Use 3 to 40/.test(message))return "FORFEIT_NAME";
+  if(/^This forfeit has already/.test(message))return "FORFEIT_DONE";
+  if(/^They have no regular show/.test(message))return "FORFEIT_WAIT";
+ }
  if(method==="changeRatingsChallenge"){
   if(message==="Competitive play opens when preparation closes.")return "CHALLENGE_PREPARATION";
   if(/^(Ratings War challenges require|World booking deadline passed|Choose another human-managed promotion|The challenge preview changed|This invitation or its exact preview|A promotion already has a challenge)/.test(message))
@@ -155,6 +162,11 @@ export function deskErrorMessage(code:unknown):string|null{
   ALREADY_OWNED:"You already own this collectible or style. Check your personal collection.",
   ART_PENDING:"This collectible is awaiting approved artwork and cannot be purchased yet.",
   LEGEND_LOCKED:"This legend has not entered the shared World yet. Check the Vault clues.",
+  RIVAL_CALL:"That main event has changed or the call has closed. Reopen Home to see the latest match.",
+  RIVAL_SIGN:"Signs can only go up at another player's finished show.",
+  FORFEIT_NAME:"Use 3 to 40 letters, numbers and ordinary punctuation.",
+  FORFEIT_DONE:"This forfeit has already been claimed or has run out.",
+  FORFEIT_WAIT:"They have no regular show planned yet. Try again once they do.",
   CHALLENGE_PREPARATION:"Promoter challenges open in competitive Week 1, when preparation closes.",
   CHALLENGE_UNAVAILABLE:"That challenge is unavailable. Refresh Promoter Relations to check the booking window, invitations and cooldown.",
   CONTRACT_PREPARATION:"Existing contract negotiations reopen in competitive Week 1. You can still make new recruitment offers in Talent Market.",

@@ -1,3 +1,4 @@
+import {CROWD_SIGNS,isCrowdSign} from "../domain/rival-night.js";
 import type {CompletedShowView,ShowResultEntry} from "../db/show-results-view.js";
 import {arenaVenue} from "../domain/arena-style.js";
 import {formatTvRating} from "../domain/commercial-offers.js";
@@ -245,6 +246,9 @@ export function arenaBroadcast(show:CompletedShowView){
    el("b","",contest(best)||best.headline),el("span","sd-bell-note",best.fallout!.ratingStars!.toFixed(2)+" / 5 · "+Math.round(best.crowdResponse)+" / 100 crowd")));
   for(const career of show.careerBreakthroughs??[])
    highlights.append(el("div","",kicker("Career breakthrough"),el("b","",career.name)));
+  for(const raised of show.crowdSigns??[])
+   if(isCrowdSign(raised.sign))highlights.append(el("div","sd-crowd-sign",kicker(raised.promotionName+" held up a sign"),
+    el("b","",CROWD_SIGNS[raised.sign])));
   if(highlights.childElementCount)summary.append(highlights);
   if(show.entries.length)summary.append(el("h3","","Full results"));
   for(const [i,e] of show.entries.entries()){

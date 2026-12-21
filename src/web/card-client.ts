@@ -55,7 +55,7 @@ export function createCardClient(scope:CardSessionScope,
   return latest;
  };
  async function request(method:string,extra:Record<string,unknown>){
-  if(!["overview","callInFavour","setRightHand","setRightHandGuidance","rightHandHistory","rightHandResults","setSharedDarkWeek","dismissAttention","dismissAttentionBatch","load","talent","previewHeadBooker","save","ready","creativeConsent","results","programmes","startProgramme","endProgramme","saveProgrammeCreativeIntent","planProgrammeFinale","chooseProgrammeDirection","standingProgrammeConsent","stables","createStable",
+  if(!["overview","rivalNight","callMainEvent","raiseCrowdSign","nameForfeitShow","callInFavour","setRightHand","setRightHandGuidance","rightHandHistory","rightHandResults","setSharedDarkWeek","dismissAttention","dismissAttentionBatch","load","talent","previewHeadBooker","save","ready","creativeConsent","results","programmes","startProgramme","endProgramme","saveProgrammeCreativeIntent","planProgrammeFinale","chooseProgrammeDirection","standingProgrammeConsent","stables","createStable",
    "addStableMember","removeStableMember","disbandStable","setStableRole","stableChoices",
    "workingConnections","persona","requestPersona","backstage","markBackstageRead",
    "markBackstageWorldRead","chooseBackstageStoryFollowUp","respondBackstageNetwork","respondBackstageStaff","respondBackstageDisagreement","respondBackstageFreeAgent","respondPartnerMediation","respondBackstageCurveball",
@@ -95,4 +95,17 @@ export function createCardClient(scope:CardSessionScope,
   }
   return response.json();
  }
+}
+
+/** Small rival-night commands read the revision first, so an unrelated change
+ * elsewhere in the World never turns a tap into a failure. */
+export async function rivalCommand(call:ReturnType<typeof createCardClient>,method:"callMainEvent"|"raiseCrowdSign"|"nameForfeitShow",
+ input:Record<string,unknown>){
+ const requestId=crypto.randomUUID();
+ for(let attempt=0;attempt<2;attempt++){
+  const overview=await call("overview") as {world:{revision:number}};
+  const receipt=await call(method,{...input,requestId,expectedRevision:overview.world.revision}) as {status:string};
+  if(receipt.status!=="STALE")return receipt;
+ }
+ throw new Error("The World moved on for a moment. Try again.");
 }

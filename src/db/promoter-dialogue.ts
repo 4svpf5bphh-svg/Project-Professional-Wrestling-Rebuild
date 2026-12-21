@@ -1,6 +1,6 @@
 import {createHash,randomUUID} from "node:crypto";
 import {aiPromotionIdentity,type AiPromotionIdentity} from "../domain/ai-promotion-strategy.js";
-import {distinctPromoterOpinion,fallbackPromoterLine,promoterChoices,promoterTopicEligible,promoterVoice,promoterWeek,
+import {OWN_WORDS_OPTION,promoterOwnWords,distinctPromoterOpinion,fallbackPromoterLine,promoterChoices,promoterTopicEligible,promoterVoice,promoterWeek,
  PROMOTER_RESPONSE_WEEKS,type PromoterSelection,type PromoterStatement,type PromoterTopic} from "../domain/promoter-dialogue.js";
 import {approvedPromoterCharacter} from "../domain/universe-content-mapping.js";
 import {fictionalPromotionOwner} from "./owner-identities.js";
@@ -40,7 +40,8 @@ export async function confirmPromoterStatement(pool:TransactionPool,scope:OwnerS
  if(![scope.worldId,scope.playerId,scope.promotionId,storyId,targetId,requestId].every(id=>hasText(id,200))||
   !Number.isSafeInteger(year)||year<1||!Number.isSafeInteger(week)||week<1||week>52||
   !Number.isSafeInteger(bookingWeek)||bookingWeek<0||
-  !Number.isInteger(option)||option<0||option>3||!hasText(text,600)||
+  !Number.isInteger(option)||option<0||option>OWN_WORDS_OPTION||
+  option===OWN_WORDS_OPTION&&promoterOwnWords(text)!==text||!hasText(text,600)||
   parentId!==null&&!hasText(parentId,200)||targetId===scope.promotionId)
   throw Error("Choose a public promoter statement");
  const command={
@@ -89,7 +90,7 @@ export async function confirmPromoterStatement(pool:TransactionPool,scope:OwnerS
     source=topic(row);
    }
    const targetName=parent?.promotionName??source.promotionName;
-   const picked=promoterChoices(source,targetName,parent)[option]!;
+   const picked=option===OWN_WORDS_OPTION?{label:"In their own words",text}:promoterChoices(source,targetName,parent)[option]!;
    if(picked.text!==text)throw Error("The public preview changed");
    const id="owner-"+randomUUID();
    const statement:PromoterStatement={

@@ -7,6 +7,7 @@ import {readNotebook} from "../db/bookers-notebook-sql.js";
 import {readLockerRoom} from "../db/locker-room.js";
 import {PRODUCTION_LEVELS} from "../domain/staff-production.js";
 import {changeBookingSkeleton,readBookingSkeletons} from "../db/booking-skeletons.js";
+import {callMainEvent,nameForfeitShow,raiseCrowdSign,readRivalNight} from "../db/rival-night.js";
 import {changeRatingsChallenge,readRatingsChallenges} from "../db/ratings-challenges.js";
 import {setFeaturedAct} from "../db/featured-acts.js";
 import {confirmPromoterStatement} from "../db/promoter-dialogue.js";
@@ -138,6 +139,13 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
  if(method==="bookingSkeletons")return readBookingSkeletons(context.pool,{...partnerScope,showId:id("showId")});
  if(method==="changeBookingSkeleton")return changeBookingSkeleton(context.pool,{...partnerScope,showId:id("showId")},{
   requestId:id("requestId"),expectedRevision:Number(p.expectedRevision),action:p.action});
+ if(method==="rivalNight")return readRivalNight(context.pool,partnerScope);
+ if(["callMainEvent","raiseCrowdSign","nameForfeitShow"].includes(method)){
+  const command={requestId:id("requestId"),expectedRevision:Number(p.expectedRevision)};
+  if(method==="callMainEvent")return callMainEvent(context.pool,partnerScope,{...command,showId:id("targetShowId"),picked:p.picked});
+  if(method==="raiseCrowdSign")return raiseCrowdSign(context.pool,partnerScope,{...command,showId:id("targetShowId"),sign:p.sign});
+  return nameForfeitShow(context.pool,partnerScope,{...command,challengeId:id("challengeId"),name:p.name});
+ }
  if(method==="ratingsChallenges")return readRatingsChallenges(context.pool,partnerScope);
  if(method==="changeRatingsChallenge")return changeRatingsChallenge(context.pool,partnerScope,{
   requestId:id("requestId"),expectedRevision:Number(p.expectedRevision),action:p.action});

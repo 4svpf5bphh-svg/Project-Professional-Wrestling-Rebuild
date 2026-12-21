@@ -5,7 +5,7 @@ import {clearLegendRevealPortal} from "../ui/legend-reveal-portal.js";
 import {mountPlanner,type PlannerPort} from "../ui/show-planner.js";
 import type {CalendarPort} from "../ui/world-calendar.js";
 import type {CardEditorPort} from "../ui/card-editor.js";
-import {createCardClient,type CardSessionScope} from "./card-client.js";
+import {createCardClient,type CardSessionScope,rivalCommand} from "./card-client.js";
 import {plannerCardHash,hostSectionHash,contractAttentionHash,type HostSection,type ContractFocus} from "./host-navigation.js";
 import {consumeBackstageRecruitmentFocus,consumeContractFocus,consumeProgrammeBookingFocus,
  openFocusedContracts,queueBackstageRecruitmentFocus,queueBackstageRivalryFocus,
@@ -303,6 +303,7 @@ function industryPort(root:HTMLElement,scope:Scope,
   careers:search=>call("worldCareerSearch",{search}),
   records:()=>call("promotionRecordBook"),
   featured:targetPromotionId=>call("industryFeatured",{targetPromotionId}),
+  raiseSign:(targetShowId,sign)=>rivalCommand(call,"raiseCrowdSign",{targetShowId,sign}),
   publicResults:(targetPromotionId,targetShowId)=>call("publicResults",{targetPromotionId,targetShowId}),
   openWrestler:personId=>openWrestlerDossier(root,scope,call,personId),
   openProgrammes:personId=>openFocusedProgrammes(root,scope,personId),

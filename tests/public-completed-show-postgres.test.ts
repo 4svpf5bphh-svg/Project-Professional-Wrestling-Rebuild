@@ -144,7 +144,9 @@ test("real PostgreSQL permits only completed rival human results and never rival
   await assert.rejects(readCompletedShowView(db.pool,{worldId:world,playerId:viewer,
    promotionId:"their-company",showId:"completed"}),/unavailable|controller/);
   await withWorldTransaction(db.pool,tx=>tx.query("UPDATE ppw_promotion_controls SET active=false WHERE world_id=$1 AND player_id=$2",[world,rival]));
-  assert.deepEqual(await readPublicCompletedShow(db.pool,request),published);
+  // Signs are only for another player's show, so the offer goes when nobody runs the promotion.
+  const {sign:_sign,...unattended}=published;
+  assert.deepEqual(await readPublicCompletedShow(db.pool,request),unattended);
   const aiCustody=await readIndustryWorldHub(db.pool,{worldId:world,playerId:viewer,promotionId:"my-company"});
   assert.equal(aiCustody.broadcasts.find(b=>b.showId==="completed")?.publicResults,true);
   const successor="successor-"+id;

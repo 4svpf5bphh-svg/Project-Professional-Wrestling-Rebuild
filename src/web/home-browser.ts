@@ -1,6 +1,6 @@
 import {mountWorldHome,type WorldHomePort} from "../ui/world-home.js";
 import "../ui/world-home.css";
-import {createCardClient,type CardSessionScope} from "./card-client.js";
+import {createCardClient,type CardSessionScope,rivalCommand} from "./card-client.js";
 import {businessRatingsHash,legendsVaultHash,type HostSection,type HomeAttentionFocus} from "./host-navigation.js";
 import {openFocusedContracts,queueBackstageStoryFocus,queueBookingFocus,queueTitleChallengeFocus} from "./workspace-focus.js";
 import type {PlayerWorldOverview} from "../db/player-world-overview.js";
@@ -80,6 +80,9 @@ export function mountWorldHomePage(root:HTMLElement,scope:CardSessionScope,
   business:go("business"),commercials:go("commercials"),
   favour:fields=>call("callInFavour",fields),
   finances:go("finances"),
+  rivalNight:{load:()=>call("rivalNight"),
+   call:(targetShowId,picked)=>rivalCommand(call,"callMainEvent",{targetShowId,picked}),
+   nameShow:(challengeId,name)=>rivalCommand(call,"nameForfeitShow",{challengeId,name})},
   ratingsWar:()=>{window.location.hash=businessRatingsHash;},
   staff:go("staff"),
   industry:go("promotions"),

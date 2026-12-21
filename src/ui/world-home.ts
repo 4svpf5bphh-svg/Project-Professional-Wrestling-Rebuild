@@ -1,3 +1,4 @@
+import type {RivalNightPort} from "./rival-night.js";
 import {openingNight} from "./opening-night.js";
 import {foundingFavourMaximum} from "../domain/founding-favour.js";
 import {createWrestlerPortrait} from "./wrestler-portrait.js";
@@ -44,6 +45,7 @@ export interface WorldHomePort{
  backstage():void;results():void;openCompletedShow?(showId:string):void;business():void;staff():void;
  finances?():void;
  ratingsWar?():void;
+ rivalNight?:RivalNightPort;
  industry():void;calendar():void;championships():void;news?():void;
  dismissAttention?(attentionId:string):Promise<unknown>;
  dismissAttentionBatch?(attentionIds:string[]):Promise<unknown>;
@@ -762,6 +764,18 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
    ratings.append(reveal);
   }
   pair.append(ratings);root.append(pair);
+
+  // Calls, records and forfeits only exist between two players, so they load
+  // on their own and only when another player is in the World.
+  if(port.rivalNight&&!world.preparationWeek&&((overview.sharedWeekReadiness?.length??0)>1||comparison?.humanManaged)){
+   const region=el("section","ppw-rival-night"),banner=el("div","ppw-forfeit-flags");
+   region.setAttribute("aria-label","Between promoters");
+   hero.before(banner);root.append(region);
+   const rival=port.rivalNight;
+   void Promise.all([rival.load(),import("./rival-night.js")]).then(([view,{mountRivalNight}])=>{
+    if(region.isConnected)mountRivalNight(region,banner,rival,view);
+   }).catch(()=>{region.remove();banner.remove();});
+  }
 
   const attention=promotion.attention;
   const programme=attention?.programme;
