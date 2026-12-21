@@ -1,3 +1,5 @@
+import {crowdedRivalryCardPenalty} from "../domain/programme-signals.js";
+import {matchStoryContinues} from "../domain/match-story-intent.js";
 import {resolveAfterBell} from "../domain/booking-psychology.js";
 /** Whole-show assembly from DB-backed match projections and canonical,
  * author-owned segment evaluations. Pure: persistence remains World-owned.
@@ -106,7 +108,8 @@ export function assembleArchivedShowResolution(
    return {crowd:m.crowdResponse,payoff,titlePrestige:x.titlePrestige,position:m.position,kind:"MATCH",technical:x.technical,
     spectacle:x.spectacle,story:x.story,strength:50,tag:x.tag,women:x.women,title,
     mainEvent:index===matches.length-1,heat:x.memory?.heat,repetition:x.memory?.repetition,
-    progressed:x.memory?.progressed,
+    progressed:x.memory&&(x.memory.progressed||
+     !x.memory.recentContinuation&&x.memory.repetition===0&&matchStoryContinues(x.payload,m.actualFinish)),
     pacingReason:pacing.get(m.matchId)?.pacingReason??null,
     duration:projection.projections[index]!.score.actualLengthMinutes,
     execution:projection.projections[index]!.score.executionQuality,
@@ -119,7 +122,8 @@ export function assembleArchivedShowResolution(
   ...scoredSegments.map((result,index):CrowdBeat=>{
    const {segment,performers,storylineHeat,earnedFinale,repetitionCount}=segments[index]!;
    const payoff=earnedFinale&&result.crowdResponse>=67&&result.ratingStars>=3?2.5:0;
-   const onScreen=new Set(onScreenSegmentPeople(segment));
+   const mystery=segment.scene?.purpose==="MYSTERY_ATTACK";
+   const onScreen=new Set(onScreenSegmentPeople(segment,result.certifiedReveal));
    const talent=result.outcome==="HAPPENS"?performers.filter(p=>onScreen.has(p.personId)).map(p=>({
     id:p.personId,popularity:p.popularity,recognition:p.recognition??p.popularity,
     stage:null,alignment:p.alignment??null,gimmickReception:p.gimmickReception,
@@ -129,7 +133,7 @@ export function assembleArchivedShowResolution(
     spectacle:["ATTACK","POST_MATCH_ASSAULT","INTERFERENCE"].includes(segment.kind)?72:32,
     story:result.outcome==="HAPPENS"?75:35,strength:50,heat:storylineHeat,
     execution:result.ratingStars*20,repetition:repetitionCount*9,talent,
-    progressed:segment.kind==="TURN"&&result.outcome==="HAPPENS"};
+    progressed:(segment.kind==="TURN"||Boolean(result.certifiedReturn)||Boolean(result.certifiedReveal)||mystery)&&result.outcome==="HAPPENS"};
   }),
  ]).map(r=>[r.position,r]):[]);
  const ids=new Set<string>(),positions=new Set<number>();
@@ -158,15 +162,21 @@ export function assembleArchivedShowResolution(
   const response=responseByPosition.get(slot.position);
   return response?{...slot,crowdResponse:response.crowd,audienceReaction:response.response}:slot;
  };
+ const rivalrySlots=new Set(projection.rivalrySlotIds);
+ const chapters=matches.filter(m=>rivalrySlots.has(m.receipt.matchId)).length+
+  scoredSegments.filter(scene=>scene.outcome==="HAPPENS"&&rivalrySlots.has(scene.slotId)).length;
+ const crowdPenalty=crowdedRivalryCardPenalty(chapters);
  const receipt=validateCompletedShowReceipt({
   worldId:projection.worldId,promotionId:projection.promotionId,
   showId:projection.showId,year:projection.year,week:projection.week,
-  resolutionId,crowdResponse:clamp(Math.round((weighted/total+boost)*10)/10,0,100),
+  resolutionId,crowdResponse:clamp(Math.round((weighted/total+boost-crowdPenalty)*10)/10,0,100),
   matches:matches.map(m=>withReaction(m.receipt)),
   segments:scoredSegments.map(s=>withReaction({slotId:s.slotId,position:s.position,
    kind:kinds.get(s.slotId)!,outcome:s.outcome,
    crowdResponse:s.crowdResponse,ratingStars:s.ratingStars,
-   ...(s.managerSupport?{managerSupport:s.managerSupport}:{})})),
+   ...(s.managerSupport?{managerSupport:s.managerSupport}:{}),
+   ...(s.certifiedReturn?{certifiedReturn:s.certifiedReturn}:{}),
+   ...(s.certifiedReveal?{certifiedReveal:s.certifiedReveal}:{})})),
  });
  const rateMatch=(index:number,actualMinutes:number)=>{
   const match=projection.projections[index]!;

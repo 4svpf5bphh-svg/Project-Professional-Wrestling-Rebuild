@@ -1,5 +1,6 @@
 import {arenaBroadcast} from "./arena-broadcast.js";
 import {broadcastAngleStakesLine} from "../domain/broadcast-stakes.js";
+import {describeMatchStakesOutcome} from "../domain/match-stakes.js";
 import type {RightHandBrief} from "../domain/right-hand.js";
 import {ppvPosterUrl} from "../domain/custom-ppv-poster.js";
 import {posterImage,rememberCertifiedPoster} from "./custom-ppv-poster.js";
@@ -220,11 +221,44 @@ function renderCertifiedEntry(entry:ShowResultEntry,show:CompletedShowView,cinem
  if(afterBell)append(notes,node("p","ppw-ringside-audience-note",afterBell.held?
   "Medical took priority over the booked post-match beat.":
   AFTER_BELL[afterBell.beat].text+" · "+afterBell.minutes+" min"));
+ if(entry.programmeChapters?.some(chapter=>chapter.storyBeatLanded))
+  notes.append(node("p","ppw-ringside-audience-note","Story beat landed"));
+ if(entry.programmeChapters?.some(chapter=>chapter.storyContinued))
+  notes.append(node("p","ppw-ringside-audience-note","The rivalry is far from over."));
+ if(entry.programmeChapters?.some(chapter=>chapter.goHome))
+  notes.append(node("p","ppw-ringside-audience-note","Go-home face-off"));
+ if(entry.segmentContext?.certifiedReturn){
+  const returned=entry.segmentContext.certifiedReturn;
+  notes.append(node("p","ppw-ringside-audience-note",returned.basis==="CLEARED_INJURY"?
+   returned.personName+" returned after recovering from injury":returned.basis==="EXILE"?
+   returned.personName+" returned early from exile":
+   returned.personName+" returned after "+returned.weeksAway+" weeks away"));
+ }
+ if(entry.segmentContext?.mysteryAttack&&entry.outcome==="HAPPENS")
+  notes.append(node("p","ppw-ringside-audience-note","Identity unknown — attacker remained hidden"));
+ if(entry.segmentContext?.certifiedReveal){
+  const reveal=entry.segmentContext.certifiedReveal;
+  notes.append(node("p","ppw-ringside-audience-note",reveal.attackerName+" revealed as the mystery attacker"));
+ }
+ if(entry.segmentContext?.scene?.purpose==="AUTHORITY_MAKES_MATCH"&&!entry.segmentContext.stakes&&entry.outcome==="HAPPENS")
+  notes.append(node("p","ppw-ringside-audience-note",(entry.segmentContext.authorityName??"Management")+" made the match official"));
+ if(entry.matchContext?.matchStakes){
+  const stakes=entry.matchContext.matchStakes;
+  notes.append(node("p","ppw-ringside-audience-note",stakes.label+" · "+describeMatchStakesOutcome({
+   kind:stakes.kind,triggered:stakes.triggered,loserName:stakes.loserName})));
+ }
+ if(entry.matchContext?.contenderStakes){
+  const stakes=entry.matchContext.contenderStakes;
+  const winner=entry.matchContext.winnerNames.join(" & ");
+  notes.append(node("p","ppw-ringside-audience-note",stakes.earned&&winner?
+   "No. 1 contender: "+winner+" earned a shot at the "+stakes.championshipName+" within "+stakes.weeks+" weeks":
+   "No. 1 contender eliminator for the "+stakes.championshipName+" ended without a challenger"));
+ }
  const payoff=entry.programmeChapters?.map(certifiedPayoffLine).find(Boolean);
  if(payoff)append(notes,node("p","ppw-ringside-audience-note",payoff));
  if(entry.audienceReaction){
   const response=entry.audienceReaction;
-  const feedback=certifiedAudienceFeedback(entry);
+  const feedback=certifiedAudienceFeedback(entry,show.entries.slice(0,Math.max(0,show.entries.indexOf(entry))));
   if(feedback)notes.append(node("p","ppw-ringside-audience-note",feedback));
   const investment=node("small","ppw-ringside-investment","Story investment · "+(response.investment>=70?"Strong":
    response.investment>=52?"Steady":"Low"));
@@ -779,12 +813,6 @@ function renderSlotEditorial(entry:HTMLElement,slot:RingsideCopy["slots"][number
  const text=slot.headline+" "+slot.recap;
  report.replaceChildren(node("h3","ppw-ringside-slot-headline",slot.headline),
   ...paragraphs.map(paragraph=>node("p","ppw-ringside-slot-paragraph",paragraph)));
- if(entry.classList.contains("sd-entry")&&result.summary.trim()&&!slot.recap.includes(result.summary.trim())){
-  const record=document.createElement("details");
-  record.className="sd-certified-story";
-  record.append(node("summary","","What happened"),node("p","",result.summary));
-  report.after(record);
- }
  report.after(...missingCertifiedResultFacts(result,text).map(fact=>node("p","ppw-ringside-audience-note",fact)));
 }
 function markRingsideFallback(root:HTMLElement,show:CompletedShowView){

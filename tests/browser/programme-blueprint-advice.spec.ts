@@ -32,8 +32,8 @@ for(const width of [320,390]){
     creativeIntent:{blueprintId:"JEALOUSY",
      motivation:"Resents the other's spotlight",audienceGoal:"Tension",destination:"PPV"},
     blueprintProgress:{blueprintId:"JEALOUSY",
-     played:0,booked:0,available:3,suggestedBeatId:"grudge",
-     beats:["grudge","interrupt","attack"].map(beatId=>({
+     played:0,booked:0,available:5,suggestedBeatId:"grudge",
+     beats:["grudge","interrupt","share-the-ring","attack","settle-the-obsession"].map(beatId=>({
       beatId,status:"AVAILABLE",playedWeekIndex:null,
       crowdResponse:null,bookedAt:null
      }))}
@@ -56,11 +56,12 @@ for(const width of [320,390]){
    await expect(story.locator(".ppw-story-beat-cue")).toContainText(
     hold?"Medical absence recorded":"booker chose retaliation");
    const recommended=hold?"grudge":"attack";
-   const first=story.locator(".ppw-programme-beat-action").first();
-   await expect(first).toHaveAttribute("data-beat-id",recommended);
-   await expect(first).toContainText("SUGGESTED NEXT");
+   const next=story.locator('[data-beat-next="true"]');
+   await expect(next).toHaveAttribute("data-beat-id",recommended);
+   await expect(next).toContainText("Next");
+   await expect(next).toContainText("Book it");
    await expect(story.locator('[data-beat-id="'+(hold?"attack":"grudge")+'"]'))
-    .toContainText("AVAILABLE");
+    .toContainText("To come");
    expect(calls).toEqual(["programmes"]);
    expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth))
     .toBeLessThanOrEqual(1);

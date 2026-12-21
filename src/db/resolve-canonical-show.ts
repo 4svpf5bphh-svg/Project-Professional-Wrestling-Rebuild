@@ -20,6 +20,7 @@ import {settleCompletedProgrammeHistory} from "./programme-resolution-history.js
 import {settleCanonicalAuthoredTurns} from "./segment-alignment-settlement.js";
 import {settleGimmickPresentations} from "./gimmick-lab-settlement.js";
 import {settleCertifiedStableStories} from "./segment-stable-settlement.js";
+import {settleCertifiedMatchStakes} from "./match-stakes-settlement.js";
 import {assembleArchivedShowResolution}
  from "../simulation/assemble-archived-show-resolution.js";
 import {recordCompletedShowInTransaction}
@@ -134,9 +135,12 @@ export async function resolveCanonicalShow(
    }
   }
   const receipt=gorilla?{...completed.receipt,crowdResponse:gorilla.crowdAfter}:completed.receipt;
-  const stories=segments.map(({segment,performers})=>{
+  const certifiedReturns=new Map(receipt.segments.flatMap(s=>s.certifiedReturn?[[s.slotId,s.certifiedReturn] as const]:[]));
+  const certifiedReveals=new Map(receipt.segments.flatMap(s=>s.certifiedReveal?[[s.slotId,s.certifiedReveal] as const]:[]));
+  const stories=segments.map(({segment,performers,authorityName})=>{
    const names=new Map(performers.map(p=>[p.personId,p.name??p.personId]));
-   const story=describeAuthoredSegment(segment,names,true);
+   const story=describeAuthoredSegment(segment,names,true,
+    certifiedReturns.get(segment.slotId)??null,certifiedReveals.get(segment.slotId)??null,authorityName??null);
    const intent=authoredConsequenceIntents(segment)[0]?.intent??null;
    return {...story,intent};
   });
@@ -159,6 +163,43 @@ export async function resolveCanonicalShow(
    if(gorilla)await recordGorillaShow(tx,receipt,gorilla);
    const turns=await settleCanonicalAuthoredTurns(tx,input,segments);
    await settleCertifiedStableStories(tx,input,segments,receipt.segments);
+   const currentWeekIndex=(input.year-1)*52+input.week-1;
+   const mysteryAttacks=segments.filter(({segment})=>
+    segment.scene?.purpose==="MYSTERY_ATTACK"&&segmentOutcome.get(segment.slotId)==="HAPPENS"&&
+    segment.actorIds[0]&&segment.targetIds[0]);
+   if(mysteryAttacks.length){
+    await tx.query(`
+     INSERT INTO ppw_rivalry_mystery_attacks(
+      world_id,promotion_id,attack_show_id,attack_slot_id,attack_week_index,
+      programme_id,attacker_person_id,victim_person_id)
+     SELECT $1,$2,$3,item.slot_id,$4,
+      (SELECT l.programme_id FROM ppw_programme_match_activities l
+       WHERE l.world_id=$1 AND l.promotion_id=$2 AND l.draft_id=$3
+        AND l.slot_id=item.slot_id AND l.kind='SEGMENT' ORDER BY l.programme_id LIMIT 1),
+      item.attacker_id,item.victim_id
+     FROM jsonb_to_recordset($5::jsonb) AS item(slot_id text,attacker_id text,victim_id text)
+     ON CONFLICT (world_id,promotion_id,attack_show_id,attack_slot_id) DO NOTHING`,
+     [input.worldId,input.promotionId,input.showId,currentWeekIndex,JSON.stringify(
+      mysteryAttacks.map(({segment})=>({
+       slot_id:segment.slotId,attacker_id:segment.actorIds[0]!,victim_id:segment.targetIds[0]!,
+      })))]);
+   }
+   if(certifiedReveals.size){
+    await tx.query(`
+     UPDATE ppw_rivalry_mystery_attacks ma
+     SET revealed_show_id=$3,revealed_slot_id=rev.slot_id,
+      revealed_week_index=$4,reveal_bonus=rev.bonus
+     FROM jsonb_to_recordset($5::jsonb) AS rev(
+      slot_id text,attack_show_id text,attack_slot_id text,bonus integer)
+     WHERE ma.world_id=$1 AND ma.promotion_id=$2
+      AND ma.attack_show_id=rev.attack_show_id AND ma.attack_slot_id=rev.attack_slot_id
+      AND ma.revealed_show_id IS NULL`,
+     [input.worldId,input.promotionId,input.showId,currentWeekIndex,JSON.stringify(
+      [...certifiedReveals.entries()].map(([slotId,rev])=>({
+       slot_id:slotId,attack_show_id:rev.attackShowId,attack_slot_id:rev.attackSlotId,
+       bonus:rev.rivalryImpactBonus,
+      })))]);
+   }
    if(projection.titleBookings.length){
     const owners=new Set(projection.titleBookings.map(b=>b.promotionId??receipt.promotionId));
     for(const promotionId of owners)
@@ -178,6 +219,8 @@ export async function resolveCanonicalShow(
    await settleCanonicalSinglesCareerConsequences(tx,projection);
    await settleCanonicalTagCareerConsequences(tx,projection);
    await settleMultiIndividualCareerConsequences(tx,projection);
+   await settleCertifiedMatchStakes(tx,receipt,projection.stakesMatches,
+    segments.map(s=>({slotId:s.segment.slotId,segment:s.segment})));
    await settleCompletedProgrammeHistory(tx,{
     ...input,eventImportance:projection.eventImportance,
     matches:projection.projections.map(p=>({
@@ -204,15 +247,15 @@ export async function resolveCanonicalShow(
       supportedUnderdogIds:m.audienceReaction?.supportedUnderdogIds,
       ...(winners.length?{winnerIds:winners}:{})};
     }),
-    receipt.segments.filter(s=>s.outcome!=="REFUSED").map(s=>{
+    receipt.segments.filter(s=>s.outcome!=="REFUSED").flatMap(s=>{
      const booked=segments.find(x=>x.segment.slotId===s.slotId)?.segment;
      if(!booked)throw new Error("Certified overness segment missing booking");
-     return {slotId:s.slotId,actorIds:booked.actorIds,
-      targetIds:booked.targetIds,targetPresence:
-       booked.targetPresence??(
-        ["PROMO","INTERVIEW","CHALLENGE"].includes(booked.kind)?"MENTIONED":"ON_SCREEN"),
+     const visible=onScreenSegmentPeople(booked,s.certifiedReveal);
+     if(!visible.length)return [];
+     return [{slotId:s.slotId,actorIds:booked.actorIds.filter(id=>visible.includes(id)),
+      targetIds:booked.targetIds.filter(id=>visible.includes(id)),
       crowdResponse:s.crowdResponse,ratingStars:s.ratingStars??2.5,
-      audienceReaction:s.audienceReaction};
+      audienceReaction:s.audienceReaction}];
     })
    );
    const reinventions=await settleGimmickPresentations(tx,input,segments,receipt.segments,turns.changedPeople);
@@ -256,7 +299,7 @@ export async function resolveCanonicalShow(
    for(const {segment} of segments){
     const certified=receipt.segments.find(s=>s.slotId===segment.slotId);
     if(!certified||certified.outcome==="REFUSED"||segment.kind==="VIDEO_PACKAGE")continue;
-    for(const id of onScreenSegmentPeople(segment)){
+    for(const id of onScreenSegmentPeople(segment,certified.certifiedReveal)){
      const spotlight=sceneMerchandiseSpotlight({
       delivered:certified.outcome==="HAPPENS",crowd:certified.crowdResponse,specialMoment:Boolean(segment.specialMoment),
       clientSupport:certified.managerSupport?.clientId===id?certified.managerSupport.impact:undefined,

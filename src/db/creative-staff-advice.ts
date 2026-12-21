@@ -1,3 +1,4 @@
+import {PROGRAMME_HEAT_BANDS} from "../domain/programme-signals.js";
 import {weekDateRangeSql} from "./week-date-sql.js";
 
 /** Use the same bounded selector for message delivery, unread badges and replies. */
@@ -27,7 +28,7 @@ export function creativeAdviceSourcesSql(world:string,promotion:string,week:stri
      AND result.prior_reign_id IS NOT NULL AND result.prior_reign_id<>result.current_reign_id THEN 'TITLE_CHANGE'
     WHEN beat.scene='TEASE_BETRAYAL' AND p.programme_format IN ('RELATIONSHIP','FACTION') THEN 'TENSION'
     WHEN p.repetition>=3 THEN 'REPEAT'
-    WHEN p.heat>=75 AND beat.kind='MATCH' AND schedule.booking_class='PREMIUM' AND finale.programme_id IS NULL THEN 'PAYOFF'
+    WHEN p.heat>=${PROGRAMME_HEAT_BANDS.mustSee} AND beat.kind='MATCH' AND schedule.booking_class='PREMIUM' AND finale.programme_id IS NULL THEN 'PAYOFF'
     WHEN coalesce(beat.week_index,p.started_week_index,${week})<=${week}-3
      AND coalesce(beat.week_index,p.started_week_index,${week})>=${week}-12 THEN 'STALLED'
     ELSE NULL END AS issue

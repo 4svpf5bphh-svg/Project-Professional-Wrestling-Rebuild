@@ -9,6 +9,11 @@ import {startProgramme,readProgrammeWorkspace,saveProgrammeCreativeIntent}
  from "../src/db/programme-workspace.js";
 import {saveCardEditorAsActor,showCardEditorAsActor}
  from "../src/api/world-service.js";
+import {STORY_BLUEPRINTS} from "../src/domain/story-blueprints.js";
+import {angleCastStageReadiness,angleCastingReadiness} from "../src/ui/card-booking-readiness.js";
+import {buildEditorSegment,restoreEditorSegment} from "../src/ui/card-segment-model.js";
+import {buildBookedMatch,restoreEditorMatch} from "../src/ui/card-editor-model.js";
+import {startBlueprintBeatBooking} from "../src/ui/story-blueprint-starter.js";
 
 const url=process.env.PPW_NEON_TEST_URL;
 test("one owner can create and reopen solo, relationship and five-person faction stories without fabricating an opponent",
@@ -57,7 +62,7 @@ test("one owner can create and reopen solo, relationship and five-person faction
   assert.equal(faction.status,"APPLIED");
   assert.equal(faction.status==="APPLIED"?faction.result.participants:0,5);
   const original=await startProgramme(db.pool,{...scope,requestId:"rival",
-   expectedRevision:3,sideA:[person(ids[0]!)],sideB:[person(ids[2]!)]});
+   expectedRevision:3,sideA:[person(ids[0]!),person(ids[1]!)],sideB:[person(ids[2]!)]});
   assert.equal(original.status,"APPLIED","Existing two-sided feuds retain the default");
   const view=await readProgrammeWorkspace(db.pool,scope);
   assert.equal(view.programmes.length,4);
@@ -157,16 +162,99 @@ test("one owner can create and reopen solo, relationship and five-person faction
    matches:[{slotId:"main",payload:match,programmeId:null}],
    segments:[],runningOrder:["main"]});
   assert.equal(resaved.status,"APPLIED");
-  const rivalId=original.status==="APPLIED"?original.result.programmeId:null;
+  assert.ok(original.status==="APPLIED");
+  const rivalId=original.result.programmeId;
   assert.deepEqual(await matchLinks(),[{programme_id:rivalId}],
    "The original two-sided rivalry is rediscovered when no explicit story is selected");
+
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query(`INSERT INTO ppw_stables
+    (world_id,promotion_id,stable_id,name,status,formed_week_index)
+    VALUES($1,$2,'night-shift','Night Shift','ACTIVE',0)`,[worldId,promotionId]);
+   await tx.query(`INSERT INTO ppw_stable_memberships
+    (world_id,promotion_id,stable_id,membership_id,person_id,joined_week_index)
+    VALUES($1,$2,'night-shift','founding-member',$3,0)`,[worldId,promotionId,ids[0]]);
+  });
+  // Reuse the signed Booking Room projection, save each catalogue beat via
+  // the actor-scoped card command, then reopen the actual saved slots.
+  let card=await showCardEditorAsActor(context,worldId,promotionId,draftId);
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query("UPDATE ppw_people SET career_stage='VETERAN' WHERE world_id=$1 AND person_id=$2",[worldId,ids[0]]);
+   await tx.query(`INSERT INTO ppw_championships(world_id,promotion_id,championship_id,name,division,booking_division,prestige,status)
+    VALUES($1,$2,'catalogue-title','Catalogue Championship','SINGLES','MEN',50,'ACTIVE')`,[worldId,promotionId]);
+   await tx.query(`INSERT INTO ppw_championship_reigns(world_id,promotion_id,championship_id,reign_id,holder_type,person_id,status,start_week_index)
+    VALUES($1,$2,'catalogue-title','catalogue-reign','PERSON',$3,'ACTIVE',0)`,[worldId,promotionId,ids[4]]);
+   await tx.query(`UPDATE ppw_championships SET current_reign_id='catalogue-reign'
+    WHERE world_id=$1 AND promotion_id=$2 AND championship_id='catalogue-title'`,[worldId,promotionId]);
+  });
+  const beats=STORY_BLUEPRINTS.flatMap(blueprint=>blueprint.beats.map(beat=>({
+   blueprintId:blueprint.id,beatId:beat.id,type:beat.type,stakes:beat.type==="MATCH"?beat.stakes:undefined,
+  })));
+  const matchSlot={slotId:"main",payload:match};
+  for(const {blueprintId,beatId,stakes} of beats.filter(beat=>beat.type==="MATCH")){
+   const story=card.programmes.find(p=>p.programmeId===rivalId);
+   assert.ok(story);
+   const booking=startBlueprintBeatBooking("main",{blueprintId,beatId},story);
+   assert.ok(booking?.type==="MATCH");
+   const draft=booking.match;
+   if(stakes==="CONTENDER")draft.contenderStakes={championshipId:"catalogue-title",weeks:4};
+   if(stakes==="LOSER_LEAVES_TOWN")draft.matchStakes={kind:stakes};
+   if(stakes==="CAREER_ON_THE_LINE")draft.matchStakes={kind:stakes,atRiskSide:"A",confirmed:true};
+   const payload=buildBookedMatch(draft);
+   const result=await saveCardEditorAsActor(context,{...scope,showId:draftId,
+    requestId:`blueprint-match-${blueprintId}-${beatId}`,expectedRevision:card.worldRevision,
+    matches:[{slotId:"main",payload}],segments:[],runningOrder:["main"]});
+   assert.equal(result.status,"APPLIED");
+   card=await showCardEditorAsActor(context,worldId,promotionId,draftId);
+   assert.deepEqual(card.matchProgrammeLinks,[{slotId:"main",programmeId:rivalId}]);
+   assert.deepEqual(buildBookedMatch(restoreEditorMatch("main",card.slots[0]!.payload)),payload);
+  }
+  const scenes=beats.filter(beat=>beat.type==="SEGMENT");
+  for(let offset=0;offset<scenes.length;offset+=12){
+   const story=card.programmes.find(p=>p.programmeId===rivalId);
+   assert.ok(story);
+   const segments=scenes.slice(offset,offset+12).map(reference=>{
+    const slotId=`${reference.blueprintId}-${reference.beatId}`;
+    const booking=startBlueprintBeatBooking(slotId,reference,story);
+    assert.ok(booking?.type==="SEGMENT");
+    const {angle}=booking;
+    if(angleCastStageReadiness(angle).label==="CHOOSE FACTION")angle.stableId="night-shift";
+    if(angleCastingReadiness(angle).label==="CHOOSE REACTION")angle.stableDecision="ACCEPTED";
+    if(angle.scene?.purpose==="RESPECT_HANDSHAKE"||angle.scene?.purpose==="REFUSED_HANDSHAKE")
+     angle.sourceMatchSlotId="main";
+    assert.ok(angleCastingReadiness(angle).complete,slotId);
+    return {slotId,payload:buildEditorSegment(angle),programmeId:angle.programmeId};
+   });
+   // A bout can certify a single handshake decision. Verify the two Book it
+   // routes independently when both happen to be in this catalogue batch.
+   const batches=segments.some(x=>x.payload.scene?.purpose==="RESPECT_HANDSHAKE")?
+    [segments.filter(x=>x.payload.scene?.purpose!=="RESPECT_HANDSHAKE"),
+     segments.filter(x=>x.payload.scene?.purpose==="RESPECT_HANDSHAKE")]:[segments];
+   for(const batch of batches.filter(items=>items.length)){
+    const announcements=batch.filter(item=>item.payload.scene?.purpose==="AUTHORITY_MAKES_MATCH");
+    const later=batch.filter(item=>item.payload.scene?.purpose!=="AUTHORITY_MAKES_MATCH");
+    const result=await saveCardEditorAsActor(context,{...scope,showId:draftId,
+     requestId:`blueprint-catalogue-${offset}-${batch[0]!.slotId}`,expectedRevision:card.worldRevision,
+     matches:[matchSlot],segments:batch,runningOrder:[...announcements.map(x=>x.slotId),matchSlot.slotId,...later.map(x=>x.slotId)]});
+    assert.equal(result.status,"APPLIED");
+    card=await showCardEditorAsActor(context,worldId,promotionId,draftId);
+    assert.deepEqual(card.programmeLinks.sort((a,b)=>a.slotId.localeCompare(b.slotId)),
+     batch.map(({slotId})=>({slotId,programmeId:rivalId})).sort((a,b)=>a.slotId.localeCompare(b.slotId)));
+    for(const {slotId,payload} of batch){
+     const slot=card.slots.find(item=>item.slotId===slotId);
+     assert.ok(slot,slotId);
+     assert.deepEqual(buildEditorSegment(restoreEditorSegment(slotId,slot.payload)),payload,slotId);
+    }
+   }
+  }
  }finally{
   await withWorldTransaction(db.pool,async tx=>{
    for(const table of ["ppw_ledger_events","ppw_command_receipts",
     "ppw_programme_match_activities","ppw_card_slots","ppw_booking_drafts",
     "ppw_programme_finales","ppw_programme_creative_agreements",
     "ppw_programme_side_refs","ppw_programme_participants","ppw_programmes",
-    "ppw_contracts","ppw_people","ppw_promotion_controls","ppw_memberships",
+    "ppw_stable_memberships","ppw_stables",
+    "ppw_championship_reigns","ppw_championships","ppw_contracts","ppw_people","ppw_promotion_controls","ppw_memberships",
     "ppw_promotions"])
     await tx.query("DELETE FROM "+table+" WHERE world_id=$1",[worldId]);
    for(const user of [playerId,visitorId])

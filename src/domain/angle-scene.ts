@@ -24,7 +24,8 @@ export const ANGLE_PURPOSES=[
  "REINVENT_CHARACTER","COST_RIVAL_VICTORY","INTRODUCE_WRESTLER",
  "BUILD_ANTICIPATION","RECAP_RIVALRY","PROMOTE_EVENT","UNSETTLE_RIVAL",
  "RECRUIT_ALLY","BUILD_FACTION","EXPLOIT_TENSION","EXPLAIN_SPLIT",
- "ASSERT_INDEPENDENCE","REPAIR_ALLIANCE"
+ "ASSERT_INDEPENDENCE","REPAIR_ALLIANCE","RESPECT_HANDSHAKE","REFUSED_HANDSHAKE","SURPRISE_RETURN",
+ "MYSTERY_ATTACK","REVEAL_ATTACKER","AUTHORITY_MAKES_MATCH"
 ] as const;
 export interface AngleScene{
  location:AngleLocation;
@@ -39,17 +40,17 @@ const spokenPurposes=["MAKE_STATEMENT","BUILD_CHARACTER","RALLY_SUPPORT",
  "DEMAND_RESPECT","SET_UP_MATCH","TARGET_CHAMPIONSHIP","BUILD_RIVALRY",
  "START_RIVALRY","REVEAL_MOTIVATION","DEFEND_REPUTATION","TEASE_BETRAYAL","UNSETTLE_RIVAL"] as const;
 export const ANGLE_PURPOSE_OPTIONS:Readonly<Record<SegmentKind,readonly AngleScene["purpose"][]>>={
- PROMO:[...spokenPurposes,"ANNOUNCE_TITLE_OPPORTUNITY","VACATE_CHAMPIONSHIP"],
+ PROMO:[...spokenPurposes,"ANNOUNCE_TITLE_OPPORTUNITY","VACATE_CHAMPIONSHIP","REVEAL_ATTACKER","AUTHORITY_MAKES_MATCH"],
  INTERVIEW:[...spokenPurposes,"ANNOUNCE_TITLE_OPPORTUNITY","VACATE_CHAMPIONSHIP"],
- CONFRONTATION:["BUILD_RIVALRY","START_RIVALRY","HUMILIATE_TARGET","SET_UP_MATCH","SEEK_REVENGE","TARGET_CHAMPIONSHIP","SEND_WARNING"],
+ CONFRONTATION:["BUILD_RIVALRY","START_RIVALRY","HUMILIATE_TARGET","SET_UP_MATCH","SEEK_REVENGE","TARGET_CHAMPIONSHIP","SEND_WARNING","REFUSED_HANDSHAKE","REVEAL_ATTACKER","AUTHORITY_MAKES_MATCH"],
  CHALLENGE:["SET_UP_MATCH","TARGET_CHAMPIONSHIP","SEEK_REVENGE","PROVE_POINT","MAKE_STATEMENT"],
- CELEBRATION:["CELEBRATE_SUCCESS","RALLY_SUPPORT","HUMILIATE_TARGET","MAKE_STATEMENT","ASSERT_DOMINANCE"],
- ATTACK:["BUILD_RIVALRY","START_RIVALRY","ELEVATE_INITIATOR","BUILD_TARGET_SYMPATHY","SET_UP_MATCH","MAKE_STATEMENT","SEEK_REVENGE","HUMILIATE_TARGET","TARGET_CHAMPIONSHIP","PROTECT_ALLY"],
- INTERRUPTION:["STEAL_SPOTLIGHT","BUILD_RIVALRY","HUMILIATE_TARGET","SEND_WARNING","START_RIVALRY","ASSERT_DOMINANCE"],
- RESCUE:["PROTECT_ALLY","EARN_TRUST","BUILD_RIVALRY","SET_UP_MATCH","MAKE_STATEMENT"],
- POST_MATCH_ASSAULT:["BUILD_RIVALRY","SEEK_REVENGE","HUMILIATE_TARGET","BUILD_TARGET_SYMPATHY","TARGET_CHAMPIONSHIP","MAKE_STATEMENT"],
+ CELEBRATION:["CELEBRATE_SUCCESS","RALLY_SUPPORT","HUMILIATE_TARGET","MAKE_STATEMENT","ASSERT_DOMINANCE","RESPECT_HANDSHAKE"],
+ ATTACK:["BUILD_RIVALRY","START_RIVALRY","ELEVATE_INITIATOR","BUILD_TARGET_SYMPATHY","SET_UP_MATCH","MAKE_STATEMENT","SEEK_REVENGE","HUMILIATE_TARGET","TARGET_CHAMPIONSHIP","PROTECT_ALLY","SURPRISE_RETURN","MYSTERY_ATTACK","REVEAL_ATTACKER"],
+ INTERRUPTION:["STEAL_SPOTLIGHT","BUILD_RIVALRY","HUMILIATE_TARGET","SEND_WARNING","START_RIVALRY","ASSERT_DOMINANCE","SURPRISE_RETURN","REVEAL_ATTACKER","AUTHORITY_MAKES_MATCH"],
+ RESCUE:["PROTECT_ALLY","EARN_TRUST","BUILD_RIVALRY","SET_UP_MATCH","MAKE_STATEMENT","SURPRISE_RETURN"],
+ POST_MATCH_ASSAULT:["BUILD_RIVALRY","SEEK_REVENGE","HUMILIATE_TARGET","BUILD_TARGET_SYMPATHY","TARGET_CHAMPIONSHIP","MAKE_STATEMENT","MYSTERY_ATTACK"],
  TURN:["EXPLAIN_TURN","SHOCK_AUDIENCE","REINVENT_CHARACTER","TEASE_BETRAYAL","BUILD_RIVALRY"],
- CONTRACT_SIGNING:["SET_UP_MATCH","BUILD_RIVALRY","HUMILIATE_TARGET","TARGET_CHAMPIONSHIP","MAKE_STATEMENT"],
+ CONTRACT_SIGNING:["SET_UP_MATCH","BUILD_RIVALRY","HUMILIATE_TARGET","TARGET_CHAMPIONSHIP","MAKE_STATEMENT","AUTHORITY_MAKES_MATCH"],
  INTERFERENCE:["COST_RIVAL_VICTORY","PROTECT_ALLY","BUILD_RIVALRY","SEEK_REVENGE","SEND_WARNING"],
  DEBUT:["INTRODUCE_WRESTLER","BUILD_ANTICIPATION","MAKE_STATEMENT","UNSETTLE_RIVAL"],
  VIDEO_PACKAGE:["BUILD_ANTICIPATION","RECAP_RIVALRY","PROMOTE_EVENT","INTRODUCE_WRESTLER","SEND_WARNING","BUILD_CHARACTER","REINVENT_CHARACTER"],
@@ -83,9 +84,11 @@ export function angleLocationsFor(kind:SegmentKind):readonly AngleLocation[]{
 export function anglePurposesFor(kind:SegmentKind):readonly AngleScene["purpose"][]{
  return ANGLE_PURPOSE_OPTIONS[kind];
 }
-const defaultLocation:Partial<Record<SegmentKind,AngleLocation>>={
- INTERVIEW:"INTERVIEW_AREA",ATTACK:"BACKSTAGE",INTERFERENCE:"RINGSIDE",
- DEBUT:"ENTRANCE_RAMP",VIDEO_PACKAGE:"VIDEO_SCREEN",
+const defaultLocation:Readonly<Record<SegmentKind,AngleLocation>>={
+ PROMO:"IN_RING",INTERVIEW:"INTERVIEW_AREA",CONFRONTATION:"IN_RING",CHALLENGE:"IN_RING",
+ CELEBRATION:"IN_RING",ATTACK:"BACKSTAGE",INTERRUPTION:"IN_RING",RESCUE:"IN_RING",
+ POST_MATCH_ASSAULT:"IN_RING",TURN:"IN_RING",CONTRACT_SIGNING:"IN_RING",INTERFERENCE:"RINGSIDE",
+ DEBUT:"ENTRANCE_RAMP",VIDEO_PACKAGE:"VIDEO_SCREEN",STABLE_INVITATION:"IN_RING",
  STABLE_EXIT:"BACKSTAGE",STABLE_RECONCILIATION:"BACKSTAGE"
 };
 const physical=new Set<SegmentKind>(["ATTACK","POST_MATCH_ASSAULT"]);
@@ -95,7 +98,7 @@ export function angleLocationArea(place:AngleLocation):keyof typeof ANGLE_LOCATI
  return "ARENA";
 }
 export function initialAngleScene(kind:SegmentKind):AngleScene{
- return {location:defaultLocation[kind]??"IN_RING",
+ return {location:defaultLocation[kind],
   visual:"NONE",purpose:ANGLE_PURPOSE_OPTIONS[kind][0]!,
   ...(physical.has(kind)?{intensity:"BEATDOWN" as const}:{})};
 }
@@ -115,7 +118,9 @@ export function isAngleScene(value:unknown,kind:string):value is AngleScene{
   !["IN_RING","RINGSIDE","ENTRANCE_RAMP"].includes(String(s.location)))return false;
  return true;
 }
-const names:Record<string,string>={
+type AngleSceneLabelKey=keyof typeof ANGLE_LOCATION_AREAS|AngleLocation|
+ AngleScene["visual"]|AngleScene["purpose"]|NonNullable<AngleScene["intensity"]>;
+const names:Record<AngleSceneLabelKey,string>={
  ARENA:"Inside the arena",BACKSTAGE:"Backstage",OUTSIDE:"Outside the arena",
  IN_RING:"In the ring",RINGSIDE:"At ringside",ENTRANCE_RAMP:"Entrance ramp",
  CROWD_BARRICADE:"By the crowd barricade",IN_CROWD:"Among the crowd",
@@ -151,9 +156,13 @@ const names:Record<string,string>={
  PROMOTE_EVENT:"Promote an upcoming show",UNSETTLE_RIVAL:"Unsettle a rival",
  RECRUIT_ALLY:"Recruit an ally",BUILD_FACTION:"Strengthen the faction",
  EXPLOIT_TENSION:"Exploit a faction's tension",EXPLAIN_SPLIT:"Explain the split",
- ASSERT_INDEPENDENCE:"Strike out alone",REPAIR_ALLIANCE:"Try to repair the alliance"
+ ASSERT_INDEPENDENCE:"Strike out alone",REPAIR_ALLIANCE:"Try to repair the alliance",
+ RESPECT_HANDSHAKE:"Shake hands after the match",REFUSED_HANDSHAKE:"Refuse a handshake after the match",
+ SURPRISE_RETURN:"Stage a return",
+ MYSTERY_ATTACK:"Stage a mystery attack",REVEAL_ATTACKER:"Reveal a mystery attacker",
+ AUTHORITY_MAKES_MATCH:"Authority makes the match"
 };
-export function angleSceneLabel(value:string){return names[value]??value;}
+export function angleSceneLabel(value:AngleSceneLabelKey):string{return names[value];}
 
 /** Natural on-air scene placement, never technical field labels. */
 export function angleSceneLocationPhrase(place:AngleLocation):string{
@@ -172,4 +181,26 @@ export function angleSceneLocationPhrase(place:AngleLocation):string{
   STREET_ENTRANCE:"at the street entrance"
  };
  return phrases[place];
+}
+
+export function isHandshakePurpose(value:unknown):value is "RESPECT_HANDSHAKE"|"REFUSED_HANDSHAKE"{
+ return value==="RESPECT_HANDSHAKE"||value==="REFUSED_HANDSHAKE";
+}
+export function isReturnPurpose(value:unknown):value is "SURPRISE_RETURN"{
+ return value==="SURPRISE_RETURN";
+}
+export function isMysteryAttackPurpose(value:unknown):value is "MYSTERY_ATTACK"{
+ return value==="MYSTERY_ATTACK";
+}
+export function isRevealAttackerPurpose(value:unknown):value is "REVEAL_ATTACKER"{
+ return value==="REVEAL_ATTACKER";
+}
+export function isAuthorityMatchPurpose(value:unknown):value is "AUTHORITY_MAKES_MATCH"{
+ return value==="AUTHORITY_MAKES_MATCH";
+}
+export function returnCandidateIds(kind:SegmentKind,actorIds:readonly string[]):readonly string[]{
+ return kind==="RESCUE"?(actorIds[1]?[actorIds[1]]:[]):actorIds;
+}
+export function needsSourceBout(kind:unknown,purpose:unknown):boolean{
+ return kind==="POST_MATCH_ASSAULT"||isHandshakePurpose(purpose);
 }

@@ -282,9 +282,9 @@ for(const width of [320,390]){
   await expect(page.locator(".ppw-manager-snapshot-fact").first()).toBeVisible();
   await expect(page.locator(".ppw-manager-snapshot-fact").first()).toContainText("4.50★");
   await expect(page.getByRole("button",{name:"Meet the press"})).toHaveCount(0);
-  await page.getByText("Crew and Gorilla notes",{exact:true}).click();
-  await expect(page.getByRole("heading",{name:"Alex Stone · Road Agent"})).toBeVisible();
-  await expect(page.locator(".ppw-post-show-road-agent")).toHaveCount(1);
+  // The Right Hand speaks for the office: no separate Road Agent or crew drawer.
+  await expect(page.getByText("Crew and Gorilla notes",{exact:true})).toHaveCount(0);
+  await expect(page.locator(".ppw-post-show-road-agent")).toHaveCount(0);
   await expect(page.locator(".ppw-results-analysis")).toHaveCount(0);
   
   await expect(page.locator(".ppw-flow-track")).toHaveCount(2);
@@ -385,7 +385,7 @@ for(const width of [320,390]){
   await expect(page.locator(".ppw-next-show-actions button")).toHaveCount(3);
   await expect(page.getByRole("button",{name:"Open wrestler dossier"})).toHaveCount(0);
   await expect(page.getByText(/Kenny Omega.*(first defence|challenger|someone worth beating)|(first defence|challenger).*Kenny Omega/)).toBeVisible();
-  await expect(page.locator(".ppw-post-show-road-agent")).toHaveCount(1);
+  await expect(page.locator(".ppw-post-show-road-agent")).toHaveCount(0);
   expect(reads).toBe(1);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth))
    .toBeLessThanOrEqual(1);
@@ -413,9 +413,7 @@ for(const width of [320,390]){
   await expect(page.locator(".ppw-next-show-choice")).toHaveCount(0);
   await expect(page.getByRole("button",{name:"Open show planner"})).toHaveCount(0);
   await expect(page.getByRole("heading",{name:"The night in numbers"})).toBeVisible();
-  await page.getByText("Crew and Gorilla notes",{exact:true}).click();
-  await expect(page.locator(".ppw-post-show-road-agent"))
-   .toContainText("The main event delivered.");
+  await expect(page.locator(".ppw-post-show-road-agent")).toHaveCount(0);
   await expect(page).toHaveURL(/#\/results$/);
  });
 }
@@ -657,12 +655,8 @@ test("post-show evidence links reopen the certified match, without a second resu
  await page.getByRole("button",{name:/Read ringside report/}).click();
  await revealAllOwnedResults(page);
  await page.getByRole("button",{name:"After the Bell"}).click();
- await expect(page.locator(".ppw-road-agent-observation")).toHaveCount(3);
- await expect(page.locator(".ppw-road-agent-observation").first()).toContainText("Medical comes first");
- await expect(page.locator(".ppw-road-agent-observation").nth(1)).toContainText("9 minutes");
- await page.getByText("Crew and Gorilla notes",{exact:true}).click();
- await page.locator(".ppw-road-agent-observation").first()
-  .getByRole("button",{name:"See the moment"}).click();
+ await expect(page.locator(".ppw-road-agent-observation")).toHaveCount(0);
+ await page.locator(".ppw-crowd-flow-point").first().click();
  await expect(page.getByRole("heading",{name:"Full show",exact:true})).toBeVisible();
  await expect(page.locator(".ppw-result-match")).toHaveAttribute("open","");
  expect(reads).toBe(1);

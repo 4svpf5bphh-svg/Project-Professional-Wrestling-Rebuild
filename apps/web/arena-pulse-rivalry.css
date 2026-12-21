@@ -67,3 +67,9 @@
  font-size:15px!important;font-weight:800!important;color:#f1f6fb!important;letter-spacing:0!important}
 #game .ppw-programme-desk .ppw-programme-hero-person .ppw-programme-person-link::after,
 #game .ppw-programme-desk .ppw-programme-hero-person .ppw-programme-person-link::before{display:none!important}
+.ppw-rivalry-rules{margin-block:.6rem;padding:.65rem .8rem;border:1px solid #486172;border-radius:.45rem}
+.ppw-rivalry-rules>summary{cursor:pointer;font-weight:700}
+.ppw-rivalry-rules>p{margin:.5rem 0 0}
+.ppw-rivalry-heat-brief{display:grid;gap:.3rem}
+.ppw-rivalry-heat-brief ul{padding-inline-start:1.2rem;margin:.15rem 0}
+.ppw-rivalry-payoff-status{color:#ffe3a8}

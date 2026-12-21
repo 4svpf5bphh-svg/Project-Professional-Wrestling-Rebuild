@@ -61,7 +61,9 @@ for(const width of [320,390,430,1280]){
   await expect(manager).toContainText("Alex Windsor and Miku Aono");
   await expect(control(page,"Share show card")).toBeVisible();
   await expect(page.getByLabel("The night in numbers")).toBeVisible();
-  await expect(page.getByText("Crew and Gorilla notes",{exact:true})).toBeVisible();
+  await expect(page.getByText("Crew and Gorilla notes",{exact:true})).toHaveCount(0);
+  // The Right Hand hands over the ringside article in the open, not in a drawer.
+  await expect(page.locator(".sd-after .ppw-right-hand-press .ppw-ringside-dispatch")).toBeVisible();
   await expect(page.getByRole("heading",{name:"THE CROWD FLOW",exact:true})).toBeVisible();
   await page.locator(".sd-after").screenshot({path:info.outputPath("after-the-bell.png")});
   await expect.poll(()=>calls.filter(call=>call==="rightHandResults").length).toBe(1);

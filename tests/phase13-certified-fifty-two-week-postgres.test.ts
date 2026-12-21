@@ -7,7 +7,7 @@ import {importOriginalGenesis} from "../src/db/import-original-genesis.js";
 import {originalGenesisFixture} from "./fixtures/original-genesis.js";
 import {lockWorldWeek} from "../src/db/world-lock.js";
 import {driveWorldResolution} from "../src/db/world-resolution-pipeline.js";
-import {readCertifiedAiProgrammeNews} from "../src/db/ai-programme-news.js";
+import {readCertifiedProgrammeNews} from "../src/db/ai-programme-news.js";
 import type {SqlRows} from "../src/db/world-operations.js";
 const url=process.env.PPW_NEON_TEST_URL;
 
@@ -148,7 +148,7 @@ test("eight AI promotions complete a real fifty-two-week World and annual recali
        "Programme news must drive its lookup from one scan of this week's completed shows");
       return [];
      }};
-     await readCertifiedAiProgrammeNews(explain,world,1,week);
+     await readCertifiedProgrammeNews(explain,world,1,week);
     });
    }
    if(f.shows>0){

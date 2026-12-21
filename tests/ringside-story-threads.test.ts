@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import type {CompletedShowView,ShowResultEntry} from "../src/db/show-results-view.js";
 import {verifiedSlotStoryThreads} from "../src/domain/ringside-story-threads.js";
-import {ringsideBrief} from "../src/domain/ringside-editorial.js";
+import {buildVerifiedRingsideFallback,ringsideBrief} from "../src/domain/ringside-editorial.js";
 import type {RingsideMemory} from "../src/db/ringside-continuity.js";
 
 const matchup=(slotId:string,position:number,sideA:string,sideB:string):ShowResultEntry=>({
@@ -37,6 +37,17 @@ const history:RingsideMemory={priorMatches:[
  {when:"Y1 W1",wrestlers:["Samoa Joe","Someone else"],winners:["Someone else"],finish:"CLEAN_PIN",
   sides:[["Samoa Joe"],["Someone else"]]},
  ],programmes:[]};
+test("the factual brief and deterministic report reference the last certified chapter as of the show",()=>{
+ const reported=(weekIndex:number)=>({...show,entries:[{...joe,programmeChapters:[{...chapter,
+  previousChapter:{kind:"SEGMENT" as const,weekIndex,segmentKind:"ATTACK" as const}}]}]});
+ const lastWeek=/The previous chapter was the attack last week/;
+ assert.match(ringsideBrief(reported(54)).slots[0]?.storyThread??"",lastWeek);
+ assert.match(buildVerifiedRingsideFallback(reported(54)).slots[0]?.recap??"",lastWeek);
+ for(const week of [55,56]){
+  assert.doesNotMatch(ringsideBrief(reported(week)).slots[0]?.storyThread??"",/previous chapter/);
+  assert.doesNotMatch(buildVerifiedRingsideFallback(reported(week)).slots[0]?.recap??"",/previous chapter/);
+ }
+});
 test("linked promo and match share a story without pretending the earlier angle caused it",()=>{
  const notes=verifiedSlotStoryThreads(show,history);
  assert.equal(notes.length,4);

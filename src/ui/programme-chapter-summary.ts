@@ -2,7 +2,7 @@
  * Describes only recorded script and official match result, never inferred reactions.
  */
 export interface CertifiedChapter{
- kind:string;weekIndex:number;winnerSide?:"A"|"B"|null;
+ kind:string;weekIndex:number;storyContinued?:boolean;goHome?:boolean;certifiedReturn?:boolean;certifiedReveal?:boolean;winnerSide?:"A"|"B"|null;
  segmentKind?:string|null;sceneLocation?:string|null;
  sceneIntensity?:string|null;sceneVisual?:string|null;
  scenePurpose?:string|null;angleOutcome?:string|null;
@@ -22,9 +22,15 @@ export function describeProgrammeChapter(
    detail:"Story-linked match completed",kind:"MATCH"};
   const result=beat.winnerSide==="A"?sideA+" won":beat.winnerSide==="B"?
    sideB+" won":"Match completed";
-  return {headline:result,detail:"Official rivalry match result",kind:"MATCH"};
+  return {headline:result,detail:beat.storyContinued?"The rivalry is far from over.":
+   "Official rivalry match result",kind:"MATCH"};
  }
- const type=words(beat.segmentKind??"On-screen angle");
+ const type=beat.goHome?"Go-home face-off":beat.certifiedReveal?"Mystery attacker revealed":
+  beat.scenePurpose==="MYSTERY_ATTACK"?"Mystery attack":
+  beat.scenePurpose==="AUTHORITY_MAKES_MATCH"?"Authority makes the match":
+  beat.certifiedReturn?"Return appearance":
+  beat.scenePurpose==="REFUSED_HANDSHAKE"?"Handshake refused":
+  beat.scenePurpose==="RESPECT_HANDSHAKE"?"Respect after the bell":words(beat.segmentKind??"On-screen angle");
  const parts:string[]=[];
  if(beat.sceneLocation)parts.push("at "+words(beat.sceneLocation));
  if(beat.sceneIntensity&&["ATTACK","POST_MATCH_ASSAULT"].includes(beat.segmentKind??""))

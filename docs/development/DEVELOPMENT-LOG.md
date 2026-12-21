@@ -1,3 +1,109 @@
+## MPR14 PR #216 review fixes
+
+Results, Ringside, Reaction Wire, Hot Tag and AI programme news use only the aired cast before a certified mystery reveal. Reopening a pre-reveal chapter keeps its private pairing hidden. Anonymous appearances give their performer no popularity, crowd following or merchandise attribution. World Lock rejects ordinary appearances by wrestlers under active Loser Leaves Town exile in the promotion that exiled them. Signed coverage checks the reveal order on the card and merchandise at settlement. The 20-week mixed season passed again. [Handover and test evidence](multiplayer-start/MPR14-HANDOVER.md#test-results)
+
+## MPR14 M5 integration proof
+
+The 20-week mixed World aired all 22 Blueprints and exercised the new match stakes and scenes. The signed Chromium journey ran at 320, 390 and 430 px. The run caught a weekly certification failure after a career match and missing broadcast copy for a verified early exile return. Both are covered by the final regressions. The hosted WebKit job pins Ubuntu 24.04 after the Ubuntu 26.04 image’s Microsoft APT feed returned 403. See the [handover](multiplayer-start/MPR14-HANDOVER.md#m5-booking-sweep) and [owner playtest](multiplayer-start/mpr14/OWNER-PLAYTEST.md).
+
+## MPR14 M4 rivalry load and wrestler stakes
+
+The Rivalry Desk and selected Right Hand advise a lighter schedule when four or more rivalries are active. Crowded cards carry a small overall crowd penalty. Contracted wrestlers react to hot and sustained cold rivalries in weekly morale, and the decisive winner of a payoff can earn the existing finale momentum award. The PR #215 save upgrade rehearsal passed through migration 0271.
+
+## MPR14 M3.9 story Blueprints
+
+The Return, Mystery Attacker, Number One Contender, Loser Leaves Town, Last Stand and Respect Earned now appear in the Rivalry Desk and Booking Room. The signed fixture saves and reopens all 105 beats. See the [MPR14 handover](multiplayer-start/MPR14-HANDOVER.md#test-results).
+
+## MPR14 promo catalogue and unmasking corrections
+
+The legacy angle catalogue now covers both new promo purposes. A Mask vs Mask loss records the permanent unmasking while preserving the wrestler’s gimmick and portable persona. The signed test verifies both records for a masked monster and rejects rebooking them in Mask vs Mask.
+
+## MPR14 Higher Stakes — 21 December 2026
+
+One-on-one singles matches can now carry `matchStakes` (`LOSER_LEAVES_TOWN`, `CAREER_ON_THE_LINE`, `MASK_VS_MASK`, `HAIR_VS_HAIR`) with migration `0271_rivalry_higher_stakes.sql` (`ppw_rivalry_exiles` and `ppw_wrestler_stake_outcomes`). Signed card validation enforces exclusive-contract, loan/guest, multiplayer other-human protection, uncontested-title, veteran-only + explicit confirmation (Career on the Line), and masked-only (Mask vs Mask) guards inside the existing contract query. Canonical settlement enforces 12-week promotion exile (blocking normal matches/angles while permitting `SURPRISE_RETURN` with a `-4` early-return crowd penalty), permanent in-ring retirement + staff-alumni eligibility, permanent unmasking, and presentation-only hair loss, reaching Results, Ringside commentary, Reaction Wire, Hot Tag, World News and the Booking Room. Head Booker and autonomous AI cards exclude actively exiled wrestlers. See the [MPR14 handover](multiplayer-start/MPR14-HANDOVER.md#test-results).
+
+## MPR14 Number One Contender — 21 December 2026
+
+Individual non-title matches (Singles, Triple Threat, Fatal Four-Way and Battle Royal) can now carry `contenderStakes` for an active, non-vacant singles championship (4 or 8 week window), validated against champion exclusion, division eligibility and existing open commitments. Migration `0270_rivalry_contender_commitments.sql` extends `ppw_story_commitments` with `NUMBER_ONE_CONTENDER` (nullable `programme_id` so standalone and rivalry eliminators both settle). Decisive winners earn a certified title-shot commitment honoured by the Head Booker, Backstage Promise Book, Career Episodes, Rivalry Desk, Show Results, Ringside commentary, Reaction Wire, Hot Tag and World News. See the [MPR14 handover](multiplayer-start/MPR14-HANDOVER.md#test-results).
+
+## MPR14 Authority Makes the Match — 21 December 2026
+
+Promo, Confrontation, Interruption and Contract Signing scenes can now use `AUTHORITY_MAKES_MATCH` (`"Authority makes the match"`). Canonical evaluation reads the active promotion owner's display name from `ppw_promotion_controls` + `ppw_player_profiles` inside the existing people query (zero extra SQL round trips, falling back to `"Management"` without inventing a commissioner), links the ruling to a later bout on the same card via `broadcast-stakes.ts`, adds modest heat-scaled crowd pop and +2 rivalry impact, and propagates through Results, Ringside commentary, Reaction Wire, Hot Tag, World News and the Rivalry Desk. No migration required. See the [MPR14 handover](multiplayer-start/MPR14-HANDOVER.md#test-results).
+
+## MPR14 Mystery Attacker + Reveal — 21 December 2026
+
+Attack and Post-Match Assault scenes can now stage a Mystery Attack (`MYSTERY_ATTACK`), storing the real attacker privately via migration 0269 (`ppw_rivalry_mystery_attacks`) and masking their identity across Results, Ringside commentary, Reaction Wire, Hot Tag (voiced by the victim), Post-Show Voice, World News and programme news. Confrontation, Promo, Attack and Interruption scenes can now stage a Reveal (`REVEAL_ATTACKER`), settling the open mystery attack and awarding extra crowd pop (+3 to +6) and rivalry impact (+4 to +8) when the attacker is a meaningful ally, stablemate, rival or champion. See the [MPR14 handover](multiplayer-start/MPR14-HANDOVER.md#test-results).
+
+## MPR14 The Return — 21 December 2026
+
+Interruption, Attack and Rescue scenes can now stage a return (`SURPRISE_RETURN`). Canonical resolution certifies the returning performer from promotion-scoped physical appearance history (4+ weeks away) or an unreturned cleared injury without extra SQL round trips, awards a modest +2 to +6 return pop, preserves medical holds, and keeps ordinary appearances playable when expected absences change. Certified returns reach Results, Ringside, Reaction Wire, Hot Tag, World News and the Rivalry Desk. See the [MPR14 handover](multiplayer-start/MPR14-HANDOVER.md#test-results).
+
+## MPR14 go-home face-offs — 21 December 2026
+
+A confrontation or signing on the last booked regular show before a premium payoff earns go-home credit when both sides feature. Migration 0268 retains the fact for Results, Ringside and the Rivalry Desk. See the [MPR14 handover](multiplayer-start/MPR14-HANDOVER.md#test-results).
+
+## MPR14 post-match handshakes — 21 December 2026
+
+A Celebration can stage an accepted handshake and a Confrontation can record a refused offer. The Booking Room validates both against a real earlier bout, and public reaction uses the certified decision. Respect, Generations and Mentor can credit those scenes. See the [MPR14 handover](multiplayer-start/MPR14-HANDOVER.md#test-results).
+
+## MPR14 Blueprint branching — 21 December 2026
+
+Once a named story has aired a Build beat, its booker can switch Blueprints without losing rivalry heat or chapters. The Rivalry Desk shows the switch in the current control tenure’s history. Migration 0267 carries the branch history. See the [MPR14 handover](multiplayer-start/MPR14-HANDOVER.md#test-results).
+
+## MPR14 M2 gate — 21 December 2026
+
+The autonomous and delegated planners use supported Blueprint acts and certified match intent, with eligible alternatives for different cast formats. The 13-week seed 31 simulation certified 110 shows and 561 matches with zero provider calls. The M2 browser gate passed 15 Chromium journeys. See the [MPR14 handover](multiplayer-start/MPR14-HANDOVER.md#test-results).
+
+## MPR14 payoff aftermath — 21 December 2026
+
+The completed rivalry dossier offers an aftermath scene, time away, a title path, a new challenger and a rematch. The existing creation form can prefill a follow-up and link it to the certified ending through migration 0266. See the [MPR14 handover](multiplayer-start/MPR14-HANDOVER.md#test-results).
+
+## MPR14 scene fit — 21 December 2026
+
+The Booking Room gives a short fit assessment for the scene’s setting, intensity and purpose. The score uses the Blueprint, the lead wrestler and the rivalry heat and is capped at six crowd points in either direction. See the [MPR14 handover](multiplayer-start/MPR14-HANDOVER.md#test-results).
+
+## MPR14 story matches — 21 December 2026
+
+A linked match can keep the rivalry going through a certified disputed finish. These chapters cannot serve as the booked payoff, and repeated continuations between the same pair share a repetition signature. Migration 0265 records the progression for Results, Ringside and the Rivalry Desk. See the [MPR14 handover](multiplayer-start/MPR14-HANDOVER.md#test-results).
+
+## MPR14 blueprint beat credit — 21 December 2026
+
+World resolution awards full impact to in-order beats and reduced impact to out-of-order beats. A payoff needs a certified Build beat to earn Blueprint credit. The signed completed-show read projects the award with the existing rivalry context. Migration 0264 retains historical reward rows. See the [MPR14 handover](multiplayer-start/MPR14-HANDOVER.md#test-results).
+
+## MPR14 blueprint acts — 21 December 2026
+
+The 16 existing blueprints now have Setup, Build, optional Twist and Payoff acts, recommended durations and eligible finales. All 48 existing beat IDs were retained. The shared Booking Room starter and the saved-card and certified-history projections now handle match beats. The Rivalry Desk now groups the plan by act and shows which beats have aired, are booked or can be booked next. Twelve mobile Chromium journeys passed, including a prefilled match from each entry point. See the [MPR14 handover](multiplayer-start/MPR14-HANDOVER.md#test-results).
+
+## MPR14 rivalry system kickoff — 21 December 2026
+
+Started from the PR #215 merge `3d3fd8cd`. Mapped the shared catalogue, Booking Room, signed card validation, scoring, consequences, public outputs, AI and saved data. The [handover](multiplayer-start/MPR14-HANDOVER.md) records prerequisites for M0 fixtures and the 98 passing targeted baseline tests.
+
+The first M0 catalogue checks exercise all 17 angle kinds and their scene options through Booking Room readiness, server payload validation, crowd scoring and results copy. The runtime segment kind list now defines the TypeScript union, and scene label coverage is enforced by TypeScript. The targeted suite passed 116 tests.
+
+The stipulation and payoff checkpoint adds 23 catalogue tests. All 16 stipulations survive Booking Room save and reload and reach finite scoring and results copy. All seven payoff types test eligibility and certification for the appropriate slot and outcome. Fixed a reload error for Faction War by sharing the large-team stipulation format between booking and restoration. The targeted unit suite passed 169 tests.
+
+Both Blueprint routes into the Booking Room now prefill the scene and the eligible story cast. The booker supplies missing rescue participants and chooses the faction and scripted decision for faction beats. All 48 existing beats passed the catalogue checks and saved and reopened through the authenticated card API on disposable PostgreSQL.
+
+The match intent checkpoint exercises all eight intents across the nine Booking Room formats. The editor, booking validation and scorers use one runtime list. Older singles cards with a null intent now score as Competitive, and review copy has an exhaustive line pool for each current intent. The targeted unit suite passed 195 tests.
+
+The public reaction checkpoint runs the existing catalogue through Ringside, the show Reaction Wire, Hot Tag and World News. It checks publication eligibility and exact show-slot attribution. Fixes credit the rescuer and verified champion, keep mentioned wrestlers off screen, preserve refused and interrupted outcomes, and report cage submissions, battle royals and undecided finishes accurately. The targeted unit suite passed 301 tests. See the [handover](multiplayer-start/MPR14-HANDOVER.md#test-results).
+
+The AI booking checkpoint covers the nine AI-started blueprints, supported angle and match options, contracted cast and payoff eligibility. Autonomous slots now pass canonical payload and card-order checks before the batch insert. Creative tag payoffs respect reserved PPV pairings and the appearance budget. The [handover](multiplayer-start/MPR14-HANDOVER.md#ai-booking-and-human-only-options) records the choices that require a manager.
+
+Angle default locations, payoff choices and Ringside stipulation guidance now require entries for every source value. Faction War gets its own commentary guidance tied to the certified elimination order.
+
+One authenticated Booking Room card containing all 17 existing angle kinds passed save, reopen and canonical certification in disposable PostgreSQL. The fixture checks the source bout, faction memberships and title vacancy. This completes M0.
+
+Rivalry heat now uses one threshold table for the desk, staff advice, audience scoring and the payoff gate. The match and angle payoff gate keeps 53 as its heat requirement.
+
+The Rivalry Desk and Booking Room now show player-facing pitches for all 48 original beats. Every existing blueprint has a public broadcast label that preserves the booker's private intentions.
+
+The Rivalry Desk now explains heat movement with the latest aired chapter, familiarity and elapsed weeks. Its payoff status uses the same earned-build check as settlement. The desk also offers a short rules sheet and a fan pulse based on published activity.
+
+World News now covers certified human rivalry chapters alongside AI stories in the existing six-place programme budget. Opening chapters, turns, return previews, quieter weeks and settled payoffs draw on public show evidence.
+
+Wire and Hot Tag share 30 rivalry reaction lines for delivered angles across anticipation, fatigue, shock, payoff and sympathy. Ringside recalls the last certified chapter from an earlier week in both the factual brief and the offline report. The completed-show projection stays within its existing five reads. This completes M1.
+
 ## MPR13.2 Home, contracts and rivalry polish — 21 December 2026
 
 Owner iPhone feedback. Removed the other adviser's second opinion so only the chosen Right Hand speaks. The Booker's Challenge left Home and is now offered per show as a Booking Room pop-up (accept pins it, decline leaves a chip); judging and KP unchanged. Contract renewals now lead with handing the deal to the Talent Manager via four approach cards, then negotiating yourself, then Do not renew; the duplicate same-terms button is gone when a manager exists. Rivalry page redesigned: compact rivalry rows, tale-of-the-tape strip, Up next card, folded story direction, fewer repeated disclaimers. Full Chromium suite green. [Brief](multiplayer-start/MPR13-2-HOME-CONTRACTS-RIVALRY.md).

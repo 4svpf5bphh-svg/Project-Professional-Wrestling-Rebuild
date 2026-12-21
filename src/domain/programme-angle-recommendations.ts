@@ -3,6 +3,7 @@
  * Both Programme Desk and the actual card editor use these same choices.
  * No new Neon reads, AI calls, or other persistent state.
  */
+import {PROGRAMME_HEAT_BANDS} from "./programme-signals.js";
 import type {SegmentKind} from "../simulation/legacy/show-segments.js";
 import type {StoryFollowUp} from "./programme-story-follow-up.js";
 import type {AngleScene} from "./angle-scene.js";
@@ -11,7 +12,7 @@ export interface ProgrammeAngleContext{
  programmeFormat?:"RIVALRY"|"SOLO"|"RELATIONSHIP"|"FACTION";
  heat:number|null;repetition:number;activityCount?:number;segmentCount?:number;
  programmeId?:string;championshipId?:string|null;
- recentActivity?:readonly {kind:string;showId?:string;slotId?:string}[];
+ recentActivity?:readonly {kind:string;showId?:string;slotId?:string;scenePurpose?:string|null}[];
  lastChapter?:{kind:string;segmentKind:string|null;
   sceneLocation?:string|null;scenePurpose?:string|null}|null;
  creativeIntent?:{followUp?:StoryFollowUp}|null;
@@ -180,14 +181,14 @@ function rawProgrammeAngles(p:ProgrammeAngleContext):readonly ProgrammeAngleIdea
    idea("CHALLENGE","Raise the stakes","Give the next meeting a clear purpose, rather than repeating an ordinary bout.")
   ];
  }
- if((p.heat??0)>=75){
+ if((p.heat??0)>=PROGRAMME_HEAT_BANDS.mustSee){
   return [
    idea("CONTRACT_SIGNING","Build to the big match","Audience interest is high. Establish the terms of a major confrontation.",7),
    idea("CHALLENGE","Make it official","Turn the rivalry's momentum into a clear demand for the next match."),
    idea("VIDEO_PACKAGE","Recap the road here","Use past certified chapters to make the eventual payoff feel earned.",3)
   ];
  }
- if((p.heat??0)<35){
+ if((p.heat??0)<PROGRAMME_HEAT_BANDS.building){
   return [
    idea("INTERVIEW","Give the issue a voice","Show why the wrestlers care before pushing another match.",6),
    idea("CONFRONTATION","Establish the conflict","Put the two sides face to face and choose how they leave the scene."),
@@ -209,6 +210,12 @@ function rawProgrammeAngles(p:ProgrammeAngleContext):readonly ProgrammeAngleIdea
  * lead suggestion. A rematch/retaliation promise still uses its own choices.
  */
 export function recommendProgrammeAngles(p:ProgrammeAngleContext):readonly ProgrammeAngleIdea[]{
+ if((p.lastChapter?.scenePurpose??p.recentActivity?.[0]?.scenePurpose)==="REFUSED_HANDSHAKE")
+  return [
+   idea("TURN","Show where they stand","The refused handshake earned a response. Choose whether it changes their allegiance."),
+   idea("INTERVIEW","Explain the refusal","Let the wrestler say why the offer was turned down."),
+   idea("CHALLENGE","Ask for another match","Give the rivals a date to settle what the handshake left open."),
+  ];
  const ideas=p.programmeFormat&&p.programmeFormat!=="RIVALRY"?
   nonRivalProgrammeAngles(p):rawProgrammeAngles(p);
  const previous=p.lastChapter;

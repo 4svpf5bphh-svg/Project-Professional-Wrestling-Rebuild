@@ -662,6 +662,12 @@
  border-radius:12px;background:linear-gradient(125deg,#202b4a,#302641)}
 .ppw-programme-next-beats h4{font:850 14px/1.35 system-ui;margin:0;color:#fff1d4}
 .ppw-programme-next-beats p{font-size:11px;line-height:1.4;margin:0}
+.ppw-programme-act{display:grid;gap:6px;min-width:0;padding-top:8px;
+ border-top:1px solid #647692}
+.ppw-programme-act h5{font:800 13px/1.35 system-ui;margin:0;color:#fff1d4}
+.ppw-story-beat-timing{color:#d9e2f5}
+.ppw-programme-next-beats .ppw-programme-beat-action[data-beat-next=true]{border-color:#efc381}
+.ppw-programme-beat-cta{justify-self:start;color:#ffdfa7;font:750 11px/1.3 system-ui}
 .ppw-programme-next-beats .ppw-programme-beat-action{display:grid;
  grid-template-columns:minmax(0,1fr);gap:4px;width:100%;min-height:52px;
  text-align:left;white-space:normal;overflow-wrap:anywhere;
@@ -728,3 +734,7 @@
 .ppw-programme-story-follow-up small{line-height:1.45;color:#cbdfec}
 .ppw-programme-story-cue{padding:10px 12px;border-left:3px solid #d7ba7d;
  border-radius:4px;background:rgba(29,51,72,.6);line-height:1.5}
+
+.ppw-programme-aftermath{display:grid;gap:8px;min-width:0}
+.ppw-programme-aftermath h3,.ppw-programme-aftermath p{margin:0}
+.ppw-programme-aftermath .ppw-programme-action{justify-self:start}

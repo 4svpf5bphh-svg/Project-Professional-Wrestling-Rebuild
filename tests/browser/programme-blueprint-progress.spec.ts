@@ -1,6 +1,6 @@
 import {test,expect} from "@playwright/test";
 
-for(const width of [320,390]){
+for(const width of [320,390,430]){
  test("certified and booked Story Blueprint beats guide real actions at "+width+"px",async({page})=>{
   await page.setViewportSize({width,height:844});
   const session={worldId:"world",playerId:"booker",csrfToken:"csrf",
@@ -23,14 +23,16 @@ for(const width of [320,390]){
    creativeIntent:{blueprintId:"SLOW_BURN_VILLAIN",
     motivation:"Feels overlooked",audienceGoal:"Unease",destination:"PPV"},
    blueprintProgress:{blueprintId:"SLOW_BURN_VILLAIN",
-    played:1,booked:1,available:1,suggestedBeatId:"turn",
+    played:1,booked:1,available:3,suggestedBeatId:"put-them-under-pressure",
     beats:[
      {beatId:"resent",status:"PLAYED",playedWeekIndex:4,crowdResponse:73,bookedAt:null},
      {beatId:"line",status:"BOOKED",playedWeekIndex:null,crowdResponse:null,
       bookedAt:{draftId:"future-show",slotId:"interrupt",
        year:1,week:7,showName:"Ascension",submitted:false}},
+     {beatId:"put-them-under-pressure",status:"AVAILABLE",playedWeekIndex:null,crowdResponse:null,bookedAt:null},
      {beatId:"turn",status:"AVAILABLE",playedWeekIndex:null,crowdResponse:null,
-      bookedAt:null}]}
+      bookedAt:null},
+     {beatId:"answer-for-it",status:"AVAILABLE",playedWeekIndex:null,crowdResponse:null,bookedAt:null}]}
   };
   const planner={worldName:"Genesis",promotionName:"CWA",year:1,week:6,
    canEdit:true,worldRevision:8,homeMarketId:"home",venues:[],
@@ -53,7 +55,9 @@ for(const width of [320,390]){
    const p=r.request().postDataJSON() as {method:string;showId?:string};
    calls.push(p.method);
    if(p.method==="programmes")return r.fulfill({json:{
-    year:1,week:6,worldRevision:8,canEdit:true,programmes:[programme],
+    year:1,week:6,worldRevision:8,canEdit:true,programmes:width===430?
+     [programme,...Array.from({length:3},(_,i)=>({...programme,programmeId:"other-"+i,
+      sideA:[{kind:"PERSON",refId:"other-"+i,name:"Other wrestler "+i}]}))]:[programme],
     people:[],teams:[],championships:[]}});
    if(p.method==="planner")return r.fulfill({json:planner});
    if(p.method==="load"){
@@ -67,19 +71,29 @@ for(const width of [320,390]){
    throw Error("Reviewing a booked Blueprint must not invoke "+p.method);
   });
   await page.goto("/#/programmes");
-  await page.getByRole("button",{name:"Plan",exact:true}).click();
+  if(width===430){
+   await expect(page.getByText("Your rivalries are sharing a crowded schedule.",{exact:false})).toBeVisible();
+   if(process.env.PPW_MPR14_EVIDENCE)
+    await page.screenshot({path:process.env.PPW_MPR14_EVIDENCE+"/rivalry-load-430.png",animations:"disabled"});
+  }
+  await page.getByRole("button",{name:"Plan",exact:true}).first().click();
   const beats=page.locator(".ppw-programme-next-beats");
-  await expect(beats).toContainText("1 performed · 1 booked · 1 still to explore");
+  await expect(beats).toContainText("1 performed · 1 booked · 3 still to explore");
   const performed=beats.locator('[data-beat-id="resent"]');
   const booked=beats.locator('[data-beat-id="line"]');
-  const available=beats.locator('[data-beat-id="turn"]');
+  const available=beats.locator('[data-beat-id="put-them-under-pressure"]');
   await expect(performed).toHaveAttribute("data-beat-status","played");
   await expect(performed).toContainText("Performed Y1 W5 · Crowd 73/100");
   await expect(booked).toHaveAttribute("data-beat-status","booked");
   await expect(booked).toContainText("Draft · Ascension · Y1 W7");
   await expect(available).toHaveAttribute("data-beat-status","available");
-  await expect(available).toContainText("SUGGESTED NEXT");
+  await expect(available).toHaveAttribute("data-beat-next","true");
+  await expect(available).toContainText("Book it");
+  await expect(beats.locator("[data-blueprint-act]")).toHaveCount(4);
+  await expect(beats.locator('[data-blueprint-act="payoff"]')).toContainText("Final confrontation");
   expect(calls).toEqual(["programmes"]);
+  if(process.env.PPW_MPR14_EVIDENCE)
+   await page.screenshot({path:process.env.PPW_MPR14_EVIDENCE+"/rivalry-desk-"+width+".png",animations:"disabled"});
   await booked.click();
   await expect(page).toHaveURL(/#\/card$/);
   await expect.poll(()=>openedDraftId,{

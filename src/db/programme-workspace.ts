@@ -1,6 +1,7 @@
 import {storyRecordSql} from "./story-commitments.js";
 import type {StoryRecord} from "../domain/story-commitment.js";
-import {rightHandColumn,rightHandView,type RightHandRow} from "./right-hand.js";
+import {rivalryLoadAdvice} from "../domain/right-hand.js";
+import {rightHandColumn,rightHandBrief,type RightHandRow} from "./right-hand.js";
 import {weekDateRangeSql} from "./week-date-sql.js";
 /** Canonical programme lifecycle from the original PPW, adapted to row-scoped
  * Neon access. A programme belongs to one promotion, not the whole roster.
@@ -10,6 +11,7 @@ import {applyWorldCommand} from "./world-commands.js";
 import {withSqlClient} from "./postgres.js";
 import type {TransactionPool} from "./transaction.js";
 import type {SqlRows} from "./world-operations.js";
+import {earnedProgrammeBuildSql} from "./programme-build-sql.js";
 import {programmeIdentity,validateProgrammeSides,type ProgrammeRef,
  type ProgrammeSides,type ProgrammeFormat}
  from "../domain/programme-lifecycle.js";
@@ -17,7 +19,8 @@ import {eligibleProgrammePayoffs,PROGRAMME_PAYOFFS,type ProgrammePayoff}
  from "../domain/programme-finales.js";
 import {parseProgrammeCreativeIntent,type ProgrammeCreativeIntent}
  from "../domain/programme-creative-intent.js";
-import {STORY_BLUEPRINTS} from "../domain/story-blueprints.js";
+import {STORY_BLUEPRINTS,storyBlueprint} from "../domain/story-blueprints.js";
+import {blueprintBeatSpecs,blueprintMatchStakesSql,blueprintSlotMatchesSql} from "./programme-blueprint-sql.js";
 import {factionWarTensionWeeks} from "../domain/faction-development.js";
 import {recentFactionEvidenceSql} from "./faction-development.js";
 import {readProgrammeBlueprintProgress}
@@ -26,7 +29,7 @@ export type {ProgrammePayoff} from "../domain/programme-finales.js";
 type Scope={worldId:string;promotionId:string;playerId:string};
 export type ProgrammeCommandInput=Scope&{requestId:string;expectedRevision:number};
 export type StartProgrammeInput=ProgrammeCommandInput&ProgrammeSides&{
- programmeFormat?:ProgrammeFormat;championshipId?:string|null;factionStableId?:string;civilWar?:boolean};
+ programmeFormat?:ProgrammeFormat;championshipId?:string|null;factionStableId?:string;civilWar?:boolean;followUpTo?:string};
 export type EndProgrammeInput=ProgrammeCommandInput&{programmeId:string};
 export type ProgrammeFinaleInput=ProgrammeCommandInput&{programmeId:string;
  showId:string|null;slotId:string|null;payoff:ProgrammePayoff|null};
@@ -36,13 +39,13 @@ export type ProgrammeDirectionChoice="PURSUE_REMATCH"|"PLAN_RETALIATION"|"LET_ST
 export type ProgrammeDirectionInput=ProgrammeCommandInput&{
  programmeId:string;showId:string;slotId:string;choice:ProgrammeDirectionChoice;
 };
-type Auth={year:number;week:number;revision:string|number;phase:string;booking_open:boolean;right_hand?:RightHandRow|null};
+type Auth={year:number;week:number;revision:string|number;phase:string;booking_open:boolean;tenure_id:string;right_hand?:RightHandRow|null};
 const valid=(v:unknown):v is string=>typeof v==="string"&&v.trim().length>0&&v.length<=200;
 async function assertPromotion(tx:SqlRows,scope:Scope,includeAssistant=false):Promise<Auth>{
  if(![scope.worldId,scope.playerId,scope.promotionId].every(valid))
   throw new Error("Invalid programme identity");
  const auth=await tx.query<Auth>([
-  "SELECT w.year,w.week,w.revision,w.phase,",
+  "SELECT w.year,w.week,w.revision,w.phase,c.tenure_id,",
   ...(includeAssistant?[`${rightHandColumn("w","p.promotion_id","$2","'PROGRAMME'")},`]:[]),
   "(w.phase='OPEN' AND w.next_lock_at>clock_timestamp()) AS booking_open",
   "FROM ppw_worlds w JOIN ppw_promotion_controls c ON c.world_id=w.world_id",
@@ -58,10 +61,11 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
  return withSqlClient(pool,async tx=>{
   const auth=await assertPromotion(tx,scope,true),currentWeek=(auth.year-1)*52+auth.week-1;
   const rows=await tx.query<{story:StoryRecord|null;programme_id:string;status:string;
-    programme_format:ProgrammeFormat;heat:number|null;
+    programme_format:ProgrammeFormat;heat:number|null;payoff_build:{match:boolean;angle:boolean}|null;
    repetition:number;activity_count:number;match_count:number;segment_count:number;
    side_a_wins:number;side_b_wins:number;draws:number;
-   championship_id:string|null;creative_intent:unknown;started_week_index:number|null;
+   blueprint_changes:{fromBlueprintId:string;toBlueprintId:string;weekIndex:number}[]|null;
+   championship_id:string|null;creative_intent:unknown;started_week_index:number|null;follow_up_to_programme_id:string|null;
    ended_week_index:number|null;direction_choice:ProgrammeDirectionChoice|null;
    direction_show_id:string|null;direction_slot_id:string|null;
    direction_week_index:number|null;
@@ -72,10 +76,16 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
    wrestler_changes:{personId:string;name:string;beforePopularity:number|null;
     beforeMomentum:number|null;afterPopularity:number|null;afterMomentum:number|null}[]}>([
    "SELECT programme.programme_id,programme.status,programme.programme_format,programme.heat,programme.repetition,programme.championship_id,programme.creative_intent,",
+   `CASE WHEN programme.status='ACTIVE' THEN jsonb_build_object(
+    'match',${earnedProgrammeBuildSql("programme","$3-1","MATCH")},
+    'angle',${earnedProgrammeBuildSql("programme","$3-1","SEGMENT")}) END AS payoff_build,`,
    `(SELECT ${storyRecordSql} FROM ppw_story_commitments a JOIN ppw_people challenger USING(world_id,person_id)
      WHERE a.world_id=programme.world_id AND a.promotion_id=programme.promotion_id
-      AND a.programme_id=programme.programme_id ORDER BY a.made DESC LIMIT 1) AS story,`,
-   "started_week_index,ended_week_index,activity_count,match_count,",
+      AND (a.programme_id=programme.programme_id
+       OR (a.programme_id IS NULL AND programme.championship_id IS NOT NULL
+        AND a.championship_id=programme.championship_id AND a.status='PROMISED'))
+     ORDER BY (a.programme_id IS NOT NULL) DESC,a.made DESC LIMIT 1) AS story,`,
+   "started_week_index,ended_week_index,activity_count,match_count,programme.follow_up_to_programme_id,",
    "segment_count,side_a_wins,side_b_wins,draws,",
    "direction.choice AS direction_choice,direction.show_id AS direction_show_id,",
    "direction.slot_id AS direction_slot_id,direction.chosen_week_index AS direction_week_index,",
@@ -96,7 +106,12 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
    "AND person.person_id=base.person_id",
    "WHERE base.world_id=programme.world_id",
    "AND base.promotion_id=programme.promotion_id",
-   "AND base.programme_id=programme.programme_id),'[]'::jsonb) AS wrestler_changes",
+   "AND base.programme_id=programme.programme_id),'[]'::jsonb) AS wrestler_changes,",
+   "(SELECT jsonb_agg(jsonb_build_object('fromBlueprintId',prior.from_blueprint_id,",
+   "'toBlueprintId',prior.to_blueprint_id,'weekIndex',prior.week_index) ORDER BY prior.world_revision DESC)",
+   "FROM (SELECT from_blueprint_id,to_blueprint_id,week_index,world_revision FROM ppw_programme_blueprint_changes",
+   "WHERE (world_id,promotion_id,programme_id)=(programme.world_id,programme.promotion_id,programme.programme_id)",
+   "AND tenure_id=$4 ORDER BY world_revision DESC LIMIT 8) prior) AS blueprint_changes",
    "FROM ppw_programmes programme",
    "LEFT JOIN LATERAL (SELECT d.choice,d.show_id,d.slot_id,d.chosen_week_index",
    "FROM ppw_programme_postshow_directions d",
@@ -140,7 +155,7 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
    "WHERE programme.world_id=$1 AND programme.promotion_id=$2 AND NOT programme.handover_private",
    "ORDER BY CASE WHEN programme.status='ACTIVE' THEN 0 ELSE 1 END,",
    "programme.started_week_index DESC NULLS LAST,programme.programme_id LIMIT 101"
-  ].join(" "),[scope.worldId,scope.promotionId,currentWeek]);
+  ].join(" "),[scope.worldId,scope.promotionId,currentWeek,auth.tenure_id]);
   if(rows.length>100)throw new Error("Programme capacity exceeded");
   const programmes=rows.map(p=>p.programme_id);
   const refs=programmes.length?await tx.query<{programme_id:string;side:"A"|"B";
@@ -210,13 +225,14 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
   // Both the completed beats and standing terms ride ONE existing bounded
   // workspace statement. No extra SQL read when opening a Programme.
   type Recent={programme_id:string;show_id:string;slot_id:string;
-   kind:string;week_index:number;crowd_response:number;
+   kind:string;week_index:number;crowd_response:number;signature:string;scene_purpose:string|null;
    winner_side:"A"|"B"|null;segment_kind:string|null;scene_location:string|null;
    scene_intensity:string|null;scene_visual:string|null;angle_outcome:string|null;
-   turn_alignment:string|null;stable_decision:string|null};
+   turn_alignment:string|null;stable_decision:string|null;story_continued:boolean;go_home_faceoff:boolean;
+   certified_return?:boolean;certified_reveal?:boolean};
   type Planned={programme_id:string;draft_id:string;slot_id:string;kind:"MATCH"|"SEGMENT";
-   segment_kind:string|null;scene_purpose:string|null;
-   title_match:boolean;stipulation_match:boolean;
+   segment_kind:string|null;scene_purpose:string|null;match_intent:string|null;match_stakes:string|null;
+   title_match:boolean;stipulation_match:boolean;story_intent:string|null;
    year:number;week:number;show_name:string|null;status:"DRAFT"|"SUBMITTED";
    booking_class:"REGULAR"|"PREMIUM"};
   type Finale={programme_id:string;show_id:string;slot_id:string;
@@ -233,8 +249,7 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
    return intent&&intent.blueprintId!=="CUSTOM"?[intent.blueprintId]:[];
   }));
   const beatSpecs=STORY_BLUEPRINTS.filter(b=>selectedBlueprints.has(b.id))
-   .flatMap(b=>b.beats.map(beat=>({blueprint_id:b.id,beat_id:beat.id,
-    segment_kind:beat.kind,scene_purpose:beat.purpose})));
+   .flatMap(blueprintBeatSpecs);
   type BlueprintFact={programme_id:string;beat_id:string;
    week_index:number|null;crowd_response:number|null};
   const combined=programmes.length?await tx.query<{
@@ -243,22 +258,27 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
   }>([
    "SELECT 'ACTIVITY'::text AS source,to_jsonb(activity) AS details FROM (",
    "SELECT recent.programme_id,recent.show_id,recent.slot_id,recent.kind,",
-   "recent.week_index,recent.crowd_response,recent.winner_side,",
+   "recent.week_index,recent.crowd_response,recent.winner_side,recent.signature,recent.story_continued,recent.go_home_faceoff,",
    "CASE WHEN recent.kind='SEGMENT' THEN scene.payload->>'kind' ELSE NULL END AS segment_kind,",
+   "CASE WHEN recent.kind='SEGMENT' THEN scene.payload->'scene'->>'purpose' ELSE NULL END AS scene_purpose,",
    "CASE WHEN recent.kind='SEGMENT' THEN scene.payload->'scene'->>'location' ELSE NULL END AS scene_location,",
    "CASE WHEN recent.kind='SEGMENT' THEN scene.payload->'scene'->>'intensity' ELSE NULL END AS scene_intensity,",
    "CASE WHEN recent.kind='SEGMENT' THEN scene.payload->'scene'->>'visual' ELSE NULL END AS scene_visual,",
    "CASE WHEN recent.kind='SEGMENT' THEN scene.payload->>'outcome' ELSE NULL END AS angle_outcome,",
    "CASE WHEN recent.kind='SEGMENT' THEN scene.payload->>'turnTargetAlignment' ELSE NULL END AS turn_alignment,",
-   "CASE WHEN recent.kind='SEGMENT' THEN scene.payload->>'stableDecision' ELSE NULL END AS stable_decision",
+   "CASE WHEN recent.kind='SEGMENT' THEN scene.payload->>'stableDecision' ELSE NULL END AS stable_decision,",
+   "coalesce(recent.kind='SEGMENT' AND played.story_json ? 'certifiedReturn',false) AS certified_return,",
+   "coalesce(recent.kind='SEGMENT' AND played.story_json ? 'certifiedReveal',false) AS certified_reveal",
    "FROM unnest($3::text[]) AS target(programme_id)",
    "CROSS JOIN LATERAL (SELECT programme_id,show_id,slot_id,kind,",
-   "week_index,crowd_response,winner_side",
+   "week_index,crowd_response,winner_side,signature,story_continued,go_home_faceoff",
    "FROM ppw_programme_resolved_activities",
    "WHERE world_id=$1 AND promotion_id=$2 AND programme_id=target.programme_id",
    "ORDER BY week_index DESC,show_id DESC,slot_id DESC LIMIT 5) recent",
    "LEFT JOIN ppw_card_slots scene ON scene.world_id=$1 AND scene.draft_id=recent.show_id",
    "AND scene.slot_id=recent.slot_id AND scene.kind='SEGMENT'",
+   "LEFT JOIN ppw_completed_show_segments played ON played.world_id=$1 AND played.show_id=recent.show_id",
+   "AND played.slot_id=recent.slot_id AND recent.kind='SEGMENT'",
    "ORDER BY recent.programme_id,recent.week_index DESC,",
    "recent.show_id DESC,recent.slot_id DESC LIMIT 501) activity",
    "UNION ALL",
@@ -273,10 +293,13 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
    "SELECT a.programme_id,a.draft_id,a.slot_id,a.kind,d.year,d.week,",
    "CASE WHEN a.kind='SEGMENT' THEN s.payload->>'kind' ELSE NULL END AS segment_kind,",
    "CASE WHEN a.kind='SEGMENT' THEN s.payload->'scene'->>'purpose' ELSE NULL END AS scene_purpose,",
+   "CASE WHEN a.kind='MATCH' THEN COALESCE(s.payload->>'intent','COMPETITIVE') END AS match_intent,",
+   blueprintMatchStakesSql("s.payload")+" AS match_stakes,",
+   "CASE WHEN a.kind='MATCH' THEN s.payload->>'storyIntent' END AS story_intent,",
    "CASE WHEN a.kind='MATCH' THEN",
    "NULLIF(s.payload->>'championshipId','') IS NOT NULL ELSE false END AS title_match,",
    "CASE WHEN a.kind='MATCH' THEN",
-   "COALESCE(s.payload->>'stipulation','STANDARD')<>'STANDARD'",
+   "(COALESCE(s.payload->>'stipulation','STANDARD')<>'STANDARD' OR s.payload ? 'matchStakes')",
    "ELSE false END AS stipulation_match,",
    "d.show_name,d.status,d.booking_class FROM ppw_programme_match_activities a",
    "JOIN ppw_booking_drafts d ON d.world_id=a.world_id",
@@ -302,23 +325,24 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
    "SELECT p.programme_id,spec.beat_id,seen.week_index,seen.crowd_response",
    "FROM ppw_programmes p",
    "JOIN LATERAL jsonb_to_recordset($5::jsonb) AS spec(",
-   "blueprint_id text,beat_id text,segment_kind text,scene_purpose text)",
+   "blueprint_id text,beat_id text,options jsonb,match_intent text,match_stakes text,payoffs text[])",
    "ON p.creative_intent->>'blueprintId'=spec.blueprint_id",
-   "LEFT JOIN LATERAL (",
+   "JOIN LATERAL (",
    "SELECT a.week_index,a.crowd_response",
    "FROM ppw_programme_resolved_activities a",
-   "JOIN ppw_card_slots scene ON scene.world_id=a.world_id",
-   "AND scene.draft_id=a.show_id AND scene.slot_id=a.slot_id",
-   "AND scene.kind='SEGMENT'",
-   "WHERE a.world_id=$1 AND a.promotion_id=$2",
-   "AND a.programme_id=p.programme_id AND a.kind='SEGMENT'",
-   "AND scene.payload->>'kind'=spec.segment_kind",
-   "AND scene.payload->'scene'->>'purpose'=spec.scene_purpose",
+   "JOIN ppw_card_slots slot ON slot.world_id=a.world_id",
+   "AND slot.draft_id=a.show_id AND slot.slot_id=a.slot_id AND slot.kind=a.kind",
+   "WHERE a.world_id=$1 AND a.promotion_id=$2 AND a.programme_id=p.programme_id",
+   "AND "+blueprintSlotMatchesSql,
+   "AND (spec.payoffs IS NULL OR EXISTS(SELECT 1 FROM ppw_programme_blueprint_rewards reward",
+   "WHERE reward.world_id=a.world_id AND reward.promotion_id=a.promotion_id",
+   "AND reward.programme_id=a.programme_id AND reward.blueprint_id=spec.blueprint_id",
+   "AND reward.beat_id=spec.beat_id AND reward.show_id=a.show_id AND reward.slot_id=a.slot_id))",
    "ORDER BY a.week_index,a.show_id,a.slot_id LIMIT 1",
    ") seen ON true",
    "WHERE p.world_id=$1 AND p.promotion_id=$2",
    "AND p.programme_id=ANY($3::text[])",
-   "ORDER BY p.programme_id,spec.beat_id LIMIT 301) proof"
+   "ORDER BY p.programme_id,spec.beat_id LIMIT 601) proof"
   ].join(" "),[scope.worldId,scope.promotionId,programmes,currentWeek,
    JSON.stringify(beatSpecs)]):[];
   const recent=combined.filter(x=>x.source==="ACTIVITY")
@@ -331,7 +355,7 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
    .map(x=>x.details as Finale);
   const blueprintFacts=combined.filter(x=>x.source==="BLUEPRINT")
    .map(x=>x.details as BlueprintFact);
-  if(blueprintFacts.length>300)throw new Error("Programme blueprint evidence exceeds bound");
+  if(blueprintFacts.length>600)throw new Error("Programme blueprint evidence exceeds bound");
   if(recent.length>500)throw new Error("Programme history view limit exceeded");
   if(agreements.length>300)throw new Error("Too many rivalry agreements");
   if(planned.length>300)throw new Error("Too many planned rivalry chapters");
@@ -347,15 +371,18 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
      teamNames.get(x.ref_id)??historicTeams.get(x.ref_id)??x.ref_id,
    }));
    return {programmeId:p.programme_id,programmeFormat:p.programme_format,
-     status:p.status,heat:p.heat,
+     status:p.status,heat:p.heat,payoffBuild:p.payoff_build,
     repetition:p.repetition,activityCount:p.activity_count,
     matchCount:p.match_count,segmentCount:p.segment_count,
     sideAWins:p.side_a_wins,sideBWins:p.side_b_wins,draws:p.draws,
     championshipId:p.championship_id,
+    ...(p.follow_up_to_programme_id?{followUpTo:p.follow_up_to_programme_id}:{}),
+    ...(p.blueprint_changes?.length?{blueprintChanges:p.blueprint_changes}:{}),
     ...(p.story?{story:p.story}:{}),creativeIntent:parseProgrammeCreativeIntent(p.creative_intent),
     blueprintProgress:(()=>{
      const intent=parseProgrammeCreativeIntent(p.creative_intent);
      const blueprint=STORY_BLUEPRINTS.find(b=>b.id===intent?.blueprintId);
+     const f=finales.find(x=>x.programme_id===p.programme_id);
      return blueprint?readProgrammeBlueprintProgress(blueprint,
       blueprintFacts.filter(x=>x.programme_id===p.programme_id).map(x=>({
        beatId:x.beat_id,weekIndex:x.week_index,crowdResponse:x.crowd_response
@@ -363,6 +390,7 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
       planned.filter(x=>x.programme_id===p.programme_id).map(x=>({
        showId:x.draft_id,slotId:x.slot_id,
        kind:x.kind,segmentKind:x.segment_kind,scenePurpose:x.scene_purpose,
+       matchIntent:x.match_intent,matchStakes:x.match_stakes,payoff:f?.resolved_week_index===null&&f.show_id===x.draft_id&&f.slot_id===x.slot_id?f.payoff:null,
        year:x.year,week:x.week,showName:x.show_name??"Scheduled show",
        status:x.status
       }))):null;
@@ -386,12 +414,16 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
     },
     recentActivity:recent.filter(x=>x.programme_id===p.programme_id)
      .slice(0,5).map(x=>({showId:x.show_id,slotId:x.slot_id,
-      kind:x.kind,weekIndex:x.week_index,crowdResponse:x.crowd_response,
+      kind:x.kind,weekIndex:x.week_index,crowdResponse:x.crowd_response,signature:x.signature,
       winnerSide:x.winner_side??null,segmentKind:x.segment_kind??null,
       sceneLocation:x.scene_location??null,
-      sceneIntensity:x.scene_intensity??null,sceneVisual:x.scene_visual??null,
+      scenePurpose:x.scene_purpose??null,sceneIntensity:x.scene_intensity??null,sceneVisual:x.scene_visual??null,
       angleOutcome:x.angle_outcome??null,turnAlignment:x.turn_alignment??null,
-      stableDecision:x.stable_decision??null})),
+      stableDecision:x.stable_decision??null,
+      ...(x.story_continued?{storyContinued:true}:{}),
+      ...(x.go_home_faceoff?{goHome:true}:{}),
+      ...(x.certified_return?{certifiedReturn:true}:{}),
+      ...(x.certified_reveal?{certifiedReveal:true}:{})})),
     plannedActivity:(()=>{
      // A six-week arc often contains many more than six segments/matches.
      // Keep the genuine next premium event and the exact authored finale in
@@ -416,6 +448,7 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
      return selected.map(x=>({showId:x.draft_id,slotId:x.slot_id,
       kind:x.kind,segmentKind:x.segment_kind,scenePurpose:x.scene_purpose,
       titleMatch:x.title_match,stipulationMatch:x.stipulation_match,
+      ...(x.story_intent==="KEEP_GOING"?{keepsRivalryGoing:true}:{}),
       ...(x.booking_class==="PREMIUM"?{premium:true}:{}),
       year:x.year,week:x.week,
       showName:x.show_name??"Scheduled show",status:x.status}));
@@ -445,7 +478,15 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
       matchType:a.match_type,permittedOutcome:a.permitted_outcome}))
    };
   });
-  return {...rightHandView(auth.right_hand),year:auth.year,week:auth.week,worldRevision:Number(auth.revision),
+  const activeRivalries=programmesView.filter(p=>p.status==="ACTIVE"&&p.programmeFormat==="RIVALRY");
+  const rightHand=auth.right_hand?rightHandBrief({...auth.right_hand,continuity:null}):null;
+  if(rightHand&&activeRivalries.length){
+   const target=rightHand.items.find(item=>activeRivalries.some(p=>p.programmeId===item.id))?.id??
+    activeRivalries[0]!.programmeId;
+   const advice=rivalryLoadAdvice(activeRivalries.length,target,rightHand.character);
+   if(advice)rightHand.items=[advice,...rightHand.items.filter(item=>item.id!==target)];
+  }
+  return {...(rightHand?.items.length?{rightHand}:{}),year:auth.year,week:auth.week,worldRevision:Number(auth.revision),
    canEdit:auth.booking_open,programmes:programmesView,
    championships:championships.map(c=>({
     championshipId:c.championship_id,name:c.name,division:c.division})),
@@ -476,17 +517,46 @@ export async function saveProgrammeCreativeIntent(pool:TransactionPool,
    const userText=intent===null?null:JSON.stringify({
     blueprintId:intent.blueprintId,motivation:intent.motivation,
     audienceGoal:intent.audienceGoal,destination:intent.destination});
-   const changed=await tx.query<{programme_id:string;creative_intent:unknown}>([
+   const changed=await tx.query<{programme_id:string;creative_intent:unknown;previous_blueprint_id:string|null}>([
+    "WITH previous AS (SELECT candidate.programme_id,candidate.creative_intent->>'blueprintId' AS blueprint_id",
+    "FROM ppw_programmes candidate WHERE (candidate.world_id,candidate.promotion_id,candidate.programme_id)=($1,$2,$3)",
+    "AND candidate.status='ACTIVE' FOR UPDATE)",
     "UPDATE ppw_programmes p SET creative_intent=CASE",
     "WHEN p.creative_intent ? 'followUp' THEN",
     "COALESCE($4::jsonb,jsonb_build_object(",
     "'blueprintId','CUSTOM','motivation','','audienceGoal','','destination',''))",
     "||jsonb_build_object('followUp',p.creative_intent->'followUp')",
-    "ELSE $4::jsonb END",
-    "WHERE p.world_id=$1 AND p.promotion_id=$2 AND p.programme_id=$3",
-    "AND p.status='ACTIVE' RETURNING p.programme_id,p.creative_intent"
+    "ELSE $4::jsonb END FROM previous",
+    "WHERE p.world_id=$1 AND p.promotion_id=$2 AND p.programme_id=previous.programme_id",
+    "RETURNING p.programme_id,p.creative_intent,previous.blueprint_id AS previous_blueprint_id"
    ].join(" "),[input.worldId,input.promotionId,input.programmeId,userText]);
    if(changed.length!==1)throw new Error("Choose an active Programme owned by your promotion");
+   const previous=changed[0]!.previous_blueprint_id;
+   const next=intent?.blueprintId;
+   const original=previous&&storyBlueprint(previous);
+   if(original&&next&&next!==original.id&&next!=="CUSTOM"){
+    // Use performed card rows, including compatible archives from before awards existed.
+    // The surrounding World command rolls back the edit if the branch can't be made.
+    const currentWeek=(auth.year-1)*52+auth.week-1;
+    const [evidence]=await tx.query<{aired:boolean;built:boolean}>(`
+     SELECT count(*)>0 AS aired,coalesce(bool_or(EXISTS(
+      SELECT 1 FROM jsonb_to_recordset($5::jsonb) AS spec(options jsonb,match_intent text,match_stakes text)
+      WHERE ${blueprintSlotMatchesSql}
+     )),false) AS built
+     FROM ppw_programme_resolved_activities a
+     JOIN ppw_card_slots slot ON (slot.world_id,slot.draft_id,slot.slot_id,slot.kind)=
+      (a.world_id,a.show_id,a.slot_id,a.kind)
+     WHERE (a.world_id,a.promotion_id,a.programme_id)=($1,$2,$3) AND a.week_index<=$4
+    `,[input.worldId,input.promotionId,input.programmeId,currentWeek,
+     JSON.stringify(blueprintBeatSpecs(original).filter(beat=>beat.act==="BUILD"))]);
+    if(evidence?.aired&&!evidence.built)throw new Error("Air a Build beat before branching this rivalry");
+    if(evidence?.built)await tx.query(`
+     INSERT INTO ppw_programme_blueprint_changes
+      (world_id,promotion_id,programme_id,tenure_id,world_revision,week_index,from_blueprint_id,to_blueprint_id)
+     VALUES($1,$2,$3,$4,$5,$6,$7,$8)
+    `,[input.worldId,input.promotionId,input.programmeId,auth.tenure_id,
+     input.expectedRevision+1,currentWeek,original.id,next]);
+   }
    await tx.query([
     "INSERT INTO ppw_ledger_events(world_id,year,week,event_type,payload)",
     "VALUES($1,$2,$3,'PROGRAMME_CREATIVE_INTENT_SAVED',",
@@ -506,13 +576,16 @@ export async function startProgramme(pool:TransactionPool,input:StartProgrammeIn
   (input.civilWar===true&&!input.factionStableId))throw new Error("Choose a faction for this programme");
  if(input.championshipId!==undefined&&input.championshipId!==null&&!valid(input.championshipId))
   throw new Error("Invalid programme championship");
+ if(input.followUpTo!==undefined&&(!valid(input.followUpTo)||programmeFormat!=="RIVALRY"))
+  throw new Error("Choose a completed rivalry as the starting point");
  const identity=programmeIdentity(sides,programmeFormat);
  return applyWorldCommand(pool,{
   worldId:input.worldId,playerId:input.playerId,requestId:input.requestId,
   expectedRevision:input.expectedRevision,commandType:"START_PROGRAMME",
   requestFingerprint:createHash("sha256").update(JSON.stringify({
    promotionId:input.promotionId,identity,sides,championshipId:input.championshipId??null,
-   factionStableId:input.factionStableId??null,civilWar:input.civilWar===true
+   factionStableId:input.factionStableId??null,civilWar:input.civilWar===true,
+   ...(input.followUpTo?{followUpTo:input.followUpTo}:{})
   })).digest("hex"),
   requiresOpenWeek:true,
   execute:async tx=>{
@@ -554,6 +627,19 @@ export async function startProgramme(pool:TransactionPool,input:StartProgrammeIn
    ].join(" "),[input.worldId,input.promotionId,unique,currentWeek]);
    if(roster.length!==unique.length)
     throw new Error("Programme participants must be on the current roster");
+   if(input.followUpTo){
+    const [parent]=await tx.query<{programme_id:string}>(`
+     SELECT p.programme_id FROM ppw_programmes p
+     JOIN ppw_programme_finales f USING(world_id,promotion_id,programme_id)
+     WHERE p.world_id=$1 AND p.promotion_id=$2 AND p.programme_id=$3
+      AND p.programme_format='RIVALRY' AND p.status='COMPLETED'
+      AND f.resolved_week_index IS NOT NULL AND f.resolved_week_index<=$4
+      AND EXISTS (SELECT 1 FROM ppw_programme_participants cast_member
+       WHERE (cast_member.world_id,cast_member.promotion_id,cast_member.programme_id)=
+        (p.world_id,p.promotion_id,p.programme_id) AND cast_member.person_id=ANY($5::text[]))
+    `,[input.worldId,input.promotionId,input.followUpTo,currentWeek,unique]);
+    if(!parent)throw new Error("Choose a completed rivalry with a performer in your new cast");
+   }
    if(input.factionStableId){
     const [faction]=await tx.query<{members:number;leader:boolean;tension_weeks:number}>(`
      SELECT count(*)::integer AS members,coalesce(bool_or(member.faction_role='LEADER'),false) AS leader,
@@ -595,10 +681,10 @@ export async function startProgramme(pool:TransactionPool,input:StartProgrammeIn
    const programmeId="programme-"+randomUUID();
    await tx.query([
     "INSERT INTO ppw_programmes(world_id,promotion_id,programme_id,status,",
-    "heat,repetition,started_week_index,championship_id,programme_key,programme_format,faction_stable_id,creative_intent)",
-    "VALUES($1,$2,$3,'ACTIVE',NULL,0,$4,$5,$6,$7,$8,$9::jsonb)"
+    "heat,repetition,started_week_index,championship_id,programme_key,programme_format,faction_stable_id,creative_intent,follow_up_to_programme_id)",
+    "VALUES($1,$2,$3,'ACTIVE',NULL,0,$4,$5,$6,$7,$8,$9::jsonb,$10)"
    ].join(" "),[input.worldId,input.promotionId,programmeId,currentWeek,
-    input.championshipId??null,identity,programmeFormat,input.factionStableId??null,civilWarIntent]);
+    input.championshipId??null,identity,programmeFormat,input.factionStableId??null,civilWarIntent,input.followUpTo??null]);
    const inserted=await tx.query<{ref_id:string}>([
     "INSERT INTO ppw_programme_side_refs(world_id,promotion_id,programme_id,",
     "side,position,ref_kind,ref_id)",

@@ -2,6 +2,7 @@
  * No World mutation, invented narrative, Groq call or extra Neon query.
  * A recommended beat is never a performed beat or automatic alignment turn.
  */
+import {PROGRAMME_HEAT_BANDS} from "./programme-signals.js";
 import type {StoryBlueprint,StoryBlueprintBeat} from "./story-blueprints.js";
 import type {ProgrammeBlueprintProgress} from "./programme-blueprint-progress.js";
 import type {ProgrammeCrowdTrend} from "./programme-crowd-trend.js";
@@ -25,7 +26,7 @@ export interface ProgrammeBlueprintAdvice{
 }
 const spokenKinds=new Set(["INTERVIEW","PROMO","VIDEO_PACKAGE","CHALLENGE","CELEBRATION"]);
 const byKind=(choices:readonly StoryBlueprintBeat[],kinds:readonly string[])=>
- kinds.flatMap(kind=>choices.filter(beat=>beat.kind===kind))[0]??null;
+ kinds.flatMap(kind=>choices.filter(beat=>beat.type==="SEGMENT"&&beat.kind===kind))[0]??null;
 /** Decisions prioritise already-earned World evidence over the blueprint's
  * authored order; returning null deliberately means no safe automatic tip.
  * ALL original supported scenes remain selectable by the manager.
@@ -44,7 +45,7 @@ export function recommendProgrammeBlueprintBeat(input:ProgrammeBlueprintAdviceIn
  const choose=(beat:StoryBlueprintBeat,signal:ProgrammeBlueprintAdvice["signal"],
   reason:string):ProgrammeBlueprintAdvice=>({beatId:beat.id,signal,reason});
  if(input.medicalHolds>0){
-  const safe=available.find(beat=>spokenKinds.has(beat.kind));
+  const safe=available.find(beat=>beat.type==="SEGMENT"&&spokenKinds.has(beat.kind));
   if(safe)return choose(safe,"MEDICAL",
    "Medical absence recorded. Consider a nonphysical scene, and check real performer clearance before booking.");
   return {beatId:null,signal:"MEDICAL",reason:
@@ -71,8 +72,8 @@ export function recommendProgrammeBlueprintBeat(input:ProgrammeBlueprintAdviceIn
   if(variety)return choose(variety,"REPETITION",
    "The programme is repeating familiar patterns. A different presentation can move the narrative forward.");
  }
- if((input.heat??0)>=75&&progress.played>=2){
-  const climax=byKind(available,["CONFRONTATION","CHALLENGE","TURN","ATTACK","STABLE_EXIT"]);
+ if((input.heat??0)>=PROGRAMME_HEAT_BANDS.mustSee&&progress.played>=2){
+  const climax=byKind(available,["TURN","CONFRONTATION","CHALLENGE","ATTACK","STABLE_EXIT"]);
   if(climax)return choose(climax,"HOT",
    "The rivalry has genuine heat and established chapters. You could raise the stakes or move toward a payoff; no outcome is assumed.");
  }
@@ -82,7 +83,7 @@ export function recommendProgrammeBlueprintBeat(input:ProgrammeBlueprintAdviceIn
    "The latest match had no recorded winning side. Give the unresolved contest a clearer next objective.");
  }
  if(input.latestChapter?.kind==="SEGMENT"&&input.latestChapter.segmentKind){
-  const fresh=available.find(b=>b.kind!==input.latestChapter?.segmentKind);
+  const fresh=available.find(b=>b.type==="MATCH"||b.kind!==input.latestChapter?.segmentKind);
   if(fresh&&fresh.id!==available[0]?.id)
    return choose(fresh,"VARIETY",
     "The latest chapter already used this scene format. Vary the next presentation if it suits your story.");

@@ -5,8 +5,9 @@
 import type {CompletedShowView,ShowResultEntry} from "../db/show-results-view.js";
 import {wrestlerVoiceDirection} from "./wrestler-editorial-voice.js";
 import {isNoWinnerMatchFinish,MATCH_FINISH_LABELS} from "../simulation/legacy/match-finishes.js";
-import {contradictsNoWinner,supportsNoWinnerFinish} from "./show-match-story.js";
+import {contradictsNoWinner,matchWinnerTitleResult,supportsNoWinnerFinish} from "./show-match-story.js";
 import {projectHotTagShowWrestlerPosts} from "./hot-tag-wrestler-voice.js";
+import {MATCH_STIPULATIONS} from "./match-stipulations.js";
 import {postShowStaffObservations} from "./post-show-staff-observations.js";
 import {hotTagEditorialAnchors,validateHotTagEditorial,readHotTagEditorial,
  type HotTagEditorialAnchor,type HotTagEditorialCopy} from "./hot-tag-editorial.js";
@@ -27,6 +28,7 @@ export interface PostShowVoiceBrief{
  wrestler:{slotId:string;personId:string;displayName:string;
   recordedPost:string;verifiedEvent:string;opponentNames:string[];
   matchType:string|null;eventKind:string|null;finish?:string|null;
+  titleResult?:ReturnType<typeof matchWinnerTitleResult>;
   character:string|null;style:string|null}|null;
  roadAgent:{slotId:string;headline:string;recordedObservation:string;
   issue:"overrun"|"execution"|"chemistry"|"injury"|"rivalry"|"standout";
@@ -111,6 +113,7 @@ export function postShowVoiceBrief(show:CompletedShowView):PostShowVoiceBrief{
    opponentNames:opponentNames.map(name=>clipped(name,120)),
    matchType:socialMatch?.format?clipped(socialMatch.format,100):null,
    finish:socialEntry?.type==="MATCH"?finish(socialEntry.outcome):null,
+   titleResult:matchWinnerTitleResult(socialMatch??undefined,socialEntry?.fallout?.title),
    eventKind:socialEntry?.type==="SEGMENT"?clipped(socialEntry.segmentKind??"",60):null,
    character:persona?.character?clipped(persona.character,75):null,
    style:persona?.style?clipped(persona.style,60):null}:null,
@@ -158,6 +161,7 @@ export function postShowVoicePrompt(brief:PostShowVoiceBrief){
   "not a generic 'I always win' boast. The first-person speaker is "+
   "EXACTLY wrestler.displayName: never say 'I, [opponent]' or "+
   "'as [opponent]', never narrate the winner as the beaten wrestler. "+
+  "Use titleResult for any title claim. A match win by itself does not confer a belt. "+
   "For a verbal-surrender finish, "+
   "describe the opponent giving up without putting the losing wrestler's "+
   "words in the winner's mouth. For turns, debuts and attacks "+
@@ -316,6 +320,13 @@ function wrestlerIssue(post:string,source:PostShowVoiceBrief,
  if(!preserveHistoricStyle&&!wrestlerEventSpecific(post,source))
   return "NO_VERIFIED_EVENT";
  if(wrestlerMisattributesSurrender(post,source))return "SELF_SURRENDER";
+ const {finish,titleResult}=source.wrestler;
+ if((/\b(?:still (?:the )?champions?|retained (?:the|my|our) (?:title|belt|championship)|title stays)\b/i.test(post)&&titleResult!=="RETAINED")||
+  (/\b(?:new champions?|(?:won|captured|claimed) (?:the|my|our) (?:title|belt|championship))\b/i.test(post)&&titleResult!=="WON")||
+  (finish&&!/pinfall|controversial finish/.test(finish)&&
+   /\b(?:I|we) (?:pinned|got the three.count|won by pinfall)\b/i.test(post))||
+  (finish&&!finish.includes("submission")&&/\b(?:I|we) (?:won by submission|made .{1,50} tap out)\b/i.test(post)))
+  return "NO_VERIFIED_EVENT";
  if(!/\b(?:I|I'm|I've|my|we|our|me)\b/i.test(post))
   return "NO_FIRST_PERSON";
  if(/\b(?:I (?:lost|got pinned|tapped out|was beaten|couldn't keep up|could not keep up|was outclassed|was defeated)|we (?:lost|got pinned))\b/i.test(post))
@@ -357,18 +368,11 @@ export function localPostShowVoiceCopy(show:CompletedShowView):PostShowVoiceCopy
   const firstTwo=winning.slice(0,2).join(" and ");
   const winners=winning.slice(0,3).join(" and ");
   const others=opposition.slice(0,3).join(" and ");
-  const format=/i quit/i.test(main.matchType)?"the I Quit match":
-   /steel cage/i.test(main.matchType)?"the Steel Cage match":
-   /first blood/i.test(main.matchType)?"the First Blood match":
-   /casket/i.test(main.matchType)?"the Casket match":
-   /two out of three|two of three/i.test(main.matchType)?"the Two out of Three Falls match":
-   /tables/i.test(main.matchType)?"the Tables match":
-   /ladder/i.test(main.matchType)?"the Ladder match":
-   /tlc/i.test(main.matchType)?"the TLC match":
-   /last man standing/i.test(main.matchType)?"the Last Man Standing match":
+  const stipulation=MATCH_STIPULATIONS.find(({value,label})=>value!=="STANDARD"&&
+   main.matchType.startsWith(label+" · "));
+  const format=stipulation?"the "+stipulation.label:
    /\b(?:[2-9]v[2-9]|tag|trios)\b/i.test(main.matchType)?"a tag-team match":
-   /iron man/i.test(main.matchType)?"the Iron Man match":
-   "the scheduled match";
+   /battle royal/i.test(main.matchType)?"the Battle Royal":"the scheduled match";
   const finish=/I Quit/.test(main.finish)?"by verbal I Quit surrender":
    /pinfall/i.test(main.finish)?"by pinfall":
    /submission/i.test(main.finish)?"by submission":
@@ -381,7 +385,7 @@ export function localPostShowVoiceCopy(show:CompletedShowView):PostShowVoiceCopy
    /first to bleed/i.test(main.finish)?"when the opponent was first to bleed":
    /casket lid/i.test(main.finish)?"by closing the casket lid":
    /through a table/i.test(main.finish)?"by putting the opponent through a table":
-   /elimination/i.test(main.finish)?"by elimination":
+   /over-the-top-rope/i.test(main.finish)?"by over-the-top-rope elimination":
    /referee stoppage/i.test(main.finish)?"after a referee stoppage":
    /controversial finish|disputed finish/i.test(main.finish)?"after a disputed ending":
    "in the match";
@@ -414,15 +418,20 @@ export function localPostShowVoiceCopy(show:CompletedShowView):PostShowVoiceCopy
     "I heard "+opponent+" concede. I got the win, and those words decided the contest for everyone watching.",
     opponent+" gave the verbal surrender. I left with the victory, and no one can take that result from me."
    ];
-  }else if(opponent&&/steel cage/i.test(voice.matchType??"")){
+  }else if(opponent&&/steel cage/i.test(voice.matchType??"")&&/pinfall/.test(voice.finish??"")){
    options=[
     "I shared that cage with "+opponent+". I got the three-count in the ring, not by escaping the steel.",
     "I did not need an escape route against "+opponent+". My win came by pinfall inside the cage."
    ];
-  }else if(opponent){
+  }else if(opponent&&/steel cage/i.test(voice.matchType??"")&&voice.finish==="submission"){
+   options=[
+    "I shared that cage with "+opponent+". I earned the submission, and that's the result I came for.",
+    "That cage match with "+opponent+" came down to a submission. I'm proud I got it done."
+   ];
+  }else if(opponent&&voice.matchType){
    options=[
     "I faced "+opponent+" and came out with the decision. I worked for that result, and I intend to build on it.",
-    "I know "+opponent+" came to compete. I still earned the result in the ring, and I stand by it."
+    "I know "+opponent+" came to compete. I earned that result, and I stand by it."
    ];
   }else if(kind==="TURN"){
    options=["I made my choice in front of everybody. That turn was mine to make, and I am not taking it back."];

@@ -2,7 +2,34 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {chooseWeeklyAwards,composeWorldNews,composeTournamentVictory,composeConfirmedSigningNews,type TournamentFinal} from "../src/db/world-news.js";
 import {publicRumourDevelopment,type RumourCase} from "../src/domain/wrestling-rumour-cases.js";
+import {composeHumanRivalryChapter} from "../src/db/ai-programme-news.js";
 const names=new Map([["a","Alice"],["b","Bob"],["c","Cara"],["d","Drew"]]);
+
+test("human rivalry coverage distinguishes a first chapter, a turn, a return preview, cooling and a payoff",()=>{
+ const chapter={
+  promotion_id:"human",promotion_name:"Human Pro",programme_id:"rivalry",show_id:"public-show",
+  show_name:"Fight Night",kind:"MATCH" as const,payoff:null,crowd_response:76,prior_crowd:null,
+  actual_finish:"CLEAN_PIN",winner_side:"B" as const,winner_names:"Bob",match_sides:[["Alice"],["Bob"]],
+  on_air:[],segment_kind:null,segment_headline:null,segment_summary:null,return_preview:false,
+ };
+ const opening=composeHumanRivalryChapter(chapter);
+ assert.match(opening.title,/Alice vs Bob open a rivalry/i);
+ assert.match(opening.summary,/Bob took the decision/i);
+ const cold=composeHumanRivalryChapter({...chapter,prior_crowd:82,crowd_response:30});
+ assert.match(cold.title,/quieter rivalry/i);
+ assert.doesNotMatch(cold.summary,/closed|final chapter/i);
+ const finale=composeHumanRivalryChapter({...chapter,payoff:"DECISIVE_MATCH"});
+ assert.match(finale.summary,/final chapter/i);
+ const turn=composeHumanRivalryChapter({...chapter,kind:"SEGMENT",prior_crowd:58,segment_kind:"TURN",
+  segment_headline:"Alice turns on Bob",segment_summary:"Alice turned on Bob on screen.",
+  actual_finish:null,winner_side:null,winner_names:null,match_sides:null,on_air:["Alice","Bob"]});
+ assert.equal(turn.title,"Alice turns on Bob at Fight Night");
+ assert.match(turn.summary,/strong crowd reaction/i);
+ const preview=composeHumanRivalryChapter({...chapter,kind:"SEGMENT",prior_crowd:58,segment_kind:"VIDEO_PACKAGE",
+  actual_finish:null,winner_side:null,winner_names:null,match_sides:null,on_air:["Alice"],return_preview:true});
+ assert.match(preview.title,/return preview/i);
+ assert.doesNotMatch(preview.title+" "+preview.summary,/Alice returned/i);
+});
 const pub=(show_id:string,promotion_id:string,crowd_response=86)=>({
  show_id,promotion_id,promotion_name:promotion_id==="human"?"Human Pro":"AI Elite",
  show_name:show_id==="s1"?"Fight Night":"Final Clash",

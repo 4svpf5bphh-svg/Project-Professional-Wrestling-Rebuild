@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {showReactionWire} from "../src/domain/show-reaction-wire.js";
+import {showReactionWire,type ResultReaction} from "../src/domain/show-reaction-wire.js";
+import {projectPopFeed} from "../src/domain/pop-social.js";
 import type {CompletedShowView,ShowResultEntry} from "../src/db/show-results-view.js";
 const base={position:0,crowdResponse:80,actorIds:[],targetIds:[]};
 function match(slotId:string,crowd=80):ShowResultEntry{return {
@@ -14,6 +15,44 @@ function show(entries:ShowResultEntry[]):CompletedShowView{return {
  matchCount:entries.filter(e=>e.type==="MATCH").length,
  angleCount:entries.filter(e=>e.type==="SEGMENT").length,
 };}
+test("the five rivalry angle reactions each supply six grounded lines to Wire and Hot Tag",()=>{
+ const chapter={programmeId:"private-programme-id",sideA:"Maya",sideB:"Parker",
+  precedingAngles:2,precedingMatches:0,previousWinner:null,previousMatchWeek:null,currentWinner:null};
+ const angle:ShowResultEntry={...base,slotId:"rivalry-angle",type:"SEGMENT",headline:"Maya confronts Parker",
+  summary:"The scene aired",outcome:"HAPPENS",segmentKind:"CONFRONTATION",programmeChapters:[chapter]};
+ const cases:{entry:ShowResultEntry;voice:ResultReaction["voice"];mood:ResultReaction["mood"]}[]=[
+  {entry:angle,voice:"THE RIVALRY ADDICT",mood:"BUZZ"},
+  {entry:{...angle,crowdResponse:38},voice:"THE SKEPTICAL SMARK",mood:"COLD"},
+  {entry:{...angle,segmentKind:"ATTACK",headline:"Maya attacks Parker"},voice:"THE FRONT ROW",mood:"BUZZ"},
+  {entry:{...angle,programmeChapters:[{...chapter,finaleCrowd:71}]},voice:"THE DIEHARD",mood:"DEBATE"},
+  {entry:{...angle,segmentKind:"RESCUE",headline:"Maya rescues Parker"},voice:"THE CONCERNED FAN",mood:"CONCERN"},
+ ];
+ for(const {entry,voice,mood} of cases){
+  const lines=new Set<string>();
+  for(let index=0;index<48;index++){
+   const aired={...show([entry]),showId:"rivalry-show-"+index};
+   const wire=showReactionWire(aired);
+   const [post]=projectPopFeed(aired,wire);
+   assert.equal(wire[0]?.voice,voice);
+   assert.equal(wire[0]?.mood,mood);
+   assert.equal(post?.slotId,entry.slotId);
+   assert.ok(post?.text.startsWith(wire[0]!.text));
+   assert.doesNotMatch(post.text,/private-programme-id|\d|injur|backstage/i);
+   lines.add(wire[0]!.text);
+  }
+  assert.equal(lines.size,6,voice);
+ }
+});
+test("a return preview builds anticipation while a refused angle cannot be covered as performed",()=>{
+ const preview:ShowResultEntry={...base,slotId:"preview",type:"SEGMENT",headline:"A look at Maya's return",
+  summary:"The video aired",outcome:"HAPPENS",segmentKind:"VIDEO_PACKAGE",
+  segmentContext:{actorNames:["Maya"],targetNames:[],videoPurpose:"RETURN_HYPE",stableDecision:null,turnTargetAlignment:null}};
+ assert.equal(showReactionWire(show([preview]))[0]?.voice,"THE RIVALRY ADDICT");
+ const refused={...preview,headline:"Parker attacks Maya",segmentKind:"ATTACK",outcome:"REFUSED"};
+ const wire=showReactionWire(show([refused]));
+ assert.match(wire[0]!.text,/attack was refused/i);
+ assert.doesNotMatch(wire[0]!.text,/Parker attacks Maya/);
+});
 test("wire is deterministic, ranked by verified developments, limited and slot-linked",()=>{
  const title=match("title");
  title.fallout!.title={name:"World Title",winnerName:"Winner",

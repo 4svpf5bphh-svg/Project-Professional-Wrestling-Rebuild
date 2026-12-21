@@ -105,6 +105,40 @@ test("one-day talent and venue collisions block provisional readiness; different
       await tx.query("UPDATE ppw_people SET status='ACTIVE' WHERE world_id=$1 AND person_id=$2",
        [worldId,wrestler]);
     });
+    // Booked before an exile was certified, a submitted card still needs clearance.
+    await withWorldTransaction(db.pool,async tx=>{
+      await tx.query("UPDATE ppw_worlds SET week=2 WHERE world_id=$1",[worldId]);
+      await tx.query("UPDATE ppw_booking_drafts SET week=2 WHERE world_id=$1",[worldId]);
+      await tx.query(`INSERT INTO ppw_rivalry_exiles(world_id,promotion_id,person_id,show_id,slot_id,exiled_week_index,until_week_index)
+       VALUES($1,$2,$3,'previous-show','loser-leaves',0,7)`,[worldId,a,wrestler]);
+    });
+    const exileBlockers=[["WRESTLER_UNAVAILABLE",sa,wrestler]];
+    const blockers=async()=>(await inspect()).blockers.map(x=>[x.code,x.showIds[0],x.resourceId]);
+    assert.deepEqual(await blockers(),exileBlockers);
+    const pick={personId:wrestler,contractId:contractA};
+    const placeReturn=(actors:string[],targets:string[])=>withWorldTransaction(db.pool,tx=>tx.query(
+      `INSERT INTO ppw_card_slots(world_id,draft_id,slot_id,position,kind,payload)
+       VALUES($1,$2,'return',1,'SEGMENT',$3::jsonb)
+       ON CONFLICT (world_id,draft_id,slot_id) DO UPDATE SET payload=EXCLUDED.payload`,
+      [worldId,sa,JSON.stringify({kind:"INTERRUPTION",actorIds:actors,targetIds:targets,
+        participants:[pick],scene:{purpose:"SURPRISE_RETURN"}})],
+    ));
+    await placeReturn([wrestler],[]);
+    assert.deepEqual(await blockers(),exileBlockers,"A return does not clear an ordinary match on the same card");
+    await withWorldTransaction(db.pool,tx=>tx.query(
+      "DELETE FROM ppw_card_slots WHERE world_id=$1 AND draft_id=$2 AND slot_id='slot-a'",[worldId,sa],
+    ));
+    assert.deepEqual(await blockers(),[],"World Lock allows the returning wrestler's entrance");
+    await placeReturn(["third"],[wrestler]);
+    assert.deepEqual(await blockers(),exileBlockers,"The return exception applies to the returning wrestler");
+    await withWorldTransaction(db.pool,async tx=>{
+      await tx.query("DELETE FROM ppw_rivalry_exiles WHERE world_id=$1",[worldId]);
+      await tx.query("UPDATE ppw_worlds SET week=1 WHERE world_id=$1",[worldId]);
+      await tx.query("UPDATE ppw_booking_drafts SET week=1 WHERE world_id=$1",[worldId]);
+      await tx.query("DELETE FROM ppw_card_slots WHERE world_id=$1 AND draft_id=$2",[worldId,sa]);
+      await tx.query(`INSERT INTO ppw_card_slots(world_id,draft_id,slot_id,position,kind,payload)
+       VALUES($1,$2,'slot-a',0,'MATCH',$3::jsonb)`,[worldId,sa,JSON.stringify({participants:[pick]})]);
+    });
     // A missing or closed venue must fail; provisional text is not a booking.
     await withWorldTransaction(db.pool,tx=>tx.query(
       "UPDATE ppw_venues SET status='INACTIVE' WHERE world_id=$1 AND venue_id='different-arena'",[worldId],

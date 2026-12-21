@@ -1,3 +1,4 @@
+import {PROGRAMME_HEAT_BANDS} from "../domain/programme-signals.js";
 import {characterManagerScene} from "../domain/character-managers.js";
 import {bookerNote,type HeadBookerTone} from "../domain/booker-note.js";
 import {characterManagerCastSql,type BookableCharacterManager} from "./character-managers.js";
@@ -113,7 +114,7 @@ async function office(tx:SqlRows,owner:Controller,selected?:string,manageProgram
      (story.world_id,story.promotion_id,story.programme_id)) side_members
    WHERE EXISTS(SELECT 1 FROM upcoming_premium) AND story.world_id=o.world_id AND story.promotion_id=$2
     AND story.status='ACTIVE' AND NOT story.ai_authored AND story.programme_format='RIVALRY'
-    AND story.heat>=70 AND cardinality(side_members.a)=cardinality(side_members.b)
+    AND story.heat>=${PROGRAMME_HEAT_BANDS.reservePremiumBooking} AND cardinality(side_members.a)=cardinality(side_members.b)
     AND cardinality(side_members.a) BETWEEN 1 AND 2
    ORDER BY story.heat DESC,story.programme_id LIMIT 12) payoff_rivalries,
   (SELECT jsonb_object_agg(series,day) FROM (
@@ -180,6 +181,8 @@ async function office(tx:SqlRows,owner:Controller,selected?:string,manageProgram
   AND NOT ${incidentRestrictedSql("p.world_id","p.person_id","$3")}
   AND NOT EXISTS(SELECT FROM ppw_medical_absences a WHERE a.world_id=$1 AND a.person_id=p.person_id
    AND a.status='ACTIVE' AND a.cleared_week_index>$3)
+  AND NOT EXISTS(SELECT FROM ppw_rivalry_exiles ex WHERE ex.world_id=$1 AND ex.promotion_id=$2
+   AND ex.person_id=p.person_id AND ex.returned_show_id IS NULL AND ex.until_week_index>=$3)
   AND NOT EXISTS(SELECT FROM ppw_contracts x WHERE x.world_id=$1 AND x.person_id=p.person_id
    AND x.promotion_id<>$2 AND x.status='SIGNED' AND x.family='EXCLUSIVE' AND $3 BETWEEN x.start_week_index AND x.expires_week_index)
  ORDER BY c.person_id,c.contract_id LIMIT 257`,[owner.worldId,owner.promotionId,row.idx,manageProgrammes]);
@@ -259,14 +262,14 @@ function suggestion(o:Office,plan:Plan,r:Resources,automatic:boolean,creative?:C
  const recentResults=[...context.recentSingles.get(promotionId)??[],...context.recentTags.get(promotionId)??[]];
  const certifiedLineups=context.lineups.get(promotionId);
  const profile={worldSeed:o.seed,promotionId,year,week,...adviserProfile(o)};
- const terms=o.terms.filter(t=>t.kind!=="RETURN_MATCH"||!other.some(x=>x.people.includes(t.id)&&(!t.title||x.titles.includes(t.title))));
- const promises=terms.filter(t=>t.kind.startsWith("PROMISE_")||t.kind==="RETURN_MATCH").sort((a,b)=>a.due-b.due);
+ const terms=o.terms.filter(t=>(t.kind!=="RETURN_MATCH"&&t.kind!=="NUMBER_ONE_CONTENDER")||!other.some(x=>x.people.includes(t.id)&&(!t.title||x.titles.includes(t.title))));
+ const promises=terms.filter(t=>t.kind.startsWith("PROMISE_")||t.kind==="RETURN_MATCH"||t.kind==="NUMBER_ONE_CONTENDER").sort((a,b)=>a.due-b.due);
  const direction=(id:string)=>o.directions.find(d=>d.id===id)?.choice;
  const stories=context.programmes.get(promotionId)??[];
  const reservedPayoffs=plan.premium?[]:o.payoff_rivalries.filter(story=>
   direction(story.id)!=="PURSUE_REMATCH"&&
   !promises.some(term=>term.title&&term.title===story.title&&
-   (term.kind==="RETURN_MATCH"||term.due<=idx)));
+   (term.kind==="RETURN_MATCH"||term.kind==="NUMBER_ONE_CONTENDER"||term.due<=idx)));
  const reservedSingles=reservedPayoffs.flatMap(story=>story.a.length===1?
   [[story.a[0]!,story.b[0]!] as const]:[]);
  const reserveSingles=(a:string,b:string)=>reservedSingles.some(pair=>pair.includes(a)&&pair.includes(b));
@@ -593,7 +596,7 @@ export async function prepareHeadBooker(tx:SqlRows,input:Controller&{requestId:s
    if(!saved.length)throw Error("Delegated card missing confirmation");
    await planAiFinales(tx,worldId,idx,linked.flatMap(slot=>slot.programmeId&&slot.payoff?
     [{promotionId,programmeId:slot.programmeId,showId,slotId:slot.slotId,
-     kind:matches.some(m=>m.slotId===slot.slotId)?"MATCH":"SEGMENT",payoff:slot.payoff}]:[]),true);
+     kind:matches.some(m=>m.slotId===slot.slotId)?"MATCH":"SEGMENT",payload:slot.payload,payoff:slot.payoff}]:[]),true);
    if(!archived&&stalled.length){
     await retireAiProgrammes(tx,scope,stalled.map(p=>({promotionId,programmeId:p.programmeId,reason:"STALLED"})),o.playerId);
     archived=true;

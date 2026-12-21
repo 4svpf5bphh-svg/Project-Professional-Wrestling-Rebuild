@@ -1,3 +1,5 @@
+import {refreshWorldProgrammeSignals} from "../src/db/programme-week-signals.js";
+import {saveRightHandPreference} from "../src/db/right-hand.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {randomUUID} from "node:crypto";
@@ -272,9 +274,30 @@ test("a player creates, inspects and ends original two-sided wrestler and tag pr
   assert.equal(next.latestFollowUp?.laterMatchRecorded,true);
   assert.equal(next.latestFollowUp?.laterAngleRecorded,true);
 
+  await saveRightHandPreference(db.pool,scope,{character:"BRICK",editorialOptIn:false});
+  for(const [i,opponent] of people.slice(1).entries()){
+   const created=await startProgramme(db.pool,{...scope,requestId:"load-"+i,expectedRevision:7+i,
+    sideA:[alice],sideB:[{kind:"PERSON",refId:opponent}]});
+   assert.equal(created.status,"APPLIED");
+   if(i<2)assert.ok(!(await readProgrammeWorkspace(db.pool,scope)).rightHand?.items
+    .some(item=>item.title==="Give your rivalries room"));
+  }
+  const crowded=await readProgrammeWorkspace(db.pool,scope);
+  assert.equal(crowded.rightHand?.character,"BRICK");
+  assert.match(crowded.rightHand?.items[0]?.detail??"",/4 active rivalries/);
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query("UPDATE ppw_people SET morale=50 WHERE world_id=$1",[worldId]);
+   await refreshWorldProgrammeSignals(tx,worldId,2);
+   const morale=await tx.query<{morale:number}>("SELECT morale FROM ppw_people WHERE world_id=$1 AND person_id=$2",[worldId,alice.refId]);
+   assert.equal(morale[0]?.morale,51);
+   await refreshWorldProgrammeSignals(tx,worldId,9);
+   const cooled=await tx.query<{morale:number}>("SELECT morale FROM ppw_people WHERE world_id=$1 AND person_id=$2",[worldId,alice.refId]);
+   assert.equal(cooled[0]?.morale,50);
+  });
+
  }finally{
   await withWorldTransaction(db.pool,async tx=>{
-   for(const table of ["ppw_programme_postshow_directions",
+   for(const table of ["ppw_right_hand_preferences","ppw_programme_postshow_directions",
     "ppw_programme_finales","ppw_programme_resolved_activities",
     "ppw_completed_shows","ppw_ledger_events","ppw_command_receipts",
     "ppw_programme_match_activities","ppw_card_slots","ppw_booking_drafts",

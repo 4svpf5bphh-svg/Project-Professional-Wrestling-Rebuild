@@ -1,6 +1,6 @@
 import {storySummary} from "../domain/story-commitment.js";
 import {activeRightHandCharacter,appendRightHand,rightHandLabel} from "./right-hand.js";
-import {programmeHeatBand} from "../domain/programme-signals.js";
+import {programmeHeatBand,programmeHeatBrief,RIVALRY_LOAD_GUIDANCE_LIMIT} from "../domain/programme-signals.js";
 import {createChoiceDialog} from "./choice-dialog.js";
 import {activateWorkspaceRoot} from "./workspace-root.js";
 /** Mobile PPW feud desk. Uses server-validated original programme sides.
@@ -8,7 +8,7 @@ import {activateWorkspaceRoot} from "./workspace-root.js";
  */
 import type {readProgrammeWorkspace,ProgrammeDirectionChoice,ProgrammePayoff} from "../db/programme-workspace.js";
 import {readProgrammeContinuity} from "../domain/programme-continuity.js";
-import {STORY_BLUEPRINTS,type BlueprintFamily} from "../domain/story-blueprints.js";
+import {BLUEPRINT_ACTS,STORY_BLUEPRINTS,type BlueprintFamily} from "../domain/story-blueprints.js";
 import {STORY_FOLLOW_UPS,storyFollowUpBrief} from "../domain/programme-story-follow-up.js";
 import {defaultProgrammeCreativeIntent,type ProgrammeCreativeIntent}
  from "../domain/programme-creative-intent.js";
@@ -28,12 +28,15 @@ import {describeWrestlerStory} from "../domain/programme-story-spine.js";
 import {createWrestlerPortrait} from "./wrestler-portrait.js";
 import {createWrestlerCard} from "./wrestler-card.js";
 import {wrestlerInitials} from "./wrestler-card.js";
+const HEAT_ACCENT:Record<ReturnType<typeof programmeHeatBand>,string>={
+ Unproven:"unrated",Cold:"developing",Building:"building",Hot:"hot","Must-see":"hot",
+};
 export type ProgrammeView=Awaited<ReturnType<typeof readProgrammeWorkspace>>;
 export interface ProgrammeDeskPort{
  load():Promise<ProgrammeView>;
  start(input:{requestId:string;expectedRevision:number;
   sideA:ProgrammeRef[];sideB:ProgrammeRef[];programmeFormat:ProgrammeFormat;
-  championshipId:string|null}):Promise<unknown>;
+  championshipId:string|null;followUpTo?:string}):Promise<unknown>;
  end(input:{requestId:string;expectedRevision:number;programmeId:string}):Promise<unknown>;
  saveCreativeIntent(input:{requestId:string;expectedRevision:number;
   programmeId:string;creativeIntent:ProgrammeCreativeIntent|null}):Promise<unknown>;
@@ -65,6 +68,7 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
  let refsA:(ProgrammeRef|null)[]=[null],refsB:(ProgrammeRef|null)[]=[null];
  let newFormat:ProgrammeFormat="RIVALRY";
  let titleId:string|null=null;
+ let followUpTo:string|null=null;
  let selectedProgrammeId:string|null=null;
  let activeLane:"PAYOFF"|"HISTORY"|"STORY"|"PLAN"="STORY";
  let selectedArchiveId:string|null=null;
@@ -110,7 +114,7 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
     return;
    }
    view=await port.load();success=result;refsA=[null];refsB=[null];
-   newFormat="RIVALRY";titleId=null;pendingStart=null;
+   newFormat="RIVALRY";titleId=null;followUpTo=null;pendingStart=null;
   }catch(e){error=e instanceof Error?e.message:"Rivalry change failed";}
   finally{working=false;render();}
  }
@@ -181,6 +185,34 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
   },working||!view?.canEdit));
   return wrap;
  }
+ function draftFollowUp(story:ProgrammeView["programmes"][number],seed:"REMATCH"|"NEW_CHALLENGER"|"TITLE"){
+  const eligible=rosterOptions();
+  const onRoster=(side:typeof story.sideA)=>side.map(member=>
+   eligible.some(item=>item.kind===member.kind&&item.refId===member.refId)?
+    {kind:member.kind,refId:member.refId}:null);
+  const winner=story.finale?.resolvedWinnerSide==="B"?story.sideB:story.sideA;
+  refsA=onRoster(seed==="REMATCH"?story.sideA:winner);
+  refsB=seed==="REMATCH"?onRoster(story.sideB):[null];
+  newFormat="RIVALRY";titleId=null;followUpTo=story.programmeId;creationOpen=true;
+  pendingStart=null;archiveView=false;selectedArchiveId=null;render();
+  const draft=root.querySelector<HTMLElement>(".ppw-programme-create-fold");
+  draft?.scrollIntoView({block:"start"});
+  draft?.querySelector("summary")?.focus({preventScroll:true});
+ }
+ function blueprintHistory(story:ProgrammeView["programmes"][number]){
+  if(!story.blueprintChanges?.length)return null;
+  const section=element("section","ppw-programme-branch-history");
+  section.append(element("h3","","Story direction changes"));
+  const history=element("ul","");
+  for(const change of story.blueprintChanges){
+   const from=STORY_BLUEPRINTS.find(blueprint=>blueprint.id===change.fromBlueprintId);
+   const to=STORY_BLUEPRINTS.find(blueprint=>blueprint.id===change.toBlueprintId);
+   if(from&&to)history.append(element("li","",from.name+" → "+to.name+
+    " · Year "+(Math.floor(change.weekIndex/52)+1)+", Week "+(change.weekIndex%52+1)));
+  }
+  section.append(history);
+  return section;
+ }
  function face(name:string,personId:string|null):HTMLElement{
   const holder=element("span","ppw-programme-portrait",wrestlerInitials(name));
   if(personId){
@@ -223,6 +255,16 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
   }
   const active=view.programmes.filter(p=>p.status==="ACTIVE");
   if(!selectedArchiveId){const tabs=element("nav","ppw-v22-programme-tabs");tabs.setAttribute("aria-label","Rivalry status");for(const [key,label] of [["ACTIVE","Active"],["COMPLETED","Completed"],["ALL","All"]] as const){const b=button(label,()=>{archiveView=key==="COMPLETED";showAllProgrammes=key==="ALL";selectedArchiveId=null;render();},working);b.setAttribute("aria-pressed",String(key===(archiveView?"COMPLETED":showAllProgrammes?"ALL":"ACTIVE")));tabs.append(b);}root.append(tabs);}
+  if(!archiveView&&!selectedArchiveId){
+   if(active.filter(p=>storyKind(p)==="RIVALRY").length>RIVALRY_LOAD_GUIDANCE_LIMIT)
+    root.append(element("p","ppw-alert","Your rivalries are sharing a crowded schedule. Advance a few at a time so each chapter has room to land."));
+   const rules=element("details","ppw-rivalry-rules");
+   rules.append(element("summary","","How rivalries work"),
+    element("p","","Aired matches and angles build heat. Fresh chapters that land with the crowd keep the rivalry moving. Repetition and time off cool it."),
+    element("p","","Give the crowd strong, distinct chapters across at least two show weeks to earn a payoff. Choose the match or angle that settles it."),
+    element("p","","Four or more rivalry chapters on one card can wear the crowd out. A hot chapter lifts the wrestlers’ morale. A cold rivalry left idle for weeks can bring it down."));
+   root.append(rules);
+  }
   // A dossier route selects the wrestler's real feud, including team
   // participation, rather than displaying the first unrelated programme.
   if(focusProgrammeId&&!focusResolved){
@@ -317,9 +359,10 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
    if(storyKind(item)!=="RIVALRY")row.append(element("small","",PROGRAMME_FORMATS[storyKind(item)].label));
    row.append(identity.querySelector("strong")!);
    const band=element("span","ppw-rivalry-row-heat");
-   band.dataset.heat=item.heat===null?"unrated":item.heat>=75?"hot":item.heat>=45?"building":"developing";
+   const heatBand=programmeHeatBand(item.heat);
+   band.dataset.heat=HEAT_ACCENT[heatBand];
    band.append(element("b","",item.heat===null?"—":String(Math.round(item.heat))),
-    element("span","",programmeHeatBand(item.heat===null?null:Math.max(0,Math.min(100,item.heat)))));
+    element("span","",heatBand));
    if(item.heat!==null){const track=element("span","ppw-programme-signal-track");const fill=element("span","ppw-programme-signal-fill");fill.style.width=Math.max(0,Math.min(100,item.heat))+"%";track.append(fill);band.append(track);}
    row.append(band,element("span","ppw-programme-switch-sub",note));
    faces.dataset.count=String(faces.childElementCount);
@@ -358,11 +401,12 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
    else header.append(element("span","ppw-programme-story-type",
     PROGRAMME_FORMATS[storyKind(p)].label));
    const heat=p.heat===null?null:Math.max(0,Math.min(100,p.heat));
-   panel.dataset.storyHeat=heat===null?"unrated":heat>=75?"hot":heat>=45?"building":"developing";
+   const heatBand=programmeHeatBand(heat);
+   panel.dataset.storyHeat=HEAT_ACCENT[heatBand];
    const pulse=element("div","ppw-programme-heat");
    pulse.append(element("span","",storyKind(p)==="RIVALRY"?
     "RIVALRY HEAT":"STORY HEAT"),
-    element("strong","",programmeHeatBand(heat)+(heat===null?"":" · "+Math.round(heat)+"/100")));
+    element("strong","",heatBand+(heat===null?"":" · "+Math.round(heat)+"/100")));
    const track=element("span","ppw-programme-signal-track");
    const fill=element("span","ppw-programme-signal-fill");
    fill.style.width=(heat??0)+"%";track.append(fill);pulse.append(track);
@@ -411,6 +455,17 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
     row.append(element("span","",trajectory));
     row.title="Crowd response grouped by show week, separate from rivalry heat";
     glance.append(row);
+   }
+   if(storyKind(p)==="RIVALRY"){
+    const heatBrief=programmeHeatBrief({heat,repetition:p.repetition,currentWeekIndex:currentIndex,
+     finaleKind:p.finale?.kind,payoffBuild:p.payoffBuild,recentActivity:p.recentActivity});
+    const movement=element("section","ppw-rivalry-heat-brief");
+    const reasons=element("ul","");
+    for(const reason of heatBrief.reasons)reasons.append(element("li","",reason));
+    movement.append(element("strong","","Why it moved"),reasons,
+     element("strong","ppw-rivalry-payoff-status",heatBrief.payoff),
+     element("small","","FAN PULSE"),element("span","",heatBrief.fanPulse));
+    glance.append(movement);
    }
    if(p.story)glance.append(element("p","ppw-booking-hint",storySummary(p.story)));
    const lastCertifiedMatch=p.recentActivity.find(x=>x.kind==="MATCH");
@@ -462,11 +517,19 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
      suggestedBeat?suggestedBeat.title:"Book the next chapter"),
     element("span","",scheduled?(scheduled.status==="SUBMITTED"?"Confirmed":"Draft")+" · Y"+scheduled.year+" W"+scheduled.week:
      (p.medicalHolds??[]).length?"A match cannot be assumed until clearance.":
-     suggestedBeat?suggestedBeat.intention:"Keep the story moving with a match or an angle."));
+     suggestedBeat?suggestedBeat.pitch:"Keep the story moving with a match or an angle."));
    if(port.openPlanner&&view.canEdit){
     const go=button(scheduled?"Review booked chapter":(p.medicalHolds??[]).length?
-     "Review safe next steps":"Book next chapter",()=>port.openPlanner?.(p.programmeId));
+     "Review safe next steps":"Book next chapter",()=>port.openPlanner?.(p.programmeId,undefined,
+      !scheduled&&suggestedBeat&&savedBlueprint?{blueprintId:savedBlueprint.id,beatId:suggestedBeat.id}:undefined,
+      scheduled?{draftId:scheduled.showId,year:scheduled.year,week:scheduled.week}:undefined));
     go.dataset.ppwAction="primary";nextStep.append(go);
+   }
+   if(p.followUpTo&&view.programmes.some(story=>story.programmeId===p.followUpTo)){
+    const previous=button("View previous rivalry",()=>{
+     selectedArchiveId=p.followUpTo!;archiveView=true;render();
+    });
+    nextStep.append(previous);
    }
    if(!archiveView)panel.append(nextStep);
    const chosen=p.creativeIntent?.followUp;
@@ -529,7 +592,13 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
      if(picker.open)storyPickerOpen.add(p.programmeId);
      else storyPickerOpen.delete(p.programmeId);
     };
-    picker.append(element("summary","","Choose or change story blueprint"));
+    const performed=progress?.played??0;
+    const aired=performed>0||p.activityCount>0;
+    const built=savedBlueprint?.beats.some(beat=>beat.act==="BUILD"&&
+     progress?.beats.some(item=>item.beatId===beat.id&&item.status==="PLAYED"));
+    const locked=Boolean(savedBlueprint&&aired&&!built);
+    picker.append(element("summary","",built?"Branch this rivalry":"Choose or change story blueprint"));
+    if(locked)picker.append(element("p","ppw-muted","Air a Build beat to branch this rivalry."));
     const choices=element("div","ppw-story-blueprint-choices");
     const families:[BlueprintFamily,string][]=[
      ["RISE","Rise"],["FALL","Fall"],["RELATIONSHIPS","Relationships"],
@@ -547,7 +616,7 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
        draft.motivation=blueprint.motivation;
        draft.audienceGoal=blueprint.desiredFeeling;
        render();
-      },working);
+      },working||locked&&blueprint.id!==savedBlueprint?.id);
       choice.className="ppw-story-blueprint-option";
       choice.setAttribute("aria-pressed",String(draft.blueprintId===blueprint.id));
       choices.append(choice);
@@ -607,17 +676,18 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
     historyLane.append(element("p","ppw-rivalry-history-empty",
      "No match between them yet · "+p.activityCount+(p.activityCount===1?" chapter":" chapters")+" so far"));
    else historyLane.append(record);
+   const changes=blueprintHistory(p);
+   if(changes)historyLane.append(changes);
    const payoffPanel=element("section","ppw-programme-finale");
    payoffPanel.append(element("span","ppw-programme-eyebrow",
     storyKind(p)==="RIVALRY"?"ON-SCREEN RIVALRY PAYOFF":"ON-SCREEN STORY ENDING"));
    const planned=p.plannedActivity??[];
    const variants=(chapter:typeof planned[number]):{value:ProgrammePayoff;label:string}[]=>{
-    if(chapter.kind==="MATCH")return [
-     {value:"DECISIVE_MATCH",label:"Decisive final match"},
-     ...(chapter.titleMatch?[{value:"TITLE_SHOWDOWN" as const,
-      label:"Championship showdown"}]:[]),
-     ...(chapter.stipulationMatch?[{value:"STIPULATION_SHOWDOWN" as const,
-      label:"Final stipulation match"}]:[])];
+    if(chapter.kind==="MATCH")return eligibleProgrammePayoffs("MATCH",{
+     storyIntent:chapter.keepsRivalryGoing?"KEEP_GOING":undefined,
+     championshipId:chapter.titleMatch?"title":undefined,
+     stipulation:chapter.stipulationMatch?"special":undefined
+    }).map(value=>({value,label:PROGRAMME_PAYOFFS[value]}));
     // The same canonical eligibility drives the Card Editor, Programme Desk
     // and final show certification; the booker need not force an attack.
     return eligibleProgrammePayoffs("SEGMENT",{kind:chapter.segmentKind})
@@ -744,68 +814,62 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
      advice.append(element("p","ppw-programme-story-cue",
       "YOUR BACKSTAGE DECISION · "+brief.next));
     }
-   // Each saved Blueprint proposes optional real booking scenes, in any
-   // order. These are not results, relationship flags or automatic turns.
    if(savedBlueprint){
     const beats=element("section","ppw-programme-next-beats");
-    beats.append(element("h4","","From your story · "+savedBlueprint.name));
+    const [minWeeks,maxWeeks]=savedBlueprint.recommendedWeeks;
+    beats.append(element("h4","",savedBlueprint.name),
+     element("p","ppw-story-beat-timing","Suggested run · "+minWeeks+"–"+maxWeeks+" weeks"));
     if(cue){
      beats.dataset.cueSignal=cue.signal.toLowerCase();
      beats.append(element("p","ppw-story-beat-cue",cue.reason));
     }
-    if(progress){
-     beats.append(element("p","ppw-story-beat-tally",
-      progress.played+" performed · "+progress.booked+" booked · "+
-      progress.available+" still to explore"));
-     if(progress.played===savedBlueprint.beats.length)
-      beats.append(element("p","ppw-story-beat-message",
-       "Every scene has happened on screen. Consider a payoff, a twist, or a new direction. The ending stays yours."));
-     else if(!(progress.played||progress.booked))beats.append(element("p","ppw-muted",
-      "Select any beat to start an editable scene. A saved draft is not a performed chapter."));
-    }else beats.append(element("p","ppw-muted",
-     "Choose any beat to begin an editable angle. Nothing is booked until you finish and save the card."));
-    const ordered=[...savedBlueprint.beats].sort((a,b)=>{
-     const rank=(id:string)=>{
-      const state=progress?.beats.find(x=>x.beatId===id)?.status;
-      if(state==="AVAILABLE"&&cue?.beatId===id)return 0;
-      return state==="AVAILABLE"?1:state==="BOOKED"?2:3;
-     };
-     return rank(a.id)-rank(b.id);
-    });
-    for(const beat of ordered){
-     const proof=progress?.beats.find(x=>x.beatId===beat.id);
-     const status=proof?.status??"AVAILABLE";
-     const isBooked=status==="BOOKED";
-     const action=button(beat.title,()=>{
-      if(isBooked)port.openPlanner?.(p.programmeId,undefined,undefined,
-       proof?.bookedAt?{draftId:proof.bookedAt.draftId,
-        year:proof.bookedAt.year,week:proof.bookedAt.week}:undefined);
-      else port.openPlanner?.(p.programmeId,undefined,
-       {blueprintId:savedBlueprint.id,beatId:beat.id});
-     },working||!view.canEdit||!port.openPlanner);
-     action.className="ppw-programme-beat-action";
-     action.dataset.beatStatus=status.toLowerCase();
-     action.dataset.beatId=beat.id;
-     const state=element("span","ppw-programme-beat-state",
-      status==="PLAYED"?"PERFORMED":
-      status==="BOOKED"?"ON THE CARD":
-      cue?.beatId===beat.id?"SUGGESTED NEXT":"AVAILABLE");
-     action.prepend(state);
-     action.append(element("small","",beat.intention));
-     if(status==="PLAYED"&&proof?.playedWeekIndex!==null&&
-      proof?.playedWeekIndex!==undefined){
-      const year=Math.floor(proof.playedWeekIndex/52)+1;
-      const week=proof.playedWeekIndex%52+1;
-      action.append(element("small","ppw-programme-beat-proof",
-       "Performed Y"+year+" W"+week+
-       (proof.crowdResponse!==null?" · Crowd "+Math.round(proof.crowdResponse!)+"/100":"")+
-       " · You can revisit with a new scene"));
+    if(progress)beats.append(element("p","ppw-story-beat-tally",
+     progress.played+" performed · "+progress.booked+" booked · "+
+     progress.available+" still to explore"));
+    const next=cue?cue.beatId:savedBlueprint.beats[0]?.id;
+    for(const [act,label] of Object.entries(BLUEPRINT_ACTS)){
+     const actBeats=savedBlueprint.beats.filter(beat=>beat.act===act);
+     if(!actBeats.length)continue;
+     const group=element("section","ppw-programme-act");
+     group.dataset.blueprintAct=act.toLowerCase();
+     group.append(element("h5","",label));
+     if(act==="PAYOFF")group.append(element("p","ppw-story-beat-timing",
+      "Suggested finishes · "+savedBlueprint.recommendedFinales.map(kind=>
+       PROGRAMME_PAYOFFS[kind].split(" · ")[0]).join(" / ")));
+     for(const beat of actBeats){
+      const proof=progress?.beats.find(x=>x.beatId===beat.id);
+      const status=proof?.status??"AVAILABLE";
+      const isBooked=status==="BOOKED";
+      const isNext=status==="AVAILABLE"&&beat.id===next;
+      const action=button(beat.title,()=>{
+       if(isBooked)port.openPlanner?.(p.programmeId,undefined,undefined,
+        proof?.bookedAt?{draftId:proof.bookedAt.draftId,
+         year:proof.bookedAt.year,week:proof.bookedAt.week}:undefined);
+       else port.openPlanner?.(p.programmeId,undefined,
+        {blueprintId:savedBlueprint.id,beatId:beat.id});
+      },working||!view.canEdit||!port.openPlanner);
+      action.className="ppw-programme-beat-action";
+      action.dataset.beatStatus=status.toLowerCase();
+      action.dataset.beatId=beat.id;
+      if(isNext)action.dataset.beatNext="true";
+      action.prepend(element("span","ppw-programme-beat-state",
+       status==="PLAYED"?"Done":isBooked?"On the card":isNext?"Next":"To come"));
+      action.append(element("small","",beat.pitch));
+      if(status==="PLAYED"&&proof?.playedWeekIndex!=null){
+       const year=Math.floor(proof.playedWeekIndex/52)+1;
+       const week=proof.playedWeekIndex%52+1;
+       action.append(element("small","ppw-programme-beat-proof",
+        "Performed Y"+year+" W"+week+
+        (proof.crowdResponse!==null?" · Crowd "+Math.round(proof.crowdResponse)+"/100":"")));
+      }
+      if(isBooked&&proof?.bookedAt)action.append(element("small","ppw-programme-beat-proof",
+       (proof.bookedAt.submitted?"Submitted":"Draft")+" · "+proof.bookedAt.showName+
+       " · Y"+proof.bookedAt.year+" W"+proof.bookedAt.week));
+      if(!action.disabled)action.append(element("span","ppw-programme-beat-cta",
+       isBooked?"Open card":status==="PLAYED"?"Book again":"Book it"));
+      group.append(action);
      }
-     if(isBooked&&proof?.bookedAt)action.append(element("small","ppw-programme-beat-proof",
-      (proof.bookedAt.submitted?"Submitted":"Draft")+" · "+
-      proof.bookedAt.showName+" · Y"+proof.bookedAt.year+
-      " W"+proof.bookedAt.week+" · Open booked show card"));
-     beats.append(action);
+     beats.append(group);
     }
     advice.append(beats);
    }
@@ -979,9 +1043,11 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
   if(!archiveView)root.append(list);
   if(view.canEdit&&!archiveView){
    const creation=element("section","ppw-programme-create");
-   creation.append(element("h2","","Start a story"),
-    element("p","ppw-muted",
-     "Choose the cast and type of story. Only genuine booked chapters affect the World."));
+   const source=view.programmes.find(story=>story.programmeId===followUpTo);
+   creation.append(element("h2","",source?"Start a follow-up rivalry":"Start a story"));
+   if(source)creation.append(element("p","ppw-muted","Follows "+storyLabel(source)),
+    button("Remove link",()=>{followUpTo=null;render();},working));
+   else creation.append(element("p","ppw-muted","Choose the cast and type of story."));
    const formats=element("div","ppw-programme-format-choices");
    formats.setAttribute("role","group");
    formats.setAttribute("aria-label","Rivalry story");
@@ -997,7 +1063,8 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
     choose.setAttribute("aria-pressed",String(format===newFormat));
     choose.append(element("small","",spec.description));formats.append(choose);
    }
-   creation.append(formats,sideControl("A",refsA));
+   if(!source)creation.append(formats);
+   creation.append(sideControl("A",refsA));
    if(newFormat==="RIVALRY")creation.append(sideControl("B",refsB));
    if(view.championships.length)creation.append(createChoiceDialog(
     "Championship (optional)",titleId??"",[{value:"",label:"No championship"},
@@ -1014,13 +1081,19 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
     (newFormat==="RIVALRY"?b.length>=1&&b.length<=2:b.length===0);
    creation.append(button(working?"Saving…":"Start "+
     (newFormat==="RIVALRY"?"rivalry":"story"),()=>{
-    const intent={sideA:a,sideB:b,programmeFormat:newFormat,championshipId:titleId};
+    const intent={sideA:a,sideB:b,programmeFormat:newFormat,championshipId:titleId,
+     ...(followUpTo?{followUpTo}:{})};
     const key=JSON.stringify(intent);
     if(pendingStart?.key!==key)pendingStart={key,requestId:crypto.randomUUID()};
     const {requestId}=pendingStart;
     void run(async()=>{
      const response=await port.start({...intent,requestId,expectedRevision:view!.worldRevision});
-     if((response as {status?:string})?.status==="STALE")pendingStart=null;
+     const saved=response as {status?:string;result?:{programmeId?:string}}|undefined;
+     if(saved?.status==="STALE")pendingStart=null;
+     if(intent.followUpTo&&saved?.result?.programmeId){
+      selectedProgrammeId=saved.result.programmeId;
+      creationOpen=false;
+     }
      return response;
     },"New "+(newFormat==="RIVALRY"?"rivalry":"story")+" started");
    },working||overlap||!castReady));
@@ -1030,7 +1103,7 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
    createDetails.ontoggle=()=>{
     if(createDetails.isConnected)creationOpen=createDetails.open;
    };
-   const title=element("summary","","New rivalry");title.setAttribute("aria-label","+ Start a new "+(newFormat==="RIVALRY"?"rivalry":"story"));
+   const title=element("summary","",source?"Follow-up rivalry":"New rivalry");title.setAttribute("aria-label","+ Start a new "+(newFormat==="RIVALRY"?"rivalry":"story"));
    // Record the open state before a selection re-renders the creation form.
    // Native details.toggle is asynchronous and may not fire until after the
    // original element has been detached on the first roster selection.
@@ -1099,6 +1172,11 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
      "Concluded story":"Ended · Year "+(Math.floor(p.endedWeekIndex/52)+1)+
       " Week "+(p.endedWeekIndex%52+1)));
     archive.append(heading);
+    if(p.followUpTo&&concluded.some(story=>story.programmeId===p.followUpTo)){
+     archive.append(button("View previous rivalry",()=>{
+      selectedArchiveId=p.followUpTo!;render();
+     }));
+    }
     const rating=evaluateProgrammeReview({heat:p.heat,
      repetition:p.repetition,matchCount:p.matchCount,
      segmentCount:p.segmentCount,finaleCompleted:p.finale?.resolvedWeekIndex!=null,
@@ -1144,7 +1222,24 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
       "ON-SCREEN PAYOFF · "+f.payoff.replaceAll("_"," ")+
       " · "+when+
       (storyKind(p)==="RIVALRY"&&f.resolvedWinnerSide?
-       " · Side "+f.resolvedWinnerSide+" prevailed":"")));
+       " · "+(f.resolvedWinnerSide==="A"?aName:bName)+" prevailed":"")));
+     if(storyKind(p)==="RIVALRY"){
+      const aftermath=element("section","ppw-programme-aftermath");
+      const winner=f.resolvedWinnerSide==="A"?aName:f.resolvedWinnerSide==="B"?bName:null;
+      const loser=f.resolvedWinnerSide==="A"?bName:f.resolvedWinnerSide==="B"?aName:null;
+      aftermath.append(element("h3","","After the payoff"),
+       element("p","","Give both sides a moment of respect with a handshake or a short face-off."));
+      if(loser)aftermath.append(element("p","",loser+" could take time away before a return."));
+      if(winner&&view.championships.length){
+       aftermath.append(element("p","",winner+" could move into the title picture."));
+       if(view.canEdit)aftermath.append(button("Plan a title rivalry",()=>draftFollowUp(p,"TITLE"),working));
+      }
+      aftermath.append(element("p","","A new challenger can pick up where this rivalry ended."));
+      if(view.canEdit)aftermath.append(
+       button("Find a new challenger",()=>draftFollowUp(p,"NEW_CHALLENGER"),working),
+       button("Start a follow-up rivalry",()=>draftFollowUp(p,"REMATCH"),working));
+      archive.append(aftermath);
+     }
     }
     if(p.recentActivity.length){
      archive.append(element("h3","","On-screen history"));
@@ -1166,6 +1261,8 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
       archive.append(element("small","ppw-programme-archive-limit",
        "Showing the latest "+p.recentActivity.length+" recorded chapters."));
     }
+    const changes=blueprintHistory(p);
+    if(changes)archive.append(changes);
     history.append(archive);
    }
    root.append(history);

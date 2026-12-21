@@ -1,3 +1,5 @@
+import {SEGMENT_KINDS,type SegmentKind} from "../simulation/legacy/show-segments.js";
+
 /** Certified, as-of-show wrestling programme context. The joined activity
  * record is authoritative. Previous meetings are limited to the preceding
  * twelve World weeks, not future results or an inferred storyline outcome.
@@ -7,14 +9,16 @@ export interface VerifiedProgrammeBroadcast{
  programmeFormat?:"RIVALRY"|"SOLO"|"RELATIONSHIP"|"FACTION";
  precedingMatches:number;precedingAngles:number;
  previousWinner:"A"|"B"|null;previousMatchWeek:number|null;
+ previousChapter?:{kind:"MATCH"|"SEGMENT";weekIndex:number;segmentKind:SegmentKind|null};
  currentWinner:"A"|"B"|null;
- finaleCrowd?:number;
+ finaleCrowd?:number;storyBeatLanded?:true;storyContinued?:true;goHome?:true;
 }
 type RawProgramme={
  programmeId?:unknown;sideA?:unknown;sideB?:unknown;programmeFormat?:unknown;
  precedingMatches?:unknown;precedingAngles?:unknown;
  previousWinner?:unknown;previousMatchWeek?:unknown;currentWinner?:unknown;
- finaleCrowd?:unknown;
+ previousChapter?:unknown;
+ finaleCrowd?:unknown;storyBeatLanded?:unknown;storyContinued?:unknown;goHome?:unknown;
 };
 export function parseVerifiedProgrammeBroadcast(raw:unknown):VerifiedProgrammeBroadcast{
  if(raw===null||typeof raw!=="object"||Array.isArray(raw))
@@ -26,6 +30,8 @@ export function parseVerifiedProgrammeBroadcast(raw:unknown):VerifiedProgrammeBr
  const week=(x:unknown)=>x===null||x===undefined||
   (typeof x==="number"&&Number.isSafeInteger(x)&&x>=0);
  const format=p.programmeFormat??"RIVALRY";
+ const previous=p.previousChapter&&typeof p.previousChapter==="object"?
+  p.previousChapter as {kind?:unknown;weekIndex?:unknown;segmentKind?:unknown}:null;
  if(!["RIVALRY","SOLO","RELATIONSHIP","FACTION"].includes(String(format))||
   !name(p.programmeId)||!name(p.sideA)||
   (format==="RIVALRY"&&!name(p.sideB))||
@@ -40,9 +46,26 @@ export function parseVerifiedProgrammeBroadcast(raw:unknown):VerifiedProgrammeBr
   precedingAngles:p.precedingAngles as number,
   previousWinner:(p.previousWinner??null) as "A"|"B"|null,
   previousMatchWeek:(p.previousMatchWeek??null) as number|null,
+  ...(previous&&(previous.kind==="MATCH"||previous.kind==="SEGMENT")&&
+    typeof previous.weekIndex==="number"&&week(previous.weekIndex)?
+   {previousChapter:{kind:previous.kind,weekIndex:previous.weekIndex,
+    segmentKind:SEGMENT_KINDS.find(value=>value===previous.segmentKind)??null}}:{}),
   currentWinner:(p.currentWinner??null) as "A"|"B"|null,
+  ...(p.goHome===true?{goHome:true as const}:{}),
+  ...(p.storyContinued===true?{storyContinued:true as const}:{}),
+  ...(p.storyBeatLanded===true?{storyBeatLanded:true as const}:{}),
   ...(typeof p.finaleCrowd==="number"&&Number.isFinite(p.finaleCrowd)&&
    p.finaleCrowd>=0&&p.finaleCrowd<=100?{finaleCrowd:p.finaleCrowd}:{})};
+}
+export function certifiedPreviousChapterLine(programme:VerifiedProgrammeBroadcast|undefined,currentWeek:number){
+ const previous=programme?.previousChapter;
+ if(!previous||previous.weekIndex>=currentWeek)return null;
+ const chapter=previous.kind==="MATCH"?"match":
+  previous.segmentKind==="ATTACK"||previous.segmentKind==="POST_MATCH_ASSAULT"?"attack":
+  previous.segmentKind==="TURN"?"turn":previous.segmentKind==="RESCUE"?"rescue":
+  previous.segmentKind==="CONFRONTATION"?"face-off":previous.segmentKind==="CHALLENGE"?"challenge":"on-air scene";
+ const when=previous.weekIndex===currentWeek-1?"last week":"on an earlier show";
+ return "The previous chapter was the "+chapter+" "+when+".";
 }
 export function certifiedPayoffLine(p:VerifiedProgrammeBroadcast):string|null{
  if(p.finaleCrowd===undefined)return null;
@@ -85,7 +108,8 @@ export function programmeBroadcastRecap(
  const other=p.precedingAngles?" "+p.precedingAngles+
   (p.precedingAngles===1?" on-screen chapter":" on-screen chapters")+
   " also developed the issue in that period.":"";
- return pairing+" renewed their rivalry."+past+other+outcome;
+ return pairing+" renewed their rivalry."+past+other+outcome+
+  (p.storyContinued?" The rivalry is far from over.":"");
 }
 export function programmeManagementNote(
  programmes:readonly VerifiedProgrammeBroadcast[],

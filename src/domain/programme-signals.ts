@@ -9,6 +9,26 @@ export interface ProgrammeSignal{
  heat:number|null;repetition:number;recentActivityCount:number;
  latestActivityAgeWeeks:number|null;
 }
+export const PROGRAMME_HEAT_BANDS={
+ building:40,hot:58,mustSee:72,payoffReady:53,
+ // These gates control existing booking and scoring policies, separate from the public bands.
+ reservePremiumBooking:70,protectMainEvent:85,personalMemory:55,
+ debutDisruption:60,debutReignite:65,
+} as const;
+export const PROGRAMME_BUILD_WINDOW={weeks:8,distinctWeeks:2,distinctChapters:2,matchCrowd:58,segmentImpact:57} as const;
+export const PROGRAMME_REPETITION_FATIGUE=35;
+export const RIVALRY_LOAD_GUIDANCE_LIMIT=3;
+
+export function crowdedRivalryCardPenalty(chapters:number):number{
+ return Math.min(3,Math.max(0,chapters-3));
+}
+
+export function weeklyRivalryMorale(signal:ProgrammeSignal):number{
+ if(signal.heat===null)return 0;
+ if(signal.heat>=PROGRAMME_HEAT_BANDS.hot&&signal.latestActivityAgeWeeks===0)return 1;
+ if(signal.heat<PROGRAMME_HEAT_BANDS.building&&(signal.latestActivityAgeWeeks??Infinity)>=4)return -1;
+ return 0;
+}
 const clamp=(n:number,a:number,b:number)=>Math.max(a,Math.min(b,n));
 const round2=(n:number)=>Math.round(n*100)/100;
 const recency=(age:number,window:number)=>age<0||age>=window?0:(window-age)/window;
@@ -55,5 +75,50 @@ export function evaluateProgrammeSignals(
 
 
 export function programmeHeatBand(heat:number|null):"Unproven"|"Cold"|"Building"|"Hot"|"Must-see"{
- return heat===null?"Unproven":heat<40?"Cold":heat<58?"Building":heat<72?"Hot":"Must-see";
+ return heat===null?"Unproven":
+  heat<PROGRAMME_HEAT_BANDS.building?"Cold":
+  heat<PROGRAMME_HEAT_BANDS.hot?"Building":
+  heat<PROGRAMME_HEAT_BANDS.mustSee?"Hot":"Must-see";
+}
+
+export function programmeHeatBrief(input:{
+ heat:number|null;repetition:number;currentWeekIndex:number;finaleKind?:"MATCH"|"SEGMENT";
+ payoffBuild?:{match:boolean;angle:boolean}|null;
+ recentActivity:readonly {weekIndex:number;crowdResponse:number;kind:string;
+  segmentKind?:string|null;signature?:string|null}[];
+}){
+ const latest=input.recentActivity[0];
+ const quietWeeks=latest?Math.max(0,input.currentWeekIndex-latest.weekIndex-1):0;
+ const tired=input.repetition>=PROGRAMME_REPETITION_FATIGUE;
+ const built=input.finaleKind==="MATCH"?input.payoffBuild?.match:
+  input.finaleKind==="SEGMENT"?input.payoffBuild?.angle:
+  input.payoffBuild?.match||input.payoffBuild?.angle;
+ const hotEnough=(input.heat??0)>=PROGRAMME_HEAT_BANDS.payoffReady;
+ const ready=Boolean(built&&hotEnough);
+ const reasons:string[]=[];
+ if(latest){
+  const chapter=latest.kind==="MATCH"?"match":
+   latest.segmentKind==="ATTACK"||latest.segmentKind==="POST_MATCH_ASSAULT"?"attack":
+   latest.segmentKind==="TURN"?"turn":"angle";
+  reasons.push(latest.crowdResponse>=75?"The latest "+chapter+" drew a strong reaction.":
+   latest.crowdResponse<45?"The latest "+chapter+" struggled to draw a reaction.":
+   "The latest "+chapter+" kept the rivalry in front of the crowd.");
+ }else reasons.push("The rivalry is waiting for its first aired chapter.");
+ if(input.repetition>0){
+  const repeats=latest?.signature&&input.recentActivity.slice(1).some(beat=>beat.signature===latest.signature);
+  const busy=latest&&input.recentActivity.filter(beat=>beat.weekIndex===latest.weekIndex).length>2;
+  reasons.push(repeats?"The latest chapter revisited familiar material.":
+   busy?"Several chapters on the same show put pressure on the crowd’s interest.":
+   "Familiar material has put pressure on the crowd’s interest.");
+ }
+ if(quietWeeks>0)reasons.push(quietWeeks===1?"A week without a chapter let some of the heat fade.":
+  quietWeeks+" weeks without a chapter let some of the heat fade.");
+ return {ready,reasons,
+  payoff:ready?"Ready for the payoff":built?"Needs more heat before the payoff":
+   "Needs more strong chapters before the payoff",
+  fanPulse:tired?"Fans want a different kind of chapter.":
+   quietWeeks>=2?"Fans need a reason to get invested again.":
+   ready?"Fans want to see this settled on a big show.":
+   latest?"Fans want another reason to care about the next meeting.":
+   "Fans are waiting to see why these wrestlers are at odds."};
 }

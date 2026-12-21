@@ -1,3 +1,4 @@
+import {RIVALRY_LOAD_GUIDANCE_LIMIT} from "./programme-signals.js";
 import {evaluateStaffCoverage,type RecentStaffVacancy} from "./staff-coverage.js";
 import type {ShowTier} from "./legacy-show-economics.js";
 import {type StaffRole} from "./world-staff.js";
@@ -33,6 +34,14 @@ export type RightHandBrief=RightHandPreference&{
  /** MPR11.9 3.5c: the other adviser's different first call, when they disagree. */
  secondOpinion?:{character:RightHandCharacter;category:RightHandCategory;title:string;copy:string};
 };
+
+export function rivalryLoadAdvice(activeCount:number,targetId:string,character:RightHandCharacter):RightHandAdvice|null{
+ if(activeCount<=RIVALRY_LOAD_GUIDANCE_LIMIT)return null;
+ return {category:"PROGRAMME",id:targetId,title:"Give your rivalries room",
+  detail:activeCount+" active rivalries are sharing your shows.",
+  copy:character==="BRICK"?"Boss, pick the rivalries you want to move forward this week. Give the rest a week off.":
+   "Darling, give your biggest rivalries room on the card. The others can wait for their next chapter."};
+}
 
 export function isRightHandCharacter(value:unknown):value is RightHandCharacter{
  return RIGHT_HAND_CHARACTERS.some(character=>character===value);

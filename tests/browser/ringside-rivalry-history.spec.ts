@@ -23,8 +23,8 @@ const show={showId:"fight",showName:"Ascension",bookingClass:"REGULAR",
   programmeChapters:[context]},
  {slotId:"promo",position:1,type:"SEGMENT",headline:"One more challenge",
   summary:"The confrontation happened.",outcome:"HAPPENS",crowdResponse:76,
-  actorIds:["joe"],targetIds:["riddle"],segmentKind:"CHALLENGE",
-  programmeChapters:[{...context,currentWinner:null}]}]};
+  actorIds:["joe"],targetIds:["riddle"],segmentKind:"CONFRONTATION",
+  programmeChapters:[{...context,currentWinner:null,goHome:true}]}]};
 for(const width of [320,390]){
  test("Ringside retains clean match history without redundant rivalry panels at "+width+"px",async({page})=>{
   await page.setViewportSize({width,height:844});
@@ -46,9 +46,9 @@ for(const width of [320,390]){
   await expect(page.locator(".ppw-rivalry-at-ringside")).toHaveCount(0);
   await expect(page.getByText("THE RIVALRY SO FAR")).toHaveCount(0);
   await expect(page.locator(".ppw-result-headline").first()).toContainText("Samoa Joe defeats Matt Riddle");
+  await expect(page.getByText("Go-home face-off",{exact:true})).toBeVisible();
   await page.getByRole("button",{name:"After the Bell"}).click();
-  await expect(page.locator(".ppw-post-show-road-agent")).toContainText("The match was strong.");
-  await expect(page.locator(".ppw-road-agent-observation")).toHaveCount(0);
+  await expect(page.locator(".ppw-post-show-road-agent")).toHaveCount(0);
   expect(resultsCalls).toBe(1);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth))
    .toBeLessThanOrEqual(1);

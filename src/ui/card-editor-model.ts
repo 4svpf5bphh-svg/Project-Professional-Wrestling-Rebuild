@@ -1,5 +1,7 @@
+import {readMatchStoryIntent,type MatchStoryIntent} from "../domain/match-story-intent.js";
 import {stipulationAllowsRunIn} from "../domain/match-stipulations.js";
-import {readStoryTerms,type StoryClause} from "../domain/story-commitment.js";
+import {readContenderStakes,readStoryTerms,type ContenderStakes,type StoryClause} from "../domain/story-commitment.js";
+import {readMatchStakes,type MatchStakes} from "../domain/match-stakes.js";
 import {readInterimContestKind,type InterimContestKind} from "../domain/interim-championship.js";
 import {readMatchPsychology,acceptsDirective,type MatchPsychology} from "../domain/booking-psychology.js";
 import {isTournamentBlockBout,isTournamentFixtureNo,TOURNAMENT_FORMATS,type TournamentBoutNo,type TournamentFormat} from "../domain/tournament-bracket.js";
@@ -11,7 +13,7 @@ import {readCanonicalMatchLayout,sideIdAt} from "../domain/match-sides.js";
 import {defaultMatchStyleForIntent,normalizeMatchStyle,evaluateMatchStyleLoad,
  assessMatchStyleReadiness,
  type MatchStyleDimension,type MatchStyleProfile} from "../simulation/legacy/match-style.js";
-import type {MatchIntent} from "../simulation/legacy/types.js";
+import {isMatchIntent,type MatchIntent} from "../simulation/legacy/types.js";
 import {readBookedInterference,type BookedInterference} from "../simulation/legacy/match-interference.js";
 import {readMatchStipulation,defaultStipulationFinish,permittedStipulationFinishes,stipulationMinimumMinutes,stipulationLabel,
  type MatchStipulation} from "../domain/match-stipulations.js";
@@ -20,11 +22,11 @@ export type Format="SINGLES"|"TRIPLE_THREAT"|"FOUR_WAY"|"TAG"|"TRIOS"|
  "FOUR_V_FOUR"|"FIVE_V_FIVE"|"MULTI_TEAM"|"BATTLE_ROYAL";
 export type PersonPick={personId:string;contractId:string};
 export interface EditorMatch extends MatchPsychology{
- storyClause?:StoryClause;storyOverride?:string;
+ storyClause?:StoryClause;storyOverride?:string;contenderStakes?:ContenderStakes;matchStakes?:MatchStakes;
  slotId:string;format:Format;
  teams:(PersonPick|null)[][];
  winnerSide:number|null;
- intent:string;plannedFinish:string;plannedLengthMinutes:number;
+ intent:string;storyIntent?:MatchStoryIntent;plannedFinish:string;plannedLengthMinutes:number;
  elimination:boolean;eliminationOrder:number[];
  /** Existing optional booking metadata must survive an edit. */
  championshipId?:string;championshipContest?:InterimContestKind;titleOpportunityId?:string;titleOpportunityDefence?:true;titleOpportunityAfterSlotId?:string;tournamentId?:string;tournamentBoutNo?:TournamentBoutNo;tournamentFormat?:TournamentFormat;
@@ -49,6 +51,8 @@ export const FORMATS:readonly {value:Format;label:string}[]=[
 ];
 const isTeam=(format:Format)=>["TAG","TRIOS","FOUR_V_FOUR",
  "FIVE_V_FIVE","MULTI_TEAM"].includes(format);
+const stipulationFormat=(format:Format)=>["TRIOS","FOUR_V_FOUR","FIVE_V_FIVE"].includes(format)?
+ "LARGE_TEAM":format;
 function shape(format:Format):[number,number]{
  switch(format){
   case "SINGLES":return [2,1];
@@ -84,14 +88,17 @@ export function restoreEditorMatch(slotId:string,payload:unknown):EditorMatch{
  const sideIndex=layout.sides.findIndex(s=>s.sideId===layout.scriptedWinnerSide);
  return {...newEditorMatch(slotId,format),
   ...readStoryTerms(raw,layout.participants.map(p=>p.personId)),
+  ...readContenderStakes(raw,layout.family),
+  ...readMatchStakes(raw,format),
   teams:layout.sides.map(s=>s.participants.map(x=>({...x}))),
   winnerSide:layout.scriptedWinnerSide===null?null:sideIndex,intent:typeof raw.intent==="string"?
    raw.intent:"COMPETITIVE",
+  storyIntent:readMatchStoryIntent(raw.storyIntent),
   plannedFinish:typeof raw.plannedFinish==="string"?raw.plannedFinish:
    format==="BATTLE_ROYAL"?"OVER_THE_TOP_ROPE":"CLEAN_PIN",
   plannedLengthMinutes:typeof raw.plannedLengthMinutes==="number"?
    raw.plannedLengthMinutes:18,
-  stipulation:readMatchStipulation(raw.stipulation,format),
+  stipulation:readMatchStipulation(raw.stipulation,stipulationFormat(format)),
   ...readMatchPsychology(raw,{format,size,elimination:layout.ruleset==="ELIMINATION",
    finish:typeof raw.plannedFinish==="string"?raw.plannedFinish:"CLEAN_PIN",
    championship:typeof raw.championshipId==="string",winner:layout.scriptedWinnerSide!==null}),
@@ -115,18 +122,20 @@ export function restoreEditorMatch(slotId:string,payload:unknown):EditorMatch{
   ...(typeof raw.finishProp==="string"?{finishProp:raw.finishProp as FinishProp}:{}),
   ...(typeof raw.refereeSpot==="string"?{refereeSpot:raw.refereeSpot as RefereeSpot}:{})};
 }
-/** These are the existing match-scoring styles, not estimated new ratings. */
-const matchIntents=new Set(["COMPETITIVE","SHOWCASE","DOMINANT","TECHNICAL",
- "HIGH_RISK","STORY","PROTECTIVE","EPIC"]);
+/** Keep the guided editor's wording and presentation order. */
+export const GUIDED_MATCH_INTENT_LABELS:Readonly<Record<MatchIntent,string>>={
+ COMPETITIVE:"Competitive",TECHNICAL:"Technical",DOMINANT:"Dominant",STORY:"Storytelling",
+ HIGH_RISK:"Spectacle",SHOWCASE:"Showcase",PROTECTIVE:"Protective",EPIC:"Epic",
+};
 export function editorMatchStyle(match:EditorMatch):MatchStyleProfile{
- const intent=matchIntents.has(match.intent)?match.intent as MatchIntent:"COMPETITIVE";
+ const intent=isMatchIntent(match.intent)?match.intent:"COMPETITIVE";
  return match.style===undefined?defaultMatchStyleForIntent(intent):
   normalizeMatchStyle(match.style as MatchStyleProfile);
 }
 export function changeMatchIntent(match:EditorMatch,intent:string):EditorMatch{
- if(!matchIntents.has(intent))throw new Error("Unknown match presentation");
+ if(!isMatchIntent(intent))throw new Error("Unknown match presentation");
  return {...match,intent,style:match.format==="SINGLES"?
-  defaultMatchStyleForIntent(intent as MatchIntent):undefined};
+  defaultMatchStyleForIntent(intent):undefined};
 }
 export function changeMatchStyle(match:EditorMatch,key:MatchStyleDimension,value:number):EditorMatch{
  if(match.format!=="SINGLES")throw new Error("Detailed styles are limited to singles matches");
@@ -139,8 +148,7 @@ export function editorStyleLoad(match:EditorMatch){
 /** Preserve the authored finish and its details when the new rules allow it. */
 export function changeMatchStipulation(match:EditorMatch,
  stipulation:MatchStipulation):EditorMatch{
- const format=["TRIOS","FOUR_V_FOUR","FIVE_V_FIVE"].includes(match.format)?
-  "LARGE_TEAM":match.format;
+ const format=stipulationFormat(match.format);
  readMatchStipulation(stipulation,format);
  const keepFinish=permittedStipulationFinishes(stipulation,format,{
   elimination:match.elimination,tournament:Boolean(match.tournamentId),block:isTournamentBlockBout(match.tournamentFormat,match.tournamentBoutNo),
@@ -317,7 +325,9 @@ export function buildBookedMatch(match:EditorMatch):BookableMatch{
   ...(match.elimination?{ruleset:"ELIMINATION",eliminationOrder:
    match.eliminationOrder.map(sideIdAt)}:{}),
   plannedFinish:match.plannedFinish,storyClause:match.storyClause,storyOverride:match.storyOverride,
-  plannedLengthMinutes:match.plannedLengthMinutes,intent:match.intent,
+  ...(match.contenderStakes?{contenderStakes:match.contenderStakes}:{}),
+  ...(match.matchStakes?{matchStakes:match.matchStakes}:{}),
+  plannedLengthMinutes:match.plannedLengthMinutes,intent:match.intent,storyIntent:match.storyIntent,
   tempo:match.tempo,directive:match.directive,afterBell:match.afterBell,
   ...(match.championshipId?{championshipId:match.championshipId,championshipContest:match.championshipContest}:{}),
   ...(match.titleOpportunityId?{titleOpportunityId:match.titleOpportunityId,titleOpportunityDefence:match.titleOpportunityDefence,

@@ -4,7 +4,8 @@
  * No extra reads, paid models, writeback or current-World lookups.
  */
 import type {CompletedShowView,ShowResultEntry} from "../db/show-results-view.js";
-import {matchSideBillings,matchWinnerBilling} from "./show-match-story.js";
+import {describeNoWinnerFinish,matchSideBillings,matchWinnerBilling} from "./show-match-story.js";
+import {isNoWinnerMatchFinish} from "../simulation/legacy/match-finishes.js";
 
 export type ReactionVoice="THE FRONT ROW"|"THE SKEPTICAL SMARK"|"THE TAPE TRADER"|
  "THE DIEHARD"|"THE HEEL DEFENDER"|"THE CONCERNED FAN"|"THE RIVALRY ADDICT"|"THE BACK ROW";
@@ -27,6 +28,69 @@ function officialWinner(entry:ShowResultEntry):string|null{
 function contender(entry:ShowResultEntry):string{
  return (entry.matchContext?matchSideBillings(entry.matchContext).join(" vs "):"")||
   (entry.type==="SEGMENT"?entry.headline:"this contest");
+}
+const angleRivalryReactions={
+ anticipation:{voice:"THE RIVALRY ADDICT",mood:"BUZZ",priority:78,lines:[
+  "That's enough to get me watching next week.",
+  "I'll be there for whatever comes after this.",
+  "This has me looking forward to the next show.",
+  "I'm more interested in what comes next than in arguing about tonight.",
+  "Don't make me wait too long for the next chapter.",
+  "I'm buying in. Give me the follow-up while I still care.",
+ ]},
+ fatigue:{voice:"THE SKEPTICAL SMARK",mood:"COLD",priority:73,lines:[
+  "I'm ready for this story to take a different turn.",
+  "I wanted something that would make me care about this feud again.",
+  "Another chapter and I'm still waiting for the one that changes things.",
+  "I'd give this one a week off and come back with something fresh.",
+  "I used to look forward to this. Tonight it felt like waiting around.",
+  "I could do with a little less of this feud on the next show.",
+ ]},
+ shock:{voice:"THE FRONT ROW",mood:"BUZZ",priority:109,lines:[
+  "I did a double take. I wasn't ready for that.",
+  "That's going to be the first thing my mates ask me about tomorrow.",
+  "One minute I thought I knew where this was going. Then that happened.",
+  "I actually stopped talking when I saw it.",
+  "I was halfway to the aisle and turned right round.",
+  "Well, that woke me up. I want to see how everybody answers for it.",
+ ]},
+ payoff:{voice:"THE DIEHARD",mood:"DEBATE",priority:88,lines:[
+  "I've been following this feud. Glad we got to see the ending.",
+  "That's the chapter we'll be arguing about when we look back on this feud.",
+  "Closing the story gives me a reason to revisit the earlier chapters.",
+  "I wanted an ending we could talk about. That's what I got.",
+  "Now that it's over, I'm interested in what they do next.",
+  "Endings make or break these things for me. I need to sit with this one.",
+ ]},
+ sympathy:{voice:"THE CONCERNED FAN",mood:"CONCERN",priority:86,lines:[
+  "I was rooting for the person on the receiving end.",
+  "I'm still thinking about how hard that was to watch.",
+  "I hope we get to hear their side after that.",
+  "That made me want to see them get a fair shot.",
+  "I wanted somebody in their corner after seeing that.",
+  "Hard to watch that and leave without picking a side.",
+ ]},
+} as const;
+function angleRivalryReaction(entry:ShowResultEntry){
+ if(entry.segmentContext?.certifiedReturn||entry.segmentContext?.mysteryAttack||entry.segmentContext?.certifiedReveal)
+  return angleRivalryReactions.shock;
+ if(entry.segmentContext?.scene?.purpose==="REFUSED_HANDSHAKE")return angleRivalryReactions.sympathy;
+ if(entry.segmentContext?.scene?.purpose==="RESPECT_HANDSHAKE")return angleRivalryReactions.payoff;
+ if(entry.segmentContext?.scene?.purpose==="AUTHORITY_MAKES_MATCH")return angleRivalryReactions.anticipation;
+ const chapter=entry.programmeChapters?.[0];
+ const kind=entry.segmentKind;
+ if(chapter?.finaleCrowd!==undefined)return angleRivalryReactions.payoff;
+ if(kind==="RESCUE"||
+   entry.segmentContext?.scene?.purpose==="BUILD_TARGET_SYMPATHY"&&entry.segmentContext.targetNames.length)
+  return angleRivalryReactions.sympathy;
+ if(chapter&&entry.crowdResponse>=75&&
+   (kind==="ATTACK"||kind==="POST_MATCH_ASSAULT"||kind==="TURN"||kind==="DEBUT"))
+  return angleRivalryReactions.shock;
+ if(chapter&&chapter.precedingAngles>=2&&entry.crowdResponse<45)
+  return angleRivalryReactions.fatigue;
+ if(chapter||kind==="VIDEO_PACKAGE"&&entry.segmentContext?.videoPurpose==="RETURN_HYPE")
+  return angleRivalryReactions.anticipation;
+ return null;
 }
 function candidate(entry:ShowResultEntry,showId:string):Candidate|null{
  const key=showId+":"+entry.slotId;
@@ -56,10 +120,14 @@ function candidate(entry:ShowResultEntry,showId:string):Candidate|null{
    text:pick([
     injury.personName+" was hurt"+(injury.stoppage?" badly enough for the referee to stop it":" during that match")+
      ". Forget the arguments about the result — hoping they're all right.",
-    "Did anyone else see "+injury.personName+" struggling after that? Get well soon.",
+    "Wishing "+injury.personName+" well after "+bout+".",
     "Not the way anyone wanted "+bout+" to end for "+injury.personName+". Sending good vibes.",
     "Wrestling is still real enough to hurt people. Hoping "+injury.personName+" is back soon.",
    ],key,12)};
+  if(isNoWinnerMatchFinish(entry.outcome)||entry.outcome==="INJURY_STOPPAGE"&&!winner)
+   return {...base,voice:"THE SKEPTICAL SMARK",mood:"DEBATE",source:"FINISH",priority:95,
+    text:bout+". "+describeNoWinnerFinish(entry.outcome,entry.matchContext?.format.startsWith("Iron Man Match · "))+
+     " I'm still thinking about that ending."};
   const rating=f?.ratingStars;
   if(rating!==undefined&&rating>=3.75&&entry.crowdResponse<50)
    return {...base,voice:"THE TAPE TRADER",mood:"DEBATE",source:"CRITIC_CROWD",priority:101,
@@ -123,6 +191,25 @@ function candidate(entry:ShowResultEntry,showId:string):Candidate|null{
      "I could have booked "+bout+" from my sofa. Surprise us next time.",
      "Is it me, or have we seen "+bout+" a few too many times now?",
     ],key,18)};
+  if(entry.matchContext?.matchStakes?.triggered){
+   const stakes=entry.matchContext.matchStakes;
+   const loser=stakes.loserName??"the defeated wrestler";
+   const text=stakes.kind==="LOSER_LEAVES_TOWN"?
+    loser+" is gone after "+bout+". That stipulation actually bit, and the crowd felt every second of it.":
+    stakes.kind==="CAREER_ON_THE_LINE"?
+     "Still taking in "+bout+". Watching "+loser+"’s in-ring career end like that hits hard.":
+    stakes.kind==="MASK_VS_MASK"?
+     loser+" had to unmask after "+bout+". That is the kind of moment fans remember for years.":
+     loser+" lost their hair after "+bout+". Brutal stipulation, loud building.";
+   return {...base,voice:"THE FRONT ROW",mood:"BUZZ",source:"FINISH",priority:95,text};
+  }
+  if(entry.matchContext?.contenderStakes){
+   const stakes=entry.matchContext.contenderStakes;
+   return {...base,voice:"THE RIVALRY ADDICT",mood:stakes.earned?"BUZZ":"DEBATE",source:"TITLE",priority:86,
+    text:stakes.earned&&winner?
+     winner+" just earned a shot at the "+stakes.championshipName+". Now put them in the ring with the champion.":
+     "A No. 1 contender match for the "+stakes.championshipName+" with no clear challenger? That title picture is wide open."};
+  }
   if(f?.programmeSignal==="HOT_PROGRAMME"&&f.linkedProgrammes&&entry.crowdResponse>=65)
    return {...base,voice:"THE RIVALRY ADDICT",mood:"BUZZ",source:"RIVALRY",priority:83,
     text:pick([
@@ -159,8 +246,8 @@ function candidate(entry:ShowResultEntry,showId:string):Candidate|null{
    return {...base,voice:"THE BACK ROW",mood:"COLD",source:"MATCH",priority:63,
     text:pick([
      "We wanted to care about "+bout+". It never quite hooked the room.",
-     "Bit of a long night for "+bout+". Even the hecklers were running low on material.",
-     "Queue for the bar was busiest during "+bout+". Draw your own conclusions.",
+     "Bit of a long night for "+bout+". I was waiting for it to get going.",
+     bout+" didn't give me much to talk about on the way home.",
      "Not every match can be a classic. "+bout+" really wasn't.",
     ],key,6)};
   return {...base,voice:"THE BACK ROW",mood:"DEBATE",source:"MATCH",priority:20,
@@ -177,6 +264,9 @@ function candidate(entry:ShowResultEntry,showId:string):Candidate|null{
     "That "+(entry.segmentKind??"angle").toLowerCase().replaceAll("_"," ")+" was refused. That's quite an awkward silence to leave hanging.":
     "The "+(entry.segmentKind??"angle").toLowerCase().replaceAll("_"," ")+" was interrupted. Someone definitely owes us a follow-up."};
  if(entry.outcome!=="HAPPENS")return null;
+ const rivalry=angleRivalryReaction(entry);
+ if(rivalry)return {...base,source:"ANGLE",voice:rivalry.voice,mood:rivalry.mood,
+  priority:rivalry.priority,text:entry.headline.replace(/[.!?]+$/,"")+". "+pick(rivalry.lines,key,27)};
  if(entry.intent==="TURN_OCCURRED")
   return {...base,voice:"THE FRONT ROW",mood:"BUZZ",source:"ANGLE",priority:108,
    text:pick([

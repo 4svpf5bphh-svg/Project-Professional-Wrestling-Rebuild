@@ -1,3 +1,4 @@
+import {needsSourceBout} from "../domain/angle-scene.js";
 /** Typed mobile angle editor. A segment's outcome belongs to the player. */
 import {buildBookedSegmentPayload,type BookedSegmentPayload}
  from "../domain/segment-booking.js";
@@ -136,7 +137,7 @@ export type SegmentPerson={personId:string;contractId:string};
    ...(s.scene?{scene:s.scene}:{}),
    ...(s.scriptedActions.length?{scriptedActions:s.scriptedActions}:{}),
    ...(s.specialMoment?{specialMoment:s.specialMoment}:{}),
-   ...(s.kind==="POST_MATCH_ASSAULT"&&s.sourceMatchSlotId?
+   ...(needsSourceBout(s.kind,s.scene?.purpose)&&s.sourceMatchSlotId?
     {sourceMatchSlotId:s.sourceMatchSlotId}:{}),
    ...(s.stableId?{stableId:s.stableId}:{}),
    ...(s.stableDecision&&["STABLE_INVITATION","STABLE_RECONCILIATION"].includes(s.kind)?

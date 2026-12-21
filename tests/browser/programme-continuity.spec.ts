@@ -25,6 +25,7 @@ test("iPhone Programmes reads certified winners and recognises completed rematch
   calls.push(req.method);
   return route.fulfill({json:{year:1,week:9,worldRevision:4,canEdit:true,
    people:[],teams:[],championships:[],programmes:[{...programme,
+    payoffBuild:{match:true,angle:false},
     latestFollowUp:{choice:"PURSUE_REMATCH",showId:"first-show",
      slotId:"first-match",weekIndex:4,nextMatchWeekIndex:7,
      nextAngleWeekIndex:8}}]}});
@@ -34,6 +35,12 @@ test("iPhone Programmes reads certified winners and recognises completed rematch
  await expect(trend).toContainText("Crowd connection · 72/100");
  await expect(trend).toContainText("Cooling · -9 vs previous recorded week");
  await expect(trend).toHaveAttribute("data-direction","cooling");
+ const brief=page.locator(".ppw-rivalry-heat-brief");
+ await expect(brief).toContainText("Why it moved");
+ await expect(brief).toContainText("Ready for the payoff");
+ await expect(brief).toContainText("Fans want to see this settled on a big show.");
+ await page.getByText("How rivalries work",{exact:true}).click();
+ await expect(page.locator(".ppw-rivalry-rules")).toContainText("two show weeks");
  await page.getByRole("button",{name:"History",exact:true}).click();
  await expect(page.locator(".ppw-programme-history-timeline")).toContainText("Matt Riddle won");
  await expect(page.locator(".ppw-programme-history-timeline")).toContainText(/On-screen angle/i);

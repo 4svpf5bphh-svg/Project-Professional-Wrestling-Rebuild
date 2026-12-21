@@ -13,7 +13,7 @@ test("inactive-storyline heat decays from factual activity; never fabricates new
   if(sql.includes("FROM ppw_programme_resolved_activities"))return [] as unknown as T[];
   if(sql.includes("UPDATE ppw_programmes")){
    const updates=JSON.parse(params[1] as string) as {programme_id:string;heat:number|null}[];
-   assert.deepEqual(updates,[{promotion_id:"p",programme_id:"quiet",heat:10,repetition:0}]);
+   assert.deepEqual(updates,[{promotion_id:"p",programme_id:"quiet",heat:10,repetition:0,signal_changed:true}]);
    return [{programme_id:"quiet"}] as unknown as T[];
   }
   throw Error("Unexpected SQL");

@@ -1,4 +1,6 @@
-import {readStoryTerms,type StoryClause} from "./story-commitment.js";
+import {readMatchStoryIntent,type MatchStoryIntent} from "./match-story-intent.js";
+import {readContenderStakes,readStoryTerms,type ContenderStakes,type StoryClause} from "./story-commitment.js";
+import {readMatchStakes,type MatchStakes} from "./match-stakes.js";
 import {readInterimContestKind,type InterimContestKind} from "./interim-championship.js";
 import {readMatchPsychology,type MatchPsychology} from "./booking-psychology.js";
 import {isTournamentBlockBout,isTournamentFixtureNo,TOURNAMENT_FORMATS,type TournamentBoutNo,type TournamentFormat} from "./tournament-bracket.js";
@@ -9,6 +11,7 @@ import {readCanonicalMatchLayout,requireSupportedScoringLayout,
  type MatchSideId} from "./match-sides.js";
 import {isBookableMatchFinish,isNoWinnerMatchFinish} from "../simulation/legacy/match-finishes.js";
 import {normalizeMatchStyle} from "../simulation/legacy/match-style.js";
+import {isMatchIntent,type MatchIntent} from "../simulation/legacy/types.js";
 import {readBookedInterference} from "../simulation/legacy/match-interference.js";
 import {readMatchStipulation,permittedStipulationFinishes,
  defaultStipulationFinish,stipulationAllowsRunIn,stipulationMinimumMinutes,type MatchStipulation} from "./match-stipulations.js";
@@ -35,11 +38,9 @@ export const finishPropLabel=(value:FinishProp)=>
 const validProps=new Set<string>(FINISH_PROPS.map(x=>x.value));
 const validRefSpots=new Set<string>(REFEREE_SPOTS.map(x=>x.value));
 
-const intents=new Set(["COMPETITIVE","SHOWCASE","DOMINANT","TECHNICAL",
- "HIGH_RISK","STORY","PROTECTIVE","EPIC"]);
 const multiFinishes=new Set(["CLEAN_PIN","FLASH_PIN","SUBMISSION","PROTECTED_FINISH"]);
 export interface BookableMatch extends MatchPsychology {
- storyClause?:StoryClause;storyOverride?:string;
+ storyClause?:StoryClause;storyOverride?:string;contenderStakes?:ContenderStakes;matchStakes?:MatchStakes;
  matchType:"SINGLES"|"TAG"|"BATTLE_ROYAL";
  family:"INDIVIDUAL"|"TEAMS";
  sides:{sideId:MatchSideId;participants:{personId:string;contractId:string}[]}[];
@@ -50,7 +51,7 @@ export interface BookableMatch extends MatchPsychology {
  eliminationOrder?:MatchSideId[];
  plannedFinish:string;
  plannedLengthMinutes:number;
- intent:string;
+ intent:MatchIntent;storyIntent?:MatchStoryIntent;
  championshipId?:string;
  championshipContest?:InterimContestKind;
  titleOpportunityId?:string;
@@ -77,8 +78,9 @@ export function normalizeBookableMatch(input:unknown):BookableMatch{
  const length=raw.plannedLengthMinutes??(format==="BATTLE_ROYAL"?30:18);
  if(typeof length!=="number"||!Number.isInteger(length)||length<3||length>60)
   throw new Error("Match minutes must be between 3 and 60");
+ const storyIntent=readMatchStoryIntent(raw.storyIntent);
  const intent=raw.intent??"COMPETITIVE";
- if(typeof intent!=="string"||!intents.has(intent))
+ if(!isMatchIntent(intent))
   throw new Error("Invalid match intent");
  const stipulation=readMatchStipulation(raw.stipulation,format);
  if(length<stipulationMinimumMinutes(stipulation))
@@ -171,7 +173,10 @@ export function normalizeBookableMatch(input:unknown):BookableMatch{
   ...(layout.ruleset==="ELIMINATION"?{
    ruleset:"ELIMINATION" as const,eliminationOrder:[...layout.eliminationOrder]}:{}),
   plannedFinish:finish,plannedLengthMinutes:length,intent,
+  ...(storyIntent?{storyIntent}:{}),
   ...readStoryTerms(raw,layout.participants.map(p=>p.personId)),
+  ...readContenderStakes(raw,layout.family),
+  ...readMatchStakes(raw,format),
   ...readMatchPsychology(raw,{format,size:layout.sides[0]!.participants.length,
    elimination:layout.ruleset==="ELIMINATION",finish,championship:raw.championshipId!==undefined,
    winner:layout.scriptedWinnerSide!==null}),

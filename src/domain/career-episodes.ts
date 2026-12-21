@@ -5,9 +5,10 @@ const signed=(n:number)=>(n>0?"+":"")+n;
 const label=(value?:string)=>value?.toLowerCase().replaceAll("_"," ")??"";
 export function careerLine(e:CareerEpisode){
  if(e.kind==="TITLE_WON")return date(e.week)+" · Won the "+e.detail;
- if(e.kind.startsWith("LAST_CHANCE")||e.kind.startsWith("RETURN_MATCH")){
-  const story=e.kind.startsWith("LAST_CHANCE")?"Last chance":"Return match";
-  const status=e.kind.split("_")[2];
+ if(e.kind.startsWith("LAST_CHANCE")||e.kind.startsWith("RETURN_MATCH")||e.kind.startsWith("NUMBER_ONE_CONTENDER")){
+  const story=e.kind.startsWith("LAST_CHANCE")?"Last chance":
+   e.kind.startsWith("NUMBER_ONE_CONTENDER")?"No. 1 contender":"Return match";
+  const status=e.kind.startsWith("NUMBER_ONE_CONTENDER")?e.kind.split("_")[3]:e.kind.split("_")[2];
   return date(e.week)+" · "+story+" · "+e.detail+(e.due!=null?" through "+date(e.due):" · "+label(status))+
    (e.delta?" · promotion trust "+signed(e.delta):"");
  }

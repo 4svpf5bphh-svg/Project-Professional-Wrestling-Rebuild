@@ -92,8 +92,9 @@ export async function readBackstagePromiseBook(pool:TransactionPool,scope:{
   const booking=describeBookingCommitment({decision:row.decision,status:row.status,
    dueWeekIndex:row.due,assessmentReason:row.assessment,trustDelta:row.trust_delta,
    plannedBooking:row.planned,relevantTitle:row.title},result.now);
-  const story=row.decision==="LAST_CHANCE"||row.decision==="RETURN_MATCH";
-  const labels:Record<string,string>={LAST_CHANCE:"Last chance · "+row.title,RETURN_MATCH:"Return match · "+row.title,PROMISE_APPEARANCE:"Book an in-ring appearance",
+  const story=row.decision==="LAST_CHANCE"||row.decision==="RETURN_MATCH"||row.decision==="NUMBER_ONE_CONTENDER";
+  const labels:Record<string,string>={LAST_CHANCE:"Last chance · "+row.title,RETURN_MATCH:"Return match · "+row.title,
+   NUMBER_ONE_CONTENDER:"No. 1 contender · "+row.title,PROMISE_APPEARANCE:"Book an in-ring appearance",
    PROMISE_SEGMENT:"Give time for a promo or angle",PROMISE_FEATURED:"Book a featured match",
    PROMISE_TITLE_MATCH:"Give a "+(row.title??"championship")+" opportunity",
    AGREE_REST:"Agreed rest",EXPLORE_RENEWAL:"Open renewal discussions",AGREED_RENEWAL:"Start the agreed renewal"};
@@ -102,8 +103,11 @@ export async function readBackstagePromiseBook(pool:TransactionPool,scope:{
    row.status==="PROMISED"?"OUTSTANDING":row.status==="ACTIVATED"?"FULFILLED":row.status;
   const detail=story?(open?(row.decision==="LAST_CHANCE"?
    "Keep the challenger out of this title match. Overriding costs one promotion trust point after certification.":
+   row.decision==="NUMBER_ONE_CONTENDER"?
+   "Give the No. 1 contender their promised title shot during this reign. Only a title match counts.":
    "Give the challenger another shot during this reign. Only a title match counts."):
    (row.assessment==="REIGN_ENDED"?"Reign ended":row.assessment==="NO_ELIGIBLE_SHOW"?"No eligible show":
+    row.assessment==="CERTIFIED_TITLE_SHOT"?"Certified title shot":
     row.assessment==="CERTIFIED_REMATCH"?"Certified rematch":"Window ended")+" · promotion trust "+
     (row.trust_delta>0?"+":"")+row.trust_delta):booking?.detail??(renewal?
    row.status==="ACCEPTED"?"The next agreement takes effect after the current term ends.":

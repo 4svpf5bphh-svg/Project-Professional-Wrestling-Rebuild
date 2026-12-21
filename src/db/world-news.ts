@@ -1,3 +1,4 @@
+import {isAuthorityMatchPurpose,isHandshakePurpose} from "../domain/angle-scene.js";
 import type {OpeningStory} from "./opening-night.js";
 import {settleRatingsChallenges} from "./ratings-challenges.js";
 import {industryEraAt} from "../domain/industry-era.js";
@@ -6,7 +7,7 @@ import {narrateCertifiedMatchBeats,type MatchBeat} from "../domain/certified-mat
 import {resolveStrategicMedia} from "./strategic-media.js";
 import {recordPublicCareerAnnouncements} from "./public-career-commitment.js";
 import {recordCareerBreakthroughs,type BreakthroughCandidate} from "./career-project-settlement.js";
-import { readCertifiedAiProgrammeNews } from "./ai-programme-news.js";
+import {readCertifiedProgrammeNews} from "./ai-programme-news.js";
 /** The certified-week World News publisher. Only completed show receipts,
  * settled public contract-signing ledger events, and immutable results are
  * admissible evidence. No drafts, pending bids or private contract terms.
@@ -17,6 +18,7 @@ import type {SqlRows} from "./world-operations.js";
 import {readCardParticipants} from "../domain/card-participants.js";
 import {readCanonicalMatchLayout} from "../domain/match-sides.js";
 import {readMatchStipulation,stipulationLabel} from "../domain/match-stipulations.js";
+import {describeMatchStakesOutcome,matchStakesLabel,readMatchStakes,stakesTriggeredForLoser} from "../domain/match-stakes.js";
 import {publishCertifiedWorldHeritage} from "./world-honours.js";
 import {weeklyRumourPremise,type RumourSubject} from "../domain/wrestling-rumour-cases.js";
 import {continueWorldRumours} from "./world-rumour-continuity.js";
@@ -36,6 +38,7 @@ interface Bout extends Broadcast{
  audience_reason?:string|null;
  audience_performer?:PerformerCrowdResponse|null;
  replay_moment?:MatchBeat|null;
+ contender_title_name?:string|null;
 }
 interface Angle extends Broadcast{
  slot_id:string;position:number;kind:string;authored_outcome:string;
@@ -204,7 +207,10 @@ function matchNewsFormat(bout:Bout,sides:string[][]){
   sides.some(s=>s.length>1)?sides.length===2?"TAG":"MULTI_TEAM":
   sides.length===3?"TRIPLE_THREAT":sides.length===4?"FOUR_WAY":"SINGLES";
  const stipulation=readMatchStipulation(rules.stipulation,family);
- if(stipulation!=="STANDARD")return stipulationLabel(stipulation).toLowerCase()+" match";
+ if(stipulation!=="STANDARD"){
+  const label=stipulationLabel(stipulation).toLowerCase();
+  return label.endsWith("match")||label.endsWith("brawl")?label:label+" match";
+ }
  return family==="TAG"?"tag team match":family==="MULTI_TEAM"?"multi-team match":
   family==="TRIPLE_THREAT"?"three-way match":family==="FOUR_WAY"?"four-way match":
   family==="BATTLE_ROYAL"?"battle royal":"singles match";
@@ -270,8 +276,52 @@ export function composeWorldNews(bouts:readonly Bout[],angles:readonly Angle[],
     "The "+c.title_name+" changed hands at "+c.show_name+".",
    "TITLE",c.championship_id?{kind:"TITLE",championshipId:c.championship_id}:undefined);
  }
+ for(const b of [...bouts].filter(x=>x.contender_title_name&&x.actual_winner_side&&
+  !["TIME_LIMIT_DRAW","DOUBLE_COUNT_OUT","DOUBLE_DISQUALIFICATION","NO_CONTEST","INJURY_STOPPAGE"].includes(x.actual_finish??""))
+  .sort((a,b)=>byId(a,b)).slice(0,4)){
+  const sides=matchNewsSides(b,names);
+  const winners=sides.find(side=>side.key===b.actual_winner_side)?.names??[];
+  if(!winners.length)continue;
+  const winner=winners.join(" & ");
+  const weeks=(b.payload as {contenderStakes?:{weeks?:unknown}}|null)?.contenderStakes?.weeks;
+  const windowText=typeof weeks==="number"?" within "+weeks+" weeks":"";
+  const decision=matchNewsDecision(b,winners,sides.map(side=>side.names));
+  add("OFFICIAL",b,"contender:"+b.show_id+":"+b.slot_id,
+   winner+" earns a "+b.contender_title_name+" shot at "+b.show_name,
+   winner+" won a No. 1 contender "+matchNewsFormat(b,sides.map(side=>side.names))+" at "+
+    b.promotion_name+"’s "+b.show_name+" to earn a "+b.contender_title_name+" opportunity"+windowText+". "+decision,
+   "TITLE");
+ }
+ for(const b of [...bouts].sort((a,b)=>byId(a,b))){
+  const raw=(b.payload&&typeof b.payload==="object"&&!Array.isArray(b.payload)?b.payload:null) as Record<string,unknown>|null;
+  if(!raw||raw.matchStakes===undefined)continue;
+  let stakes;
+  try{stakes=readMatchStakes(raw,"SINGLES").matchStakes;}catch{continue;}
+  if(!stakes)continue;
+  const decisive=Boolean(b.actual_winner_side)&&
+   !["TIME_LIMIT_DRAW","DOUBLE_COUNT_OUT","DOUBLE_DISQUALIFICATION","NO_CONTEST","INJURY_STOPPAGE"].includes(b.actual_finish??"");
+  const loserSide=b.actual_winner_side==="A"?"B":b.actual_winner_side==="B"?"A":null;
+  if(!stakesTriggeredForLoser(stakes,loserSide,decisive))continue;
+  const sides=matchNewsSides(b,names);
+  const winners=sides.find(side=>side.key===b.actual_winner_side)?.names??[];
+  const losers=sides.find(side=>side.key===loserSide)?.names??[];
+  const loserName=losers[0];
+  if(!loserName||!winners.length)continue;
+  const outcome=describeMatchStakesOutcome({kind:stakes.kind,triggered:true,loserName,promotionName:b.promotion_name});
+  const decision=matchNewsDecision(b,winners,sides.map(side=>side.names));
+  const title=stakes.kind==="LOSER_LEAVES_TOWN"?loserName+" forced out of "+b.promotion_name+" at "+b.show_name:
+   stakes.kind==="CAREER_ON_THE_LINE"?loserName+"’s in-ring career ends at "+b.show_name:
+   stakes.kind==="MASK_VS_MASK"?loserName+" unmasked at "+b.show_name:
+    loserName+" loses hair in "+matchStakesLabel(stakes.kind)+" at "+b.show_name;
+  add("OFFICIAL",b,"stakes:"+b.show_id+":"+b.slot_id,title,
+   outcome+" "+decision,"MATCH");
+ }
  for(const s of [...angles].filter(x=>x.authored_outcome==="HAPPENS"&&
-  significant.has(x.kind)).sort((a,b)=>impact(a.kind)-impact(b.kind)||
+  (significant.has(x.kind)||isHandshakePurpose((x.story_json as {scenePurpose?:unknown}|null)?.scenePurpose)||
+   isAuthorityMatchPurpose((x.story_json as {scenePurpose?:unknown}|null)?.scenePurpose)||
+   Boolean((x.story_json as {certifiedReturn?:unknown}|null)?.certifiedReturn)||
+   Boolean((x.story_json as {certifiedReveal?:unknown}|null)?.certifiedReveal)))
+  .sort((a,b)=>impact(a.kind)-impact(b.kind)||
    Number(b.angle_crowd)-Number(a.angle_crowd)||byId(a,b)).slice(0,5)){
   const castIds=storyPeople(s.story_json);
   const cast=castIds.map(id=>names.get(id)).filter(
@@ -283,11 +333,11 @@ export function composeWorldNews(bouts:readonly Bout[],angles:readonly Angle[],
    ATTACK:other?pair+" caught up in an on-air attack":lead+" involved in an on-air attack",
    POST_MATCH_ASSAULT:lead+" in the middle of a post-match assault",
    DEBUT:lead+" debuts",
-   STABLE_EXIT:lead+" walks away from the faction",
+   STABLE_EXIT:lead+" at the centre of a faction split",
    STABLE_INVITATION:lead+" involved in a faction invitation",
-   RESCUE:lead+" involved in a ringside save",
+   RESCUE:lead+" involved in a rescue",
    CONFRONTATION:other?pair+" square off":lead+" involved in a confrontation",
-   CHALLENGE:other?pair+" share the ring for a challenge":lead+" involved in an on-air challenge"
+   CHALLENGE:other?lead+" challenges "+other:lead+" involved in an on-air challenge"
   }:{};
   const reaction=Number(s.angle_crowd);
   const recap=s.story_json as {headline?:unknown;summary?:unknown}|null;
@@ -295,7 +345,9 @@ export function composeWorldNews(bouts:readonly Bout[],angles:readonly Angle[],
    typeof recap.summary==="string"&&!/the action unfolded|the intention was to/i.test(recap.summary);
   add("OFFICIAL",s,"angle:"+s.show_id+":"+s.slot_id,
    (reported?String(recap!.headline):headlines[s.kind]??name(s.kind))+" at "+s.show_name,
-   (reported?String(recap!.summary):(cast.length?cast.join(", ")+" featured in the "+name(s.kind).toLowerCase():
+   (reported?String(recap!.summary):(s.kind==="CHALLENGE"&&lead?
+    lead+(other?" challenged "+other:" issued a challenge"):
+    cast.length?cast.join(", ")+" featured in the "+name(s.kind).toLowerCase():
     "The "+name(s.kind).toLowerCase()+" played out")+" on "+s.promotion_name+
    "'s "+s.show_name+".")+ (reaction>=80?" The segment drew a strong crowd reaction.":""),
    "ANGLE",castIds.length?{kind:"ANGLE",personIds:castIds}:undefined);
@@ -415,18 +467,21 @@ export function composeWorldNews(bouts:readonly Bout[],angles:readonly Angle[],
    champion+" left "+title.show_name+" with the "+title.title_name+". The desk theory: "+idea,
    "EVENT",title.championship_id?{kind:"TITLE",championshipId:title.championship_id}:undefined);
  }else if(hot){
-  const castIds=storyPeople(hot.story_json).filter(id=>names.has(id)).slice(0,2);
+  const includeTargets=["ATTACK","POST_MATCH_ASSAULT","CONFRONTATION"].includes(hot.kind);
+  const castIds=storyPeople(hot.story_json,includeTargets).filter(id=>names.has(id)).slice(0,2);
   const cast=castIds.map(id=>names.get(id)!);
   const star=cast[0]??"a wrestler";
-  const other=cast[1]??"another member of the roster";
+  const other=cast[1];
   add("DIRT",hot,"rumour:angle:"+hot.show_id+":"+hot.slot_id,
    hot.kind==="STABLE_EXIT"?"Who gets the last word after "+hot.show_name+"?":
     hot.kind==="TURN"?"Who backs "+star+" after "+hot.show_name+"?":
-     star+" and "+other+" have plenty left to say",
-   star+" and "+other+" shared "+(/^[AEIOU]/.test(hot.kind)?"an ":"a ")+name(hot.kind).toLowerCase()+" scene at "+hot.show_name+". "+
+     other?star+" and "+other+" have plenty left to say":"What follows "+star+"'s appearance at "+hot.show_name+"?",
+   (other?star+" and "+other+" featured in the ":cast.length?star+" featured in the ":"There was a ")+
+   name(hot.kind).toLowerCase()+" segment at "+hot.show_name+". "+
    (hot.kind==="STABLE_EXIT"?"The fun theory is that the faction gives the departing member's spot to the last person they would want there.":
-    hot.kind==="TURN"?"If the turn sticks, every old ally on that entrance ramp becomes a potential problem.":
-     "Our theory? Give them one microphone between them and see who gets to finish a sentence."),
+    hot.kind==="TURN"?"One theory is that the turn could put old alliances to the test.":
+     other?"Our theory? Give them one microphone between them and see who gets to finish a sentence.":
+      "Our theory? Give the story time to breathe and see who asks for the next word."),
    "ANGLE",castIds.length?{kind:"ANGLE",personIds:castIds}:undefined);
  }else if(breakout){
   const participantId=participants(breakout.payload).find(id=>
@@ -542,9 +597,11 @@ export async function publishCertifiedWorldNews(tx:SqlRows,worldId:string,year:n
  const sources=new Map(shows.map(s=>[s.show_id,s]));
  const matches=await tx.query<{show_id:string;slot_id:string;position:number;
    rating_stars:string|number|null;match_crowd:string|number;payload:unknown;actual_finish:string;actual_winner_side:string|null;
-   audience_reason:string|null;audience_performer:PerformerCrowdResponse|null;replay_moment:MatchBeat|null}>(`
+   audience_reason:string|null;audience_performer:PerformerCrowdResponse|null;replay_moment:MatchBeat|null;
+   contender_title_name:string|null}>(`
    SELECT m.show_id,m.match_id AS slot_id,m.position,
     f.rating_stars,m.crowd_response AS match_crowd,slot.payload,m.actual_finish,m.actual_winner_side,
+    contender_title.name AS contender_title_name,
     jsonb_path_query_first(e.evidence_json,'$.narration ? (@.v == 1).beats[*] ? (
      @.kind == "NEAR_FALL" || @.kind == "HOT_TAG" || @.kind == "FINISHER")') AS replay_moment,
     reaction.fact->>'reason' AS audience_reason,
@@ -555,6 +612,9 @@ export async function publishCertifiedWorldNews(tx:SqlRows,worldId:string,year:n
     '$.matches[*] ? (@.matchId == $slot).audienceReaction',jsonb_build_object('slot',m.match_id)) AS fact) reaction
    JOIN ppw_card_slots slot ON slot.world_id=m.world_id
     AND slot.draft_id=m.show_id AND slot.slot_id=m.match_id
+   LEFT JOIN ppw_championships contender_title ON contender_title.world_id=c.world_id
+    AND contender_title.promotion_id=c.promotion_id
+    AND contender_title.championship_id=slot.payload->'contenderStakes'->>'championshipId'
    LEFT JOIN ppw_completed_match_evidence e ON e.world_id=m.world_id AND e.show_id=m.show_id AND e.match_id=m.match_id
    LEFT JOIN ppw_completed_match_report_facts f ON f.world_id=m.world_id
     AND f.show_id=m.show_id AND f.match_id=m.match_id
@@ -769,7 +829,7 @@ export async function publishCertifiedWorldNews(tx:SqlRows,worldId:string,year:n
   eventId:e.event_id,eventType:e.event_type,personName:e.person_name,
   promotionId:e.promotion_id,promotionName:e.promotion_name,headliner:e.headliner
  })));
- const programmes=await readCertifiedAiProgrammeNews(tx,worldId,year,week);
+ const programmes=await readCertifiedProgrammeNews(tx,worldId,year,week);
  const media=begun[0]!.media?await resolveStrategicMedia(tx,worldId,year,week):[];
  const challenges=begun[0]!.challenges?await settleRatingsChallenges(tx,worldId,weekIndex):[];
  const opening=(certified[0]!.opening_news??[]).map(story=>({...story,showId:"",sourceKind:"EVENT" as const}));

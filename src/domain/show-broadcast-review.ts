@@ -6,6 +6,7 @@
 import type {ShowResultEntry} from "../db/show-results-view.js";
 import {angleSceneLabel,angleSceneLocationPhrase} from "./angle-scene.js";
 import {audienceResponseNote,audienceTasteLabel} from "./audience-reaction.js";
+import {isMatchIntent,type MatchIntent} from "../simulation/legacy/types.js";
 export type BroadcastTone="RED_HOT"|"OVER"|"MIXED"|"FLAT";
 export interface BroadcastReview{
  tone:BroadcastTone;reaction:string;recap:string;verdict:string;
@@ -59,7 +60,7 @@ function verdict(tone:BroadcastTone,key:string,isAngle:boolean):string{
  return pick(lines[tone],key,8);
 }
 function intentOpening(intent:string,key:string):string{
- const lines:Record<string,string[]>={
+ const lines:Record<MatchIntent,string[]>={
   TECHNICAL:["A technical contest was the brief.",
    "The card called for mat craft rather than spectacle."],
   HIGH_RISK:["High-risk wrestling was the booking.",
@@ -77,7 +78,7 @@ function intentOpening(intent:string,key:string):string{
   COMPETITIVE:["Bragging rights were the premise.",
    "A straightforward contest was the booking."],
  };
- return pick(lines[intent]??lines.COMPETITIVE!,key,10);
+ return pick(lines[isMatchIntent(intent)?intent:"COMPETITIVE"],key,10);
 }
 export function formatTitle(format:string,certified?:{format:string;stipulation:string}):string{
  // Older views encode the stipulated rules and format together. Parse the
@@ -171,7 +172,7 @@ export function confirmedAngleColour(entry:ShowResultEntry,showId:string):string
   case "CONFRONTATION":return who+" came face-to-face with "+whom+
    ". For this moment, the focus of the broadcast was squarely on their confrontation.";
   case "CHALLENGE":return who+" issued a challenge to "+whom+
-   ". The challenge is out there; the next move belongs to the opposition.";
+   ". The challenge put their issue in front of the audience.";
   case "CELEBRATION":return who+" took the celebration spot. "+
    "The celebration took centre stage before the show moved on.";
   case "ATTACK":{
@@ -179,12 +180,20 @@ export function confirmedAngleColour(entry:ShowResultEntry,showId:string):string
    const aftermath=ctx?.scene?.visual==="BLOODIED"?
     " "+whom+" was left bloodied.":
     ctx?.scene?.visual==="LEFT_LYING"?" "+whom+" was left lying.":"";
+   if(ctx?.mysteryAttack){
+    return "A masked assailant ambushed "+whom+" "+place+
+     ". Nobody got a clear look at who was behind the attack before they slipped away."+aftermath;
+   }
    const opening=ctx?.scene?.location?
     who+" attacked "+whom+" "+place+".":who+" launched an assault on "+whom+".";
    return opening+" The cameras caught the incident as it unfolded, with "+
     who+" unmistakably the aggressor and "+whom+" on the receiving end."+
     aftermath;
   }
+  case "POST_MATCH_ASSAULT":if(ctx?.mysteryAttack){
+   return "A masked assailant blindsided "+whom+
+    " after the bell, escaping before anyone could identify who was responsible.";
+  }return null;
   case "TURN":return who+" changed allegiance on screen"+
    (ctx?.turnTargetAlignment?" toward a "+ctx.turnTargetAlignment.toLowerCase()+" presentation":"")+
    ". The turn marked a new chapter in their on-screen story.";
@@ -217,17 +226,48 @@ export function confirmedAngleColour(entry:ShowResultEntry,showId:string):string
  }
 }
 
-/** STYLE_FIT is the simulation's default reason, even on low-affinity angles. */
-export function certifiedAudienceFeedback(entry:ShowResultEntry):string|null{
+/** How the crowd met a match that played to its taste: tied to the actual
+ * response so two matches on one card do not read the same. */
+function tasteFitLine(entry:ShowResultEntry,taste:NonNullable<ShowResultEntry["audienceReaction"]>["taste"]):string{
+ const label=audienceTasteLabel[taste];
+ const key=entry.slotId+":"+taste;
+ if(entry.crowdResponse>=75)return pick([
+  "This crowd came for "+label+", and this gave them plenty of it.",
+  "Exactly the "+label+" this crowd pays to see, and they let everyone know.",
+  "The "+label+" played straight into this crowd's hands."],key,21);
+ if(entry.crowdResponse>=50)return pick([
+  "The "+label+" suited this crowd.",
+  "This crowd likes "+label+", and the match kept them with it.",
+  "A sensible fit for a crowd that leans toward "+label+"."],key,22);
+ return pick([
+  "This crowd usually responds to "+label+", but this one did not win them over.",
+  "Even a crowd that likes "+label+" stayed quiet for this.",
+  "The "+label+" was right for this crowd, but it never caught fire."],key,23);
+}
+function tasteFits(entry:ShowResultEntry):boolean{
  const response=entry.audienceReaction;
- if(!response)return null;
+ if(!response||response.reason!=="STYLE_FIT")return false;
  if(entry.type==="MATCH"){
-  if(response.reason!=="STYLE_FIT")return audienceResponseNote(response);
   const intent=entry.matchContext?.intent;
-  const relevant=intent==="TECHNICAL"&&response.taste==="TECHNIQUE"||
+  return intent==="TECHNICAL"&&response.taste==="TECHNIQUE"||
    intent==="HIGH_RISK"&&response.taste==="SPECTACLE"||
    intent==="STORY"&&response.taste==="STORIES";
-  return relevant?"This audience tends to respond to "+audienceTasteLabel[response.taste]+".":null;
+ }
+ return entry.outcome==="HAPPENS"&&response.taste==="STORIES"&&!!entry.segmentContext?.scene?.purpose&&
+  !!entry.programmeChapters?.length;
+}
+
+/** STYLE_FIT is the simulation's default reason, even on low-affinity angles.
+ * Pass the card's earlier entries so the crowd's standing taste is named once
+ * per show rather than repeated under every match that suits it. */
+export function certifiedAudienceFeedback(entry:ShowResultEntry,earlier:readonly ShowResultEntry[]=[]):string|null{
+ const response=entry.audienceReaction;
+ if(!response)return null;
+ const fit=tasteFits(entry)&&!earlier.some(other=>other.slotId!==entry.slotId&&
+  other.audienceReaction?.taste===response.taste&&tasteFits(other));
+ if(entry.type==="MATCH"){
+  if(response.reason!=="STYLE_FIT")return audienceResponseNote(response);
+  return fit?tasteFitLine(entry,response.taste):null;
  }
  if(entry.outcome!=="HAPPENS")return null;
  const purpose=entry.segmentContext?.scene?.purpose;
@@ -236,9 +276,7 @@ export function certifiedAudienceFeedback(entry:ShowResultEntry):string|null{
  const reception=entry.crowdResponse>=75?"strong":entry.crowdResponse<45?"muted":"moderate";
  const observed="The "+kind+" drew a "+reception+" live response. The booked aim was to "+
   angleSceneLabel(purpose).toLowerCase()+".";
- return response.taste==="STORIES"&&response.reason==="STYLE_FIT"&&
-  entry.programmeChapters?.length?
-  observed+" This audience tends to respond to ongoing stories.":observed;
+ return fit?observed+" This audience tends to respond to ongoing stories.":observed;
 }
 
 export function reviewCompletedEntry(entry:ShowResultEntry,showId:string,includeResultFacts=true):BroadcastReview{
@@ -272,7 +310,9 @@ export function reviewCompletedEntry(entry:ShowResultEntry,showId:string,include
   const context=entry.matchContext;
   const billing=context?.sides.map((side,i)=>context.teamNames?.[i]??side.join(" & ")).join(" vs ");
   const opening=intentOpening(context?.intent??"COMPETITIVE",key);
-  const stakes=context?.championshipContested?" A championship was on the line.":"";
+  const stakes=(context?.championshipContested?" A championship was on the line.":
+   context?.contenderStakes?" A No. 1 contender spot for the "+context.contenderStakes.championshipName+" was on the line.":"")+
+   (context?.matchStakes?" "+context.matchStakes.label+" stakes were on the line.":"");
   const format=context?formatTitle(context.format,context.stipulatedRules):"match";
   const minutes=entry.fallout?.actualMinutes;
   const rating=entry.fallout?.ratingStars;
@@ -326,7 +366,8 @@ export function reviewCompletedEntry(entry:ShowResultEntry,showId:string,include
   paragraphs=[
    (billing?billing+" met in a "+format+". ":"The contest took place. ")+opening+stakes+measured,
    ...(rivalry?[rivalry]:[]),
-   finishColour(entry.outcome,key)+" "+entry.summary,
+   finishColour(entry.outcome,key)+" "+entry.summary+
+    (entry.programmeChapters?.some(chapter=>chapter.storyContinued)?" The rivalry is far from over.":""),
    reactionText+critics+delivery+chemistryRead+contrast+" "+
     pick(tone==="RED_HOT"?[
     "One of the night's loudest moments.",

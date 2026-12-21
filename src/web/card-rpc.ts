@@ -684,7 +684,8 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
    expectedRevision,sideA:p.sideA,sideB:p.sideB,
    programmeFormat:programmeFormat as import("../domain/programme-lifecycle.js").ProgrammeFormat,
    championshipId:p.championshipId as string|null|undefined,
-   factionStableId:p.factionStableId===undefined?undefined:id("factionStableId"),civilWar:p.civilWar});
+   factionStableId:p.factionStableId===undefined?undefined:id("factionStableId"),civilWar:p.civilWar,
+   followUpTo:p.followUpTo===undefined?undefined:id("followUpTo")});
  }
  if(method==="saveProgrammeCreativeIntent"){
   const payload=p.creativeIntent;

@@ -23,8 +23,10 @@ function scene(id:string,options:{
   })),
   (options.booked??[]).map((beatId,i)=>{
    const beat=blueprint.beats.find(x=>x.id===beatId)!;
-   return {showId:"show-"+i,slotId:"slot-"+i,kind:"SEGMENT",
-    segmentKind:beat.kind,scenePurpose:beat.purpose,
+   return {showId:"show-"+i,slotId:"slot-"+i,kind:beat.type,
+    segmentKind:beat.type==="SEGMENT"?beat.kind:null,
+    scenePurpose:beat.type==="SEGMENT"?beat.purpose:null,
+    matchIntent:beat.type==="MATCH"?beat.intent:null,
     year:1,week:10+i,showName:"CWA Ascension",status:"DRAFT" as const};
   }));
  const crowdTrend=readProgrammeCrowdTrend(options.crowd??[]);
@@ -108,7 +110,7 @@ test("draws and scene repetition can motivate a more relevant available chapter"
 test("booked or completed beats are never recommended again as unused",()=>{
  const next=scene("JEALOUSY",{booked:["attack"],direction:"PLAN_RETALIATION"});
  assert.notEqual(next.beatId,"attack");
- const complete=scene("BETRAYAL",{performed:["hint","trust","choice"]});
+ const complete=scene("BETRAYAL",{performed:["hint","trust","choice","fight-through-doubt","former-partners-collide"]});
  assert.equal(complete.signal,"COMPLETE");
  assert.equal(complete.beatId,null);
 });

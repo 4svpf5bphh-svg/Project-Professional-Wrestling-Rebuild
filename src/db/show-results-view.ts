@@ -1,3 +1,5 @@
+import {hidesMysteryActor} from "../domain/segment-mystery.js";
+import {privateMysteryChapterSql} from "./mystery-broadcast-sql.js";
 import {headToHeadSql,headToHeadView} from "./head-to-head.js";
 import type {HeadToHeadNight} from "../domain/head-to-head.js";
 import {arenaSnapshot,certifiedCosmeticSql} from "./arena-snapshot.js";
@@ -18,6 +20,7 @@ import type {HotTagNewsPost} from "../domain/hot-tag-news.js";
 import type {RoadAgentReport} from "../domain/road-agent-report.js";
 import {readPostShowVoiceCopy,blendPostShowVoiceCopy,type PostShowVoiceCopy} from "../domain/postshow-voice-batch.js";
 import {readMatchStipulation,stipulationLabel} from "../domain/match-stipulations.js";
+import {matchStakesLabel,readMatchStakes,stakesTriggeredForLoser} from "../domain/match-stakes.js";
 import type {GorillaShowLog} from "../domain/gorilla-position.js";
 import {withSqlClient} from "./postgres.js";
 import {validateCompletedShowReceipt,type CompletedShowReceipt}
@@ -29,8 +32,8 @@ import {certifiedTeamNames,describeMatchFinish} from "../domain/show-match-story
 import {projectBroadcastIdentities,broadcastNameplate,type BroadcastIdentity}
  from "../domain/show-broadcast-personas.js";
 import type {SegmentConsequenceIntent} from "../domain/segment-consequences.js";
-import {isAngleScene,type AngleScene} from "../domain/angle-scene.js";
-import {isAuthoredAngleSequence,type AuthoredAngleAction} from "../domain/angle-sequence.js";
+import {isAngleScene,isMysteryAttackPurpose,type AngleScene} from "../domain/angle-scene.js";
+import {angleSequenceRoles,isAuthoredAngleSequence,type AuthoredAngleAction} from "../domain/angle-sequence.js";
 import {describeAuthoredSegment} from "../domain/segment-results.js";
 import type {AudienceResponse} from "../domain/audience-reaction.js";
 import {parseVerifiedProgrammeBroadcast,type VerifiedProgrammeBroadcast}
@@ -49,6 +52,9 @@ export interface CompletedMatchBroadcastContext{
  sides:string[][];sideParticipants?:{personId:string;name:string}[][];
  teamNames?:readonly (string|null)[];
   winnerNames:string[];championshipContested:boolean;
+  contenderStakes?:{championshipName:string;weeks:number;earned:boolean};
+  matchStakes?:{kind:import("../domain/match-stakes.js").MatchStakesKind;label:string;
+   loserName?:string;triggered:boolean;atRiskSide?:import("../domain/match-stakes.js").StakesRiskSide};
 }
 export interface CompletedAngleContext{
  actorNames:string[];targetNames:string[];stakes?:BroadcastAngleStakes;
@@ -59,6 +65,14 @@ export interface CompletedAngleContext{
  /** Exact manager-authored turn direction, not implied wrestler history. */
  turnPresentation?:string|null;
  scene?:AngleScene|null;
+ /** Certified return facts when the returning performer qualified from history or cleared injury. */
+ certifiedReturn?:import("../domain/segment-return.js").CertifiedSegmentReturn&{personName:string};
+ /** True when this segment aired with a hidden attacker whose identity must stay private. */
+ mysteryAttack?:true;
+ /** Certified mystery attacker reveal facts when an open mystery attack was exposed. */
+ certifiedReveal?:import("../domain/segment-mystery.js").CertifiedMysteryReveal&{attackerName:string;victimName:string};
+ /** Existing promotion owner or management label when an authority ruling airs. */
+ authorityName?:string;
  /** The validated filmed sequence, not a speculative post-show narrative. */
  scriptedActions?:readonly AuthoredAngleAction[];
 }
@@ -337,6 +351,8 @@ export async function readCompletedShowView(
      WHEN 'UNIFICATION' THEN championship.name||' Unification' ELSE championship.name END AS championship_name,
     cc.title_changed,
     cc.championship_id,championship.division AS championship_division,
+    contender_title.name AS contender_championship_name,
+    (cs.payload->'contenderStakes'->>'weeks')::integer AS contender_weeks,
     COALESCE(winner.name,winner_team.name) AS title_winner_name,
     COALESCE(prior_person.name,prior_team.name) AS title_prior_holder_name,
     facts.rating_stars AS report_rating_stars,
@@ -348,6 +364,12 @@ export async function readCompletedShowView(
     facts.programme_signal AS report_programme_signal,
     COALESCE(facts.injuries_json,medical.injuries,'[]'::jsonb) AS injuries
    FROM ppw_completed_show_matches m
+   LEFT JOIN ppw_card_slots cs
+    ON cs.world_id=m.world_id AND cs.draft_id=m.show_id AND cs.slot_id=m.match_id
+   LEFT JOIN ppw_championships contender_title
+    ON contender_title.world_id=m.world_id
+     AND contender_title.promotion_id=$3
+     AND contender_title.championship_id=cs.payload->'contenderStakes'->>'championshipId'
    LEFT JOIN ppw_completed_match_report_facts facts
     ON facts.world_id=m.world_id AND facts.show_id=m.show_id
     AND facts.match_id=m.match_id
@@ -388,7 +410,7 @@ export async function readCompletedShowView(
    ) medical ON TRUE
    WHERE m.world_id=$1 AND m.show_id=$2
    ORDER BY m.position LIMIT 101`,
-   [input.worldId,input.showId]):[];
+   [input.worldId,input.showId,input.promotionId]):[];
   if(falloutRows.length>100)throw new Error("Historic match evidence exceeds show capacity");
   const byFallout=new Map(falloutRows.map(row=>[row.match_id,row]));
   if(byFallout.size!==falloutRows.length||
@@ -415,7 +437,13 @@ export async function readCompletedShowView(
    "'precedingAngles',past.angles,",
    "'previousWinner',past.last_winner,",
    "'previousMatchWeek',past.last_match_week,",
-   "'currentWinner',activity.winner_side,'finaleCrowd',finale.resolved_crowd_response) AS programme_context",
+   "'previousChapter',past.last_chapter,",
+   "'currentWinner',activity.winner_side,'finaleCrowd',finale.resolved_crowd_response,",
+   "'storyContinued',activity.story_continued,'goHome',activity.go_home_faceoff,",
+   "'storyBeatLanded',EXISTS(SELECT 1 FROM ppw_programme_blueprint_rewards reward",
+   "WHERE reward.world_id=activity.world_id AND reward.promotion_id=activity.promotion_id",
+   "AND reward.programme_id=activity.programme_id AND reward.show_id=activity.show_id",
+   "AND reward.slot_id=activity.slot_id AND reward.reward_impact IS NOT NULL)) AS programme_context",
    "FROM ppw_programme_resolved_activities activity",
    "JOIN ppw_programmes programme ON programme.world_id=activity.world_id",
    "AND programme.promotion_id=activity.promotion_id",
@@ -440,10 +468,20 @@ export async function readCompletedShowView(
    "count(*) FILTER (WHERE prior.kind='MATCH')::integer AS matches,",
    "count(*) FILTER (WHERE prior.kind='SEGMENT')::integer AS angles,",
    "max(prior.week_index) FILTER (WHERE prior.kind='MATCH') AS last_match_week,",
+   "(array_agg(jsonb_build_object('kind',prior.kind,'weekIndex',prior.week_index,'segmentKind',played.kind)",
+   "ORDER BY prior.week_index DESC,prior_show.show_day DESC NULLS LAST,prior.show_id DESC,",
+   "prior_slot.position DESC NULLS LAST,prior.slot_id DESC)",
+   "FILTER (WHERE prior.kind='MATCH' OR played.slot_id IS NOT NULL))[1] AS last_chapter,",
    "(array_agg(prior.winner_side ORDER BY prior.week_index DESC,",
    "prior.show_id DESC,prior.slot_id DESC)",
    "FILTER (WHERE prior.kind='MATCH'))[1] AS last_winner",
    "FROM ppw_programme_resolved_activities prior",
+   "LEFT JOIN ppw_booking_drafts prior_show ON prior_show.world_id=prior.world_id",
+   "AND prior_show.draft_id=prior.show_id",
+   "LEFT JOIN ppw_card_slots prior_slot ON prior_slot.world_id=prior.world_id",
+   "AND prior_slot.draft_id=prior.show_id AND prior_slot.slot_id=prior.slot_id",
+   "LEFT JOIN ppw_completed_show_segments played ON prior.kind='SEGMENT' AND played.world_id=prior.world_id",
+   "AND played.show_id=prior.show_id AND played.slot_id=prior.slot_id AND played.authored_outcome='HAPPENS'",
    "WHERE prior.world_id=activity.world_id",
    "AND prior.promotion_id=activity.promotion_id",
    "AND prior.programme_id=activity.programme_id",
@@ -451,6 +489,8 @@ export async function readCompletedShowView(
    "AND activity.week_index-1) past ON TRUE",
    "WHERE activity.world_id=$1 AND activity.show_id=$2",
    "AND activity.promotion_id=$3",
+   `AND NOT ${privateMysteryChapterSql({world:"activity.world_id",promotion:"activity.promotion_id",
+    programme:"activity.programme_id",show:"activity.show_id",slot:"activity.slot_id",week:"activity.week_index"})}`,
    "ORDER BY source,slot_id LIMIT 401"
   ].join(" "),[input.worldId,input.showId,input.promotionId]);
   if(stories.length>400)throw new Error("Completed show story context exceeds capacity");
@@ -511,6 +551,25 @@ export async function readCompletedShowView(
      winnerNames:[...winnerNames],
      championshipContested:typeof payload.championshipId==="string"&&
       payload.championshipId.length>0,
+     ...(byFallout.get(match.matchId)?.contender_championship_name?{
+      contenderStakes:{
+       championshipName:byFallout.get(match.matchId)!.contender_championship_name!,
+       weeks:Number(byFallout.get(match.matchId)!.contender_weeks??4),
+       earned:match.actualWinnerSide!==null&&
+        !["TIME_LIMIT_DRAW","DOUBLE_COUNT_OUT","DOUBLE_DISQUALIFICATION","NO_CONTEST","INJURY_STOPPAGE"].includes(match.actualFinish),
+      }}:{}),
+     ...(()=>{
+      const parsed=readMatchStakes(payload,stipFormat).matchStakes;
+      if(!parsed)return {};
+      const decisive=match.actualWinnerSide!==null&&
+       !["TIME_LIMIT_DRAW","DOUBLE_COUNT_OUT","DOUBLE_DISQUALIFICATION","NO_CONTEST","INJURY_STOPPAGE"].includes(match.actualFinish);
+      const loserSide=match.actualWinnerSide==="A"?"B":match.actualWinnerSide==="B"?"A":null;
+      const triggered=stakesTriggeredForLoser(parsed,loserSide,decisive);
+      const loser=loserSide?layout.sides.find(s=>s.sideId===loserSide)?.participants[0]:undefined;
+      return {matchStakes:{kind:parsed.kind,label:matchStakesLabel(parsed.kind),triggered,
+       ...(loser?{loserName:name(loser.personId)}:{}),
+       ...(parsed.atRiskSide?{atRiskSide:parsed.atRiskSide}:{})}};
+     })(),
      // Older imported cards can specify a witnessed DQ prop. Never
      // project a planned weapon across a changed finish or unknown foul.
      ...((match.actualFinish==="FOREIGN_OBJECT"||
@@ -527,6 +586,8 @@ export async function readCompletedShowView(
     winnerNames,winningTeam,participants:participants.map(name),
     ironMan:matchContext?.format.startsWith("Iron Man Match · "),
     finishProp:matchContext?.finishProp,refereeSpot:matchContext?.refereeSpot,
+    contenderTitleName:matchContext?.contenderStakes?.championshipName,
+    matchStakes:matchContext?.matchStakes?{...matchContext.matchStakes,promotionName:rows[0]!.promotion_name}:undefined,
    });
    const fallout=projectVerifiedBroadcastFallout(byFallout.get(match.matchId),
     receipt,match,name,new Map(matchContext?.sides.map((side,i)=>[
@@ -563,27 +624,38 @@ export async function readCompletedShowView(
      ...(angle.targetPresence==="ON_SCREEN"||angle.targetPresence==="MENTIONED"?
       {targetPresence:angle.targetPresence as "ON_SCREEN"|"MENTIONED"}:{})
    };
-   const actorIds=story?.actorIds??cast.actorIds;
+   const parsedScene=angle.scene===undefined?null:isAngleScene(angle.scene,segment.kind)?angle.scene:null;
+   const mystery=isMysteryAttackPurpose(parsedScene?.purpose);
+   const certifiedReveal=segment.certifiedReveal??story?.certifiedReveal??null;
+   const hiddenActor=hidesMysteryActor(parsedScene?.purpose,certifiedReveal);
+   const rawActorIds=cast.actorIds;
+   const actorIds=hiddenActor?[]:(story?.actorIds??cast.actorIds);
    const targetIds=story?.targetIds??cast.targetIds;
-   const actorNames=actorIds.map(name),targetNames=targetIds.map(name);
+   const actorNames=hiddenActor?[]:actorIds.map(name),targetNames=targetIds.map(name);
    if(angle.scriptedActions!==undefined&&
     !isAuthoredAngleSequence(angle.scriptedActions,cast))
     throw new Error("Invalid certified scripted angle");
-   const scriptedActions=angle.scriptedActions as AuthoredAngleAction[]|undefined;
+   const scriptedActions=hiddenActor?undefined:angle.scriptedActions as AuthoredAngleAction[]|undefined;
+   const certifiedReturn=segment.certifiedReturn??story?.certifiedReturn??null;
+   const authorityName=typeof story?.authorityName==="string"&&story.authorityName.trim()?story.authorityName.trim():null;
    let editorial:Pick<ShowResultEntry,"headline"|"summary">|undefined;
    try{
     if(angle.kind===segment.kind)editorial=describeAuthoredSegment({
-     ...angle,...cast,actorIds,targetIds,slotId:segment.slotId,position:segment.position,
+     ...angle,...cast,actorIds:rawActorIds,targetIds,slotId:segment.slotId,position:segment.position,
      outcome:segment.outcome,
     } as import("../simulation/legacy/show-segments.js").AuthoredSegment,
-    new Map([...actorIds,...targetIds].map(id=>[id,name(id)])),true);
+    new Map([...rawActorIds,...targetIds].map(id=>[id,name(id)])),true,certifiedReturn,certifiedReveal,authorityName);
    }catch{/* Migrated result rows can predate the current locked-card format. */}
    const segmentContext:CompletedAngleContext={
     actorNames,targetNames,
     ...(scriptedActions?.length?{scriptedActions:scriptedActions.map(x=>({...x}))}:{}),
-    targetPresence:angle.targetPresence==="MENTIONED"||
-     angle.targetPresence==="ON_SCREEN"?angle.targetPresence:null,
-    scene:angle.scene===undefined?null:isAngleScene(angle.scene,segment.kind)?angle.scene:null,
+    targetPresence:cast.targetPresence??(angleSequenceRoles(cast).mentioned.length?"MENTIONED":null),
+    scene:parsedScene,
+    ...(mystery?{mysteryAttack:true as const}:{}),
+    ...(authorityName?{authorityName}:{}),
+    ...(certifiedReturn?{certifiedReturn:{...certifiedReturn,personName:name(certifiedReturn.personId)}}:{}),
+    ...(certifiedReveal?{certifiedReveal:{...certifiedReveal,
+     attackerName:name(certifiedReveal.attackerId),victimName:name(certifiedReveal.victimId)}}:{}),
     videoPurpose:typeof angle.videoPurpose==="string"?angle.videoPurpose:null,
     stableDecision:decision==="ACCEPTED"||decision==="REJECTED"?decision:null,
     turnTargetAlignment:typeof angle.turnTargetAlignment==="string"?
@@ -594,8 +666,12 @@ export async function readCompletedShowView(
      typeof angle.creativeBeat.presentation==="string"?
       angle.creativeBeat.presentation:null,
    };
-   const managerId=segment.managerSupport?.managerId;
+   const managerId=hiddenActor?undefined:segment.managerSupport?.managerId;
    const managerName=managerId?names.get(managerId):undefined;
+   const reaction=segment.audienceReaction;
+   const visibleReaction=reaction&&hiddenActor?{...reaction,
+    performers:reaction.performers?.filter(p=>targetIds.includes(p.personId)),
+    supportedUnderdogIds:reaction.supportedUnderdogIds?.filter(id=>targetIds.includes(id))}:reaction;
    entries.push({slotId:segment.slotId,position:segment.position,type:"SEGMENT",
     ...(managerId&&managerName?{ringsideManager:{personId:managerId,name:name(managerId)}}:{}),
     headline:editorial?.headline??story?.headline??human(segment.kind),
@@ -604,14 +680,14 @@ export async function readCompletedShowView(
     ...(editorial?{segmentEditorial:true as const}:{}),
     ...(typeof segmentMinutes==="number"&&segment.outcome==="HAPPENS"?{segmentMinutes}:{}),
     crowdResponse:segment.crowdResponse,outcome:segment.outcome,
-    ...(segment.audienceReaction?{audienceReaction:segment.audienceReaction}:{}),
-    ...(segment.managerSupport?{managerSupport:segment.managerSupport}:{}),
+    ...(visibleReaction?{audienceReaction:visibleReaction}:{}),
+    ...(!hiddenActor&&segment.managerSupport?{managerSupport:segment.managerSupport}:{}),
     ...(segment.ratingStars!==undefined?
      {segmentRatingStars:segment.ratingStars}:{}),
     actorIds:[...actorIds],targetIds:[...targetIds],
     intent:story?.intent??null,segmentKind:segment.kind,segmentContext,
-    programmeChapters:programmesBySlot.get(segment.slotId)??[],
-    performerIdentities:personaFor(story?[
+    programmeChapters:hiddenActor?[]:programmesBySlot.get(segment.slotId)??[],
+    performerIdentities:personaFor(hiddenActor?[...targetIds]:story?[
      ...story.actorIds,...story.targetIds]:readCardParticipants(slot.payload)
       .map(x=>x.personId))});
   }

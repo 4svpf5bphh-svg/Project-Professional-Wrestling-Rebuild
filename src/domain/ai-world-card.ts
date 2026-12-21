@@ -2,6 +2,7 @@
  * capable resolver. Card depth follows programme length, tier and the
  * available budget, subject to genuine scheduled talent and venue rights.
  */
+import {PROGRAMME_HEAT_BANDS} from "./programme-signals.js";
 import {stageAttraction,type Attraction} from "./ai-attractions.js";
 import type {InterimContestKind} from "./interim-championship.js";
 import {createHash} from "node:crypto";
@@ -77,7 +78,7 @@ export type AiCardMatch={
  plannedLengthMinutes:number;mainEvent:boolean;
  programmeId?:string;championshipId?:string;
  championshipContest?:InterimContestKind;
- creativePayoff?:ProgrammePayoff;supportingProgrammeId?:string;
+ creativePayoff?:ProgrammePayoff;supportingProgrammeId?:string;storyIntent?:"KEEP_GOING";
 };
 export type AiCardResult=
  |{status:"READY";schedule:{day:number;venueId:string};matches:AiCardMatch[];angle?:AiProgrammeAngle;incidentPromo?:BookedSegmentPayload}
@@ -384,7 +385,7 @@ function buildAiCard(input:AiCardInput,schedule:StaffScheduleChoice,
  // A hot feud keeps its weekly headline. Only an inaugural TV title bout
  // or a major tag title match may ask an unestablished pair to team up.
  const hotProgramme=(input.featuredPairs??[]).some(f=>
-  f.kind==="PROGRAMME"&&f.heat>=85);
+  f.kind==="PROGRAMME"&&f.heat>=PROGRAMME_HEAT_BANDS.protectMainEvent);
  const inauguralWeek=((input.year-1)*52+input.week-1)%4===0&&!hotProgramme;
  const titleOpportunity=(input.eventType==="MAJOR"||inauguralWeek)&&
   titleCandidates.some(t=>input.eventType==="MAJOR"||t.holderTeamId===null);
@@ -508,9 +509,13 @@ function buildAiCard(input:AiCardInput,schedule:StaffScheduleChoice,
  const candidateOpponents=lead&&partner&&lead.bookingDivision===partner.bookingDivision&&canTeam(lead.personId,partner.personId)&&
   ![reserve?.aId,reserve?.bId].some(id=>id===lead.personId||id===partner.personId)?
   eligibleTagOpponents.filter(p=>p.bookingDivision===lead.bookingDivision&&
-   ![lead.personId,partner.personId,reserve?.aId,reserve?.bId].includes(p.personId)):[];
- const firstOpponent=candidateOpponents.find((a,i)=>candidateOpponents.slice(i+1).some(b=>canTeam(a.personId,b.personId)));
- const secondOpponent=firstOpponent&&candidateOpponents.find(p=>p!==firstOpponent&&canTeam(firstOpponent.personId,p.personId));
+   ![lead.personId,partner.personId,reserve?.aId,reserve?.bId].includes(p.personId)&&
+   compatibleOpponents(lead,p)&&compatibleOpponents(partner,p)):[];
+ const legalCreativeOpponents=(a:AiRosterCandidate,b:AiRosterCandidate)=>
+  lead&&partner&&canTeam(a.personId,b.personId)&&
+  !protectsPayoff([lead.personId,partner.personId],[a.personId,b.personId]);
+ const firstOpponent=candidateOpponents.find((a,i)=>candidateOpponents.slice(i+1).some(b=>legalCreativeOpponents(a,b)));
+ const secondOpponent=firstOpponent&&candidateOpponents.find(p=>p!==firstOpponent&&legalCreativeOpponents(firstOpponent,p));
  const otherTeam=firstOpponent&&secondOpponent?[firstOpponent,secondOpponent]:[];
  const creativeTag=lead&&partner&&otherTeam.length===2&&(!ordinaryTag?.titleId||beat?.payoff)?
   {first:{aId:lead.personId,bId:partner.personId},
@@ -565,8 +570,8 @@ function buildAiCard(input:AiCardInput,schedule:StaffScheduleChoice,
    .sort((a,b)=>fee(a)-fee(b)).slice(0,3);
   return affordable.some((a,i)=>affordable.slice(i+1).some(b=>canMeet(a,b)&&fee(a)+fee(b)<=undercardRoom));
  }));
- const tagChoice=tag&&(!input.programme||tag.titleId||creativeTag&&beat?.payoff||premiumPair&&tagFee<=remainingRoom||
-  (tagFee<=remainingRoom&&tagSupport))?tag:null;
+ const tagChoice=tag&&tagFee<=remainingRoom&&
+  (!input.programme||tag.titleId||creativeTag&&beat?.payoff||premiumPair||tagSupport)?tag:null;
  const tagIds=new Set(tagChoice?[tagChoice.first.aId,tagChoice.first.bId,
   tagChoice.second.aId,tagChoice.second.bId]:[]);
  // Keep recognisable headliners, but rotate credible undercard opportunities.
@@ -828,25 +833,28 @@ function buildAiCard(input:AiCardInput,schedule:StaffScheduleChoice,
      personId:p.personId,contractId:p.contractId}))},
     {sideId:"B" as const,participants:[t2a!,t2b!].map(p=>({
      personId:p.personId,contractId:p.contractId}))}];
+   const tagIntent=creativeTag&&beat?.intent?beat.intent:intent;
    return {matchType:"TAG",family:"TEAMS",sides:grouped,
     participants:grouped.flatMap(side=>side.participants),
     scriptedWinnerSide:winnerSide,
     scriptedWinner:winnerSide==="A"?t1a!.personId:t2a!.personId,
-    bookingDivision:t1a!.bookingDivision,intent,
-    plannedFinish:tagChoice?.inaugural||tagChoice?.championshipContest==="UNIFICATION"||creativeTag&&beat?.payoff?"CLEAN_PIN":finish(intent,finalRng.next()),
-    plannedLengthMinutes:plannedLength(intent,main),mainEvent:main,
+    bookingDivision:t1a!.bookingDivision,intent:tagIntent,
+    plannedFinish:tagChoice?.inaugural||tagChoice?.championshipContest==="UNIFICATION"||creativeTag&&beat?.payoff?"CLEAN_PIN":finish(tagIntent,finalRng.next()),
+    plannedLengthMinutes:plannedLength(tagIntent,main),mainEvent:main,
     ...(tagChoice?.titleId?{championshipId:tagChoice.titleId,championshipContest:tagChoice.championshipContest}:{}),
     ...(creativeTag&&beat?{programmeId:beat.programme.programmeId,creativePayoff:beat.payoff}:{})};
   }
   const creative=creativePair&&beat&&[a.personId,b.personId].includes(creativePair.aId)&&
    [a.personId,b.personId].includes(creativePair.bId)?beat:null;
+  const creativeIntent=creative?.intent??(creative?.protected?"PROTECTIVE":intent);
   if(creative)return {
    participants:[a,b].map(p=>({personId:p.personId,contractId:p.contractId})),
    scriptedWinner:creative.winnerId,bookingDivision:a.bookingDivision,
-   intent:creative.protected?"PROTECTIVE":intent,
+   intent:creativeIntent,
    plannedFinish:creative.protected?"PROTECTED_FINISH":creative.payoff?
-    (input.strategy?.identity==="WORKRATE"?"SUBMISSION":"CLEAN_PIN"):finish(intent,finalRng.next()),
-   plannedLengthMinutes:plannedLength(intent,main),mainEvent:main,
+    (input.strategy?.identity==="WORKRATE"?"SUBMISSION":"CLEAN_PIN"):finish(creativeIntent,finalRng.next()),
+   plannedLengthMinutes:plannedLength(creativeIntent,main),mainEvent:main,
+   ...(creative.protected&&!creative.support&&!creative.payoff?{storyIntent:"KEEP_GOING" as const}:{}),
    ...(creative.support?{supportingProgrammeId:creative.programme.programmeId}:
     {programmeId:creative.programme.programmeId}),
    ...(creative.payoff?{creativePayoff:creative.payoff}:{}),
@@ -884,7 +892,8 @@ function buildAiCard(input:AiCardInput,schedule:StaffScheduleChoice,
  // terms. Preserve its planned pin or submission even after intervening angles.
  if(premium&&payoff&&beat?.programme.lastFinish!=="PROTECTED_FINISH"&&!input.strategy?.cautious){
   if(identity==="WORKRATE"){
-   payoff.intent="TECHNICAL";payoff.stipulation="SUBMISSION";payoff.plannedFinish="SUBMISSION";
+   if(!beat?.intent)payoff.intent="TECHNICAL";
+   payoff.stipulation="SUBMISSION";payoff.plannedFinish="SUBMISSION";
   }else if(payoff.plannedLengthMinutes>=20){
    payoff.stipulation="TWO_OUT_OF_THREE";payoff.plannedFinish="SECOND_FALL";
   }

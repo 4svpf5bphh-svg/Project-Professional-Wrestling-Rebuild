@@ -1,3 +1,27 @@
+## MPR14 · Go-home face-offs
+
+The final eligible TV confrontation or signing before a premium payoff adds three rivalry impact when both sides appear. Five disposable PostgreSQL tests passed and the mobile Results note was exercised at 320 and 390 px. See the [MPR14 handover](../multiplayer-start/MPR14-HANDOVER.md#test-results).
+
+## MPR14 · AI Blueprint act integration
+
+The disposable 13-week seed 31 simulation completed 110 certified shows and 561 matches. Autonomous promoters created 32 programmes and delivered 27 payoffs, including five premium payoffs and one title payoff. Provider calls remained at zero. The delegated fixture retained the owner’s authority and the signed PPV hold. See the [MPR14 handover](../multiplayer-start/MPR14-HANDOVER.md#test-results).
+
+## MPR14 · Scene fit
+
+The scene fit adjustment stays within six crowd points in either direction. The test catalogue covers all offered kind, location and purpose combinations across cold, building and hot contexts. The booking read uses existing person and rivalry projections. The integrated season sweep is pending. See the [MPR14 handover](../multiplayer-start/MPR14-HANDOVER.md#test-results).
+
+## MPR14 · Story match progression
+
+A Keep it going match with a certified disputed finish adds four impact to its linked chapter. A fresh continuation receives the existing audience progression treatment. Repeated finishes between the same pair accrue the standard repetition pressure. The disposable signed-card fixture certifies a count-out and a disqualification. See the [MPR14 handover](../multiplayer-start/MPR14-HANDOVER.md#test-results).
+
+## MPR14 · Blueprint beat impact
+
+Certified first-time beats add eight impact in order or four out of order. The optional Twist can be skipped. A credited Payoff needs one earlier Build beat. Disposable PostgreSQL verifies both award sizes, duplicate suppression and the five-read completed-show budget. The full season sweep is pending. See the [MPR14 handover](../multiplayer-start/MPR14-HANDOVER.md#test-results).
+
+## MPR14 · AI catalogue validation
+
+The 13-week seed 31 disposable World audit at the batch-validation checkpoint certified 110 shows and 561 matches. AI started 32 programmes and completed 27, including five premium payoffs and one title payoff. The audit recorded zero provider calls. This is a booking and certification check. See the [MPR14 handover](../multiplayer-start/MPR14-HANDOVER.md#test-results).
+
 ## MPR11.7 · Arena Pulse broadcast
 
 The owner consolidated all 235 approved wrestler and Legend overlays into the standard build. The original 197 are preserved. The 38 additions are tracked with source and output hashes and unverified redistribution rights. No gameplay or calibration change accompanies artwork consolidation.

@@ -1,4 +1,6 @@
 import {finishPropLabel,type FinishProp,type RefereeSpot} from "./bookable-match.js";
+import {describeMatchStakesOutcome,type MatchStakesKind} from "./match-stakes.js";
+import type {BroadcastTitle} from "./verified-broadcast-fallout.js";
 
 import {isNoWinnerMatchFinish,MATCH_FINISH_LABELS} from "../simulation/legacy/match-finishes.js";
 
@@ -37,12 +39,17 @@ export function describeMatchFinish(input:{
  winnerNames:readonly string[];participants:readonly string[];
  winningTeam?:string|null;
  ironMan?:boolean;finishProp?:FinishProp;refereeSpot?:RefereeSpot;
+ contenderTitleName?:string;
+ matchStakes?:{kind:MatchStakesKind;triggered:boolean;loserName?:string|null;promotionName?:string|null};
 }):{headline:string;summary:string}{
  const winners=input.winnerNames;
  const finish=input.actualFinish;
+ const contenderTitle=input.contenderTitleName?.trim()||"";
+ const stakesText=input.matchStakes?" "+describeMatchStakesOutcome(input.matchStakes):"";
  if(isNoWinnerMatchFinish(finish))return {
   headline:MATCH_FINISH_LABELS[finish]!,
-  summary:describeNoWinnerFinish(finish,input.ironMan)!,
+  summary:describeNoWinnerFinish(finish,input.ironMan)!+
+   (contenderTitle?" No No. 1 contender was decided for the "+contenderTitle+".":"")+stakesText,
  };
  const winner=input.winningTeam??winners.join(" & ");
  const headline=winners.length?winner+" victorious":
@@ -71,10 +78,12 @@ export function describeMatchFinish(input:{
   descriptions[finish]??"The referee brought the match to a close.")+
   (["FOREIGN_OBJECT","PROTECTED_FINISH"].includes(finish)&&
    input.refereeSpot==="REF_BUMP"?" The referee was knocked down before the decision.":"");
- if(finish==="INJURY_STOPPAGE")return {headline,summary:input.actualWinnerSide===null?
-  describeNoWinnerFinish(finish)!:base};
- if(!winners.length)return {headline,summary:base};
- return {headline,summary:base+" "+winner+" took the decision."};
+ if(finish==="INJURY_STOPPAGE")return {headline,summary:(input.actualWinnerSide===null?
+  describeNoWinnerFinish(finish)!:base)+
+  (contenderTitle?" No No. 1 contender was decided for the "+contenderTitle+".":"")+stakesText};
+ if(!winners.length)return {headline,summary:base+stakesText};
+ return {headline,summary:base+" "+winner+" took the decision."+
+  (contenderTitle?" "+winner+" earned a shot at the "+contenderTitle+".":"")+stakesText};
 }
 
 type MatchBilling={sides:readonly (readonly string[])[];winnerNames:readonly string[];
@@ -93,4 +102,11 @@ export function matchWinnerBilling(match:MatchBilling|undefined){
  const side=match.sides.findIndex(names=>names.length===match.winnerNames.length&&
   names.every((name,i)=>name===match.winnerNames[i]));
  return match.teamNames?.[side]??match.winnerNames.join(" & ");
+}
+
+export function matchWinnerTitleResult(match:MatchBilling|undefined,title:BroadcastTitle|undefined){
+ const winner=matchWinnerBilling(match);
+ if(!title||!winner)return null;
+ if(title.changed)return title.winnerName===winner?"WON":null;
+ return title.priorHolderName===winner?"RETAINED":null;
 }

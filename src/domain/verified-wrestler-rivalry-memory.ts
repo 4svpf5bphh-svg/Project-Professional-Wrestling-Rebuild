@@ -2,6 +2,7 @@
  * The projection may only originate from settled programme activities;
  * it is read-only and cannot turn a scene into a victory or feud promise.
  */
+import {PROGRAMME_HEAT_BANDS} from "./programme-signals.js";
 export interface WrestlerRivalryMemory{
  kind:"RIVALRY_MATCH"|"RIVALRY_ANGLE";
  relatedName:string;
@@ -95,7 +96,7 @@ export function deriveStaffRivalryObservations(story:StaffRivalryEvidence|null):
    "Give the next segment an honest link to that record, not a promised result.",
   roadAgent:"The recent story to keep straight is "+pairing+". "+last+
    "We can build the next show around a clear follow-up without repeating the same match by default.",
-  priority:unresolved&&story.heat!==null&&story.heat>=55?
+  priority:unresolved&&story.heat!==null&&story.heat>=PROGRAMME_HEAT_BANDS.personalMemory?
    pairing+": "+unresolved:null
  };
 }

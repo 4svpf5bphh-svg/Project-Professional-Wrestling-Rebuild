@@ -1,3 +1,5 @@
+import {PROGRAMME_HEAT_BANDS} from "../domain/programme-signals.js";
+import {earnedProgrammeBuildSql} from "./programme-build-sql.js";
 import {stipulationAllowsRunIn} from "../domain/match-stipulations.js";
 import {showProgramme} from "../domain/show-delivery.js";
 import type {ShowTier} from "../domain/legacy-show-economics.js";
@@ -31,7 +33,7 @@ import {industryEraAudience} from "../domain/industry-era.js";
 import {crowdFollowingSql} from "./crowd-following.js";
 import {readMatchStipulation,permittedStipulationFinishes,stipulationScoringFinish,
  stipulationInjuryRisk,stipulationMinimumMinutes,type MatchStipulation} from "../domain/match-stipulations.js";
-import type {MatchIntent,MatchStyleProfile} from "../simulation/legacy/types.js";
+import {isMatchIntent,type MatchIntent,type MatchStyleProfile} from "../simulation/legacy/types.js";
 import {adaptBookedSinglesMatch,type WrestlerSimReadiness}
   from "../simulation/booked-match-adapter.js";
 import {scoreArchivedSinglesBeforeInjuries,type ScoredWrestler}
@@ -102,7 +104,7 @@ export async function previewArchivedShowMatchScoresInTransaction(
       event_importance:number|null;injury_rate_multiplier:string|number|null;
       tier:ShowTier;staff_grace_until_week_index:number|null;current_broadcast_valuation:boolean;network_day:number|null;offer_code:string|null;legacy_tv:boolean;programme_name:string|null;
       media_reach:number|null;alignment_history_loaded:boolean;programme_history_loaded:boolean;
-      dirty_finish_history_loaded:boolean;linked_programme_matches:boolean;
+      dirty_finish_history_loaded:boolean;linked_programme_matches:boolean;rivalry_slot_ids:string[];
       audience_profile:AudienceProfile|null;house_style?:HouseStyleTransition|null; booking_philosophy?:Philosophy|null;
       show_staff:{staffId:string;role:StaffRole;roleSlot:number;alumnus:unknown}[];
       recent_staff_vacancies:{role:StaffRole;roleSlot:number;endedWeekIndex:number}[]}>(
@@ -139,7 +141,11 @@ export async function previewArchivedShowMatchScoresInTransaction(
           EXISTS(SELECT 1 FROM ppw_programme_match_activities a
             WHERE a.world_id=d.world_id AND a.draft_id=d.draft_id
               AND a.promotion_id=d.promotion_id AND a.kind='MATCH')
-          AS linked_programme_matches
+          AS linked_programme_matches,
+          ARRAY(SELECT DISTINCT a.slot_id FROM ppw_programme_match_activities a
+           JOIN ppw_programmes rivalry USING(world_id,promotion_id,programme_id)
+           WHERE (a.world_id,a.promotion_id,a.draft_id)=(d.world_id,d.promotion_id,d.draft_id)
+            AND rivalry.status='ACTIVE' AND rivalry.programme_format='RIVALRY') AS rivalry_slot_ids
         FROM ppw_booking_drafts d
         JOIN ppw_worlds w ON w.world_id=d.world_id
           AND w.year=d.year AND w.week=d.week AND w.phase='RESOLVING'
@@ -184,7 +190,11 @@ export async function previewArchivedShowMatchScoresInTransaction(
       slot_id:string;position:number;kind:string;payload:unknown;title_prestige:number|null;title_promotion_id:string|null;heritage_rule:HeritageRule|null;
       named_teams?:{name:string;people:string[]}[];
     }>(
-      `SELECT slot_id,position,kind,payload,c.prestige AS title_prestige,c.promotion_id AS title_promotion_id,c.heritage_rule
+      `SELECT slot_id,position,kind,payload,
+        coalesce(c.prestige,
+         CASE WHEN contender_c.prestige IS NOT NULL THEN round(contender_c.prestige * 0.45)::integer
+          WHEN slot.payload ? 'matchStakes' THEN 50 END) AS title_prestige,
+        c.promotion_id AS title_promotion_id,c.heritage_rule
        ${includeMatchBeats?`,CASE WHEN slot.kind='MATCH' AND payload->>'matchType' IN ('TAG','MULTI_TEAM') THEN ARRAY(
          SELECT jsonb_build_object('name',team.name,'people',array_agg(member.person_id))
          FROM ppw_tag_teams team JOIN ppw_tag_team_members member USING(world_id,team_id)
@@ -202,6 +212,8 @@ export async function previewArchivedShowMatchScoresInTransaction(
           AND j.status='SUBMITTED' AND slot.payload->>'titlePromotionId' IN (j.promotion_a,j.promotion_b)
         ),$3)
          AND c.championship_id=slot.payload->>'championshipId' AND c.status='ACTIVE'
+        LEFT JOIN ppw_championships contender_c ON contender_c.world_id=slot.world_id AND contender_c.promotion_id=$3
+         AND contender_c.championship_id=slot.payload->'contenderStakes'->>'championshipId' AND contender_c.status='ACTIVE'
         WHERE slot.world_id=$1 AND slot.draft_id=$2 ORDER BY position LIMIT 101`,
       [input.worldId,input.showId,input.promotionId],
     );
@@ -403,8 +415,7 @@ export async function previewArchivedShowMatchScoresInTransaction(
         const scoringFinish=format==="BATTLE_ROYAL"?"CLEAN_PIN":
          stipulationScoringFinish(String(finish));
         const length=raw.plannedLengthMinutes??18;
-        if(!["COMPETITIVE","SHOWCASE","DOMINANT","TECHNICAL",
-         "HIGH_RISK","STORY","PROTECTIVE","EPIC"].includes(String(intent))||
+        if(!isMatchIntent(intent)||
           !permittedStipulationFinishes(stip,format).includes(String(finish))||
           raw.interference!==undefined||raw.style!==undefined||
           typeof length!=="number"||!Number.isInteger(length)||
@@ -430,7 +441,7 @@ export async function previewArchivedShowMatchScoresInTransaction(
           layout,wrestlers:talent,worldSeed:String(show.seed),
           matchId:`${input.showId}:${slot.slot_id}`,
           order:index+1,eventImportance:show.event_importance!,
-          intent:intent as MatchIntent,style:stipulatedMatchStyle(stip,defaultMatchStyleForIntent(intent as MatchIntent)),
+          intent,style:stipulatedMatchStyle(stip,defaultMatchStyleForIntent(intent)),
           chemistryModifier:modifier,stipulation:stip,plannedFinish:
            scoringFinish as "CLEAN_PIN"|"FLASH_PIN"|"SUBMISSION"|"PROTECTED_FINISH",
           plannedLengthMinutes:length,
@@ -459,15 +470,13 @@ export async function previewArchivedShowMatchScoresInTransaction(
         const participantIds=layout.participants.map(x=>x.personId);
         if(new Set(participantIds.map(id=>divisions.get(id))).size!==1)
           throw new Error("Mixed booking divisions cannot form a team match");
-        const allowed=["COMPETITIVE","SHOWCASE","DOMINANT","TECHNICAL",
-          "HIGH_RISK","STORY","PROTECTIVE","EPIC"];
         const intent=raw.intent??"COMPETITIVE";
         const stipulated=readMatchStipulation(raw.stipulation,format);
         const authoredFinish=String(raw.plannedFinish??"CLEAN_PIN");
         const plannedFinish=stipulationScoringFinish(authoredFinish) as MatchFinish;
         if(isNoWinnerMatchFinish(authoredFinish)||stipulated==="FACTION_WAR")normalizeBookableMatch(raw);
         const length=raw.plannedLengthMinutes??18;
-        if(typeof intent!=="string"||!allowed.includes(intent)||
+        if(!isMatchIntent(intent)||
           !permittedStipulationFinishes(stipulated,format).includes(authoredFinish)||
           !isBookableMatchFinish(plannedFinish)||
           typeof length!=="number"||!Number.isInteger(length)||
@@ -518,8 +527,8 @@ export async function previewArchivedShowMatchScoresInTransaction(
           layout,wrestlers:talent,worldSeed,
           matchId:`${input.showId}:${slot.slot_id}`,order:index+1,
           eventImportance:show.event_importance!,
-          intent:intent as MatchIntent,plannedFinish,
-          style:stipulatedMatchStyle(stipulated,defaultMatchStyleForIntent(intent as MatchIntent)),
+          intent,plannedFinish,
+          style:stipulatedMatchStyle(stipulated,defaultMatchStyleForIntent(intent)),
           plannedLengthMinutes:length,chemistryModifier:modifier,
           stipulation:stipulated,injuryRateMultiplier:Math.min(10,rate*staffInjuryFactor*stipulationInjuryRisk(stipulated)*(effects.extraRisk??1)),
           mediaReach:show.media_reach,
@@ -680,7 +689,7 @@ export async function previewArchivedShowMatchScoresInTransaction(
       }
     }
     let showProgrammePreview:ReturnType<typeof evaluateArchivedProgrammeReactions>|null=null;
-    const audienceMemory=new Map<string,{heat:number;repetition:number;progressed:boolean;finale?:ProgrammePayoff}>();
+    const audienceMemory=new Map<string,{heat:number;repetition:number;progressed:boolean;recentContinuation?:boolean;finale?:ProgrammePayoff}>();
     const earnedBuildHeat=new Map<string,number>();
     // A genuinely booked rivalry has its own canonical history even when
     // historical Genesis imports are incomplete. Unlinked shows remain neutral.
@@ -704,16 +713,13 @@ export async function previewArchivedShowMatchScoresInTransaction(
       const programmes=ids.length===0?[]:await tx.query<{
         programme_id:string;promotion_id:string;status:"ACTIVE"|"INACTIVE"|"COMPLETED";
         heat:number|null;repetition:number;earned_build:boolean;
-        last_beat:{kind:string;crowd:number;stipulation:string|null;championshipId:string|null}|null;
+        last_beat:{kind:string;crowd:number;stipulation:string|null;championshipId:string|null;storyContinued?:boolean}|null;
       }>(
         `SELECT p.programme_id,p.promotion_id,p.status,p.heat,p.repetition,
-          (SELECT count(DISTINCT recent.week_index)>=2 AND count(DISTINCT recent.signature)>=2
-           FROM ppw_programme_resolved_activities recent
-           WHERE recent.world_id=p.world_id AND recent.promotion_id=p.promotion_id
-            AND recent.programme_id=p.programme_id AND recent.week_index BETWEEN greatest(0,$5-7) AND $5
-            AND recent.crowd_response>=58) AS earned_build,
+          ${earnedProgrammeBuildSql("p","$5","MATCH")} AS earned_build,
           (SELECT jsonb_build_object('kind',a.kind,'crowd',a.crowd_response,
-           'stipulation',slot.payload->>'stipulation','championshipId',slot.payload->>'championshipId')
+           'stipulation',slot.payload->>'stipulation','championshipId',slot.payload->>'championshipId',
+           'storyContinued',a.story_continued)
            FROM ppw_programme_resolved_activities a
            LEFT JOIN ppw_card_slots slot ON slot.world_id=a.world_id AND slot.draft_id=a.show_id
             AND slot.slot_id=a.slot_id
@@ -736,13 +742,14 @@ export async function previewArchivedShowMatchScoresInTransaction(
        const stories=linked.map(id=>programmeById.get(id)!).filter(p=>p.status==="ACTIVE");
        const booking=lockedById.get(slotId)!;
        const finale=links.find(link=>link.slot_id===slotId&&link.payoff&&stories.some(story=>
-        story.programme_id===link.programme_id&&story.earned_build&&(story.heat??0)>=53));
+        story.programme_id===link.programme_id&&story.earned_build&&(story.heat??0)>=PROGRAMME_HEAT_BANDS.payoffReady));
        const builtStories=stories.filter(story=>story.earned_build);
        if(builtStories.length)earnedBuildHeat.set(slotId,Math.max(...builtStories.map(story=>
         story.heat??0)));
        if(stories.length)audienceMemory.set(slotId,{
         ...(finale?.payoff?{finale:finale.payoff}:{}),
         heat:Math.max(...stories.map(p=>p.heat??50)),repetition:Math.max(...stories.map(p=>p.repetition)),
+        recentContinuation:stories.some(({last_beat:prior})=>prior?.storyContinued===true),
         progressed:stories.some(({last_beat:prior})=>prior?.kind==="SEGMENT"&&prior.crowd>=55||
          prior?.kind==="MATCH"&&(typeof booking.championshipId==="string"&&booking.championshipId!==prior.championshipId||
           typeof booking.stipulation==="string"&&booking.stipulation!=="STANDARD"&&booking.stipulation!==prior.stipulation)),
@@ -919,12 +926,16 @@ export async function previewArchivedShowMatchScoresInTransaction(
      seriesName:show.programme_name,offerCode:show.offer_code,hasLegacyTv:show.legacy_tv});
     if(programme.format==="TV"&&show.offer_code&&show.current_broadcast_valuation)programme.contracted=true;
     if(programme.format==="TV"&&show.network_day)programme.networkDay=show.network_day;
-    return {titleBookings,tagTitleBookings,titleOpportunityDefences,eventImportance:show.event_importance,programme,
+    const stakesMatches=matches.flatMap(slot=>{
+     const raw=slot.payload as Record<string,unknown>;
+     return raw.matchStakes?[{slotId:slot.slot_id,payload:normalizeBookableMatch(slot.payload)}]:[];
+    });
+    return {titleBookings,tagTitleBookings,titleOpportunityDefences,stakesMatches,eventImportance:show.event_importance,programme,
      matchBeatContexts,teamNamesByMatch,repertoires,psychologyByMatch,physicalByMatch,
      veteranMatches:new Set(includeMatchBeats?layouts.flatMap((layout,i)=>
       layout.participants.some(({personId})=>["VETERAN","SPECIAL_ATTRACTION"]
        .includes(interfererProfiles.get(personId)?.career_stage??""))?[matches[i]!.slot_id]:[]):[]),
-     audienceProfile,audienceMatches,
+     audienceProfile,audienceMatches,rivalrySlotIds:show.rivalry_slot_ids,
      ratingContext:pacingCard.map((match,i)=>({
       intent:match.intent,prestige:matches[i]!.title_prestige??0,
       earnedBuildHeat:earnedBuildHeat.get(match.matchId)??0,

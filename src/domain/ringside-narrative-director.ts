@@ -4,6 +4,7 @@
  */
 import type {CompletedShowView,ShowResultEntry} from "../db/show-results-view.js";
 import {describeNoWinnerFinish} from "./show-match-story.js";
+import {describeMatchStakesOutcome} from "./match-stakes.js";
 import {wrestlingMatchIQ} from "./wrestling-iq.js";
 
 const concise=(s:string,max=130)=>s.trim().slice(0,max);
@@ -32,7 +33,11 @@ export function directRingsideMatch(e:ShowResultEntry):MatchDirection|null{
  const m=e.matchContext,stars=rating(e),length=minutes(e);
  const winner=concise(m.winnerNames.join(" & ")||"the recorded winning side",110);
  const format=iq?.format??"SINGLES";
- const setup=formats[format]??formats.SINGLES;
+ const setup=(formats[format]??formats.SINGLES)+
+  (m.contenderStakes?" No. 1 contender match for the "+concise(m.contenderStakes.championshipName,80)+
+   (m.contenderStakes.earned?": the winner earns a promised championship shot within "+m.contenderStakes.weeks+" weeks.":
+    ": no contender was decided."):"")+
+  (m.matchStakes?" "+m.matchStakes.label+" stakes: "+describeMatchStakesOutcome(m.matchStakes):"");
  const turn=length!==null&&length<=6?
   "One quick tactical opening, little extended control; no lengthy near-fall sequence.":
   typeof stars==="number"&&stars<2.5?
@@ -72,6 +77,8 @@ export function directRingsideMatch(e:ShowResultEntry):MatchDirection|null{
   winner+" prevails via the disputed official decision; invent no weapon, run-in or definite clean fall.":
   finish==="INJURY_STOPPAGE"?
   winner+" is awarded the stoppage; no pin or extra medical consequences.":
+  finish==="OVER_THE_TOP_ROPE"?
+  winner+" is the last wrestler remaining. Use only recorded eliminations.":
   finish==="RETRIEVAL"?
   winner+" retrieves the suspended prize; no decisive three-count.":
   finish==="TABLE_BREAK"?
@@ -107,6 +114,23 @@ export interface AngleDirection{
  */
 export function directRingsideAngle(e:ShowResultEntry):AngleDirection|null{
  if(e.type!=="SEGMENT")return null;
+ if(e.outcome==="REFUSED"||e.outcome==="INTERRUPTED")return {
+  focus:e.outcome==="REFUSED"?"The planned segment was refused and did not go ahead.":
+   "The segment was interrupted before completion.",
+  screen:"Report the recorded outcome. Leave out planned dialogue, actions and consequences."
+ };
+ if(e.segmentContext?.mysteryAttack)return {
+  focus:"An unidentified assailant struck from the shadows and escaped before being unmasked.",
+  screen:"Never identify, hint at, or guess who carried out the attack. Keep the focus on the victim and the unanswered mystery."
+ };
+ if(e.segmentContext?.certifiedReveal)return {
+  focus:"The masked assailant's identity is revealed on air.",
+  screen:"Report only the confirmed reveal and its immediate impact on the rivalry."
+ };
+ if(e.segmentContext?.scene?.purpose==="AUTHORITY_MAKES_MATCH")return {
+  focus:(e.segmentContext.authorityName??"Management")+" stepped in on air to make the match official and raise the stakes.",
+  screen:"Report only the official announcement and featured wrestlers; never invent a separate commissioner or authority character."
+ };
  const kind=e.segmentKind??"";
  const actions=e.segmentContext?.scriptedActions??[];
  const spoken=actions.some(a=>a.action==="SPEAK"||a.action==="CHALLENGE");
@@ -144,7 +168,9 @@ function salience(e:ShowResultEntry):number{
  const stars=rating(e);
  const quality=typeof stars==="number"?stars*15:e.crowdResponse*.35;
  const crowd=e.crowdResponse*.55;
- const title=e.type==="MATCH"&&e.matchContext?.championshipContested?12:0;
+ const title=e.type==="MATCH"&&e.matchContext?.championshipContested?12:
+  e.type==="MATCH"&&e.matchContext?.matchStakes?.triggered?10:
+  e.type==="MATCH"&&e.matchContext?.contenderStakes?6:0;
  const changed=e.fallout?.title?.changed?25:0;
  const moment=e.type==="MATCH"&&e.outcome==="FOREIGN_OBJECT"?8:
   e.type==="SEGMENT"&&e.segmentKind==="DEBUT"?12:

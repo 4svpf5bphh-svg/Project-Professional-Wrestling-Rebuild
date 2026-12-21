@@ -118,43 +118,45 @@ Prefer new **purposes on existing kinds** over new kinds, to keep the blast radi
 Each milestone ends with: typecheck clean, relevant unit + Postgres tests passing, targeted browser specs passing, handover updated, pushed. Mark checkboxes here as you go.
 
 ### M0 — Safety net
-- [ ] Touchpoint audit: list every file per layer for kinds, purposes, stipulations, finales, blueprints in the handover.
-- [ ] Convert risky `Partial<Record>` / silent `default` branches to exhaustive forms where possible.
-- [ ] Build the completeness test (1b) against the **current** catalogue and fix anything it finds before adding new content.
+- [x] Touchpoint audit: list the files per layer for kinds, purposes, stipulations, finales and blueprints in the [handover](MPR14-HANDOVER.md#m0-touchpoint-audit).
+- [x] Convert risky `Partial<Record>` / silent `default` branches to exhaustive forms where possible.
+- [x] Build the completeness test (1b) against the **current** catalogue and fix anything it finds before adding new content.
+
+The catalogue tests cover the 17 existing angle kinds and their scene options, all 16 match stipulations, all seven payoff types, all 48 blueprint handoffs and all eight existing match intents across the nine editor formats. The public reaction checks exercise Ringside, the show Reaction Wire, Hot Tag and World News, including publication eligibility and did-not-deliver outcomes. AI booking checks exercise the autonomous slot builder and delegated payload validation. The [handover](MPR14-HANDOVER.md) records the human-only options and signed PostgreSQL certification of a card containing every angle kind.
 
 ### M1 — Clarity and fans (R1–R5) — no migration expected
-- [ ] One heat threshold table; every consumer reads it.
-- [ ] Blueprint player text, all 16 public names, internal guardrails hidden.
-- [ ] "Why it moved", payoff status, fan pulse, "How rivalries work" sheet.
-- [ ] Human rivalries in World News.
-- [ ] Segment reactions in Wire/Hot Tag; 30+ rivalry lines; commentary references last chapter.
+- [x] One heat threshold table; every consumer reads it.
+- [x] Blueprint player text, all 16 public names, internal guardrails hidden.
+- [x] "Why it moved", payoff status, fan pulse, "How rivalries work" sheet.
+- [x] Human rivalries in World News.
+- [x] Segment reactions in Wire/Hot Tag; 30+ rivalry lines; commentary references last chapter.
 
 ### M2 — Story structure (R6–R9)
-- [ ] Act-based blueprints with match beats, recommended weeks/finales; old beat ids kept; migration if beat progress needs storage.
-- [ ] Progress strip and pre-filled "Book it" per beat.
-- [ ] Order-aware beat bonus, shown in results.
-- [ ] Story match intent ("Settle it" / "Keep it going").
-- [ ] Segment fit score + Booking Room fit line.
-- [ ] Payoff aftermath suggestions and follow-up rivalry.
-- [ ] AI programmes on act blueprints.
+- [x] Act-based blueprints with match beats, recommended weeks/finales; old beat ids kept; migration if beat progress needs storage.
+- [x] Progress strip and pre-filled "Book it" per beat.
+- [x] Order-aware beat bonus, shown in results.
+- [x] Story match intent ("Settle it" / "Keep it going").
+- [x] Segment fit score + Booking Room fit line.
+- [x] Payoff aftermath suggestions and follow-up rivalry.
+- [x] AI programmes on act blueprints.
 
 ### M3 — New content (R10–R12)
-- [ ] Return, mystery attacker + reveal, respect/refused handshake, authority match, number one contender, go-home face-off.
-- [ ] Loser leaves town, career on the line, mask/hair stakes.
-- [ ] Blueprint branching.
-- [ ] New blueprints using the new beats.
+- [x] Return (complete), mystery attacker + reveal (complete), respect/refused handshake (complete), authority match (complete), number one contender (complete), go-home face-off (complete).
+- [x] Loser leaves town, career on the line, mask/hair stakes.
+- [x] Blueprint branching.
+- [x] New blueprints using the new beats.
 
 ### M4 — Wrestler stakes and load (R13)
-- [ ] Feud load guidance and crowded-card penalty.
-- [ ] Morale/momentum links.
+- [x] Feud load guidance and crowded-card penalty.
+- [x] Morale/momentum links.
 
 ### M5 — Integration proof
-- [ ] Completeness test green over the full new catalogue.
-- [ ] 20-week booking-error sweep (1c) with zero errors; summary in handover.
-- [ ] Signed browser journeys at 320/390/430 px: create rivalry → pick blueprint → book each act → story match → payoff → aftermath → follow-up; a mystery attacker reveal; a loser-leaves-town and return.
+- [x] Completeness test green over the full new catalogue.
+- [x] 20-week booking-error sweep (1c) with zero errors; summary in handover.
+- [x] Signed browser journeys at 320/390/430 px: create rivalry → pick blueprint → book each act → story match → payoff → aftermath → follow-up; a mystery attacker reveal; a loser-leaves-town and return.
 - [ ] Hosted WebKit job green on the PR head.
-- [ ] Old-save check: load a DB at production schema with existing programmes, apply new migrations, confirm rivalries, creative intents and AI programmes render and resolve.
-- [ ] Screens of every changed screen in `docs/development/multiplayer-start/mpr14/` (small PNGs) and an owner test script (what to tap, what to expect).
+- [x] Old-save check: load a DB at production schema with existing programmes, apply new migrations, confirm rivalries, creative intents and AI programmes render and resolve.
+- [x] Screens of every changed screen in `docs/development/multiplayer-start/mpr14/` (small PNGs) and an owner test script (what to tap, what to expect).
 
 ## 4. Verification commands (cloud container notes)
 

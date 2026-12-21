@@ -13,8 +13,106 @@ import {driveWorldResolution,planNextWorldResolutionAction}
 import {inspectWeekConflicts} from "../src/db/week-conflicts.js";
 import {resolveCanonicalShow} from "../src/db/resolve-canonical-show.js";
 import {processWorldUpdate} from "../src/db/world-updating.js";
+import {saveCardEditorAsActor,showCardEditorAsActor} from "../src/api/world-service.js";
+import {previewArchivedShowMatchScores} from "../src/db/legacy-match-scoring.js";
+import {reviewCompletedEntry} from "../src/domain/show-broadcast-review.js";
+import {MATCH_INTENTS,type MatchIntent} from "../src/simulation/legacy/types.js";
+import {assignPerformer,buildBookedMatch,changeMatchIntent,newEditorMatch,
+ resizeMatch,restoreEditorMatch,type Format} from "../src/ui/card-editor-model.js";
 
 const url=process.env.PPW_NEON_TEST_URL;
+
+test("every Booking Room match intent survives authenticated save, scoring and completed results",
+ {skip:!url?"No disposable PostgreSQL":false},async()=>{
+ const db=postgresPool(url!,4),suffix=randomUUID();
+ const scope={worldId:"match-intents-"+suffix,promotionId:"arena",showId:"card"};
+ const {worldId,promotionId,showId}=scope;
+ const playerId="booker-"+suffix;
+ const formats:Record<MatchIntent,Format>={
+  COMPETITIVE:"SINGLES",SHOWCASE:"TAG",DOMINANT:"SINGLES",TECHNICAL:"SINGLES",
+  HIGH_RISK:"TRIPLE_THREAT",STORY:"TAG",PROTECTIVE:"SINGLES",EPIC:"BATTLE_ROYAL",
+ };
+ let nextPerson=0;
+ const matches=MATCH_INTENTS.map(intent=>{
+  const format=formats[intent];
+  let bout=newEditorMatch(`intent-${intent}`,format);
+  if(format==="BATTLE_ROYAL")bout=resizeMatch(bout,6);
+  for(const [side,team] of bout.teams.entries())for(const member of team.keys()){
+   const personId=`wrestler-${++nextPerson}`;
+   bout=assignPerformer(bout,side,member,{personId,contractId:`deal-${personId}`});
+  }
+  return {slotId:bout.slotId,payload:buildBookedMatch(changeMatchIntent({...bout,plannedLengthMinutes:12},intent))};
+ });
+ try{
+  await withWorldTransaction(db.pool,async tx=>{
+   await createWorld(tx,{id:worldId,name:"Match Intent Catalogue",seed:314,rulesetVersion:"test"});
+   await addPromotion(tx,worldId,{id:promotionId,name:"Arena Wrestling",tier:"LOCAL"});
+   await tx.query("UPDATE ppw_promotions SET media_reach=80 WHERE world_id=$1",[worldId]);
+   await tx.query("INSERT INTO ppw_players(player_id) VALUES($1)",[playerId]);
+   await tx.query("INSERT INTO ppw_memberships(world_id,player_id,status) VALUES($1,$2,'ACTIVE')",[worldId,playerId]);
+   await tx.query("INSERT INTO ppw_promotion_controls(world_id,promotion_id,player_id) VALUES($1,$2,$3)",
+    [worldId,promotionId,playerId]);
+   await tx.query("INSERT INTO ppw_venues(world_id,venue_id,name) VALUES($1,'hall','Arena Hall')",[worldId]);
+   for(const person of matches.flatMap(match=>match.payload.participants)){
+    await tx.query(`INSERT INTO ppw_people(world_id,person_id,name,booking_division,
+     in_ring_quality,match_craft,presentation,stamina,safety,fatigue,wear,popularity,recognition,momentum,default_alignment)
+     VALUES($1,$2,$3,'MEN',78,80,75,90,96,5,5,65,70,70,'FACE')`,
+     [worldId,person.personId,`Wrestler ${person.personId.split("-").at(-1)}`]);
+    await tx.query(`INSERT INTO ppw_contracts(world_id,contract_id,person_id,promotion_id,family,status,remaining_dates,expires_week_index)
+     VALUES($1,$2,$3,$4,'EXCLUSIVE','SIGNED',NULL,52)`,[worldId,person.contractId,person.personId,promotionId]);
+   }
+   await tx.query(`INSERT INTO ppw_booking_drafts(world_id,draft_id,promotion_id,year,week,status,show_day,venue_id,event_importance)
+    VALUES($1,$2,$3,1,1,'DRAFT',3,'hall',65)`,[worldId,showId,promotionId]);
+  });
+  const context={pool:db.pool,actor:{playerId}};
+  const saved=await saveCardEditorAsActor(context,{...scope,requestId:"book-catalogue",expectedRevision:0,
+   matches,segments:[],runningOrder:matches.map(match=>match.slotId)});
+  assert.equal(saved.status,"APPLIED");
+  const reopened=await showCardEditorAsActor(context,worldId,promotionId,showId);
+  assert.deepEqual(reopened.slots.map(slot=>buildBookedMatch(restoreEditorMatch(slot.slotId,slot.payload))),
+   matches.map(match=>match.payload));
+
+  // Prepare only this fixture for canonical resolution. Keep medical and
+  // house-rule overrides out of the authored finish comparison.
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query("UPDATE ppw_booking_drafts SET status='SUBMITTED' WHERE world_id=$1 AND draft_id=$2",[worldId,showId]);
+   await tx.query("UPDATE ppw_worlds SET phase='RESOLVING',injury_rate_multiplier=0 WHERE world_id=$1",[worldId]);
+   await tx.query(`INSERT INTO ppw_week_resource_clearances(world_id,year,week,eligible_promotions,inspected_slots,command_request_id)
+    VALUES($1,1,1,1,$2,'intent-catalogue')`,[worldId,matches.length]);
+  });
+  const scored=await previewArchivedShowMatchScores(db.pool,scope);
+  assert.deepEqual(scored.ratingContext.map(match=>match.intent),MATCH_INTENTS);
+  assert.equal(scored.projections.length,MATCH_INTENTS.length);
+  for(const [index,match] of scored.projections.entries()){
+   const intent=MATCH_INTENTS[index]!;
+   assert.equal(match.score.styleResolver,formats[intent]==="SINGLES"?"DIMENSIONAL":"INTENT",intent);
+   assert.ok(Number.isFinite(match.score.crowdResponse),intent);
+   assert.ok(Number.isFinite(match.score.criticalRatingStars),intent);
+  }
+  assert.equal(await resolveCanonicalShow(db.pool,{...scope,year:1,week:1,resolutionId:"intent-catalogue"}),"RECORDED");
+  const results=await readCompletedShowView(db.pool,{...scope,playerId});
+  assert.deepEqual(results.entries.map(entry=>entry.matchContext?.intent),MATCH_INTENTS);
+  assert.deepEqual(results.entries.map(entry=>entry.outcome),matches.map(match=>match.payload.plannedFinish));
+  for(const entry of results.entries){
+   assert.ok(entry.matchContext?.winnerNames.length,entry.slotId);
+   assert.ok(Number.isFinite(entry.fallout?.ratingStars),entry.slotId);
+   const review=reviewCompletedEntry(entry,showId);
+   assert.ok(review.paragraphs[0]?.trim(),entry.slotId);
+   assert.doesNotMatch([review.headline,...review.paragraphs].join(" "),/[A-Z]{3,}_[A-Z]/,entry.slotId);
+  }
+ }finally{
+  await withWorldTransaction(db.pool,async tx=>{
+   for(const table of ["ppw_wrestler_relationship_changes","ppw_tag_working_pair_appearances",
+    "ppw_wrestler_relationships","ppw_individual_field_career_effects","ppw_tag_match_career_effects",
+    "ppw_completed_match_evidence","ppw_completed_match_report_facts","ppw_completed_show_matches",
+    "ppw_gorilla_show_logs","ppw_completed_shows","ppw_week_resource_clearances",
+    "ppw_ledger_events","ppw_command_receipts","ppw_card_slots","ppw_booking_drafts",
+    "ppw_contracts","ppw_people","ppw_venues","ppw_promotion_controls","ppw_memberships","ppw_promotions","ppw_worlds"])
+    await tx.query("DELETE FROM "+table+" WHERE world_id=$1",[worldId]);
+   await tx.query("DELETE FROM ppw_players WHERE player_id=$1",[playerId]);
+  }).finally(()=>db.close());
+ }
+});
 
 /** A real PostgreSQL World across the complete resolver. No fabricated
  * receipts, mocks, manually approved resource clearance, or running cron.

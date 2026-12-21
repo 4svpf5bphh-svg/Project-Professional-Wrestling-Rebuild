@@ -1,9 +1,13 @@
+import {isHandshakePurpose,needsSourceBout} from "../domain/angle-scene.js";
+import {angleSceneFit} from "../domain/angle-scene-fit.js";
+import {MATCH_STORY_INTENTS,type MatchStoryIntent} from "../domain/match-story-intent.js";
 import {HEAD_BOOKER_TONES,HEAD_BOOKER_TONE_LABELS,type HeadBookerTone} from "../domain/booker-note.js";
 import {stipulationAllowsRunIn,stipulationLabel} from "../domain/match-stipulations.js";
 import {characterManagerScene} from "../domain/character-managers.js";
 import {createAnimatedEventPoster} from "./animated-event-poster.js";
 import {openNotebook} from "./bookers-notebook.js";
-import {storyLabel,storySummary,type StoryClause} from "../domain/story-commitment.js";
+import {storyLabel,storySummary,type ContenderStakes,type StoryClause} from "../domain/story-commitment.js";
+import {MATCH_STAKES_KINDS,matchStakesLabel,type MatchStakesKind,type StakesRiskSide} from "../domain/match-stakes.js";
 import {shortBroadcastLoss} from "../domain/show-delivery.js";
 import type {readBookingSkeletons,changeBookingSkeleton} from "../db/booking-skeletons.js";
 import type {SkeletonSlot} from "../domain/booking-skeleton.js";
@@ -12,7 +16,7 @@ import {bookersChallenge,BOOKERS_CHALLENGE_BONUS} from "../domain/bookers-challe
 import {challengeChoice,openChallengePrompt,shouldOfferChallenge} from "./bookers-challenge-prompt.js";
 import {bookingPacingStyle,evaluateArchivedMatchPacing,type ShowFlowReasonCode}
  from "../simulation/legacy/show-pacing.js";
-import type {MatchIntent} from "../simulation/legacy/types.js";
+import {MATCH_INTENTS,type MatchIntent} from "../simulation/legacy/types.js";
 import {MATCH_TEMPOS,MATCH_DIRECTIVES,THREE_WAY_DIRECTIVES,AFTER_BELL,acceptsDirective,afterBellMinutes,
  type MatchTempo,type MatchDirective,type AfterBell} from "../domain/booking-psychology.js";
 import {FINISH_PROPS,REFEREE_SPOTS,type FinishProp,type RefereeSpot} from "../domain/bookable-match.js";
@@ -25,7 +29,7 @@ import {newEditorMatch,restoreEditorMatch,assignPerformer,changeWinner,
  resizeMatch,moveElimination,buildBookedMatch,assignedIds,assignBookedTeam,
  editorMatchStyle,changeMatchIntent,changeMatchStyle,changeMatchStipulation,editorStyleLoad,bookedMatchHeadline,
  bookedStyleReadiness,bookedConditionReport,type ConditionSnapshot,
- FORMATS,type EditorMatch,type Format,type PersonPick}
+ FORMATS,GUIDED_MATCH_INTENT_LABELS,type EditorMatch,type Format,type PersonPick}
  from "./card-editor-model.js";
 import {ANGLE_TYPES,VIDEO_PURPOSES,REQUIRED_TARGETS,LIMITED_ACTORS,newEditorSegment,
  restoreEditorSegment,addSegmentPerson,buildEditorSegment,liveSegmentPersonIds,type EditorSegment}
@@ -79,9 +83,9 @@ import {ppvPosterUrl} from "../domain/custom-ppv-poster.js";
 import {createStandardEventGraphic} from "./standard-event-graphic.js";
 import {inferProgrammeMatchLinks} from "../domain/programme-match-links.js";
 import "./booking-room.css";
-import {STORY_BLUEPRINTS,storyBlueprint,storyBlueprintFamily,type BlueprintFamily}
+import {STORY_BLUEPRINTS,storyBlueprintFamily,type BlueprintFamily}
  from "../domain/story-blueprints.js";
-import {storyBlueprintAngleStarter} from "./story-blueprint-starter.js";
+import {startBlueprintBeatBooking} from "./story-blueprint-starter.js";
 import {createAngleSequenceEditor,createAngleSequenceReview}
  from "./angle-sequence-editor.js";
 import {isAuthoredAngleSequence} from "../domain/angle-sequence.js";
@@ -207,7 +211,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
  let matches=new Map<string,EditorMatch>();
  let segments=new Map<string,EditorSegment>();
  let order:string[]=[];
- let roster=new Map<string,{personId:string;contractId:string;name:string|null;
+ let roster=new Map<string,{personId:string;contractId:string;name:string|null;primaryStyle?:string|null;momentum?:number|null;
   division:string|null;alignment?:string|null;available:boolean;reason:string;appearanceFee?:number|null;creativeControl?:string|null;
   popularity?:number|null;recognition?:number|null;localFollowing?:number;merchandise?:MerchandisePerformer;
   workingConnections?:AdvisorPerson["workingConnections"]}&Partial<ConditionSnapshot>>();
@@ -273,6 +277,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
  let nextOutlineSlot:number|null=null;
  const slotBookingSteps=new Map<string,"SETUP"|"CAST"|"OUTCOME"|"REVIEW">();
  const guidedPickerSlots=new Set<string>();
+ const blueprintStakesPitches=new Map<string,string>();
  // Both views edit the same slot. Opening the step-by-step view for a
  // blueprint leaves the presentation of the other slots alone.
  const stepByStep=new Map<string,boolean>();
@@ -460,6 +465,46 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   return [m.stipulation&&m.stipulation!=="STANDARD"?fmt:null,
    cast<needed?cast+" / "+needed+" cast":null,nice(m.plannedFinish)].filter(Boolean).join(" · ");
  };
+ function handshakeOpponents(match:EditorMatch,segment:EditorSegment){
+  const initiator=segment.actors[0];
+  const side=match.teams.findIndex(team=>team.some(p=>p?.personId===initiator?.personId));
+  const actor=(side>=0?initiator:match.teams[0]?.[0])??null;
+  const target=match.teams.find((team,index)=>index!==(side>=0?side:0)&&team.some(Boolean))?.find(Boolean);
+  return {actors:actor?[actor]:[],targets:target?[target]:[]};
+ }
+ function applyBlueprintBooking(slotId:string,
+  booking:NonNullable<ReturnType<typeof startBlueprintBeatBooking>>){
+  blueprintStakesPitches.delete(slotId);
+  if(booking.type==="MATCH"){
+   if(booking.stakesPitch)blueprintStakesPitches.set(slotId,booking.stakesPitch);
+   segments.delete(slotId);
+   matches.set(slotId,booking.match);
+   guidedPickerSlots.add(slotId);
+  }else{
+   const angle=booking.angle;
+   const end=order.indexOf(slotId);
+   const source=isHandshakePurpose(angle.scene?.purpose)&&angle.actors.length&&angle.targets.length?
+    order.slice(0,end<0?order.length:end).reverse().map(id=>matches.get(id)).find(match=>
+     match&&matchCastStageReadiness(match).complete&&match.afterBell!=="HANDSHAKE"&&
+     match.teams.findIndex(team=>team.some(p=>p?.personId===angle.actors[0]!.personId))>=0&&
+     match.teams.some(team=>team.some(p=>p?.personId===angle.targets[0]!.personId)&&
+      !team.some(p=>p?.personId===angle.actors[0]!.personId))):undefined;
+   segments.set(slotId,source?{...angle,sourceMatchSlotId:source.slotId}:angle);
+   blueprintFamilies.set(slotId,booking.blueprint.family);
+   blueprintChoices.set(slotId,booking.blueprint.id);
+  }
+ }
+ function sceneFitLine(segment:EditorSegment){
+  if(!segment.scene)return null;
+  const leadPick=segment.actors[segment.kind==="RESCUE"?1:0];
+  const lead=leadPick?roster.get(leadPick.personId):undefined;
+  const linked=view?.programmes.find(p=>p.programmeId===segment.programmeId);
+  const fit=angleSceneFit({kind:segment.kind,scene:segment.scene,
+   heat:linked?.heat??50,blueprintId:linked?.blueprintId,lead});
+  const line=el("p","ppw-booking-hint ppw-angle-scene-fit");
+  line.append(el("strong","",fit.label),document.createTextNode(" · "+fit.reason));
+  return line;
+ }
  function markDirty(){dirty=true;pendingRequestId=null;error="";success="";
   port.onDraftChange?.(true);}
  function startWizard(slotId:string){
@@ -527,6 +572,19 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   if(next.championshipId!==matches.get(slotId)?.championshipId||next.championshipContest||
    JSON.stringify(next.teams)!==JSON.stringify(matches.get(slotId)?.teams)){
    next={...next,storyOverride:undefined,storyClause:undefined};
+  }
+  if(next.contenderStakes){
+   const individual=["SINGLES","TRIPLE_THREAT","FOUR_WAY","BATTLE_ROYAL"].includes(next.format);
+   const target=view?.championships.find(c=>c.championshipId===next.contenderStakes!.championshipId);
+   const ids=assignedIds(next);
+   if(!individual||next.championshipId||next.tournamentId||next.titleOpportunityId||
+    (target?.holderId&&ids.includes(target.holderId)))
+    next={...next,contenderStakes:undefined};
+  }
+  if(next.matchStakes){
+   if(next.format!=="SINGLES"||next.tournamentId||next.titleOpportunityId||
+    next.championshipContest||next.storyClause||next.contenderStakes)
+    next={...next,matchStakes:undefined};
   }
   if(next.elimination||next.format!=="SINGLES"&&next.format!=="TAG"&&next.format!=="TRIPLE_THREAT")
    next={...next,tempo:undefined,directive:undefined,afterBell:undefined};
@@ -752,6 +810,10 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
      roster.set(person.personId,{...prior,personId:person.personId,
       name:person.name,contractId:person.contractId,
       division:prior?.division??null,available:true,reason:"AVAILABLE",
+      alignment:person.alignment??prior?.alignment,
+      primaryStyle:person.primaryStyle??prior?.primaryStyle,
+      presentation:person.presentation??prior?.presentation,
+      momentum:person.momentum??prior?.momentum,
       appearanceFee:person.appearanceFee??prior?.appearanceFee??null,
       creativeControl:person.creativeControl??prior?.creativeControl??null});
     }
@@ -760,6 +822,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     const prior=roster.get(p.personId);
     roster.set(p.personId,{...prior,personId:p.personId,name:p.name,
      division:p.division,alignment:p.alignment??prior?.alignment??null,
+     primaryStyle:p.primaryStyle??prior?.primaryStyle,momentum:p.momentum??prior?.momentum,
      contractId:p.contractId??prior?.contractId??"",appearanceFee:p.appearanceFee,
      creativeControl:p.creativeControl,
      available:prior?.available??false,reason:prior?.reason??"BOOKED",
@@ -776,17 +839,12 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    if(!initialProgrammeFocusDone){
     initialProgrammeFocusDone=true;
     const selected=view.programmes.find(p=>p.programmeId===port.focusProgrammeId);
-    const blueprint=port.focusBlueprintBeat?
-     storyBlueprint(port.focusBlueprintBeat.blueprintId):undefined;
-    const beat=blueprint?.beats.find(x=>
-     x.id===port.focusBlueprintBeat?.beatId);
-    if(selected&&view.canEdit&&blueprint&&beat){
-     // Existing original segment rules still validate this catalogue beat.
-     // Only begin a local wizard; cast and World revision remain authoritative.
-     const slotId="angle-"+crypto.randomUUID();
-     segments.set(slotId,storyBlueprintAngleStarter(slotId,beat,selected.programmeId));
-     blueprintFamilies.set(slotId,blueprint.family);
-     blueprintChoices.set(slotId,blueprint.id);
+    const booking=selected&&view.canEdit&&port.focusBlueprintBeat?
+     startBlueprintBeatBooking("beat-"+crypto.randomUUID(),port.focusBlueprintBeat,selected,
+      new Set([...matches.values()].flatMap(assignedIds))):null;
+    if(booking){
+     const slotId=booking.type==="MATCH"?booking.match.slotId:booking.angle.slotId;
+     applyBlueprintBooking(slotId,booking);
      slotBookingSteps.set(slotId,"CAST");
      order.push(slotId);expanded=slotId;startWizard(slotId);
     }else if(selected&&view.canEdit&&port.focusProgrammeIdeaKind){
@@ -2240,7 +2298,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    };
    grip.onlostpointercapture=event=>{if(event.pointerId===dragPointer)clearDrag();};
    arrows.append(grip,earlier,later);
-   if(segment?.kind==="POST_MATCH_ASSAULT"&&segment.sourceMatchSlotId&&
+   if(segment?.sourceMatchSlotId&&
     order[i-1]===segment.sourceMatchSlotId)
     label.append(el("small","ppw-card-linked","Follows its match · moves together"));
    if(mutable()&&(up||down))bar.append(arrows);
@@ -2287,6 +2345,15 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
       if(m.storyClause)facts.append(el("span","",storyLabel(m.storyClause.kind)+" · "+m.storyClause.weeks+" weeks after a clean title loss"));
       if(title?.story)facts.append(el("span","",storySummary(title.story)+(m.storyOverride?" · Override · −1 trust on delivery":"")));
      }
+     if(m.contenderStakes){
+      const contenderTitle=view.championships.find(c=>c.championshipId===m.contenderStakes!.championshipId);
+      facts.append(el("span","","No. 1 contender · "+(contenderTitle?.name??"Championship")+" · "+m.contenderStakes.weeks+" weeks"));
+     }
+     if(m.matchStakes){
+      const status=m.matchStakes.kind==="CAREER_ON_THE_LINE"?
+       (m.matchStakes.confirmed?" · Retirement confirmed":" · Confirmation required"):"";
+      facts.append(el("span","",matchStakesLabel(m.matchStakes.kind)+status));
+     }
      if(m.titleOpportunityDefence)facts.append(el("span","","Title opportunity defence"));
      if(m.titleOpportunityAfterSlotId)facts.append(el("span","","Post-match cash-in"));
      if(m.tournamentId)facts.append(el("span","","Tournament bout"));
@@ -2303,7 +2370,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     const terms=[...facts.children].filter(x=>!x.textContent?.startsWith("Planned winner")&&!x.textContent?.startsWith("No winner"));
     if(terms.length){
      const details=document.createElement("details");
-     const labels=[m?.championshipId?"Title":null,m?.storyClause||view.championships.some(t=>t.championshipId===m?.championshipId&&t.story)?"Commitment":null,
+     const labels=[m?.championshipId?"Title":null,m?.matchStakes?"Stakes":null,m?.storyClause||m?.contenderStakes||view.championships.some(t=>t.championshipId===m?.championshipId&&t.story)?"Commitment":null,
       segment?.programmeId||m?.programmeId||savedStories.get(slotId)?.length?"Story":null,m?.tournamentId?"Tournament":null];
      details.append(el("summary","",labels.filter(Boolean).join(" · ")||"Stakes"),...terms);
      facts.append(details);
@@ -2407,10 +2474,11 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
      controls.append(field("Video purpose",selector(segment.videoPurpose,
       VIDEO_PURPOSES.map(v=>[v,nice(v)]),
       v=>editSegment(segment,{videoPurpose:v as EditorSegment["videoPurpose"]}),!mutable())));
-    if(segment.kind==="POST_MATCH_ASSAULT"){
+    if(needsSourceBout(segment.kind,segment.scene?.purpose)){
+     const handshake=isHandshakePurpose(segment.scene?.purpose);
      const eligible=order.flatMap(matchSlot=>{
       const match=matches.get(matchSlot);
-      if(!match)return [];
+      if(!match||handshake&&(!matchCastingReadiness(match).complete||match.afterBell==="HANDSHAKE"))return [];
       return [[matchSlot,matchLabel(match)] as [string,string]];
      });
      controls.append(field("After which match?",selector(segment.sourceMatchSlotId??"",
@@ -2419,15 +2487,17 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
         const next=value?attachPostMatchAngle(order,slotId,value):null;
         const selected=value?matches.get(value):null;
         const candidates=new Set(selected?.teams.flat().flatMap(p=>p?[p.personId]:[])??[]);
+        const handshakeCast=selected&&handshake?handshakeOpponents(selected,segment):null;
         segments.set(slotId,{...segment,sourceMatchSlotId:value||null,
-         targets:value?segment.targets.filter(p=>candidates.has(p.personId)):
-          segment.targets});
+         ...(handshakeCast??{targets:value?segment.targets.filter(p=>candidates.has(p.personId)):
+          segment.targets})});
         if(next)order=next;
         markDirty();render();
        },!mutable())));
       controls.append(el("p","ppw-angle-guidance",
-       "Selecting a match moves this angle immediately after it. If the victim did not compete in that match, choose a new victim."));
-     if(!eligible.some(([id])=>id===segment.sourceMatchSlotId))
+       handshake?"Use two wrestlers who faced each other in that match.":
+        "Selecting a match moves this angle immediately after it. If the victim did not compete in that match, choose a new victim."));
+     if(!handshake&&!eligible.some(([id])=>id===segment.sourceMatchSlotId))
       controls.append(el("p","ppw-angle-guidance",
        "Choose a wrestler who appeared in the selected match."));
     }
@@ -2502,11 +2572,25 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
           why==="UNSETTLE_RIVAL"?"UNSETTLE_RIVAL":
           why==="INTRODUCE_WRESTLER"?"ESTABLISH_STAR":"CREATE_MYSTERY") as
            typeof beat.objective}:beat;
+       const source=isHandshakePurpose(why)?
+        [...order.slice(0,order.indexOf(slotId))].reverse().map(id=>matches.get(id))
+         .find(match=>match&&matchCastingReadiness(match).complete&&match.afterBell!=="HANDSHAKE"&&
+          (!segment.actors.length||assignedIds(match).includes(segment.actors[0]!.personId))):null;
        editSegment(segment,{scene:{...scene,purpose:why},creativeBeat,
+        sourceMatchSlotId:segment.kind==="POST_MATCH_ASSAULT"?segment.sourceMatchSlotId:source?.slotId??null,
+        ...(source?handshakeOpponents(source,segment):{}),
         vacatedChampionshipId:why==="VACATE_CHAMPIONSHIP"?segment.vacatedChampionshipId:null});
       },!mutable())));
      if(scene.purpose==="ANNOUNCE_TITLE_OPPORTUNITY")
       controls.append(el("p","ppw-angle-guidance","Cast the wrestler alone. A promo or interview can announce their agreed Backstage title opportunity."));
+     if(scene.purpose==="SURPRISE_RETURN")
+      controls.append(el("p","ppw-angle-guidance","Earns a return pop when the returning wrestler is back from a cleared injury or four or more weeks off your shows. If they appear sooner, the scene still airs normally. Injured wrestlers remain unavailable until cleared."));
+     if(scene.purpose==="MYSTERY_ATTACK")
+      controls.append(el("p","ppw-angle-guidance","Cast one real attacker privately. Results, commentary, Wire, Hot Tag and World News keep their identity hidden until you book a reveal scene."));
+     if(scene.purpose==="REVEAL_ATTACKER")
+      controls.append(el("p","ppw-angle-guidance","Cast the wrestler who carried out an unrevealed mystery attack. Revealing an ally, stablemate, rival or champion earns extra impact."));
+     if(scene.purpose==="AUTHORITY_MAKES_MATCH")
+      controls.append(el("p","ppw-angle-guidance","Management or your promotion owner steps in to make the match official. Book the match later on the same card to carry the ruling straight into the broadcast stakes."));
      if(scene.purpose==="VACATE_CHAMPIONSHIP"){
       const actorIds=new Set(segment.actors.map(p=>p.personId));
       const heldTitles=view.championships.filter(c=>!c.vacant);
@@ -2754,8 +2838,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
       [["","None"],...stories.map(p=>[p.programmeId,p.label])],
       v=>edit(m,{programmeId:v||null}),!mutable())));
     controls.append(field("Intent",selector(m.intent,
-     ["COMPETITIVE","SHOWCASE","DOMINANT","TECHNICAL","HIGH_RISK",
-      "STORY","PROTECTIVE","EPIC"].map(x=>[x,nice(x)]),
+     MATCH_INTENTS.map(x=>[x,nice(x)]),
       v=>setMatch(slotId,changeMatchIntent(matches.get(slotId)??m,v)),!mutable())));
     const simFormat=m.format==="MULTI_TEAM"?"MULTI_TEAM":
      ["TRIOS","FOUR_V_FOUR","FIVE_V_FIVE"].includes(m.format)?"LARGE_TEAM":m.format;
@@ -3055,7 +3138,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
      matches.delete(slotId);order=order.filter(x=>x!==slotId);
      inProgressWizards.delete(slotId);
      for(const [angleId,angle] of segments){
-      if(angle.kind==="POST_MATCH_ASSAULT"&&angle.sourceMatchSlotId===slotId)
+      if(angle.sourceMatchSlotId===slotId)
        segments.set(angleId,{...angle,sourceMatchSlotId:null,targets:[]});
      }
      expanded=null;markDirty();render();
@@ -3519,18 +3602,12 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
         take("Who gets caught cheating?"),take("Who uses the foreign object?"));
        if(finishExtras.childElementCount)finishBlock.append(finishExtras);
 
-       const directions:[string,string][]=[
-        ["COMPETITIVE","Competitive"],["TECHNICAL","Technical"],
-        ["DOMINANT","Dominant"],["STORY","Storytelling"],
-        ["HIGH_RISK","Spectacle"],["SHOWCASE","Showcase"],
-        ["PROTECTIVE","Protective"],["EPIC","Epic"]
-       ];
        const direction=el("div","ppw-guide-direction");
        direction.append(el("span","ppw-v22-edit-label","Match intent"));
        const choices=el("div","ppw-guide-direction-tiles");
-       for(const [value,name] of directions){
+       for(const [value,name] of Object.entries(GUIDED_MATCH_INTENT_LABELS)){
         const pick=button(name,()=>setMatch(slotId,
-         changeMatchIntent(matches.get(slotId)??m,value as typeof m.intent)),!mutable(),
+         changeMatchIntent(matches.get(slotId)??m,value)),!mutable(),
          "ppw-guide-direction-tile");
         pick.setAttribute("aria-pressed",String(m.intent===value));
         choices.append(pick);
@@ -3545,6 +3622,20 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
        }
        const storylineField=take("Rivalry (optional)");
        const detailsBlock=block("Direction & duration",direction,grid(minutesField,storylineField));
+       const blueprintStakesPitch=blueprintStakesPitches.get(m.slotId);
+       if(blueprintStakesPitch)detailsBlock.append(el("p","ppw-booking-hint",blueprintStakesPitch));
+       const linkedRivalry=programmeMembers.length<=600&&m.teams.length===2&&matchCastingReadiness(m).complete&&
+        inferProgrammeMatchLinks([{slotId,sideA:m.teams[0]!.map(person=>person!.personId),
+         sideB:m.teams[1]!.map(person=>person!.personId)}],programmeMembers).length>0;
+       if(!m.tournamentId&&(m.programmeId||linkedRivalry)){
+        const storyIntent=createChoiceDialog("Rivalry direction",m.storyIntent??"SETTLE",
+         Object.entries(MATCH_STORY_INTENTS).map(([value,label])=>({value,label})),
+         value=>edit(m,{storyIntent:value as MatchStoryIntent}),!mutable());
+        detailsBlock.append(storyIntent);
+        if(m.storyIntent==="KEEP_GOING")
+         detailsBlock.append(el("p","ppw-booking-hint",
+          "A disputed finish can build towards another chapter. Choose Settle it to make this match the payoff."));
+       }
        const title=view.championships.find(c=>c.championshipId===m.championshipId);
        const ids=assignedIds(m);
        const challenger=ids.find(id=>id!==title?.holderId);
@@ -3576,6 +3667,71 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
        }
        if((m.storyClause||m.storyOverride)&&!active)detailsBlock.append(button("Clear story terms",
         ()=>edit(m,{storyClause:undefined,storyOverride:undefined}),!mutable(),"ppw-card-creative-edit"));
+       const individualFormat=["SINGLES","TRIPLE_THREAT","FOUR_WAY","BATTLE_ROYAL"].includes(m.format);
+       if(!m.championshipId&&!m.tournamentId&&!m.titleOpportunityId&&individualFormat){
+        const currentWeekIdx=(view.year-1)*52+view.week-1;
+        const bookedDivs=new Set(ids.map(id=>roster.get(id)?.division).filter(Boolean));
+        const eligibleTitles=view.championships.filter(c=>
+         c.division==="SINGLES"&&!c.vacant&&c.holderId&&!c.interim&&
+         !(c.story&&c.story.due>=currentWeekIdx)&&
+         !ids.includes(c.holderId)&&
+         (!c.bookingDivision||bookedDivs.size===0||(bookedDivs.size===1&&bookedDivs.has(c.bookingDivision))));
+        const contenderChoices:ContenderStakes[]=eligibleTitles.flatMap(c=>
+         ([4,8] as const).map(weeks=>({championshipId:c.championshipId,weeks})));
+        if(contenderChoices.length||m.contenderStakes){
+         const cKey=(c:ContenderStakes)=>JSON.stringify([c.championshipId,c.weeks]);
+         detailsBlock.append(createChoiceDialog("No. 1 contender stakes",m.contenderStakes?cKey(m.contenderStakes):"",
+          [{value:"",label:"Not a contender match"},...contenderChoices.map(c=>({
+           value:cKey(c),
+           label:(eligibleTitles.find(t=>t.championshipId===c.championshipId)?.name??"Championship")+" · "+c.weeks+" weeks"
+          }))],
+          value=>edit(m,{contenderStakes:contenderChoices.find(c=>cKey(c)===value),matchStakes:value?undefined:m.matchStakes}),!mutable()),
+          el("p","ppw-booking-hint","A decisive winner becomes the certified No. 1 contender and earns a promised championship match within the selected window during this reign."));
+        }
+       }
+       if(m.format==="SINGLES"&&!m.tournamentId&&!m.titleOpportunityId&&!m.championshipContest&&!m.storyClause&&!m.contenderStakes){
+        const sideAId=m.teams[0]?.[0]?.personId;
+        const sideBId=m.teams[1]?.[0]?.personId;
+        const sideAName=(sideAId?roster.get(sideAId)?.name:undefined)??"Side A";
+        const sideBName=(sideBId?roster.get(sideBId)?.name:undefined)??"Side B";
+        detailsBlock.append(createChoiceDialog("Special stakes",m.matchStakes?.kind??"",
+         [{value:"",label:"Standard stakes"},...MATCH_STAKES_KINDS.map(kind=>({value:kind,label:matchStakesLabel(kind)}))],
+         value=>{
+          if(!value){edit(m,{matchStakes:undefined});return;}
+          const kind=value as MatchStakesKind;
+          if(kind==="CAREER_ON_THE_LINE")
+           edit(m,{matchStakes:{kind,atRiskSide:m.matchStakes?.atRiskSide??"BOTH"}});
+          else edit(m,{matchStakes:{kind}});
+         },!mutable()));
+        if(m.matchStakes){
+         const hint=m.matchStakes.kind==="LOSER_LEAVES_TOWN"?
+          "Exclusive roster wrestlers only (no uncontested promotion title). A decisive loser leaves the promotion for 12 weeks.":
+          m.matchStakes.kind==="CAREER_ON_THE_LINE"?
+           "Exclusive veteran wrestlers only (no uncontested promotion title or rival human contract). A decisive loss permanently retires the wrestler from in-ring competition.":
+          m.matchStakes.kind==="MASK_VS_MASK"?
+           "Exclusive masked wrestlers only (no rival human contract). A decisive loser permanently unmasks.":
+           "A decisive loser loses their hair in the aftermath.";
+         detailsBlock.append(el("p","ppw-booking-hint",hint));
+         if(m.matchStakes.kind==="CAREER_ON_THE_LINE"){
+          const risk=m.matchStakes.atRiskSide??"BOTH";
+          detailsBlock.append(createChoiceDialog("Career on the line for",risk,
+           [{value:"BOTH",label:"Both careers ("+sideAName+" & "+sideBName+")"},
+            {value:"A",label:sideAName+"'s career"},
+            {value:"B",label:sideBName+"'s career"}],
+           value=>edit(m,{matchStakes:{kind:"CAREER_ON_THE_LINE",atRiskSide:value as StakesRiskSide}}),!mutable()));
+          const confirmWrap=el("label","ppw-check");
+          const confirmBox=document.createElement("input");
+          confirmBox.type="checkbox";
+          confirmBox.checked=m.matchStakes.confirmed===true;
+          confirmBox.disabled=!mutable();
+          confirmBox.onchange=()=>edit(m,{matchStakes:{
+           kind:"CAREER_ON_THE_LINE",atRiskSide:risk,
+           ...(confirmBox.checked?{confirmed:true as const}:{})}});
+          confirmWrap.append(confirmBox,el("span","","Confirm permanent in-ring retirement risk on a decisive loss"));
+          detailsBlock.append(confirmWrap);
+         }
+        }
+       }
        if(view.programmes.some(p=>p.cast?.length&&
         p.cast.every(person=>assignedIds(m).includes(person.personId))))
         detailsBlock.append(el("p","ppw-guide-winner-reminder",
@@ -3697,6 +3853,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
       originalField("Exact location")?.remove();originalField("Area")?.remove();
       const scene=block("Set the scene",grid(location,take("Angle duration (minutes)","Duration (minutes)")));
       const purpose=take("Storytelling purpose","Purpose");if(purpose)scene.append(purpose);
+      const fit=sceneFitLine(segment);if(fit)scene.append(fit);
       for(const child of [...controlGrid.children]){
        if(child.classList.contains("ppw-field")){const moved=popout(child as HTMLElement);if(moved)scene.append(moved);}
        else if(child.classList.contains("ppw-angle-guidance"))scene.append(child);
@@ -3848,14 +4005,17 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
           beats.append(el("strong","","Choose the next beat — any order"));
           for(const beat of selected.beats){
            const action=button("",()=>{
-            const next=storyBlueprintAngleStarter(slotId,beat,
-             segment!.programmeId??null);
-            segments.set(slotId,next);
+            const story=view?.programmes.find(p=>p.programmeId===segment!.programmeId);
+            const booking=startBlueprintBeatBooking(slotId,{blueprintId:selected.id,beatId:beat.id},story,
+             new Set([...matches.values()].flatMap(assignedIds)));
+            if(!booking)return;
+            applyBlueprintBooking(slotId,booking);
+            markDirty();
             slotBookingSteps.set(slotId,"CAST");
             resetGuideScroll=true;render();
            },!mutable(),"ppw-story-blueprint-beat");
            action.append(el("strong","",beat.title),
-            el("small","",beat.intention));
+            el("small","",beat.pitch));
            beats.append(action);
           }
           blueprintPanel.append(beats);
@@ -4022,7 +4182,8 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
          const label=child.querySelector("[aria-label]")?.getAttribute("aria-label")??"";
          if(label==="Creative direction"||label==="Angle type")continue;
          if(["Turn a complete tag team","After which match?","Faction"].includes(label)){
-          if(existing)what.append(child);
+          if(label==="After which match?"&&isHandshakePurpose(segment!.scene?.purpose))where.append(child);
+          else if(existing)what.append(child);
           continue;
          }
          const control=asTileField(child,label);
@@ -4038,6 +4199,8 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
          if(linked)why.append(el("p","ppw-guide-angle-feud",
           "Continuing "+linked.label));
         }
+        const fit=sceneFitLine(segment!);
+        if(fit)why.append(fit);
         for(const block of [what,where,why,how]){
          if(block.childElementCount>1)guide.append(block);
         }
@@ -4156,6 +4319,17 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
      " · "+m.storyClause.weeks+" weeks if "+roster.get(m.storyClause.challengerId)?.name+" loses by clean pin or submission."));
    if(title?.story)foot.append(el("small","ppw-booking-hint",storySummary(title.story)+
     (m.storyOverride?" · Early rematch costs one trust point once it airs.":"")));
+   if(m.contenderStakes){
+    const cTitle=view.championships.find(t=>t.championshipId===m.contenderStakes!.championshipId);
+    foot.append(el("small","ppw-booking-hint","No. 1 contender · "+(cTitle?.name??"Championship")+
+     " · winner earns a promised title shot within "+m.contenderStakes.weeks+" weeks."));
+   }
+   if(m.matchStakes){
+    foot.append(el("small","ppw-booking-hint",matchStakesLabel(m.matchStakes.kind)+
+     (m.matchStakes.kind==="CAREER_ON_THE_LINE"&&!m.matchStakes.confirmed?
+      " · confirm permanent retirement risk inside the match before saving.":
+      " · high-stakes stipulation settles on a decisive finish.")));
+   }
   }
   if(port.confirmReady)actionsRow.append(button(
    dirty?"Save & confirm show":view.ready?"Confirmed":"Confirm show",

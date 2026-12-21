@@ -5,6 +5,7 @@
  */
 import type {CompletedShowView,ShowResultEntry} from "../db/show-results-view.js";
 import type {RingsideMemory} from "../db/ringside-continuity.js";
+import {certifiedPreviousChapterLine} from "./verified-programme-broadcast.js";
 
 export interface RingsideStoryThread{
  rivalry?:{
@@ -15,6 +16,7 @@ export interface RingsideStoryThread{
   priorChapters:number};
  previousSharedMatch?:{when:string;winner:string|null;finish:string};
  earlierOnThisCard?:{card:number;kind:"MATCH"|"SEGMENT"};
+ previousChapter?:string;
 }
 const name=(v:string)=>v.trim().slice(0,160);
 const same=(a:string,b:string)=>name(a).toLocaleLowerCase("en-US")===
@@ -49,10 +51,13 @@ export function verifiedSlotStoryThreads(
  const showWeekIndex=(show.year-1)*52+show.week-1;
  const result:Array<RingsideStoryThread|null>=[];
  for(const [index,entry] of show.entries.entries()){
-  const chapter=entry.programmeChapters?.[0];
+  const chapters=entry.segmentContext?.mysteryAttack?[]:entry.programmeChapters??[];
+  const chapter=chapters[0];
   const prev=chapter?used.get(chapter.programmeId):undefined;
   const thread:RingsideStoryThread={};
   if(chapter){
+   const previous=certifiedPreviousChapterLine(chapter,showWeekIndex);
+   if(previous)thread.previousChapter=previous;
    if(chapter.programmeFormat&&chapter.programmeFormat!=="RIVALRY"){
     thread.characterStory={format:chapter.programmeFormat,
      cast:name(chapter.sideA),priorChapters:
@@ -90,7 +95,7 @@ export function verifiedSlotStoryThreads(
   result.push(Object.keys(thread).length?thread:null);
   // Only a *certified* programme link can join chapters within this
   // broadcast. An unrelated promo never becomes storyline evidence.
-  for(const link of entry.programmeChapters??[]){
+  for(const link of chapters){
    used.set(link.programmeId,{card:index+1,kind:entry.type});
   }
  }
@@ -104,6 +109,7 @@ export function verifiedSlotStoryThreads(
 export function ringsideViewerCallback(thread:RingsideStoryThread|null):string|null{
  if(!thread)return null;
  const notes:string[]=[];
+ if(thread.previousChapter)notes.push(thread.previousChapter);
  const r=thread.rivalry;
  if(r&&r.previousMatches>0){
   notes.push(r.lastWinner?
