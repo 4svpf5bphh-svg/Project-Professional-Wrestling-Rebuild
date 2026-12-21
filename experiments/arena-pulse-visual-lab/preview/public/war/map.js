@@ -75,8 +75,15 @@ export function mount(main, register) {
           "Can bring the balcony to its feet.",
         ][p];
   function due() {
-    if (replay) return "Season replay";
-    if (week > 12) return "Season complete";
+    if (replay) return recap();
+    if (week > 12)
+      return (
+        (current.champion == null
+          ? "Season drawn"
+          : current.champion === view
+            ? "You won the season"
+            : "You lost the season") + button("new", "Next season")
+      );
     if (week % 2) return button("resolve", "TV week · Play the shows");
     const status = `<small>Rival · ${choices[rival()] === undefined ? "Still deciding" : "Decided"}</small>`;
     if (action())
@@ -206,6 +213,7 @@ export function mount(main, register) {
     clearTimeout(timer);
     current = result;
     log.push(current);
+    cursor = log.length - 1;
     ({ week, gains } = current);
     choices = [undefined, undefined];
     empty = [false, false];
@@ -224,6 +232,89 @@ export function mount(main, register) {
   const root = main.firstChild,
     body = root.firstChild,
     sheet = root.lastChild;
+  let flag = null,
+    cursor = log.length - 1;
+  const presets = [
+    "Fresh season",
+    "TV week",
+    "Road week to decide",
+    "Waiting for the rival",
+    "A clash",
+    "Week 10 on a knife-edge",
+    "Season won",
+    "Season lost",
+    "Season drawn",
+    "Nobody available",
+  ];
+  function start(index) {
+    const target = [1, 5, 8, 8, 8, 10, 13, 13, 13, 8][index];
+    log = sample(target);
+    if (index === 6 || index === 7) {
+      const loser = index === 6 ? rival() : view;
+      const picks = [
+        { market: 0, person: 0 },
+        { market: 1, person: 1 },
+      ];
+      picks[loser].market = loser === 0 ? 13 : 10;
+      log[12] = resolve(log[11], picks);
+    }
+    flag = null;
+    choices = [undefined, undefined];
+    empty = [false, false];
+    if (index === 3) choices[view] = { market: 16, person: 2 };
+    if (index === 4)
+      choices = [
+        { market: 4, person: 0 },
+        { market: 4, person: 2 },
+      ];
+    if (index === 9) empty[view] = true;
+    list = zoom = false;
+    jump(log.length - 1);
+    if (index === 4) {
+      reveal();
+      advance();
+    }
+  }
+  function jump(i) {
+    cursor = i;
+    replay = i !== log.length - 1;
+    current = log[i];
+    ({ week, gains } = current);
+    render();
+    window.scrollTo(0, 0);
+  }
+  function timeline() {
+    const end = log.length - 1;
+    return `<div class="history"><strong>Season view</strong>
+ ${button("previous", "‹ Earlier").replace("<button", cursor ? "<button" : "<button disabled")}
+ ${cursor < end ? button("later", "Later ›") : ""}
+ ${replay ? button("live", "Return to present") : ""}</div>
+ <div class="lab"><strong>Demo controls · Sample season</strong>
+ <label>Jump to<select id="preset"><option value="">Choose a moment</option>${presets.map((v, i) => `<option value="${i}">${v}</option>`).join("")}</select></label>
+ <label>View as<select id="side">${teams.map((t, i) => `<option value="${i}" ${view === i ? "selected" : ""}>${t.name}</option>`).join("")}</select></label></div>`;
+  }
+  function recap() {
+    const weekEvents = current.visits.filter((v) => v.week === cursor);
+    return cursor
+      ? `After week ${cursor} · ${current.clash ? "Clash" : cursor % 2 ? "TV" : "Road week"}<small>${weekEvents.map((v) => `${v.person == null ? names[v.side] : personName(v.side, v.person)} · ${rows[v.market].name} +${v.amount}`).join("<br>")}</small>`
+      : "Before week one";
+  }
+  function pennant() {
+    const id = week > 12 ? current.champion : flag;
+    return id == null
+      ? ""
+      : `<div class="pennant" style="--team:${colours[id]}">⚑ ${marks[id]} ${names[id]} · ${week > 12 ? "Season winners" : "Reigning winners"}</div>`;
+  }
+  root.onchange = (e) => {
+    if (e.target.id === "side") {
+      view = +e.target.value;
+      selected = -1;
+      render();
+      root.querySelector("#side").focus({ preventScroll: true });
+    } else if (e.target.id === "preset" && e.target.value !== "")
+      start(+e.target.value);
+  };
+
   const by = (i) => owner(gains[i]);
   const state = (i) => (by(i) < 2 ? "Held by " + names[by(i)] : names[by(i)]);
   function tint() {
@@ -273,12 +364,12 @@ export function mount(main, register) {
       (_, i) => gains.filter((g) => owner(g) === i).length,
     );
     body.innerHTML = `<div class="brief">
- <div class="mast"><h1>Territory War</h1><strong>Week ${week} / 12</strong></div>
+ <div class="mast"><h1>Territory War</h1><strong>Week ${replay ? Math.max(cursor, 1) : Math.min(week, 12)} / 12</strong></div>
  <div class="score">${teams.map((t, i) => `<div style="--team:${t.colour}">${t.mark} ${t.name} <b>${counts[i]}</b></div>`).join("")}</div>
  <div class="key">Held this season <strong>⚔ ${counts[2]} contested</strong> ${counts[3]} neutral</div>
- <div class="due">${due()}</div></div>
+ <div class="due" aria-live="polite">${due()}</div>${pennant()}</div>
  <div class="surface ${zoom ? "zoom" : ""}">${list ? board() : `<div class="chart"><canvas width="${width}" height="${height}" aria-hidden="true"></canvas>${board()}</div>`}</div>
- <div class="tools">${button("list", list ? "Map view" : "List view")}${list ? "" : button("zoom", zoom ? "Zoom out" : "Zoom in")}${button("reset", "Reset view")}</div>`;
+ <div class="tools">${button("list", list ? "Map view" : "List view")}${list ? "" : button("zoom", zoom ? "Zoom out" : "Zoom in")}${button("reset", "Reset view")}</div>${timeline()}`;
     tint();
   }
   function detail() {
@@ -315,9 +406,9 @@ export function mount(main, register) {
     clearTimeout(timer);
     if (!document.hidden) timer = setTimeout(advance, 2000);
   };
-  window.addEventListener("popstate", () => {
+  window.onpopstate = () => {
     if (sheet.open) close();
-  });
+  };
   root.onclick = (e) => {
     let key = e.target.closest("button")?.dataset.do;
     if (e.target.tagName === "CANVAS") {
@@ -329,6 +420,14 @@ export function mount(main, register) {
               width +
               Math.floor(((e.clientX - rect.left) * width) / rect.width))
         ] - 1;
+    }
+    if (key === "previous") return jump(cursor - 1);
+    if (key === "later") return jump(cursor + 1);
+    if (key === "live") return jump(log.length - 1);
+    if (key === "new") {
+      flag = current.champion;
+      log = sample(1);
+      return jump(0);
     }
     if (key === "close") return history.back();
     if (key === "choose" || key === "all") return choose(key === "all");

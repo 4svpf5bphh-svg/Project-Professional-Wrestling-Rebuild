@@ -267,3 +267,56 @@ body:has(.war) {
   font-size: 22px;
   box-shadow: 0 0 22px white;
 }
+.war .history,
+.war .lab {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px;
+  font-size: 13px;
+}
+.war .history button {
+  padding: 5px 8px;
+}
+.war .history button:disabled {
+  opacity: 0.55;
+}
+.war .lab {
+  border-top: 1px dashed #536479;
+  background: #090d14;
+  color: #becbdb;
+  padding-bottom: 16px;
+}
+.war .lab strong {
+  width: 100%;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 11px;
+}
+.war .lab label {
+  flex: 1;
+  min-width: 120px;
+}
+.war select {
+  width: 100%;
+  padding: 6px 2px;
+}
+.war .pennant {
+  background: linear-gradient(90deg, var(--team) 5px, #111722 5px);
+  padding: 10px 22px 10px 14px;
+  clip-path: polygon(0 0, 100% 0, 95% 50%, 100% 100%, 0 100%);
+  font: 18px Anton;
+  text-transform: uppercase;
+}
+@media (min-width: 740px) {
+  .war #campaign {
+    grid-template-rows: auto auto auto 1fr;
+  }
+  .war .surface {
+    grid-row: 1/5;
+  }
+  .war .lab {
+    align-self: start;
+  }
+}

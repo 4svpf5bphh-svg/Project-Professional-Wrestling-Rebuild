@@ -10,3 +10,5 @@ M0 e0bf874d finished all nine Chromium journeys. M1 • see evidence/territory/A
 M1 18e8b1e6. M2 • 20/20 touch sheets opened and Back dismissed in 390 Chromium. Live labels, mask, zoom, list and split desktop layout on #territory. Provisional display scores only. Next bind real seeded trips and choices. Verify other widths in M5.
 
 M2 cef6d887. M3 • node road-test.mjs passed fixed clash, repeat, draw, unavailable, empty and week 12. Chromium tap journey locked Lower Circuit, skipped reveal and reached week 9. Next add two perspectives, replay, demo jumps and persistent flag. Confirm contest threshold and treatment of inactivity before adoption.
+
+M3 e5bd09a0. M4 • Chromium opened all ten jumps. Week 10 was 4 each, final scenarios 6–5, 5–6 and 6 each. Replay uses the resolved log. Two views, winner pennant and next season implemented. Next run full width, input, privacy, brand and budget checks, verify V3 again and deploy one SHA to the standalone lab. Physical iPhone untested.
