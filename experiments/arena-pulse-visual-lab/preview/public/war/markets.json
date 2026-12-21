@@ -1,0 +1,222 @@
+[
+  {
+    "id": "market-001",
+    "name": "North District",
+    "home": "WWE",
+    "known": [
+      6,
+      11
+    ],
+    "x": 188,
+    "y": 42
+  },
+  {
+    "id": "market-002",
+    "name": "South Circuit",
+    "home": "AEW",
+    "known": [
+      5,
+      9
+    ],
+    "x": 163,
+    "y": 450
+  },
+  {
+    "id": "market-003",
+    "name": "East Territory",
+    "home": "NJPW",
+    "known": [
+      10,
+      11
+    ],
+    "x": 331,
+    "y": 219
+  },
+  {
+    "id": "market-004",
+    "name": "West Region",
+    "home": "NXT",
+    "known": [
+      6,
+      14
+    ],
+    "x": 52,
+    "y": 223
+  },
+  {
+    "id": "market-005",
+    "name": "Central Market",
+    "home": "TNA Wrestling",
+    "known": [
+      10,
+      16
+    ],
+    "x": 229,
+    "y": 229
+  },
+  {
+    "id": "market-006",
+    "name": "Upper Territory",
+    "home": "CMLL",
+    "known": [
+      9,
+      7
+    ],
+    "x": 279,
+    "y": 66
+  },
+  {
+    "id": "market-007",
+    "name": "Lower Circuit",
+    "home": "ROH",
+    "known": [
+      4,
+      8
+    ],
+    "x": 103,
+    "y": 389
+  },
+  {
+    "id": "market-008",
+    "name": "Grand Circuit",
+    "home": "STARDOM",
+    "known": [
+      9,
+      11
+    ],
+    "x": 285,
+    "y": 388
+  },
+  {
+    "id": "market-009",
+    "name": "River Market",
+    "home": "",
+    "known": [
+      43,
+      17
+    ],
+    "x": 141,
+    "y": 207
+  },
+  {
+    "id": "market-010",
+    "name": "Crown Territory",
+    "home": "",
+    "known": [
+      5,
+      47
+    ],
+    "x": 330,
+    "y": 304
+  },
+  {
+    "id": "market-011",
+    "name": "Iron Territory",
+    "home": "Revolution Championship Wrestling",
+    "known": [
+      10,
+      12
+    ],
+    "x": 237,
+    "y": 143
+  },
+  {
+    "id": "market-012",
+    "name": "Coastal Territory",
+    "home": "Northstar Championship Wrestling",
+    "known": [
+      7,
+      13
+    ],
+    "x": 325,
+    "y": 136
+  },
+  {
+    "id": "market-013",
+    "name": "Metro District",
+    "home": "Apex Alliance",
+    "known": [
+      9,
+      8
+    ],
+    "x": 246,
+    "y": 308
+  },
+  {
+    "id": "market-014",
+    "name": "Highland District",
+    "home": "",
+    "known": [
+      8,
+      11
+    ],
+    "x": 92,
+    "y": 67
+  },
+  {
+    "id": "market-015",
+    "name": "Capital District",
+    "home": "",
+    "known": [
+      6,
+      17
+    ],
+    "x": 195,
+    "y": 374
+  },
+  {
+    "id": "market-016",
+    "name": "Lakes Territory",
+    "home": "",
+    "known": [
+      6,
+      10
+    ],
+    "x": 148,
+    "y": 123
+  },
+  {
+    "id": "market-017",
+    "name": "Valley Territory",
+    "home": "",
+    "known": [
+      6,
+      14
+    ],
+    "x": 62,
+    "y": 309
+  },
+  {
+    "id": "market-018",
+    "name": "Midland District",
+    "home": "",
+    "known": [
+      9,
+      11
+    ],
+    "x": 151,
+    "y": 294
+  },
+  {
+    "id": "market-019",
+    "name": "Frontier Territory",
+    "home": "",
+    "known": [
+      8,
+      10
+    ],
+    "x": 54,
+    "y": 145
+  },
+  {
+    "id": "market-020",
+    "name": "Harbour Market",
+    "home": "",
+    "known": [
+      9,
+      15
+    ],
+    "x": 254,
+    "y": 451
+  }
+]
