@@ -12,7 +12,7 @@ import {validateAuthoredSegments,type AuthoredSegment}
  from "../simulation/legacy/show-segments.js";
 import {buildBookedSegmentPayload} from "../domain/segment-booking.js";
 import type {SegmentCreativeBeat} from "../domain/segment-creative-beats.js";
-import {isReturnPurpose,isRevealAttackerPurpose,returnCandidateIds,type AngleScene} from "../domain/angle-scene.js";
+import {isAuthorityMatchPurpose,isReturnPurpose,isRevealAttackerPurpose,returnCandidateIds,type AngleScene} from "../domain/angle-scene.js";
 import type {OpenMysteryAttackContext} from "../domain/segment-mystery.js";
 import type {ReturnMedicalRecord} from "../domain/segment-return.js";
 import type {SpecialMomentSku} from "../domain/special-moments.js";
@@ -136,12 +136,14 @@ export async function readCanonicalSegmentContextsInTransaction(
    .flatMap(s=>returnCandidateIds(s.kind,s.actorIds)))];
   const revealIds=[...new Set(segments.filter(s=>isRevealAttackerPurpose(s.scene?.purpose))
    .flatMap(s=>s.actorIds))];
+  const hasAuthorityScene=segments.some(s=>isAuthorityMatchPurpose(s.scene?.purpose));
   const people=await tx.query<{person_id:string;name:string;popularity:number|null;
    presentation:number|null;momentum:number|null;recognition:number|null;alignment:string|null;
    overness:number|null;gimmick_reception:number|null;local_following:number;
    primary_style:string|null;character_manager:CharacterManagerContext|null;
    last_appeared_week_index:number|null;medical_absence:ReturnMedicalRecord|null;
-   open_mystery_attacks:OpenMysteryAttackContext[]|null}>(`
+   open_mystery_attacks:OpenMysteryAttackContext[]|null;
+   authority_name:string|null}>(`
    SELECT p.person_id,p.name,p.popularity,p.presentation,p.momentum,p.recognition,
     coalesce(a.alignment,p.default_alignment) AS alignment,
     identity.persona->>'primaryStyle' AS primary_style,
@@ -206,7 +208,12 @@ export async function readCanonicalSegmentContextsInTransaction(
      FROM ppw_rivalry_mystery_attacks ma
      WHERE ma.world_id=$1 AND ma.promotion_id=$3 AND ma.attacker_person_id=p.person_id
       AND ma.revealed_show_id IS NULL AND ma.attack_week_index<=$4
-    ) END AS open_mystery_attacks
+    ) END AS open_mystery_attacks,
+    CASE WHEN $7 THEN (
+     SELECT nullif(btrim(profile.display_name),'') FROM ppw_promotion_controls ctrl
+     JOIN ppw_player_profiles profile ON profile.player_id=ctrl.player_id
+     WHERE ctrl.world_id=$1 AND ctrl.promotion_id=$3 AND ctrl.active LIMIT 1
+    ) END AS authority_name
    FROM ppw_people p LEFT JOIN ppw_promotion_wrestler_alignments a
     ON (a.world_id,a.promotion_id,a.person_id)=(p.world_id,$3,p.person_id)
     AND a.wrestler_approved AND a.approval_receipt_id IS NOT NULL
@@ -226,12 +233,14 @@ export async function readCanonicalSegmentContextsInTransaction(
    LEFT JOIN ppw_wrestler_relationships working ON (working.world_id,working.person_a_id,working.person_b_id)
     =(p.world_id,least(p.person_id,guide.person_id),greatest(p.person_id,guide.person_id))
    WHERE p.world_id=$1 AND p.person_id=ANY($2::text[])`,
-   [scope.worldId,[...allIds],scope.promotionId,currentWeekIndex,returnIds,revealIds]);
+   [scope.worldId,[...allIds],scope.promotionId,currentWeekIndex,returnIds,revealIds,hasAuthorityScene]);
   if(people.length!==allIds.size)throw new Error("Missing canonical segment performer");
   const byId=new Map(people.map(p=>[p.person_id,p]));
+  const authorityName=people[0]?.authority_name??null;
   return segments.map(segment=>({
    segment,
    blueprintId:(linked.get(segment.slotId)??[]).find(link=>link.status==="ACTIVE")?.blueprint_id,
+   ...(isAuthorityMatchPurpose(segment.scene?.purpose)?{authorityName}:{}),
    ...(isReturnPurpose(segment.scene?.purpose)?{returnContext:{
     currentWeekIndex,
     histories:returnCandidateIds(segment.kind,segment.actorIds).map(id=>{

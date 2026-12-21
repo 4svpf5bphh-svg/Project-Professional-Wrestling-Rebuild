@@ -1,4 +1,5 @@
-import {isHandshakePurpose} from "../src/domain/angle-scene.js";
+import {isAuthorityMatchPurpose,isHandshakePurpose} from "../src/domain/angle-scene.js";
+import {broadcastAngleStakesLine,performedAngleStakes} from "../src/domain/broadcast-stakes.js";
 import {angleSceneFit} from "../src/domain/angle-scene-fit.js";
 import {MATCH_STORY_INTENTS,matchStoryContinues} from "../src/domain/match-story-intent.js";
 import {certifiedProgrammeBeatSignature} from "../src/domain/programme-beat-signature.js";
@@ -322,7 +323,7 @@ function assertPublicAngle(payload:ReturnType<typeof buildEditorSegment>,option:
  const {show,recap,wire,hotTag,review}=assertPublicSlot(entry,option);
  const direction=directRingsideAngle(entry);
  assert.ok(direction,option);
- const featured=performed&&(featuredAngles.has(story.kind)||isHandshakePurpose(payload.scene?.purpose));
+ const featured=performed&&(featuredAngles.has(story.kind)||isHandshakePurpose(payload.scene?.purpose)||isAuthorityMatchPurpose(payload.scene?.purpose));
  const [wrestler]=projectHotTagShowWrestlerPosts(show);
  assert.equal(Boolean(wrestler),featured,option);
  if(wrestler){
@@ -539,6 +540,57 @@ test("mystery attacks never leak the attacker and reveals pay off extra impact f
  const story=describeAuthoredSegment(revealPayload,names,true,null,allyReveal.certifiedReveal);
  assert.match(story.headline,/revealed as the mystery attacker/);
  assert.match(story.summary,/trusted ally/);
+});
+
+test("authority match-making scenes validate supported kinds, use the real owner or Management, and link to a later bout",()=>{
+ for(const kind of ["PROMO","CONFRONTATION","INTERRUPTION","CONTRACT_SIGNING"] as const){
+  const base=castAngle(kind);
+  const segment:EditorSegment={...base,slotId:"auth-"+kind.toLowerCase(),
+   scene:{...initialAngleScene(kind),location:"IN_RING",purpose:"AUTHORITY_MAKES_MATCH"}};
+  const payload=assertBookableAngle(segment,"AUTHORITY_MAKES_MATCH "+kind);
+  assert.deepEqual(buildEditorSegment(restoreEditorSegment(segment.slotId,payload)),payload);
+ }
+ assert.throws(()=>buildEditorSegment({...castAngle("ATTACK"),
+  scene:{...initialAngleScene("ATTACK"),purpose:"AUTHORITY_MAKES_MATCH"}}),/Invalid authored segment/);
+
+ const promoPayload=buildEditorSegment({...castAngle("PROMO"),slotId:"auth-promo",
+  actors:[talent[0]!],targets:[talent[2]!],
+  scene:{...initialAngleScene("PROMO"),location:"IN_RING",purpose:"AUTHORITY_MAKES_MATCH"}});
+ const [cool]=evaluateAuthoredSegmentCrowd([{segment:promoPayload,performers:talent,storylineHeat:20,repetitionCount:0}]);
+ const [heated]=evaluateAuthoredSegmentCrowd([{segment:promoPayload,performers:talent,storylineHeat:75,repetitionCount:0,authorityName:"Victoria Cross"}]);
+ assert.ok((heated?.crowdResponse??0)>(cool?.crowdResponse??0));
+
+ const namedStory=describeAuthoredSegment(promoPayload,names,true,null,null,"Victoria Cross");
+ assert.match(namedStory.headline,/Victoria Cross makes .*official/);
+ assert.match(namedStory.summary,/Victoria Cross steps in/);
+ assert.equal(namedStory.authorityName,"Victoria Cross");
+ assert.equal(namedStory.scenePurpose,"AUTHORITY_MAKES_MATCH");
+
+ const fallbackStory=describeAuthoredSegment(promoPayload,names,true);
+ assert.match(fallbackStory.headline,/Management makes .*official/);
+ assert.match(fallbackStory.summary,/Management steps in/);
+
+ const matchEntry:ShowResultEntry={
+  slotId:"main",position:2,type:"MATCH",outcome:"CLEAN_PIN",headline:"Alex Stone vs Casey Kane",
+  summary:"Alex Stone defeated Casey Kane.",crowdResponse:72,
+  actorIds:[talent[0]!.personId,talent[2]!.personId],targetIds:[],
+  matchContext:{format:"SINGLES",intent:"COMPETITIVE",plannedMinutes:12,
+   sides:[[talent[0]!.name],[talent[2]!.name]],winnerNames:[talent[0]!.name],championshipContested:false},
+ };
+ const angleEntry:ShowResultEntry={
+  slotId:"auth-promo",position:1,type:"SEGMENT",segmentKind:"PROMO",outcome:"HAPPENS",
+  headline:namedStory.headline,summary:namedStory.summary,crowdResponse:heated!.crowdResponse,
+  actorIds:[...namedStory.actorIds],targetIds:[...namedStory.targetIds],
+  segmentContext:{actorNames:[talent[0]!.name],targetNames:[talent[2]!.name],
+   scene:promoPayload.scene,authorityName:"Victoria Cross",
+   videoPurpose:null,stableDecision:null,turnTargetAlignment:null},
+ };
+ const stakes=performedAngleStakes(angleEntry,[angleEntry,matchEntry]);
+ assert.ok(stakes);
+ assert.equal(stakes.authorityRuled,true);
+ assert.equal(stakes.authorityName,"Victoria Cross");
+ assert.equal(stakes.matchName,"Alex Stone vs Casey Kane");
+ assert.match(broadcastAngleStakesLine(stakes),/Victoria Cross officially made Alex Stone vs Casey Kane/);
 });
 
 test("Booking Room options cover the segment catalogue exactly once",()=>{

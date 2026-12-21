@@ -1,3 +1,7 @@
+## MPR14 Authority Makes the Match — 21 December 2026
+
+Promo, Confrontation, Interruption and Contract Signing scenes can now use `AUTHORITY_MAKES_MATCH` (`"Authority makes the match"`). Canonical evaluation reads the active promotion owner's display name from `ppw_promotion_controls` + `ppw_player_profiles` inside the existing people query (zero extra SQL round trips, falling back to `"Management"` without inventing a commissioner), links the ruling to a later bout on the same card via `broadcast-stakes.ts`, adds modest heat-scaled crowd pop and +2 rivalry impact, and propagates through Results, Ringside commentary, Reaction Wire, Hot Tag, World News and the Rivalry Desk. No migration required. See the [MPR14 handover](multiplayer-start/MPR14-HANDOVER.md#test-results).
+
 ## MPR14 Mystery Attacker + Reveal — 21 December 2026
 
 Attack and Post-Match Assault scenes can now stage a Mystery Attack (`MYSTERY_ATTACK`), storing the real attacker privately via migration 0269 (`ppw_rivalry_mystery_attacks`) and masking their identity across Results, Ringside commentary, Reaction Wire, Hot Tag (voiced by the victim), Post-Show Voice, World News and programme news. Confrontation, Promo, Attack and Interruption scenes can now stage a Reveal (`REVEAL_ATTACKER`), settling the open mystery attack and awarding extra crowd pop (+3 to +6) and rivalry impact (+4 to +8) when the attacker is a meaningful ally, stablemate, rival or champion. See the [MPR14 handover](multiplayer-start/MPR14-HANDOVER.md#test-results).

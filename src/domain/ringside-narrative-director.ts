@@ -122,6 +122,10 @@ export function directRingsideAngle(e:ShowResultEntry):AngleDirection|null{
   focus:"The masked assailant's identity is revealed on air.",
   screen:"Report only the confirmed reveal and its immediate impact on the rivalry."
  };
+ if(e.segmentContext?.scene?.purpose==="AUTHORITY_MAKES_MATCH")return {
+  focus:(e.segmentContext.authorityName??"Management")+" stepped in on air to make the match official and raise the stakes.",
+  screen:"Report only the official announcement and featured wrestlers; never invent a separate commissioner or authority character."
+ };
  const kind=e.segmentKind??"";
  const actions=e.segmentContext?.scriptedActions??[];
  const spoken=actions.some(a=>a.action==="SPEAK"||a.action==="CHALLENGE");

@@ -67,6 +67,11 @@ export function angleSceneFit(input:{
  }else if(scene.purpose==="REVEAL_ATTACKER"&&
   (["IN_RING","ENTRANCE_RAMP","IN_CROWD"].includes(scene.location))){
   add(1,"The live arena gives the reveal a clear stage.");
+ }else if(scene.purpose==="AUTHORITY_MAKES_MATCH"){
+  if(["OFFICE","IN_RING","ENTRANCE_RAMP"].includes(scene.location))
+   add(1,"An authority ruling carries weight in this setting.");
+  if(heat>=PROGRAMME_HEAT_BANDS.building)
+   add(1,"The crowd is ready for management to make it official.");
  }
  const impact=clamp(factors.reduce((total,factor)=>total+factor.impact,0),-6,6);
  const reason=factors.filter(factor=>impact===0||Math.sign(factor.impact)===Math.sign(impact))

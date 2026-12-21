@@ -27,6 +27,7 @@ export function describeProgrammeChapter(
  }
  const type=beat.goHome?"Go-home face-off":beat.certifiedReveal?"Mystery attacker revealed":
   beat.scenePurpose==="MYSTERY_ATTACK"?"Mystery attack":
+  beat.scenePurpose==="AUTHORITY_MAKES_MATCH"?"Authority makes the match":
   beat.certifiedReturn?"Return appearance":
   beat.scenePurpose==="REFUSED_HANDSHAKE"?"Handshake refused":
   beat.scenePurpose==="RESPECT_HANDSHAKE"?"Respect after the bell":words(beat.segmentKind??"On-screen angle");

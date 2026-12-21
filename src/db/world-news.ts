@@ -1,4 +1,4 @@
-import {isHandshakePurpose} from "../domain/angle-scene.js";
+import {isAuthorityMatchPurpose,isHandshakePurpose} from "../domain/angle-scene.js";
 import type {OpeningStory} from "./opening-night.js";
 import {settleRatingsChallenges} from "./ratings-challenges.js";
 import {industryEraAt} from "../domain/industry-era.js";
@@ -276,6 +276,7 @@ export function composeWorldNews(bouts:readonly Bout[],angles:readonly Angle[],
  }
  for(const s of [...angles].filter(x=>x.authored_outcome==="HAPPENS"&&
   (significant.has(x.kind)||isHandshakePurpose((x.story_json as {scenePurpose?:unknown}|null)?.scenePurpose)||
+   isAuthorityMatchPurpose((x.story_json as {scenePurpose?:unknown}|null)?.scenePurpose)||
    Boolean((x.story_json as {certifiedReturn?:unknown}|null)?.certifiedReturn)||
    Boolean((x.story_json as {certifiedReveal?:unknown}|null)?.certifiedReveal)))
   .sort((a,b)=>impact(a.kind)-impact(b.kind)||

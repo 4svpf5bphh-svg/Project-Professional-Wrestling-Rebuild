@@ -141,7 +141,7 @@ The catalogue tests cover the 17 existing angle kinds and their scene options, a
 - [x] AI programmes on act blueprints.
 
 ### M3 — New content (R10–R12)
-- [ ] Return (complete), mystery attacker + reveal (complete), respect/refused handshake (complete), authority match, number one contender, go-home face-off (complete).
+- [ ] Return (complete), mystery attacker + reveal (complete), respect/refused handshake (complete), authority match (complete), number one contender, go-home face-off (complete).
 - [ ] Loser leaves town, career on the line, mask/hair stakes.
 - [x] Blueprint branching.
 - [ ] New blueprints using the new beats.

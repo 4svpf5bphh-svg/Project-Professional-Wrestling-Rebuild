@@ -238,6 +238,8 @@ function renderCertifiedEntry(entry:ShowResultEntry,show:CompletedShowView,cinem
   const reveal=entry.segmentContext.certifiedReveal;
   notes.append(node("p","ppw-ringside-audience-note",reveal.attackerName+" revealed as the mystery attacker"));
  }
+ if(entry.segmentContext?.scene?.purpose==="AUTHORITY_MAKES_MATCH"&&!entry.segmentContext.stakes&&entry.outcome==="HAPPENS")
+  notes.append(node("p","ppw-ringside-audience-note",(entry.segmentContext.authorityName??"Management")+" made the match official"));
  const payoff=entry.programmeChapters?.map(certifiedPayoffLine).find(Boolean);
  if(payoff)append(notes,node("p","ppw-ringside-audience-note",payoff));
  if(entry.audienceReaction){

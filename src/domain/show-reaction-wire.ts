@@ -76,6 +76,7 @@ function angleRivalryReaction(entry:ShowResultEntry){
   return angleRivalryReactions.shock;
  if(entry.segmentContext?.scene?.purpose==="REFUSED_HANDSHAKE")return angleRivalryReactions.sympathy;
  if(entry.segmentContext?.scene?.purpose==="RESPECT_HANDSHAKE")return angleRivalryReactions.payoff;
+ if(entry.segmentContext?.scene?.purpose==="AUTHORITY_MAKES_MATCH")return angleRivalryReactions.anticipation;
  const chapter=entry.programmeChapters?.[0];
  const kind=entry.segmentKind;
  if(chapter?.finaleCrowd!==undefined)return angleRivalryReactions.payoff;

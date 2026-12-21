@@ -65,6 +65,8 @@ export interface CompletedAngleContext{
  mysteryAttack?:true;
  /** Certified mystery attacker reveal facts when an open mystery attack was exposed. */
  certifiedReveal?:import("../domain/segment-mystery.js").CertifiedMysteryReveal&{attackerName:string;victimName:string};
+ /** Existing promotion owner or management label when an authority ruling airs. */
+ authorityName?:string;
  /** The validated filmed sequence, not a speculative post-show narrative. */
  scriptedActions?:readonly AuthoredAngleAction[];
 }
@@ -597,13 +599,14 @@ export async function readCompletedShowView(
    const scriptedActions=mystery?undefined:angle.scriptedActions as AuthoredAngleAction[]|undefined;
    const certifiedReturn=segment.certifiedReturn??story?.certifiedReturn??null;
    const certifiedReveal=segment.certifiedReveal??story?.certifiedReveal??null;
+   const authorityName=typeof story?.authorityName==="string"&&story.authorityName.trim()?story.authorityName.trim():null;
    let editorial:Pick<ShowResultEntry,"headline"|"summary">|undefined;
    try{
     if(angle.kind===segment.kind)editorial=describeAuthoredSegment({
      ...angle,...cast,actorIds:rawActorIds,targetIds,slotId:segment.slotId,position:segment.position,
      outcome:segment.outcome,
     } as import("../simulation/legacy/show-segments.js").AuthoredSegment,
-    new Map([...rawActorIds,...targetIds].map(id=>[id,name(id)])),true,certifiedReturn,certifiedReveal);
+    new Map([...rawActorIds,...targetIds].map(id=>[id,name(id)])),true,certifiedReturn,certifiedReveal,authorityName);
    }catch{/* Migrated result rows can predate the current locked-card format. */}
    const segmentContext:CompletedAngleContext={
     actorNames,targetNames,
@@ -611,6 +614,7 @@ export async function readCompletedShowView(
     targetPresence:cast.targetPresence??(angleSequenceRoles(cast).mentioned.length?"MENTIONED":null),
     scene:parsedScene,
     ...(mystery?{mysteryAttack:true as const}:{}),
+    ...(authorityName?{authorityName}:{}),
     ...(certifiedReturn?{certifiedReturn:{...certifiedReturn,personName:name(certifiedReturn.personId)}}:{}),
     ...(certifiedReveal?{certifiedReveal:{...certifiedReveal,
      attackerName:name(certifiedReveal.attackerId),victimName:name(certifiedReveal.victimId)}}:{}),

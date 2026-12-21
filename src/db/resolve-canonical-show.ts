@@ -136,10 +136,10 @@ export async function resolveCanonicalShow(
   const receipt=gorilla?{...completed.receipt,crowdResponse:gorilla.crowdAfter}:completed.receipt;
   const certifiedReturns=new Map(receipt.segments.flatMap(s=>s.certifiedReturn?[[s.slotId,s.certifiedReturn] as const]:[]));
   const certifiedReveals=new Map(receipt.segments.flatMap(s=>s.certifiedReveal?[[s.slotId,s.certifiedReveal] as const]:[]));
-  const stories=segments.map(({segment,performers})=>{
+  const stories=segments.map(({segment,performers,authorityName})=>{
    const names=new Map(performers.map(p=>[p.personId,p.name??p.personId]));
    const story=describeAuthoredSegment(segment,names,true,
-    certifiedReturns.get(segment.slotId)??null,certifiedReveals.get(segment.slotId)??null);
+    certifiedReturns.get(segment.slotId)??null,certifiedReveals.get(segment.slotId)??null,authorityName??null);
    const intent=authoredConsequenceIntents(segment)[0]?.intent??null;
    return {...story,intent};
   });

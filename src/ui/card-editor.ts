@@ -2555,6 +2555,8 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
       controls.append(el("p","ppw-angle-guidance","Cast one real attacker privately. Results, commentary, Wire, Hot Tag and World News keep their identity hidden until you book a reveal scene."));
      if(scene.purpose==="REVEAL_ATTACKER")
       controls.append(el("p","ppw-angle-guidance","Cast the wrestler who carried out an unrevealed mystery attack. Revealing an ally, stablemate, rival or champion earns extra impact."));
+     if(scene.purpose==="AUTHORITY_MAKES_MATCH")
+      controls.append(el("p","ppw-angle-guidance","Management or your promotion owner steps in to make the match official. Book the match later on the same card to carry the ruling straight into the broadcast stakes."));
      if(scene.purpose==="VACATE_CHAMPIONSHIP"){
       const actorIds=new Set(segment.actors.map(p=>p.personId));
       const heldTitles=view.championships.filter(c=>!c.vacant);

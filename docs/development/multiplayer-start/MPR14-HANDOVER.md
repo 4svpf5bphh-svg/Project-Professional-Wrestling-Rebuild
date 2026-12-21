@@ -11,7 +11,7 @@ Living handover for [MPR14 — Top-tier rivalry system](MPR14-RIVALRY-SYSTEM.md)
 
 ## Next step
 
-Add Authority Makes the Match. Inspect existing owner / promotion management / Right Hand persona data first (do not invent a new character system), then add the authority match-making / stakes-raising purpose on existing spoken scenes, passing the full integration contract through Booking Room, validation, scoring, Results, Ringside, Wire, Hot Tag and World News.
+Add Number One Contender (M3.7). Inspect existing `src/domain/story-commitment.ts`, `src/db/story-commitments.ts`, `src/db/tournament-title-opportunity.ts` and `src/domain/bookable-match.ts` first, then implement a contender's match / eliminator option that creates a certified title-shot commitment when the championship and contenders are eligible, passing the full integration contract through Booking Room, validation, scoring, settlement, Results, Ringside, Wire, Hot Tag, World News and Rivalry Desk.
 
 ## Done
 
@@ -42,11 +42,12 @@ Add Authority Makes the Match. Inspect existing owner / promotion management / R
 | M3 post-match handshake scenes | `MPR14 M3.2: book and certify post-match handshakes` | Celebration can stage respect after the bell. Confrontation can stage an offered handshake that the rival refuses. Both require the actual opponents and an earlier booked bout. The certified decision reaches Results, Ringside, World News and Hot Tag. |
 | M3 go-home face-off | `adaca315c9798754427a5c86f3a25b8f56d6d3a3` | When the last booked regular show before the premium payoff features both sides in a confrontation or signing, settlement marks the chapter and adds three impact. The flag is retained in Results, Ringside and rivalry history. |
 | M3 The Return scenes | `7dbbdef87220a6ea267c94057bc1cc498ac89263` | Added `SURPRISE_RETURN` to Interruption, Attack and Rescue. Canonical evaluation certifies 4+ weeks off promotion shows or an unreturned cleared injury in the existing people query, awards a modest +2 to +6 pop scaled by length/severity/heat, preserves medical holds, and lets ordinary appearances air cleanly if the expected absence changes. |
-| M3 Mystery Attacker + Reveal | `MPR14 M3.5: hide mystery attackers until a certified reveal` | Added `MYSTERY_ATTACK` (Attack, Post-Match Assault) and `REVEAL_ATTACKER` (Confrontation, Promo, Attack, Interruption) with migration `0269_rivalry_mystery_attackers.sql`. Private attacker storage keeps Results, Ringside, Reaction Wire, Hot Tag, World News and programme news free of leaks before reveal; revealing an ally, stablemate, rival or champion earns extra crowd pop (+3 to +6) and rivalry impact (+4 to +8). |
+| M3 Mystery Attacker + Reveal | `47632eb8076bf87646b369c1b9f267c800ac212c` | Added `MYSTERY_ATTACK` (Attack, Post-Match Assault) and `REVEAL_ATTACKER` (Confrontation, Promo, Attack, Interruption) with migration `0269_rivalry_mystery_attackers.sql`. Private attacker storage keeps Results, Ringside, Reaction Wire, Hot Tag, World News and programme news free of leaks before reveal; revealing an ally, stablemate, rival or champion earns extra crowd pop (+3 to +6) and rivalry impact (+4 to +8). |
+| M3 Authority Makes the Match | `MPR14 M3.6: add authority match-making purpose on spoken scenes` | Added `AUTHORITY_MAKES_MATCH` to Promo, Confrontation, Interruption and Contract Signing (no migration). Projects the real active owner name from `ppw_promotion_controls` + `ppw_player_profiles` inside the existing people query (falling back to `"Management"`, never inventing a commissioner), links to a later match on the same card via `broadcast-stakes.ts`, adds modest heat-scaled pop and +2 rivalry impact, and reaches Results, Ringside, Reaction Wire, Hot Tag, World News and the Rivalry Desk. |
 
 ## In progress
 
-M3 continues with authority scenes, contender commitments, higher stakes and new blueprints. An authored finale can still close the rivalry early. The Blueprint payoff beat earns credit only after a Build beat.
+M3 continues with Number One Contender commitments, higher stakes and new blueprints. An authored finale can still close the rivalry early. The Blueprint payoff beat earns credit only after a Build beat.
 
 ### AI booking and human-only options
 
@@ -127,6 +128,7 @@ Both Blueprint entry points share `startBlueprintBeatBooking`. It prefills an an
 | 2026-12-21 | M3 go-home face-off | Passed | Existing catalogue gate | 5 passed | 2 Chromium passed at 320 and 390 px | A qualifying final TV confrontation is marked. The same scene without a booked premium payoff stays ordinary. Results keeps the same reads. |
 | 2026-12-21 | M3 The Return | Passed | 179 passed | 8 passed (2 catalogue/return + 6 finale/card-editor) | 9 Chromium passed at 320 and 390 px | Certified 4+ week promotion absence and cleared injury returns on Interruption, Attack and Rescue with modest +2 to +6 pop. Active injury blocked at save; changed absence stayed playable as an ordinary scene. Query budgets unchanged (7/14). Staged web build passed. |
 | 2026-12-21 | M3 Mystery Attacker + Reveal | Passed | 180 passed | 3 passed (catalogue, return, mystery/reveal) | 1 focused 390 px Chromium passed | Migration 0269 applied cleanly twice. Verified zero leaks across Results, Ringside, Reaction Wire, Hot Tag, Post-Show Voice, World News and programme news before reveal; verified meaningful ally reveal pop and impact settlement. Staged web build passed. |
+| 2026-12-21 | M3 Authority Makes the Match | Passed | 173 passed (167 catalogue + 6 AI completeness) | 4 passed (catalogue, return, mystery/reveal, authority) | 1 focused 390 px Chromium passed | Verified active owner display name from `ppw_player_profiles` and fallback to `"Management"` with no invented commissioner, same-card broadcast stakes linkage, Results, Ringside, Reaction Wire, Hot Tag and World News. No migration. Staged web build passed. |
 
 ## Open questions for the owner or Claude
 

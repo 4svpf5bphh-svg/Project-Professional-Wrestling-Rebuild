@@ -1,6 +1,6 @@
 import {normalizeBookedSegment} from "./segment-booking.js";
 import {specialMomentNarrative,specialMomentBySku} from "./special-moments.js";
-import {angleSceneLocationPhrase,initialAngleScene,angleSceneLabel,isHandshakePurpose,isMysteryAttackPurpose} from "./angle-scene.js";
+import {angleSceneLocationPhrase,initialAngleScene,angleSceneLabel,isAuthorityMatchPurpose,isHandshakePurpose,isMysteryAttackPurpose} from "./angle-scene.js";
 import type {CertifiedMysteryReveal} from "./segment-mystery.js";
 import type {CertifiedSegmentReturn} from "./segment-return.js";
 import {describeAngleSequenceStep,reportAngleSequenceStep} from "./angle-sequence.js";
@@ -12,6 +12,7 @@ export interface SegmentResult{
  scenePurpose?:NonNullable<AuthoredSegment["scene"]>["purpose"];
  certifiedReturn?:CertifiedSegmentReturn;
  certifiedReveal?:CertifiedMysteryReveal;
+ authorityName?:string;
  specialMoment?:import("./special-moments.js").SpecialMomentSku;
  stableId?:string;stableDecision?:"ACCEPTED"|"REJECTED";
  stableDeparture?:"WALKOUT"|"EXPULSION_SCENE"|"PUBLIC_DENUNCIATION"|"BEATDOWN";
@@ -22,7 +23,8 @@ export interface SegmentResult{
 export function describeAuthoredSegment(payload:AuthoredSegment,
  names:ReadonlyMap<string,string>,editorial=false,
  certifiedReturn:CertifiedSegmentReturn|null=null,
- certifiedReveal:CertifiedMysteryReveal|null=null):SegmentResult{
+ certifiedReveal:CertifiedMysteryReveal|null=null,
+ authorityName:string|null=null):SegmentResult{
  const segment=normalizeBookedSegment(payload,new Set([...payload.actorIds,...payload.targetIds]));
  const mystery=isMysteryAttackPurpose(segment.scene?.purpose);
  const displayNames=mystery?new Map([...names.entries()].map(([id,label])=>
@@ -85,6 +87,8 @@ export function describeAuthoredSegment(payload:AuthoredSegment,
   scene.intensity==="BRUTAL"?" The assault was especially vicious.":
   scene.intensity==="WARNING"?" The exchange was brief but pointed.":"":"";
  const handshake=isHandshakePurpose(scene?.purpose);
+ const authority=isAuthorityMatchPurpose(scene?.purpose);
+ const authoritySpeaker=authority?(authorityName?.trim()||"Management"):"";
  const verifiedReturn=segment.outcome==="HAPPENS"&&certifiedReturn?certifiedReturn:null;
  const verifiedReveal=segment.outcome==="HAPPENS"&&certifiedReveal?certifiedReveal:null;
  const returner=verifiedReturn?(displayNames.get(verifiedReturn.personId)??(segment.kind==="RESCUE"?actors[1]??subject:subject)):"";
@@ -103,10 +107,13 @@ export function describeAuthoredSegment(payload:AuthoredSegment,
   verifiedReveal?.meaningfulReason==="RIVALRY"?" — escalating the rivalry into the open":"";
  const revealBase=verifiedReveal?
   `${revealAttacker} is revealed as the mystery attacker behind the ambush on ${revealVictim}${revealTwist}`:null;
+ const authorityPair=object?`${subject} and ${object}`:subject;
+ const authorityBase=authority?
+  `${authoritySpeaker} steps in to make the match official ${object?"between "+authorityPair:"for "+subject}`:null;
  const base=(handshake?(scene?.purpose==="RESPECT_HANDSHAKE"?
   subject+" and "+object+" shake hands after the match":
   object+" refuses "+subject+"’s offered handshake after the match"):
-  revealBase??returnBase??planned[segment.kind])+located;
+  revealBase??returnBase??authorityBase??planned[segment.kind])+located;
  // The authored on-screen ending changes the write-up, not simulation
  // facts. A failed rescue must never read like the attacker was beaten.
  const beat=segment.creativeBeat;
@@ -230,7 +237,7 @@ export function describeAuthoredSegment(payload:AuthoredSegment,
   "make the aggressor look dangerous":scene?.purpose==="BUILD_CHARACTER"?
    "show another side of the performer":scene?.purpose==="BUILD_RIVALRY"?
     "raise tensions between the rivals":scene?angleSceneLabel(scene.purpose).toLowerCase():"";
- const intention=scene&&!verifiedReturn&&!verifiedReveal&&!mystery&&scene.purpose!==initialAngleScene(segment.kind).purpose?
+ const intention=scene&&!verifiedReturn&&!verifiedReveal&&!mystery&&!authority&&scene.purpose!==initialAngleScene(segment.kind).purpose?
   " The intention was to "+intentDescription.replace(/[.!]$/,"")+".":"";
  const repeatedSeparation=scene?.visual==="OFFICIALS_SEPARATE"&&
   ((beat?.kind==="POST_MATCH_ASSAULT"&&beat.ending==="OFFICIALS_SEPARATE")||
@@ -245,6 +252,7 @@ export function describeAuthoredSegment(payload:AuthoredSegment,
   "Respect after the bell":"Handshake refused"):
   mystery?"Mystery attack":
   verifiedReveal?"Mystery attacker revealed":
+  authority?"Authority makes the match":
   verifiedReturn?"A surprise return":labels[segment.kind];
  let summary=segment.outcome==="HAPPENS"?base+"."+screenplay+
   (ending?" "+ending:"")+spectacular+severity+
@@ -274,6 +282,7 @@ export function describeAuthoredSegment(payload:AuthoredSegment,
    headline=vacating?`${subject} vacates a championship`:
     mystery?`A mystery attacker ambushes ${object}`:
     verifiedReveal?`${revealAttacker} is revealed as the mystery attacker`:
+    authority?`${authoritySpeaker} makes ${authorityPair}'s match official`:
     verifiedReturn?(segment.kind==="INTERRUPTION"?`${returner} returns to interrupt ${object}`:
      segment.kind==="ATTACK"?`${returner} returns to ambush ${object}`:
      `${returner} returns to rescue ${object}`):
@@ -281,8 +290,8 @@ export function describeAuthoredSegment(payload:AuthoredSegment,
     retiring?`${subject} weighs the final chapter`:
     betrayal&&betrayal.to?`${displayNames.get(betrayal.by)??subject} betrays ${displayNames.get(betrayal.to)??object}`:
     `${subject} ${verbs[segment.kind]}`;
-   const opening=first&&(segment.kind==="PROMO"||segment.kind==="ATTACK")&&!verifiedReturn&&!verifiedReveal&&!mystery?"":
-    segment.kind==="INTERRUPTION"&&!verifiedReturn&&!verifiedReveal?`${subject} cut in on ${object}${located}.`:base+".";
+   const opening=first&&(segment.kind==="PROMO"||segment.kind==="ATTACK")&&!verifiedReturn&&!verifiedReveal&&!mystery&&!authority?"":
+    segment.kind==="INTERRUPTION"&&!verifiedReturn&&!verifiedReveal&&!authority?`${subject} cut in on ${object}${located}.`:base+".";
    const action=sequence.map(step=>reportAngleSequenceStep(step,displayNames)).join(" ");
    const consequence=vacating?`${subject} formally relinquished the championship on air.`:
     mystery?"The assailant remained unidentified and slipped away before being unmasked.":
@@ -302,7 +311,8 @@ export function describeAuthoredSegment(payload:AuthoredSegment,
   subject+" and "+object+" shake hands":object+" refuses "+subject+"’s handshake";
  return {slotId:segment.slotId,position:segment.position,kind:segment.kind,
   outcome:segment.outcome,headline,summary,
-  ...((handshake||mystery)&&scene?{scenePurpose:scene.purpose}:{}),
+  ...((handshake||mystery||authority)&&scene?{scenePurpose:scene.purpose}:{}),
+  ...(authority?{authorityName:authoritySpeaker}:{}),
   ...(verifiedReturn?{certifiedReturn:verifiedReturn}:{}),
   ...(verifiedReveal?{certifiedReveal:verifiedReveal}:{}),
   actorIds:mystery?[]:[...segment.actorIds],targetIds:[...segment.targetIds],

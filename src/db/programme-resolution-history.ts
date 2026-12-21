@@ -128,10 +128,12 @@ export async function settleCompletedProgrammeHistory(
   })():null;
   const revealBonus=link.kind==="SEGMENT"?
    (receipt.segments.find(s=>s.slotId===link.slot_id)?.certifiedReveal?.rivalryImpactBonus??0):0;
+  const authorityBonus=link.kind==="SEGMENT"&&
+   (payload as {scene?:{purpose?:string}}).scene?.purpose==="AUTHORITY_MAKES_MATCH"?2:0;
   return {programme_id:link.programme_id,slot_id:link.slot_id,
    week_index:index,kind:link.kind,signature,winner_side,
    story_continued:storyContinued,go_home_faceoff:link.go_home===true,
-   crowd_response:result.crowd,impact:Math.min(100,Math.round((impact+(storyContinued?4:0)+(link.go_home?3:0)+revealBonus)*100)/100)};
+   crowd_response:result.crowd,impact:Math.min(100,Math.round((impact+(storyContinued?4:0)+(link.go_home?3:0)+revealBonus+authorityBonus)*100)/100)};
  });
  const stageCandidates=included.flatMap(link=>{
   const blueprint=link.blueprint_id?storyBlueprint(link.blueprint_id):undefined;

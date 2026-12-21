@@ -168,10 +168,11 @@ export function projectHotTagShowWrestlerPosts(show:CompletedShowView):HotTagWre
   const revealed=e.segmentContext?.certifiedReveal;
   const mystery=Boolean(e.segmentContext?.mysteryAttack);
   const kind=revealed?"REVEAL_ATTACKER":mystery?"MYSTERY_ATTACK":
-   returned?"SURPRISE_RETURN":isHandshakePurpose(purpose)?purpose:e.segmentKind??"";
+   returned?"SURPRISE_RETURN":purpose==="AUTHORITY_MAKES_MATCH"?"AUTHORITY_MAKES_MATCH":
+   isHandshakePurpose(purpose)?purpose:e.segmentKind??"";
   const priority:Record<string,number>={TURN:100,REVEAL_ATTACKER:96,SURPRISE_RETURN:94,MYSTERY_ATTACK:93,STABLE_EXIT:93,
    RESPECT_HANDSHAKE:80,REFUSED_HANDSHAKE:91,
-   POST_MATCH_ASSAULT:92,ATTACK:90,CHALLENGE:86,RESCUE:83,
+   POST_MATCH_ASSAULT:92,ATTACK:90,AUTHORITY_MAKES_MATCH:87,CHALLENGE:86,RESCUE:83,
    CONFRONTATION:75,DEBUT:70,STABLE_INVITATION:67};
   if(!(kind in priority))continue;
   // On a mystery attack the attacker stays hidden: the victim speaks out instead.
@@ -185,6 +186,9 @@ export function projectHotTagShowWrestlerPosts(show:CompletedShowView):HotTagWre
   const target=e.segmentContext?.targetNames[0];
   const who=validName(target)?target.trim():"";
   const lines:Record<string,string[]>={
+   AUTHORITY_MAKES_MATCH:["Management made it official. Good — now there's nowhere to hide.",
+    "The match is signed. Show up ready.",
+    "They wanted stakes? They just got them."],
    MYSTERY_ATTACK:["Hide behind a mask if you want. I'm going to find out who you are.",
     "Whoever jumped me in the dark can step into the light next week.",
     "Coward's move. When I find out who did it, nobody's saving you."],

@@ -1,4 +1,4 @@
-import {isHandshakePurpose} from "./angle-scene.js";
+import {isAuthorityMatchPurpose,isHandshakePurpose} from "./angle-scene.js";
 import {broadcastAngleStakesLine} from "./broadcast-stakes.js";
 import {certifiedInterferenceLine} from "./verified-broadcast-fallout.js";
 import {certifiedMatchFeature} from "./show-result-colour.js";
@@ -1211,6 +1211,7 @@ export function buildVerifiedRingsideFallback(show:CompletedShowView):RingsideCo
      ["PROMO","INTERVIEW","CHALLENGE","CONTRACT_SIGNING"].includes(kind)?
      " "+namedTargets+" did not appear in the scene.":"";
     const composed=entry.segmentEditorial===true||isHandshakePurpose(context?.scene?.purpose)||
+     isAuthorityMatchPurpose(context?.scene?.purpose)||
      Boolean(context?.certifiedReturn||context?.mysteryAttack||context?.certifiedReveal);
     return {slotId:entry.slotId,headline:(composed?entry.headline:headline).slice(0,140),
      recap:(composed?entry.summary:setup+scripted+absent+reception).slice(0,1600-callback.length)+callback};

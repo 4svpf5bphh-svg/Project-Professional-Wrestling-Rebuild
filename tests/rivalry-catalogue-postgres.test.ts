@@ -404,3 +404,116 @@ test("mystery attacks stay private across Results, Ringside, News and Wire until
   }).finally(()=>db.close());
  }
 });
+
+test("authority match-making reads the real owner profile name, links to a later match, and falls back to Management",{
+ skip:!url?"No disposable PostgreSQL":false,
+},async()=>{
+ const db=postgresPool(url!,3);
+ const worldId="w-auth-"+randomUUID().slice(0,8);
+ const playerId="p-auth-"+randomUUID().slice(0,8);
+ const promotionId="prom-auth";
+ const people=[
+  {personId:"auth-a",contractId:"c-auth-a",name:"Helena Brooks"},
+  {personId:"auth-b",contractId:"c-auth-b",name:"Dante Cross"},
+ ];
+ try{
+  await withWorldTransaction(db.pool,async tx=>{
+   await createWorld(tx,{id:worldId,name:"Auth World",seed:31,rulesetVersion:"test"});
+   await addPromotion(tx,worldId,{id:promotionId,name:"Auth Pro",tier:"LOCAL"});
+   await tx.query("INSERT INTO ppw_players(player_id) VALUES($1)",[playerId]);
+   await tx.query("INSERT INTO ppw_player_profiles(player_id,display_name) VALUES($1,'Victoria Sterling')",[playerId]);
+   await tx.query("INSERT INTO ppw_memberships(world_id,player_id,status) VALUES($1,$2,'ACTIVE')",[worldId,playerId]);
+   await tx.query("INSERT INTO ppw_promotion_controls(world_id,promotion_id,player_id) VALUES($1,$2,$3)",[worldId,promotionId,playerId]);
+   await tx.query("INSERT INTO ppw_venues(world_id,venue_id,name) VALUES($1,'hall','Civic Hall')",[worldId]);
+   for(const p of people){
+    await tx.query(`INSERT INTO ppw_people(world_id,person_id,name,booking_division,
+     in_ring_quality,match_craft,presentation,stamina,safety,fatigue,wear,popularity,recognition,momentum,default_alignment)
+     VALUES($1,$2,$3,'MEN',74,78,76,84,94,5,5,72,70,65,'FACE')`,[worldId,p.personId,p.name]);
+    await tx.query(`INSERT INTO ppw_contracts(world_id,contract_id,person_id,promotion_id,
+     family,status,expires_week_index) VALUES($1,$2,$3,$4,'EXCLUSIVE','SIGNED',52)`,
+     [worldId,p.contractId,p.personId,promotionId]);
+   }
+   await tx.query(`INSERT INTO ppw_booking_drafts(world_id,draft_id,promotion_id,year,week,status,show_day,venue_id,show_name,event_importance)
+    VALUES($1,'auth-w1',$2,1,1,'DRAFT',3,'hall','Ruling Night',65),
+          ($1,'auth-w2',$2,1,2,'DRAFT',3,'hall','Management Night',65)`,[worldId,promotionId]);
+  });
+  const context={pool:db.pool,actor:{playerId}};
+  let opening=newEditorSegment("auth-seg-1","PROMO");
+  opening=addSegmentPerson(addSegmentPerson(opening,"actors",{personId:people[0]!.personId,contractId:people[0]!.contractId}),
+   "targets",{personId:people[1]!.personId,contractId:people[1]!.contractId});
+  opening.scene={...opening.scene!,location:"IN_RING",purpose:"AUTHORITY_MAKES_MATCH"};
+  const main=assignPerformer(assignPerformer(newEditorMatch("main-1","SINGLES"),0,0,
+   {personId:people[0]!.personId,contractId:people[0]!.contractId}),1,0,
+   {personId:people[1]!.personId,contractId:people[1]!.contractId});
+  const saved1=await saveCardEditorAsActor(context,{worldId,promotionId,showId:"auth-w1",
+   requestId:"book-auth-1",expectedRevision:0,
+   matches:[{slotId:main.slotId,payload:buildBookedMatch(main)}],
+   segments:[{slotId:opening.slotId,payload:buildEditorSegment(opening)}],
+   runningOrder:[opening.slotId,main.slotId]});
+  assert.equal(saved1.status,"APPLIED");
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query("UPDATE ppw_booking_drafts SET status='SUBMITTED' WHERE world_id=$1 AND draft_id='auth-w1'",[worldId]);
+   await tx.query("UPDATE ppw_worlds SET phase='RESOLVING',injury_rate_multiplier=0 WHERE world_id=$1",[worldId]);
+   await tx.query(`INSERT INTO ppw_week_resource_clearances(world_id,year,week,eligible_promotions,inspected_slots,command_request_id)
+    VALUES($1,1,1,1,2,'auth-w1')`,[worldId]);
+  });
+  assert.equal(await resolveCanonicalShow(db.pool,{worldId,promotionId,showId:"auth-w1",year:1,week:1,resolutionId:"auth-w1"}),"RECORDED");
+  const view1=await readCompletedShowView(db.pool,{worldId,promotionId,showId:"auth-w1",playerId});
+  const seg1=view1.entries.find(e=>e.slotId==="auth-seg-1")!;
+  assert.equal(seg1.segmentContext?.authorityName,"Victoria Sterling");
+  assert.match(seg1.headline,/Victoria Sterling makes .*official/);
+  assert.equal(seg1.segmentContext?.stakes?.authorityRuled,true);
+  assert.equal(seg1.segmentContext?.stakes?.authorityName,"Victoria Sterling");
+  assert.equal(seg1.segmentContext?.stakes?.matchName,"Helena Brooks vs Dante Cross");
+  const broadcast1=buildVerifiedRingsideFallback(view1);
+  assert.ok(JSON.stringify(broadcast1).includes("Victoria Sterling"));
+
+  // Remove the player profile so Week 2 falls back to "Management" with no invented commissioner.
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query("DELETE FROM ppw_player_profiles WHERE player_id=$1",[playerId]);
+   await tx.query("UPDATE ppw_worlds SET phase='OPEN',year=1,week=2,revision=revision+1 WHERE world_id=$1",[worldId]);
+  });
+  const [{revision}]=await withWorldTransaction(db.pool,tx=>tx.query<{revision:number}>(
+   "SELECT revision FROM ppw_worlds WHERE world_id=$1",[worldId]));
+  let opening2=newEditorSegment("auth-seg-2","CONFRONTATION");
+  opening2=addSegmentPerson(addSegmentPerson(opening2,"actors",{personId:people[0]!.personId,contractId:people[0]!.contractId}),
+   "targets",{personId:people[1]!.personId,contractId:people[1]!.contractId});
+  opening2.scene={...opening2.scene!,location:"OFFICE",purpose:"AUTHORITY_MAKES_MATCH"};
+  const main2=assignPerformer(assignPerformer(newEditorMatch("main-2","SINGLES"),0,0,
+   {personId:people[0]!.personId,contractId:people[0]!.contractId}),1,0,
+   {personId:people[1]!.personId,contractId:people[1]!.contractId});
+  const saved2=await saveCardEditorAsActor(context,{worldId,promotionId,showId:"auth-w2",
+   requestId:"book-auth-2",expectedRevision:Number(revision),
+   matches:[{slotId:main2.slotId,payload:buildBookedMatch(main2)}],
+   segments:[{slotId:opening2.slotId,payload:buildEditorSegment(opening2)}],
+   runningOrder:[opening2.slotId,main2.slotId]});
+  assert.equal(saved2.status,"APPLIED");
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query("UPDATE ppw_booking_drafts SET status='SUBMITTED' WHERE world_id=$1 AND draft_id='auth-w2'",[worldId]);
+   await tx.query("UPDATE ppw_worlds SET phase='RESOLVING',injury_rate_multiplier=0 WHERE world_id=$1",[worldId]);
+   await tx.query(`INSERT INTO ppw_week_resource_clearances(world_id,year,week,eligible_promotions,inspected_slots,command_request_id)
+    VALUES($1,1,2,1,2,'auth-w2')`,[worldId]);
+  });
+  assert.equal(await resolveCanonicalShow(db.pool,{worldId,promotionId,showId:"auth-w2",year:1,week:2,resolutionId:"auth-w2"}),"RECORDED");
+  const view2=await readCompletedShowView(db.pool,{worldId,promotionId,showId:"auth-w2",playerId});
+  const seg2=view2.entries.find(e=>e.slotId==="auth-seg-2")!;
+  assert.equal(seg2.segmentContext?.authorityName,"Management");
+  assert.match(seg2.headline,/Management makes .*official/);
+  assert.equal(seg2.segmentContext?.stakes?.authorityRuled,true);
+  assert.equal(seg2.segmentContext?.stakes?.authorityName,"Management");
+ }finally{
+  await withWorldTransaction(db.pool,async tx=>{
+   for(const table of ["ppw_gimmick_presentations","ppw_crowd_following",
+    "ppw_wrestler_relationship_changes","ppw_wrestler_relationships",
+    "ppw_promotion_alignment_changes","ppw_promotion_wrestler_alignments",
+    "ppw_completed_match_evidence","ppw_completed_match_report_facts",
+    "ppw_completed_show_matches","ppw_completed_show_segments","ppw_gorilla_show_logs","ppw_completed_shows",
+    "ppw_week_resource_clearances","ppw_ledger_events","ppw_command_receipts","ppw_card_slots","ppw_booking_drafts",
+    "ppw_contracts","ppw_people","ppw_venues","ppw_promotion_controls","ppw_memberships","ppw_promotions","ppw_worlds"])
+    await tx.query("DELETE FROM "+table+" WHERE world_id=$1",[worldId]);
+   await tx.query("DELETE FROM ppw_player_profiles WHERE player_id=$1",[playerId]);
+   await tx.query("DELETE FROM ppw_players WHERE player_id=$1",[playerId]);
+  }).finally(()=>db.close());
+ }
+});
+

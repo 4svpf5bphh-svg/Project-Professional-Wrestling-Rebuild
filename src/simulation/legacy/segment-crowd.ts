@@ -3,7 +3,7 @@ import {angleSceneFit} from "../../domain/angle-scene-fit.js";
  * Does not alter storylines, alignments, contracts or recorded show results.
  * Tunable first-pass parameters are explicit, not claimed as archived formulas.
  */
-import {isMysteryAttackPurpose} from "../../domain/angle-scene.js";
+import {isAuthorityMatchPurpose,isMysteryAttackPurpose} from "../../domain/angle-scene.js";
 import {PROGRAMME_HEAT_BANDS} from "../../domain/programme-signals.js";
 import {certifyMysteryReveal,type CertifiedMysteryReveal,type OpenMysteryAttackContext} from "../../domain/segment-mystery.js";
 import {certifySegmentReturn,type CertifiedSegmentReturn,type ReturnPerformerHistory} from "../../domain/segment-return.js";
@@ -24,6 +24,8 @@ export interface SegmentCrowdContext {
  characterManagers?:readonly CharacterManagerContext[];
  returnContext?:{currentWeekIndex:number;histories:readonly ReturnPerformerHistory[]};
  mysteryContext?:{currentWeekIndex:number;openAttacks:readonly OpenMysteryAttackContext[]};
+ /** Existing promotion owner display name when staging an authority ruling. */
+ authorityName?:string|null;
 }
 const clamp=(n:number,a:number,b:number)=>Math.max(a,Math.min(b,n));
 const round1=(n:number)=>Math.round(n*10)/10;
@@ -105,7 +107,9 @@ export function evaluateAuthoredSegmentCrowd(
    segment,currentWeekIndex:mysteryContext.currentWeekIndex,
    openAttacks:mysteryContext.openAttacks,performers:featured,
   }):null;
-  const kind=baseByKind[segment.kind]+arrivalFit+sceneFit+(certifiedReturn?.pop??0)+(certifiedReveal?.pop??0)+
+  const authorityPop=segment.outcome==="HAPPENS"&&isAuthorityMatchPurpose(segment.scene?.purpose)?
+   (storylineHeat>=PROGRAMME_HEAT_BANDS.hot?2:storylineHeat>=PROGRAMME_HEAT_BANDS.building?1:0):0;
+  const kind=baseByKind[segment.kind]+arrivalFit+sceneFit+(certifiedReturn?.pop??0)+(certifiedReveal?.pop??0)+authorityPop+
    (segment.videoPurpose?videoByPurpose[segment.videoPurpose]:0);
   const repetition=-Math.min(14,repetitionCount*2);
   const crowdResponse=round1(clamp(performer+storyline+kind+repetition+(manager?.impact??0),0,100));

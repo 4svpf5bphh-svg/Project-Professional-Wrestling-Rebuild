@@ -22,6 +22,8 @@ for(const scenario of [
   purpose:"SURPRISE_RETURN",actors:["joe"],targets:["riddle"],choosePurpose:true},
  {width:390,blueprint:"VENDETTA",beat:"Strike back",kind:"ATTACK",
   purpose:"MYSTERY_ATTACK",actors:["joe"],targets:["riddle"],choosePurpose:true},
+ {width:390,blueprint:"POWER_STRUGGLE",beat:"Force a confrontation",kind:"CONFRONTATION",
+  purpose:"AUTHORITY_MAKES_MATCH",actors:["joe"],targets:["riddle"],choosePurpose:true},
 ]){
  const {width}=scenario;
  test(`${scenario.beat} opens an editable prefilled booking at ${width}px via ${"browse" in scenario?"the Blueprint picker":"the Rivalry Desk"}`,async({page})=>{
