@@ -7,11 +7,11 @@ Living handover for [MPR14 — Top-tier rivalry system](MPR14-RIVALRY-SYSTEM.md)
 - Branch `multiplayer-start/mpr14-rivalry-system`
 - Base `3d3fd8cd559cd993351b5639573e7effdd94b832`, the merge of PR #215 to `main`
 - Draft [PR #216](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/216) targets `main`. The published branch tip is the head SHA on the draft PR and can be verified with `git ls-remote origin refs/heads/multiplayer-start/mpr14-rivalry-system`.
-- M0 and M1 are complete. M2 act data, the Rivalry Desk progress strip and both Booking Room starters are implemented and verified.
+- M0 and M1 are complete. M2 is complete. Act data, the progress strip, order-aware impact, story matches, scene fit, aftermath and AI act booking passed their milestone checks.
 
 ## Next step
 
-Use Blueprint act data in the shared autonomous and delegated planner in `src/domain/ai-programmes.ts` and its card builder. Keep reserved premium bouts, legal cast and protected creative rights. Extend the AI catalogue gate and verify World Lock in disposable PostgreSQL.
+Start M3 Blueprint branching in the signed creative-intent command and Rivalry Desk. A performed Build beat should enable a switch while retaining heat and chapters. Record the change in history visible to the current control tenure. Then add the staple angle and match beats.
 
 ## Done
 
@@ -37,10 +37,11 @@ Use Blueprint act data in the shared autonomous and delegated planner in `src/do
 | M2 story-match intent | `MPR14 M2.4: let disputed matches build rivalries` | Settle it can remain eligible as a payoff. Keep it going records a Build chapter when a qualifying finish occurs, with exact-match repetition pressure and certified results and commentary copy. |
 | M2 scene fit | `MPR14 M2.5: score scene fit and explain it in booking` | The shared model reads location, purpose, intensity, Blueprint, wrestler profile and heat. The Booking Room explains the fit, and canonical scoring caps it at six crowd points in either direction. |
 | M2 payoff aftermath | `MPR14 M2.6: link payoff aftermath to follow-up rivalries` | The completed dossier offers aftermath ideas and prefills a rematch, a title rivalry or a new challenger. The signed start command verifies a certified source finale and a returning cast member. The follow-up links back to the original history. |
+| M2 AI Blueprint acts | `MPR14 M2.7: book blueprint acts in AI programmes` | Autonomous and delegated cards use supported Setup and Build scenes and the suggested match presentation. Protected Build bouts carry Keep it going. Payoffs use compatible authored endings and keep the existing availability and title gates. |
 
 ## In progress
 
-M2 continues with autonomous and delegated booking. An authored finale can still close the rivalry early. The Blueprint payoff beat earns credit only after a Build beat.
+M3 starts with branching before the new content. An authored finale can still close the rivalry early. The Blueprint payoff beat earns credit only after a Build beat.
 
 ### AI booking and human-only options
 
@@ -53,9 +54,9 @@ The autonomous World booker and the delegated Head Booker share the match and pr
 | Match intents and formats | AI selects Competitive, Showcase, Technical, High Risk, Story, Protective and Epic. It books singles, 2-on-2 tags and triple threats. The scheduled ladder, Rumble and Chamber-replacement attractions can supply a four-way or a battle royal. | Dominant is an explicit choice to present a one-sided contest. Trios, four-on-four, five-on-five and multi-team bookings need manager-selected sides and have no autonomous card allocator. The benchmark's format fixtures do not grant the live booker those formats. |
 | Match stipulations and finishes | Standard rules. Hardcore applies when the entered title already has that heritage rule. A scheduled ladder attraction can use prize retrieval. Earned singles payoffs can use Submission or Two out of Three Falls based on the established strategy and available cast. The delegated booker can hold a reserved feud with a standard time-limit draw on TV when only the two rivals are available. | Faction War, Steel Cage, Tables, TLC, Last Man Standing, Iron Man, Falls Count Anywhere, I Quit, First Blood, Backstage Brawl and Casket remain explicit creative and rules choices. The planner uses pins, submissions, protected finishes and the exact winning methods for its selected stipulations and attractions. Other authored endings and their optional interference, props or referee directions stay with the booker. |
 | Programme payoffs | Final Chapter, Decisive Match, Championship Showdown, Betrayal and Final Confrontation. A decisive match can carry one of the AI's eligible signature stipulations. | Final Stipulation Match is a separately promised win condition chosen by the booker. Reconciliation requires an authored, accepted faction reconciliation. |
-| Blueprints | The AI can start Underdog, Title Chase, Jealousy, Betrayal, Uneasy Alliance, Mentor, Faction Civil War, Respect and Generations. The gate checks their actual programme scenes and alternate match, catch-up and closure paths. | Redemption, Losing Streak, Slow-Burn Villain, Corrupted Champion, Descent, Vendetta and Power Struggle are manager-started stories. Their profiles need an authored history, character change or escalation the starter does not establish. The AI plans its own supported beats for the nine seeded blueprints. The published beats that do not match those exact scenes remain available in the Booking Room. |
+| Blueprints | The AI can start Underdog, Title Chase, Jealousy, Betrayal, Uneasy Alliance, Mentor, Faction Civil War, Respect and Generations. The gate checks their actual programme scenes and alternate match, catch-up and closure paths. | Redemption, Losing Streak, Slow-Burn Villain, Corrupted Champion, Descent, Vendetta and Power Struggle are manager-started stories. Their profiles need an authored history, character change or escalation the starter does not establish. The AI uses the nine seeded blueprints’ supported acts and compatible on-air alternatives. The published beats that do not match those exact scenes remain available in the Booking Room. |
 
-The exact scene overlaps checked are the opening beats for Underdog, Title Chase, Jealousy, Betrayal, Mentor, Respect and Generations, Uneasy Alliance's expression of doubt, Faction Civil War's assertion of authority, Mentor's challenge, and Title Chase's challenge and anticipation package. The other published beats remain editable manager choices even when the AI can use the same angle kind in a different context.
+The AI now uses the Build challenges in Generations and Respect and the Build interruption in Jealousy. Where the cast cannot safely perform the primary payoff, the Blueprint can credit a supported alternate ending. The delegated and autonomous variants both use the canonical slot check.
 
 ### M0 touchpoint audit
 
@@ -112,6 +113,7 @@ Both Blueprint entry points share `startBlueprintBeatBooking`. It prefills an an
 | 2026-12-21 | M2 story matches | Passed | 170 passed | 6 passed | 2 Chromium passed at 390 px | The signed caller saved and reopened the new intent. Disqualification and count-out advanced the still-active rivalry, blocked payoff selection and generated repetition pressure. The staged build passed. |
 | 2026-12-21 | M2 scene fit | Passed | 175 passed | 8 passed | 6 Chromium passed at 320 and 390 px | The fit gate covers all current scene kinds, locations and purposes. The card read remains within the existing seven-query finance fixture budget. The staged build passed. |
 | 2026-12-21 | M2 payoff aftermath | Passed | No scoring change | 4 passed | 1 Chromium passed at 390 px | The signed path creates and idempotently replays a linked follow-up, and rejects an invalid source. The browser opens the completed rivalry, starts a prefilled follow-up and returns to the source history. |
+| 2026-12-21 | M2 integration gate | Passed | 176 passed | 13-week autonomous audit plus 3 focused cases passed | 15 Chromium passed | Fresh seed 31 certified 110 shows and 561 matches with zero provider calls. The protected Build, delegated career, owner PPV hold and signed finale cases passed. An overlapping disposable run deadlocked. The isolated fresh database run passed. |
 
 ## Open questions for the owner or Claude
 

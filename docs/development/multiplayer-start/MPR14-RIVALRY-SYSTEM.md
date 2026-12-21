@@ -138,7 +138,7 @@ The catalogue tests cover the 17 existing angle kinds and their scene options, a
 - [x] Story match intent ("Settle it" / "Keep it going").
 - [x] Segment fit score + Booking Room fit line.
 - [x] Payoff aftermath suggestions and follow-up rivalry.
-- [ ] AI programmes on act blueprints.
+- [x] AI programmes on act blueprints.
 
 ### M3 — New content (R10–R12)
 - [ ] Return, mystery attacker + reveal, respect/refused handshake, authority match, number one contender, go-home face-off.

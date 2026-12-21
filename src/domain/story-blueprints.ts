@@ -12,10 +12,10 @@ export const BLUEPRINT_ACTS={SETUP:"Setup",BUILD:"Build",TWIST:"Twist",PAYOFF:"P
 export type BlueprintAct=keyof typeof BLUEPRINT_ACTS;
 interface BlueprintBeatCopy {
  id:string;title:string;pitch:string;aiGuardrail:string;act:BlueprintAct;
+ alternatives?:readonly {kind:SegmentKind;purpose:AngleScene["purpose"]}[];
 }
 export interface BlueprintSegmentBeat extends BlueprintBeatCopy {
  type:"SEGMENT";kind:SegmentKind;purpose:AngleScene["purpose"];
- alternatives?:readonly {kind:SegmentKind;purpose:AngleScene["purpose"]}[];
 }
 export interface BlueprintMatchBeat extends BlueprintBeatCopy {
  type:"MATCH";intent:MatchIntent;
@@ -33,28 +33,28 @@ const beat=(act:BlueprintAct,id:string,title:string,aiGuardrail:string,
  alternatives?:BlueprintSegmentBeat["alternatives"]):BlueprintSegmentBeat=>
  ({type:"SEGMENT",act,id,title,aiGuardrail,kind,purpose,pitch,...(alternatives?{alternatives}:{})});
 const match=(act:"BUILD"|"PAYOFF",id:string,title:string,aiGuardrail:string,
- intent:MatchIntent,pitch:string):BlueprintMatchBeat=>
- ({type:"MATCH",act,id,title,aiGuardrail,intent,pitch});
-export const blueprintSegmentOptions=(beat:BlueprintSegmentBeat)=>[
- {kind:beat.kind,purpose:beat.purpose},...(beat.alternatives??[]),
+ intent:MatchIntent,pitch:string,alternatives?:BlueprintMatchBeat["alternatives"]):BlueprintMatchBeat=>
+ ({type:"MATCH",act,id,title,aiGuardrail,intent,pitch,...(alternatives?{alternatives}:{})});
+export const blueprintSegmentOptions=(beat:StoryBlueprintBeat)=>[
+ ...(beat.type==="SEGMENT"?[{kind:beat.kind,purpose:beat.purpose}]:[]),...(beat.alternatives??[]),
 ];
 export function matchesBlueprintBeat(beat:StoryBlueprintBeat,
  slot:{kind:string;segmentKind?:string|null;scenePurpose?:string|null;matchIntent?:string|null}):boolean{
- if(beat.type!==slot.kind)return false;
- if(beat.type==="MATCH")return beat.intent===slot.matchIntent;
- return blueprintSegmentOptions(beat).some(option=>
+ if(slot.kind==="MATCH")return beat.type==="MATCH"&&beat.intent===slot.matchIntent;
+ return slot.kind==="SEGMENT"&&blueprintSegmentOptions(beat).some(option=>
   option.kind===slot.segmentKind&&option.purpose===slot.scenePurpose);
 }
 
 export const STORY_BLUEPRINTS=[
  {id:"UNDERDOG",family:"RISE",name:"The Underdog",description:"Earn an opportunity against impossible odds.",
   motivation:"Prove they belong",desiredFeeling:"Sympathy and hope",recommendedWeeks:[4,6],
-  recommendedFinales:["DECISIVE_MATCH"],beats:[
+  recommendedFinales:["DECISIVE_MATCH","FINAL_CHAPTER"],beats:[
    beat("SETUP","struggle","Show the struggle","Explain a real setback without inventing a previous loss.","INTERVIEW","BUILD_CHARACTER","Give the underdog a microphone to explain what has held them back."),
    beat("BUILD","defy","Stand up to the obstacle","Put pressure on a genuine opposing wrestler.","CONFRONTATION","BUILD_RIVALRY","Put the underdog face to face with the wrestler standing in their way."),
    match("BUILD","test-the-underdog","Give the underdog a test","Use an eligible opponent and a booker-selected outcome.","PROTECTIVE","Book their first real test and give the crowd a reason to believe."),
    beat("BUILD","chance","Demand a chance","Issue a challenge, never automatically create the match.","CHALLENGE","PROVE_POINT","Have the underdog call for the match that could prove they belong."),
-   match("PAYOFF","earn-the-chance","Find out if they belong","Leave the outcome with the manager.","EPIC","Give the underdog the match they have spent weeks asking for.")]},
+   match("PAYOFF","earn-the-chance","Find out if they belong","Leave the outcome with the manager.","EPIC","Give the underdog the match they have spent weeks asking for.",[
+    {kind:"CELEBRATION",purpose:"CELEBRATE_SUCCESS"},{kind:"INTERVIEW",purpose:"REVEAL_MOTIVATION"}])]},
  {id:"TITLE_CHASE",family:"RISE",name:"Road to the Championship",description:"A patient pursuit of a legitimate title opportunity.",
   motivation:"Earn a championship opportunity",desiredFeeling:"Anticipation",recommendedWeeks:[6,10],
   recommendedFinales:["TITLE_SHOWDOWN","DECISIVE_MATCH"],beats:[
@@ -113,12 +113,13 @@ export const STORY_BLUEPRINTS=[
    beat("PAYOFF","cross-the-line","Cross the line in public","Any change of alignment must be chosen and certified.","TURN","SHOCK_AUDIENCE","Let everyone see who this wrestler has become.")]},
  {id:"BETRAYAL",family:"RELATIONSHIPS",name:"Impending Betrayal",description:"A real partnership frays until the manager chooses what happens.",
   motivation:"Doubt a trusted ally",desiredFeeling:"Suspicion and heartbreak",recommendedWeeks:[6,10],
-  recommendedFinales:["DECISIVE_MATCH","STIPULATION_SHOWDOWN"],beats:[
+  recommendedFinales:["DECISIVE_MATCH","STIPULATION_SHOWDOWN","BETRAYAL","FINAL_CHAPTER"],beats:[
    beat("SETUP","hint","Hint at a divide","Tease betrayal; the alliance must already be supported by facts.","INTERVIEW","TEASE_BETRAYAL","Let one partner admit they are having doubts about the other."),
    beat("BUILD","trust","Earn trust first","An actual rescue can make the future choice matter.","RESCUE","EARN_TRUST","Have one partner come to the other’s aid when it matters."),
    match("BUILD","fight-through-doubt","Let the tension reach the ring","Book only existing cast and leave their relationship to certified action.","STORY","Give the partners a match that shows the strain between them."),
    beat("TWIST","choice","Make the choice","A real TURN scene is required for an alignment change.","TURN","TEASE_BETRAYAL","Book the moment one partner makes their choice in public."),
-   match("PAYOFF","former-partners-collide","Book the former partners against each other","Do not infer betrayal from the selected match alone.","EPIC","Give the two wrestlers a chance to settle it face to face in the ring.")]},
+   match("PAYOFF","former-partners-collide","Book the former partners against each other","Do not infer betrayal from the selected match alone.","EPIC","Give the two wrestlers a chance to settle it face to face in the ring.",[
+    {kind:"ATTACK",purpose:"HUMILIATE_TARGET"},{kind:"INTERVIEW",purpose:"BUILD_CHARACTER"}])]},
  {id:"UNEASY_ALLIANCE",family:"RELATIONSHIPS",name:"Uneasy Alliance",description:"Two people cooperate while trust remains fragile.",
   motivation:"Need each other despite misgivings",desiredFeeling:"Nervous cooperation",recommendedWeeks:[4,6],
   recommendedFinales:["FINAL_CHAPTER","FINAL_CONFRONTATION"],beats:[
@@ -126,7 +127,8 @@ export const STORY_BLUEPRINTS=[
    beat("BUILD","doubt","Express doubts","Let someone address an awkward alliance.","INTERVIEW","BUILD_CHARACTER","Let one wrestler speak frankly about the deal between them."),
    match("BUILD","put-the-deal-to-work","Put the deal to work","Do not silently create a team or alliance.","STORY","Give the wrestlers a match that tests their agreement."),
    beat("BUILD","repair","Offer peace","A faction reconciliation requires an actual faction.","STABLE_RECONCILIATION","REPAIR_ALLIANCE","Bring the faction members together to see whether they can make peace."),
-   beat("PAYOFF","terms-of-the-deal","Set the terms in public","Only an authored and certified scene can change an alliance.","CONFRONTATION","BUILD_RIVALRY","Bring them together to decide whether their deal has a future.")]},
+   beat("PAYOFF","terms-of-the-deal","Set the terms in public","Only an authored and certified scene can change an alliance.","CONFRONTATION","BUILD_RIVALRY","Bring them together to decide whether their deal has a future.",[
+    {kind:"CELEBRATION",purpose:"CELEBRATE_SUCCESS"},{kind:"INTERVIEW",purpose:"BUILD_CHARACTER"}])]},
  {id:"MENTOR",family:"RELATIONSHIPS",name:"Mentor and Protégé",description:"Guidance, ambition and different expectations.",
   motivation:"Teach, learn, or surpass a mentor",desiredFeeling:"Affection and tension",recommendedWeeks:[6,10],
   recommendedFinales:["DECISIVE_MATCH"],beats:[
@@ -137,12 +139,13 @@ export const STORY_BLUEPRINTS=[
    match("PAYOFF","surpass-the-mentor","Book the final test","The booker decides who prevails.","EPIC","Let the protégé find out whether they can finally surpass the mentor.")]},
  {id:"FACTION_CIVIL_WAR",family:"RELATIONSHIPS",name:"Faction Civil War",description:"Leadership and loyalty split an established group.",
   motivation:"Take control of an existing faction",desiredFeeling:"Divided loyalty",recommendedWeeks:[8,12],
-  recommendedFinales:["RECONCILIATION","FINAL_CHAPTER"],beats:[
+  recommendedFinales:["RECONCILIATION","FINAL_CHAPTER","FINAL_CONFRONTATION"],beats:[
    beat("SETUP","recruit","Seek loyalty","Requires a real faction before invitation is saved.","STABLE_INVITATION","RECRUIT_ALLY","Have a faction member ask a wrestler to join their side."),
    beat("BUILD","power","Assert authority","Make the struggle public.","INTERRUPTION","ASSERT_DOMINANCE","Let one faction member cut in and challenge who is in charge."),
    match("BUILD","faction-lines","Draw the battle lines","Use only eligible cast and recognised teams.","STORY","Book the opposing sides in a match that shows where loyalties lie."),
    beat("TWIST","split","Walk away or expel","Only a booked faction exit affects its membership.","STABLE_EXIT","EXPLAIN_SPLIT","Book the moment a member leaves or is thrown out of the group."),
-   beat("PAYOFF","choose-the-faction","Decide what is left of the faction","Reconciliation needs a real faction and explicit acceptance.","STABLE_RECONCILIATION","REPAIR_ALLIANCE","Bring the faction together to see whether there is anything left to save.")]},
+   beat("PAYOFF","choose-the-faction","Decide what is left of the faction","Reconciliation needs a real faction and explicit acceptance.","STABLE_RECONCILIATION","REPAIR_ALLIANCE","Bring the faction together to see whether there is anything left to save.",[
+    {kind:"CONFRONTATION",purpose:"BUILD_RIVALRY"}])]},
  {id:"VENDETTA",family:"CONFLICT",name:"Personal Vendetta",description:"A genuine grievance becomes a consuming rivalry.",
   motivation:"Settle a personal score",desiredFeeling:"Righteous anger",recommendedWeeks:[6,10],
   recommendedFinales:["DECISIVE_MATCH","STIPULATION_SHOWDOWN"],beats:[

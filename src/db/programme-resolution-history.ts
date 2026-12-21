@@ -113,17 +113,20 @@ export async function settleCompletedProgrammeHistory(
   const blueprint=link.blueprint_id?storyBlueprint(link.blueprint_id):undefined;
   const payload=bySlot.get(link.slot_id) as {kind?:string;scene?:{purpose?:string};intent?:string};
   const record=records.find(row=>row.programme_id===link.programme_id&&row.slot_id===link.slot_id)!;
-  const beat=blueprint?.beats.find(beat=>matchesBlueprintBeat(beat,{
+  if(!blueprint)return [];
+  const matches=blueprint.beats.filter(beat=>matchesBlueprintBeat(beat,{
    kind:link.kind,segmentKind:payload.kind,scenePurpose:payload.scene?.purpose,
-   matchIntent:payload.intent??"COMPETITIVE"
+   matchIntent:payload.intent??"COMPETITIVE",
   }));
-  if(!blueprint||!beat)return [];
-  if(beat.act==="PAYOFF"&&(!link.finale_payoff||
-   !blueprint.recommendedFinales.includes(link.finale_payoff)||
-   link.finale_planned_week_index===null||index<link.finale_planned_week_index||
-   !certifiedFinaleDelivered({kind:beat.type,payoff:link.finale_payoff,payload,
-    winnerSide:record.winner_side,angleHappened:beat.type==="SEGMENT",
-    actualFinish:resolvedMatches.get(link.slot_id)?.actualFinish??null})))return [];
+  const receiptKind=link.kind==="MATCH"?"MATCH":"SEGMENT";
+  const isPayoff=link.finale_payoff!==null&&blueprint.recommendedFinales.includes(link.finale_payoff)&&
+   link.finale_planned_week_index!==null&&index>=link.finale_planned_week_index&&
+   certifiedFinaleDelivered({kind:receiptKind,payoff:link.finale_payoff,payload,
+    winnerSide:record.winner_side,angleHappened:receiptKind==="SEGMENT",
+    actualFinish:resolvedMatches.get(link.slot_id)?.actualFinish??null});
+  const beat=(isPayoff?matches.find(beat=>beat.act==="PAYOFF"):undefined)??
+   matches.find(beat=>beat.act!=="PAYOFF");
+  if(!beat)return [];
   return [{programme_id:link.programme_id,slot_id:link.slot_id,
    blueprint_id:blueprint.id,beat_id:beat.id,position:results.get(link.slot_id)!.position}];
  });

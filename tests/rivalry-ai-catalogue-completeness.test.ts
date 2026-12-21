@@ -16,7 +16,7 @@ import {MATCH_STIPULATIONS} from "../src/domain/match-stipulations.js";
 import {PROGRAMME_PAYOFFS,certifiedFinaleDelivered} from "../src/domain/programme-finales.js";
 import {inferProgrammeMatchLinks,validateNonRivalMatchLinks,validateProgrammeAngleLinks} from "../src/domain/programme-match-links.js";
 import {SEGMENT_BOOKING_RULES} from "../src/domain/segment-booking.js";
-import {STORY_BLUEPRINTS} from "../src/domain/story-blueprints.js";
+import {STORY_BLUEPRINTS,matchesBlueprintBeat,storyBlueprint} from "../src/domain/story-blueprints.js";
 import {SEGMENT_KINDS} from "../src/simulation/legacy/show-segments.js";
 import {MATCH_INTENTS} from "../src/simulation/legacy/types.js";
 import {FORMATS} from "../src/ui/card-editor-model.js";
@@ -172,10 +172,45 @@ test("AI-started blueprints reach contracted booking, linked-slot validation and
  assertComplement(SEGMENT_BOOKING_RULES.VIDEO_PACKAGE.purposes,video,["DEBUT_HYPE","RETURN_HYPE","WRESTLER_HYPE","EVENT_PROMO"]);
  assertComplement(Object.keys(PROGRAMME_PAYOFFS),payoffs,["STIPULATION_SHOWDOWN","RECONCILIATION"]);
  assert.deepEqual([...bookedBlueprintBeats].sort(),[
-  "BETRAYAL/hint","FACTION_CIVIL_WAR/power","GENERATIONS/legacy","JEALOUSY/grudge",
-  "MENTOR/teach","MENTOR/test","RESPECT/demand","TITLE_CHASE/build",
+  "BETRAYAL/hint","FACTION_CIVIL_WAR/power","GENERATIONS/legacy","GENERATIONS/challenge",
+  "JEALOUSY/grudge","JEALOUSY/interrupt","MENTOR/teach","MENTOR/test","RESPECT/demand",
+  "RESPECT/prove","TITLE_CHASE/build",
   "TITLE_CHASE/challenge","TITLE_CHASE/stakes","UNDERDOG/struggle","UNEASY_ALLIANCE/doubt",
  ].sort());
+});
+
+test("autonomous and delegated TV carry the Blueprint build intent and protect the later payoff",()=>{
+ const programme:AiProgramme={...startedProgrammes.get("JEALOUSY")!,
+  angleCount:2,matchCount:0,lastWeek:3,lastCrowd:72};
+ const options={programme,roster,week:5,premium:false,nextPremium:null,
+  title:undefined,results:[],strategy:strategies[0]!};
+ const blueprint=storyBlueprint(programme.intent.blueprintId)!;
+ const build=planAiProgrammeBeat(options);
+ assert.ok(build?.kind==="MATCH"&&build.protected&&build.intent==="STORY");
+ const tvCard=chooseAiWorldCard({...base,creative:build,strategy:options.strategy});
+ assert.ok(tvCard.status==="READY");
+ const slots=buildAiWorldCardSlots({...tvCard,showId:base.showId});
+ assertLockPayload(slots);
+ const booked=slots.find(slot=>slot.programmeId===programme.programmeId);
+ assert.ok(booked);
+ const match=normalizeBookableMatch(booked.payload);
+ assert.equal(match.storyIntent,"KEEP_GOING");
+ assert.equal(match.plannedFinish,"PROTECTED_FINISH");
+ assert.equal(booked.payoff,undefined);
+ assert.ok(blueprint.beats.some(beat=>beat.act==="BUILD"&&
+  matchesBlueprintBeat(beat,{kind:"MATCH",matchIntent:match.intent})));
+ const payoff=planAiProgrammeBeat({...options,week:6,premium:true,
+  programme:{...programme,matchCount:1,lastFinish:match.plannedFinish}});
+ assert.ok(payoff?.kind==="MATCH"&&payoff.payoff==="DECISIVE_MATCH"&&payoff.intent==="EPIC");
+ const ppvCard=chooseAiWorldCard({...base,programme:ppv,eventType:"MAJOR",creative:payoff,strategy:options.strategy});
+ assert.ok(ppvCard.status==="READY");
+ const ppvSlots=buildAiWorldCardSlots({...ppvCard,showId:base.showId});
+ assertLockPayload(ppvSlots);
+ const finale=ppvSlots.find(slot=>slot.payoff==="DECISIVE_MATCH");
+ assert.ok(finale);
+ const finalMatch=normalizeBookableMatch(finale.payload);
+ assert.equal(finalMatch.intent,"EPIC");
+ assert.equal(finalMatch.storyIntent,undefined);
 });
 
 test("a saved solo video opening can be staged without claiming a feud",()=>{

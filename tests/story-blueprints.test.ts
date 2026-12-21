@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {STORY_BLUEPRINTS,storyBlueprint,storyBlueprintFamily,publicStoryBlueprintName,
+import {STORY_BLUEPRINTS,storyBlueprint,storyBlueprintFamily,publicStoryBlueprintName,blueprintSegmentOptions,
  type BlueprintFamily,type BlueprintSegmentBeat} from "../src/domain/story-blueprints.js";
 import {eligibleProgrammePayoffs} from "../src/domain/programme-finales.js";
 import {anglePurposesFor,isAngleScene} from "../src/domain/angle-scene.js";
@@ -32,8 +32,10 @@ test("sixteen distinct flexible story blueprints reuse the original playable ang
   const ending=blueprint.beats.at(-1)!;
   assert.equal(ending.act,"PAYOFF");
   assert.equal(blueprint.beats.filter(beat=>beat.act==="PAYOFF").length,1);
-  const eligible=eligibleProgrammePayoffs(ending.type,ending.type==="MATCH"?
-   {championshipId:"title",stipulation:"SUBMISSION"}:{kind:ending.kind});
+  const eligible=[
+   ...(ending.type==="MATCH"?eligibleProgrammePayoffs("MATCH",{championshipId:"title",stipulation:"SUBMISSION"}):[]),
+   ...blueprintSegmentOptions(ending).flatMap(option=>eligibleProgrammePayoffs("SEGMENT",option)),
+  ];
   assert.ok(blueprint.recommendedFinales.every(payoff=>eligible.includes(payoff)));
   for(const beat of blueprint.beats){
    assert.ok(beat.pitch.trim());

@@ -1,3 +1,7 @@
+## MPR14 M2 gate — 21 December 2026
+
+The autonomous and delegated planners use supported Blueprint acts and certified match intent, with eligible alternatives for different cast formats. The 13-week seed 31 simulation certified 110 shows and 561 matches with zero provider calls. The M2 browser gate passed 15 Chromium journeys. See the [MPR14 handover](multiplayer-start/MPR14-HANDOVER.md#test-results).
+
 ## MPR14 payoff aftermath — 21 December 2026
 
 The completed rivalry dossier offers an aftermath scene, time away, a title path, a new challenger and a rematch. The existing creation form can prefill a follow-up and link it to the certified ending through migration 0266. See the [MPR14 handover](multiplayer-start/MPR14-HANDOVER.md#test-results).

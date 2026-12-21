@@ -78,7 +78,7 @@ export type AiCardMatch={
  plannedLengthMinutes:number;mainEvent:boolean;
  programmeId?:string;championshipId?:string;
  championshipContest?:InterimContestKind;
- creativePayoff?:ProgrammePayoff;supportingProgrammeId?:string;
+ creativePayoff?:ProgrammePayoff;supportingProgrammeId?:string;storyIntent?:"KEEP_GOING";
 };
 export type AiCardResult=
  |{status:"READY";schedule:{day:number;venueId:string};matches:AiCardMatch[];angle?:AiProgrammeAngle;incidentPromo?:BookedSegmentPayload}
@@ -833,25 +833,28 @@ function buildAiCard(input:AiCardInput,schedule:StaffScheduleChoice,
      personId:p.personId,contractId:p.contractId}))},
     {sideId:"B" as const,participants:[t2a!,t2b!].map(p=>({
      personId:p.personId,contractId:p.contractId}))}];
+   const tagIntent=creativeTag&&beat?.intent?beat.intent:intent;
    return {matchType:"TAG",family:"TEAMS",sides:grouped,
     participants:grouped.flatMap(side=>side.participants),
     scriptedWinnerSide:winnerSide,
     scriptedWinner:winnerSide==="A"?t1a!.personId:t2a!.personId,
-    bookingDivision:t1a!.bookingDivision,intent,
-    plannedFinish:tagChoice?.inaugural||tagChoice?.championshipContest==="UNIFICATION"||creativeTag&&beat?.payoff?"CLEAN_PIN":finish(intent,finalRng.next()),
-    plannedLengthMinutes:plannedLength(intent,main),mainEvent:main,
+    bookingDivision:t1a!.bookingDivision,intent:tagIntent,
+    plannedFinish:tagChoice?.inaugural||tagChoice?.championshipContest==="UNIFICATION"||creativeTag&&beat?.payoff?"CLEAN_PIN":finish(tagIntent,finalRng.next()),
+    plannedLengthMinutes:plannedLength(tagIntent,main),mainEvent:main,
     ...(tagChoice?.titleId?{championshipId:tagChoice.titleId,championshipContest:tagChoice.championshipContest}:{}),
     ...(creativeTag&&beat?{programmeId:beat.programme.programmeId,creativePayoff:beat.payoff}:{})};
   }
   const creative=creativePair&&beat&&[a.personId,b.personId].includes(creativePair.aId)&&
    [a.personId,b.personId].includes(creativePair.bId)?beat:null;
+  const creativeIntent=creative?.intent??(creative?.protected?"PROTECTIVE":intent);
   if(creative)return {
    participants:[a,b].map(p=>({personId:p.personId,contractId:p.contractId})),
    scriptedWinner:creative.winnerId,bookingDivision:a.bookingDivision,
-   intent:creative.protected?"PROTECTIVE":intent,
+   intent:creativeIntent,
    plannedFinish:creative.protected?"PROTECTED_FINISH":creative.payoff?
-    (input.strategy?.identity==="WORKRATE"?"SUBMISSION":"CLEAN_PIN"):finish(intent,finalRng.next()),
-   plannedLengthMinutes:plannedLength(intent,main),mainEvent:main,
+    (input.strategy?.identity==="WORKRATE"?"SUBMISSION":"CLEAN_PIN"):finish(creativeIntent,finalRng.next()),
+   plannedLengthMinutes:plannedLength(creativeIntent,main),mainEvent:main,
+   ...(creative.protected&&!creative.support&&!creative.payoff?{storyIntent:"KEEP_GOING" as const}:{}),
    ...(creative.support?{supportingProgrammeId:creative.programme.programmeId}:
     {programmeId:creative.programme.programmeId}),
    ...(creative.payoff?{creativePayoff:creative.payoff}:{}),
@@ -889,7 +892,8 @@ function buildAiCard(input:AiCardInput,schedule:StaffScheduleChoice,
  // terms. Preserve its planned pin or submission even after intervening angles.
  if(premium&&payoff&&beat?.programme.lastFinish!=="PROTECTED_FINISH"&&!input.strategy?.cautious){
   if(identity==="WORKRATE"){
-   payoff.intent="TECHNICAL";payoff.stipulation="SUBMISSION";payoff.plannedFinish="SUBMISSION";
+   if(!beat?.intent)payoff.intent="TECHNICAL";
+   payoff.stipulation="SUBMISSION";payoff.plannedFinish="SUBMISSION";
   }else if(payoff.plannedLengthMinutes>=20){
    payoff.stipulation="TWO_OUT_OF_THREE";payoff.plannedFinish="SECOND_FALL";
   }

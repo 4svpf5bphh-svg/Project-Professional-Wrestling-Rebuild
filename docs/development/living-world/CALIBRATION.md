@@ -1,3 +1,7 @@
+## MPR14 · AI Blueprint act integration
+
+The disposable 13-week seed 31 simulation completed 110 certified shows and 561 matches. Autonomous promoters created 32 programmes and delivered 27 payoffs, including five premium payoffs and one title payoff. Provider calls remained at zero. The delegated fixture retained the owner’s authority and the signed PPV hold. See the [MPR14 handover](../multiplayer-start/MPR14-HANDOVER.md#test-results).
+
 ## MPR14 · Scene fit
 
 The scene fit adjustment stays within six crowd points in either direction. The test catalogue covers all offered kind, location and purpose combinations across cold, building and hot contexts. The booking read uses existing person and rivalry projections. The integrated season sweep is pending. See the [MPR14 handover](../multiplayer-start/MPR14-HANDOVER.md#test-results).

@@ -2,7 +2,7 @@ import {blueprintSegmentOptions,type StoryBlueprint} from "../domain/story-bluep
 
 export const blueprintBeatSpecs=(blueprint:StoryBlueprint)=>blueprint.beats.map((beat,rank)=>({
  blueprint_id:blueprint.id,beat_id:beat.id,act:beat.act,rank,
- options:beat.type==="SEGMENT"?blueprintSegmentOptions(beat):null,
+ options:blueprintSegmentOptions(beat),
  match_intent:beat.type==="MATCH"?beat.intent:null,
  payoffs:beat.act==="PAYOFF"?blueprint.recommendedFinales:null
 }));

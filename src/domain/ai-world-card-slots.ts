@@ -32,6 +32,7 @@ export function buildAiWorldCardSlots(show:{
    ...(match.sides?{family:match.family??"TEAMS",sides:match.sides,
     scriptedWinnerSide:match.scriptedWinnerSide}:{}),
    bookingDivision:match.bookingDivision,intent:match.intent,
+   ...(match.storyIntent?{storyIntent:match.storyIntent}:{}),
    plannedFinish:rule==="TIMED_PURE"&&match.plannedFinish==="PROTECTED_FINISH"?"CLEAN_PIN":match.plannedFinish,
    ...(match.ruleset?{ruleset:match.ruleset,eliminationOrder:match.eliminationOrder}:{}),
    ...(match.stipulation?{stipulation:match.stipulation}:{}),

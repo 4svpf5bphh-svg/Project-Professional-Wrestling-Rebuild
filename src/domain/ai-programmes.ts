@@ -8,6 +8,7 @@ import type { ProgrammePayoff } from "./programme-finales.js";
 import { programmeIdentity, type ProgrammeFormat, type ProgrammeRef } from "./programme-lifecycle.js";
 import { buildBookedSegmentPayload, type BookedSegmentPayload, type SegmentBookingInput } from "./segment-booking.js";
 import { initialCreativeBeat } from "./segment-creative-beats.js";
+import type { MatchIntent } from "../simulation/legacy/types.js";
 import { storyBlueprint } from "./story-blueprints.js";
 
 export interface AiProgramme {
@@ -36,7 +37,7 @@ export type AiProgrammeBeat =
  | { kind: "ANGLE"; programme: AiProgramme; angle: SegmentBookingInput; payoff?: ProgrammePayoff }
  | { kind: "MATCH"; programme: AiProgramme; leadId: string; winnerId: string;
   opponentId?: string; tagPartnerId?: string; opposingTag?: readonly [string, string];
-  protected?: boolean; payoff?: ProgrammePayoff;
+  protected?: boolean; payoff?: ProgrammePayoff; intent?: Exclude<MatchIntent,"DOMINANT">;
   support?: boolean };
 export interface AiProgrammeAngle {
  payload: BookedSegmentPayload;
@@ -173,6 +174,7 @@ export function planAiProgrammeBeat(input: {
  const leadId = cast[0]!;
  const foil = p.sideB[0] ?? p.sideA[1];
  const blueprint = p.intent.blueprintId;
+ const template = storyBlueprint(blueprint);
  const angle = (kind: SegmentBookingInput["kind"], purpose: NonNullable<SegmentBookingInput["scene"]>["purpose"],
   actorIds: string[], targetIds: string[] = [], payoff?: ProgrammePayoff): AiProgrammeBeat => ({
   kind: "ANGLE", programme: p, payoff,
@@ -197,13 +199,14 @@ export function planAiProgrammeBeat(input: {
  const canReachPremium = input.nextPremium !== null &&
   cast.every(id => (roster.get(id)!.contractExpires ?? Infinity) >= input.nextPremium!);
  const waitingForPremium = !premium && canReachPremium && !expiring && !weakReaction &&
-  weeksToPremium <= (personalRivalry ? 7 : 4);
+  weeksToPremium <= (personalRivalry ? 7 : 4) &&
+  (!template||input.nextPremium!-p.started <= template.recommendedWeeks[1]);
  if (p.angleCount === 0) {
   if (p.championshipId) return angle("INTERVIEW", "TARGET_CHAMPIONSHIP", [leadId]);
   if (blueprint === "BETRAYAL") return angle("INTERVIEW", "TEASE_BETRAYAL", [leadId], [foil!]);
   if (blueprint === "UNEASY_ALLIANCE") return angle("INTERVIEW", "BUILD_CHARACTER", [leadId], [foil!]);
   if (blueprint === "FACTION_CIVIL_WAR") return angle("PROMO", "MAKE_STATEMENT", cast);
-  const opening = storyBlueprint(blueprint)?.beats[0];
+  const opening = template?.beats.find(beat=>beat.act==="SETUP");
   // Saved stories can outlive the starter's catalogue. Only a solo-safe
   // opening can be staged without choosing extra roles or consequences.
   if (opening?.type === "SEGMENT" && ["PROMO","INTERVIEW","CELEBRATION","VIDEO_PACKAGE"].includes(opening.kind))
@@ -211,8 +214,11 @@ export function planAiProgrammeBeat(input: {
   return angle("INTERVIEW", "BUILD_CHARACTER", [leadId]);
  }
  const match = (winnerId: string, options: Partial<Omit<Extract<AiProgrammeBeat, { kind: "MATCH" }>,
-  "kind" | "programme" | "leadId" | "winnerId">>): AiProgrammeBeat =>
-  ({ kind: "MATCH", programme: p, leadId, winnerId, ...options });
+  "kind" | "programme" | "leadId" | "winnerId">>): AiProgrammeBeat => {
+  const planned=template?.beats.find(beat=>beat.type==="MATCH"&&beat.act===(options.payoff?"PAYOFF":"BUILD"));
+  return {kind:"MATCH",programme:p,leadId,winnerId,...options,
+   ...(planned?.type==="MATCH"&&planned.intent!=="DOMINANT"?{intent:planned.intent}:{})};
+ };
  const earnedWin = input.results.some(r => r.id === leadId && r.won && !r.titleMatch && r.weekIndex > p.started);
  if (p.championshipId && !earnedWin) {
   if (expiring || weakReaction && week - p.started >= 6)
@@ -255,6 +261,9 @@ export function planAiProgrammeBeat(input: {
  }
  if (!foil) return null;
  if (p.angleCount === 1 && !expiring) {
+  const build=template?.beats.find(beat=>beat.act==="BUILD"&&beat.type==="SEGMENT"&&
+   ["CONFRONTATION","CHALLENGE","INTERRUPTION","PROMO","INTERVIEW","VIDEO_PACKAGE"].includes(beat.kind));
+  if(build?.type==="SEGMENT")return angle(build.kind,build.purpose,[leadId],[foil]);
   return angle(p.championshipId ? "CHALLENGE" : "CONFRONTATION",
    p.championshipId ? "TARGET_CHAMPIONSHIP" : blueprint === "JEALOUSY" ? "SEEK_REVENGE" : "SET_UP_MATCH",
    [leadId], [foil]);
@@ -271,6 +280,10 @@ export function planAiProgrammeBeat(input: {
    return angle("VIDEO_PACKAGE", "BUILD_ANTICIPATION", [leadId], [foil]);
   return null;
  }
+ const canBuildInRing=template?.beats.some(beat=>beat.act==="BUILD"&&beat.type==="MATCH")&&
+  !premium&&!expiring&&!weakReaction&&!p.matchCount&&!p.championshipId&&
+  p.sideA.length===1&&p.sideB.length===1;
+ if(canBuildInRing)return match(foil,{opponentId:foil,protected:true});
  if (p.sideA.length === 2 && p.sideB.length === 2)
   return match(leadId, { tagPartnerId: p.sideA[1], opposingTag: [p.sideB[0]!, p.sideB[1]!], payoff: "DECISIVE_MATCH" });
  // A protected result earns a rematch only once. A stoppage also gives the
