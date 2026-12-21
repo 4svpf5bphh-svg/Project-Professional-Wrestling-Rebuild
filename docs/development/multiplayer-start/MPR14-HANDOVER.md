@@ -7,8 +7,8 @@ Living handover for [MPR14 — Top-tier rivalry system](MPR14-RIVALRY-SYSTEM.md)
 - Branch `multiplayer-start/mpr14-rivalry-system`
 - Base `3d3fd8cd559cd993351b5639573e7effdd94b832`, the merge of PR #215 to `main`
 - Draft [PR #216](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/216) targets `main`. The published branch tip is the head SHA on the draft PR and can be verified with `git ls-remote origin refs/heads/multiplayer-start/mpr14-rivalry-system`.
-- M0 is complete. M1 has shared heat thresholds, public blueprint copy, heat reasons, payoff readiness, fan pulse and the short rivalry rules sheet.
-- Next, extend `src/db/ai-programme-news.ts` and its World News publisher to cover human rivalries in the existing six-story programme budget. Human coverage must start from certified public chapters and exact resolved finales, avoid private creative intent and preserve a fair place for AI stories.
+- M0 is complete. M1 has the shared heat thresholds, public blueprint copy, rivalry desk briefing and certified human rivalry coverage in World News.
+- Next, expand angle reactions in `src/domain/show-reaction-wire.ts` so Wire and Hot Tag use grounded lines for anticipation, fatigue, shock, payoff and sympathy. Extend the existing completed-show programme projection and Ringside commentary to reference the last certified chapter when available. Complete the M1 verification checkpoint before starting act structure.
 
 ## Done
 
@@ -25,7 +25,8 @@ Living handover for [MPR14 — Top-tier rivalry system](MPR14-RIVALRY-SYSTEM.md)
 | M0 catalogue certification | `2300fbfb88cfa85001089b8a1d4afd74a21b6408` | Signed Booking Room save, reopen and canonical resolution verify all 17 angle kinds in one card. The fixture checks the cage bout, the source-match link, the title vacancy and the owned faction's membership changes. |
 | M1 shared heat | `870f61245a96a0e73898d4073b4da029fec9270c` | Cold ends at 40, Hot starts at 58 and Must-see starts at 72. The earned payoff heat threshold remains 53. Existing booking and character thresholds with distinct purposes have names in the same table. |
 | M1 blueprint player copy | `d44968aa9cb76883c02d7fc1abc4237b7eea9673` | All 48 existing beats use booker-facing pitches in the Rivalry Desk and Booking Room. Broadcast labels cover all 16 blueprints. Existing ids and the internal creative guardrails are preserved. |
-| M1 rivalry desk briefing | `MPR14 M1: explain rivalry movement and payoff readiness` (this checkpoint) | The rivalry desk shows heat reasons, payoff readiness and a fan pulse from certified activity. The workspace and settlement share the earned-build query. The rules sheet explains the same behaviour. |
+| M1 rivalry desk briefing | `4f5609b54eb2e4e8de21162d147430fb032baae6` | The rivalry desk shows heat reasons, payoff readiness and a fan pulse from certified activity. The workspace and settlement share the earned-build query. The rules sheet explains the same behaviour. |
+| M1 human rivalry coverage | `MPR14 M1: cover certified human rivalries in News` (this checkpoint) | Human rivalry chapters share the existing six official places with AI stories. Coverage uses certified match, angle and finale facts, plus prior crowd evidence for cooling. Human creative intent is excluded. |
 
 ## In progress
 
@@ -88,8 +89,9 @@ The two Blueprint entry points share `startBlueprintBeatBooking`, which loads th
 | 2026-12-21 | `59938119` | Passed at M0 gate | 209 passed | Verified at M0 gate | Verified at M0 gate | Ringside guidance, default angle locations and all planned angle payoffs exercise the exhaustive mappings. |
 | 2026-12-21 | Signed catalogue checkpoint | Passed | 209 targeted tests at the map checkpoint | 2 passed | 4 Chromium passed | One authenticated save-to-results card covers every angle kind. The finale regression, staged web build and both Booking Room widths passed. |
 | 2026-12-21 | `870f6124` | Passed | 168 passed | 3 passed | M1 browser run pending | Boundaries checked alongside audience scoring, advice, angles, signed card certification and the finale gate. |
-| 2026-12-21 | `d44968aa` | Rerun pending | 144 passed | No DB change | Updated browser rerun pending | Tests cover blueprint ids, angle casts, intent and public copy. The browser fixture now checks the prefilled cast instead of trying to add the same speaker again. |
-| 2026-12-21 | Rivalry desk briefing checkpoint | Pending M1 typecheck | 138 passed | 4 passed | Browser run in progress | Workspace, finale settlement and signed catalogue verification passed with the shared earned-build rule. |
+| 2026-12-21 | `d44968aa` | Passed | 144 passed | No DB change | 2 Chromium passed with the briefing checkpoint | Tests cover blueprint ids, angle casts, intent and public copy. The browser fixture now checks the actual prefilled cast. |
+| 2026-12-21 | `4f5609b5` | Pending M1 typecheck | 138 passed | 4 passed | 3 Chromium passed across this and the blueprint checkpoint | Workspace, finale settlement and signed catalogue verification passed with the shared earned-build rule. |
+| 2026-12-21 | Human rivalry coverage checkpoint | Pending M1 typecheck | 157 passed | 8 passed | Public copy and publisher tests | Published human and AI stories coexist in the same issue. Private plans stay out of the human article, and existing News query counts passed. |
 
 ## Open questions for the owner or Claude
 

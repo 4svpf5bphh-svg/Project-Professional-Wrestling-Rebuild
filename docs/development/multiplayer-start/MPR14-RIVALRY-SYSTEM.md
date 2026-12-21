@@ -128,7 +128,7 @@ The catalogue tests cover the 17 existing angle kinds and their scene options, a
 - [x] One heat threshold table; every consumer reads it.
 - [x] Blueprint player text, all 16 public names, internal guardrails hidden.
 - [x] "Why it moved", payoff status, fan pulse, "How rivalries work" sheet.
-- [ ] Human rivalries in World News.
+- [x] Human rivalries in World News.
 - [ ] Segment reactions in Wire/Hot Tag; 30+ rivalry lines; commentary references last chapter.
 
 ### M2 — Story structure (R6–R9)

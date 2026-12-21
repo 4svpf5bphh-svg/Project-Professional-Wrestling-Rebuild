@@ -6,7 +6,7 @@ import {narrateCertifiedMatchBeats,type MatchBeat} from "../domain/certified-mat
 import {resolveStrategicMedia} from "./strategic-media.js";
 import {recordPublicCareerAnnouncements} from "./public-career-commitment.js";
 import {recordCareerBreakthroughs,type BreakthroughCandidate} from "./career-project-settlement.js";
-import { readCertifiedAiProgrammeNews } from "./ai-programme-news.js";
+import {readCertifiedProgrammeNews} from "./ai-programme-news.js";
 /** The certified-week World News publisher. Only completed show receipts,
  * settled public contract-signing ledger events, and immutable results are
  * admissible evidence. No drafts, pending bids or private contract terms.
@@ -777,7 +777,7 @@ export async function publishCertifiedWorldNews(tx:SqlRows,worldId:string,year:n
   eventId:e.event_id,eventType:e.event_type,personName:e.person_name,
   promotionId:e.promotion_id,promotionName:e.promotion_name,headliner:e.headliner
  })));
- const programmes=await readCertifiedAiProgrammeNews(tx,worldId,year,week);
+ const programmes=await readCertifiedProgrammeNews(tx,worldId,year,week);
  const media=begun[0]!.media?await resolveStrategicMedia(tx,worldId,year,week):[];
  const challenges=begun[0]!.challenges?await settleRatingsChallenges(tx,worldId,weekIndex):[];
  const opening=(certified[0]!.opening_news??[]).map(story=>({...story,showId:"",sourceKind:"EVENT" as const}));

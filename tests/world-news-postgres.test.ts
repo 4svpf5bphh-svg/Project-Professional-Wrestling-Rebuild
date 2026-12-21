@@ -84,6 +84,21 @@ test("certified human and AI shows publish public awards, kept replay-safe and i
     [world,JSON.stringify({kind:"TURN",outcome:"HAPPENS",position:2,
      headline:"A change of allegiance",actorIds:[c],targetIds:[d],
      privateRumour:"HIDDEN CONTRACT TALKS"})]);
+   await tx.query("UPDATE ppw_booking_drafts SET booking_origin='AI' WHERE world_id=$1 AND draft_id='aishow'",[world]);
+   await tx.query(`INSERT INTO ppw_programmes(world_id,promotion_id,programme_id,status,heat,repetition,
+    started_week_index,programme_format,ai_authored,creative_intent)
+    VALUES($1,'promotion-0','human-rivalry','ACTIVE',72,0,0,'RIVALRY',false,
+     '{"blueprintId":"BETRAYAL","motivation":"PRIVATE FUTURE PLANS"}'),
+     ($1,'promotion-1','ai-rivalry','ACTIVE',82,0,0,'RIVALRY',true,
+     '{"blueprintId":"RESPECT","motivation":"Earn a fair contest"}')`,[world]);
+   await tx.query(`INSERT INTO ppw_programme_match_activities
+    (world_id,promotion_id,programme_id,draft_id,slot_id,kind)
+    VALUES($1,'promotion-0','human-rivalry','hshow','hmatch','MATCH'),
+     ($1,'promotion-1','ai-rivalry','aishow','aimatch','MATCH')`,[world]);
+   await tx.query(`INSERT INTO ppw_programme_resolved_activities
+    (world_id,promotion_id,programme_id,show_id,slot_id,kind,week_index,signature,crowd_response,impact,winner_side)
+    VALUES($1,'promotion-0','human-rivalry','hshow','hmatch','MATCH',0,'public-human-match',83,80,'A'),
+     ($1,'promotion-1','ai-rivalry','aishow','aimatch','MATCH',0,'public-ai-match',96,90,'A')`,[world]);
    // An immutable settled title contest, not a drafted booking, identifies
    // a new singles champion. The World history story reuses this proof.
    await tx.query(`INSERT INTO ppw_championships(
@@ -204,6 +219,12 @@ test("certified human and AI shows publish public awards, kept replay-safe and i
   assert.ok(!publicText.includes("PRIVATE FUTURE PLANS"));
   assert.ok(!publicText.includes("HIDDEN CONTRACT TALKS"));
   assert.ok(!publicText.includes("DO NOT PUBLISH"));
+  const humanRivalry=result.stories.find(story=>story.id==="programme:official:human-rivalry");
+  assert.equal(humanRivalry?.certainty,"CONFIRMED");
+  assert.match(humanRivalry.summary,/Human Fight Night/);
+  assert.ok(humanRivalry.summary.includes(roster[0]!.name+" took the decision"));
+  assert.doesNotMatch(humanRivalry.title+" "+humanRivalry.summary,/betrayal|private/i);
+  assert.ok(result.stories.some(story=>story.id==="programme:official:ai-rivalry"&&story.desk==="OFFICIAL"));
   const viaRpc=await dispatchCardRpc({pool:db.pool,actor:{playerId:owner}},
    "industryNews",{worldId:world,promotionId:"promotion-0",playerId:"outsider"});
   assert.ok(JSON.stringify(viaRpc).includes("AI Crown Night"));
@@ -291,7 +312,8 @@ test("certified human and AI shows publish public awards, kept replay-safe and i
   await withWorldTransaction(db.pool,async tx=>{
    for(const table of ["ppw_world_moments",
     "ppw_world_news_items","ppw_world_news_awards",
-    "ppw_world_news_weeks","ppw_completed_match_report_facts","ppw_completed_match_evidence",
+    "ppw_world_news_weeks","ppw_programme_resolved_activities","ppw_programme_match_activities","ppw_programmes",
+    "ppw_completed_match_report_facts","ppw_completed_match_evidence",
     "ppw_tournament_bouts","ppw_tournaments",
     "ppw_completed_show_segments","ppw_championship_contests",
     "ppw_championship_reigns","ppw_completed_show_matches",
