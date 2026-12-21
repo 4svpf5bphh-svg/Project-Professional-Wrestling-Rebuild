@@ -2,6 +2,10 @@
 
 Approved game artwork ships from the public repository in ordinary builds. This applies to future Claude, Codex and Antigravity work. Keep the approved content, accurate credits and licensing status. Do not create a separate private artwork release requirement or remove existing content based on speculative commercial concerns. Bring genuine rights-holder requests to the owner. The release archive and unrelated material are excluded. Player-submitted private portraits keep their existing access rules.
 
+## Active assignment — MPR14 Top-tier rivalry system
+
+Codex sole implementation writer (personal or business account) on owner launch. Branch `multiplayer-start/mpr14-rivalry-system` from `main` after PR #215, or from PR #215 head if it is still open. Read the [brief and checklist](docs/development/multiplayer-start/MPR14-RIVALRY-SYSTEM.md) and keep the [handover](docs/development/multiplayer-start/MPR14-HANDOVER.md) current in every commit. Every new option must pass the brief's integration contract (no booking errors). One draft PR; no main merge, deployment or production change. Earlier assignments are historical.
+
 ## Active assignment — MPR13 Broadcast Experience
 
 Codex integration, then Claude owner-feedback fixes on `claude/project-thread-km9xg1`, from `multiplayer-start/mpr13-broadcast-experience` from released MPR12.1 `096dc14d` using approved V3 `cfcc723a`. The 24-case disposable PostgreSQL suite and signed delivery journey passed. The arena retains its existing Barlow lettering. See the [brief and checklist](docs/development/multiplayer-start/MPR13-BROADCAST-EXPERIENCE.md). Presentation only. Production changes and the release branch remain outside this assignment.
