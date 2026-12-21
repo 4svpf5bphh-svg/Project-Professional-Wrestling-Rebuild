@@ -1,3 +1,4 @@
+import { owner, sample, resolve, blocked, fits } from "./rules.js";
 const css = document.createElement("link");
 css.rel = "stylesheet";
 css.href = "war/map.css";
@@ -41,13 +42,178 @@ const teams = [
 ];
 const button = (key, label, cls = "") =>
   `<button data-do="${key}" class="${cls}">${label}</button>`;
-function owner([a, b]) {
-  return !a && !b ? 3 : Math.abs(a - b) <= 1 ? 2 : Number(b > a);
-}
 export function mount(main, register) {
-  let gains = rows.map((_, i) => [i % 3 === 0 ? 3 : 0, i % 4 === 0 ? 3 : 0]);
+  let log = sample(8),
+    current = log.at(-1),
+    { week, gains } = current;
+  let view = 0,
+    choices = [undefined, undefined],
+    empty = [false, false],
+    stage = 0,
+    result,
+    timer,
+    replay = false;
+  const rival = () => 1 - view;
+  const roster = (side, p) => register[side * 8 + p];
+  const portrait = (side, p) =>
+    `<img alt="" width="54" height="54" src="media/lab/${roster(side, p)[1]}">`;
+  const personName = (side, p) => roster(side, p)[0];
+  const action = () =>
+    !replay && week <= 12 && week % 2 === 0 && choices[view] === undefined;
+  const reason = (p) =>
+    fits({ market: selected, person: p })
+      ? [
+          "The crowd loves a fast start.",
+          "Power goes down well here.",
+          "They love a hard hitter.",
+          "A high flyer suits this hall.",
+        ][p] + " A good fit wins extra ground."
+      : [
+          "Quick enough to win a cold room.",
+          "Power the back row can feel.",
+          "Can get a chant going with one blow.",
+          "Can bring the balcony to its feet.",
+        ][p];
+  function due() {
+    if (replay) return "Season replay";
+    if (week > 12) return "Season complete";
+    if (week % 2) return button("resolve", "TV week · Play the shows");
+    const status = `<small>Rival · ${choices[rival()] === undefined ? "Still deciding" : "Decided"}</small>`;
+    if (action())
+      return (
+        (empty[view]
+          ? button("pass", "Nobody available · Sit out")
+          : "Road week · Pick a territory") + status
+      );
+    const own = choices[view];
+    return (
+      (own
+        ? `<small>${personName(view, own.person)} → ${rows[own.market].name}</small>`
+        : "") +
+      button(
+        "resolve",
+        choices[rival()] === undefined ? "Wait for rival" : "Reveal trips",
+      ) +
+      status
+    );
+  }
+  function recent() {
+    const visits = current.visits
+      .filter((v) => v.market === selected)
+      .slice(-3);
+    return (
+      `<p>Recent visits · ${visits.map((v) => `Week ${v.week} — ${v.person == null ? names[v.side] + " TV" : personName(v.side, v.person)} +${v.amount}`).join("<br>") || "None this season"}</p>` +
+      (action() ? button("choose", "Send a wrestler", "primary") : "")
+    );
+  }
+  function choose(all) {
+    const people = Array.from({ length: 8 }, (_, i) => i).sort(
+      (a, b) => Number(b === selected % 4) - Number(a === selected % 4),
+    );
+    open(
+      `<div class="kicker">${names[view]} · Road week</div><h2 id="place">${rows[selected].name}</h2>
+ <p>${empty[view] ? "Nobody is available this week." : "Who can win this crowd?"}</p>` +
+        people
+          .slice(0, all || empty[view] ? 8 : 3)
+          .map((p) => {
+            const why = blocked(p, empty[view]);
+            return `<button class="talent" data-do="pick${p}" ${why ? "disabled" : ""}>${portrait(view, p)}<span><strong>${personName(view, p)}</strong>${why || reason(p)}</span></button>`;
+          })
+          .join("") +
+        (empty[view]
+          ? button("pass", "Sit out this week", "primary")
+          : all
+            ? ""
+            : button("all", "See everyone", "primary")),
+    );
+  }
+  function confirmPick(p) {
+    open(`<div class="kicker">Road week · ${names[view]}</div><h2 id="place">${rows[selected].name}</h2>
+ <div class="talent">${portrait(view, p)}<strong>${personName(view, p)}</strong></div>
+ <p>${reason(p)} ${current.last[view] === selected ? "You came here last road week. A return earns less." : ""}</p>
+ <p>Your choice stays secret until both sides decide. If you meet here, the better night wins double ground. The other side takes nothing.</p>${button("lock" + p, "Lock in trip", "primary")}${button("choose", "Change wrestler")}`);
+  }
+  function lock(p) {
+    choices[view] = p === null ? null : { market: selected, person: p };
+    zoom = false;
+    list = false;
+    if (sheet.open) history.back();
+    render();
+    window.scrollTo(0, 0);
+    const chart = root.querySelector(".chart");
+    if (p !== null && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const start = rows[8 + view],
+        end = rows[selected];
+      const marker = document.createElement("span");
+      marker.className = "traveller";
+      marker.textContent = marks[view];
+      chart.append(marker);
+      const path = [start, end].map(({ x, y }) => ({
+        left: x / 3.9 + "%",
+        top: y / 5 + "%",
+      }));
+      marker.animate(path, { duration: 950, easing: "ease-in-out" }).onfinish =
+        () => marker.remove();
+    }
+  }
+  function reveal() {
+    if (week % 2 === 0 && choices[rival()] === undefined)
+      choices[rival()] = empty[rival()]
+        ? null
+        : { market: (week * 3 + view + 2) % 20, person: week % 4 };
+    result = resolve(current, choices, empty);
+    stage = 1;
+    scene();
+  }
+  function scene() {
+    clearTimeout(timer);
+    const events = result.visits.filter((v) => v.week === week);
+    const title =
+      stage === 1
+        ? week % 2
+          ? "On television"
+          : "Out on the road"
+        : stage === 2
+          ? "Clash · " + rows[events[0].market].name
+          : "Ground gained";
+    const line = events
+      .map(
+        (v) =>
+          `<div class="talent">${v.person != null ? portrait(v.side, v.person) : marks[v.side]}<span><strong>${v.person == null ? names[v.side] : personName(v.side, v.person)}</strong>${rows[v.market].name} ${stage === 3 ? "+" + v.amount : ""}</span></div>`,
+      )
+      .join("");
+    const news = result.clash
+      ? `${names[result.winner]} had the better night. The crowd picked a side and the roar carried all the way down the street. Double ground goes to the winners.`
+      : week % 2
+        ? "The cameras have gone, but both crowds are still talking about the show. Each side has made a little headway."
+        : events.length === 2
+          ? "Two towns, two packed halls. The fans stayed by the stage doors long after the lights went out. Both trips have paid off."
+          : "One side stayed home. The visitors had the crowd to themselves.";
+    if (stage === 3) {
+      gains = result.gains;
+      render();
+    }
+    open(`<div class="kicker">Week ${week}</div><h2 id="place">${title}</h2>${line}
+ ${stage === 3 ? `<p>${news}</p>${[...new Set(events.map((v) => v.market))].map((i) => `<p>${rows[i].name} · ${state(i)}</p>`).join("")}${button("next", "Continue", "primary")}` : `<p>${stage === 2 ? "One crowd. Double ground at stake." : "Both sides have decided."}</p>${button("skip", "Skip", "primary")}`}`);
+    if (stage < 3 && !document.hidden) timer = setTimeout(advance, 2000);
+  }
+  function advance() {
+    if (!root.isConnected || document.hidden) return;
+    stage = stage === 1 && result.clash ? 2 : 3;
+    scene();
+  }
+  function complete() {
+    clearTimeout(timer);
+    current = result;
+    log.push(current);
+    ({ week, gains } = current);
+    choices = [undefined, undefined];
+    empty = [false, false];
+    stage = 0;
+    render();
+  }
+
   let zoom = false,
-    week = 8,
     list = false,
     selected = -1;
   const colours = [...teams.map((t) => t.colour), "#ffbd40"];
@@ -110,7 +276,7 @@ export function mount(main, register) {
  <div class="mast"><h1>Territory War</h1><strong>Week ${week} / 12</strong></div>
  <div class="score">${teams.map((t, i) => `<div style="--team:${t.colour}">${t.mark} ${t.name} <b>${counts[i]}</b></div>`).join("")}</div>
  <div class="key">Held this season <strong>⚔ ${counts[2]} contested</strong> ${counts[3]} neutral</div>
- <div class="due">Road week · Pick a territory</div></div>
+ <div class="due">${due()}</div></div>
  <div class="surface ${zoom ? "zoom" : ""}">${list ? board() : `<div class="chart"><canvas width="${width}" height="${height}" aria-hidden="true"></canvas>${board()}</div>`}</div>
  <div class="tools">${button("list", list ? "Map view" : "List view")}${list ? "" : button("zoom", zoom ? "Zoom out" : "Zoom in")}${button("reset", "Reset view")}</div>`;
     tint();
@@ -122,7 +288,7 @@ export function mount(main, register) {
  <p>${flavour[selected]} ${r.home ? "Home of " + r.home + "." : selected === 8 || selected === 9 ? "Home of " + names[selected - 8] + "." : ""}</p>
  <table><thead><tr><th>Promotion</th><th>Ground</th><th>Awareness</th></tr></thead><tbody>
  ${teams.map((t, i) => `<tr><th>${t.mark} ${t.name}</th><td>+${gains[selected][i]}</td><td>${k[i]}/100</td></tr>`).join("")}</tbody></table>
- <p>${names[Number(k[1] > k[0])]} are better known. Only ground gained this season counts.</p>`;
+ <p>${names[Number(k[1] > k[0])]} are better known. Only ground gained this season counts.</p>${recent()}`;
   }
   function open(html) {
     sheet.innerHTML = button("close", "Close", "dismiss") + html;
@@ -134,13 +300,20 @@ export function mount(main, register) {
     sheet.querySelector("button").focus({ preventScroll: true });
   }
   function close() {
+    if (stage) complete();
     sheet.close();
+    sheet.innerHTML = "";
     selected = -1;
     tint();
   }
   sheet.oncancel = (e) => {
     e.preventDefault();
     history.back();
+  };
+  document.onvisibilitychange = () => {
+    if (!root.isConnected || !stage || stage === 3) return;
+    clearTimeout(timer);
+    if (!document.hidden) timer = setTimeout(advance, 2000);
   };
   window.addEventListener("popstate", () => {
     if (sheet.open) close();
@@ -158,6 +331,16 @@ export function mount(main, register) {
         ] - 1;
     }
     if (key === "close") return history.back();
+    if (key === "choose" || key === "all") return choose(key === "all");
+    if (String(key).startsWith("pick")) return confirmPick(+key.slice(4));
+    if (String(key).startsWith("lock")) return lock(+key.slice(4));
+    if (key === "pass") return lock(null);
+    if (key === "resolve") return reveal();
+    if (key === "skip") {
+      stage = 3;
+      return scene();
+    }
+    if (key === "next") return history.back();
     if (rows[key]) {
       selected = Number(key);
       tint();

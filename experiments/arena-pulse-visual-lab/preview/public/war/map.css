@@ -217,3 +217,53 @@ body:has(.war) {
     margin-top: 4px;
   }
 }
+.war .due small {
+  display: block;
+  font: 600 12px system-ui;
+  text-transform: none;
+}
+.war .due button {
+  background: transparent;
+  border: none;
+  padding: 0 5px;
+}
+.war .talent {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  padding: 8px;
+  font: 14px/1.4 system-ui;
+  margin: 7px 0;
+}
+.war .talent img {
+  border-radius: 5px;
+  object-fit: cover;
+  background: #070c13;
+}
+.war .talent strong {
+  display: block;
+  font-size: 17px;
+}
+.war .talent:disabled {
+  color: #b8bbc0;
+  cursor: default;
+}
+.war .primary {
+  background: #bd1d38;
+  width: 100%;
+  margin: 6px 0;
+}
+.war .traveller {
+  position: absolute;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  background: #fff;
+  color: #12171d;
+  border-radius: 50%;
+  width: 32px;
+  text-align: center;
+  font-size: 22px;
+  box-shadow: 0 0 22px white;
+}
