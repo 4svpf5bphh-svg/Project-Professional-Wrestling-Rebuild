@@ -8,14 +8,17 @@ const interview={blueprint:"SLOW_BURN_VILLAIN",beat:"Show signs of frustration",
 for(const scenario of [
  {...interview,width:320},
  {...interview,width:390,browse:true},
+ {...interview,width:390,beat:"Put them under pressure",matchIntent:"STORY"},
+ {...interview,width:390,beat:"Put them under pressure",matchIntent:"STORY",browse:true},
  {width:390,blueprint:"REDEMPTION",beat:"Do the right thing",kind:"RESCUE",
   purpose:"EARN_TRUST",actors:["riddle","rescuer"],targets:["joe"]},
  {width:390,blueprint:"FACTION_CIVIL_WAR",beat:"Seek loyalty",kind:"STABLE_INVITATION",
   purpose:"RECRUIT_ALLY",actors:["joe"],targets:["riddle"]},
 ]){
  const {width}=scenario;
- test(`${scenario.beat} opens an editable prefilled booking at ${width}px`,async({page})=>{
+ test(`${scenario.beat} opens an editable prefilled booking at ${width}px via ${"browse" in scenario?"the Blueprint picker":"the Rivalry Desk"}`,async({page})=>{
   await page.setViewportSize({width,height:844});
+  const matchIntent="matchIntent" in scenario?scenario.matchIntent:null;
   const session={worldId:"world",playerId:"booker",csrfToken:"csrf",
    overview:{world:{revision:8,name:"Genesis",year:1,week:6,phase:"OPEN",
     nextLockEpoch:Date.now()/1000+5000,serverEpoch:Date.now()/1000},
@@ -55,13 +58,13 @@ for(const scenario of [
    worldRevision:revision,day:5,venueId:"arena",showName:"Ascension",
    promotionName:"CWA",venueName:"Arena",marketName:"Home",
    bookingClass:"REGULAR",ticketStrategy:"STANDARD",championships:[],
-   programmes:[story],programmeLinks:savedSlotId?
+   programmes:[story],programmeLinks:savedSlotId&&!matchIntent?
     [{slotId:savedSlotId,programmeId:"joe-riddle"}]:[],selectedPeople:[
     {personId:"joe",name:"Samoa Joe",division:"MEN",contractId:"joe-deal",alignment:"FACE"},
     {personId:"riddle",name:"Matt Riddle",division:"MEN",contractId:"riddle-deal",alignment:"HEEL"}],
-   slots:[{slotId:"bout",kind:"MATCH",position:0,payload:match},
-    ...(saved&&savedSlotId?[{slotId:savedSlotId,kind:"SEGMENT",
-     position:1,payload:saved}]:[])]});
+   slots:[...(matchIntent?[]:[{slotId:"bout",kind:"MATCH",position:0,payload:match}]),
+    ...(saved&&savedSlotId?[{slotId:savedSlotId,kind:matchIntent?"MATCH":"SEGMENT",
+     position:matchIntent?0:1,payload:saved}]:[])]});
   await page.route("**/api/session",r=>r.fulfill({json:session}));
   await page.route("**/api/card",r=>{
    const body=r.request().postDataJSON() as Record<string,unknown>;
@@ -81,6 +84,17 @@ for(const scenario of [
    if(method==="kpWorkspace")return r.fulfill({json:{entitlements:[]}});
    if(method==="save"){
     const segments=body.segments as {slotId:string;programmeId?:string;payload:Record<string,unknown>}[];
+    if(matchIntent){
+     expect(segments).toHaveLength(0);
+     const matches=body.matches as {slotId:string;payload:Record<string,unknown>}[];
+     expect(matches).toHaveLength(1);
+     saved=matches[0]!.payload;
+     savedSlotId=matches[0]!.slotId;
+     expect(saved).toMatchObject({intent:matchIntent,participants:[joe,riddle],scriptedWinnerSide:"A"});
+     cardWriter({...body,playerId:"booker"} as unknown as SaveCardEditorInput,"PLAYER");
+     revision++;
+     return r.fulfill({json:{status:"APPLIED",revision,result:{performers:2}}});
+    }
     expect(segments).toHaveLength(1);
     saved=segments[0]!.payload;
     savedSlotId=segments[0]!.slotId;
@@ -103,13 +117,28 @@ for(const scenario of [
   const beats=page.locator(".ppw-programme-next-beats");
   await expect(beats).toBeVisible();
   expect(calls).toEqual(["programmes"]);
-  await beats.getByRole("button",{name:new RegExp(scenario.beat)}).click();
+  await beats.getByRole("button",{name:new RegExp(matchIntent&&"browse" in scenario?
+   interview.beat:scenario.beat)}).click();
   await expect(page).toHaveURL(/#\/card$/);
   const dialog=page.getByRole("dialog",{name:"Edit angle"});
   if("browse" in scenario){
    await dialog.getByRole("button",{name:"← Match or scene type"}).click();
    await dialog.getByRole("button",{name:"Browse Story Blueprints"}).click();
    await dialog.getByRole("button",{name:new RegExp(scenario.beat)}).click();
+  }
+  if(matchIntent){
+   const matchDialog=page.getByRole("dialog",{name:"Edit match"});
+   await expect(matchDialog.getByText("Samoa Joe",{exact:true}).first()).toBeVisible();
+   await expect(matchDialog.getByText("Matt Riddle",{exact:true}).first()).toBeVisible();
+   await matchDialog.getByRole("button",{name:"Next · Creative"}).click();
+   await expect(matchDialog.locator(".ppw-guide-direction-tile[aria-pressed=true]")).toHaveText(/story/i);
+   await matchDialog.locator(".ppw-winner-picker").getByRole("button",{name:/Samoa Joe/}).click();
+   await matchDialog.getByRole("button",{name:"Next · Psychology"}).click();
+   await matchDialog.getByRole("button",{name:"Complete match"}).click();
+   await page.getByRole("button",{name:/Save card|Save changes/}).click();
+   await expect(page.getByText("Show card saved")).toBeVisible();
+   expect(saved).not.toBeNull();
+   return;
   }
   const next=dialog.getByRole("button",{name:"Next · Script outcome"});
   await expect(next).toBeVisible();

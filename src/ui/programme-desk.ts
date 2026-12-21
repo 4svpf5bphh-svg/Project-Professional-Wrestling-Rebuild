@@ -8,7 +8,7 @@ import {activateWorkspaceRoot} from "./workspace-root.js";
  */
 import type {readProgrammeWorkspace,ProgrammeDirectionChoice,ProgrammePayoff} from "../db/programme-workspace.js";
 import {readProgrammeContinuity} from "../domain/programme-continuity.js";
-import {STORY_BLUEPRINTS,type BlueprintFamily} from "../domain/story-blueprints.js";
+import {BLUEPRINT_ACTS,STORY_BLUEPRINTS,type BlueprintFamily} from "../domain/story-blueprints.js";
 import {STORY_FOLLOW_UPS,storyFollowUpBrief} from "../domain/programme-story-follow-up.js";
 import {defaultProgrammeCreativeIntent,type ProgrammeCreativeIntent}
  from "../domain/programme-creative-intent.js";
@@ -488,7 +488,9 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
      suggestedBeat?suggestedBeat.pitch:"Keep the story moving with a match or an angle."));
    if(port.openPlanner&&view.canEdit){
     const go=button(scheduled?"Review booked chapter":(p.medicalHolds??[]).length?
-     "Review safe next steps":"Book next chapter",()=>port.openPlanner?.(p.programmeId));
+     "Review safe next steps":"Book next chapter",()=>port.openPlanner?.(p.programmeId,undefined,
+      !scheduled&&suggestedBeat&&savedBlueprint?{blueprintId:savedBlueprint.id,beatId:suggestedBeat.id}:undefined,
+      scheduled?{draftId:scheduled.showId,year:scheduled.year,week:scheduled.week}:undefined));
     go.dataset.ppwAction="primary";nextStep.append(go);
    }
    if(!archiveView)panel.append(nextStep);
@@ -767,68 +769,62 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
      advice.append(element("p","ppw-programme-story-cue",
       "YOUR BACKSTAGE DECISION · "+brief.next));
     }
-   // Each saved Blueprint proposes optional real booking scenes, in any
-   // order. These are not results, relationship flags or automatic turns.
    if(savedBlueprint){
     const beats=element("section","ppw-programme-next-beats");
-    beats.append(element("h4","","From your story · "+savedBlueprint.name));
+    const [minWeeks,maxWeeks]=savedBlueprint.recommendedWeeks;
+    beats.append(element("h4","",savedBlueprint.name),
+     element("p","ppw-story-beat-timing","Suggested run · "+minWeeks+"–"+maxWeeks+" weeks"));
     if(cue){
      beats.dataset.cueSignal=cue.signal.toLowerCase();
      beats.append(element("p","ppw-story-beat-cue",cue.reason));
     }
-    if(progress){
-     beats.append(element("p","ppw-story-beat-tally",
-      progress.played+" performed · "+progress.booked+" booked · "+
-      progress.available+" still to explore"));
-     if(progress.played===savedBlueprint.beats.length)
-      beats.append(element("p","ppw-story-beat-message",
-       "Every scene has happened on screen. Consider a payoff, a twist, or a new direction. The ending stays yours."));
-     else if(!(progress.played||progress.booked))beats.append(element("p","ppw-muted",
-      "Select any beat to start an editable scene. A saved draft is not a performed chapter."));
-    }else beats.append(element("p","ppw-muted",
-     "Choose any beat to begin an editable angle. Nothing is booked until you finish and save the card."));
-    const ordered=[...savedBlueprint.beats].sort((a,b)=>{
-     const rank=(id:string)=>{
-      const state=progress?.beats.find(x=>x.beatId===id)?.status;
-      if(state==="AVAILABLE"&&cue?.beatId===id)return 0;
-      return state==="AVAILABLE"?1:state==="BOOKED"?2:3;
-     };
-     return rank(a.id)-rank(b.id);
-    });
-    for(const beat of ordered){
-     const proof=progress?.beats.find(x=>x.beatId===beat.id);
-     const status=proof?.status??"AVAILABLE";
-     const isBooked=status==="BOOKED";
-     const action=button(beat.title,()=>{
-      if(isBooked)port.openPlanner?.(p.programmeId,undefined,undefined,
-       proof?.bookedAt?{draftId:proof.bookedAt.draftId,
-        year:proof.bookedAt.year,week:proof.bookedAt.week}:undefined);
-      else port.openPlanner?.(p.programmeId,undefined,
-       {blueprintId:savedBlueprint.id,beatId:beat.id});
-     },working||!view.canEdit||!port.openPlanner);
-     action.className="ppw-programme-beat-action";
-     action.dataset.beatStatus=status.toLowerCase();
-     action.dataset.beatId=beat.id;
-     const state=element("span","ppw-programme-beat-state",
-      status==="PLAYED"?"PERFORMED":
-      status==="BOOKED"?"ON THE CARD":
-      cue?.beatId===beat.id?"SUGGESTED NEXT":"AVAILABLE");
-     action.prepend(state);
-     action.append(element("small","",beat.pitch));
-     if(status==="PLAYED"&&proof?.playedWeekIndex!==null&&
-      proof?.playedWeekIndex!==undefined){
-      const year=Math.floor(proof.playedWeekIndex/52)+1;
-      const week=proof.playedWeekIndex%52+1;
-      action.append(element("small","ppw-programme-beat-proof",
-       "Performed Y"+year+" W"+week+
-       (proof.crowdResponse!==null?" · Crowd "+Math.round(proof.crowdResponse!)+"/100":"")+
-       " · You can revisit with a new scene"));
+    if(progress)beats.append(element("p","ppw-story-beat-tally",
+     progress.played+" performed · "+progress.booked+" booked · "+
+     progress.available+" still to explore"));
+    const next=cue?cue.beatId:savedBlueprint.beats[0]?.id;
+    for(const [act,label] of Object.entries(BLUEPRINT_ACTS)){
+     const actBeats=savedBlueprint.beats.filter(beat=>beat.act===act);
+     if(!actBeats.length)continue;
+     const group=element("section","ppw-programme-act");
+     group.dataset.blueprintAct=act.toLowerCase();
+     group.append(element("h5","",label));
+     if(act==="PAYOFF")group.append(element("p","ppw-story-beat-timing",
+      "Suggested finishes · "+savedBlueprint.recommendedFinales.map(kind=>
+       PROGRAMME_PAYOFFS[kind].split(" · ")[0]).join(" / ")));
+     for(const beat of actBeats){
+      const proof=progress?.beats.find(x=>x.beatId===beat.id);
+      const status=proof?.status??"AVAILABLE";
+      const isBooked=status==="BOOKED";
+      const isNext=status==="AVAILABLE"&&beat.id===next;
+      const action=button(beat.title,()=>{
+       if(isBooked)port.openPlanner?.(p.programmeId,undefined,undefined,
+        proof?.bookedAt?{draftId:proof.bookedAt.draftId,
+         year:proof.bookedAt.year,week:proof.bookedAt.week}:undefined);
+       else port.openPlanner?.(p.programmeId,undefined,
+        {blueprintId:savedBlueprint.id,beatId:beat.id});
+      },working||!view.canEdit||!port.openPlanner);
+      action.className="ppw-programme-beat-action";
+      action.dataset.beatStatus=status.toLowerCase();
+      action.dataset.beatId=beat.id;
+      if(isNext)action.dataset.beatNext="true";
+      action.prepend(element("span","ppw-programme-beat-state",
+       status==="PLAYED"?"Done":isBooked?"On the card":isNext?"Next":"To come"));
+      action.append(element("small","",beat.pitch));
+      if(status==="PLAYED"&&proof?.playedWeekIndex!=null){
+       const year=Math.floor(proof.playedWeekIndex/52)+1;
+       const week=proof.playedWeekIndex%52+1;
+       action.append(element("small","ppw-programme-beat-proof",
+        "Performed Y"+year+" W"+week+
+        (proof.crowdResponse!==null?" · Crowd "+Math.round(proof.crowdResponse)+"/100":"")));
+      }
+      if(isBooked&&proof?.bookedAt)action.append(element("small","ppw-programme-beat-proof",
+       (proof.bookedAt.submitted?"Submitted":"Draft")+" · "+proof.bookedAt.showName+
+       " · Y"+proof.bookedAt.year+" W"+proof.bookedAt.week));
+      if(!action.disabled)action.append(element("span","ppw-programme-beat-cta",
+       isBooked?"Open card":status==="PLAYED"?"Book again":"Book it"));
+      group.append(action);
      }
-     if(isBooked&&proof?.bookedAt)action.append(element("small","ppw-programme-beat-proof",
-      (proof.bookedAt.submitted?"Submitted":"Draft")+" · "+
-      proof.bookedAt.showName+" · Y"+proof.bookedAt.year+
-      " W"+proof.bookedAt.week+" · Open booked show card"));
-     beats.append(action);
+     beats.append(group);
     }
     advice.append(beats);
    }

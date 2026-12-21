@@ -133,7 +133,7 @@ The catalogue tests cover the 17 existing angle kinds and their scene options, a
 
 ### M2 — Story structure (R6–R9)
 - [x] Act-based blueprints with match beats, recommended weeks/finales; old beat ids kept; migration if beat progress needs storage.
-- [ ] Progress strip and pre-filled "Book it" per beat.
+- [x] Progress strip and pre-filled "Book it" per beat.
 - [ ] Order-aware beat bonus, shown in results.
 - [ ] Story match intent ("Settle it" / "Keep it going").
 - [ ] Segment fit score + Booking Room fit line.

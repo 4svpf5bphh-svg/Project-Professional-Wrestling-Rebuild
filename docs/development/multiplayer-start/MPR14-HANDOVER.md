@@ -7,11 +7,11 @@ Living handover for [MPR14 — Top-tier rivalry system](MPR14-RIVALRY-SYSTEM.md)
 - Branch `multiplayer-start/mpr14-rivalry-system`
 - Base `3d3fd8cd559cd993351b5639573e7effdd94b832`, the merge of PR #215 to `main`
 - Draft [PR #216](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/216) targets `main`. The published branch tip is the head SHA on the draft PR and can be verified with `git ls-remote origin refs/heads/multiplayer-start/mpr14-rivalry-system`.
-- M0 and M1 are complete. M2 act data and the Booking Room starters are implemented and verified on the local signed card path.
+- M0 and M1 are complete. M2 act data, the Rivalry Desk progress strip and both Booking Room starters are implemented and verified.
 
 ## Next step
 
-Group the existing Blueprint plan by Setup, Build, optional Twist and Payoff in `src/ui/programme-desk.ts`. Show the certified, booked and upcoming state for each act, expose the suggested duration and payoff types, and let Book it open the exact beat through the existing planner handoff. Extend the mobile journey to book a Blueprint match.
+Add order-aware Blueprint rewards in `src/db/programme-resolution-history.ts`. Use the existing certified activity and reward table, gate Payoff credit on a prior Build beat, and project the awarded beat into the existing completed-show results read. Test both award sizes, early payoff and repeat booking.
 
 ## Done
 
@@ -32,10 +32,11 @@ Group the existing Blueprint plan by Setup, Build, optional Twist and Payoff in 
 | M1 human rivalry coverage | `51bae9b16f7c7641828570b32362617b4048a480` | Human rivalry chapters share the existing six official places with AI stories. Coverage uses certified match, angle and finale facts, plus prior crowd evidence for cooling. Human creative intent is excluded. |
 | M1 segment reactions and commentary | `MPR14 M1: ground angle reactions and commentary in certified chapters` | Wire and Hot Tag share 30 rivalry lines across five reaction contexts. Ringside cites the latest certified chapter from earlier weeks through the existing completed-show query. |
 | M2 act catalogue and Booking Room starters | `MPR14 M2.1: add acts and match beats to blueprints` | All 16 blueprints retain their original three IDs and add a Build bout and a Payoff beat. The starter prefills an eligible signed pairing and leaves incomplete casts editable. The Rivalry Desk reads planned matches and certified history through its existing workspace query. |
+| M2 Rivalry Desk act strip | `MPR14 M2.2: show blueprint progress by act` | Setup, Build, Twist and Payoff display certified and booked state. Book it opens the exact editor draft. Booked beats reopen their original show. The strip includes suggested weeks and eligible payoff labels. |
 
 ## In progress
 
-M2 continues with the progress strip, order-aware credit and story-match intent. Certified payoff progress requires the matching resolved finale. The order-aware award and the Build prerequisite are the next settlement checkpoint.
+M2 continues with order-aware credit and story-match intent. Certified payoff progress requires the matching resolved finale. The order-aware award and the Build prerequisite are the next settlement checkpoint.
 
 ### AI booking and human-only options
 
@@ -100,6 +101,7 @@ Both Blueprint entry points share `startBlueprintBeatBooking`. It prefills an an
 | 2026-12-21 | M1 segment reactions and commentary | Passed | 190 passed | 3 passed | 2 Chromium at 320 and 390 px | Every context supplies six distinct lines to Wire and Hot Tag. Ringside keeps its five-read completed-show budget and excludes future and current-week chapters. |
 
 | 2026-12-21 | M2 act catalogue | Passed | 172 passed | 4 passed | 4 Chromium passed at 320 and 390 px | The signed PostgreSQL card saves and reopens all 80 beats, including 27 match beats. The workspace still uses seven reads in the budget fixture. The staged build and original Legends bundle check passed. |
+| 2026-12-21 | M2 act strip | Passed | 172 at act catalogue checkpoint | 4 at act catalogue checkpoint | 12 Chromium passed at 320 and 390 px | A Build bout was prefilled, completed and saved from both the Rivalry Desk and the in-editor Blueprint picker. The web build passed. |
 
 ## Open questions for the owner or Claude
 

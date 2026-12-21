@@ -1,6 +1,6 @@
 ## MPR14 blueprint acts — 21 December 2026
 
-The 16 existing blueprints now have Setup, Build, optional Twist and Payoff acts, recommended durations and eligible finales. All 48 existing beat IDs were retained. The shared Booking Room starter and the saved-card and certified-history projections now handle match beats. See the [MPR14 handover](multiplayer-start/MPR14-HANDOVER.md#test-results).
+The 16 existing blueprints now have Setup, Build, optional Twist and Payoff acts, recommended durations and eligible finales. All 48 existing beat IDs were retained. The shared Booking Room starter and the saved-card and certified-history projections now handle match beats. The Rivalry Desk now groups the plan by act and shows which beats have aired, are booked or can be booked next. Twelve mobile Chromium journeys passed, including a prefilled match from each entry point. See the [MPR14 handover](multiplayer-start/MPR14-HANDOVER.md#test-results).
 
 ## MPR14 rivalry system kickoff — 21 December 2026
 

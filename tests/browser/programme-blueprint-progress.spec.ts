@@ -80,7 +80,10 @@ for(const width of [320,390]){
   await expect(booked).toHaveAttribute("data-beat-status","booked");
   await expect(booked).toContainText("Draft · Ascension · Y1 W7");
   await expect(available).toHaveAttribute("data-beat-status","available");
-  await expect(available).toContainText("SUGGESTED NEXT");
+  await expect(available).toHaveAttribute("data-beat-next","true");
+  await expect(available).toContainText("Book it");
+  await expect(beats.locator("[data-blueprint-act]")).toHaveCount(4);
+  await expect(beats.locator('[data-blueprint-act="payoff"]')).toContainText("Final confrontation");
   expect(calls).toEqual(["programmes"]);
   await booked.click();
   await expect(page).toHaveURL(/#\/card$/);
