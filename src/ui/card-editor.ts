@@ -239,6 +239,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   if(Array.isArray(saved))for(const id of saved.slice(0,20))
    if(typeof id==="string"&&id.length>0&&id.length<=200)bookmarks.add(id);
  }catch{/* The current booking remains usable without device storage. */}
+ const openStyleTuning=new Set<string>();
  function toggleBookmark(id:string){
   if(bookmarks.has(id)){bookmarks.delete(id);if(!bookmarks.size)filterBookmarks=false;}
   else{
@@ -1647,7 +1648,9 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    committedMatches.reduce((n,m)=>n+afterBellMinutes(m.afterBell),0);
   const usedMinutes=airtimeEstimate.total;
   const limit=airtimeEstimate.limit;
-  const airtime=el("section","ppw-card-airtime");
+  const airtime=el("section","ppw-card-airtime ppw-card-airtime-strip");
+  const outlook=el("section","ppw-card-airtime ppw-card-outlook");
+  outlook.append(el("h3","","Running time and pacing"));
   const clock=el("div","ppw-card-airtime-heading");
   clock.append(el("span","ppw-eyebrow","Show airtime"),
    el("strong","",limit===null?usedMinutes+" min":usedMinutes+" / "+limit+" min"));
@@ -1680,13 +1683,13 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    for(const [kind,label] of [["match","Matches"],["angle","Angles"],["main","Main event"]] as const){
     const item=el("span","",label);item.dataset.kind=kind;legend.append(item);
    }
-   airtime.append(legend);
+   outlook.append(legend);
   }
-  airtime.append(el("small","",matchMinutes+" min matches · "+angleMinutes+" min angles"+
+  outlook.append(el("small","",matchMinutes+" min matches · "+angleMinutes+" min angles"+
    (limit===null?"":" · "+airtimeEstimate.remaining+" min unallocated")));
   if(view.programme){
    const programme=view.programme;
-   airtime.append(el("small","",(programme.slotMinutes===null?
+   outlook.append(el("small","",(programme.slotMinutes===null?
     "Programme expectation":programme.slotMinutes+" min TV slot · programme expectation")+
     " "+programme.targetMinutes+" min"));
   }
@@ -1726,14 +1729,16 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    const flatter=pace.matches.at(-1)?.pacingReason==="FLAT_CLOSER";
    ribbon.append(el("small","",dense?"Consider moving a lower-intensity match between the hardest bouts.":
     flatter?"Try a stronger closing pace or bring the quieter match forward.":"The running order and booked pace shape this outlook. Crowd response is uncertain."));
-   airtime.append(ribbon);
+   outlook.append(ribbon);
   }
   if(port.openGorilla&&committedMatches.length){
-   airtime.append(button("Tactical audibles",()=>port.openGorilla?.(view!.showId,()=>void load()),
+   outlook.append(button("Tactical audibles",()=>port.openGorilla?.(view!.showId,()=>void load()),
     dirty||saving||loading,"ppw-card-audibles"));
-   if(dirty)airtime.append(el("small","","Save the card to authorise tactical calls."));
+   if(dirty)outlook.append(el("small","","Save the card to authorise tactical calls."));
   }
   root.append(airtime);
+  // MPR15: the card comes first. Tools, ideas and the detailed outlook follow it.
+  const desk=el("div","ppw-booking-desk");
    const financialRail=el("section","ppw-v22-booking-financial-rail");
    const feeEstimate=forecastCardAppearanceFees(participation,roster);
    const finance=bookingFinanceBrief(view.bookingFinancials,feeEstimate,
@@ -1881,7 +1886,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
      observation:c.reason==="PROTECTED_LOSS"?"Protected finish on this card.":"Match agreement on this card.",
      market:null,next:"Review the match in Wrestler agreements."}))),saving||dirty));
   }
-  if(tools.childElementCount)root.append(tools);
+  if(tools.childElementCount)desk.append(tools);
   // 21 Dec: the Booker's Challenge lives only here, offered once per show as a
   // pop-up. Accepted challenges stay pinned; otherwise a small chip reopens it.
   if(!view.ready&&mutable()){
@@ -1893,11 +1898,11 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     note.setAttribute("aria-label","The Booker's Challenge");
     note.append(el("span","ppw-card-challenge-kicker","CHALLENGE ACCEPTED · +"+BOOKERS_CHALLENGE_BONUS+" KP"),
      el("strong","",challenge.title),el("p","",challenge.line));
-    root.append(note);
+    desk.append(note);
    }else{
     const chip=button("Booker's Challenge · +"+BOOKERS_CHALLENGE_BONUS+" KP",
      ()=>openChallengePrompt(showId,challenge,()=>render()),false,"ppw-card-challenge-chip");
-    root.append(chip);
+    desk.append(chip);
     if(shouldOfferChallenge(showId))queueMicrotask(()=>{
      if(view?.showId===showId&&chip.isConnected)openChallengePrompt(showId,challenge,()=>render());
     });
@@ -1906,8 +1911,10 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   if(delegateOpen&&port.openDelegation){
    const panel=el("section","ppw-card-creative");
    const blocked=!mutable()||view.ready||order.length>0||dirty||!!view.skeletonPlan;
-   panel.append(el("h3","",bookerName==="Your Right Hand"?"Your Right Hand books this show":bookerName+" books this show"),
-    el("p","",blocked&&!saving?"Your card is protected. Choose an empty, unconfirmed show without an outline.":
+   // A started card is the player's own: one line, not a page of disabled choices.
+   if(blocked&&!saving)panel.append(el("p","",bookerName+" can only book an empty, unconfirmed show. Your card is safe."));
+   else panel.append(el("h3","",bookerName==="Your Right Hand"?"Your Right Hand books this show":bookerName+" books this show"),
+    el("p","",
      "Pick an approach, then preview one editable card. Nothing is saved or confirmed until you decide."),
     el("strong","ppw-booker-tones-label","Approach"),
     toneChoices(blocked),
@@ -1915,7 +1922,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
      ()=>void suggestCard(),blocked),
     el("p","","For missing shows at World Lock, turn ongoing booking on or off in Staff Office."),
     button("Ongoing delegation",port.openDelegation,saving||dirty));
-   root.append(panel);
+   desk.append(panel);
   }
   // MPR11.9: Brick or Syble presents the AI card in their own voice.
   if(suggestionVisible&&dirty&&bookerNoteText){
@@ -1923,14 +1930,14 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    note.dataset.adviser=bookerNoteText.adviser;
    note.append(el("strong","",(bookerNoteText.adviser==="BRICK"?"Brick":"Syble")+"’s booking note"),
     el("p","",bookerNoteText.text));
-   root.append(note);
+   desk.append(note);
   }
-  if(suggestionVisible&&dirty)root.append(button("Discard AI draft",async()=>{
+  if(suggestionVisible&&dirty)desk.append(button("Discard AI draft",async()=>{
    if(await confirmAction("Discard this suggestion and any unsaved edits?",{
     title:"Discard AI draft?",confirm:"Discard edits",destructive:true
    }))void load();
   },saving));
-  if(!dirty&&!loading&&!saving&&expanded===null)appendRightHand(root,view.rightHand,"Booker’s notes");
+  if(!dirty&&!loading&&!saving&&expanded===null)appendRightHand(desk,view.rightHand,"Booker’s notes");
   if(mutable()&&!expanded&&view.programmes.length){
    const stories=el("section","ppw-booking-continue");
    stories.append(el("h3","","Continue a rivalry"));
@@ -1961,7 +1968,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     stories.append(next);
    }
    if(unfinished.length>2&&port.openProgrammes)stories.append(button("All rivalries",port.openProgrammes));
-   if(stories.childElementCount>1)root.append(stories);
+   if(stories.childElementCount>1)desk.append(stories);
   }
   // Match size and rules belong to the first guided screen, not a dropdown
   // taking up room above the actual running order.
@@ -2036,12 +2043,12 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
      panel.append(row);
     }
    }
-   if(!tools.isConnected)root.append(tools);
+   if(!tools.parentNode)desk.append(tools);
    if(skeletonOpen&&!skeletonBusy&&!skeletonError&&!view.slots.length&&!skeletons?.skeletons.length)
     panel.append(el("small","","Save a draft with a match to create your first private skeleton."));
    if(panel.childElementCount)tools.after(panel);
   }
-  toolbar.append(actions);root.append(toolbar);
+  toolbar.append(actions);
   const tournamentFixtures=(view.tournamentBouts??[]).filter(b=>
    ![...matches.values()].some(m=>m.tournamentId===b.tournamentId&&
     m.tournamentBoutNo===b.boutNo));
@@ -2073,7 +2080,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     },!mutable(),"ppw-card-tournament-book"));
     tournament.append(row);
    }
-   root.append(tournament);
+   desk.append(tournament);
   }
   // Blueprint scene options live in the Programme Desk, not on the show card.
   const list=el("section","ppw-card-list ppw-booking-run-sheet");
@@ -3062,7 +3069,13 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
       range.onchange=()=>setMatch(slotId,changeMatchStyle(matches.get(slotId)??m,key,Number(range.value)));
       label.append(top,range);dims.append(label);
      }
-     sheet.append(dims);
+     // The match intent already sets these. They stay available, one tap away.
+     const tune=el("details","ppw-match-style-tune") as HTMLDetailsElement;
+     tune.open=openStyleTuning.has(slotId);
+     tune.ontoggle=()=>{if(tune.open)openStyleTuning.add(slotId);else openStyleTuning.delete(slotId);};
+     tune.append(el("summary","","Fine tune the style"),
+      el("p","ppw-match-style-fineprint",m.style===undefined?"Set by your match intent. Move a slider only if you want something different.":"You have adjusted this match."),dims);
+     sheet.append(tune);
      const workload=el("p","ppw-match-style-load");
      workload.dataset.load=load.band;
      workload.append(el("strong","","Expected workload · "+nice(load.band)),
@@ -4293,7 +4306,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    // order until Complete is pressed. Modal remains mounted independently.
    if(!inProgressWizards.has(slotId))list.append(card);
   }
-  root.append(runSheet,list);
+  root.append(runSheet,list,toolbar);
   if(mutable()&&!expanded){
    const quick=el("div","ppw-draft-actions");
    const review=button("Review card",()=>{
@@ -4303,6 +4316,8 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    quick.append(button("Save draft",()=>void save(),saving||needsRevisionRefresh||!committedMatches.length||inProgressWizards.size>0||(!dirty&&view.ready)),review);
    root.append(quick);
   }
+  root.append(desk);
+  if(outlook.childElementCount)root.append(outlook);
   if(financialRail.childElementCount)root.append(financialRail);
   const foot=el("div","ppw-save");
   foot.setAttribute("role","group");

@@ -14,5 +14,6 @@ test("explicit canonical and promotion-specific alignments override Genesis defa
  assert.equal(effectiveWrestlerAlignment(20261017,"person-0001","FACE",null),"FACE");
  assert.equal(effectiveWrestlerAlignment(20261017,"person-0001","FACE","TWEENER"),"TWEENER");
  assert.equal(effectiveWrestlerAlignment(20261017,"person-0001",null,null),"HEEL");
+ assert.equal(effectiveWrestlerAlignment(20261017,"unlisted",null,null),originalDefaultWrestlerAlignment(20261017,"unlisted"));
  assert.throws(()=>originalDefaultWrestlerAlignment(Number.NaN,"p"),/Invalid original/);
 });

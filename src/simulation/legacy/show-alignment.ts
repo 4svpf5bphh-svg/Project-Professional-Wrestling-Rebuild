@@ -12,6 +12,10 @@ export interface AlignmentChange {
 export interface AlignmentMatch {
  matchId:string;position:number;aId:string;bId:string;
  aAlignment:WrestlerAlignment;bAlignment:WrestlerAlignment;
+ /** Everyone who competed, for tag and multi-person volatility. */
+ people?:readonly string[];
+ /** No two-sided contrast to judge: three or more sides, or an unknown alignment. */
+ neutral?:boolean;
 }
 export interface ArchivedAlignmentEvaluation {
  matchId:string;position:number;
@@ -31,7 +35,7 @@ export function evaluateArchivedShowAlignments(
  if(card.length<1||card.length>100||changes.length>4096||
     !Number.isSafeInteger(currentWeekIndex)||currentWeekIndex<0)
    throw new Error("Invalid alignment show scope");
- const people=new Set(card.flatMap(x=>[x.aId,x.bId]));
+ const people=new Set(card.flatMap(x=>x.people??[x.aId,x.bId]));
  const counts=new Map<string,{offscreen:number;turns:number}>();
  for(const c of changes){
    if(!people.has(c.personId)||!Number.isSafeInteger(c.weekIndex)||
@@ -61,7 +65,8 @@ export function evaluateArchivedShowAlignments(
    ids.add(m.matchId);
    let baseModifier=0;
    let baseReason:ArchivedAlignmentEvaluation["baseReason"]=null;
-   if((m.aAlignment==="FACE"&&m.bAlignment==="HEEL")||
+   if(m.neutral){/* Multi-sided or unknown: neither credit nor penalty. */}
+   else if((m.aAlignment==="FACE"&&m.bAlignment==="HEEL")||
       (m.aAlignment==="HEEL"&&m.bAlignment==="FACE")){
      baseModifier=2.2;baseReason="FACE_HEEL_CLARITY";
    }else if(m.aAlignment===m.bAlignment){
@@ -70,7 +75,7 @@ export function evaluateArchivedShowAlignments(
    }else if(m.aAlignment==="TWEENER"||m.bAlignment==="TWEENER"){
      baseModifier=0.7;baseReason="TWEENER_TENSION";
    }
-   const volatility=-Math.max(penalty(m.aId),penalty(m.bId));
+   const volatility=-Math.max(...(m.people??[m.aId,m.bId]).map(penalty))||0;
    const modifier=volatility< -0.05?
      clamp(baseModifier+volatility,-3.5,2.2):baseModifier;
    return {matchId:m.matchId,position:m.position,
@@ -87,6 +92,11 @@ export interface ArchivedAlignedShowPreview {
  matches:readonly (ArchivedAlignmentEvaluation &{
     pacingModifier:number;pacingReason:string|null;adjustedCrowdResponse:number;weight:number;
  })[];
+}
+/** One reading for a whole team: shared when partners agree, otherwise mixed. */
+export function sideAlignment(members:readonly WrestlerAlignment[]):WrestlerAlignment{
+ const first=members[0]??"TWEENER";
+ return members.every(x=>x===first)?first:"TWEENER";
 }
 /** The archived show-flow weighted aggregation with the known alignment and
  * pacing terms only; critically, it is still not an official show result.
