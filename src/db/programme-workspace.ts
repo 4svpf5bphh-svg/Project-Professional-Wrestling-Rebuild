@@ -225,7 +225,7 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
    winner_side:"A"|"B"|null;segment_kind:string|null;scene_location:string|null;
    scene_intensity:string|null;scene_visual:string|null;angle_outcome:string|null;
    turn_alignment:string|null;stable_decision:string|null;story_continued:boolean;go_home_faceoff:boolean;
-   certified_return?:boolean};
+   certified_return?:boolean;certified_reveal?:boolean};
   type Planned={programme_id:string;draft_id:string;slot_id:string;kind:"MATCH"|"SEGMENT";
    segment_kind:string|null;scene_purpose:string|null;match_intent:string|null;
    title_match:boolean;stipulation_match:boolean;story_intent:string|null;
@@ -263,7 +263,8 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
    "CASE WHEN recent.kind='SEGMENT' THEN scene.payload->>'outcome' ELSE NULL END AS angle_outcome,",
    "CASE WHEN recent.kind='SEGMENT' THEN scene.payload->>'turnTargetAlignment' ELSE NULL END AS turn_alignment,",
    "CASE WHEN recent.kind='SEGMENT' THEN scene.payload->>'stableDecision' ELSE NULL END AS stable_decision,",
-   "coalesce(recent.kind='SEGMENT' AND played.story_json ? 'certifiedReturn',false) AS certified_return",
+   "coalesce(recent.kind='SEGMENT' AND played.story_json ? 'certifiedReturn',false) AS certified_return,",
+   "coalesce(recent.kind='SEGMENT' AND played.story_json ? 'certifiedReveal',false) AS certified_reveal",
    "FROM unnest($3::text[]) AS target(programme_id)",
    "CROSS JOIN LATERAL (SELECT programme_id,show_id,slot_id,kind,",
    "week_index,crowd_response,winner_side,signature,story_continued,go_home_faceoff",
@@ -416,7 +417,8 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
       stableDecision:x.stable_decision??null,
       ...(x.story_continued?{storyContinued:true}:{}),
       ...(x.go_home_faceoff?{goHome:true}:{}),
-      ...(x.certified_return?{certifiedReturn:true}:{})})),
+      ...(x.certified_return?{certifiedReturn:true}:{}),
+      ...(x.certified_reveal?{certifiedReveal:true}:{})})),
     plannedActivity:(()=>{
      // A six-week arc often contains many more than six segments/matches.
      // Keep the genuine next premium event and the exact authored finale in

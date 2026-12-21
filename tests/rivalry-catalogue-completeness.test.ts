@@ -301,6 +301,7 @@ const featuredAngles:ReadonlySet<SegmentKind>=new Set([
 function assertPublicAngle(payload:ReturnType<typeof buildEditorSegment>,option:string){
  const story=describeAuthoredSegment(payload,names,true);
  const performed=story.outcome==="HAPPENS";
+ const mystery=payload.scene?.purpose==="MYSTERY_ATTACK";
  const [score]=evaluateAuthoredSegmentCrowd([{
   segment:payload,performers:talent,storylineHeat:55,repetitionCount:0,
  }]);
@@ -311,9 +312,10 @@ function assertPublicAngle(payload:ReturnType<typeof buildEditorSegment>,option:
   crowdResponse:score.crowdResponse,actorIds:[...story.actorIds],targetIds:[...story.targetIds],
   intent:authoredConsequenceIntents(payload)[0]?.intent,
   segmentContext:{
-   actorNames:story.actorIds.map(id=>names.get(id)!),targetNames:story.targetIds.map(id=>names.get(id)!),
+   actorNames:mystery?[]:story.actorIds.map(id=>names.get(id)!),targetNames:story.targetIds.map(id=>names.get(id)!),
    targetPresence:payload.targetPresence??(angleSequenceRoles(payload).mentioned.length?"MENTIONED":null),scene:payload.scene,
-   scriptedActions:payload.scriptedActions,videoPurpose:payload.videoPurpose??null,
+   ...(mystery?{mysteryAttack:true as const}:{}),
+   scriptedActions:mystery?undefined:payload.scriptedActions,videoPurpose:payload.videoPurpose??null,
    stableDecision:story.stableDecision??null,turnTargetAlignment:payload.turnTargetAlignment??null,
   },
  };
@@ -325,9 +327,18 @@ function assertPublicAngle(payload:ReturnType<typeof buildEditorSegment>,option:
  assert.equal(Boolean(wrestler),featured,option);
  if(wrestler){
   assert.equal(wrestler.slotId,entry.slotId,option);
-  assert.equal(wrestler.personId,story.actorIds[story.kind==="RESCUE"?1:0],option);
+  assert.equal(wrestler.personId,mystery?story.targetIds[0]:story.actorIds[story.kind==="RESCUE"?1:0],option);
   assert.equal(postShowVoiceBrief(show).wrestler?.personId,wrestler.personId,option);
   assertFanCopy(wrestler.text,option);
+ }
+ if(mystery){
+  const hiddenName=names.get(payload.actorIds[0]!)!;
+  for(const text of [entry.headline,entry.summary,recap.headline,recap.recap,wire.text,hotTag.text,
+   review.paragraphs.join(" "),direction.focus,direction.screen,wrestler?.text??"",
+   JSON.stringify(ringsideFacts(show)),JSON.stringify(postShowVoiceBrief(show))]){
+   assert.ok(!text.includes(hiddenName),`${option} leaked hidden attacker name: ${text}`);
+   assert.ok(!text.includes(payload.actorIds[0]!),`${option} leaked hidden attacker id`);
+  }
  }
 
  const row={...publicBroadcast,slot_id:story.slotId,position:story.position,kind:story.kind,
@@ -471,6 +482,63 @@ test("return scenes certify scoped absence or cleared injury, scale pop modestly
   kind:story.kind,authored_outcome:story.outcome,angle_crowd:entry.crowdResponse,story_json:story}],
   [publicBroadcast],[],names).filter(r=>r.sourceKind==="ANGLE");
  assert.ok(news.some(r=>r.key==="angle:"+show.showId+":"+story.slotId));
+});
+
+test("mystery attacks never leak the attacker and reveals pay off extra impact for meaningful people",()=>{
+ const attack:EditorSegment={...castAngle("ATTACK"),slotId:"mys-atk",
+  actors:[talent[0]!],targets:[talent[2]!],
+  scene:{...initialAngleScene("ATTACK"),location:"PARKING_LOT",purpose:"MYSTERY_ATTACK"}};
+ const postMatch:EditorSegment={...castAngle("POST_MATCH_ASSAULT"),slotId:"mys-pma",
+  actors:[talent[0]!],targets:[talent[2]!],sourceMatchSlotId:match.slotId,
+  scene:{...initialAngleScene("POST_MATCH_ASSAULT"),purpose:"MYSTERY_ATTACK"}};
+ for(const scene of [attack,postMatch]){
+  const payload=assertBookableAngle(scene,scene.slotId);
+  assert.deepEqual(buildEditorSegment(restoreEditorSegment(scene.slotId,payload)),payload);
+  const {reports}=assertPublicAngle(payload,scene.slotId);
+  const hiddenName=names.get(talent[0]!.personId)!;
+  assert.ok(reports.every(r=>!r.title.includes(hiddenName)&&!r.summary.includes(hiddenName)));
+ }
+ assert.throws(()=>buildEditorSegment({...castAngle("PROMO"),
+  scene:{...initialAngleScene("PROMO"),purpose:"MYSTERY_ATTACK"}}),/Invalid authored segment/);
+
+ const reveal:EditorSegment={...castAngle("CONFRONTATION"),slotId:"mys-rev",
+  actors:[talent[0]!],targets:[talent[2]!],
+  scene:{...initialAngleScene("CONFRONTATION"),purpose:"REVEAL_ATTACKER"}};
+ const revealPayload=assertBookableAngle(reveal,"REVEAL_ATTACKER");
+ const [noOpen]=evaluateAuthoredSegmentCrowd([{
+  segment:revealPayload,performers:talent,storylineHeat:55,repetitionCount:0,
+  mysteryContext:{currentWeekIndex:4,openAttacks:[]},
+ }]);
+ assert.equal(noOpen?.certifiedReveal,undefined);
+
+ const [plainReveal]=evaluateAuthoredSegmentCrowd([{
+  segment:revealPayload,performers:talent.map(p=>({...p,popularity:65})),storylineHeat:55,repetitionCount:0,
+  mysteryContext:{currentWeekIndex:2,openAttacks:[{
+   attackShowId:"s1",attackSlotId:"mys-atk",attackWeekIndex:1,
+   attackerPersonId:talent[0]!.personId,victimPersonId:talent[2]!.personId,programmeId:null,
+   sharedAllyOrStable:false,workingFamiliarity:10,workingAffinity:0,sameActiveRivalry:false,attackerIsChampion:false,
+  }]},
+ }]);
+ assert.ok(plainReveal?.certifiedReveal);
+ assert.equal(plainReveal.certifiedReveal.meaningful,false);
+ assert.equal(plainReveal.certifiedReveal.pop,3);
+
+ const [allyReveal]=evaluateAuthoredSegmentCrowd([{
+  segment:revealPayload,performers:talent,storylineHeat:60,repetitionCount:0,
+  mysteryContext:{currentWeekIndex:4,openAttacks:[{
+   attackShowId:"s1",attackSlotId:"mys-atk",attackWeekIndex:1,
+   attackerPersonId:talent[0]!.personId,victimPersonId:talent[2]!.personId,programmeId:"p1",
+   sharedAllyOrStable:true,workingFamiliarity:50,workingAffinity:20,sameActiveRivalry:true,attackerIsChampion:false,
+  }]},
+ }]);
+ assert.ok(allyReveal?.certifiedReveal);
+ assert.equal(allyReveal.certifiedReveal.meaningful,true);
+ assert.equal(allyReveal.certifiedReveal.meaningfulReason,"ALLY_OR_STABLEMATE");
+ assert.ok(allyReveal.certifiedReveal.pop>plainReveal.certifiedReveal.pop);
+ assert.ok(allyReveal.certifiedReveal.rivalryImpactBonus>plainReveal.certifiedReveal.rivalryImpactBonus);
+ const story=describeAuthoredSegment(revealPayload,names,true,null,allyReveal.certifiedReveal);
+ assert.match(story.headline,/revealed as the mystery attacker/);
+ assert.match(story.summary,/trusted ally/);
 });
 
 test("Booking Room options cover the segment catalogue exactly once",()=>{

@@ -165,21 +165,32 @@ export function projectHotTagShowWrestlerPosts(show:CompletedShowView):HotTagWre
   if(e.type!=="SEGMENT"||e.outcome!=="HAPPENS")continue;
   const purpose=e.segmentContext?.scene?.purpose;
   const returned=e.segmentContext?.certifiedReturn;
-  const kind=returned?"SURPRISE_RETURN":isHandshakePurpose(purpose)?purpose:e.segmentKind??"";
-  const priority:Record<string,number>={TURN:100,SURPRISE_RETURN:94,STABLE_EXIT:93,
+  const revealed=e.segmentContext?.certifiedReveal;
+  const mystery=Boolean(e.segmentContext?.mysteryAttack);
+  const kind=revealed?"REVEAL_ATTACKER":mystery?"MYSTERY_ATTACK":
+   returned?"SURPRISE_RETURN":isHandshakePurpose(purpose)?purpose:e.segmentKind??"";
+  const priority:Record<string,number>={TURN:100,REVEAL_ATTACKER:96,SURPRISE_RETURN:94,MYSTERY_ATTACK:93,STABLE_EXIT:93,
    RESPECT_HANDSHAKE:80,REFUSED_HANDSHAKE:91,
    POST_MATCH_ASSAULT:92,ATTACK:90,CHALLENGE:86,RESCUE:83,
    CONFRONTATION:75,DEBUT:70,STABLE_INVITATION:67};
   if(!(kind in priority))continue;
+  // On a mystery attack the attacker stays hidden: the victim speaks out instead.
   const speakerIndex=returned?Math.max(0,e.actorIds.indexOf(returned.personId)):kind==="RESCUE"?1:0;
-  const personId=returned?.personId??e.actorIds[speakerIndex];
-  const actorName=returned?.personName??e.segmentContext?.actorNames[speakerIndex];
+  const personId=mystery?e.targetIds[0]:revealed?.attackerId??returned?.personId??e.actorIds[speakerIndex];
+  const actorName=mystery?e.segmentContext?.targetNames[0]:
+   revealed?.attackerName??returned?.personName??e.segmentContext?.actorNames[speakerIndex];
   if(!validId(personId)||!validName(actorName))continue;
   const alias=e.performerIdentities?.find(p=>p.personId===personId)?.ringName;
   const name=validName(alias)?alias:actorName;
   const target=e.segmentContext?.targetNames[0];
   const who=validName(target)?target.trim():"";
   const lines:Record<string,string[]>={
+   MYSTERY_ATTACK:["Hide behind a mask if you want. I'm going to find out who you are.",
+    "Whoever jumped me in the dark can step into the light next week.",
+    "Coward's move. When I find out who did it, nobody's saving you."],
+   REVEAL_ATTACKER:["You wanted to know who was behind it? Now you know.",
+    "No more masks. I did it, and I'd do it again.",
+    "Everybody spent weeks guessing. It was me the whole time."],
    SURPRISE_RETURN:["I told you I wasn't done here. Good to be back.",
     "Long time waiting for that noise. Worth every week.",
     "Missed me? Doesn't matter. I'm back."],

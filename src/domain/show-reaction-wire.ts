@@ -72,7 +72,8 @@ const angleRivalryReactions={
  ]},
 } as const;
 function angleRivalryReaction(entry:ShowResultEntry){
- if(entry.segmentContext?.certifiedReturn)return angleRivalryReactions.shock;
+ if(entry.segmentContext?.certifiedReturn||entry.segmentContext?.mysteryAttack||entry.segmentContext?.certifiedReveal)
+  return angleRivalryReactions.shock;
  if(entry.segmentContext?.scene?.purpose==="REFUSED_HANDSHAKE")return angleRivalryReactions.sympathy;
  if(entry.segmentContext?.scene?.purpose==="RESPECT_HANDSHAKE")return angleRivalryReactions.payoff;
  const chapter=entry.programmeChapters?.[0];

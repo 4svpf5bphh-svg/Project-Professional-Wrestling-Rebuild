@@ -1,4 +1,4 @@
-import {isHandshakePurpose,needsSourceBout} from "../domain/angle-scene.js";
+import {isHandshakePurpose,isMysteryAttackPurpose,isRevealAttackerPurpose,needsSourceBout} from "../domain/angle-scene.js";
 /** Readable preflight for the booker's working card.
  * It is not the authoritative save/World Lock check, which runs on the server.
  */
@@ -67,6 +67,12 @@ export function angleCastingReadiness(angle:EditorSegment):SlotReadiness{
  if(isHandshakePurpose(angle.scene?.purpose)&&(actors!==1||targets!==1))
   return {complete:false,label:"CHOOSE OPPONENTS",
    hint:"Choose one wrestler from each side of the earlier match."};
+ if(isMysteryAttackPurpose(angle.scene?.purpose)&&(actors!==1||targets<1))
+  return {complete:false,label:"CHOOSE ATTACKER",
+   hint:"Choose one hidden attacker and at least one target."};
+ if(isRevealAttackerPurpose(angle.scene?.purpose)&&actors!==1)
+  return {complete:false,label:"CHOOSE ATTACKER",
+   hint:"Choose the one wrestler being revealed as the mystery attacker."};
  if(["STABLE_INVITATION","STABLE_EXIT","STABLE_RECONCILIATION"].includes(angle.kind)
   &&!angle.stableId)return {complete:false,label:"CHOOSE FACTION",
   hint:"Select the faction involved in this story."};

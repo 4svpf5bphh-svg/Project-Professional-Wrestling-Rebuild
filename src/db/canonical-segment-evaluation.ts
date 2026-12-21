@@ -12,7 +12,8 @@ import {validateAuthoredSegments,type AuthoredSegment}
  from "../simulation/legacy/show-segments.js";
 import {buildBookedSegmentPayload} from "../domain/segment-booking.js";
 import type {SegmentCreativeBeat} from "../domain/segment-creative-beats.js";
-import {isReturnPurpose,returnCandidateIds,type AngleScene} from "../domain/angle-scene.js";
+import {isReturnPurpose,isRevealAttackerPurpose,returnCandidateIds,type AngleScene} from "../domain/angle-scene.js";
+import type {OpenMysteryAttackContext} from "../domain/segment-mystery.js";
 import type {ReturnMedicalRecord} from "../domain/segment-return.js";
 import type {SpecialMomentSku} from "../domain/special-moments.js";
 import {validatePostMatchLinks} from "../domain/post-match-links.js";
@@ -133,11 +134,14 @@ export async function readCanonicalSegmentContextsInTransaction(
   const currentWeekIndex=(scope.year-1)*52+scope.week-1;
   const returnIds=[...new Set(segments.filter(s=>isReturnPurpose(s.scene?.purpose))
    .flatMap(s=>returnCandidateIds(s.kind,s.actorIds)))];
+  const revealIds=[...new Set(segments.filter(s=>isRevealAttackerPurpose(s.scene?.purpose))
+   .flatMap(s=>s.actorIds))];
   const people=await tx.query<{person_id:string;name:string;popularity:number|null;
    presentation:number|null;momentum:number|null;recognition:number|null;alignment:string|null;
    overness:number|null;gimmick_reception:number|null;local_following:number;
    primary_style:string|null;character_manager:CharacterManagerContext|null;
-   last_appeared_week_index:number|null;medical_absence:ReturnMedicalRecord|null}>(`
+   last_appeared_week_index:number|null;medical_absence:ReturnMedicalRecord|null;
+   open_mystery_attacks:OpenMysteryAttackContext[]|null}>(`
    SELECT p.person_id,p.name,p.popularity,p.presentation,p.momentum,p.recognition,
     coalesce(a.alignment,p.default_alignment) AS alignment,
     identity.persona->>'primaryStyle' AS primary_style,
@@ -169,7 +173,40 @@ export async function readCanonicalSegmentContextsInTransaction(
     ) END AS last_appeared_week_index,
     CASE WHEN p.person_id=ANY($5::text[]) AND med.person_id IS NOT NULL THEN jsonb_build_object(
      'injuredWeekIndex',med.injured_week_index,'clearedWeekIndex',med.cleared_week_index,
-     'weeksOut',med.weeks_out,'severity',med.severity,'status',med.status) END AS medical_absence
+     'weeksOut',med.weeks_out,'severity',med.severity,'status',med.status) END AS medical_absence,
+    CASE WHEN p.person_id=ANY($6::text[]) THEN (
+     SELECT coalesce(jsonb_agg(jsonb_build_object(
+      'attackShowId',ma.attack_show_id,'attackSlotId',ma.attack_slot_id,
+      'attackWeekIndex',ma.attack_week_index,'attackerPersonId',ma.attacker_person_id,
+      'victimPersonId',ma.victim_person_id,'programmeId',ma.programme_id,
+      'sharedAllyOrStable',(
+       EXISTS(SELECT 1 FROM ppw_tag_team_members tm1
+        JOIN ppw_tag_team_members tm2 ON tm2.world_id=tm1.world_id AND tm2.team_id=tm1.team_id
+        WHERE tm1.world_id=$1 AND tm1.person_id=ma.attacker_person_id AND tm2.person_id=ma.victim_person_id)
+       OR EXISTS(SELECT 1 FROM ppw_stable_memberships sm1
+        JOIN ppw_stable_memberships sm2 ON sm2.world_id=sm1.world_id AND sm2.promotion_id=sm1.promotion_id
+         AND sm2.stable_id=sm1.stable_id
+        WHERE sm1.world_id=$1 AND sm1.promotion_id=$3
+         AND sm1.person_id=ma.attacker_person_id AND sm2.person_id=ma.victim_person_id)
+      ),
+      'workingFamiliarity',coalesce((SELECT rel.familiarity FROM ppw_wrestler_relationships rel
+       WHERE rel.world_id=$1 AND rel.person_a_id=least(ma.attacker_person_id,ma.victim_person_id)
+        AND rel.person_b_id=greatest(ma.attacker_person_id,ma.victim_person_id)),0),
+      'workingAffinity',coalesce((SELECT rel.affinity FROM ppw_wrestler_relationships rel
+       WHERE rel.world_id=$1 AND rel.person_a_id=least(ma.attacker_person_id,ma.victim_person_id)
+        AND rel.person_b_id=greatest(ma.attacker_person_id,ma.victim_person_id)),0),
+      'sameActiveRivalry',EXISTS(SELECT 1 FROM ppw_programmes pr
+       JOIN ppw_programme_participants pp1 ON (pp1.world_id,pp1.promotion_id,pp1.programme_id)=(pr.world_id,pr.promotion_id,pr.programme_id)
+       JOIN ppw_programme_participants pp2 ON (pp2.world_id,pp2.promotion_id,pp2.programme_id)=(pr.world_id,pr.promotion_id,pr.programme_id)
+       WHERE pr.world_id=$1 AND pr.promotion_id=$3 AND pr.status='ACTIVE'
+        AND pp1.person_id=ma.attacker_person_id AND pp2.person_id=ma.victim_person_id),
+      'attackerIsChampion',EXISTS(SELECT 1 FROM ppw_championship_reigns cr
+       WHERE cr.world_id=$1 AND cr.promotion_id=$3 AND cr.status='ACTIVE' AND cr.person_id=ma.attacker_person_id)
+     ) ORDER BY ma.attack_week_index DESC,ma.attack_show_id),'[]'::jsonb)
+     FROM ppw_rivalry_mystery_attacks ma
+     WHERE ma.world_id=$1 AND ma.promotion_id=$3 AND ma.attacker_person_id=p.person_id
+      AND ma.revealed_show_id IS NULL AND ma.attack_week_index<=$4
+    ) END AS open_mystery_attacks
    FROM ppw_people p LEFT JOIN ppw_promotion_wrestler_alignments a
     ON (a.world_id,a.promotion_id,a.person_id)=(p.world_id,$3,p.person_id)
     AND a.wrestler_approved AND a.approval_receipt_id IS NOT NULL
@@ -189,7 +226,7 @@ export async function readCanonicalSegmentContextsInTransaction(
    LEFT JOIN ppw_wrestler_relationships working ON (working.world_id,working.person_a_id,working.person_b_id)
     =(p.world_id,least(p.person_id,guide.person_id),greatest(p.person_id,guide.person_id))
    WHERE p.world_id=$1 AND p.person_id=ANY($2::text[])`,
-   [scope.worldId,[...allIds],scope.promotionId,currentWeekIndex,returnIds]);
+   [scope.worldId,[...allIds],scope.promotionId,currentWeekIndex,returnIds,revealIds]);
   if(people.length!==allIds.size)throw new Error("Missing canonical segment performer");
   const byId=new Map(people.map(p=>[p.person_id,p]));
   return segments.map(segment=>({
@@ -202,6 +239,10 @@ export async function readCanonicalSegmentContextsInTransaction(
      return {personId:id,lastAppearedWeekIndex:row.last_appeared_week_index,
       medicalAbsence:row.medical_absence};
     }),
+   }}:{}),
+   ...(isRevealAttackerPurpose(segment.scene?.purpose)?{mysteryContext:{
+    currentWeekIndex,
+    openAttacks:segment.actorIds.flatMap(id=>byId.get(id)?.open_mystery_attacks??[]),
    }}:{}),
    characterManagers:[...segment.actorIds,...segment.targetIds].flatMap(id=>{
     const guide=byId.get(id)!.character_manager;

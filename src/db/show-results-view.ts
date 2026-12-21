@@ -29,7 +29,7 @@ import {certifiedTeamNames,describeMatchFinish} from "../domain/show-match-story
 import {projectBroadcastIdentities,broadcastNameplate,type BroadcastIdentity}
  from "../domain/show-broadcast-personas.js";
 import type {SegmentConsequenceIntent} from "../domain/segment-consequences.js";
-import {isAngleScene,type AngleScene} from "../domain/angle-scene.js";
+import {isAngleScene,isMysteryAttackPurpose,type AngleScene} from "../domain/angle-scene.js";
 import {angleSequenceRoles,isAuthoredAngleSequence,type AuthoredAngleAction} from "../domain/angle-sequence.js";
 import {describeAuthoredSegment} from "../domain/segment-results.js";
 import type {AudienceResponse} from "../domain/audience-reaction.js";
@@ -61,6 +61,10 @@ export interface CompletedAngleContext{
  scene?:AngleScene|null;
  /** Certified return facts when the returning performer qualified from history or cleared injury. */
  certifiedReturn?:import("../domain/segment-return.js").CertifiedSegmentReturn&{personName:string};
+ /** True when this segment aired with a hidden attacker whose identity must stay private. */
+ mysteryAttack?:true;
+ /** Certified mystery attacker reveal facts when an open mystery attack was exposed. */
+ certifiedReveal?:import("../domain/segment-mystery.js").CertifiedMysteryReveal&{attackerName:string;victimName:string};
  /** The validated filmed sequence, not a speculative post-show narrative. */
  scriptedActions?:readonly AuthoredAngleAction[];
 }
@@ -581,28 +585,35 @@ export async function readCompletedShowView(
      ...(angle.targetPresence==="ON_SCREEN"||angle.targetPresence==="MENTIONED"?
       {targetPresence:angle.targetPresence as "ON_SCREEN"|"MENTIONED"}:{})
    };
-   const actorIds=story?.actorIds??cast.actorIds;
+   const parsedScene=angle.scene===undefined?null:isAngleScene(angle.scene,segment.kind)?angle.scene:null;
+   const mystery=isMysteryAttackPurpose(parsedScene?.purpose);
+   const rawActorIds=cast.actorIds;
+   const actorIds=mystery?[]:(story?.actorIds??cast.actorIds);
    const targetIds=story?.targetIds??cast.targetIds;
-   const actorNames=actorIds.map(name),targetNames=targetIds.map(name);
+   const actorNames=mystery?[]:actorIds.map(name),targetNames=targetIds.map(name);
    if(angle.scriptedActions!==undefined&&
     !isAuthoredAngleSequence(angle.scriptedActions,cast))
     throw new Error("Invalid certified scripted angle");
-   const scriptedActions=angle.scriptedActions as AuthoredAngleAction[]|undefined;
+   const scriptedActions=mystery?undefined:angle.scriptedActions as AuthoredAngleAction[]|undefined;
    const certifiedReturn=segment.certifiedReturn??story?.certifiedReturn??null;
+   const certifiedReveal=segment.certifiedReveal??story?.certifiedReveal??null;
    let editorial:Pick<ShowResultEntry,"headline"|"summary">|undefined;
    try{
     if(angle.kind===segment.kind)editorial=describeAuthoredSegment({
-     ...angle,...cast,actorIds,targetIds,slotId:segment.slotId,position:segment.position,
+     ...angle,...cast,actorIds:rawActorIds,targetIds,slotId:segment.slotId,position:segment.position,
      outcome:segment.outcome,
     } as import("../simulation/legacy/show-segments.js").AuthoredSegment,
-    new Map([...actorIds,...targetIds].map(id=>[id,name(id)])),true,certifiedReturn);
+    new Map([...rawActorIds,...targetIds].map(id=>[id,name(id)])),true,certifiedReturn,certifiedReveal);
    }catch{/* Migrated result rows can predate the current locked-card format. */}
    const segmentContext:CompletedAngleContext={
     actorNames,targetNames,
     ...(scriptedActions?.length?{scriptedActions:scriptedActions.map(x=>({...x}))}:{}),
     targetPresence:cast.targetPresence??(angleSequenceRoles(cast).mentioned.length?"MENTIONED":null),
-    scene:angle.scene===undefined?null:isAngleScene(angle.scene,segment.kind)?angle.scene:null,
+    scene:parsedScene,
+    ...(mystery?{mysteryAttack:true as const}:{}),
     ...(certifiedReturn?{certifiedReturn:{...certifiedReturn,personName:name(certifiedReturn.personId)}}:{}),
+    ...(certifiedReveal?{certifiedReveal:{...certifiedReveal,
+     attackerName:name(certifiedReveal.attackerId),victimName:name(certifiedReveal.victimId)}}:{}),
     videoPurpose:typeof angle.videoPurpose==="string"?angle.videoPurpose:null,
     stableDecision:decision==="ACCEPTED"||decision==="REJECTED"?decision:null,
     turnTargetAlignment:typeof angle.turnTargetAlignment==="string"?
@@ -613,7 +624,7 @@ export async function readCompletedShowView(
      typeof angle.creativeBeat.presentation==="string"?
       angle.creativeBeat.presentation:null,
    };
-   const managerId=segment.managerSupport?.managerId;
+   const managerId=mystery?undefined:segment.managerSupport?.managerId;
    const managerName=managerId?names.get(managerId):undefined;
    entries.push({slotId:segment.slotId,position:segment.position,type:"SEGMENT",
     ...(managerId&&managerName?{ringsideManager:{personId:managerId,name:name(managerId)}}:{}),
@@ -624,13 +635,13 @@ export async function readCompletedShowView(
     ...(typeof segmentMinutes==="number"&&segment.outcome==="HAPPENS"?{segmentMinutes}:{}),
     crowdResponse:segment.crowdResponse,outcome:segment.outcome,
     ...(segment.audienceReaction?{audienceReaction:segment.audienceReaction}:{}),
-    ...(segment.managerSupport?{managerSupport:segment.managerSupport}:{}),
+    ...(!mystery&&segment.managerSupport?{managerSupport:segment.managerSupport}:{}),
     ...(segment.ratingStars!==undefined?
      {segmentRatingStars:segment.ratingStars}:{}),
     actorIds:[...actorIds],targetIds:[...targetIds],
     intent:story?.intent??null,segmentKind:segment.kind,segmentContext,
     programmeChapters:programmesBySlot.get(segment.slotId)??[],
-    performerIdentities:personaFor(story?[
+    performerIdentities:personaFor(mystery?[...targetIds]:story?[
      ...story.actorIds,...story.targetIds]:readCardParticipants(slot.payload)
       .map(x=>x.personId))});
   }

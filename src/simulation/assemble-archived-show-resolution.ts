@@ -121,7 +121,8 @@ export function assembleArchivedShowResolution(
   ...scoredSegments.map((result,index):CrowdBeat=>{
    const {segment,performers,storylineHeat,earnedFinale,repetitionCount}=segments[index]!;
    const payoff=earnedFinale&&result.crowdResponse>=67&&result.ratingStars>=3?2.5:0;
-   const onScreen=new Set(onScreenSegmentPeople(segment));
+   const mystery=segment.scene?.purpose==="MYSTERY_ATTACK";
+   const onScreen=new Set(mystery?segment.targetIds:onScreenSegmentPeople(segment));
    const talent=result.outcome==="HAPPENS"?performers.filter(p=>onScreen.has(p.personId)).map(p=>({
     id:p.personId,popularity:p.popularity,recognition:p.recognition??p.popularity,
     stage:null,alignment:p.alignment??null,gimmickReception:p.gimmickReception,
@@ -131,7 +132,7 @@ export function assembleArchivedShowResolution(
     spectacle:["ATTACK","POST_MATCH_ASSAULT","INTERFERENCE"].includes(segment.kind)?72:32,
     story:result.outcome==="HAPPENS"?75:35,strength:50,heat:storylineHeat,
     execution:result.ratingStars*20,repetition:repetitionCount*9,talent,
-    progressed:(segment.kind==="TURN"||Boolean(result.certifiedReturn))&&result.outcome==="HAPPENS"};
+    progressed:(segment.kind==="TURN"||Boolean(result.certifiedReturn)||Boolean(result.certifiedReveal)||mystery)&&result.outcome==="HAPPENS"};
   }),
  ]).map(r=>[r.position,r]):[]);
  const ids=new Set<string>(),positions=new Set<number>();
@@ -169,7 +170,8 @@ export function assembleArchivedShowResolution(
    kind:kinds.get(s.slotId)!,outcome:s.outcome,
    crowdResponse:s.crowdResponse,ratingStars:s.ratingStars,
    ...(s.managerSupport?{managerSupport:s.managerSupport}:{}),
-   ...(s.certifiedReturn?{certifiedReturn:s.certifiedReturn}:{})})),
+   ...(s.certifiedReturn?{certifiedReturn:s.certifiedReturn}:{}),
+   ...(s.certifiedReveal?{certifiedReveal:s.certifiedReveal}:{})})),
  });
  const rateMatch=(index:number,actualMinutes:number)=>{
   const match=projection.projections[index]!;

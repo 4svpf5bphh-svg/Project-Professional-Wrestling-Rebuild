@@ -232,6 +232,12 @@ function renderCertifiedEntry(entry:ShowResultEntry,show:CompletedShowView,cinem
    returned.personName+" returned after recovering from injury":
    returned.personName+" returned after "+returned.weeksAway+" weeks away"));
  }
+ if(entry.segmentContext?.mysteryAttack&&entry.outcome==="HAPPENS")
+  notes.append(node("p","ppw-ringside-audience-note","Identity unknown — attacker remained hidden"));
+ if(entry.segmentContext?.certifiedReveal){
+  const reveal=entry.segmentContext.certifiedReveal;
+  notes.append(node("p","ppw-ringside-audience-note",reveal.attackerName+" revealed as the mystery attacker"));
+ }
  const payoff=entry.programmeChapters?.map(certifiedPayoffLine).find(Boolean);
  if(payoff)append(notes,node("p","ppw-ringside-audience-note",payoff));
  if(entry.audienceReaction){

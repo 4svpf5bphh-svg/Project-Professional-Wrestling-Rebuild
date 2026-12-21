@@ -280,3 +280,127 @@ test("return scenes certify scoped absence and cleared injury, respect medical h
   }).finally(()=>db.close());
  }
 });
+
+test("mystery attacks stay private across Results, Ringside, News and Wire until a certified reveal pays off",{
+ skip:!url?"No disposable PostgreSQL":false,
+},async()=>{
+ const key=randomUUID(),db=postgresPool(url!,3),playerId="mystery-owner-"+key;
+ const worldId="mpr14-mystery-"+key,promotionId="local";
+ const people=[
+  {personId:"ally",contractId:"c-ally",name:"Marcus Vance"},
+  {personId:"victim",contractId:"c-victim",name:"Elena Cruz"},
+  {personId:"other",contractId:"c-other",name:"Owen Shaw"},
+ ] as const;
+ const [ally,victim,other]=people;
+ try{
+  await withWorldTransaction(db.pool,async tx=>{
+   await createWorld(tx,{id:worldId,name:"Mystery Test",seed:142,rulesetVersion:"test"});
+   await addPromotion(tx,worldId,{id:promotionId,name:"Mystery Wrestling",tier:"LOCAL"});
+   await tx.query("INSERT INTO ppw_players(player_id) VALUES($1)",[playerId]);
+   await tx.query("INSERT INTO ppw_memberships(world_id,player_id,status) VALUES($1,$2,'ACTIVE')",[worldId,playerId]);
+   await tx.query("INSERT INTO ppw_promotion_controls(world_id,promotion_id,player_id) VALUES($1,$2,$3)",
+    [worldId,promotionId,playerId]);
+   await tx.query("INSERT INTO ppw_venues(world_id,venue_id,name) VALUES($1,'hall','Mystery Hall')",[worldId]);
+   for(const p of people){
+    await tx.query(`INSERT INTO ppw_people(world_id,person_id,name,booking_division,
+     in_ring_quality,match_craft,presentation,stamina,safety,fatigue,wear,popularity,recognition,momentum,default_alignment)
+     VALUES($1,$2,$3,'MEN',78,80,75,88,96,5,5,68,70,70,'FACE')`,[worldId,p.personId,p.name]);
+    await tx.query(`INSERT INTO ppw_contracts(world_id,contract_id,person_id,promotion_id,
+     family,status,expires_week_index) VALUES($1,$2,$3,$4,'EXCLUSIVE','SIGNED',52)`,
+     [worldId,p.contractId,p.personId,promotionId]);
+   }
+   // Make ally and victim active tag partners so the reveal earns the meaningful ally bonus.
+   await tx.query(`INSERT INTO ppw_tag_teams(world_id,team_id,name,status,formed_week_index)
+    VALUES($1,'partners','The Pact','ACTIVE',0)`,[worldId]);
+   await tx.query(`INSERT INTO ppw_tag_team_members(world_id,team_id,person_id,active)
+    VALUES($1,'partners',$2,true),($1,'partners',$3,true)`,[worldId,ally.personId,victim.personId]);
+   await tx.query(`INSERT INTO ppw_booking_drafts(world_id,draft_id,promotion_id,year,week,status,show_day,venue_id,show_name,event_importance)
+    VALUES($1,'show-w1',$2,1,1,'DRAFT',3,'hall','Shadow Night',65),
+          ($1,'show-w3',$2,1,3,'DRAFT',3,'hall','Unmasked Night',65)`,[worldId,promotionId]);
+  });
+  const context={pool:db.pool,actor:{playerId}};
+  const bout1=assignPerformer(assignPerformer(newEditorMatch("m1","SINGLES"),0,0,
+   {personId:victim.personId,contractId:victim.contractId}),1,0,
+   {personId:other.personId,contractId:other.contractId});
+  let mysteryAttack=newEditorSegment("mys-1","ATTACK");
+  mysteryAttack=addSegmentPerson(addSegmentPerson(mysteryAttack,"actors",{personId:ally.personId,contractId:ally.contractId}),
+   "targets",{personId:victim.personId,contractId:victim.contractId});
+  mysteryAttack.scene={...mysteryAttack.scene!,location:"PARKING_LOT",purpose:"MYSTERY_ATTACK"};
+  const saved1=await saveCardEditorAsActor(context,{worldId,promotionId,showId:"show-w1",
+   requestId:"book-mystery",expectedRevision:0,
+   matches:[{slotId:bout1.slotId,payload:buildBookedMatch(bout1)}],
+   segments:[{slotId:mysteryAttack.slotId,payload:buildEditorSegment(mysteryAttack)}],
+   runningOrder:[bout1.slotId,mysteryAttack.slotId]});
+  assert.equal(saved1.status,"APPLIED");
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query("UPDATE ppw_booking_drafts SET status='SUBMITTED' WHERE world_id=$1 AND draft_id='show-w1'",[worldId]);
+   await tx.query("UPDATE ppw_worlds SET phase='RESOLVING',injury_rate_multiplier=0 WHERE world_id=$1",[worldId]);
+   await tx.query(`INSERT INTO ppw_week_resource_clearances(world_id,year,week,eligible_promotions,inspected_slots,command_request_id)
+    VALUES($1,1,1,1,2,'mys-w1')`,[worldId]);
+  });
+  assert.equal(await resolveCanonicalShow(db.pool,{worldId,promotionId,showId:"show-w1",year:1,week:1,resolutionId:"mys-w1"}),"RECORDED");
+  const view1=await readCompletedShowView(db.pool,{worldId,promotionId,showId:"show-w1",playerId});
+  const atkEntry=view1.entries.find(e=>e.slotId==="mys-1")!;
+  assert.equal(atkEntry.segmentContext?.mysteryAttack,true);
+  assert.deepEqual(atkEntry.actorIds,[]);
+  assert.deepEqual(atkEntry.segmentContext?.actorNames,[]);
+  assert.ok(!JSON.stringify(atkEntry).includes(ally.name));
+  assert.ok(!JSON.stringify(atkEntry).includes(ally.personId));
+  const broadcast1=buildVerifiedRingsideFallback(view1);
+  assert.ok(!JSON.stringify(broadcast1).includes(ally.name));
+  const [openRow]=await withWorldTransaction(db.pool,tx=>tx.query<{attacker_person_id:string;revealed_show_id:string|null}>(
+   "SELECT attacker_person_id,revealed_show_id FROM ppw_rivalry_mystery_attacks WHERE world_id=$1",[worldId]));
+  assert.equal(openRow?.attacker_person_id,ally.personId);
+  assert.equal(openRow?.revealed_show_id,null);
+
+  // Advance to Week 3 and book the reveal.
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query("UPDATE ppw_worlds SET phase='OPEN',year=1,week=3,revision=revision+1 WHERE world_id=$1",[worldId]);
+  });
+  const [{revision}]=await withWorldTransaction(db.pool,tx=>tx.query<{revision:number}>(
+   "SELECT revision FROM ppw_worlds WHERE world_id=$1",[worldId]));
+  const bout3=assignPerformer(assignPerformer(newEditorMatch("m3","SINGLES"),0,0,
+   {personId:victim.personId,contractId:victim.contractId}),1,0,
+   {personId:other.personId,contractId:other.contractId});
+  let reveal=newEditorSegment("rev-3","CONFRONTATION");
+  reveal=addSegmentPerson(addSegmentPerson(reveal,"actors",{personId:ally.personId,contractId:ally.contractId}),
+   "targets",{personId:victim.personId,contractId:victim.contractId});
+  reveal.scene={...reveal.scene!,purpose:"REVEAL_ATTACKER"};
+  const saved3=await saveCardEditorAsActor(context,{worldId,promotionId,showId:"show-w3",
+   requestId:"book-reveal",expectedRevision:Number(revision),
+   matches:[{slotId:bout3.slotId,payload:buildBookedMatch(bout3)}],
+   segments:[{slotId:reveal.slotId,payload:buildEditorSegment(reveal)}],
+   runningOrder:[bout3.slotId,reveal.slotId]});
+  assert.equal(saved3.status,"APPLIED");
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query("UPDATE ppw_booking_drafts SET status='SUBMITTED' WHERE world_id=$1 AND draft_id='show-w3'",[worldId]);
+   await tx.query("UPDATE ppw_worlds SET phase='RESOLVING',injury_rate_multiplier=0 WHERE world_id=$1",[worldId]);
+   await tx.query(`INSERT INTO ppw_week_resource_clearances(world_id,year,week,eligible_promotions,inspected_slots,command_request_id)
+    VALUES($1,1,3,1,2,'mys-w3')`,[worldId]);
+  });
+  assert.equal(await resolveCanonicalShow(db.pool,{worldId,promotionId,showId:"show-w3",year:1,week:3,resolutionId:"mys-w3"}),"RECORDED");
+  const view3=await readCompletedShowView(db.pool,{worldId,promotionId,showId:"show-w3",playerId});
+  const revEntry=view3.entries.find(e=>e.slotId==="rev-3")!;
+  assert.equal(revEntry.segmentContext?.certifiedReveal?.meaningful,true);
+  assert.equal(revEntry.segmentContext?.certifiedReveal?.meaningfulReason,"ALLY_OR_STABLEMATE");
+  assert.match(revEntry.headline,/Marcus Vance is revealed as the mystery attacker/);
+  assert.match(revEntry.summary,/trusted ally/);
+  const [settledRow]=await withWorldTransaction(db.pool,tx=>tx.query<{revealed_show_id:string|null;reveal_bonus:number|null}>(
+   "SELECT revealed_show_id,reveal_bonus FROM ppw_rivalry_mystery_attacks WHERE world_id=$1",[worldId]));
+  assert.equal(settledRow?.revealed_show_id,"show-w3");
+  assert.equal(settledRow?.reveal_bonus,8);
+ }finally{
+  await withWorldTransaction(db.pool,async tx=>{
+   for(const table of ["ppw_rivalry_mystery_attacks","ppw_gimmick_presentations","ppw_crowd_following",
+    "ppw_wrestler_relationship_changes","ppw_wrestler_relationships",
+    "ppw_promotion_alignment_changes","ppw_promotion_wrestler_alignments",
+    "ppw_completed_match_evidence","ppw_completed_match_report_facts",
+    "ppw_completed_show_matches","ppw_completed_show_segments","ppw_gorilla_show_logs","ppw_completed_shows",
+    "ppw_week_resource_clearances","ppw_ledger_events","ppw_command_receipts","ppw_card_slots","ppw_booking_drafts",
+    "ppw_tag_team_members","ppw_tag_teams","ppw_contracts","ppw_people","ppw_venues",
+    "ppw_promotion_controls","ppw_memberships","ppw_promotions","ppw_worlds"])
+    await tx.query("DELETE FROM "+table+" WHERE world_id=$1",[worldId]);
+   await tx.query("DELETE FROM ppw_players WHERE player_id=$1",[playerId]);
+  }).finally(()=>db.close());
+ }
+});

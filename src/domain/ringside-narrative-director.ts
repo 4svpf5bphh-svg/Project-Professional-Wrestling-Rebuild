@@ -114,6 +114,14 @@ export function directRingsideAngle(e:ShowResultEntry):AngleDirection|null{
    "The segment was interrupted before completion.",
   screen:"Report the recorded outcome. Leave out planned dialogue, actions and consequences."
  };
+ if(e.segmentContext?.mysteryAttack)return {
+  focus:"An unidentified assailant struck from the shadows and escaped before being unmasked.",
+  screen:"Never identify, hint at, or guess who carried out the attack. Keep the focus on the victim and the unanswered mystery."
+ };
+ if(e.segmentContext?.certifiedReveal)return {
+  focus:"The masked assailant's identity is revealed on air.",
+  screen:"Report only the confirmed reveal and its immediate impact on the rivalry."
+ };
  const kind=e.segmentKind??"";
  const actions=e.segmentContext?.scriptedActions??[];
  const spoken=actions.some(a=>a.action==="SPEAK"||a.action==="CHALLENGE");

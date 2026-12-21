@@ -11,7 +11,7 @@ Living handover for [MPR14 — Top-tier rivalry system](MPR14-RIVALRY-SYSTEM.md)
 
 ## Next step
 
-Add Mystery Attacker and Reveal to the existing Attack / Post-Match Assault / Interruption / Promo / Confrontation scenes (preferring purposes and private attacker storage over new kinds where clean). Store the real attacker privately, keep Results, Ringside commentary, Reaction Wire, Hot Tag, World News and AI recaps from ever leaking the identity before the reveal, and award extra impact when the reveal names a meaningful rival or ally.
+Add Authority Makes the Match. Inspect existing owner / promotion management / Right Hand persona data first (do not invent a new character system), then add the authority match-making / stakes-raising purpose on existing spoken scenes, passing the full integration contract through Booking Room, validation, scoring, Results, Ringside, Wire, Hot Tag and World News.
 
 ## Done
 
@@ -41,11 +41,12 @@ Add Mystery Attacker and Reveal to the existing Attack / Post-Match Assault / In
 | M3 Blueprint branching | `MPR14 M3.1: branch blueprints after a certified build` | A completed Build beat unlocks switching a named Blueprint after the story has aired. Branch history retains both Blueprint IDs and the week in the current control tenure. The rivalry keeps its heat and chapters. |
 | M3 post-match handshake scenes | `MPR14 M3.2: book and certify post-match handshakes` | Celebration can stage respect after the bell. Confrontation can stage an offered handshake that the rival refuses. Both require the actual opponents and an earlier booked bout. The certified decision reaches Results, Ringside, World News and Hot Tag. |
 | M3 go-home face-off | `adaca315c9798754427a5c86f3a25b8f56d6d3a3` | When the last booked regular show before the premium payoff features both sides in a confrontation or signing, settlement marks the chapter and adds three impact. The flag is retained in Results, Ringside and rivalry history. |
-| M3 The Return scenes | `MPR14 M3.4: certify return scenes from absence or cleared injury` | Added `SURPRISE_RETURN` to Interruption, Attack and Rescue. Canonical evaluation certifies 4+ weeks off promotion shows or an unreturned cleared injury in the existing people query, awards a modest +2 to +6 pop scaled by length/severity/heat, preserves medical holds, and lets ordinary appearances air cleanly if the expected absence changes. |
+| M3 The Return scenes | `7dbbdef87220a6ea267c94057bc1cc498ac89263` | Added `SURPRISE_RETURN` to Interruption, Attack and Rescue. Canonical evaluation certifies 4+ weeks off promotion shows or an unreturned cleared injury in the existing people query, awards a modest +2 to +6 pop scaled by length/severity/heat, preserves medical holds, and lets ordinary appearances air cleanly if the expected absence changes. |
+| M3 Mystery Attacker + Reveal | `MPR14 M3.5: hide mystery attackers until a certified reveal` | Added `MYSTERY_ATTACK` (Attack, Post-Match Assault) and `REVEAL_ATTACKER` (Confrontation, Promo, Attack, Interruption) with migration `0269_rivalry_mystery_attackers.sql`. Private attacker storage keeps Results, Ringside, Reaction Wire, Hot Tag, World News and programme news free of leaks before reveal; revealing an ally, stablemate, rival or champion earns extra crowd pop (+3 to +6) and rivalry impact (+4 to +8). |
 
 ## In progress
 
-M3 continues with mystery attackers, authority scenes, contender commitments, higher stakes and new blueprints. An authored finale can still close the rivalry early. The Blueprint payoff beat earns credit only after a Build beat.
+M3 continues with authority scenes, contender commitments, higher stakes and new blueprints. An authored finale can still close the rivalry early. The Blueprint payoff beat earns credit only after a Build beat.
 
 ### AI booking and human-only options
 
@@ -93,6 +94,7 @@ Both Blueprint entry points share `startBlueprintBeatBooking`. It prefills an an
 - `0266_rivalry_follow_ups.sql` adds an optional same-promotion link to the completed source rivalry.
 - `0267_rivalry_blueprint_changes.sql` adds a control-tenure-scoped record of Blueprint switches.
 - `0268_rivalry_go_home_faceoffs.sql` records whether a certified rivalry chapter was the go-home face-off.
+- `0269_rivalry_mystery_attackers.sql` stores mystery attackers privately per promotion and records when a certified reveal settles the mystery.
 
 ## Test results
 
@@ -124,6 +126,7 @@ Both Blueprint entry points share `startBlueprintBeatBooking`. It prefills an an
 | 2026-12-21 | M3 handshakes | Passed | 172 across the targeted catalogue and PostgreSQL run | Signed save-to-certification and public publisher tests passed | 2 Chromium passed at 390 px | Accepting and refusing the handshake both save and certify. The gate rejects the wrong bout cast and duplicate handshake outcomes on one match. |
 | 2026-12-21 | M3 go-home face-off | Passed | Existing catalogue gate | 5 passed | 2 Chromium passed at 320 and 390 px | A qualifying final TV confrontation is marked. The same scene without a booked premium payoff stays ordinary. Results keeps the same reads. |
 | 2026-12-21 | M3 The Return | Passed | 179 passed | 8 passed (2 catalogue/return + 6 finale/card-editor) | 9 Chromium passed at 320 and 390 px | Certified 4+ week promotion absence and cleared injury returns on Interruption, Attack and Rescue with modest +2 to +6 pop. Active injury blocked at save; changed absence stayed playable as an ordinary scene. Query budgets unchanged (7/14). Staged web build passed. |
+| 2026-12-21 | M3 Mystery Attacker + Reveal | Passed | 180 passed | 3 passed (catalogue, return, mystery/reveal) | 1 focused 390 px Chromium passed | Migration 0269 applied cleanly twice. Verified zero leaks across Results, Ringside, Reaction Wire, Hot Tag, Post-Show Voice, World News and programme news before reveal; verified meaningful ally reveal pop and impact settlement. Staged web build passed. |
 
 ## Open questions for the owner or Claude
 

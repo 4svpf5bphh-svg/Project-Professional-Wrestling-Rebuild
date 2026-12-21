@@ -1,4 +1,5 @@
 import {AUDIENCE_REASONS,AUDIENCE_TASTES,PERFORMER_REACTIONS,type AudienceResponse} from "./audience-reaction.js";
+import {isCertifiedMysteryReveal,type CertifiedMysteryReveal} from "./segment-mystery.js";
 import {isCertifiedSegmentReturn,type CertifiedSegmentReturn} from "./segment-return.js";
 
 /** Immutable, server-authored show resolution receipt contract.
@@ -18,6 +19,7 @@ export interface CompletedSegmentReceipt {
  audienceReaction?:AudienceResponse;
  managerSupport?:{managerId:string;clientId:string;impact:number};
  certifiedReturn?:CertifiedSegmentReturn;
+ certifiedReveal?:CertifiedMysteryReveal;
 }
 export interface CompletedShowReceipt {
  worldId:string;promotionId:string;showId:string;
@@ -63,6 +65,7 @@ export function validateCompletedShowReceipt(r:CompletedShowReceipt):CompletedSh
     s.managerSupport.managerId===s.managerSupport.clientId||!Number.isFinite(s.managerSupport.impact)||
     s.managerSupport.impact< -4||s.managerSupport.impact>5||s.outcome!=="HAPPENS"))||
    (s.certifiedReturn!==undefined&&(!isCertifiedSegmentReturn(s.certifiedReturn)||s.outcome!=="HAPPENS"))||
+   (s.certifiedReveal!==undefined&&(!isCertifiedMysteryReveal(s.certifiedReveal)||s.outcome!=="HAPPENS"))||
    !validReaction(s.audienceReaction)||!id(s.kind)||!["HAPPENS","REFUSED","INTERRUPTED"].includes(s.outcome))
    throw new Error("Invalid completed segment receipt");
   slots.add(s.slotId);positions.add(s.position);

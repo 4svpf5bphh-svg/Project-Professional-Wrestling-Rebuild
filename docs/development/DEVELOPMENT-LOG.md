@@ -1,3 +1,7 @@
+## MPR14 Mystery Attacker + Reveal — 21 December 2026
+
+Attack and Post-Match Assault scenes can now stage a Mystery Attack (`MYSTERY_ATTACK`), storing the real attacker privately via migration 0269 (`ppw_rivalry_mystery_attacks`) and masking their identity across Results, Ringside commentary, Reaction Wire, Hot Tag (voiced by the victim), Post-Show Voice, World News and programme news. Confrontation, Promo, Attack and Interruption scenes can now stage a Reveal (`REVEAL_ATTACKER`), settling the open mystery attack and awarding extra crowd pop (+3 to +6) and rivalry impact (+4 to +8) when the attacker is a meaningful ally, stablemate, rival or champion. See the [MPR14 handover](multiplayer-start/MPR14-HANDOVER.md#test-results).
+
 ## MPR14 The Return — 21 December 2026
 
 Interruption, Attack and Rescue scenes can now stage a return (`SURPRISE_RETURN`). Canonical resolution certifies the returning performer from promotion-scoped physical appearance history (4+ weeks away) or an unreturned cleared injury without extra SQL round trips, awards a modest +2 to +6 return pop, preserves medical holds, and keeps ordinary appearances playable when expected absences change. Certified returns reach Results, Ringside, Reaction Wire, Hot Tag, World News and the Rivalry Desk. See the [MPR14 handover](multiplayer-start/MPR14-HANDOVER.md#test-results).

@@ -1,4 +1,4 @@
-import {isHandshakePurpose,isReturnPurpose,needsSourceBout} from "../../domain/angle-scene.js";
+import {isHandshakePurpose,isMysteryAttackPurpose,isReturnPurpose,isRevealAttackerPurpose,needsSourceBout} from "../../domain/angle-scene.js";
 /** Author-owned segment outcome contract. Scoring and durable resolution are
  * deliberately separate: simulation must not choose a scripted outcome.
  */
@@ -78,6 +78,8 @@ export function validateAuthoredSegments(
     (s.scene?.purpose==="RESPECT_HANDSHAKE"?s.kind!=="CELEBRATION":s.kind!=="CONFRONTATION")||
     s.actorIds.length!==1||s.targetIds.length!==1))||
    (isReturnPurpose(s.scene?.purpose)&&!["INTERRUPTION","ATTACK","RESCUE"].includes(s.kind))||
+   (isMysteryAttackPurpose(s.scene?.purpose)&&(!["ATTACK","POST_MATCH_ASSAULT"].includes(s.kind)||s.actorIds.length!==1||s.targetIds.length===0))||
+   (isRevealAttackerPurpose(s.scene?.purpose)&&(!["CONFRONTATION","PROMO","ATTACK","INTERRUPTION"].includes(s.kind)||s.actorIds.length!==1))||
    (s.kind==="RESCUE"&&(s.actorIds.length!==2||s.targetIds.length!==1))||
    (s.kind==="POST_MATCH_ASSAULT"&&
     (s.actorIds.length!==1||s.targetIds.length!==1))||

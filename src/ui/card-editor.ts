@@ -2551,6 +2551,10 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
       controls.append(el("p","ppw-angle-guidance","Cast the wrestler alone. A promo or interview can announce their agreed Backstage title opportunity."));
      if(scene.purpose==="SURPRISE_RETURN")
       controls.append(el("p","ppw-angle-guidance","Earns a return pop when the returning wrestler is back from a cleared injury or four or more weeks off your shows. If they appear sooner, the scene still airs normally. Injured wrestlers remain unavailable until cleared."));
+     if(scene.purpose==="MYSTERY_ATTACK")
+      controls.append(el("p","ppw-angle-guidance","Cast one real attacker privately. Results, commentary, Wire, Hot Tag and World News keep their identity hidden until you book a reveal scene."));
+     if(scene.purpose==="REVEAL_ATTACKER")
+      controls.append(el("p","ppw-angle-guidance","Cast the wrestler who carried out an unrevealed mystery attack. Revealing an ally, stablemate, rival or champion earns extra impact."));
      if(scene.purpose==="VACATE_CHAMPIONSHIP"){
       const actorIds=new Set(segment.actors.map(p=>p.personId));
       const heldTitles=view.championships.filter(c=>!c.vacant);

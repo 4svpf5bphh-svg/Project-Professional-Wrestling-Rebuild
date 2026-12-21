@@ -135,9 +135,11 @@ export async function resolveCanonicalShow(
   }
   const receipt=gorilla?{...completed.receipt,crowdResponse:gorilla.crowdAfter}:completed.receipt;
   const certifiedReturns=new Map(receipt.segments.flatMap(s=>s.certifiedReturn?[[s.slotId,s.certifiedReturn] as const]:[]));
+  const certifiedReveals=new Map(receipt.segments.flatMap(s=>s.certifiedReveal?[[s.slotId,s.certifiedReveal] as const]:[]));
   const stories=segments.map(({segment,performers})=>{
    const names=new Map(performers.map(p=>[p.personId,p.name??p.personId]));
-   const story=describeAuthoredSegment(segment,names,true,certifiedReturns.get(segment.slotId)??null);
+   const story=describeAuthoredSegment(segment,names,true,
+    certifiedReturns.get(segment.slotId)??null,certifiedReveals.get(segment.slotId)??null);
    const intent=authoredConsequenceIntents(segment)[0]?.intent??null;
    return {...story,intent};
   });
@@ -160,6 +162,43 @@ export async function resolveCanonicalShow(
    if(gorilla)await recordGorillaShow(tx,receipt,gorilla);
    const turns=await settleCanonicalAuthoredTurns(tx,input,segments);
    await settleCertifiedStableStories(tx,input,segments,receipt.segments);
+   const currentWeekIndex=(input.year-1)*52+input.week-1;
+   const mysteryAttacks=segments.filter(({segment})=>
+    segment.scene?.purpose==="MYSTERY_ATTACK"&&segmentOutcome.get(segment.slotId)==="HAPPENS"&&
+    segment.actorIds[0]&&segment.targetIds[0]);
+   if(mysteryAttacks.length){
+    await tx.query(`
+     INSERT INTO ppw_rivalry_mystery_attacks(
+      world_id,promotion_id,attack_show_id,attack_slot_id,attack_week_index,
+      programme_id,attacker_person_id,victim_person_id)
+     SELECT $1,$2,$3,item.slot_id,$4,
+      (SELECT l.programme_id FROM ppw_programme_match_activities l
+       WHERE l.world_id=$1 AND l.promotion_id=$2 AND l.draft_id=$3
+        AND l.slot_id=item.slot_id AND l.kind='SEGMENT' ORDER BY l.programme_id LIMIT 1),
+      item.attacker_id,item.victim_id
+     FROM jsonb_to_recordset($5::jsonb) AS item(slot_id text,attacker_id text,victim_id text)
+     ON CONFLICT (world_id,promotion_id,attack_show_id,attack_slot_id) DO NOTHING`,
+     [input.worldId,input.promotionId,input.showId,currentWeekIndex,JSON.stringify(
+      mysteryAttacks.map(({segment})=>({
+       slot_id:segment.slotId,attacker_id:segment.actorIds[0]!,victim_id:segment.targetIds[0]!,
+      })))]);
+   }
+   if(certifiedReveals.size){
+    await tx.query(`
+     UPDATE ppw_rivalry_mystery_attacks ma
+     SET revealed_show_id=$3,revealed_slot_id=rev.slot_id,
+      revealed_week_index=$4,reveal_bonus=rev.bonus
+     FROM jsonb_to_recordset($5::jsonb) AS rev(
+      slot_id text,attack_show_id text,attack_slot_id text,bonus integer)
+     WHERE ma.world_id=$1 AND ma.promotion_id=$2
+      AND ma.attack_show_id=rev.attack_show_id AND ma.attack_slot_id=rev.attack_slot_id
+      AND ma.revealed_show_id IS NULL`,
+     [input.worldId,input.promotionId,input.showId,currentWeekIndex,JSON.stringify(
+      [...certifiedReveals.entries()].map(([slotId,rev])=>({
+       slot_id:slotId,attack_show_id:rev.attackShowId,attack_slot_id:rev.attackSlotId,
+       bonus:rev.rivalryImpactBonus,
+      })))]);
+   }
    if(projection.titleBookings.length){
     const owners=new Set(projection.titleBookings.map(b=>b.promotionId??receipt.promotionId));
     for(const promotionId of owners)

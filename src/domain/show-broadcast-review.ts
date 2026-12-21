@@ -180,12 +180,20 @@ export function confirmedAngleColour(entry:ShowResultEntry,showId:string):string
    const aftermath=ctx?.scene?.visual==="BLOODIED"?
     " "+whom+" was left bloodied.":
     ctx?.scene?.visual==="LEFT_LYING"?" "+whom+" was left lying.":"";
+   if(ctx?.mysteryAttack){
+    return "A masked assailant ambushed "+whom+" "+place+
+     ". Nobody got a clear look at who was behind the attack before they slipped away."+aftermath;
+   }
    const opening=ctx?.scene?.location?
     who+" attacked "+whom+" "+place+".":who+" launched an assault on "+whom+".";
    return opening+" The cameras caught the incident as it unfolded, with "+
     who+" unmistakably the aggressor and "+whom+" on the receiving end."+
     aftermath;
   }
+  case "POST_MATCH_ASSAULT":if(ctx?.mysteryAttack){
+   return "A masked assailant blindsided "+whom+
+    " after the bell, escaping before anyone could identify who was responsible.";
+  }return null;
   case "TURN":return who+" changed allegiance on screen"+
    (ctx?.turnTargetAlignment?" toward a "+ctx.turnTargetAlignment.toLowerCase()+" presentation":"")+
    ". The turn marked a new chapter in their on-screen story.";

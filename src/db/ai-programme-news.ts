@@ -87,7 +87,9 @@ export async function readCertifiedProgrammeNews(tx: SqlRows, worldId: string, y
   JOIN ppw_card_slots slot ON (slot.world_id,slot.draft_id,slot.slot_id)=($1,c.show_id,c.slot_id)
   LEFT JOIN LATERAL (
    SELECT array_agg(person.name ORDER BY role.ordinality) on_air
-   FROM jsonb_array_elements_text(coalesce(slot.payload->'actorIds','[]'::jsonb) ||
+   FROM jsonb_array_elements_text(
+    CASE WHEN slot.payload#>>'{scene,purpose}'='MYSTERY_ATTACK' THEN '[]'::jsonb
+     ELSE coalesce(slot.payload->'actorIds','[]'::jsonb) END ||
     CASE WHEN slot.payload->>'targetPresence'='MENTIONED' OR
      (c.segment_kind IN ('PROMO','INTERVIEW','CHALLENGE','VIDEO_PACKAGE') AND slot.payload->>'targetPresence' IS DISTINCT FROM 'ON_SCREEN')
      THEN '[]'::jsonb
