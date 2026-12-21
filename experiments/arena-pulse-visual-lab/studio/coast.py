@@ -18,3 +18,6 @@ for i,(r,c) in enumerate(zip(rows,cells.geoms),1):
     ImageDraw.Draw(mask).polygon([(round(x*3),round(y*3)) for x,y in r['edge']],i)
 mask.save('.build/mask.png')
 json.dump(rows,open('.build/coast.json','w'))
+assert {value for count,value in mask.getcolors()} == set(range(21))
+for i,r in enumerate(rows,1):
+    assert r['id']==f'market-{i:03}' and mask.getpixel((3*r['x'],3*r['y']))==i

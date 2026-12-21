@@ -117,3 +117,30 @@ After a performance run use `node publish-samples.mjs` to refresh the in-page no
 `python verify-media.py` checks the original video manifest and content-addressed portrait names. Regenerate thumbnails with FFmpeg 7 and a libwebp-enabled build. CDN compression, CPU times and WebGL captures can differ across machines. Use the committed outputs on resume.
 
 The bundled engine is preview/public/media/lab/view.js. build.sh stamps its import URL with the first 16 hex digits of the bundle SHA-256. Run it after edits to src. Hashing avoids a stale module with the one-day media policy. On an artwork revision, version the media path or invalidate that asset. Static preview packaging is separate from the game build.
+
+## Territory War
+
+Serve preview/public as above and open /#territory. With port 4173 running on loopback, run `node road-test.mjs` then `node territory-check.mjs`. The browser test writes evidence/territory and .build screenshots. Use the original V3 checks above as well. The static site needs no build beyond checking required files.
+
+### Rebuild the art and comparison
+
+Use Blender 4.3.2, Python with Shapely 2.2 (GEOS ≥3.12 for ordered cells) and Pillow, ImageMagick and npm ci. Run from this folder. The pilot uses a separate temporary server for its local-only files. Start that server only on loopback and stop it afterwards.
+
+```sh
+mkdir -p .build
+python studio/coast.py
+PILOT=1 blender -b -t 4 --python-exit-code 1 -P studio/territory.py
+convert .build/plate.png -quality 88 .build/bake.webp
+cp preview/public/war/markets.json pilot.html .build/
+node_modules/.bin/esbuild src/pilot.js --bundle --format=esm --minify --outfile=.build/pilot.js
+python -m http.server 4180 -b 127.0.0.1 -d .build &
+pilot_server=$!
+node compare.mjs
+kill "$pilot_server"
+blender -b -t 4 --python-exit-code 1 -P studio/territory.py
+convert .build/plate.png -quality 89 preview/public/war/board.webp
+cp .build/mask.png preview/public/war/
+bash manifest.sh
+```
+
+The .blend is self-contained. Its brass, slate, enamel, trees, towers, water and mountains are original procedural work for this repository under the project's terms. All materials are embedded nodes with no loose textures. The camera looks straight down, 390 by 500 at three pixels per unit. coast.py rasterises the identical slab outlines in that projection, with sea zero and market suffixes 1–20 as greyscale indices. No edge antialiasing is applied to IDs. Changing the camera requires matching that projection. The pilot projects the baked Cycles plate onto glTF geometry. Three.js is MIT (preview/public/three-license.txt). Existing Anton and approved roster portraits retain their lab credits in preview/public/credits.txt and media/lab/portraits.html. No imported geography, flags or new company artwork.

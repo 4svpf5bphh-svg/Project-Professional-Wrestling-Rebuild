@@ -1,0 +1,75 @@
+{
+  "ready": 1361.0999999999767,
+  "bytes": 406688,
+  "resources": [
+    [
+      "#territory",
+      1466
+    ],
+    [
+      "broadcast.css",
+      26288
+    ],
+    [
+      "v3.css",
+      13591
+    ],
+    [
+      "mark.svg",
+      642
+    ],
+    [
+      "broadcast.js",
+      19845
+    ],
+    [
+      "receipt.js",
+      13027
+    ],
+    [
+      "released-presentation.js",
+      3047
+    ],
+    [
+      "anton.woff2",
+      15520
+    ],
+    [
+      "roster.json",
+      2268
+    ],
+    [
+      "map.js",
+      19195
+    ],
+    [
+      "mark.svg",
+      0
+    ],
+    [
+      "rules.js",
+      3089
+    ],
+    [
+      "map.css",
+      7356
+    ],
+    [
+      "markets.json",
+      3344
+    ],
+    [
+      "mask.png",
+      28334
+    ],
+    [
+      "board.webp",
+      249676
+    ]
+  ],
+  "gzip": 10177,
+  "frames": {
+    "fps": 60.01025629834916,
+    "worst": 16.800000000000182
+  }
+}

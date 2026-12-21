@@ -143,12 +143,16 @@ export function mount(main, register) {
   function lock(p) {
     choices[view] = p === null ? null : { market: selected, person: p };
     zoom = false;
-    list = false;
     if (sheet.open) history.back();
     render();
+    root.querySelector(".due button")?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
     const chart = root.querySelector(".chart");
-    if (p !== null && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (
+      chart &&
+      p !== null &&
+      !matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
       const start = rows[8 + view],
         end = rows[selected];
       const marker = document.createElement("span");
@@ -156,8 +160,7 @@ export function mount(main, register) {
       marker.textContent = marks[view];
       chart.append(marker);
       const path = [start, end].map(({ x, y }) => ({
-        left: x / 3.9 + "%",
-        top: y / 5 + "%",
+        transform: `translate(calc(${(x * chart.clientWidth) / 390}px - 50%),calc(${(y * chart.clientHeight) / 500}px - 50%))`,
       }));
       marker.animate(path, { duration: 950, easing: "ease-in-out" }).onfinish =
         () => marker.remove();
@@ -320,6 +323,11 @@ export function mount(main, register) {
   function tint() {
     const canvas = root.querySelector("canvas");
     if (!canvas) return;
+    root
+      .querySelectorAll(".pin")
+      .forEach((el, i) =>
+        el.setAttribute("aria-pressed", String(i === selected)),
+      );
     const c = canvas.getContext("2d"),
       pixels = c.createImageData(width, height);
     const palette = gains.map((_, i) => {
@@ -363,12 +371,13 @@ export function mount(main, register) {
     const counts = names.map(
       (_, i) => gains.filter((g) => owner(g) === i).length,
     );
+    const champion = week > 12 ? current.champion : flag;
     body.innerHTML = `<div class="brief">
  <div class="mast"><h1>Territory War</h1><strong>Week ${replay ? Math.max(cursor, 1) : Math.min(week, 12)} / 12</strong></div>
  <div class="score">${teams.map((t, i) => `<div style="--team:${t.colour}">${t.mark} ${t.name} <b>${counts[i]}</b></div>`).join("")}</div>
  <div class="key">Held this season <strong>⚔ ${counts[2]} contested</strong> ${counts[3]} neutral</div>
  <div class="due" aria-live="polite">${due()}</div>${pennant()}</div>
- <div class="surface ${zoom ? "zoom" : ""}">${list ? board() : `<div class="chart"><canvas width="${width}" height="${height}" aria-hidden="true"></canvas>${board()}</div>`}</div>
+ <div class="surface ${zoom ? "zoom" : ""}">${list ? board() : `<div class="chart"><canvas width="${width}" height="${height}" aria-hidden="true"></canvas>${champion == null ? "" : `<div class="flag" style="--team:${colours[champion]}">${marks[champion]}</div>`}${board()}</div>`}</div>
  <div class="tools">${button("list", list ? "Map view" : "List view")}${list ? "" : button("zoom", zoom ? "Zoom out" : "Zoom in")}${button("reset", "Reset view")}</div>${timeline()}`;
     tint();
   }
@@ -379,7 +388,7 @@ export function mount(main, register) {
  <p>${flavour[selected]} ${r.home ? "Home of " + r.home + "." : selected === 8 || selected === 9 ? "Home of " + names[selected - 8] + "." : ""}</p>
  <table><thead><tr><th>Promotion</th><th>Ground</th><th>Awareness</th></tr></thead><tbody>
  ${teams.map((t, i) => `<tr><th>${t.mark} ${t.name}</th><td>+${gains[selected][i]}</td><td>${k[i]}/100</td></tr>`).join("")}</tbody></table>
- <p>${names[Number(k[1] > k[0])]} are better known. Only ground gained this season counts.</p>${recent()}`;
+ <p>${names[Number(k[1] > k[0])]} are better known. Only ground gained this season counts. A gap of one or less leaves the territory contested once either side gains ground.</p>${recent()}`;
   }
   function open(html) {
     sheet.innerHTML = button("close", "Close", "dismiss") + html;
@@ -391,9 +400,14 @@ export function mount(main, register) {
     sheet.querySelector("button").focus({ preventScroll: true });
   }
   function close() {
+    const resolved = !!stage;
     if (stage) complete();
     sheet.close();
     sheet.innerHTML = "";
+    if (resolved || (selected >= 0 && choices[view] !== undefined)) {
+      main.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
     selected = -1;
     tint();
   }
@@ -408,6 +422,8 @@ export function mount(main, register) {
   };
   window.onpopstate = () => {
     if (sheet.open) close();
+    else if (root.isConnected && history.state?.sheet)
+      history.replaceState(null, "", location.href);
   };
   root.onclick = (e) => {
     let key = e.target.closest("button")?.dataset.do;
