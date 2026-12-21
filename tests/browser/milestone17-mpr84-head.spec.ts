@@ -60,8 +60,12 @@ test("signed Head Booker · preview, edit, discard, confirm and revoke",async({p
   const premium=await rpc("previewHeadBooker",{...input,showId:"the-lottery"});
   expect(premium.matches.some((m:{payload:{championshipId?:string}})=>m.payload.championshipId==="crown-world")).toBe(true);
   await card("the-lottery");
-  // MPR12.1: the week's Booker's Challenge shows where the card is booked.
-  await expect(page.getByRole("region",{name:"The Booker's Challenge"})).toContainText("THE BOOKER'S CHALLENGE");
+  // 21 Dec: the week's Booker's Challenge is offered from the booking room and pinned once accepted.
+  await btn("Booker's Challenge · +50 KP").click();
+  const prompt=page.getByRole("dialog",{name:"The Booker's Challenge"});
+  await prompt.getByRole("button",{name:"Take the challenge"}).click();
+  await expect(prompt).toHaveCount(0);
+  await expect(page.getByRole("region",{name:"The Booker's Challenge"})).toContainText("CHALLENGE ACCEPTED");
   await btn("Ask Brick").click();
   await expect(page.getByRole("heading",{name:"Brick books this show"})).toBeVisible();
   await capture("delegate",".ppw-card-creative");

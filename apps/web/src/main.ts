@@ -42,6 +42,7 @@ import "../arena-pulse-world.css";
 import "../arena-pulse-talent-v22.css";
 import "../arena-pulse-creative-v22.css";
 import "../arena-pulse-management-v22.css";
+import "../arena-pulse-rivalry.css";
 import "../arena-pulse-login.css";
 import "../../../src/ui/choice-dialog.css";
 import "../../../src/ui/legacy-artwork.css";

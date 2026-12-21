@@ -141,7 +141,7 @@ test("iPhone plans and removes a real match or angle payoff without auto-ending 
  });
  await page.goto("/#/programmes");
  await expect(page.getByText(/Not booked yet/)).toHaveCount(0);
- await expect(page.locator(".ppw-programme-upcoming-compact")).toContainText("Armageddon");
+ await expect(page.locator(".ppw-rivalry-next")).toContainText("Armageddon");
  await page.getByRole("button",{name:/^Payoff/}).click();
  await expect(page.getByText(/Choose a specific booked match or angle/)).toBeVisible();
  // The general final chapter is now the safe default. Specific confrontation
@@ -331,6 +331,9 @@ for(const width of [320,390]){
   await expect(page.getByText("Story direction saved. Book real matches and angles to develop it.")).toBeVisible();
   await page.reload();
   await expect(page.locator(".ppw-story-current-blueprint")).toHaveText("Impending Betrayal");
+  // Saved direction reads as a summary; the form folds away beneath it.
+  await expect(page.locator(".ppw-rivalry-direction")).toContainText("An earned confrontation at the next PPV");
+  await page.getByText("Edit story direction").click();
   await expect(page.getByRole("textbox",{name:"Where is this heading? (optional)"}))
    .toHaveValue("An earned confrontation at the next PPV");
   expect(methods.filter(x=>x==="saveProgrammeCreativeIntent")).toHaveLength(1);

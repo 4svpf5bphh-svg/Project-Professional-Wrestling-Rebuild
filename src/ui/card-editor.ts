@@ -9,6 +9,7 @@ import type {readBookingSkeletons,changeBookingSkeleton} from "../db/booking-ske
 import type {SkeletonSlot} from "../domain/booking-skeleton.js";
 import {activeRightHandCharacter,appendRightHand,rightHandLabel,rightHandName} from "./right-hand.js";
 import {bookersChallenge,BOOKERS_CHALLENGE_BONUS} from "../domain/bookers-challenge.js";
+import {challengeChoice,openChallengePrompt,shouldOfferChallenge} from "./bookers-challenge-prompt.js";
 import {bookingPacingStyle,evaluateArchivedMatchPacing,type ShowFlowReasonCode}
  from "../simulation/legacy/show-pacing.js";
 import type {MatchIntent} from "../simulation/legacy/types.js";
@@ -1823,14 +1824,26 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
      market:null,next:"Review the match in Wrestler agreements."}))),saving||dirty));
   }
   if(tools.childElementCount)root.append(tools);
-  // MPR12.1: this week's Booker's Challenge where the card is booked, not only on Home.
+  // 21 Dec: the Booker's Challenge lives only here, offered once per show as a
+  // pop-up. Accepted challenges stay pinned; otherwise a small chip reopens it.
   if(!view.ready&&mutable()){
    const challenge=bookersChallenge(view.year,view.week);
-   const note=el("section","ppw-card-challenge");
-   note.setAttribute("aria-label","The Booker's Challenge");
-   note.append(el("span","ppw-card-challenge-kicker","THE BOOKER'S CHALLENGE · +"+BOOKERS_CHALLENGE_BONUS+" KP"),
-    el("strong","",challenge.title),el("p","",challenge.line));
-   root.append(note);
+   const showId=view.showId;
+   const choice=challengeChoice(showId);
+   if(choice==="ACCEPTED"){
+    const note=el("section","ppw-card-challenge");
+    note.setAttribute("aria-label","The Booker's Challenge");
+    note.append(el("span","ppw-card-challenge-kicker","CHALLENGE ACCEPTED · +"+BOOKERS_CHALLENGE_BONUS+" KP"),
+     el("strong","",challenge.title),el("p","",challenge.line));
+    root.append(note);
+   }else{
+    const chip=button("Booker's Challenge · +"+BOOKERS_CHALLENGE_BONUS+" KP",
+     ()=>openChallengePrompt(showId,challenge,()=>render()),false,"ppw-card-challenge-chip");
+    root.append(chip);
+    if(shouldOfferChallenge(showId))queueMicrotask(()=>{
+     if(view?.showId===showId&&chip.isConnected)openChallengePrompt(showId,challenge,()=>render());
+    });
+   }
   }
   if(delegateOpen&&port.openDelegation){
    const panel=el("section","ppw-card-creative");
