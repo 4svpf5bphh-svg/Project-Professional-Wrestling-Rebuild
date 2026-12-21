@@ -55,7 +55,9 @@ for(const width of [320,390,430,1280]){
   await control(page,"After the Bell").click();
   const manager=page.getByRole("region",match("Post-show review"));
   await expect(manager).toContainText("Syble");
-  await expect(manager).toContainText("Brick would sort out the opener first.");
+  // MPR13.2: only the chosen Right Hand speaks; the other adviser's take is not shown.
+  await expect(manager).toContainText("Give the next programme room.");
+  await expect(manager).not.toContainText("Brick would sort out the opener first.");
   await expect(manager).toContainText("Alex Windsor and Miku Aono");
   await expect(control(page,"Share show card")).toBeVisible();
   await expect(page.getByLabel("The night in numbers")).toBeVisible();
