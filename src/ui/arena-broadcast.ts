@@ -152,6 +152,12 @@ export function arenaBroadcast(show:CompletedShowView){
   }
   return wrap(el("div","",channel("Segment "+(index+1)+" of "+show.entries.length,index,true),billing));
  }
+ /** The segment while it is still running: who is out there, never who wins. */
+ function live(e:ShowResultEntry,index:number,playback:HTMLElement){
+  const names=e.type==="MATCH"?contest(e):e.segmentContext?.actorNames.join(" & ")??"";
+  return wrap(el("div","",channel("Segment "+(index+1)+" of "+show.entries.length,index,true),
+   el("article","sd-live",el("div","sd-cardhead",kicker(format(e)),el("h2","",names||format(e))),playback)));
+ }
  function verdict(e:ShowResultEntry){
   if(e.type==="SEGMENT")return e.segmentContext?.actorNames.join(" & ")||e.headline;
   const winners=e.matchContext?.winnerNames??[];
@@ -257,5 +263,5 @@ export function arenaBroadcast(show:CompletedShowView){
   }
   return wrap(summary);
  }
- return {wrap,opening,arena,entrance,bill,result,finalBell};
+ return {wrap,opening,arena,entrance,bill,live,result,finalBell};
 }

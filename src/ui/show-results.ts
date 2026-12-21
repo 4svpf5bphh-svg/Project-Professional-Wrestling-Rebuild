@@ -1,3 +1,4 @@
+import {bellCallMatch,bellCallPanel,playReport,type BellCall,type Playback} from "./ringside-playback.js";
 import {arenaBroadcast} from "./arena-broadcast.js";
 import {broadcastAngleStakesLine} from "../domain/broadcast-stakes.js";
 import {describeMatchStakesOutcome} from "../domain/match-stakes.js";
@@ -443,6 +444,8 @@ export type ResultsPort={
  openNext?:(section:NextStepDestination,focus?:PostShowNextStep)=>void;
  openWrestler?:(personId:string)=>void;
  openProgrammes?:(personId:string)=>void;
+ /** Set the mood of a rivalry's next chapter. Never touches the result. */
+ bellCall?:(input:{programmeId:string;slotId:string;choice:BellCall})=>Promise<unknown>;
  navigation?:ResultsNavigation;
  cinematicScope?:CinematicScope;
  onRead?(show:CompletedShowView):void;
@@ -583,6 +586,12 @@ function renderResultsReport(root:HTMLElement,show:CompletedShowView,port:Result
  const revealActions=node("div","ppw-ringside-experience-actions");
  const next=control("Reveal next segment","ppw-results-next",startProgressiveResults);
  revealActions.append(next);
+ const watch=control("Watch the match","ppw-results-next",startPlayback);
+ watch.hidden=true;
+ let playback:Playback|null=null;
+ // Only a segment revealed live, in order, gets an after-the-bell call.
+ const bellCall=arena&&port.bellCall?bellCallMatch(show.entries):null;
+ if(arena)revealActions.prepend(watch);
  const revealProgress=skin?document.createElement("progress"):null;
  if(revealProgress){
   revealProgress.className="ppw-report-reveal-progress";
@@ -697,6 +706,8 @@ function renderResultsReport(root:HTMLElement,show:CompletedShowView,port:Result
  function present(){
   if(!arena)return reveal(false);
   if(!stage.isConnected)return;
+  // The ringside report is usually ready by the time the first match is under way.
+  void readEditorial();
   if(!count&&phase==="ready"){
    intro.hidden=true;phase="arena";next.textContent="Continue";
    stage.replaceChildren(arena.arena());
@@ -704,12 +715,29 @@ function renderResultsReport(root:HTMLElement,show:CompletedShowView,port:Result
    const walkout=phase!=="entrance"?arena.entrance(show.entries[count]!,count):null;
    phase=walkout?"entrance":"bill";
    next.textContent=walkout?"Continue":"Reveal result";
+   watch.hidden=!!walkout||!playbackText(show.entries[count]!);
+   watch.textContent=show.entries[count]!.type==="MATCH"?"Watch the match":"Watch the scene";
+   next.classList.toggle("ppw-ringside-secondary",!watch.hidden);
    stage.replaceChildren(walkout??arena.bill(show.entries[count]!,count));
   }
   stage.scrollIntoView({block:"start",behavior:"instant"});
  }
+ /** The ringside report word for word when it has arrived, or the certified account. */
+ function playbackText(entry:ShowResultEntry){
+  return commentary.copy?.slots.find(slot=>slot.slotId===entry.slotId)?.recap.trim()||entry.summary.trim();
+ }
+ function startPlayback(){
+  const entry=show.entries[count];
+  if(!arena||!entry||phase!=="bill")return;
+  watch.hidden=true;next.classList.remove("ppw-ringside-secondary");
+  next.textContent="Skip to the result";
+  playback=playReport(entry,playbackText(entry),()=>{next.textContent="See the result";});
+  stage.replaceChildren(arena.live(entry,count,playback.element));
+  stage.scrollIntoView({block:"start",behavior:"instant"});
+ }
  function startProgressiveResults(){
   if(phase==="bill"){
+   playback?.stop();playback=null;watch.hidden=true;next.classList.remove("ppw-ringside-secondary");
    stage.replaceChildren();phase="ready";next.textContent="Reveal next segment";reveal(false);return;
   }
   if(phase==="arena"||phase==="entrance")return present();
@@ -732,6 +760,8 @@ function renderResultsReport(root:HTMLElement,show:CompletedShowView,port:Result
   else if(count<show.entries.length){
    const details=appendNext(true);
    focus=details.querySelector("summary")??details;
+   if(arena&&bellCall&&details.dataset.slotId===bellCall.slotId)
+    details.after(arena.wrap(bellCallPanel(choice=>port.bellCall!({programmeId:bellCall.programmeId,slotId:bellCall.slotId,choice}))));
   }
   const completeShow=count===show.entries.length;
   writeRingsideProgress(cinematicScope,show.showId,{revealed:count,full:completeShow,introHandled:true});
