@@ -103,7 +103,7 @@ export async function inspectWeekConflicts(tx:SqlRows,worldId:string):Promise<We
   );
   if(slots.length>20000) throw new Error("World card slots exceed weekly inspection capacity");
   const blockers:WeekBlocker[]=[];
-  const slotMap=new Map<string,typeof slots>();
+  const slotMap=new Map<string,(typeof slots)[number][]>();
   for(const slot of slots) {
     const existing=slotMap.get(slot.draft_id)??[];
     existing.push(slot);
