@@ -593,7 +593,7 @@ export async function prepareHeadBooker(tx:SqlRows,input:Controller&{requestId:s
    if(!saved.length)throw Error("Delegated card missing confirmation");
    await planAiFinales(tx,worldId,idx,linked.flatMap(slot=>slot.programmeId&&slot.payoff?
     [{promotionId,programmeId:slot.programmeId,showId,slotId:slot.slotId,
-     kind:matches.some(m=>m.slotId===slot.slotId)?"MATCH":"SEGMENT",payoff:slot.payoff}]:[]),true);
+     kind:matches.some(m=>m.slotId===slot.slotId)?"MATCH":"SEGMENT",payload:slot.payload,payoff:slot.payoff}]:[]),true);
    if(!archived&&stalled.length){
     await retireAiProgrammes(tx,scope,stalled.map(p=>({promotionId,programmeId:p.programmeId,reason:"STALLED"})),o.playerId);
     archived=true;

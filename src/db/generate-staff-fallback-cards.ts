@@ -32,7 +32,7 @@ import {characterManagerRights,maxManagerClients} from "./character-managers.js"
 import {chooseAiManagedPromo,chooseAiTelevisionCard,chooseAiWorldCard,programmeAiCard,fitAiTelevisionSlot,chooseAiTitleChallenger,type AiRosterCandidate,type AiScreenGuide,type AiCardMatch,type AiCardInput} from "../domain/ai-world-card.js";
 import {aiPromotionStrategy} from "../domain/ai-promotion-strategy.js";
 import {aiTagPairKey,bookAiProgrammeAngle,planAiProgrammeBeat,startAiProgramme,type AiProgramme,type AiProgrammeAngle} from "../domain/ai-programmes.js";
-import type {ProgrammePayoff} from "../domain/programme-finales.js";
+import {buildAiWorldCardSlots} from "../domain/ai-world-card-slots.js";
 import {insertAiProgrammes,planAiFinales,readAiFactionCasts,readAiProgrammes,readAiTagSeparations,retireAiProgrammes}
  from "./ai-programmes.js";
 
@@ -997,51 +997,13 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
           })))]
          );
         if(drafts.length!==generated.length)throw new Error("Staff draft batch insert mismatch");
-        const slotRows=generated.flatMap<{
-          showId:string;slotId:string;position:number;kind:"MATCH"|"SEGMENT";
-          payload:Record<string,unknown>;programmeId?:string;payoff?:ProgrammePayoff;
-        }>(show=>{
-          const angles=[...(show.angle?[show.angle.payload]:[]),...(show.secondaryAngle?[show.secondaryAngle.payload]:[]),...(show.supportPromo?[show.supportPromo]:[]),
-           ...show.programming??[]].sort((a,b)=>a.position-b.position);
-          return show.matches?
-          [...show.matches.map((match,index)=>{
-            const rule=match.championshipId?context?.titleRules.get(show.promotionId)?.get(match.championshipId):null;
-            const finish=rule==="TIMED_PURE"&&match.plannedFinish==="PROTECTED_FINISH"?"CLEAN_PIN":match.plannedFinish;
-            return ({
-            showId:show.showId,slotId:"ai-"+(match.matchType==="TAG"?"tag":"singles")+"-"+
-              String(index+1).padStart(2,"0"),
-            kind:"MATCH" as const,programmeId:match.programmeId,payoff:match.creativePayoff,
-            position:index+angles.filter(scene=>scene.position<=index).length,payload:{
-              participants:match.participants,scriptedWinner:match.scriptedWinner,
-              scriptedBy:"AI_WORLD_BOOKER",matchType:match.matchType??"SINGLES",
-              ...(match.sides?{family:match.family??"TEAMS",sides:match.sides,
-                scriptedWinnerSide:match.scriptedWinnerSide}:{}),
-              bookingDivision:match.bookingDivision,intent:match.intent,
-              plannedFinish:finish,
-              ...(match.ruleset?{ruleset:match.ruleset,eliminationOrder:match.eliminationOrder}:{}),
-              ...(match.stipulation?{stipulation:match.stipulation}:{}),
-              plannedLengthMinutes:rule==="TIMED_PURE"?Math.min(20,match.plannedLengthMinutes):match.plannedLengthMinutes,
-              ...(rule==="HARDCORE"?{stipulation:"HARDCORE"}:{}),
-              mainEvent:match.mainEvent,
-              ...(match.programmeId?{programmeId:match.programmeId}:{}),
-              ...(match.supportingProgrammeId?{supportingProgrammeId:match.supportingProgrammeId}:{}),
-              ...(match.championshipId?{championshipId:match.championshipId}:{}),
-              ...(match.championshipContest?{championshipContest:match.championshipContest}:{}),
-            },
-          });}),...angles.map((scene,index)=>({
-            showId:show.showId,slotId:scene.slotId,position:scene.position+index,
-            kind:"SEGMENT" as const,
-            ...(scene===show.angle?.payload?{programmeId:show.angle.programmeId,payoff:show.angle.payoff}:
-             scene===show.secondaryAngle?.payload?{programmeId:show.secondaryAngle.programmeId,payoff:show.secondaryAngle.payoff}:{}),
-            payload:{...scene,position:scene.position+index,scriptedBy:"AI_WORLD_BOOKER"},
-          }))]:
-          [{showId:show.showId,slotId:"emergency-singles",position:0,kind:"MATCH",
-           payload:{participants:show.participants,
-            scriptedWinner:show.scriptedWinner,
-            scriptedBy:"DELEGATED_STAFF",staffFallback:true,
-            matchType:"SINGLES",bookingDivision:show.bookingDivision,
-            consequencesPolicy:"EMERGENCY_LIMITED_PENDING_SIMULATION"}}];
-        });
+        const slotRows=generated.flatMap(show=>show.matches?
+         buildAiWorldCardSlots({...show,matches:show.matches},context?.titleRules.get(show.promotionId)):
+         [{showId:show.showId,slotId:"emergency-singles",position:0,kind:"MATCH" as const,
+          programmeId:undefined,payoff:undefined,payload:{participants:show.participants,
+           scriptedWinner:show.scriptedWinner,scriptedBy:"DELEGATED_STAFF",staffFallback:true,
+           matchType:"SINGLES",bookingDivision:show.bookingDivision,
+           consequencesPolicy:"EMERGENCY_LIMITED_PENDING_SIMULATION"}}]);
         const managers=new Map<string,{promotion_id:string;manager_id:string;client_id:string}>();
         for(const show of generated){
          if(show.managedPromo){

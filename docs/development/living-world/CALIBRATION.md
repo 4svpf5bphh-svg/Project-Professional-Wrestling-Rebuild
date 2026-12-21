@@ -1,3 +1,7 @@
+## MPR14 · AI catalogue validation
+
+The 13-week seed 31 disposable World audit at the batch-validation checkpoint certified 110 shows and 561 matches. AI started 32 programmes and completed 27, including five premium payoffs and one title payoff. The audit recorded zero provider calls. This is a booking and certification check. See the [MPR14 handover](../multiplayer-start/MPR14-HANDOVER.md#test-results).
+
 ## MPR11.7 · Arena Pulse broadcast
 
 The owner consolidated all 235 approved wrestler and Legend overlays into the standard build. The original 197 are preserved. The 38 additions are tracked with source and output hashes and unverified redistribution rights. No gameplay or calibration change accompanies artwork consolidation.

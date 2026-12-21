@@ -508,9 +508,13 @@ function buildAiCard(input:AiCardInput,schedule:StaffScheduleChoice,
  const candidateOpponents=lead&&partner&&lead.bookingDivision===partner.bookingDivision&&canTeam(lead.personId,partner.personId)&&
   ![reserve?.aId,reserve?.bId].some(id=>id===lead.personId||id===partner.personId)?
   eligibleTagOpponents.filter(p=>p.bookingDivision===lead.bookingDivision&&
-   ![lead.personId,partner.personId,reserve?.aId,reserve?.bId].includes(p.personId)):[];
- const firstOpponent=candidateOpponents.find((a,i)=>candidateOpponents.slice(i+1).some(b=>canTeam(a.personId,b.personId)));
- const secondOpponent=firstOpponent&&candidateOpponents.find(p=>p!==firstOpponent&&canTeam(firstOpponent.personId,p.personId));
+   ![lead.personId,partner.personId,reserve?.aId,reserve?.bId].includes(p.personId)&&
+   compatibleOpponents(lead,p)&&compatibleOpponents(partner,p)):[];
+ const legalCreativeOpponents=(a:AiRosterCandidate,b:AiRosterCandidate)=>
+  lead&&partner&&canTeam(a.personId,b.personId)&&
+  !protectsPayoff([lead.personId,partner.personId],[a.personId,b.personId]);
+ const firstOpponent=candidateOpponents.find((a,i)=>candidateOpponents.slice(i+1).some(b=>legalCreativeOpponents(a,b)));
+ const secondOpponent=firstOpponent&&candidateOpponents.find(p=>p!==firstOpponent&&legalCreativeOpponents(firstOpponent,p));
  const otherTeam=firstOpponent&&secondOpponent?[firstOpponent,secondOpponent]:[];
  const creativeTag=lead&&partner&&otherTeam.length===2&&(!ordinaryTag?.titleId||beat?.payoff)?
   {first:{aId:lead.personId,bId:partner.personId},
@@ -565,8 +569,8 @@ function buildAiCard(input:AiCardInput,schedule:StaffScheduleChoice,
    .sort((a,b)=>fee(a)-fee(b)).slice(0,3);
   return affordable.some((a,i)=>affordable.slice(i+1).some(b=>canMeet(a,b)&&fee(a)+fee(b)<=undercardRoom));
  }));
- const tagChoice=tag&&(!input.programme||tag.titleId||creativeTag&&beat?.payoff||premiumPair&&tagFee<=remainingRoom||
-  (tagFee<=remainingRoom&&tagSupport))?tag:null;
+ const tagChoice=tag&&tagFee<=remainingRoom&&
+  (!input.programme||tag.titleId||creativeTag&&beat?.payoff||premiumPair||tagSupport)?tag:null;
  const tagIds=new Set(tagChoice?[tagChoice.first.aId,tagChoice.first.bId,
   tagChoice.second.aId,tagChoice.second.bId]:[]);
  // Keep recognisable headliners, but rotate credible undercard opportunities.

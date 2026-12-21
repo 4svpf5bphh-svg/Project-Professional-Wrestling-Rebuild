@@ -43,6 +43,11 @@ export interface AiProgrammeAngle {
  programmeId: string;
  payoff?: ProgrammePayoff;
 }
+export const AI_PROGRAMME_BLUEPRINTS = [
+ "UNDERDOG", "TITLE_CHASE", "JEALOUSY", "BETRAYAL", "UNEASY_ALLIANCE",
+ "MENTOR", "FACTION_CIVIL_WAR", "RESPECT", "GENERATIONS",
+] as const;
+type AiProgrammeBlueprint = typeof AI_PROGRAMME_BLUEPRINTS[number];
 type History = { blueprintId: string; people: string[]; programmeKey: string | null; format?:ProgrammeFormat };
 const attackPersona = (p: AiRosterCandidate) => p.presentation * .55 + p.popularity * .45;
 const wrestling = (p: AiRosterCandidate) => p.matchCraft * .65 + p.momentum * .35;
@@ -74,9 +79,9 @@ export function startAiProgramme(input: {
  const prospect = order(p => p.matchCraft * .32 + p.momentum * .27 - p.popularity * .19 +
   (input.strategy.identity === "WORKRATE" ? p.matchCraft : p.presentation) * .18 +
   (p.careerStage === "PROSPECT" ? 16 : 0));
- const options: Array<{ blueprint: string; format: ProgrammeFormat; a: string[]; b: string[];
+ const options: Array<{ blueprint: AiProgrammeBlueprint; format: ProgrammeFormat; a: string[]; b: string[];
   title: string | null; weight: number }> = [];
- function offer(blueprint: string, format: ProgrammeFormat, a: string[], b: string[] = [],
+ function offer(blueprint: AiProgrammeBlueprint, format: ProgrammeFormat, a: string[], b: string[] = [],
   weight = 0, title: string | null = null) {
   const programmeKey = aiProgrammeKey({ format, sideA: a, sideB: b });
   if (!input.history.some(h => h.programmeKey === programmeKey))
@@ -173,7 +178,7 @@ export function planAiProgrammeBeat(input: {
   kind: "ANGLE", programme: p, payoff,
   angle: { slotId: "ai-programme-angle", position: 1, kind, actorIds, targetIds,
    outcome: "HAPPENS", durationMinutes: kind === "VIDEO_PACKAGE" ? 2 : 3,
-   ...(kind === "VIDEO_PACKAGE" ? { videoPurpose: "FEUD_RECAP" as const } : {}),
+   ...(kind === "VIDEO_PACKAGE" ? { videoPurpose: targetIds.length ? "FEUD_RECAP" as const : "WRESTLER_HYPE" as const } : {}),
    ...(kind === "INTERRUPTION" ? { creativeBeat: initialCreativeBeat(kind)! } : {}),
    scene: { ...initialAngleScene(kind), purpose } },
  });
@@ -197,9 +202,13 @@ export function planAiProgrammeBeat(input: {
   if (p.championshipId) return angle("INTERVIEW", "TARGET_CHAMPIONSHIP", [leadId]);
   if (blueprint === "BETRAYAL") return angle("INTERVIEW", "TEASE_BETRAYAL", [leadId], [foil!]);
   if (blueprint === "UNEASY_ALLIANCE") return angle("INTERVIEW", "BUILD_CHARACTER", [leadId], [foil!]);
-  if (blueprint === "FACTION_CIVIL_WAR") return angle("PROMO", "BUILD_FACTION", cast);
+  if (blueprint === "FACTION_CIVIL_WAR") return angle("PROMO", "MAKE_STATEMENT", cast);
   const opening = storyBlueprint(blueprint)?.beats[0];
-  return angle(opening?.kind ?? "INTERVIEW", opening?.purpose ?? "BUILD_CHARACTER", [leadId]);
+  // Saved stories can outlive the starter's catalogue. Only a solo-safe
+  // opening can be staged without choosing extra roles or consequences.
+  if (opening && ["PROMO","INTERVIEW","CELEBRATION","VIDEO_PACKAGE"].includes(opening.kind))
+   return angle(opening.kind, opening.purpose, [leadId]);
+  return angle("INTERVIEW", "BUILD_CHARACTER", [leadId]);
  }
  const match = (winnerId: string, options: Partial<Omit<Extract<AiProgrammeBeat, { kind: "MATCH" }>,
   "kind" | "programme" | "leadId" | "winnerId">>): AiProgrammeBeat =>

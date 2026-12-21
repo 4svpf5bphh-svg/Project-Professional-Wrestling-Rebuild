@@ -1,7 +1,7 @@
 import { aiProgrammeKey, aiTagPairKey, type AiProgramme } from "../domain/ai-programmes.js";
 import { parseProgrammeCreativeIntent } from "../domain/programme-creative-intent.js";
 import type { ProgrammeFormat } from "../domain/programme-lifecycle.js";
-import type { ProgrammePayoff } from "../domain/programme-finales.js";
+import { eligibleProgrammePayoffs, type FinaleSlotKind, type ProgrammePayoff } from "../domain/programme-finales.js";
 import type { SqlRows } from "./world-operations.js";
 
 type ProgrammeRow = {
@@ -200,9 +200,12 @@ export async function retireAiProgrammes(tx: SqlRows, scope: {
 }
 
 export async function planAiFinales(tx: SqlRows, worldId: string, week: number, rows: {
- promotionId: string; programmeId: string; showId: string; slotId: string; kind: string; payoff: ProgrammePayoff;
+ promotionId: string; programmeId: string; showId: string; slotId: string;
+ kind: FinaleSlotKind; payload: unknown; payoff: ProgrammePayoff;
 }[], preservePlan=false) {
  if (!rows.length) return;
+ if (rows.some(row => !eligibleProgrammePayoffs(row.kind,row.payload).includes(row.payoff)))
+  throw new Error("AI finale does not fit its booked slot");
  const saved = await tx.query<{ programme_id: string }>(`
   INSERT INTO ppw_programme_finales(world_id,promotion_id,programme_id,show_id,slot_id,kind,payoff,planned_week_index)
   SELECT $1,x.promotion_id,x.programme_id,x.show_id,x.slot_id,x.kind,x.payoff,$2
