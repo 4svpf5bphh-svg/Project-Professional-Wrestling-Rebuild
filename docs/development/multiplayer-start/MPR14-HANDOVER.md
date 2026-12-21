@@ -11,7 +11,7 @@ Living handover for [MPR14 — Top-tier rivalry system](MPR14-RIVALRY-SYSTEM.md)
 
 ## Next step
 
-Start M3 Blueprint branching in the signed creative-intent command and Rivalry Desk. A performed Build beat should enable a switch while retaining heat and chapters. Record the change in history visible to the current control tenure. Then add the staple angle and match beats.
+Add accepted and refused post-match handshake scenes using the existing Celebration and Confrontation kinds. Reuse the source-bout link, require wrestlers on opposing sides, and keep the authored decision distinct from a scene that did not air. Then add go-home recognition, the return, mystery attacker, authority announcements and contender commitments.
 
 ## Done
 
@@ -38,10 +38,11 @@ Start M3 Blueprint branching in the signed creative-intent command and Rivalry D
 | M2 scene fit | `MPR14 M2.5: score scene fit and explain it in booking` | The shared model reads location, purpose, intensity, Blueprint, wrestler profile and heat. The Booking Room explains the fit, and canonical scoring caps it at six crowd points in either direction. |
 | M2 payoff aftermath | `MPR14 M2.6: link payoff aftermath to follow-up rivalries` | The completed dossier offers aftermath ideas and prefills a rematch, a title rivalry or a new challenger. The signed start command verifies a certified source finale and a returning cast member. The follow-up links back to the original history. |
 | M2 AI Blueprint acts | `MPR14 M2.7: book blueprint acts in AI programmes` | Autonomous and delegated cards use supported Setup and Build scenes and the suggested match presentation. Protected Build bouts carry Keep it going. Payoffs use compatible authored endings and keep the existing availability and title gates. |
+| M3 Blueprint branching | `MPR14 M3.1: branch blueprints after a certified build` | A completed Build beat unlocks switching a named Blueprint after the story has aired. Branch history retains both Blueprint IDs and the week in the current control tenure. The rivalry keeps its heat and chapters. |
 
 ## In progress
 
-M3 starts with branching before the new content. An authored finale can still close the rivalry early. The Blueprint payoff beat earns credit only after a Build beat.
+M3 continues with the staple beats and higher stakes. An authored finale can still close the rivalry early. The Blueprint payoff beat earns credit only after a Build beat.
 
 ### AI booking and human-only options
 
@@ -87,6 +88,7 @@ Both Blueprint entry points share `startBlueprintBeatBooking`. It prefills an an
 - `0264_blueprint_beat_impact.sql` adds a nullable award size to existing completed Blueprint rewards. Original reward rows retain their existing values.
 - `0265_rivalry_match_progress.sql` records whether a certified match continued its story. Existing activity defaults to false.
 - `0266_rivalry_follow_ups.sql` adds an optional same-promotion link to the completed source rivalry.
+- `0267_rivalry_blueprint_changes.sql` adds a control-tenure-scoped record of Blueprint switches.
 
 ## Test results
 
@@ -114,6 +116,7 @@ Both Blueprint entry points share `startBlueprintBeatBooking`. It prefills an an
 | 2026-12-21 | M2 scene fit | Passed | 175 passed | 8 passed | 6 Chromium passed at 320 and 390 px | The fit gate covers all current scene kinds, locations and purposes. The card read remains within the existing seven-query finance fixture budget. The staged build passed. |
 | 2026-12-21 | M2 payoff aftermath | Passed | No scoring change | 4 passed | 1 Chromium passed at 390 px | The signed path creates and idempotently replays a linked follow-up, and rejects an invalid source. The browser opens the completed rivalry, starts a prefilled follow-up and returns to the source history. |
 | 2026-12-21 | M2 integration gate | Passed | 176 passed | 13-week autonomous audit plus 3 focused cases passed | 15 Chromium passed | Fresh seed 31 certified 110 shows and 561 matches with zero provider calls. The protected Build, delegated career, owner PPV hold and signed finale cases passed. An overlapping disposable run deadlocked. The isolated fresh database run passed. |
+| 2026-12-21 | M3 Blueprint branching | Passed | No simulation change | 5 passed | 1 Chromium passed at 390 px | The signed test rejects an early switch, accepts and replays a switch after a certified Build, preserves heat and chapters, and hides branch history across control tenures. The workspace remains seven reads. |
 
 ## Open questions for the owner or Claude
 

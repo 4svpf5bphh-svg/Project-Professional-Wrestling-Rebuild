@@ -105,10 +105,34 @@ test("saved Story Blueprint persists, respects owner revision/retry and leaves a
    requestId:"stale",expectedRevision:1})).status,"STALE");
   await assert.rejects(saveProgrammeCreativeIntent(db.pool,{...input,
    playerId:"intruder",requestId:"intruder",expectedRevision:2}),/accessible|denied|owned/i);
+  const branch={...input,requestId:"branch",expectedRevision:2,
+   creativeIntent:{...creativeIntent,blueprintId:"VENDETTA"}};
+  await assert.rejects(saveProgrammeCreativeIntent(db.pool,branch),/Air a Build beat/);
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query(`INSERT INTO ppw_card_slots
+    (world_id,draft_id,slot_id,position,kind,payload) VALUES($1,'story-history','trust',2,'SEGMENT',
+    '{"kind":"RESCUE","scene":{"purpose":"EARN_TRUST"}}'::jsonb)`,[worldId]);
+   await tx.query(`INSERT INTO ppw_programme_resolved_activities
+    (world_id,promotion_id,programme_id,show_id,slot_id,week_index,kind,signature,crowd_response,impact)
+    VALUES($1,$2,$3,'story-history','trust',0,'SEGMENT','certified-rescue',79,71)`,
+    [worldId,promotionId,programmeId]);
+  });
+  assert.equal((await saveProgrammeCreativeIntent(db.pool,branch)).status,"APPLIED");
+  assert.equal((await saveProgrammeCreativeIntent(db.pool,branch)).status,"REPLAYED");
+  const branched=(await readProgrammeWorkspace(db.pool,scope)).programmes[0]!;
+  assert.equal(branched.creativeIntent?.blueprintId,"VENDETTA");
+  assert.deepEqual(branched.blueprintChanges,[{fromBlueprintId:"BETRAYAL",toBlueprintId:"VENDETTA",weekIndex:0}]);
+  assert.equal(branched.heat,proven.heat);
+  assert.equal(branched.recentActivity.length,3);
   const cleared=await saveProgrammeCreativeIntent(db.pool,{...scope,programmeId,
-   requestId:"clear",expectedRevision:2,creativeIntent:null});
+   requestId:"clear",expectedRevision:3,creativeIntent:null});
   assert.equal(cleared.status,"APPLIED");
   assert.equal((await readProgrammeWorkspace(db.pool,scope)).programmes[0]?.creativeIntent,null);
+  await withWorldTransaction(db.pool,tx=>tx.query(
+   "UPDATE ppw_promotion_controls SET tenure_id=gen_random_uuid() WHERE world_id=$1",[worldId]));
+  const laterTenure=(await readProgrammeWorkspace(db.pool,scope)).programmes[0]!;
+  assert.equal(laterTenure.blueprintChanges,undefined);
+  assert.equal(laterTenure.recentActivity.length,3);
  }finally{
   await withWorldTransaction(db.pool,async tx=>{
    for(const table of ["ppw_ledger_events","ppw_command_receipts",

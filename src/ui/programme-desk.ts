@@ -199,6 +199,20 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
   draft?.scrollIntoView({block:"start"});
   draft?.querySelector("summary")?.focus({preventScroll:true});
  }
+ function blueprintHistory(story:ProgrammeView["programmes"][number]){
+  if(!story.blueprintChanges?.length)return null;
+  const section=element("section","ppw-programme-branch-history");
+  section.append(element("h3","","Story direction changes"));
+  const history=element("ul","");
+  for(const change of story.blueprintChanges){
+   const from=STORY_BLUEPRINTS.find(blueprint=>blueprint.id===change.fromBlueprintId);
+   const to=STORY_BLUEPRINTS.find(blueprint=>blueprint.id===change.toBlueprintId);
+   if(from&&to)history.append(element("li","",from.name+" → "+to.name+
+    " · Year "+(Math.floor(change.weekIndex/52)+1)+", Week "+(change.weekIndex%52+1)));
+  }
+  section.append(history);
+  return section;
+ }
  function face(name:string,personId:string|null):HTMLElement{
   const holder=element("span","ppw-programme-portrait",wrestlerInitials(name));
   if(personId){
@@ -575,7 +589,13 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
      if(picker.open)storyPickerOpen.add(p.programmeId);
      else storyPickerOpen.delete(p.programmeId);
     };
-    picker.append(element("summary","","Choose or change story blueprint"));
+    const performed=progress?.played??0;
+    const aired=performed>0||p.activityCount>0;
+    const built=savedBlueprint?.beats.some(beat=>beat.act==="BUILD"&&
+     progress?.beats.some(item=>item.beatId===beat.id&&item.status==="PLAYED"));
+    const locked=Boolean(savedBlueprint&&aired&&!built);
+    picker.append(element("summary","",built?"Branch this rivalry":"Choose or change story blueprint"));
+    if(locked)picker.append(element("p","ppw-muted","Air a Build beat to branch this rivalry."));
     const choices=element("div","ppw-story-blueprint-choices");
     const families:[BlueprintFamily,string][]=[
      ["RISE","Rise"],["FALL","Fall"],["RELATIONSHIPS","Relationships"],
@@ -593,7 +613,7 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
        draft.motivation=blueprint.motivation;
        draft.audienceGoal=blueprint.desiredFeeling;
        render();
-      },working);
+      },working||locked&&blueprint.id!==savedBlueprint?.id);
       choice.className="ppw-story-blueprint-option";
       choice.setAttribute("aria-pressed",String(draft.blueprintId===blueprint.id));
       choices.append(choice);
@@ -653,6 +673,8 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
     historyLane.append(element("p","ppw-rivalry-history-empty",
      "No match between them yet · "+p.activityCount+(p.activityCount===1?" chapter":" chapters")+" so far"));
    else historyLane.append(record);
+   const changes=blueprintHistory(p);
+   if(changes)historyLane.append(changes);
    const payoffPanel=element("section","ppw-programme-finale");
    payoffPanel.append(element("span","ppw-programme-eyebrow",
     storyKind(p)==="RIVALRY"?"ON-SCREEN RIVALRY PAYOFF":"ON-SCREEN STORY ENDING"));
@@ -1236,6 +1258,8 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
       archive.append(element("small","ppw-programme-archive-limit",
        "Showing the latest "+p.recentActivity.length+" recorded chapters."));
     }
+    const changes=blueprintHistory(p);
+    if(changes)archive.append(changes);
     history.append(archive);
    }
    root.append(history);

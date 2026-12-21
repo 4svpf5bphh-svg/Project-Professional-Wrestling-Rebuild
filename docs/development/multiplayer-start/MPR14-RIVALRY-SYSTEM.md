@@ -143,7 +143,7 @@ The catalogue tests cover the 17 existing angle kinds and their scene options, a
 ### M3 — New content (R10–R12)
 - [ ] Return, mystery attacker + reveal, respect/refused handshake, authority match, number one contender, go-home face-off.
 - [ ] Loser leaves town, career on the line, mask/hair stakes.
-- [ ] Blueprint branching.
+- [x] Blueprint branching.
 - [ ] New blueprints using the new beats.
 
 ### M4 — Wrestler stakes and load (R13)

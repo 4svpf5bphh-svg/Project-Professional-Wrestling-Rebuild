@@ -18,7 +18,7 @@ import {eligibleProgrammePayoffs,PROGRAMME_PAYOFFS,type ProgrammePayoff}
  from "../domain/programme-finales.js";
 import {parseProgrammeCreativeIntent,type ProgrammeCreativeIntent}
  from "../domain/programme-creative-intent.js";
-import {STORY_BLUEPRINTS} from "../domain/story-blueprints.js";
+import {STORY_BLUEPRINTS,storyBlueprint} from "../domain/story-blueprints.js";
 import {blueprintBeatSpecs,blueprintSlotMatchesSql} from "./programme-blueprint-sql.js";
 import {factionWarTensionWeeks} from "../domain/faction-development.js";
 import {recentFactionEvidenceSql} from "./faction-development.js";
@@ -38,13 +38,13 @@ export type ProgrammeDirectionChoice="PURSUE_REMATCH"|"PLAN_RETALIATION"|"LET_ST
 export type ProgrammeDirectionInput=ProgrammeCommandInput&{
  programmeId:string;showId:string;slotId:string;choice:ProgrammeDirectionChoice;
 };
-type Auth={year:number;week:number;revision:string|number;phase:string;booking_open:boolean;right_hand?:RightHandRow|null};
+type Auth={year:number;week:number;revision:string|number;phase:string;booking_open:boolean;tenure_id:string;right_hand?:RightHandRow|null};
 const valid=(v:unknown):v is string=>typeof v==="string"&&v.trim().length>0&&v.length<=200;
 async function assertPromotion(tx:SqlRows,scope:Scope,includeAssistant=false):Promise<Auth>{
  if(![scope.worldId,scope.playerId,scope.promotionId].every(valid))
   throw new Error("Invalid programme identity");
  const auth=await tx.query<Auth>([
-  "SELECT w.year,w.week,w.revision,w.phase,",
+  "SELECT w.year,w.week,w.revision,w.phase,c.tenure_id,",
   ...(includeAssistant?[`${rightHandColumn("w","p.promotion_id","$2","'PROGRAMME'")},`]:[]),
   "(w.phase='OPEN' AND w.next_lock_at>clock_timestamp()) AS booking_open",
   "FROM ppw_worlds w JOIN ppw_promotion_controls c ON c.world_id=w.world_id",
@@ -63,6 +63,7 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
     programme_format:ProgrammeFormat;heat:number|null;payoff_build:{match:boolean;angle:boolean}|null;
    repetition:number;activity_count:number;match_count:number;segment_count:number;
    side_a_wins:number;side_b_wins:number;draws:number;
+   blueprint_changes:{fromBlueprintId:string;toBlueprintId:string;weekIndex:number}[]|null;
    championship_id:string|null;creative_intent:unknown;started_week_index:number|null;follow_up_to_programme_id:string|null;
    ended_week_index:number|null;direction_choice:ProgrammeDirectionChoice|null;
    direction_show_id:string|null;direction_slot_id:string|null;
@@ -101,7 +102,12 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
    "AND person.person_id=base.person_id",
    "WHERE base.world_id=programme.world_id",
    "AND base.promotion_id=programme.promotion_id",
-   "AND base.programme_id=programme.programme_id),'[]'::jsonb) AS wrestler_changes",
+   "AND base.programme_id=programme.programme_id),'[]'::jsonb) AS wrestler_changes,",
+   "(SELECT jsonb_agg(jsonb_build_object('fromBlueprintId',prior.from_blueprint_id,",
+   "'toBlueprintId',prior.to_blueprint_id,'weekIndex',prior.week_index) ORDER BY prior.world_revision DESC)",
+   "FROM (SELECT from_blueprint_id,to_blueprint_id,week_index,world_revision FROM ppw_programme_blueprint_changes",
+   "WHERE (world_id,promotion_id,programme_id)=(programme.world_id,programme.promotion_id,programme.programme_id)",
+   "AND tenure_id=$4 ORDER BY world_revision DESC LIMIT 8) prior) AS blueprint_changes",
    "FROM ppw_programmes programme",
    "LEFT JOIN LATERAL (SELECT d.choice,d.show_id,d.slot_id,d.chosen_week_index",
    "FROM ppw_programme_postshow_directions d",
@@ -145,7 +151,7 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
    "WHERE programme.world_id=$1 AND programme.promotion_id=$2 AND NOT programme.handover_private",
    "ORDER BY CASE WHEN programme.status='ACTIVE' THEN 0 ELSE 1 END,",
    "programme.started_week_index DESC NULLS LAST,programme.programme_id LIMIT 101"
-  ].join(" "),[scope.worldId,scope.promotionId,currentWeek]);
+  ].join(" "),[scope.worldId,scope.promotionId,currentWeek,auth.tenure_id]);
   if(rows.length>100)throw new Error("Programme capacity exceeded");
   const programmes=rows.map(p=>p.programme_id);
   const refs=programmes.length?await tx.query<{programme_id:string;side:"A"|"B";
@@ -360,6 +366,7 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
     sideAWins:p.side_a_wins,sideBWins:p.side_b_wins,draws:p.draws,
     championshipId:p.championship_id,
     ...(p.follow_up_to_programme_id?{followUpTo:p.follow_up_to_programme_id}:{}),
+    ...(p.blueprint_changes?.length?{blueprintChanges:p.blueprint_changes}:{}),
     ...(p.story?{story:p.story}:{}),creativeIntent:parseProgrammeCreativeIntent(p.creative_intent),
     blueprintProgress:(()=>{
      const intent=parseProgrammeCreativeIntent(p.creative_intent);
@@ -488,17 +495,46 @@ export async function saveProgrammeCreativeIntent(pool:TransactionPool,
    const userText=intent===null?null:JSON.stringify({
     blueprintId:intent.blueprintId,motivation:intent.motivation,
     audienceGoal:intent.audienceGoal,destination:intent.destination});
-   const changed=await tx.query<{programme_id:string;creative_intent:unknown}>([
+   const changed=await tx.query<{programme_id:string;creative_intent:unknown;previous_blueprint_id:string|null}>([
+    "WITH previous AS (SELECT candidate.programme_id,candidate.creative_intent->>'blueprintId' AS blueprint_id",
+    "FROM ppw_programmes candidate WHERE (candidate.world_id,candidate.promotion_id,candidate.programme_id)=($1,$2,$3)",
+    "AND candidate.status='ACTIVE' FOR UPDATE)",
     "UPDATE ppw_programmes p SET creative_intent=CASE",
     "WHEN p.creative_intent ? 'followUp' THEN",
     "COALESCE($4::jsonb,jsonb_build_object(",
     "'blueprintId','CUSTOM','motivation','','audienceGoal','','destination',''))",
     "||jsonb_build_object('followUp',p.creative_intent->'followUp')",
-    "ELSE $4::jsonb END",
-    "WHERE p.world_id=$1 AND p.promotion_id=$2 AND p.programme_id=$3",
-    "AND p.status='ACTIVE' RETURNING p.programme_id,p.creative_intent"
+    "ELSE $4::jsonb END FROM previous",
+    "WHERE p.world_id=$1 AND p.promotion_id=$2 AND p.programme_id=previous.programme_id",
+    "RETURNING p.programme_id,p.creative_intent,previous.blueprint_id AS previous_blueprint_id"
    ].join(" "),[input.worldId,input.promotionId,input.programmeId,userText]);
    if(changed.length!==1)throw new Error("Choose an active Programme owned by your promotion");
+   const previous=changed[0]!.previous_blueprint_id;
+   const next=intent?.blueprintId;
+   const original=previous&&storyBlueprint(previous);
+   if(original&&next&&next!==original.id&&next!=="CUSTOM"){
+    // Use performed card rows, including compatible archives from before awards existed.
+    // The surrounding World command rolls back the edit if the branch can't be made.
+    const currentWeek=(auth.year-1)*52+auth.week-1;
+    const [evidence]=await tx.query<{aired:boolean;built:boolean}>(`
+     SELECT count(*)>0 AS aired,coalesce(bool_or(EXISTS(
+      SELECT 1 FROM jsonb_to_recordset($5::jsonb) AS spec(options jsonb,match_intent text)
+      WHERE ${blueprintSlotMatchesSql}
+     )),false) AS built
+     FROM ppw_programme_resolved_activities a
+     JOIN ppw_card_slots slot ON (slot.world_id,slot.draft_id,slot.slot_id,slot.kind)=
+      (a.world_id,a.show_id,a.slot_id,a.kind)
+     WHERE (a.world_id,a.promotion_id,a.programme_id)=($1,$2,$3) AND a.week_index<=$4
+    `,[input.worldId,input.promotionId,input.programmeId,currentWeek,
+     JSON.stringify(blueprintBeatSpecs(original).filter(beat=>beat.act==="BUILD"))]);
+    if(evidence?.aired&&!evidence.built)throw new Error("Air a Build beat before branching this rivalry");
+    if(evidence?.built)await tx.query(`
+     INSERT INTO ppw_programme_blueprint_changes
+      (world_id,promotion_id,programme_id,tenure_id,world_revision,week_index,from_blueprint_id,to_blueprint_id)
+     VALUES($1,$2,$3,$4,$5,$6,$7,$8)
+    `,[input.worldId,input.promotionId,input.programmeId,auth.tenure_id,
+     input.expectedRevision+1,currentWeek,original.id,next]);
+   }
    await tx.query([
     "INSERT INTO ppw_ledger_events(world_id,year,week,event_type,payload)",
     "VALUES($1,$2,$3,'PROGRAMME_CREATIVE_INTENT_SAVED',",

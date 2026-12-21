@@ -1,3 +1,7 @@
+## MPR14 Blueprint branching — 21 December 2026
+
+Once a named story has aired a Build beat, its booker can switch Blueprints without losing rivalry heat or chapters. The Rivalry Desk shows the switch in the current control tenure’s history. Migration 0267 carries the branch history. See the [MPR14 handover](multiplayer-start/MPR14-HANDOVER.md#test-results).
+
 ## MPR14 M2 gate — 21 December 2026
 
 The autonomous and delegated planners use supported Blueprint acts and certified match intent, with eligible alternatives for different cast formats. The 13-week seed 31 simulation certified 110 shows and 561 matches with zero provider calls. The M2 browser gate passed 15 Chromium journeys. See the [MPR14 handover](multiplayer-start/MPR14-HANDOVER.md#test-results).
