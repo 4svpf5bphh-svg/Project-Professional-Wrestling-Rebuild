@@ -26,8 +26,10 @@ export const RINGSIDE_LEGACY_VERSION="ringside-v4";
 export const RINGSIDE_MODEL="openai/gpt-oss-120b";
 /** Compact, provider-neutral vocabulary. No additional model request, database
  * read or invented permanent event; the recorded winning method stays final. */
-const STIPULATION_NOTES:Partial<Readonly<Record<MatchStipulation,{
- win:string;texture:string;storyBeats?:string}>>>={
+const STIPULATION_NOTES:Readonly<Record<Exclude<MatchStipulation,"STANDARD">,{
+ win:string;texture:string;storyBeats?:string}>>={
+ FACTION_WAR:{win:"Only the faction left with wrestlers in the match wins.",
+  texture:"Use the certified elimination order and final winning side. Do not assign an elimination to an unrecorded wrestler."},
  HARDCORE:{win:"Pinned or submitted under no-disqualification rules.",
   texture:"An uncompromising fight that may spill outside and use ringside objects, but invent no decisive weapon or medical fallout."},
  STEEL_CAGE:{win:"Pinfall or submission inside the cage; escape is NOT a winning method.",
@@ -61,12 +63,13 @@ const STIPULATION_NOTES:Partial<Readonly<Record<MatchStipulation,{
   texture:"Struggles near the casket, attempts to keep the lid open and the decisive closure, without supernatural embellishment."}
 };
 export function ringsideStipulationNote(format:string){
- const stip=MATCH_STIPULATIONS.find(s=>s.value!=="STANDARD"&&
-  format.startsWith(s.label+" · "));
- const note=stip?STIPULATION_NOTES[stip.value]:null;
- return stip&&note?{stipulation:stip.value,winningCondition:note.win,
+ const stip=MATCH_STIPULATIONS.find(s=>format.startsWith(s.label+" · "));
+ // Standard bouts already carry their format and finish instructions.
+ if(!stip||stip.value==="STANDARD")return null;
+ const note=STIPULATION_NOTES[stip.value];
+ return {stipulation:stip.value,winningCondition:note.win,
   plausibleAction:note.texture,
-  ...(note.storyBeats?{dramaticBeats:note.storyBeats}:{})}:null;
+  ...(note.storyBeats?{dramaticBeats:note.storyBeats}:{})};
 }
 /** The cage permits pin and submission, but only the certified finish wins.
  * Bind its closing narrative to the actual result rather than letting Groq

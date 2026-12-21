@@ -2,7 +2,7 @@
  * Both planning and canonical certification use this exact eligibility table.
  * No scripted winner, alliance or wrestler choice is manufactured here.
  */
-import {SEGMENT_BOOKING_RULES} from "./segment-booking.js";
+import {SEGMENT_KINDS,type SegmentKind} from "../simulation/legacy/show-segments.js";
 export const PROGRAMME_PAYOFFS={
  FINAL_CHAPTER:"Final chapter · this scene ends the story",
  DECISIVE_MATCH:"Decisive final match",
@@ -14,11 +14,15 @@ export const PROGRAMME_PAYOFFS={
 } as const;
 export type ProgrammePayoff=keyof typeof PROGRAMME_PAYOFFS;
 export type FinaleSlotKind="MATCH"|"SEGMENT";
-const anglePayoffs:Readonly<Record<string,readonly ProgrammePayoff[]>>={
- TURN:["BETRAYAL"],ATTACK:["BETRAYAL"],STABLE_EXIT:["BETRAYAL"],
- STABLE_RECONCILIATION:["RECONCILIATION"],
+/** A delivered angle always permits a Final Chapter. These entries describe
+ * additional finale choices warranted by each kind's on-screen action. */
+const anglePayoffs:Readonly<Record<SegmentKind,readonly ProgrammePayoff[]>>={
+ PROMO:[],INTERVIEW:[],
  CONFRONTATION:["FINAL_CONFRONTATION"],CHALLENGE:["FINAL_CONFRONTATION"],
- CONTRACT_SIGNING:["FINAL_CONFRONTATION"],INTERRUPTION:["FINAL_CONFRONTATION"]
+ CELEBRATION:[],ATTACK:["BETRAYAL"],INTERRUPTION:["FINAL_CONFRONTATION"],
+ RESCUE:[],POST_MATCH_ASSAULT:[],TURN:["BETRAYAL"],
+ CONTRACT_SIGNING:["FINAL_CONFRONTATION"],INTERFERENCE:[],DEBUT:[],VIDEO_PACKAGE:[],
+ STABLE_INVITATION:[],STABLE_EXIT:["BETRAYAL"],STABLE_RECONCILIATION:["RECONCILIATION"]
 };
 export function eligibleProgrammePayoffs(kind:FinaleSlotKind,payload:unknown):readonly ProgrammePayoff[]{
  if(!payload||typeof payload!=="object"||Array.isArray(payload))return [];
@@ -31,11 +35,11 @@ export function eligibleProgrammePayoffs(kind:FinaleSlotKind,payload:unknown):re
     data.stipulation!=="STANDARD")available.push("STIPULATION_SHOWDOWN");
   return available;
  }
- if(typeof data.kind!=="string"||!Object.hasOwn(SEGMENT_BOOKING_RULES,data.kind))
-  return [];
+ const angle=SEGMENT_KINDS.find(value=>value===data.kind);
+ if(!angle)return [];
  // Every genuine, linked on-screen scene can conclude the Programme.
  // Specific betrayals/reconciliations remain available but are not mandatory.
- return ["FINAL_CHAPTER",...(anglePayoffs[data.kind]??[])];
+ return ["FINAL_CHAPTER",...anglePayoffs[angle]];
 }
 export function certifiedFinaleDelivered(input:{
  kind:FinaleSlotKind;payoff:ProgrammePayoff;payload:unknown;

@@ -21,7 +21,7 @@ import {PROGRAMME_PAYOFFS,certifiedFinaleDelivered,eligibleProgrammePayoffs,
 import {SEGMENT_BOOKING_RULES} from "../src/domain/segment-booking.js";
 import {authoredConsequenceIntents} from "../src/domain/segment-consequences.js";
 import {describeAuthoredSegment} from "../src/domain/segment-results.js";
-import {buildVerifiedRingsideFallback,ringsideBrief,ringsideFacts,verifiedRingsideDialogue}
+import {buildVerifiedRingsideFallback,ringsideBrief,ringsideFacts,ringsideStipulationNote,verifiedRingsideDialogue}
  from "../src/domain/ringside-editorial.js";
 import {directRingsideAngle,directRingsideMatch} from "../src/domain/ringside-narrative-director.js";
 import {showReactionWire} from "../src/domain/show-reaction-wire.js";
@@ -370,6 +370,7 @@ for(const kind of SEGMENT_KINDS){
   assert.ok(scene);
   assert.ok(anglePurposesFor(kind).includes(scene.purpose));
   assert.ok(angleLocationsFor(kind).includes(scene.location));
+  assert.ok(eligibleProgrammePayoffs("SEGMENT",{kind}).includes("FINAL_CHAPTER"));
   const checkScene=(direction:Partial<AngleScene>,option:Parameters<typeof angleSceneLabel>[0])=>{
    assertPlayerCopy(angleSceneLabel(option),option);
    const saved=assertBookableAngle({...angle,scene:{...scene,...direction},
@@ -496,6 +497,9 @@ for(const {value:stipulation,label,summary} of MATCH_STIPULATIONS){
  test(`${stipulation} survives Booking Room save, reload, scoring and results`,()=>{
   assertPlayerCopy(label,stipulation);
   assertPlayerCopy(summary,stipulation);
+  const direction=ringsideStipulationNote(label+" · "+(stipulation==="FACTION_WAR"?"3v3":"SINGLES"));
+  assert.equal(direction?.stipulation??"STANDARD",stipulation);
+  if(direction)assertPlayerCopy(direction.winningCondition,stipulation);
   const formats:readonly Format[]=stipulation==="FACTION_WAR"?["TRIOS","FOUR_V_FOUR"]:["SINGLES"];
   for(const format of formats){
    const bout=castMatch(stipulation,format);

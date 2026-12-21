@@ -83,9 +83,11 @@ export function angleLocationsFor(kind:SegmentKind):readonly AngleLocation[]{
 export function anglePurposesFor(kind:SegmentKind):readonly AngleScene["purpose"][]{
  return ANGLE_PURPOSE_OPTIONS[kind];
 }
-const defaultLocation:Partial<Record<SegmentKind,AngleLocation>>={
- INTERVIEW:"INTERVIEW_AREA",ATTACK:"BACKSTAGE",INTERFERENCE:"RINGSIDE",
- DEBUT:"ENTRANCE_RAMP",VIDEO_PACKAGE:"VIDEO_SCREEN",
+const defaultLocation:Readonly<Record<SegmentKind,AngleLocation>>={
+ PROMO:"IN_RING",INTERVIEW:"INTERVIEW_AREA",CONFRONTATION:"IN_RING",CHALLENGE:"IN_RING",
+ CELEBRATION:"IN_RING",ATTACK:"BACKSTAGE",INTERRUPTION:"IN_RING",RESCUE:"IN_RING",
+ POST_MATCH_ASSAULT:"IN_RING",TURN:"IN_RING",CONTRACT_SIGNING:"IN_RING",INTERFERENCE:"RINGSIDE",
+ DEBUT:"ENTRANCE_RAMP",VIDEO_PACKAGE:"VIDEO_SCREEN",STABLE_INVITATION:"IN_RING",
  STABLE_EXIT:"BACKSTAGE",STABLE_RECONCILIATION:"BACKSTAGE"
 };
 const physical=new Set<SegmentKind>(["ATTACK","POST_MATCH_ASSAULT"]);
@@ -95,7 +97,7 @@ export function angleLocationArea(place:AngleLocation):keyof typeof ANGLE_LOCATI
  return "ARENA";
 }
 export function initialAngleScene(kind:SegmentKind):AngleScene{
- return {location:defaultLocation[kind]??"IN_RING",
+ return {location:defaultLocation[kind],
   visual:"NONE",purpose:ANGLE_PURPOSE_OPTIONS[kind][0]!,
   ...(physical.has(kind)?{intensity:"BEATDOWN" as const}:{})};
 }

@@ -6,7 +6,7 @@ Approved game artwork ships from the public repository in ordinary builds. This 
 
 ## Active assignment — MPR14 Top-tier rivalry system
 
-Owner launched Codex on `multiplayer-start/mpr14-rivalry-system` from the PR #215 merge `3d3fd8cd`. The M0 touchpoint audit and catalogue checks for angles, match stipulations, payoff types, blueprint handoffs, match intents, public reactions and AI booking are complete. The next work item covers remaining exhaustive mappings and a catalogue-wide certified card in disposable PostgreSQL. Follow the [brief](multiplayer-start/MPR14-RIVALRY-SYSTEM.md), [handover](multiplayer-start/MPR14-HANDOVER.md) and [draft PR #216](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/216).
+Owner launched Codex on `multiplayer-start/mpr14-rivalry-system` from the PR #215 merge `3d3fd8cd`. The M0 touchpoint audit, exhaustive catalogue mappings and coverage for angles, match stipulations, payoff types, blueprint handoffs, match intents, public reactions and AI booking are complete. The next work item is the catalogue-wide certified card in disposable PostgreSQL. Follow the [brief](multiplayer-start/MPR14-RIVALRY-SYSTEM.md), [handover](multiplayer-start/MPR14-HANDOVER.md) and [draft PR #216](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/216).
 
 ## MPR13.2 Home, contracts and rivalry polish (merged)
 
