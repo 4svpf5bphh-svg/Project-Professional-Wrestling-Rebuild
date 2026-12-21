@@ -3,7 +3,7 @@ import test from "node:test";
 import {cardWriter,type EditedMatchSlot,type EditedSegmentSlot} from "../src/db/show-card-editor.js";
 import {
  ANGLE_INTENSITIES,ANGLE_VISUALS,angleLocationsFor,anglePurposesFor,
- angleSceneLabel,type AngleScene,
+ angleSceneLabel,initialAngleScene,type AngleScene,
 } from "../src/domain/angle-scene.js";
 import type {BookableMatch} from "../src/domain/bookable-match.js";
 import {readCanonicalMatchLayout} from "../src/domain/match-sides.js";
@@ -12,24 +12,27 @@ import {
  type MatchStipulation,
 } from "../src/domain/match-stipulations.js";
 import {validatePostMatchLinks} from "../src/domain/post-match-links.js";
+import {validateProgrammeAngleLinks} from "../src/domain/programme-match-links.js";
 import {PROGRAMME_PAYOFFS,certifiedFinaleDelivered,eligibleProgrammePayoffs,
  type ProgrammePayoff} from "../src/domain/programme-finales.js";
 import {SEGMENT_BOOKING_RULES} from "../src/domain/segment-booking.js";
 import {describeAuthoredSegment} from "../src/domain/segment-results.js";
 import {replayVerifiedMatchFinish} from "../src/domain/show-finish-replay.js";
 import {describeMatchFinish} from "../src/domain/show-match-story.js";
+import {STORY_BLUEPRINTS} from "../src/domain/story-blueprints.js";
 import {isBookableMatchFinish} from "../src/simulation/legacy/match-finishes.js";
 import {scoreArchivedSinglesBeforeInjuries} from "../src/simulation/legacy/match-scoring.js";
 import {evaluateAuthoredSegmentCrowd} from "../src/simulation/legacy/segment-crowd.js";
 import {SEGMENT_KINDS,type SegmentKind} from "../src/simulation/legacy/show-segments.js";
 import {simulateBookedTagMatch} from "../src/simulation/tag-match-simulation.js";
-import {angleCastingReadiness,matchCastingReadiness} from "../src/ui/card-booking-readiness.js";
+import {angleCastStageReadiness,angleCastingReadiness,matchCastingReadiness} from "../src/ui/card-booking-readiness.js";
 import {assignPerformer,bookedMatchHeadline,buildBookedMatch,changeMatchStipulation,
  newEditorMatch,restoreEditorMatch,type Format} from "../src/ui/card-editor-model.js";
 import {
- ANGLE_TYPES,VIDEO_PURPOSES,addSegmentPerson,buildEditorSegment,newEditorSegment,
+ ANGLE_TYPES,VIDEO_PURPOSES,addSegmentPerson,buildEditorSegment,newEditorSegment,restoreEditorSegment,
  type EditorSegment,
 } from "../src/ui/card-segment-model.js";
+import {startBlueprintBeatBooking} from "../src/ui/story-blueprint-starter.js";
 
 const talent=["Alex Stone","Bill Reyes","Casey Kane","Devon Lake",
  "Ellis King","Frank Moss","Glen Fox","Harley Shaw"].map((name,index)=>({
@@ -255,3 +258,79 @@ for(const payoff of Object.keys(PROGRAMME_PAYOFFS) as ProgrammePayoff[]){
   }
  });
 }
+
+const blueprintStory={programmeId:"blueprint-story",programmeFormat:"RIVALRY" as const,cast:[
+ {...talent[0]!,side:"A" as const},
+ {...talent[1]!,side:"A" as const},
+ {...talent[2]!,side:"B" as const},
+]};
+
+for(const blueprint of STORY_BLUEPRINTS){
+ for(const beat of blueprint.beats){
+  test(`${blueprint.id}/${beat.id} hands off its scene and signed cast to Booking Room validation`,()=>{
+   const reference={blueprintId:blueprint.id,beatId:beat.id};
+   const booking=startBlueprintBeatBooking("blueprint-angle",reference,blueprintStory);
+   assert.ok(booking);
+   const {angle}=booking;
+   assert.equal(booking.blueprint.id,blueprint.id);
+   assert.equal(angle.programmeId,blueprintStory.programmeId);
+   assert.equal(angle.kind,beat.kind);
+   assert.deepEqual(angle.scene,{...initialAngleScene(beat.kind),purpose:beat.purpose});
+   const rules=SEGMENT_BOOKING_RULES[beat.kind];
+   const people=(picks:typeof angle.actors)=>picks.map(person=>[person.personId,person.contractId]);
+   const picks=(...indices:number[])=>indices.map(i=>[talent[i]!.personId,talent[i]!.contractId]);
+   assert.deepEqual(people(angle.actors),beat.kind==="RESCUE"?picks(2,0):picks(0));
+   assert.deepEqual(people(angle.targets),beat.kind==="RESCUE"?picks(1):rules.minTargets?picks(2):[]);
+   const faction=beat.kind==="STABLE_EXIT"||beat.kind==="STABLE_INVITATION"||beat.kind==="STABLE_RECONCILIATION";
+   assert.equal(angleCastStageReadiness(angle).complete,!faction);
+   if(faction){
+    assert.equal(angle.stableId,null);
+    assert.equal(angle.stableDecision,null);
+    assert.throws(()=>buildEditorSegment(angle),/Choose a stable/);
+    // Set the existing authored fields just as the guided editor does.
+    angle.stableId="owned-faction";
+    assert.ok(angleCastStageReadiness(angle).complete);
+    if(beat.kind!=="STABLE_EXIT"){
+     assert.equal(angleCastingReadiness(angle).label,"CHOOSE REACTION");
+     angle.stableDecision="ACCEPTED";
+    }
+   }
+   const payload=assertBookableAngle(angle,`${blueprint.id}/${beat.id}`);
+   assert.deepEqual(buildEditorSegment(restoreEditorSegment(angle.slotId,payload)),payload);
+   validateProgrammeAngleLinks([{slotId:angle.slotId,programmeId:blueprintStory.programmeId,
+    personIds:payload.participants.map(person=>person.personId)}],blueprintStory.cast.map(person=>({
+    programmeId:blueprintStory.programmeId,personId:person.personId,side:person.side,
+   })));
+  });
+ }
+}
+
+test("a singles rivalry prefills the attacker and victim of a rescue, leaving the rescuer for the booker",()=>{
+ const booking=startBlueprintBeatBooking("rescue",{blueprintId:"REDEMPTION",beatId:"help"},
+  {...blueprintStory,cast:[blueprintStory.cast[0]!,blueprintStory.cast[2]!]});
+ assert.ok(booking);
+ assert.deepEqual(booking.angle.actors.map(person=>person.personId),[talent[2]!.personId]);
+ assert.deepEqual(booking.angle.targets.map(person=>person.personId),[talent[0]!.personId]);
+ assert.equal(angleCastStageReadiness(booking.angle).label,"NEEDS PERFORMER");
+ assertBookableAngle(addSegmentPerson(booking.angle,"actors",talent[1]!),"completed rescue");
+});
+
+test("standalone, solo and unavailable cast handoffs leave missing roles for the booker",()=>{
+ const reference={blueprintId:"UNDERDOG",beatId:"defy"};
+ const standalone=startBlueprintBeatBooking("standalone",reference);
+ assert.ok(standalone);
+ assert.deepEqual(standalone.angle.actors,[]);
+ assert.deepEqual(standalone.angle.targets,[]);
+ assert.equal(standalone.angle.programmeId,null);
+ assert.equal(startBlueprintBeatBooking("stale",{...reference,beatId:"unknown"},blueprintStory),null);
+ const solo=startBlueprintBeatBooking("solo",reference,{...blueprintStory,
+  programmeFormat:"SOLO",cast:[blueprintStory.cast[0]!]});
+ assert.ok(solo);
+ assert.deepEqual(solo.angle.actors.map(person=>person.personId),[talent[0]!.personId]);
+ assert.deepEqual(solo.angle.targets,[]);
+ const blocked=startBlueprintBeatBooking("blocked",reference,{...blueprintStory,
+  cast:[blueprintStory.cast[0]!,{...blueprintStory.cast[2]!,contractId:null}]});
+ assert.ok(blocked);
+ assert.deepEqual(blocked.angle.targets,[]);
+ assert.equal(angleCastStageReadiness(blocked.angle).label,"NEEDS TARGET");
+});

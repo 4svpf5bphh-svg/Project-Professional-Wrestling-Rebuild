@@ -79,9 +79,9 @@ import {ppvPosterUrl} from "../domain/custom-ppv-poster.js";
 import {createStandardEventGraphic} from "./standard-event-graphic.js";
 import {inferProgrammeMatchLinks} from "../domain/programme-match-links.js";
 import "./booking-room.css";
-import {STORY_BLUEPRINTS,storyBlueprint,storyBlueprintFamily,type BlueprintFamily}
+import {STORY_BLUEPRINTS,storyBlueprintFamily,type BlueprintFamily}
  from "../domain/story-blueprints.js";
-import {storyBlueprintAngleStarter} from "./story-blueprint-starter.js";
+import {startBlueprintBeatBooking} from "./story-blueprint-starter.js";
 import {createAngleSequenceEditor,createAngleSequenceReview}
  from "./angle-sequence-editor.js";
 import {isAuthoredAngleSequence} from "../domain/angle-sequence.js";
@@ -776,15 +776,12 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    if(!initialProgrammeFocusDone){
     initialProgrammeFocusDone=true;
     const selected=view.programmes.find(p=>p.programmeId===port.focusProgrammeId);
-    const blueprint=port.focusBlueprintBeat?
-     storyBlueprint(port.focusBlueprintBeat.blueprintId):undefined;
-    const beat=blueprint?.beats.find(x=>
-     x.id===port.focusBlueprintBeat?.beatId);
-    if(selected&&view.canEdit&&blueprint&&beat){
-     // Existing original segment rules still validate this catalogue beat.
-     // Only begin a local wizard; cast and World revision remain authoritative.
-     const slotId="angle-"+crypto.randomUUID();
-     segments.set(slotId,storyBlueprintAngleStarter(slotId,beat,selected.programmeId));
+    const booking=selected&&view.canEdit&&port.focusBlueprintBeat?
+     startBlueprintBeatBooking("angle-"+crypto.randomUUID(),port.focusBlueprintBeat,selected):null;
+    if(booking){
+     const {angle,blueprint}=booking;
+     const slotId=angle.slotId;
+     segments.set(slotId,angle);
      blueprintFamilies.set(slotId,blueprint.family);
      blueprintChoices.set(slotId,blueprint.id);
      slotBookingSteps.set(slotId,"CAST");
@@ -3848,9 +3845,11 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
           beats.append(el("strong","","Choose the next beat — any order"));
           for(const beat of selected.beats){
            const action=button("",()=>{
-            const next=storyBlueprintAngleStarter(slotId,beat,
-             segment!.programmeId??null);
-            segments.set(slotId,next);
+            const story=view?.programmes.find(p=>p.programmeId===segment!.programmeId);
+            const booking=startBlueprintBeatBooking(slotId,{blueprintId:selected.id,beatId:beat.id},story);
+            if(!booking)return;
+            segments.set(slotId,booking.angle);
+            markDirty();
             slotBookingSteps.set(slotId,"CAST");
             resetGuideScroll=true;render();
            },!mutable(),"ppw-story-blueprint-beat");

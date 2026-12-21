@@ -6,6 +6,8 @@ The first M0 catalogue checks exercise all 17 angle kinds and their scene option
 
 The stipulation and payoff checkpoint adds 23 catalogue tests. All 16 stipulations survive Booking Room save and reload and reach finite scoring and results copy. All seven payoff types test eligibility and certification for the appropriate slot and outcome. Fixed a reload error for Faction War by sharing the large-team stipulation format between booking and restoration. The targeted unit suite passed 169 tests.
 
+Both Blueprint routes into the Booking Room now prefill the scene and the eligible story cast. The booker supplies missing rescue participants and chooses the faction and scripted decision for faction beats. All 48 existing beats passed the catalogue checks and saved and reopened through the authenticated card API on disposable PostgreSQL.
+
 ## MPR13.2 Home, contracts and rivalry polish — 21 December 2026
 
 Owner iPhone feedback. Removed the other adviser's second opinion so only the chosen Right Hand speaks. The Booker's Challenge left Home and is now offered per show as a Booking Room pop-up (accept pins it, decline leaves a chip); judging and KP unchanged. Contract renewals now lead with handing the deal to the Talent Manager via four approach cards, then negotiating yourself, then Do not renew; the duplicate same-terms button is gone when a manager exists. Rivalry page redesigned: compact rivalry rows, tale-of-the-tape strip, Up next card, folded story direction, fewer repeated disclaimers. Full Chromium suite green. [Brief](multiplayer-start/MPR13-2-HOME-CONTRACTS-RIVALRY.md).

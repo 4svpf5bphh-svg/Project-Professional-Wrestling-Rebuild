@@ -7,8 +7,8 @@ Living handover for [MPR14 — Top-tier rivalry system](MPR14-RIVALRY-SYSTEM.md)
 - Branch `multiplayer-start/mpr14-rivalry-system`
 - Base `3d3fd8cd559cd993351b5639573e7effdd94b832`, the merge of PR #215 to `main`
 - Draft [PR #216](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/216) targets `main`. The published branch tip is the head SHA on the draft PR and can be verified with `git ls-remote origin refs/heads/multiplayer-start/mpr14-rivalry-system`.
-- Current milestone is M0. The touchpoint audit and catalogue checks for existing angles, match stipulations and payoff types are complete.
-- Next step is to extend `tests/rivalry-catalogue-completeness.test.ts` to every blueprint beat. Trace each beat from the actual Booking Room handoff through cast, scene and payload validation. Then add match intent, public reaction and AI booking coverage.
+- Current milestone is M0. The touchpoint audit and catalogue checks for existing angles, match stipulations, payoff types and blueprint handoffs are complete.
+- Next step is to extend `tests/rivalry-catalogue-completeness.test.ts` to the existing match intents from the Booking Room through scoring and results. Then add public reaction and AI booking coverage.
 
 ## Done
 
@@ -16,7 +16,8 @@ Living handover for [MPR14 — Top-tier rivalry system](MPR14-RIVALRY-SYSTEM.md)
 |---|---|---|
 | M0 touchpoint audit | `ba02927cc2c34520b685dce02a514c41d3c92352` | Traced the current catalogue on the PR #215 merge before changing any values. |
 | M0 angle catalogue coverage | `f153e4cfa9e720b1ad236b30b3f5a2ff22dd5d30` | The canonical tuple supplies both `SegmentKind` and runtime membership. Scene labels are exhaustive. Tests cover all 17 kinds and their Booking Room scene options through payload validation, crowd scoring and player copy. |
-| M0 stipulation and payoff coverage | `MPR14 M0: cover stipulations and rivalry payoffs` (this checkpoint) | All 16 stipulations exercise the Booking Room and server payload checks, round-trip reload, scoring and results copy. Fixtures cover each offered finish in singles and both Faction War team sizes. All seven payoff types exercise eligible slots and certification, including rejection of interrupted scenes, declined reconciliation, draws, disqualifications and injury stoppages where applicable. |
+| M0 stipulation and payoff coverage | `be4081c4832e9db1f0867a75ed2f6dac726152d4` | All 16 stipulations exercise the Booking Room and server payload checks, round-trip reload, scoring and results copy. Fixtures cover each offered finish in singles and both Faction War team sizes. All seven payoff types exercise eligible slots and certification, including rejection of interrupted scenes, declined reconciliation, draws, disqualifications and injury stoppages where applicable. |
+| M0 blueprint handoffs | `MPR14 M0: validate every blueprint booking handoff` (this checkpoint) | All 48 beats across the 16 blueprints use the shared Booking Room handoff and exercise the actual editor and server payload checks. The authenticated PostgreSQL regression saves and reopens each beat on a linked show card. |
 
 ## In progress
 
@@ -44,7 +45,7 @@ The gate needs valid inputs for each option. A rescue needs two performers and o
 
 The scene-label table and segment kind membership are now exhaustive. The preferred-location table and segment rules were already exhaustive. The sparse angle-to-payoff map and historical defaults need documented fallbacks where they are intended. Player-facing raw-ID assertions should cover public output, while checking the internal IDs are preserved in saved state.
 
-The current `storyBlueprintAngleStarter` fills scene and purpose only. `programmeAngleCastStarter` is a separate action. The M0 gate needs to test the actual handoff to see which current suggestions can be saved as-is and which still need prerequisites. Existing match intents describe booking style. The story-specific intent from M2 has yet to be added.
+The two Blueprint entry points share `startBlueprintBeatBooking`, which loads the catalogue scene and casts eligible participants from the linked story. The standalone starter keeps the scene editable with no cast supplied. Existing match intents describe booking style. The story-specific intent from M2 has yet to be added.
 
 ## Migrations added
 
@@ -56,7 +57,8 @@ The current `storyBlueprintAngleStarter` fills scene and purpose only. `programm
 |---|---|---|---|---|---|---|
 | 2026-12-21 | `3d3fd8cd` | Passed | 98 passed | Pending | Pending | Existing targeted catalogue, Booking Room, scoring, finale, blueprint and AI tests. |
 | 2026-12-21 | `f153e4cf` | Passed | 116 passed | Pending | Pending | Includes 18 new catalogue tests. Hosted verification is tracked on PR #216. |
-| 2026-12-21 | Stipulation and payoff checkpoint | Passed | 169 passed | 10 passed | Pending | Added 23 catalogue tests. Ran the existing card editor, archived scoring, large-team resolution and finale regressions against fresh local PostgreSQL 16 with migrations through 0263. |
+| 2026-12-21 | `be4081c4` | Passed | 169 passed | 10 passed | Pending | Added 23 catalogue tests. Ran the existing card editor, archived scoring, large-team resolution and finale regressions against fresh local PostgreSQL 16 with migrations through 0263. |
+| 2026-12-21 | Blueprint handoff checkpoint | Passed | 145 passed | 8 passed | 4 Chromium passed | Includes all 48 beats in the unit catalogue and the authenticated PostgreSQL save and reload. Browser journeys cover both entry points at 320/390 px, a rescue, and a faction invitation. The staged web build and approved artwork bundle checks passed. |
 
 ## Open questions for the owner or Claude
 
@@ -65,3 +67,5 @@ The current `storyBlueprintAngleStarter` fills scene and purpose only. `programm
 ## Decisions taken during implementation
 
 Faction War failed when reopening a valid 3-on-3 elimination booking. The editor now uses the same large-team stipulation format when selecting and restoring stipulations. The regression test covers both 3-on-3 and 4-on-4 elimination cards.
+
+Blueprints prefill the roles required by the scene from the available show-date cast. A singles rivalry rescue supplies its attacker and victim and leaves the third wrestler for the booker. Faction beats leave the owned faction and any acceptance or rejection for the booker. Unlinked ideas and missing agreements retain manual casting. No extra read is needed to prefill the draft.

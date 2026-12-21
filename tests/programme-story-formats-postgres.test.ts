@@ -9,6 +9,10 @@ import {startProgramme,readProgrammeWorkspace,saveProgrammeCreativeIntent}
  from "../src/db/programme-workspace.js";
 import {saveCardEditorAsActor,showCardEditorAsActor}
  from "../src/api/world-service.js";
+import {STORY_BLUEPRINTS} from "../src/domain/story-blueprints.js";
+import {angleCastStageReadiness,angleCastingReadiness} from "../src/ui/card-booking-readiness.js";
+import {buildEditorSegment,restoreEditorSegment} from "../src/ui/card-segment-model.js";
+import {startBlueprintBeatBooking} from "../src/ui/story-blueprint-starter.js";
 
 const url=process.env.PPW_NEON_TEST_URL;
 test("one owner can create and reopen solo, relationship and five-person faction stories without fabricating an opponent",
@@ -57,7 +61,7 @@ test("one owner can create and reopen solo, relationship and five-person faction
   assert.equal(faction.status,"APPLIED");
   assert.equal(faction.status==="APPLIED"?faction.result.participants:0,5);
   const original=await startProgramme(db.pool,{...scope,requestId:"rival",
-   expectedRevision:3,sideA:[person(ids[0]!)],sideB:[person(ids[2]!)]});
+   expectedRevision:3,sideA:[person(ids[0]!),person(ids[1]!)],sideB:[person(ids[2]!)]});
   assert.equal(original.status,"APPLIED","Existing two-sided feuds retain the default");
   const view=await readProgrammeWorkspace(db.pool,scope);
   assert.equal(view.programmes.length,4);
@@ -157,15 +161,59 @@ test("one owner can create and reopen solo, relationship and five-person faction
    matches:[{slotId:"main",payload:match,programmeId:null}],
    segments:[],runningOrder:["main"]});
   assert.equal(resaved.status,"APPLIED");
-  const rivalId=original.status==="APPLIED"?original.result.programmeId:null;
+  assert.ok(original.status==="APPLIED");
+  const rivalId=original.result.programmeId;
   assert.deepEqual(await matchLinks(),[{programme_id:rivalId}],
    "The original two-sided rivalry is rediscovered when no explicit story is selected");
+
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query(`INSERT INTO ppw_stables
+    (world_id,promotion_id,stable_id,name,status,formed_week_index)
+    VALUES($1,$2,'night-shift','Night Shift','ACTIVE',0)`,[worldId,promotionId]);
+   await tx.query(`INSERT INTO ppw_stable_memberships
+    (world_id,promotion_id,stable_id,membership_id,person_id,joined_week_index)
+    VALUES($1,$2,'night-shift','founding-member',$3,0)`,[worldId,promotionId,ids[0]]);
+  });
+  // Reuse the signed Booking Room projection, save each catalogue beat via
+  // the actor-scoped card command, then reopen the actual saved slots.
+  let card=await showCardEditorAsActor(context,worldId,promotionId,draftId);
+  const beats=STORY_BLUEPRINTS.flatMap(blueprint=>blueprint.beats.map(beat=>({
+   blueprintId:blueprint.id,beatId:beat.id,
+  })));
+  const matchSlot={slotId:"main",payload:match};
+  for(let offset=0;offset<beats.length;offset+=12){
+   const story=card.programmes.find(p=>p.programmeId===rivalId);
+   assert.ok(story);
+   const segments=beats.slice(offset,offset+12).map(reference=>{
+    const slotId=`${reference.blueprintId}-${reference.beatId}`;
+    const booking=startBlueprintBeatBooking(slotId,reference,story);
+    assert.ok(booking);
+    const {angle}=booking;
+    if(angleCastStageReadiness(angle).label==="CHOOSE FACTION")angle.stableId="night-shift";
+    if(angleCastingReadiness(angle).label==="CHOOSE REACTION")angle.stableDecision="ACCEPTED";
+    assert.ok(angleCastingReadiness(angle).complete,slotId);
+    return {slotId,payload:buildEditorSegment(angle),programmeId:angle.programmeId};
+   });
+   const result=await saveCardEditorAsActor(context,{...scope,showId:draftId,
+    requestId:`blueprint-catalogue-${offset}`,expectedRevision:card.worldRevision,
+    matches:[matchSlot],segments,runningOrder:[matchSlot.slotId,...segments.map(segment=>segment.slotId)]});
+   assert.equal(result.status,"APPLIED");
+   card=await showCardEditorAsActor(context,worldId,promotionId,draftId);
+   assert.deepEqual(card.programmeLinks.sort((a,b)=>a.slotId.localeCompare(b.slotId)),
+    segments.map(({slotId})=>({slotId,programmeId:rivalId})).sort((a,b)=>a.slotId.localeCompare(b.slotId)));
+   for(const {slotId,payload} of segments){
+    const slot=card.slots.find(item=>item.slotId===slotId);
+    assert.ok(slot,slotId);
+    assert.deepEqual(buildEditorSegment(restoreEditorSegment(slotId,slot.payload)),payload,slotId);
+   }
+  }
  }finally{
   await withWorldTransaction(db.pool,async tx=>{
    for(const table of ["ppw_ledger_events","ppw_command_receipts",
     "ppw_programme_match_activities","ppw_card_slots","ppw_booking_drafts",
     "ppw_programme_finales","ppw_programme_creative_agreements",
     "ppw_programme_side_refs","ppw_programme_participants","ppw_programmes",
+    "ppw_stable_memberships","ppw_stables",
     "ppw_contracts","ppw_people","ppw_promotion_controls","ppw_memberships",
     "ppw_promotions"])
     await tx.query("DELETE FROM "+table+" WHERE world_id=$1",[worldId]);
