@@ -219,10 +219,15 @@ export async function inspectWeekConflicts(tx:SqlRows,worldId:string):Promise<We
       person_status:string|null;weekly_service_capacity:number|null;
       contract_status:string|null;family:string|null;guest_remaining:number|null;joint_right:boolean|null;founding_guest?:boolean;founding_travel?:boolean;
       remaining_dates:number|null;expires_week_index:number|null;
-      exclusive_elsewhere:boolean;
+      exclusive_elsewhere:boolean;retired_this_week?:boolean;
     }>(
       `SELECT (req.position-1)::integer AS request_position,
            CASE WHEN ${incidentRestrictedSql("$1","req.person_id","$5")} THEN 'TEMPORARILY_UNAVAILABLE' ELSE p.status END AS person_status,p.weekly_service_capacity,
+           CASE WHEN p.status='RETIRED' THEN EXISTS(
+            SELECT FROM ppw_wrestler_stake_outcomes stake
+            WHERE stake.world_id=p.world_id AND stake.person_id=p.person_id
+             AND stake.kind='CAREER_RETIRED' AND stake.week_index=$5
+           ) END AS retired_this_week,
            c.status AS contract_status,c.family,c.remaining_dates,c.expires_week_index,
            guest.remaining AS guest_remaining,(c.founding_home_contract_id IS NOT NULL) AS founding_guest,
            CASE WHEN ${foundingGuestConflictSql("$1","req.person_id","$5","req.show_id")} THEN true END AS founding_travel,
@@ -257,9 +262,9 @@ export async function inspectWeekConflicts(tx:SqlRows,worldId:string):Promise<We
     contractEvidence=evidence.sort((a,b)=>
       [a.promotion_id,a.person_id,a.contract_id,a.show_id].join("\u0000")
       .localeCompare([b.promotion_id,b.person_id,b.contract_id,b.show_id].join("\u0000"),"en"));
-    // Scoring honours every card cleared before a same-week injury. During
-    // retrospective inspection, accept the verified incident only for
-    // already completed cards. New bookings and prior injuries still block.
+    // Retrospective certification accepts a verified same-week injury or
+    // career match retirement on a show that has already been settled.
+    // Unresolved shows still use the current wrestler status.
     const injured=[...new Set(evidence.filter(r=>r.person_status==="INJURED")
      .map(r=>r.person_id))];
     const medical=injured.length?await tx.query<{person_id:string}>(`
@@ -279,9 +284,10 @@ export async function inspectWeekConflicts(tx:SqlRows,worldId:string):Promise<We
     for(const a of requested){
       const r=byContract.get(a);
       if(!r) throw new Error("Missing wrestler eligibility row");
-      const wasClearedBeforeInjury=a.alreadyResolved&&a.alreadyCompleted&&
-       r.person_status==="INJURED"&&injuredThisWeek.has(a.personId);
-      if(r.person_status!=="ACTIVE"&&!wasClearedBeforeInjury)
+      const wasClearedBeforeOutcome=a.alreadyResolved&&a.alreadyCompleted&&(
+       r.person_status==="INJURED"&&injuredThisWeek.has(a.personId)||
+       r.person_status==="RETIRED"&&r.retired_this_week);
+      if(r.person_status!=="ACTIVE"&&!wasClearedBeforeOutcome)
         blockers.push({code:"WRESTLER_UNAVAILABLE",promotionIds:[a.promotionId],
           showIds:[a.showId],resourceId:a.personId,day:a.day});
       // The durable show resolution receipt proves a charged appearance.

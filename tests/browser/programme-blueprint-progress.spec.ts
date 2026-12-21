@@ -71,7 +71,11 @@ for(const width of [320,390,430]){
    throw Error("Reviewing a booked Blueprint must not invoke "+p.method);
   });
   await page.goto("/#/programmes");
-  if(width===430)await expect(page.getByText("Your rivalries are sharing a crowded schedule.",{exact:false})).toBeVisible();
+  if(width===430){
+   await expect(page.getByText("Your rivalries are sharing a crowded schedule.",{exact:false})).toBeVisible();
+   if(process.env.PPW_MPR14_EVIDENCE)
+    await page.screenshot({path:process.env.PPW_MPR14_EVIDENCE+"/rivalry-load-430.png",animations:"disabled"});
+  }
   await page.getByRole("button",{name:"Plan",exact:true}).first().click();
   const beats=page.locator(".ppw-programme-next-beats");
   await expect(beats).toContainText("1 performed · 1 booked · 3 still to explore");
@@ -88,6 +92,8 @@ for(const width of [320,390,430]){
   await expect(beats.locator("[data-blueprint-act]")).toHaveCount(4);
   await expect(beats.locator('[data-blueprint-act="payoff"]')).toContainText("Final confrontation");
   expect(calls).toEqual(["programmes"]);
+  if(process.env.PPW_MPR14_EVIDENCE)
+   await page.screenshot({path:process.env.PPW_MPR14_EVIDENCE+"/rivalry-desk-"+width+".png",animations:"disabled"});
   await booked.click();
   await expect(page).toHaveURL(/#\/card$/);
   await expect.poll(()=>openedDraftId,{

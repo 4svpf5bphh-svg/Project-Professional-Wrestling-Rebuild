@@ -3,7 +3,7 @@ import {MIN_RETURN_ABSENCE_WEEKS} from "./live-appearance-history.js";
 import {PROGRAMME_HEAT_BANDS} from "./programme-signals.js";
 import type {AuthoredSegment} from "../simulation/legacy/show-segments.js";
 
-export type ReturnAbsenceBasis="ABSENCE"|"CLEARED_INJURY";
+export type ReturnAbsenceBasis="ABSENCE"|"CLEARED_INJURY"|"EXILE";
 
 export interface ReturnMedicalRecord{
  injuredWeekIndex:number;
@@ -18,6 +18,7 @@ export interface ReturnPerformerHistory{
  /** Most recent completed physical show week index in this promotion strictly before the current week. */
  lastAppearedWeekIndex:number|null;
  medicalAbsence?:ReturnMedicalRecord|null;
+ exileWeekIndex?:number|null;
 }
 
 export interface CertifiedSegmentReturn{
@@ -31,9 +32,10 @@ export function isCertifiedSegmentReturn(value:unknown):value is CertifiedSegmen
  if(!value||typeof value!=="object"||Array.isArray(value))return false;
  const item=value as Record<string,unknown>;
  return typeof item.personId==="string"&&item.personId.trim().length>0&&item.personId.length<=200&&
-  typeof item.weeksAway==="number"&&Number.isSafeInteger(item.weeksAway)&&item.weeksAway>=1&&item.weeksAway<=520&&
-  (item.basis==="ABSENCE"||item.basis==="CLEARED_INJURY")&&
-  typeof item.pop==="number"&&Number.isFinite(item.pop)&&item.pop>=2&&item.pop<=6;
+  typeof item.weeksAway==="number"&&Number.isSafeInteger(item.weeksAway)&&item.weeksAway<=520&&
+  typeof item.pop==="number"&&Number.isFinite(item.pop)&&(
+   item.basis==="EXILE"?item.weeksAway>=0&&(item.pop===0||item.pop>=2&&item.pop<=6):
+    (item.basis==="ABSENCE"||item.basis==="CLEARED_INJURY")&&item.weeksAway>=1&&item.pop>=2&&item.pop<=6);
 }
 
 export function certifySegmentReturn(input:{
@@ -72,11 +74,16 @@ export function certifySegmentReturn(input:{
    basis="ABSENCE";
    weeksAway=currentWeekIndex-history.lastAppearedWeekIndex;
   }
-  if(!basis)continue;
+  const exiled=history.exileWeekIndex!=null&&history.exileWeekIndex<=currentWeekIndex;
+  if(!basis&&!exiled)continue;
   const lengthPop=weeksAway>=12?4:weeksAway>=8?3:2;
   const meaningful=(storylineHeat>=PROGRAMME_HEAT_BANDS.hot||(byPopularity.get(personId)??0)>=75)?1:0;
-  const pop=Math.max(2,Math.min(6,lengthPop+severityBonus+meaningful));
-  if(!best||pop>best.pop||(pop===best.pop&&weeksAway>best.weeksAway))
+  const pop=basis?Math.max(2,Math.min(6,lengthPop+severityBonus+meaningful)):0;
+  if(exiled){
+   basis="EXILE";
+   weeksAway=currentWeekIndex-history.exileWeekIndex!;
+  }
+  if(basis&&(!best||pop>best.pop||pop===best.pop&&weeksAway>best.weeksAway))
    best={personId,weeksAway:Math.min(520,weeksAway),basis,pop};
  }
  return best;

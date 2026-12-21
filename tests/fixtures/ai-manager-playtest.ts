@@ -4,6 +4,7 @@ import { insertAiProgrammes } from "../../src/db/ai-programmes.js";
 import { withWorldTransaction, type TransactionPool } from "../../src/db/transaction.js";
 import { defaults } from "../../src/domain/show-calendar.js";
 import { storyBlueprint } from "../../src/domain/story-blueprints.js";
+import {authorRivalrySweep} from "./mpr14-rivalry-season.js";
 import type { AiProgramme } from "../../src/domain/ai-programmes.js";
 
 export async function prepareAiManagerPlaytest(pool: TransactionPool, worldId: string, playerId: string) {
@@ -64,7 +65,7 @@ export async function prepareAiManagerPlaytest(pool: TransactionPool, worldId: s
 }
 
 /** Publish the manager's actual card through the same actor APIs as the host. */
-export async function bookAiPlaytestHumanCard(pool: TransactionPool, worldId: string, playerId: string, index: number) {
+export async function bookAiPlaytestHumanCard(pool: TransactionPool, worldId: string, playerId: string, index: number, rivalrySweep=false) {
  const year=Math.floor(index/52)+1,week=index%52+1;
  const showId="manager-tv-"+index;
  const promotionId="promotion-7";
@@ -75,7 +76,7 @@ export async function bookAiPlaytestHumanCard(pool: TransactionPool, worldId: st
    WHERE c.world_id=$1 AND c.promotion_id=$2 AND c.status='SIGNED'
     AND c.start_week_index<=$3 AND c.expires_week_index>=$3
     AND (c.remaining_dates>0 OR c.family='EXCLUSIVE' AND c.remaining_dates IS NULL)
-    AND p.status='ACTIVE' AND p.booking_division='MEN'
+    AND p.status='ACTIVE' AND p.booking_division='MEN' AND p.person_id NOT LIKE 'sweep-%'
    ORDER BY p.person_id,c.contract_id LIMIT 24
   `,[worldId,promotionId,index]);
   await tx.query(`INSERT INTO ppw_booking_drafts(world_id,draft_id,promotion_id,year,week,status,
@@ -93,13 +94,15 @@ export async function bookAiPlaytestHumanCard(pool: TransactionPool, worldId: st
  const context={pool,actor:{playerId}};
  assert.equal((await chooseShowMarketAsActor(context,{...scope,requestId:"finance-"+index,
   expectedRevision:await revision(),venueId:"venue-3",marketId:"market-3",ticketStrategy:"STANDARD"})).status,"APPLIED");
+ const sweep=rivalrySweep?await authorRivalrySweep(context,worldId,showId,index):null;
  const winner=index%2===0?"B":"A";
  const save=await saveCardEditorAsActor(context,{...scope,requestId:"script-"+index,expectedRevision:await revision(),
   matches:[{slotId:"main",payload:{matchType:"SINGLES",family:"INDIVIDUAL",participants,
    sides:[{sideId:"A",participants:[participants[0]!]},{sideId:"B",participants:[participants[1]!]}],
-   scriptedWinnerSide:winner,intent:"TECHNICAL",plannedFinish:"SUBMISSION",plannedLengthMinutes:15}}],
-  segments:[],runningOrder:["main"]});
+   scriptedWinnerSide:winner,intent:"TECHNICAL",plannedFinish:"SUBMISSION",plannedLengthMinutes:15}},...(sweep?.matches??[])],
+  segments:sweep?.segments??[],runningOrder:["main",...(sweep?.runningOrder??[])]});
  assert.equal(save.status,"APPLIED");
+ await sweep?.planFinales();
  assert.equal((await markPreparedShowReadyAsActor(context,{...scope,requestId:"ready-"+index,
   expectedRevision:await revision(),confirmReadyToRun:true})).status,"APPLIED");
  return {showId,winner};

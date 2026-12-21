@@ -200,7 +200,9 @@ export function planAiProgrammeBeat(input: {
   cast.every(id => (roster.get(id)!.contractExpires ?? Infinity) >= input.nextPremium!);
  const waitingForPremium = !premium && canReachPremium && !expiring && !weakReaction &&
   weeksToPremium <= (personalRivalry ? 7 : 4) &&
-  (!template||input.nextPremium!-p.started <= template.recommendedWeeks[1]);
+  // Personal rivals already have a seven-week wait policy for a scheduled
+  // premium show. Their Blueprint's recommended duration is booker guidance.
+  (!template||personalRivalry||input.nextPremium!-p.started <= template.recommendedWeeks[1]);
  if (p.angleCount === 0) {
   if (p.championshipId) return angle("INTERVIEW", "TARGET_CHAMPIONSHIP", [leadId]);
   if (blueprint === "BETRAYAL") return angle("INTERVIEW", "TEASE_BETRAYAL", [leadId], [foil!]);

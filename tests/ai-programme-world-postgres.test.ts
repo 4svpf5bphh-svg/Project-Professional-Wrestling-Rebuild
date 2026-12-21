@@ -1,3 +1,5 @@
+import {prepareRivalrySweep,verifyRivalrySweep} from "./fixtures/mpr14-rivalry-season.js";
+import {readCompletedShowView} from "../src/db/show-results-view.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { postgresPool } from "../src/db/postgres.js";
@@ -18,12 +20,14 @@ const url = process.env.PPW_NEON_TEST_URL;
 const weeks = Number(process.env.PPW_CREATIVE_WEEKS ?? 13);
 const seed = Number(process.env.PPW_CREATIVE_SEED ?? 31);
 const controlled = process.env.PPW_CREATIVE_HUMAN === "1";
+const rivalrySweep = process.env.PPW_MPR14_SWEEP === "1";
 const baseline = process.env.PPW_CREATIVE_BASELINE === "1";
 
 test("AI programmes develop and settle through the real World pipeline", {
  skip: !url ? "Disposable PostgreSQL required" : false, timeout: 1200000,
 }, async t => {
- const worldId = "test-ai-creative-" + seed + "-" + weeks + (controlled ? "-human" : "");
+ if(rivalrySweep)assert.ok(controlled&&weeks===20,"Use the 20-week mixed World for the MPR14 sweep");
+ const worldId = "test-ai-creative-" + seed + "-" + weeks + (controlled ? "-human" : "")+(rivalrySweep?"-mpr14":"");
  const playerId = worldId + "-viewer";
  const db = postgresPool(url!, 4);
  const fixture = originalGenesisFixture(worldId);
@@ -95,8 +99,9 @@ test("AI programmes develop and settle through the real World pipeline", {
   `);
   const tensions: {week:number; pairs:string[]}[]=[];
   if (controlled) await prepareAiManagerPlaytest(db.pool,worldId,playerId);
+  if(rivalrySweep)await prepareRivalrySweep(db.pool,worldId);
   for (let index = 0; index < weeks; index++) {
-   const authored=controlled?await bookAiPlaytestHumanCard(db.pool,worldId,playerId,index):null;
+   const authored=controlled?await bookAiPlaytestHumanCard(db.pool,worldId,playerId,index,rivalrySweep):null;
    if (controlled && index===1) {
     // Simulate the persisted state after the original champion has retired.
     // The following coronation and fallout must run through real certification.
@@ -144,7 +149,7 @@ test("AI programmes develop and settle through the real World pipeline", {
      SELECT slot.payload->>'scriptedWinnerSide' AS script,m.actual_winner_side AS result,m.actual_finish AS finish,d.booking_origin AS origin
      FROM ppw_booking_drafts d JOIN ppw_card_slots slot ON (slot.world_id,slot.draft_id)=(d.world_id,d.draft_id)
      JOIN ppw_completed_show_matches m ON (m.world_id,m.show_id,m.match_id)=(slot.world_id,slot.draft_id,slot.slot_id)
-     WHERE d.world_id=$1 AND d.draft_id=$2`,[worldId,authored.showId]);
+     WHERE d.world_id=$1 AND d.draft_id=$2 AND slot.slot_id='main'`,[worldId,authored.showId]);
     assert.equal(actual[0]?.script,authored.winner);
     assert.notEqual(actual[0]?.origin,"AI");
     if(actual[0]?.finish!=="INJURY_STOPPAGE")assert.equal(actual[0]?.result,authored.winner);
@@ -175,6 +180,16 @@ test("AI programmes develop and settle through the real World pipeline", {
     });
     assert.equal(tried.status, "BLOCKED", "A published week may not settle twice");
    }
+  }
+  if(rivalrySweep){
+   const {counts,shows}=await verifyRivalrySweep(db.pool,worldId);
+   for(const showId of shows){
+    const results=await readCompletedShowView(db.pool,{worldId,promotionId:"promotion-7",showId,playerId});
+    for(const entry of results.entries){
+     assert.doesNotMatch(JSON.stringify([entry.headline,entry.summary]),/[A-Z]{3,}_[A-Z]/);
+    }
+   }
+   console.log("MPR14 booking sweep "+JSON.stringify({...counts,validationErrors:0,unhandledErrors:0,rawCopyIds:0}));
   }
   const wrongSceneContracts=await q(`
    SELECT segment.draft_id,actor->>'personId' AS person
@@ -275,9 +290,9 @@ test("AI programmes develop and settle through the real World pipeline", {
    return;
   }
   if(controlled||process.env.PPW_CREATIVE_EVIDENCE==="1"){
-   const evidence=await withWorldTransaction(db.pool,tx=>readAiAcceptanceEvidence(tx,worldId,weeks,controlled));
+   const evidence=await withWorldTransaction(db.pool,tx=>readAiAcceptanceEvidence(tx,worldId,weeks,controlled,!rivalrySweep));
    console.log("AI acceptance evidence "+JSON.stringify({seed,weeks,controlled,...evidence,tensions}));
-   if(controlled){
+   if(controlled&&!rivalrySweep){
     assert.ok(tensions[1]?.pairs.includes(aiTagPairKey("person-3","person-27")),"An aired faction interruption changes next week's partnership choices");
     assert.ok(tensions.some(t=>t.pairs.includes(aiTagPairKey("person-4","person-28"))),"A certified betrayal changes subsequent partnership choices");
     const canonical=await q(`

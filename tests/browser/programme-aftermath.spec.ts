@@ -40,6 +40,8 @@ test("a certified payoff can seed a follow-up rivalry and return to its history"
  await page.getByRole("button",{name:/Samoa Joe vs Matt Riddle/}).click();
  const aftermath=page.locator(".ppw-programme-aftermath");
  await expect(aftermath).toContainText("Matt Riddle could take time away");
+ if(process.env.PPW_MPR14_EVIDENCE)
+  await page.screenshot({path:process.env.PPW_MPR14_EVIDENCE+"/payoff-aftermath.png",animations:"disabled"});
  await aftermath.getByRole("button",{name:"Start a follow-up rivalry"}).click();
  const draft=page.locator(".ppw-programme-create-fold");
  await expect(draft.getByText("Follows Samoa Joe vs Matt Riddle")).toBeVisible();

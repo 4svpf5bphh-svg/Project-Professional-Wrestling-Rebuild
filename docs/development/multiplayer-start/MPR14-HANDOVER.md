@@ -7,11 +7,11 @@ Living handover for [MPR14 — Top-tier rivalry system](MPR14-RIVALRY-SYSTEM.md)
 - Branch `multiplayer-start/mpr14-rivalry-system`
 - Base `3d3fd8cd559cd993351b5639573e7effdd94b832`, the merge of PR #215 to `main`
 - Draft [PR #216](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/216) targets `main`. The published branch tip is the head SHA on the draft PR and can be verified with `git ls-remote origin refs/heads/multiplayer-start/mpr14-rivalry-system`.
-- M0 and M1 are complete. M2 is complete. M3 is complete. The 22 Blueprints offer 105 bookable beats. M4 is complete. M5 integration proof is in progress.
+- M0 and M1 are complete. M2 is complete. M3 is complete. The 22 Blueprints offer 105 bookable beats. M4 is complete. M5 local verification is complete. Hosted verification is tracked on the draft PR.
 
 ## Next step
 
-Finish M5. Run the 20-week mixed human and AI booking sweep, exercise the signed mobile journeys at 320, 390 and 430 px, capture the changed screens and owner test script, and confirm both hosted jobs are green on the PR head. The 0263 save upgrade rehearsal has passed.
+Confirm Verify rebuild and the hosted WebKit job on the exact PR #216 head. After both pass, mark the draft ready for Claude’s review. The owner can follow the [playtest script](mpr14/OWNER-PLAYTEST.md) alongside the screenshots in the same directory.
 
 ## Done
 
@@ -50,10 +50,11 @@ Finish M5. Run the 20-week mixed human and AI booking sweep, exercise the signed
 | M3 Mask vs Mask correction | `MPR14: preserve gimmicks after unmasking` | The signed PostgreSQL case verifies that a masked monster keeps their portable gimmick and persona. The recorded unmasking still prevents rebooking the mask stipulation. |
 | M3.9 new Blueprints | `MPR14 M3.9: add six story Blueprints using the new beats` | The Return, Mystery Attacker, Number One Contender, Loser Leaves Town, Last Stand and Respect Earned are manager-started. Stake-specific progress requires the actual booked stakes. The return and reveal require certified evidence. Handshakes can prefill an earlier bout featuring the two cast members. |
 | M4 load and wrestler effects | `MPR14 M4: pace rivalry cards and settle wrestler stakes` | Above three active rivalries the Rivalry Desk and selected Right Hand offer soft guidance. Four or more delivered linked chapters lower the overall crowd score by one to three points. Hot chapters and sustained cold, idle rivalries change contracted participants’ morale by one point at weekly rollover. Decisive payoff winners use the existing once-per-week finale momentum award. |
+| M5 integration proof | `MPR14 M5: verify signed rivalry seasons and mobile journeys` | The 20-week signed human and AI season exercised every Blueprint. Career match retirement now leaves completed, charged shows eligible for the weekly seal. Early exile returns have certified public copy and keep the existing crowd penalty. The AI keeps its established premium-show hold for personal rivalries. |
 
 ## In progress
 
-M5 verification is in progress. An authored finale can still close the rivalry early. The Blueprint payoff beat earns credit only after a Build beat.
+The local gates have passed. The hosted jobs remain the review gate. An authored finale can still close the rivalry early. The Blueprint payoff beat earns credit only after a Build beat.
 
 ### AI booking and human-only options
 
@@ -143,6 +144,13 @@ Both Blueprint entry points share `startBlueprintBeatBooking`. It prefills an an
 | 2026-12-21 | Mask vs Mask correction | — | — | 1 focused signed case passed | — | Checks the preserved masked-monster gimmick and persona, permanent unmasking and continued booking guard. |
 | 2026-12-21 | M3.9 | Passed | 198 passed | 8 passed | 19 Chromium journeys | The signed fixture saves and reopens all 105 beats. The staged release build and approved artwork checks passed. The hosted PostgreSQL migration loop now includes 0270 and 0271. |
 | 2026-12-21 | M4 and old-save rehearsal | Passed | 31 targeted domain and PostgreSQL tests passed | Right Hand and morale assertion rerun passed | 5 Chromium journeys at 320, 390 and 430 px | Rivalry Desk stays within seven reads. PR #215 code created a signed human rivalry with a saved Blueprint, a linked card and a seeded AI rivalry at schema 0263. After applying 0264–0271 twice, the current code reopened the old save and published a World week with certified activity for both existing rivalries. |
+| 2026-12-21 | M5 integration | Passed | 1,844 passed, 346 database-dependent skips in the full local unit suite | 20-week mixed season, 13-week legacy mixed season and signed catalogue passed | Three signed Chromium journeys at 320, 390 and 430 px | All 22 Blueprints aired through the signed player API. The release build verified the approved film and Legends assets. |
+
+### M5 booking sweep
+
+Seed 31 published all 20 World weeks and certified 173 shows and 852 matches across one human and seven AI promotions. The human promotion aired 42 rivalry chapters across 22 Blueprints. The sweep certified two mystery reveals, two authority announcements, two No. 1 contender commitments, two of each handshake outcome, two go-home face-offs, two early returns from Loser Leaves Town and two each of the retirement, unmasking and hair-loss outcomes. It reported zero booking validation failures, zero unhandled errors, zero raw identifiers in completed human show copy and zero provider calls.
+
+Run with a migrated disposable database by setting `PPW_NEON_TEST_URL`, `PPW_CREATIVE_WEEKS=20`, `PPW_CREATIVE_HUMAN=1` and `PPW_MPR14_SWEEP=1`, then run `npm exec -- tsx --test --test-name-pattern 'AI programmes develop' tests/ai-programme-world-postgres.test.ts`. The existing 13-week mixed-World run also passed with its original fixture assertions.
 
 ## Open questions for the owner or Claude
 

@@ -174,6 +174,8 @@ for(const scenario of [
     if(scenario.higherStakes==="CAREER_ON_THE_LINE")
      await matchDialog.getByLabel(/Confirm permanent in-ring retirement risk/).check();
    }
+   if(process.env.PPW_MPR14_EVIDENCE&&("contender" in scenario||"higherStakes" in scenario))
+    await page.screenshot({path:process.env.PPW_MPR14_EVIDENCE+"/"+scenario.blueprint.toLowerCase()+".png",animations:"disabled"});
    await matchDialog.locator(".ppw-winner-picker").getByRole("button",{name:/Samoa Joe/}).click();
    await matchDialog.getByRole("button",{name:"Next · Psychology"}).click();
    await matchDialog.getByRole("button",{name:"Complete match"}).click();
@@ -216,6 +218,8 @@ for(const scenario of [
    await expect(dialog.getByRole("button",{name:/^(Complete angle|Next · Staff briefing)$/})).toBeDisabled();
    await dialog.getByLabel("Invitation decision",{exact:true}).selectOption("ACCEPTED");
   }
+  if(process.env.PPW_MPR14_EVIDENCE&&scenario.purpose&&["THE_RETURN","MYSTERY_ATTACKER","CONTENDER_SERIES","RESPECT_EARNED"].includes(scenario.blueprint))
+   await page.screenshot({path:process.env.PPW_MPR14_EVIDENCE+"/"+scenario.purpose.toLowerCase()+".png",animations:"disabled"});
   const briefing=dialog.getByRole("button",{name:"Next · Staff briefing"});
   if(scenario.kind==="INTERVIEW")await expect(briefing).toHaveCount(0);
   if(await briefing.isVisible())await briefing.click();

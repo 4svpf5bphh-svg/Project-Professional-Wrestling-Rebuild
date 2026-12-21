@@ -93,7 +93,8 @@ export function describeAuthoredSegment(payload:AuthoredSegment,
  const verifiedReveal=segment.outcome==="HAPPENS"&&certifiedReveal?certifiedReveal:null;
  const returner=verifiedReturn?(displayNames.get(verifiedReturn.personId)??(segment.kind==="RESCUE"?actors[1]??subject:subject)):"";
  const absenceText=verifiedReturn?(verifiedReturn.basis==="CLEARED_INJURY"?
-  "after recovering from injury":"after "+verifiedReturn.weeksAway+" weeks away"):"";
+  "after recovering from injury":verifiedReturn.basis==="EXILE"?
+  "early from exile":"after "+verifiedReturn.weeksAway+" weeks away"):"";
  const returnBase=verifiedReturn?(segment.kind==="INTERRUPTION"?
   `${returner} returns ${absenceText} to interrupt ${object}`:
   segment.kind==="ATTACK"?`${returner} returns ${absenceText} to attack ${object}`:

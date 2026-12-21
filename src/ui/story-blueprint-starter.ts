@@ -85,7 +85,6 @@ function storyBlueprintMatchStarter(slotId:string,beat:BlueprintMatchBeat,
      match=assignPerformer(assignPerformer(match,0,0,
       {personId:a.personId,contractId:a.contractId!}),1,0,
       {personId:b.personId,contractId:b.contractId!});
-     if(beat.stakes)match.programmeId=story.programmeId;
     }
    }
   }else{

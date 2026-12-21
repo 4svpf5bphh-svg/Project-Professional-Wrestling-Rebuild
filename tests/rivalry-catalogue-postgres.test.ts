@@ -803,6 +803,10 @@ test("higher-stakes stipulations enforce safety/multiplayer guards and settle ex
   const [closedExile]=await withWorldTransaction(db.pool,tx=>tx.query<{returned_show_id:string|null;early_return:boolean}>(
    "SELECT returned_show_id,early_return FROM ppw_rivalry_exiles WHERE world_id=$1",[worldId]));
   assert.deepEqual(closedExile,{returned_show_id:"stk-w2",early_return:true});
+  const returnedView=await readCompletedShowView(db.pool,{worldId,promotionId,showId:"stk-w2",playerId});
+  const returnedScene=returnedView.entries.find(e=>e.slotId==="w2-ret");
+  assert.equal(returnedScene?.segmentContext?.certifiedReturn?.basis,"EXILE");
+  assert.match(returnedScene?.summary??"",/Jude Mercer returns early from exile/);
 
   // Week 3: after the return angle settled, the wrestler can be booked in a match again.
   await withWorldTransaction(db.pool,async tx=>{

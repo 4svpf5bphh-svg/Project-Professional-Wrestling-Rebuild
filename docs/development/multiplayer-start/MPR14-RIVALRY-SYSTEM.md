@@ -151,12 +151,12 @@ The catalogue tests cover the 17 existing angle kinds and their scene options, a
 - [x] Morale/momentum links.
 
 ### M5 — Integration proof
-- [ ] Completeness test green over the full new catalogue.
-- [ ] 20-week booking-error sweep (1c) with zero errors; summary in handover.
-- [ ] Signed browser journeys at 320/390/430 px: create rivalry → pick blueprint → book each act → story match → payoff → aftermath → follow-up; a mystery attacker reveal; a loser-leaves-town and return.
+- [x] Completeness test green over the full new catalogue.
+- [x] 20-week booking-error sweep (1c) with zero errors; summary in handover.
+- [x] Signed browser journeys at 320/390/430 px: create rivalry → pick blueprint → book each act → story match → payoff → aftermath → follow-up; a mystery attacker reveal; a loser-leaves-town and return.
 - [ ] Hosted WebKit job green on the PR head.
 - [x] Old-save check: load a DB at production schema with existing programmes, apply new migrations, confirm rivalries, creative intents and AI programmes render and resolve.
-- [ ] Screens of every changed screen in `docs/development/multiplayer-start/mpr14/` (small PNGs) and an owner test script (what to tap, what to expect).
+- [x] Screens of every changed screen in `docs/development/multiplayer-start/mpr14/` (small PNGs) and an owner test script (what to tap, what to expect).
 
 ## 4. Verification commands (cloud container notes)
 

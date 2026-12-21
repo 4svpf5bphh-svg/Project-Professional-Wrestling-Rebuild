@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import type { SqlRows } from "../../src/db/world-operations.js";
 import { projectHotTagNewsThread } from "../../src/domain/hot-tag-news.js";
 
-export async function readAiAcceptanceEvidence(tx: SqlRows, worldId: string, weeks: number, controlled: boolean) {
+export async function readAiAcceptanceEvidence(tx: SqlRows, worldId: string, weeks: number, controlled: boolean, scriptedMilestones=true) {
  const arcs=await tx.query<{promotion_id:string;programme_id:string;blueprint:string;format:string;status:string;
   started:number;ended:number|null;cast:string[];chapters:number[];public_weeks:number[]}>(`
   SELECT p.promotion_id,p.programme_id,p.creative_intent->>'blueprintId' AS blueprint,
@@ -127,11 +127,13 @@ export async function readAiAcceptanceEvidence(tx: SqlRows, worldId: string, wee
   // same-week resolution tests exercise a confirmed injury on a dual card.
   assert.ok(legal.injured_people,"The mixed World must record real match injuries");
   assert.deepEqual([legal.matches_on_absence,legal.angles_on_absence,legal.human_ai_programmes],[0,0,0]);
-  assert.ok(legal.new_reign,"The first regular card after the vacancy crowns a real successor");
-  assert.equal(ending("vacant-chase")?.ended,1,"The old title pursuit ends with the contender's on-air response");
-  assert.equal(ending("aew-spotlight")?.ended,8);
-  assert.ok(episodes.some(e=>e.programme_id==="aew-spotlight"&&e.show_name==="Revolution"&&e.chapter==="CLEAN_PIN"));
-  assert.ok(episodes.some(e=>e.programme_id==="aew-spotlight"&&e.chapter==="PROTECTED_FINISH"));
+  if(scriptedMilestones){
+   assert.ok(legal.new_reign,"The first regular card after the vacancy crowns a real successor");
+   assert.equal(ending("vacant-chase")?.ended,1,"The old title pursuit ends with the contender's on-air response");
+   assert.equal(ending("aew-spotlight")?.ended,8);
+   assert.ok(episodes.some(e=>e.programme_id==="aew-spotlight"&&e.show_name==="Revolution"&&e.chapter==="CLEAN_PIN"));
+   assert.ok(episodes.some(e=>e.programme_id==="aew-spotlight"&&e.chapter==="PROTECTED_FINISH"));
+  }
  }
  return {arcs,activity,episodes,legal};
 }
