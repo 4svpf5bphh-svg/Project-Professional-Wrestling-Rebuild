@@ -6,7 +6,7 @@ Approved game artwork ships from the public repository in ordinary builds. This 
 
 ## Active assignment — MPR14 Top-tier rivalry system
 
-Owner launched Codex on `multiplayer-start/mpr14-rivalry-system` from the PR #215 merge `3d3fd8cd`. M0 is complete, including the signed save and certification of one card with all 17 angle kinds. M1 has shared thresholds, public blueprint copy, the rivalry desk briefing and human rivalry coverage in News. Next are Wire and Hot Tag angle reactions and Ringside callbacks to prior certified chapters. Follow the [brief](multiplayer-start/MPR14-RIVALRY-SYSTEM.md), [handover](multiplayer-start/MPR14-HANDOVER.md) and [draft PR #216](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/216).
+Owner launched Codex on `multiplayer-start/mpr14-rivalry-system` from the PR #215 merge `3d3fd8cd`. M0 and M1 are complete. The signed catalogue card covers all 17 angle kinds, World News publishes certified human chapters, and Wire, Hot Tag and Ringside use the results of aired rivalry scenes. M2 starts with act-based blueprints and match beats. Follow the [brief](multiplayer-start/MPR14-RIVALRY-SYSTEM.md), [handover](multiplayer-start/MPR14-HANDOVER.md) and [draft PR #216](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/216).
 
 ## MPR13.2 Home, contracts and rivalry polish (merged)
 

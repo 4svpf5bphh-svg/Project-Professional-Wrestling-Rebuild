@@ -5,6 +5,7 @@
  */
 import type {CompletedShowView,ShowResultEntry} from "../db/show-results-view.js";
 import type {RingsideMemory} from "../db/ringside-continuity.js";
+import {certifiedPreviousChapterLine} from "./verified-programme-broadcast.js";
 
 export interface RingsideStoryThread{
  rivalry?:{
@@ -15,6 +16,7 @@ export interface RingsideStoryThread{
   priorChapters:number};
  previousSharedMatch?:{when:string;winner:string|null;finish:string};
  earlierOnThisCard?:{card:number;kind:"MATCH"|"SEGMENT"};
+ previousChapter?:string;
 }
 const name=(v:string)=>v.trim().slice(0,160);
 const same=(a:string,b:string)=>name(a).toLocaleLowerCase("en-US")===
@@ -53,6 +55,8 @@ export function verifiedSlotStoryThreads(
   const prev=chapter?used.get(chapter.programmeId):undefined;
   const thread:RingsideStoryThread={};
   if(chapter){
+   const previous=certifiedPreviousChapterLine(chapter,showWeekIndex);
+   if(previous)thread.previousChapter=previous;
    if(chapter.programmeFormat&&chapter.programmeFormat!=="RIVALRY"){
     thread.characterStory={format:chapter.programmeFormat,
      cast:name(chapter.sideA),priorChapters:
@@ -104,6 +108,7 @@ export function verifiedSlotStoryThreads(
 export function ringsideViewerCallback(thread:RingsideStoryThread|null):string|null{
  if(!thread)return null;
  const notes:string[]=[];
+ if(thread.previousChapter)notes.push(thread.previousChapter);
  const r=thread.rivalry;
  if(r&&r.previousMatches>0){
   notes.push(r.lastWinner?

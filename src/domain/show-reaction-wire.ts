@@ -29,6 +29,64 @@ function contender(entry:ShowResultEntry):string{
  return (entry.matchContext?matchSideBillings(entry.matchContext).join(" vs "):"")||
   (entry.type==="SEGMENT"?entry.headline:"this contest");
 }
+const angleRivalryReactions={
+ anticipation:{voice:"THE RIVALRY ADDICT",mood:"BUZZ",priority:78,lines:[
+  "That's enough to get me watching next week.",
+  "I'll be there for whatever comes after this.",
+  "This has me looking forward to the next show.",
+  "I'm more interested in what comes next than in arguing about tonight.",
+  "Don't make me wait too long for the next chapter.",
+  "I'm buying in. Give me the follow-up while I still care.",
+ ]},
+ fatigue:{voice:"THE SKEPTICAL SMARK",mood:"COLD",priority:73,lines:[
+  "I'm ready for this story to take a different turn.",
+  "I wanted something that would make me care about this feud again.",
+  "Another chapter and I'm still waiting for the one that changes things.",
+  "I'd give this one a week off and come back with something fresh.",
+  "I used to look forward to this. Tonight it felt like waiting around.",
+  "I could do with a little less of this feud on the next show.",
+ ]},
+ shock:{voice:"THE FRONT ROW",mood:"BUZZ",priority:109,lines:[
+  "I did a double take. I wasn't ready for that.",
+  "That's going to be the first thing my mates ask me about tomorrow.",
+  "One minute I thought I knew where this was going. Then that happened.",
+  "I actually stopped talking when I saw it.",
+  "I was halfway to the aisle and turned right round.",
+  "Well, that woke me up. I want to see how everybody answers for it.",
+ ]},
+ payoff:{voice:"THE DIEHARD",mood:"DEBATE",priority:88,lines:[
+  "I've been following this feud. Glad we got to see the ending.",
+  "That's the chapter we'll be arguing about when we look back on this feud.",
+  "Closing the story gives me a reason to revisit the earlier chapters.",
+  "I wanted an ending we could talk about. That's what I got.",
+  "Now that it's over, I'm interested in what they do next.",
+  "Endings make or break these things for me. I need to sit with this one.",
+ ]},
+ sympathy:{voice:"THE CONCERNED FAN",mood:"CONCERN",priority:86,lines:[
+  "I was rooting for the person on the receiving end.",
+  "I'm still thinking about how hard that was to watch.",
+  "I hope we get to hear their side after that.",
+  "That made me want to see them get a fair shot.",
+  "I wanted somebody in their corner after seeing that.",
+  "Hard to watch that and leave without picking a side.",
+ ]},
+} as const;
+function angleRivalryReaction(entry:ShowResultEntry){
+ const chapter=entry.programmeChapters?.[0];
+ const kind=entry.segmentKind;
+ if(chapter?.finaleCrowd!==undefined)return angleRivalryReactions.payoff;
+ if(kind==="RESCUE"||
+   entry.segmentContext?.scene?.purpose==="BUILD_TARGET_SYMPATHY"&&entry.segmentContext.targetNames.length)
+  return angleRivalryReactions.sympathy;
+ if(chapter&&entry.crowdResponse>=75&&
+   (kind==="ATTACK"||kind==="POST_MATCH_ASSAULT"||kind==="TURN"||kind==="DEBUT"))
+  return angleRivalryReactions.shock;
+ if(chapter&&chapter.precedingAngles>=2&&entry.crowdResponse<45)
+  return angleRivalryReactions.fatigue;
+ if(chapter||kind==="VIDEO_PACKAGE"&&entry.segmentContext?.videoPurpose==="RETURN_HYPE")
+  return angleRivalryReactions.anticipation;
+ return null;
+}
 function candidate(entry:ShowResultEntry,showId:string):Candidate|null{
  const key=showId+":"+entry.slotId;
  const base={slotId:entry.slotId,position:entry.position};
@@ -182,6 +240,9 @@ function candidate(entry:ShowResultEntry,showId:string):Candidate|null{
     "That "+(entry.segmentKind??"angle").toLowerCase().replaceAll("_"," ")+" was refused. That's quite an awkward silence to leave hanging.":
     "The "+(entry.segmentKind??"angle").toLowerCase().replaceAll("_"," ")+" was interrupted. Someone definitely owes us a follow-up."};
  if(entry.outcome!=="HAPPENS")return null;
+ const rivalry=angleRivalryReaction(entry);
+ if(rivalry)return {...base,source:"ANGLE",voice:rivalry.voice,mood:rivalry.mood,
+  priority:rivalry.priority,text:entry.headline.replace(/[.!?]+$/,"")+". "+pick(rivalry.lines,key,27)};
  if(entry.intent==="TURN_OCCURRED")
   return {...base,voice:"THE FRONT ROW",mood:"BUZZ",source:"ANGLE",priority:108,
    text:pick([

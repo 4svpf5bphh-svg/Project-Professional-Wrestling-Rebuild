@@ -17,6 +17,7 @@ import {MATCH_STIPULATIONS,type MatchStipulation} from "./match-stipulations.js"
 import {authoredAngleDialogue} from "./angle-sequence.js";
 import {angleSceneLocationPhrase} from "./angle-scene.js";
 import {formatTitle} from "./show-broadcast-review.js";
+import {certifiedPreviousChapterLine} from "./verified-programme-broadcast.js";
 // New writing guidance is independently versioned. Previously published
 // reports stay immutable; an old completed show never needs a fresh API call.
 export const RINGSIDE_PROMPT_VERSION="ringside-v17";
@@ -1161,6 +1162,8 @@ export function buildVerifiedRingsideFallback(show:CompletedShowView):RingsideCo
    (show.showName??"its next card")+". Every finish below comes from the show.",
   closing:bell?.paragraphs[1]??"The bell has sounded. What the promotion does with those results remains to be seen.",
   slots:show.entries.map(entry=>{
+   const previous=certifiedPreviousChapterLine(entry.programmeChapters?.[0],(show.year-1)*52+show.week-1);
+   const callback=previous?" "+previous:"";
    if(entry.type==="SEGMENT"){
     const context=entry.segmentContext;
     const actors=context?.actorNames??[];
@@ -1205,9 +1208,12 @@ export function buildVerifiedRingsideFallback(show:CompletedShowView):RingsideCo
      " "+namedTargets+" did not appear in the scene.":"";
     const composed=entry.segmentEditorial===true;
     return {slotId:entry.slotId,headline:(composed?entry.headline:headline).slice(0,140),
-     recap:(composed?entry.summary:setup+scripted+absent+reception).slice(0,1600)};
+     recap:(composed?entry.summary:setup+scripted+absent+reception).slice(0,1600-callback.length)+callback};
    }
-   if(entry.fallout?.narration)return {slotId:entry.slotId,...certifiedMatchFeature(entry,show.showId)};
+   if(entry.fallout?.narration){
+    const feature=certifiedMatchFeature(entry,show.showId);
+    return {slotId:entry.slotId,...feature,recap:feature.recap.slice(0,1750-callback.length)+callback};
+   }
    const sides=entry.matchContext?.sides??[];
    const names=entry.matchContext?.winnerNames??[];
    const winner=names.length?names.join(" & "):"The contest";
@@ -1262,7 +1268,7 @@ export function buildVerifiedRingsideFallback(show:CompletedShowView):RingsideCo
    return {slotId:entry.slotId,
     headline:(entry.headline||(names.length?winner+(opponents?" defeats "+opponents:" wins"):result)).slice(0,140),
     recap:("In the "+(["opening","second","third","fourth","fifth","sixth","seventh","eighth","ninth","tenth"][entry.position]??"later")+" bout, "+
-     matchup+" met in "+billing+". "+timing+intervention+result+"."+weapon+titleNote+" "+reaction).slice(0,1750)};
+     matchup+" met in "+billing+". "+timing+intervention+result+"."+weapon+titleNote+" "+reaction).slice(0,1750-callback.length)+callback};
   })
  };
 }

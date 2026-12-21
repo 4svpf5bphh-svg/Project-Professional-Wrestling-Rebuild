@@ -7,8 +7,11 @@ Living handover for [MPR14 — Top-tier rivalry system](MPR14-RIVALRY-SYSTEM.md)
 - Branch `multiplayer-start/mpr14-rivalry-system`
 - Base `3d3fd8cd559cd993351b5639573e7effdd94b832`, the merge of PR #215 to `main`
 - Draft [PR #216](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/216) targets `main`. The published branch tip is the head SHA on the draft PR and can be verified with `git ls-remote origin refs/heads/multiplayer-start/mpr14-rivalry-system`.
-- M0 is complete. M1 has the shared heat thresholds, public blueprint copy, rivalry desk briefing and certified human rivalry coverage in World News.
-- Next, expand angle reactions in `src/domain/show-reaction-wire.ts` so Wire and Hot Tag use grounded lines for anticipation, fatigue, shock, payoff and sympathy. Extend the existing completed-show programme projection and Ringside commentary to reference the last certified chapter when available. Complete the M1 verification checkpoint before starting act structure.
+- M0 and M1 are complete. The existing catalogue is verified and the fan and commentary features use certified show facts.
+
+## Next step
+
+Start the first unchecked M2 item in `src/domain/story-blueprints.ts`. Keep the three original beat IDs per blueprint and add Setup, Build, optional Twist and Payoff acts, a match beat in Build, recommended durations and eligible payoff types. Update the shared Blueprint starter and its Booking Room call sites for match beats, then extend the existing progress projection and catalogue coverage.
 
 ## Done
 
@@ -26,11 +29,12 @@ Living handover for [MPR14 — Top-tier rivalry system](MPR14-RIVALRY-SYSTEM.md)
 | M1 shared heat | `870f61245a96a0e73898d4073b4da029fec9270c` | Cold ends at 40, Hot starts at 58 and Must-see starts at 72. The earned payoff heat threshold remains 53. Existing booking and character thresholds with distinct purposes have names in the same table. |
 | M1 blueprint player copy | `d44968aa9cb76883c02d7fc1abc4237b7eea9673` | All 48 existing beats use booker-facing pitches in the Rivalry Desk and Booking Room. Broadcast labels cover all 16 blueprints. Existing ids and the internal creative guardrails are preserved. |
 | M1 rivalry desk briefing | `4f5609b54eb2e4e8de21162d147430fb032baae6` | The rivalry desk shows heat reasons, payoff readiness and a fan pulse from certified activity. The workspace and settlement share the earned-build query. The rules sheet explains the same behaviour. |
-| M1 human rivalry coverage | `MPR14 M1: cover certified human rivalries in News` (this checkpoint) | Human rivalry chapters share the existing six official places with AI stories. Coverage uses certified match, angle and finale facts, plus prior crowd evidence for cooling. Human creative intent is excluded. |
+| M1 human rivalry coverage | `51bae9b16f7c7641828570b32362617b4048a480` | Human rivalry chapters share the existing six official places with AI stories. Coverage uses certified match, angle and finale facts, plus prior crowd evidence for cooling. Human creative intent is excluded. |
+| M1 segment reactions and commentary | `MPR14 M1: ground angle reactions and commentary in certified chapters` | Wire and Hot Tag share 30 rivalry lines across five reaction contexts. Ringside cites the latest certified chapter from earlier weeks through the existing completed-show query. |
 
 ## In progress
 
-M1 will use the existing M0 catalogue gates when changing what players can book or what they see. Signed browser coverage accompanies new options.
+M2 uses the existing M0 catalogue gates for new Booking Room choices and results. Original blueprint beat IDs are compatibility fixtures.
 
 ### AI booking and human-only options
 
@@ -90,8 +94,9 @@ The two Blueprint entry points share `startBlueprintBeatBooking`, which loads th
 | 2026-12-21 | Signed catalogue checkpoint | Passed | 209 targeted tests at the map checkpoint | 2 passed | 4 Chromium passed | One authenticated save-to-results card covers every angle kind. The finale regression, staged web build and both Booking Room widths passed. |
 | 2026-12-21 | `870f6124` | Passed | 168 passed | 3 passed | M1 browser run pending | Boundaries checked alongside audience scoring, advice, angles, signed card certification and the finale gate. |
 | 2026-12-21 | `d44968aa` | Passed | 144 passed | No DB change | 2 Chromium passed with the briefing checkpoint | Tests cover blueprint ids, angle casts, intent and public copy. The browser fixture now checks the actual prefilled cast. |
-| 2026-12-21 | `4f5609b5` | Pending M1 typecheck | 138 passed | 4 passed | 3 Chromium passed across this and the blueprint checkpoint | Workspace, finale settlement and signed catalogue verification passed with the shared earned-build rule. |
-| 2026-12-21 | Human rivalry coverage checkpoint | Pending M1 typecheck | 157 passed | 8 passed | Public copy and publisher tests | Published human and AI stories coexist in the same issue. Private plans stay out of the human article, and existing News query counts passed. |
+| 2026-12-21 | `4f5609b5` | Passed at M1 gate | 138 passed | 4 passed | 3 Chromium passed across this and the blueprint checkpoint | Workspace, finale settlement and signed catalogue verification passed with the shared earned-build rule. |
+| 2026-12-21 | `51bae9b1` | Passed at M1 gate | 157 passed | 8 passed | Public copy and publisher tests | Published human and AI stories coexist in the same issue. Private plans stay out of the human article, and existing News query counts passed. |
+| 2026-12-21 | M1 segment reactions and commentary | Passed | 190 passed | 3 passed | 2 Chromium at 320 and 390 px | Every context supplies six distinct lines to Wire and Hot Tag. Ringside keeps its five-read completed-show budget and excludes future and current-week chapters. |
 
 ## Open questions for the owner or Claude
 

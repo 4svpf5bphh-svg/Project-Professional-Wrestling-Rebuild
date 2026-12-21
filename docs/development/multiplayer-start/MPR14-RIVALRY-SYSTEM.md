@@ -129,7 +129,7 @@ The catalogue tests cover the 17 existing angle kinds and their scene options, a
 - [x] Blueprint player text, all 16 public names, internal guardrails hidden.
 - [x] "Why it moved", payoff status, fan pulse, "How rivalries work" sheet.
 - [x] Human rivalries in World News.
-- [ ] Segment reactions in Wire/Hot Tag; 30+ rivalry lines; commentary references last chapter.
+- [x] Segment reactions in Wire/Hot Tag; 30+ rivalry lines; commentary references last chapter.
 
 ### M2 — Story structure (R6–R9)
 - [ ] Act-based blueprints with match beats, recommended weeks/finales; old beat ids kept; migration if beat progress needs storage.

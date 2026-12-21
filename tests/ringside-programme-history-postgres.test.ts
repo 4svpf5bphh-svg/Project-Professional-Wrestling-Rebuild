@@ -109,6 +109,7 @@ for(const useGemini of [false,true])test(useGemini?"Historic Ringside: early Ter
   assert.equal(chapter.precedingAngles,0);
   assert.equal(chapter.previousWinner,"B");
   assert.equal(chapter.previousMatchWeek,52);
+  assert.deepEqual(chapter.previousChapter,{kind:"MATCH",weekIndex:52,segmentKind:null});
   assert.equal(chapter.currentWinner,"A");
   const promo=view.entries.find(x=>x.slotId==="promo")!;
   assert.equal(promo.programmeChapters?.[0]?.currentWinner,null);
