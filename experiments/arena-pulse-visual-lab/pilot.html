@@ -1,0 +1,22 @@
+<style>body{margin:0;background:#172731}b{position:absolute;transform:translate(-50%,-50%);pointer-events:none;color:white;font: bold 14px system-ui;text-shadow:0 1px 3px black;background:#101624ad;padding:3px}</style>
+<canvas width="390" height="190"></canvas>
+<script type="module">
+const canvas=document.querySelector('canvas')
+let draw,hit
+if(location.search==='?B')({draw,hit}=await (await import('./pilot.js')).setup(canvas))
+else{
+ const [art,mask]=await Promise.all(['bake.webp','mask.png'].map(async src=>{const im=new Image();im.src=src;await im.decode();return im}))
+ const ctx=canvas.getContext('2d')
+ ctx.drawImage(mask,0,0,390,500)
+ const data=ctx.getImageData(0,0,390,190).data
+ ctx.drawImage(art,0,0,390,190)
+ draw=t=>canvas.style.transform='perspective(600px) rotateX('+t*5+'deg)'
+ hit=(x,y)=>data[(y*390+x)*4]
+}
+for(const {x,y,name} of await (await fetch('markets.json')).json())if(y<160 && x<310)
+ document.body.insertAdjacentHTML('beforeend','<b style="left:'+x+'px;top:'+y+'px">'+name.split(' ')[0]+'</b>')
+draw(0)
+canvas.onclick=e=>window.pick=hit(e.offsetX,e.offsetY)
+window.draw=draw
+window.ready=performance.now()
+</script>
