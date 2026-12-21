@@ -1,3 +1,7 @@
+## MPR15 batch 2: results play out, rivals, notifications and tryouts (21 December 2026)
+
+Reports play a sentence at a time before the winner appears. Rivals can be watched unspoiled, their main event called, signs raised and forfeits paid. Promoters can write their own statement, turn on three phone notifications and book a practice match during Preparation. Migrations 0272 and 0273, both additive. Details and release steps in `multiplayer-start/MPR15-CREATIVE-BATCHES.md`.
+
 ## MPR15 batch 1: alignments and card-first Booking Room (21 December 2026)
 
 Curated alignments for the whole roster, crowd scoring for face against heel in every match type (stars unchanged), the Booking Room opens on the card, style sliders fold away, and Home and results lose empty panels and decimals. No migration. Checklist and next step: `docs/development/multiplayer-start/MPR15-CREATIVE-BATCHES.md`.

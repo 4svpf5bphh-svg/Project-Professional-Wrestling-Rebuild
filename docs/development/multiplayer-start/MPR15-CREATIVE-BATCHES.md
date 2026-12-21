@@ -38,8 +38,10 @@ Branch `claude/project-thread-pccuyc-batch2`, stacked on batch 1.
 - [x] Call the rival's main event. Bragging rights only. Never reveal a planned winner.
 - [x] Promoter statement in your own words, 140 characters, one a week, printed in the Hot Tag.
 - [x] Forfeits: loser flies the winner's banner for four weeks, or the winner names the loser's next show.
-- [ ] Phone notifications: show ready, rival move needs an answer, booking closes soon.
-- [ ] Tryout match during Preparation. Own roster, outside World records.
+- [x] Phone notifications: show ready, rival move needs an answer, booking closes soon. `src/web/web-push.ts` (no dependency),
+      `src/db/phone-notifications.ts`, switch in Settings. Hidden until the three keys below exist. There is no scheduled job, so
+      "closes soon" goes out when anybody opens the game in the last three hours; the other two are sent straight away.
+- [x] Tryout match during Preparation. Own roster, saved nowhere. `src/domain/tryout-match.ts`, `src/ui/tryout-match.ts`.
 
 ## Batch 3, after beta feedback
 
@@ -52,10 +54,17 @@ Branch `claude/project-thread-pccuyc-batch3`, stacked on batch 2.
 
 ## Release notes
 
-- Batch 2: apply `0272_rival_night.sql` (additive) before merging.
+- Batch 2: apply `0272_rival_night.sql` and `0273_phone_notifications.sql` (both additive) before merging.
+- Batch 2, optional: notifications need `PPW_VAPID_PUBLIC_KEY`, `PPW_VAPID_PRIVATE_KEY` and `PPW_VAPID_SUBJECT` (an https or
+  mailto address) in Vercel. Generate the pair with `npx web-push generate-vapid-keys`. Never commit them. Keep them the same
+  between releases or every phone has to opt in again. On iPhone the game must be on the Home Screen.
 - Batch 1: no migration. Existing Worlds show the new alignments at once; the match engine only knows them after a World reset.
 
 ## Test log
 
 - Batch 1: `tsc` clean, `npm test` 1,848 pass, 0 fail (346 database-gated skips). 10 local PostgreSQL journey files pass.
   150 Chromium booking, Home, results and right-hand specs pass. Not tested: WebKit and a physical iPhone.
+- Batch 2: `tsc` clean, unit suite 1,862 pass, 0 fail (348 database-gated skips). 55 local PostgreSQL files that touch results,
+  Home, rivalries, statements and query budgets pass. New Chromium specs `mpr15-rivals-and-playback` and `mpr15-tryout-and-phone`
+  pass at 320, 390 and 430 px. Encryption matches the RFC 8291 worked example. Not tested: a real phone receiving a notification,
+  WebKit, the signed-host browser journeys.
