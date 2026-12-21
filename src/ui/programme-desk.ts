@@ -1,6 +1,6 @@
 import {storySummary} from "../domain/story-commitment.js";
 import {activeRightHandCharacter,appendRightHand,rightHandLabel} from "./right-hand.js";
-import {programmeHeatBand} from "../domain/programme-signals.js";
+import {programmeHeatBand,programmeHeatBrief} from "../domain/programme-signals.js";
 import {createChoiceDialog} from "./choice-dialog.js";
 import {activateWorkspaceRoot} from "./workspace-root.js";
 /** Mobile PPW feud desk. Uses server-validated original programme sides.
@@ -226,6 +226,13 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
   }
   const active=view.programmes.filter(p=>p.status==="ACTIVE");
   if(!selectedArchiveId){const tabs=element("nav","ppw-v22-programme-tabs");tabs.setAttribute("aria-label","Rivalry status");for(const [key,label] of [["ACTIVE","Active"],["COMPLETED","Completed"],["ALL","All"]] as const){const b=button(label,()=>{archiveView=key==="COMPLETED";showAllProgrammes=key==="ALL";selectedArchiveId=null;render();},working);b.setAttribute("aria-pressed",String(key===(archiveView?"COMPLETED":showAllProgrammes?"ALL":"ACTIVE")));tabs.append(b);}root.append(tabs);}
+  if(!archiveView&&!selectedArchiveId){
+   const rules=element("details","ppw-rivalry-rules");
+   rules.append(element("summary","","How rivalries work"),
+    element("p","","Aired matches and angles build heat. Fresh chapters that land with the crowd keep the rivalry moving. Repetition and time off cool it."),
+    element("p","","Give the crowd strong, distinct chapters across at least two show weeks to earn a payoff. Choose the match or angle that settles it."));
+   root.append(rules);
+  }
   // A dossier route selects the wrestler's real feud, including team
   // participation, rather than displaying the first unrelated programme.
   if(focusProgrammeId&&!focusResolved){
@@ -416,6 +423,17 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
     row.append(element("span","",trajectory));
     row.title="Crowd response grouped by show week, separate from rivalry heat";
     glance.append(row);
+   }
+   if(storyKind(p)==="RIVALRY"){
+    const heatBrief=programmeHeatBrief({heat,repetition:p.repetition,currentWeekIndex:currentIndex,
+     finaleKind:p.finale?.kind,payoffBuild:p.payoffBuild,recentActivity:p.recentActivity});
+    const movement=element("section","ppw-rivalry-heat-brief");
+    const reasons=element("ul","");
+    for(const reason of heatBrief.reasons)reasons.append(element("li","",reason));
+    movement.append(element("strong","","Why it moved"),reasons,
+     element("strong","ppw-rivalry-payoff-status",heatBrief.payoff),
+     element("small","","FAN PULSE"),element("span","",heatBrief.fanPulse));
+    glance.append(movement);
    }
    if(p.story)glance.append(element("p","ppw-booking-hint",storySummary(p.story)));
    const lastCertifiedMatch=p.recentActivity.find(x=>x.kind==="MATCH");

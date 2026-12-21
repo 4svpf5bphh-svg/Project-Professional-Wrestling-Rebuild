@@ -1,4 +1,5 @@
 import {PROGRAMME_HEAT_BANDS} from "../domain/programme-signals.js";
+import {earnedProgrammeBuildSql} from "./programme-build-sql.js";
 import {stipulationAllowsRunIn} from "../domain/match-stipulations.js";
 import {showProgramme} from "../domain/show-delivery.js";
 import type {ShowTier} from "../domain/legacy-show-economics.js";
@@ -705,11 +706,7 @@ export async function previewArchivedShowMatchScoresInTransaction(
         last_beat:{kind:string;crowd:number;stipulation:string|null;championshipId:string|null}|null;
       }>(
         `SELECT p.programme_id,p.promotion_id,p.status,p.heat,p.repetition,
-          (SELECT count(DISTINCT recent.week_index)>=2 AND count(DISTINCT recent.signature)>=2
-           FROM ppw_programme_resolved_activities recent
-           WHERE recent.world_id=p.world_id AND recent.promotion_id=p.promotion_id
-            AND recent.programme_id=p.programme_id AND recent.week_index BETWEEN greatest(0,$5-7) AND $5
-            AND recent.crowd_response>=58) AS earned_build,
+          ${earnedProgrammeBuildSql("p","$5","MATCH")} AS earned_build,
           (SELECT jsonb_build_object('kind',a.kind,'crowd',a.crowd_response,
            'stipulation',slot.payload->>'stipulation','championshipId',slot.payload->>'championshipId')
            FROM ppw_programme_resolved_activities a

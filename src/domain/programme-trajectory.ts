@@ -2,7 +2,7 @@
  * It offers options, never chooses a match, mandates a storyline stage,
  * changes heat, or writes any new World state.
  */
-import {PROGRAMME_HEAT_BANDS} from "./programme-signals.js";
+import {PROGRAMME_HEAT_BANDS,PROGRAMME_REPETITION_FATIGUE} from "./programme-signals.js";
 export interface ProgrammeTrajectoryEvidence {
  heat:number|null;repetition:number;activityCount:number;
  matchCount:number;segmentCount:number;sideAWins:number;sideBWins:number;
@@ -15,7 +15,7 @@ export function readProgrammeTrajectory(p:ProgrammeTrajectoryEvidence):Programme
  const heat=p.heat===null?null:Math.max(0,Math.min(100,p.heat));
  if(p.activityCount<1)return {kind:"NEW",title:"Opening chapter",
   summary:"No completed chapters yet. Your next match or on-screen moment can give this rivalry its opening spark."};
- if(p.repetition>=35)return {kind:"STALE",title:"Time for a fresh beat",
+ if(p.repetition>=PROGRAMME_REPETITION_FATIGUE)return {kind:"STALE",title:"Time for a fresh beat",
   summary:"Recent programme activity is repeating itself. A different confrontation, match or turning point could bring the intrigue back."};
  if(heat!==null&&heat<PROGRAMME_HEAT_BANDS.building&&p.activityCount>=3)return {kind:"COOLING",title:"The crowd needs a reason",
   summary:"This rivalry has history, but recent audience interest is cooling. The next meaningful development matters more than another routine appearance."};

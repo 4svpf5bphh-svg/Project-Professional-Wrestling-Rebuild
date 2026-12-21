@@ -10,6 +10,7 @@ import {applyWorldCommand} from "./world-commands.js";
 import {withSqlClient} from "./postgres.js";
 import type {TransactionPool} from "./transaction.js";
 import type {SqlRows} from "./world-operations.js";
+import {earnedProgrammeBuildSql} from "./programme-build-sql.js";
 import {programmeIdentity,validateProgrammeSides,type ProgrammeRef,
  type ProgrammeSides,type ProgrammeFormat}
  from "../domain/programme-lifecycle.js";
@@ -58,7 +59,7 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
  return withSqlClient(pool,async tx=>{
   const auth=await assertPromotion(tx,scope,true),currentWeek=(auth.year-1)*52+auth.week-1;
   const rows=await tx.query<{story:StoryRecord|null;programme_id:string;status:string;
-    programme_format:ProgrammeFormat;heat:number|null;
+    programme_format:ProgrammeFormat;heat:number|null;payoff_build:{match:boolean;angle:boolean}|null;
    repetition:number;activity_count:number;match_count:number;segment_count:number;
    side_a_wins:number;side_b_wins:number;draws:number;
    championship_id:string|null;creative_intent:unknown;started_week_index:number|null;
@@ -72,6 +73,9 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
    wrestler_changes:{personId:string;name:string;beforePopularity:number|null;
     beforeMomentum:number|null;afterPopularity:number|null;afterMomentum:number|null}[]}>([
    "SELECT programme.programme_id,programme.status,programme.programme_format,programme.heat,programme.repetition,programme.championship_id,programme.creative_intent,",
+   `CASE WHEN programme.status='ACTIVE' THEN jsonb_build_object(
+    'match',${earnedProgrammeBuildSql("programme","$3-1","MATCH")},
+    'angle',${earnedProgrammeBuildSql("programme","$3-1","SEGMENT")}) END AS payoff_build,`,
    `(SELECT ${storyRecordSql} FROM ppw_story_commitments a JOIN ppw_people challenger USING(world_id,person_id)
      WHERE a.world_id=programme.world_id AND a.promotion_id=programme.promotion_id
       AND a.programme_id=programme.programme_id ORDER BY a.made DESC LIMIT 1) AS story,`,
@@ -210,7 +214,7 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
   // Both the completed beats and standing terms ride ONE existing bounded
   // workspace statement. No extra SQL read when opening a Programme.
   type Recent={programme_id:string;show_id:string;slot_id:string;
-   kind:string;week_index:number;crowd_response:number;
+   kind:string;week_index:number;crowd_response:number;signature:string;
    winner_side:"A"|"B"|null;segment_kind:string|null;scene_location:string|null;
    scene_intensity:string|null;scene_visual:string|null;angle_outcome:string|null;
    turn_alignment:string|null;stable_decision:string|null};
@@ -243,7 +247,7 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
   }>([
    "SELECT 'ACTIVITY'::text AS source,to_jsonb(activity) AS details FROM (",
    "SELECT recent.programme_id,recent.show_id,recent.slot_id,recent.kind,",
-   "recent.week_index,recent.crowd_response,recent.winner_side,",
+   "recent.week_index,recent.crowd_response,recent.winner_side,recent.signature,",
    "CASE WHEN recent.kind='SEGMENT' THEN scene.payload->>'kind' ELSE NULL END AS segment_kind,",
    "CASE WHEN recent.kind='SEGMENT' THEN scene.payload->'scene'->>'location' ELSE NULL END AS scene_location,",
    "CASE WHEN recent.kind='SEGMENT' THEN scene.payload->'scene'->>'intensity' ELSE NULL END AS scene_intensity,",
@@ -253,7 +257,7 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
    "CASE WHEN recent.kind='SEGMENT' THEN scene.payload->>'stableDecision' ELSE NULL END AS stable_decision",
    "FROM unnest($3::text[]) AS target(programme_id)",
    "CROSS JOIN LATERAL (SELECT programme_id,show_id,slot_id,kind,",
-   "week_index,crowd_response,winner_side",
+   "week_index,crowd_response,winner_side,signature",
    "FROM ppw_programme_resolved_activities",
    "WHERE world_id=$1 AND promotion_id=$2 AND programme_id=target.programme_id",
    "ORDER BY week_index DESC,show_id DESC,slot_id DESC LIMIT 5) recent",
@@ -347,7 +351,7 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
      teamNames.get(x.ref_id)??historicTeams.get(x.ref_id)??x.ref_id,
    }));
    return {programmeId:p.programme_id,programmeFormat:p.programme_format,
-     status:p.status,heat:p.heat,
+     status:p.status,heat:p.heat,payoffBuild:p.payoff_build,
     repetition:p.repetition,activityCount:p.activity_count,
     matchCount:p.match_count,segmentCount:p.segment_count,
     sideAWins:p.side_a_wins,sideBWins:p.side_b_wins,draws:p.draws,
@@ -386,7 +390,7 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
     },
     recentActivity:recent.filter(x=>x.programme_id===p.programme_id)
      .slice(0,5).map(x=>({showId:x.show_id,slotId:x.slot_id,
-      kind:x.kind,weekIndex:x.week_index,crowdResponse:x.crowd_response,
+      kind:x.kind,weekIndex:x.week_index,crowdResponse:x.crowd_response,signature:x.signature,
       winnerSide:x.winner_side??null,segmentKind:x.segment_kind??null,
       sceneLocation:x.scene_location??null,
       sceneIntensity:x.scene_intensity??null,sceneVisual:x.scene_visual??null,

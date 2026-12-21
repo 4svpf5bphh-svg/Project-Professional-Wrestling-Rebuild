@@ -98,11 +98,7 @@ for(const width of [320,390]){
    .getByRole("button",{name:"Samoa Joe vs Matt Riddle"}).click();
   await suggested.click();
   await expect(dialog.getByRole("button",{name:"Next · Script outcome"})).toBeVisible();
-  await dialog.getByRole("button",{name:"+ Add speaker"}).click();
-  const chooser=page.getByRole("dialog",{name:"Choose wrestler"});
-  await chooser.getByRole("button",{name:"Samoa Joe"}).click();
-  await chooser.locator(".ppw-wrestler-card").first().click();
-  dialog=page.getByRole("dialog",{name:"Edit angle"});
+  await expect(dialog.getByText("Samoa Joe",{exact:true})).toBeVisible();
   await dialog.getByRole("button",{name:"Next · Script outcome"}).click();
   await expect(dialog.locator(
    '.ppw-guide-script-choice[data-field="Storytelling purpose"] .ppw-guide-script-tile[data-value="REVEAL_MOTIVATION"]'
@@ -122,7 +118,7 @@ for(const width of [320,390]){
   await dialog.getByRole("button",{name:"Plan this storyline ending"}).click();
   await expect(page.getByText(/Rivalry ending planned/)).toBeVisible();
   expect(calls.filter(x=>x==="planProgrammeFinale")).toHaveLength(1);
-  expect(calls.filter(x=>x==="talent")).toHaveLength(1);
+  expect(calls).not.toContain("talent");
   expect(calls).not.toContain("groq");
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth))
    .toBeLessThanOrEqual(1);
