@@ -7,8 +7,8 @@ Living handover for [MPR14 — Top-tier rivalry system](MPR14-RIVALRY-SYSTEM.md)
 - Branch `multiplayer-start/mpr14-rivalry-system`
 - Base `3d3fd8cd559cd993351b5639573e7effdd94b832`, the merge of PR #215 to `main`
 - Draft [PR #216](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/216) targets `main`. The published branch tip is the head SHA on the draft PR and can be verified with `git ls-remote origin refs/heads/multiplayer-start/mpr14-rivalry-system`.
-- Current milestone is M0. The touchpoint audit and catalogue checks for existing angles, match stipulations, payoff types, blueprint handoffs, match intents, public reaction and AI booking are complete.
-- Next, add the M0 disposable PostgreSQL completeness card. In a new test using the authenticated card API, seed an active owned faction, a title holder, signed contracts and a source match. Save all 17 angle kinds on one card, certify it with the World resolver, then read back every slot and its consequences.
+- M0 is complete. M1 starts with shared rivalry heat thresholds.
+- Next, define the Cold, Building, Hot, Must-see and payoff-ready thresholds in `src/domain/programme-signals.ts`. Replace the separate rivalry UI, staff advice and settlement comparisons, preserve distinctly named booking thresholds where needed, and check boundary values before starting blueprint copy.
 
 ## Done
 
@@ -21,11 +21,12 @@ Living handover for [MPR14 — Top-tier rivalry system](MPR14-RIVALRY-SYSTEM.md)
 | M0 match intent coverage | `6b9c5ff470c9ccc9956818f69fe4460c2f029f29` | All eight intents exercise the Booking Room model, payload checks, scoring and results copy across all nine editor formats. The authenticated PostgreSQL fixture saves, scores and resolves an eight-match card and reads each intent from the completed results. |
 | M0 public reaction coverage | `1847b7c47e736baa9d4cb70a5bb4c5870ab51969` | Checked Ringside commentary, the show Reaction Wire, Hot Tag fan and wrestler posts, and World News. The public fixtures cover all 17 angle kinds and delivery outcomes, scene options, all 16 stipulations and offered finishes, all 72 intent and format combinations, all seven payoff types and all 48 blueprint beats. |
 | M0 AI booking coverage | `a11bfd285effc0b86b99f765bbe9f22852e67b29` | Checks the actual AI starter, planner, generated slot payloads, delegated validation and payoff eligibility. Autonomous cards now run canonical slot checks at the batch-write boundary. Creative tag payoffs respect reserved PPV pairings and appearance budgets. |
-| M0 exhaustive catalogue maps | `MPR14 M0: require complete catalogue mappings` (this checkpoint) | Default angle locations, additional angle payoff choices and Ringside stipulation guidance now cover their entire source union. Faction War commentary explicitly follows the certified faction eliminations. |
+| M0 exhaustive catalogue maps | `59938119fe913ce25179d70bd913628a6eb064c4` | Default angle locations, additional angle payoff choices and Ringside stipulation guidance now cover their entire source union. Faction War commentary explicitly follows the certified faction eliminations. |
+| M0 catalogue certification | `MPR14 M0: certify the signed catalogue card` (this checkpoint) | Signed Booking Room save, reopen and canonical resolution verify all 17 angle kinds in one card. The fixture checks the cage bout, the source-match link, the title vacancy and the owned faction's membership changes. |
 
 ## In progress
 
-M0 still needs a disposable PostgreSQL card covering all kinds. The catalogue tests exercise the real `cardWriter` payload checks before they enter the database transaction. Fixture-owned title, faction and contract checks still need catalogue-wide PostgreSQL coverage. Signed browser coverage accompanies new options.
+M1 will use the existing M0 catalogue gates when changing what players can book or what they see. Signed browser coverage accompanies new options.
 
 ### AI booking and human-only options
 
@@ -80,8 +81,9 @@ The two Blueprint entry points share `startBlueprintBeatBooking`, which loads th
 | 2026-12-21 | `fca51e0a` | Passed | 145 passed | 8 passed | 4 Chromium passed | Includes all 48 beats in the unit catalogue and the authenticated PostgreSQL save and reload. Browser journeys cover both entry points at 320/390 px, a rescue, and a faction invitation. The staged web build and approved artwork bundle checks passed. |
 | 2026-12-21 | Match intent checkpoint | Passed | 195 passed | 9 passed | 1 Chromium passed | Covers 72 intent and format combinations in the catalogue, all eight intents in an authenticated save-to-results PostgreSQL fixture, and all eight guided choices at 390 px. The staged web build and approved artwork bundle checks passed. |
 | 2026-12-21 | Public reaction checkpoint | Passed | 301 passed | 15 passed | 10 Chromium passed across two runs | PostgreSQL covered World News, post-show voice, Ringside history and cache, and certification through World resolution. The web build passed. The iPhone World News journey timed out at 30 seconds and passed in 40.7 seconds on a focused rerun with a 90-second limit. |
-| 2026-12-21 | `a11bfd28` | Final rerun in progress | 206 passed | Exact-head 13-week audit passed | Server-side work item | The autonomous audit certified 110 shows and 561 matches with zero provider calls. The initial suite passed ten tests. The longer delegated career fixture reached its 120-second limit and is part of the exact-head rerun. |
-| 2026-12-21 | Exhaustive catalogue maps | Pending M0 typecheck | 209 passed | Catalogue card next | Server-side work item | Ringside guidance, every default angle location and all planned angle payoffs exercise the exhaustive mappings. |
+| 2026-12-21 | `a11bfd28` | Passed | 206 passed | 11 passed | Server-side work item | The 13-week autonomous audit certified 110 shows and 561 matches with zero provider calls. The delegated career fixture passed the exact-head rerun after timing out initially. |
+| 2026-12-21 | `59938119` | Passed at M0 gate | 209 passed | Verified at M0 gate | Verified at M0 gate | Ringside guidance, default angle locations and all planned angle payoffs exercise the exhaustive mappings. |
+| 2026-12-21 | Signed catalogue checkpoint | Passed | 209 targeted tests at the map checkpoint | 2 passed | 4 Chromium passed | One authenticated save-to-results card covers every angle kind. The finale regression, staged web build and both Booking Room widths passed. |
 
 ## Open questions for the owner or Claude
 
