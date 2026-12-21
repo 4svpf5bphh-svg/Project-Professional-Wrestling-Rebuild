@@ -27,7 +27,8 @@ test("the signed Booking Room saves and certifies every existing angle kind on o
  const ellis=people[4]!,frank=people[5]!,glen=people[6]!,harley=people[7]!;
  const bout=changeMatchStipulation(assignPerformer(assignPerformer(
   newEditorMatch("cage","SINGLES"),0,0,alex),1,0,bill),"STEEL_CAGE");
- const matches=[{slotId:bout.slotId,payload:buildBookedMatch(bout)}];
+ const secondBout=assignPerformer(assignPerformer(newEditorMatch("second-bout","SINGLES"),0,0,casey),1,0,devon);
+ const matches=[bout,secondBout].map(match=>({slotId:match.slotId,payload:buildBookedMatch(match)}));
  function book(kind:SegmentKind){
   const rules=SEGMENT_BOOKING_RULES[kind];
   let angle={...newEditorSegment("scene-"+kind,kind),durationMinutes:2};
@@ -48,8 +49,17 @@ test("the signed Booking Room saves and certifies every existing angle kind on o
   if(kind==="STABLE_INVITATION"||kind==="STABLE_RECONCILIATION")angle.stableDecision="ACCEPTED";
   return {slotId:angle.slotId,payload:buildEditorSegment(angle)};
  }
- const segments=SEGMENT_KINDS.map(book);
- const runningOrder=[bout.slotId,...segments.map(segment=>segment.slotId)];
+ function handshake(kind:"CELEBRATION"|"CONFRONTATION",source:string,initiator:typeof alex,target:typeof bill){
+  const refusal=kind==="CONFRONTATION";
+  let angle=newEditorSegment(refusal?"refused-handshake":"respect-handshake",kind);
+  angle=addSegmentPerson(addSegmentPerson(angle,"actors",initiator),"targets",target);
+  angle.scene={...angle.scene!,purpose:refusal?"REFUSED_HANDSHAKE":"RESPECT_HANDSHAKE"};
+  angle.sourceMatchSlotId=source;
+  return {slotId:angle.slotId,payload:buildEditorSegment(angle)};
+ }
+ const segments=[...SEGMENT_KINDS.map(book),handshake("CELEBRATION",bout.slotId,alex,bill),
+  handshake("CONFRONTATION",secondBout.slotId,casey,devon)];
+ const runningOrder=[...matches.map(match=>match.slotId),...segments.map(segment=>segment.slotId)];
  const q=<T extends Record<string,unknown>>(sql:string,args:readonly unknown[]=[]) =>
   withWorldTransaction(db.pool,tx=>tx.query<T>(sql,[worldId,...args]));
  try{
@@ -89,7 +99,7 @@ test("the signed Booking Room saves and certifies every existing angle kind on o
   assert.equal(result.status,"APPLIED");
   const saved=await showCardEditorAsActor(context,worldId,promotionId,showId);
   assert.deepEqual(saved.slots.map(slot=>slot.slotId),runningOrder);
-  for(const [i,slot] of saved.slots.slice(1).entries())
+  for(const [i,slot] of saved.slots.slice(matches.length).entries())
    assert.deepEqual(buildEditorSegment(restoreEditorSegment(slot.slotId,slot.payload)),segments[i]!.payload);
   await withWorldTransaction(db.pool,async tx=>{
    await tx.query("UPDATE ppw_booking_drafts SET status='SUBMITTED' WHERE world_id=$1",[worldId]);
@@ -102,7 +112,7 @@ test("the signed Booking Room saves and certifies every existing angle kind on o
   const show=await readCompletedShowView(db.pool,{...scope,playerId});
   assert.deepEqual(show.entries.map(entry=>entry.slotId),runningOrder);
   const angles=show.entries.filter(entry=>entry.type==="SEGMENT");
-  assert.deepEqual(angles.map(entry=>entry.segmentKind),SEGMENT_KINDS);
+  assert.deepEqual(angles.map(entry=>entry.segmentKind),segments.map(segment=>segment.payload.kind));
   for(const [i,entry] of angles.entries()){
    const expected=segments[i]!.payload;
    assert.equal(entry.outcome,"HAPPENS",entry.slotId);
@@ -114,7 +124,10 @@ test("the signed Booking Room saves and certifies every existing angle kind on o
    assert.ok(entry.summary.trim(),entry.slotId);
    assert.doesNotMatch(entry.headline+" "+entry.summary,/[A-Z]{3,}_[A-Z]/,entry.slotId);
   }
-  assert.deepEqual(buildVerifiedRingsideFallback(show).slots.map(slot=>slot.slotId),runningOrder);
+  const broadcast=buildVerifiedRingsideFallback(show);
+  assert.deepEqual(broadcast.slots.map(slot=>slot.slotId),runningOrder);
+  assert.match(broadcast.slots.find(slot=>slot.slotId==="respect-handshake")!.recap,/shake hands after the match/);
+  assert.match(broadcast.slots.find(slot=>slot.slotId==="refused-handshake")!.recap,/refuses.+handshake/);
   assert.deepEqual((await q<{person_id:string}>(`SELECT person_id FROM ppw_stable_memberships
    WHERE world_id=$1 AND stable_id='faction' AND active ORDER BY person_id`)).map(member=>member.person_id),
    [devon.personId,frank.personId,harley.personId].sort());

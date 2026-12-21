@@ -1,3 +1,4 @@
+import {isHandshakePurpose} from "./angle-scene.js";
 /** Public, in-character HOT TAG voices from certified wrestling receipts.
  * This is presentation of existing evidence, not wrestler-authored messages,
  * Backstage disclosure, a new incident or a simulation modifier.
@@ -162,8 +163,10 @@ export function projectHotTagShowWrestlerPosts(show:CompletedShowView):HotTagWre
    continue;
   }
   if(e.type!=="SEGMENT"||e.outcome!=="HAPPENS")continue;
-  const kind=e.segmentKind??"";
+  const purpose=e.segmentContext?.scene?.purpose;
+  const kind=isHandshakePurpose(purpose)?purpose:e.segmentKind??"";
   const priority:Record<string,number>={TURN:100,STABLE_EXIT:93,
+   RESPECT_HANDSHAKE:80,REFUSED_HANDSHAKE:91,
    POST_MATCH_ASSAULT:92,ATTACK:90,CHALLENGE:86,RESCUE:83,
    CONFRONTATION:75,DEBUT:70,STABLE_INVITATION:67};
   if(!(kind in priority))continue;
@@ -175,6 +178,10 @@ export function projectHotTagShowWrestlerPosts(show:CompletedShowView):HotTagWre
   const target=e.segmentContext?.targetNames[0];
   const who=validName(target)?target.trim():"";
   const lines:Record<string,string[]>={
+   RESPECT_HANDSHAKE:["We shook hands because the fight earned it.",
+    "I offered my hand after the bell and meant it.","We went hard. The handshake was earned."],
+   REFUSED_HANDSHAKE:["I offered my hand. The rest was their choice.",
+    "You saw the offer. I won't make it a second time.","I meant the gesture. I saw their answer."],
    TURN:["Everybody saw where I stand. I'm not taking it back.",
     "I made my choice out there. People can deal with it.",
     "Some of you looked surprised. I wasn't.",

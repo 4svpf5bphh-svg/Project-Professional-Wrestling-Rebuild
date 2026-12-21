@@ -1,3 +1,4 @@
+import {isHandshakePurpose,needsSourceBout} from "../../domain/angle-scene.js";
 /** Author-owned segment outcome contract. Scoring and durable resolution are
  * deliberately separate: simulation must not choose a scripted outcome.
  */
@@ -69,10 +70,13 @@ export function validateAuthoredSegments(
    (s.specialMoment!==undefined&&!isSpecialMomentForScene(
     s.specialMoment,s.kind,s.scene?.location,s.targetIds.length))||
    (["INTERRUPTION","RESCUE","POST_MATCH_ASSAULT"].includes(s.kind)&&!s.creativeBeat)||
-   (s.kind==="POST_MATCH_ASSAULT"?
+   (needsSourceBout(s.kind,s.scene?.purpose)?
      (typeof s.sourceMatchSlotId!=="string"||!s.sourceMatchSlotId.trim()||
       s.sourceMatchSlotId.length>200||s.sourceMatchSlotId===s.slotId):
      s.sourceMatchSlotId!==undefined)||
+   (isHandshakePurpose(s.scene?.purpose)&&(
+    (s.scene?.purpose==="RESPECT_HANDSHAKE"?s.kind!=="CELEBRATION":s.kind!=="CONFRONTATION")||
+    s.actorIds.length!==1||s.targetIds.length!==1))||
    (s.kind==="RESCUE"&&(s.actorIds.length!==2||s.targetIds.length!==1))||
    (s.kind==="POST_MATCH_ASSAULT"&&
     (s.actorIds.length!==1||s.targetIds.length!==1))||

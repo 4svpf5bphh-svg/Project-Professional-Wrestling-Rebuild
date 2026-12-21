@@ -7,8 +7,7 @@ export interface LinkedRunningOrderAngle{
 }
 export function runningOrderBlocks(order:readonly string[],
  angles:readonly LinkedRunningOrderAngle[]):string[][]{
- const linked=new Map(angles.filter(s=>s.kind==="POST_MATCH_ASSAULT"&&
-  s.sourceMatchSlotId).map(s=>[s.slotId,s.sourceMatchSlotId!] as const));
+ const linked=new Map(angles.filter(s=>s.sourceMatchSlotId).map(s=>[s.slotId,s.sourceMatchSlotId!] as const));
  const blocks:string[][]=[];
  for(let i=0;i<order.length;i++){
   const here=order[i]!,after=order[i+1];
@@ -29,7 +28,7 @@ export function moveLinkedRunningOrder(order:readonly string[],id:string,
  const flattened=reordered.flat();
  const positions=new Map(flattened.map((name,i)=>[name,i]));
  for(const angle of angles){
-  if(angle.kind!=="POST_MATCH_ASSAULT"||!angle.sourceMatchSlotId)continue;
+  if(!angle.sourceMatchSlotId)continue;
   const source=positions.get(angle.sourceMatchSlotId);
   const assault=positions.get(angle.slotId);
   if(source===undefined||assault===undefined||source>=assault)return null;
@@ -53,7 +52,7 @@ export function dropLinkedRunningOrder(order:readonly string[],draggedId:string,
  const flattened=reordered.flat();
  const positions=new Map(flattened.map((id,i)=>[id,i]));
  for(const angle of angles){
-  if(angle.kind!=="POST_MATCH_ASSAULT"||!angle.sourceMatchSlotId)continue;
+  if(!angle.sourceMatchSlotId)continue;
   const source=positions.get(angle.sourceMatchSlotId);
   const assault=positions.get(angle.slotId);
   if(source===undefined||assault===undefined||source>=assault)return null;

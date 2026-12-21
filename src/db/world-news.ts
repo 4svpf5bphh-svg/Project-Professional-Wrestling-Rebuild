@@ -1,3 +1,4 @@
+import {isHandshakePurpose} from "../domain/angle-scene.js";
 import type {OpeningStory} from "./opening-night.js";
 import {settleRatingsChallenges} from "./ratings-challenges.js";
 import {industryEraAt} from "../domain/industry-era.js";
@@ -274,7 +275,8 @@ export function composeWorldNews(bouts:readonly Bout[],angles:readonly Angle[],
    "TITLE",c.championship_id?{kind:"TITLE",championshipId:c.championship_id}:undefined);
  }
  for(const s of [...angles].filter(x=>x.authored_outcome==="HAPPENS"&&
-  significant.has(x.kind)).sort((a,b)=>impact(a.kind)-impact(b.kind)||
+  (significant.has(x.kind)||isHandshakePurpose((x.story_json as {scenePurpose?:unknown}|null)?.scenePurpose)))
+  .sort((a,b)=>impact(a.kind)-impact(b.kind)||
    Number(b.angle_crowd)-Number(a.angle_crowd)||byId(a,b)).slice(0,5)){
   const castIds=storyPeople(s.story_json);
   const cast=castIds.map(id=>names.get(id)).filter(

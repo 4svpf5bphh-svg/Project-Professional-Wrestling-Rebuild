@@ -1,3 +1,4 @@
+import {isHandshakePurpose} from "../src/domain/angle-scene.js";
 import {angleSceneFit} from "../src/domain/angle-scene-fit.js";
 import {MATCH_STORY_INTENTS,matchStoryContinues} from "../src/domain/match-story-intent.js";
 import {certifiedProgrammeBeatSignature} from "../src/domain/programme-beat-signature.js";
@@ -319,7 +320,7 @@ function assertPublicAngle(payload:ReturnType<typeof buildEditorSegment>,option:
  const {show,recap,wire,hotTag,review}=assertPublicSlot(entry,option);
  const direction=directRingsideAngle(entry);
  assert.ok(direction,option);
- const featured=performed&&featuredAngles.has(story.kind);
+ const featured=performed&&(featuredAngles.has(story.kind)||isHandshakePurpose(payload.scene?.purpose));
  const [wrestler]=projectHotTagShowWrestlerPosts(show);
  assert.equal(Boolean(wrestler),featured,option);
  if(wrestler){
@@ -359,6 +360,28 @@ function assertPublicAngle(payload:ReturnType<typeof buildEditorSegment>,option:
  return {entry,show,reports};
 }
 
+test("post-match handshake scenes use the exact opposing sides and distinct filmed outcomes",()=>{
+ const accepted:EditorSegment={...castAngle("CELEBRATION"),actors:[talent[0]!],targets:[talent[2]!],
+  sourceMatchSlotId:match.slotId,scene:{...initialAngleScene("CELEBRATION"),purpose:"RESPECT_HANDSHAKE"}};
+ const refused:EditorSegment={...accepted,kind:"CONFRONTATION",slotId:"refused",
+  creativeBeat:{kind:"CONFRONTATION",ending:"STAREDOWN"},
+  scene:{...initialAngleScene("CONFRONTATION"),purpose:"REFUSED_HANDSHAKE"}};
+ for(const scene of [accepted,refused]){
+  const payload=assertBookableAngle(scene,scene.scene!.purpose);
+  const {entry,reports}=assertPublicAngle(payload,scene.scene!.purpose);
+  assert.match(entry.summary,scene.kind==="CELEBRATION"?/shake hands/:/refuses.*offered handshake/);
+  assert.ok(reports.some(report=>report.key.startsWith("angle:")&&report.summary.includes("match")));
+  assert.deepEqual(buildEditorSegment(restoreEditorSegment(scene.slotId,payload)),payload);
+ }
+ assert.throws(()=>buildEditorSegment({...accepted,sourceMatchSlotId:null}),/Invalid authored segment/);
+ const outside=buildEditorSegment({...accepted,targets:[talent[1]!]});
+ assert.throws(()=>validatePostMatchLinks([match],[{slotId:accepted.slotId,payload:outside}],
+  [match.slotId,accepted.slotId]),/faced each other/);
+ assert.throws(()=>validatePostMatchLinks([match],[accepted,refused].map(scene=>({
+  slotId:scene.slotId,payload:buildEditorSegment(scene)
+ })),[match.slotId,accepted.slotId,refused.slotId]),/one handshake outcome/);
+});
+
 test("Booking Room options cover the segment catalogue exactly once",()=>{
  const values=ANGLE_TYPES.map(({value})=>value);
  assert.deepEqual([...values].sort(),[...SEGMENT_KINDS].sort());
@@ -376,7 +399,10 @@ for(const kind of SEGMENT_KINDS){
   assert.ok(eligibleProgrammePayoffs("SEGMENT",{kind}).includes("FINAL_CHAPTER"));
   const checkScene=(direction:Partial<AngleScene>,option:Parameters<typeof angleSceneLabel>[0])=>{
    assertPlayerCopy(angleSceneLabel(option),option);
+   const handshake=isHandshakePurpose(direction.purpose);
    const saved=assertBookableAngle({...angle,scene:{...scene,...direction},
+    ...(handshake?{sourceMatchSlotId:match.slotId,actors:[talent[0]!],
+     targets:[talent[2]!]}:{}),
     vacatedChampionshipId:direction.purpose==="VACATE_CHAMPIONSHIP"?"championship":null,
    },`${kind} ${option}`);
    assertPublicAngle(saved,`${kind} ${option}`);

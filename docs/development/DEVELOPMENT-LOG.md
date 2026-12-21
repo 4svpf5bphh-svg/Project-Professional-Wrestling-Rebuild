@@ -1,3 +1,7 @@
+## MPR14 post-match handshakes — 21 December 2026
+
+A Celebration can stage an accepted handshake and a Confrontation can record a refused offer. The Booking Room validates both against a real earlier bout, and public reaction uses the certified decision. Respect, Generations and Mentor can credit those scenes. See the [MPR14 handover](multiplayer-start/MPR14-HANDOVER.md#test-results).
+
 ## MPR14 Blueprint branching — 21 December 2026
 
 Once a named story has aired a Build beat, its booker can switch Blueprints without losing rivalry heat or chapters. The Rivalry Desk shows the switch in the current control tenure’s history. Migration 0267 carries the branch history. See the [MPR14 handover](multiplayer-start/MPR14-HANDOVER.md#test-results).

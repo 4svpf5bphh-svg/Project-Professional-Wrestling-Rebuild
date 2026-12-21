@@ -12,7 +12,7 @@ export interface ProgrammeAngleContext{
  programmeFormat?:"RIVALRY"|"SOLO"|"RELATIONSHIP"|"FACTION";
  heat:number|null;repetition:number;activityCount?:number;segmentCount?:number;
  programmeId?:string;championshipId?:string|null;
- recentActivity?:readonly {kind:string;showId?:string;slotId?:string}[];
+ recentActivity?:readonly {kind:string;showId?:string;slotId?:string;scenePurpose?:string|null}[];
  lastChapter?:{kind:string;segmentKind:string|null;
   sceneLocation?:string|null;scenePurpose?:string|null}|null;
  creativeIntent?:{followUp?:StoryFollowUp}|null;
@@ -210,6 +210,12 @@ function rawProgrammeAngles(p:ProgrammeAngleContext):readonly ProgrammeAngleIdea
  * lead suggestion. A rematch/retaliation promise still uses its own choices.
  */
 export function recommendProgrammeAngles(p:ProgrammeAngleContext):readonly ProgrammeAngleIdea[]{
+ if((p.lastChapter?.scenePurpose??p.recentActivity?.[0]?.scenePurpose)==="REFUSED_HANDSHAKE")
+  return [
+   idea("TURN","Show where they stand","The refused handshake earned a response. Choose whether it changes their allegiance."),
+   idea("INTERVIEW","Explain the refusal","Let the wrestler say why the offer was turned down."),
+   idea("CHALLENGE","Ask for another match","Give the rivals a date to settle what the handshake left open."),
+  ];
  const ideas=p.programmeFormat&&p.programmeFormat!=="RIVALRY"?
   nonRivalProgrammeAngles(p):rawProgrammeAngles(p);
  const previous=p.lastChapter;

@@ -14,6 +14,10 @@ for(const scenario of [
   purpose:"EARN_TRUST",actors:["riddle","rescuer"],targets:["joe"]},
  {width:390,blueprint:"FACTION_CIVIL_WAR",beat:"Seek loyalty",kind:"STABLE_INVITATION",
   purpose:"RECRUIT_ALLY",actors:["joe"],targets:["riddle"]},
+ {width:390,blueprint:"VENDETTA",beat:"Demand an answer",kind:"CONFRONTATION",
+  purpose:"REFUSED_HANDSHAKE",actors:["joe"],targets:["riddle"],handshake:true},
+ {width:390,blueprint:"CORRUPTED_CHAMPION",beat:"Celebrate superiority",kind:"CELEBRATION",
+  purpose:"RESPECT_HANDSHAKE",actors:["joe"],targets:["riddle"],handshake:true},
 ]){
  const {width}=scenario;
  test(`${scenario.beat} opens an editable prefilled booking at ${width}px via ${"browse" in scenario?"the Blueprint picker":"the Rivalry Desk"}`,async({page})=>{
@@ -103,6 +107,7 @@ for(const scenario of [
     expect(saved.actorIds).toEqual(scenario.actors);
     expect(saved.targetIds).toEqual(scenario.targets);
     expect(saved.scene).toMatchObject({purpose:scenario.purpose});
+    if("handshake" in scenario)expect(saved.sourceMatchSlotId).toBe("bout");
     expect(saved.creativeBeat).toMatchObject({kind:scenario.kind});
     if(scenario.kind==="STABLE_INVITATION")
      expect(saved).toMatchObject({stableId:"night-shift",stableDecision:"ACCEPTED"});
@@ -160,6 +165,9 @@ for(const scenario of [
   }
   await next.click();
   await expect(dialog.locator(".ppw-angle-scene-fit")).toContainText(/(Strong|Fair|Weak) fit/);
+  if("handshake" in scenario)await dialog.locator(
+   `.ppw-guide-script-choice[data-field="Storytelling purpose"] [data-value="${scenario.purpose}"]`
+  ).click();
   await expect(dialog.locator(
    `.ppw-guide-script-choice[data-field="Storytelling purpose"] .ppw-guide-script-tile[data-value="${scenario.purpose}"]`
   )).toHaveAttribute("aria-pressed","true");

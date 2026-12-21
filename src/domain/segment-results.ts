@@ -1,12 +1,13 @@
 import {normalizeBookedSegment} from "./segment-booking.js";
 import {specialMomentNarrative,specialMomentBySku} from "./special-moments.js";
-import {angleSceneLocationPhrase,initialAngleScene,angleSceneLabel} from "./angle-scene.js";
+import {angleSceneLocationPhrase,initialAngleScene,angleSceneLabel,isHandshakePurpose} from "./angle-scene.js";
 import {describeAngleSequenceStep,reportAngleSequenceStep} from "./angle-sequence.js";
 import type {AuthoredSegment} from "../simulation/legacy/show-segments.js";
 import type {SegmentKind,SegmentOutcome} from "../simulation/legacy/show-segments.js";
 export interface SegmentResult{
  slotId:string;position:number;kind:SegmentKind;outcome:SegmentOutcome;
  headline:string;summary:string;actorIds:readonly string[];targetIds:readonly string[];
+ scenePurpose?:NonNullable<AuthoredSegment["scene"]>["purpose"];
  specialMoment?:import("./special-moments.js").SpecialMomentSku;
  stableId?:string;stableDecision?:"ACCEPTED"|"REJECTED";
  stableDeparture?:"WALKOUT"|"EXPULSION_SCENE"|"PUBLIC_DENUNCIATION"|"BEATDOWN";
@@ -74,12 +75,15 @@ export function describeAuthoredSegment(payload:AuthoredSegment,
  const severity=scene&&segment.outcome==="HAPPENS"?
   scene.intensity==="BRUTAL"?" The assault was especially vicious.":
   scene.intensity==="WARNING"?" The exchange was brief but pointed.":"":"";
- const base=planned[segment.kind]+located;
+ const handshake=isHandshakePurpose(scene?.purpose);
+ const base=(handshake?(scene?.purpose==="RESPECT_HANDSHAKE"?
+  subject+" and "+object+" shake hands after the match":
+  object+" refuses "+subject+"’s offered handshake after the match"):planned[segment.kind])+located;
  // The authored on-screen ending changes the write-up, not simulation
  // facts. A failed rescue must never read like the attacker was beaten.
  const beat=segment.creativeBeat;
  let ending="";
- if(segment.outcome==="HAPPENS"&&beat){
+ if(segment.outcome==="HAPPENS"&&beat&&!handshake){
   switch(beat.kind){
    case "PROMO":
     ending=beat.purpose==="BOAST"?"The speech was an unapologetic boast.":
@@ -209,7 +213,8 @@ export function describeAuthoredSegment(payload:AuthoredSegment,
  const screenplay=segment.outcome==="HAPPENS"&&segment.scriptedActions?.length?
   " The action unfolded: "+segment.scriptedActions.map((step,index)=>
    (index+1)+". "+describeAngleSequenceStep(step,names)+".").join(" "):"";
- let headline=labels[segment.kind];
+ let headline=handshake?(scene?.purpose==="RESPECT_HANDSHAKE"?
+  "Respect after the bell":"Handshake refused"):labels[segment.kind];
  let summary=segment.outcome==="HAPPENS"?base+"."+screenplay+
   (ending?" "+ending:"")+spectacular+severity+
   (!repeatedSeparation&&visual?" "+visual:"")+intention:
@@ -254,8 +259,11 @@ export function describeAuthoredSegment(payload:AuthoredSegment,
     `An interruption cut short the ${labels[segment.kind].toLowerCase()} involving ${subject}.`;
   }
  }
+ if(handshake&&segment.outcome==="HAPPENS")headline=scene?.purpose==="RESPECT_HANDSHAKE"?
+  subject+" and "+object+" shake hands":object+" refuses "+subject+"’s handshake";
  return {slotId:segment.slotId,position:segment.position,kind:segment.kind,
   outcome:segment.outcome,headline,summary,
+  ...(handshake&&scene?{scenePurpose:scene.purpose}:{}),
   actorIds:[...segment.actorIds],targetIds:[...segment.targetIds],
   ...(segment.specialMoment?{specialMoment:segment.specialMoment}:{}),
   ...(segment.stableId?{stableId:segment.stableId}:{}),

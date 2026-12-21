@@ -25,7 +25,8 @@ export function describeProgrammeChapter(
   return {headline:result,detail:beat.storyContinued?"The rivalry is far from over.":
    "Official rivalry match result",kind:"MATCH"};
  }
- const type=words(beat.segmentKind??"On-screen angle");
+ const type=beat.scenePurpose==="REFUSED_HANDSHAKE"?"Handshake refused":
+  beat.scenePurpose==="RESPECT_HANDSHAKE"?"Respect after the bell":words(beat.segmentKind??"On-screen angle");
  const parts:string[]=[];
  if(beat.sceneLocation)parts.push("at "+words(beat.sceneLocation));
  if(beat.sceneIntensity&&["ATTACK","POST_MATCH_ASSAULT"].includes(beat.segmentKind??""))

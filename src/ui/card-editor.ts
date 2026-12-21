@@ -1,3 +1,4 @@
+import {isHandshakePurpose,needsSourceBout} from "../domain/angle-scene.js";
 import {angleSceneFit} from "../domain/angle-scene-fit.js";
 import {MATCH_STORY_INTENTS,type MatchStoryIntent} from "../domain/match-story-intent.js";
 import {HEAD_BOOKER_TONES,HEAD_BOOKER_TONE_LABELS,type HeadBookerTone} from "../domain/booker-note.js";
@@ -462,6 +463,13 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   return [m.stipulation&&m.stipulation!=="STANDARD"?fmt:null,
    cast<needed?cast+" / "+needed+" cast":null,nice(m.plannedFinish)].filter(Boolean).join(" · ");
  };
+ function handshakeOpponents(match:EditorMatch,segment:EditorSegment){
+  const initiator=segment.actors[0];
+  const side=match.teams.findIndex(team=>team.some(p=>p?.personId===initiator?.personId));
+  const actor=(side>=0?initiator:match.teams[0]?.[0])??null;
+  const target=match.teams.find((team,index)=>index!==(side>=0?side:0)&&team.some(Boolean))?.find(Boolean);
+  return {actors:actor?[actor]:[],targets:target?[target]:[]};
+ }
  function applyBlueprintBooking(slotId:string,
   booking:NonNullable<ReturnType<typeof startBlueprintBeatBooking>>){
   if(booking.type==="MATCH"){
@@ -2265,7 +2273,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    };
    grip.onlostpointercapture=event=>{if(event.pointerId===dragPointer)clearDrag();};
    arrows.append(grip,earlier,later);
-   if(segment?.kind==="POST_MATCH_ASSAULT"&&segment.sourceMatchSlotId&&
+   if(segment?.sourceMatchSlotId&&
     order[i-1]===segment.sourceMatchSlotId)
     label.append(el("small","ppw-card-linked","Follows its match · moves together"));
    if(mutable()&&(up||down))bar.append(arrows);
@@ -2432,10 +2440,11 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
      controls.append(field("Video purpose",selector(segment.videoPurpose,
       VIDEO_PURPOSES.map(v=>[v,nice(v)]),
       v=>editSegment(segment,{videoPurpose:v as EditorSegment["videoPurpose"]}),!mutable())));
-    if(segment.kind==="POST_MATCH_ASSAULT"){
+    if(needsSourceBout(segment.kind,segment.scene?.purpose)){
+     const handshake=isHandshakePurpose(segment.scene?.purpose);
      const eligible=order.flatMap(matchSlot=>{
       const match=matches.get(matchSlot);
-      if(!match)return [];
+      if(!match||handshake&&(!matchCastingReadiness(match).complete||match.afterBell==="HANDSHAKE"))return [];
       return [[matchSlot,matchLabel(match)] as [string,string]];
      });
      controls.append(field("After which match?",selector(segment.sourceMatchSlotId??"",
@@ -2444,15 +2453,17 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
         const next=value?attachPostMatchAngle(order,slotId,value):null;
         const selected=value?matches.get(value):null;
         const candidates=new Set(selected?.teams.flat().flatMap(p=>p?[p.personId]:[])??[]);
+        const handshakeCast=selected&&handshake?handshakeOpponents(selected,segment):null;
         segments.set(slotId,{...segment,sourceMatchSlotId:value||null,
-         targets:value?segment.targets.filter(p=>candidates.has(p.personId)):
-          segment.targets});
+         ...(handshakeCast??{targets:value?segment.targets.filter(p=>candidates.has(p.personId)):
+          segment.targets})});
         if(next)order=next;
         markDirty();render();
        },!mutable())));
       controls.append(el("p","ppw-angle-guidance",
-       "Selecting a match moves this angle immediately after it. If the victim did not compete in that match, choose a new victim."));
-     if(!eligible.some(([id])=>id===segment.sourceMatchSlotId))
+       handshake?"Use two wrestlers who faced each other in that match.":
+        "Selecting a match moves this angle immediately after it. If the victim did not compete in that match, choose a new victim."));
+     if(!handshake&&!eligible.some(([id])=>id===segment.sourceMatchSlotId))
       controls.append(el("p","ppw-angle-guidance",
        "Choose a wrestler who appeared in the selected match."));
     }
@@ -2527,7 +2538,13 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
           why==="UNSETTLE_RIVAL"?"UNSETTLE_RIVAL":
           why==="INTRODUCE_WRESTLER"?"ESTABLISH_STAR":"CREATE_MYSTERY") as
            typeof beat.objective}:beat;
+       const source=isHandshakePurpose(why)?
+        [...order.slice(0,order.indexOf(slotId))].reverse().map(id=>matches.get(id))
+         .find(match=>match&&matchCastingReadiness(match).complete&&match.afterBell!=="HANDSHAKE"&&
+          (!segment.actors.length||assignedIds(match).includes(segment.actors[0]!.personId))):null;
        editSegment(segment,{scene:{...scene,purpose:why},creativeBeat,
+        sourceMatchSlotId:segment.kind==="POST_MATCH_ASSAULT"?segment.sourceMatchSlotId:source?.slotId??null,
+        ...(source?handshakeOpponents(source,segment):{}),
         vacatedChampionshipId:why==="VACATE_CHAMPIONSHIP"?segment.vacatedChampionshipId:null});
       },!mutable())));
      if(scene.purpose==="ANNOUNCE_TITLE_OPPORTUNITY")
@@ -3079,7 +3096,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
      matches.delete(slotId);order=order.filter(x=>x!==slotId);
      inProgressWizards.delete(slotId);
      for(const [angleId,angle] of segments){
-      if(angle.kind==="POST_MATCH_ASSAULT"&&angle.sourceMatchSlotId===slotId)
+      if(angle.sourceMatchSlotId===slotId)
        segments.set(angleId,{...angle,sourceMatchSlotId:null,targets:[]});
      }
      expanded=null;markDirty();render();
@@ -4056,7 +4073,8 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
          const label=child.querySelector("[aria-label]")?.getAttribute("aria-label")??"";
          if(label==="Creative direction"||label==="Angle type")continue;
          if(["Turn a complete tag team","After which match?","Faction"].includes(label)){
-          if(existing)what.append(child);
+          if(label==="After which match?"&&isHandshakePurpose(segment!.scene?.purpose))where.append(child);
+          else if(existing)what.append(child);
           continue;
          }
          const control=asTileField(child,label);
