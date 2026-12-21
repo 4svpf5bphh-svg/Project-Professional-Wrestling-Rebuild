@@ -78,7 +78,7 @@ export function arenaBroadcast(show:CompletedShowView){
    art??shot(2,"",true),
    el("div","sd-channelbar",el("span","","Y"+show.year+" / Week "+show.week),el("span","sd-bug",identity.label)),
    el("div","sd-wordmark",kicker(name+" / "+type),el("h1","",event),
-    el("div","sd-meta",s!.venueName+" · "+show.matchCount+" matches · "+show.angleCount+" angles")));
+    el("div","sd-meta",s!.venueName+" · "+show.matchCount+(show.matchCount===1?" match · ":" matches · ")+show.angleCount+(show.angleCount===1?" angle":" angles"))));
   return wrap(marquee);
  }
  function arena(){
@@ -227,7 +227,7 @@ export function arenaBroadcast(show:CompletedShowView){
    number(attendance!)+" attending"].filter(Boolean);
   const summary=el("section","sd-summary",channel("Show complete",show.entries.length),
    el("div","sd-final",shot(0,"",true),kicker("Final Bell · "+event),
-    el("h2","",String(show.crowdResponse),el("small",""," / 100 crowd")),el("div","",metrics.join(" · "))));
+    el("h2","",String(Math.round(show.crowdResponse)),el("small",""," / 100 crowd")),el("div","",metrics.join(" · "))));
   const highlights=el("div","sd-bell-headlines");
   for(const e of show.entries){
    const changed=titleWin(e);
@@ -236,7 +236,7 @@ export function arenaBroadcast(show:CompletedShowView){
   const best=show.entries.filter(e=>e.type==="MATCH"&&typeof e.fallout?.ratingStars==="number")
    .sort((a,b)=>b.fallout!.ratingStars!-a.fallout!.ratingStars!||b.crowdResponse-a.crowdResponse)[0];
   if(best&&show.entries.filter(e=>e.type==="MATCH").length>1)highlights.append(el("div","",kicker("Match of the night"),
-   el("b","",contest(best)||best.headline),el("span","sd-bell-note",best.fallout!.ratingStars!.toFixed(2)+" / 5 · "+best.crowdResponse+" / 100 crowd")));
+   el("b","",contest(best)||best.headline),el("span","sd-bell-note",best.fallout!.ratingStars!.toFixed(2)+" / 5 · "+Math.round(best.crowdResponse)+" / 100 crowd")));
   for(const career of show.careerBreakthroughs??[])
    highlights.append(el("div","",kicker("Career breakthrough"),el("b","",career.name)));
   if(highlights.childElementCount)summary.append(highlights);

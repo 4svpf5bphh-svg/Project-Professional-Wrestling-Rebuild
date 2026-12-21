@@ -106,9 +106,9 @@ export function mountCompletedContent(root:HTMLElement,show:CompletedShowView,po
 
  const pulseRow=node("div","ppw-result-pulse");
  append(pulseRow,
-  metric(String(show.matchCount),"MATCHES"),
-  metric(String(show.angleCount),"ANGLES"),
-  metric(String(pulse.hotMoments),"HOT MOMENTS"));
+  metric(String(show.matchCount),show.matchCount===1?"MATCH":"MATCHES"),
+  metric(String(show.angleCount),show.angleCount===1?"ANGLE":"ANGLES"),
+  metric(String(pulse.hotMoments),pulse.hotMoments===1?"HOT MOMENT":"HOT MOMENTS"));
  // Verified operational numbers live in optional manager analysis, not the headline.
  const flowScores=showCrowdFlow(show);
  const entriesById=new Map(show.entries.map(entry=>[entry.slotId,entry]));
@@ -163,7 +163,7 @@ export function mountCompletedContent(root:HTMLElement,show:CompletedShowView,po
     (point.cold?" ppw-flow-cold":"");
    const kind=point.kind==="MATCH"?"match":"angle";
    button.setAttribute("aria-label","Card "+(point.position+1)+", "+kind+
-    ", "+point.title+", crowd "+point.crowdResponse.toFixed(1)+" out of 100"+
+    ", "+point.title+", crowd "+Math.round(point.crowdResponse)+" out of 100"+
     (point.markers.length?", "+point.markers.join(", "):""));
    button.title=point.title;
    const graph=node("span","ppw-flow-track");
@@ -400,7 +400,7 @@ export function mountCompletedContent(root:HTMLElement,show:CompletedShowView,po
   quickGrid.append(cell);
  };
  if(arena){
-  quickFact("Overall crowd rating",show.crowdResponse+" / 100");
+  quickFact("Overall crowd rating",Math.round(show.crowdResponse)+" / 100");
   if(show.economics){
    const economy=show.economics;
    const capacity=show.arenaSnapshot?.capacity??economy.attendanceBasis?.venueCapacity;

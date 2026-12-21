@@ -75,7 +75,7 @@ export function mountWorkingConnections(root:HTMLElement,
    facts.append(el("span","","Recent tag shows · "+c.recentTagMatches),
     el("span","","Familiarity · "+(c.established?c.familiarity:"Not established")));
    if(c.established){
-    facts.append(el("span","","Professional trust · "+c.professionalTrust.toFixed(1)));
+    facts.append(el("span","","Professional trust · "+Math.round(c.professionalTrust)));
     card.append(el("p","ppw-connection-verdict",
      c.professionalTrust>=70?"They have earned the trust to work together again.":
      workingPartnershipIsStrained(c.professionalTrust,c.lastDevelopment?.kind)?"This professional connection is under strain.":

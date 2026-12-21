@@ -1,3 +1,7 @@
+## MPR15 batch 1: alignments and card-first Booking Room (21 December 2026)
+
+Curated alignments for the whole roster, crowd scoring for face against heel in every match type (stars unchanged), the Booking Room opens on the card, style sliders fold away, and Home and results lose empty panels and decimals. No migration. Checklist and next step: `docs/development/multiplayer-start/MPR15-CREATIVE-BATCHES.md`.
+
 ## MPR14 PR #216 review fixes
 
 Results, Ringside, Reaction Wire, Hot Tag and AI programme news use only the aired cast before a certified mystery reveal. Reopening a pre-reveal chapter keeps its private pairing hidden. Anonymous appearances give their performer no popularity, crowd following or merchandise attribution. World Lock rejects ordinary appearances by wrestlers under active Loser Leaves Town exile in the promotion that exiled them. Signed coverage checks the reveal order on the card and merchandise at settlement. The 20-week mixed season passed again. [Handover and test evidence](multiplayer-start/MPR14-HANDOVER.md#test-results)

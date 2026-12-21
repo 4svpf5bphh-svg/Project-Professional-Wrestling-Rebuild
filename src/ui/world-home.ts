@@ -765,32 +765,36 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
 
   const attention=promotion.attention;
   const programme=attention?.programme;
-  const champ=el("section","champ");
-  champ.dataset.empty=String(!programme);
-  champ.append(v22Label(programme?.titleName?"Title rivalry":"Rivalries"),
-   el("h2","",programme?(programme.titleName??programme.cast).toUpperCase():"NO ACTIVE PROGRAMME"),
-   el("p","",programme?[programme.titleName?programme.cast:null,
-    programme.heat===null?null:Math.round(programme.heat)+"/100 heat"].filter(Boolean).join(" · "):
-    "Plan your next wrestling storyline"),
-   v22Primary(programme?"Plan next chapter":"Open Rivalries",
-    programme&&port.openProgramme?()=>port.openProgramme!(programme.programmeId,"PLAN"):port.programmes??port.championships));
-  root.append(champ);
+  // An empty panel says nothing. Rivalries stays one tap away in the list below.
+  if(programme){
+   const champ=el("section","champ");
+   champ.append(v22Label(programme.titleName?"Title rivalry":"Rivalries"),
+    el("h2","",(programme.titleName??programme.cast).toUpperCase()),
+    el("p","",[programme.titleName?programme.cast:null,
+     programme.heat===null?null:Math.round(programme.heat)+"/100 heat"].filter(Boolean).join(" · ")),
+    v22Primary("Plan next chapter",
+     port.openProgramme?()=>port.openProgramme!(programme.programmeId,"PLAN"):port.programmes??port.championships));
+   root.append(champ);
+  }
 
   const minirow=el("div","minirow");
   const promise=attention?.promise;
-  const promiseChapter=promise?describeBookingCommitment({decision:promise.decision,status:"PROMISED",
-   dueWeekIndex:promise.dueWeekIndex,plannedBooking:promise.planned,relevantTitle:promise.title?.name,
-   assessmentReason:null,trustDelta:0},(world.year-1)*52+world.week-1):null;
-  const promisePanel=actionButton("panel","",promise&&port.openBackstageThread?
-   ()=>port.openBackstageThread!(promise.personId,false,promise.conversationId):port.backstage);
-  promisePanel.append(v22Label("Backstage promise",true),
-   el("strong","v22-promise-name",promise?.name??"No active promise"),
-   el("div","sub",promise?(promiseChapter?.headline??"Booking promise")+" · Due "+weekLabel(promise.dueWeekIndex):"Review conversations"));
+  if(promise){
+   const chapter=describeBookingCommitment({decision:promise.decision,status:"PROMISED",
+    dueWeekIndex:promise.dueWeekIndex,plannedBooking:promise.planned,relevantTitle:promise.title?.name,
+    assessmentReason:null,trustDelta:0},(world.year-1)*52+world.week-1);
+   const promisePanel=actionButton("panel","",port.openBackstageThread?
+    ()=>port.openBackstageThread!(promise.personId,false,promise.conversationId):port.backstage);
+   promisePanel.append(v22Label("Backstage promise",true),
+    el("strong","v22-promise-name",promise.name),
+    el("div","sub",(chapter?.headline??"Booking promise")+" · Due "+weekLabel(promise.dueWeekIndex)));
+   minirow.append(promisePanel);
+  }else minirow.dataset.single="true";
   const cashPanel=actionButton("panel","",port.finances??port.business);
   cashPanel.append(v22Label("Cash in bank",true),el("strong","money",v22Money(promotion.cash)),
    el("div","sub",promotion.lastWeeklyNet===null||promotion.lastWeeklyNet===undefined?"Weekly result pending":
     (promotion.lastWeeklyNet>=0?"+":"−")+v22Money(Math.abs(promotion.lastWeeklyNet))+" last week"));
-  minirow.append(promisePanel,cashPanel);root.append(minirow);
+  minirow.append(cashPanel);root.append(minirow);
 
   const lower=el("section","lower");lower.setAttribute("aria-label","Schedule and business");
   lower.append(el("h2","sectionhead","Schedule and business"));
@@ -835,6 +839,8 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
     show.showName+" "+homeEventFormat(show)+" · "+status);
    event.classList.add("ppw-home-recent-show");event.dataset.bookingClass=show.bookingClass.toLowerCase();event.dataset.ppwUpcomingShow=show.showName;
   }
+  if(!programme&&(port.programmes??port.championships))
+   row("Rivalries","Nothing running. Start one","crown",(port.programmes??port.championships)!,"Open Rivalries");
   row("Business","Review finances and commitments","coin",port.business);
   lower.append(list);
   // Preserve the actual decision context and both action paths, rather than

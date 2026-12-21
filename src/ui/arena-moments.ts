@@ -36,7 +36,7 @@ export function meter(entry:ShowResultEntry, first:boolean) {
   const fill = el("i"),
     rail = el("div", "rail", fill);
   const word = el("strong", "reaction", r.phrase);
-  const number = el("b", "number", score + " / 100");
+  const number = el("b", "number", Math.round(score) + " / 100");
   const box = el(
     "section",
     "meter",
@@ -48,7 +48,7 @@ export function meter(entry:ShowResultEntry, first:boolean) {
   box.style.setProperty("--response", String(score / 100));
   box.setAttribute(
     "aria-label",
-    "Crowd response " + score + " out of 100 · " + r.phrase,
+    "Crowd response " + Math.round(score) + " out of 100 · " + r.phrase,
   );
   box.setAttribute("role", "img");
   if (first && !reduced()) {

@@ -44,6 +44,7 @@
 #game .ppw-home[data-office].v22-home .champ .primary{min-height:42px;font-size:12px;padding:0 10px;margin-top:12px;width:max-content}
 #game .ppw-home[data-office].v22-home .champ .primary svg{width:16px;height:16px}
 #game .ppw-home[data-office].v22-home .minirow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#game .ppw-home[data-office].v22-home .minirow[data-single]{grid-template-columns:1fr}
 #game .ppw-home[data-office].v22-home .minirow .panel{min-height:100px}
 #game .ppw-home[data-office].v22-home .minirow .label{font-size:9px}
 #game .ppw-home[data-office].v22-home .minirow strong{display:block;font-size:17px;margin:8px 0 3px}
@@ -92,7 +93,6 @@
 #game .ppw-home[data-office].v22-home .progress i{width:0}
 #game .ppw-home[data-office].v22-home .label .ico{flex:none}
 #game .ppw-home[data-office].v22-home .champ h2{overflow-wrap:anywhere}
-#game .ppw-home[data-office].v22-home .champ[data-empty="true"]:before{opacity:.55}
 #game .ppw-home[data-office].v22-home .champ .primary{border:0;max-width:100%;white-space:normal}
 #game .ppw-home[data-office].v22-home .list button{border:0;border-radius:0;box-shadow:none;min-height:63px}
 #game .ppw-home[data-office].v22-home .list button+button{border-top:1px solid #294458}
