@@ -5,7 +5,7 @@
  */
 import type {ShowResultEntry} from "../db/show-results-view.js";
 import {angleSceneLabel,angleSceneLocationPhrase} from "./angle-scene.js";
-import {audienceResponseNote,audienceTasteLabel,type AudienceResponse} from "./audience-reaction.js";
+import {audienceResponseNote,audienceTasteLabel} from "./audience-reaction.js";
 export type BroadcastTone="RED_HOT"|"OVER"|"MIXED"|"FLAT";
 export interface BroadcastReview{
  tone:BroadcastTone;reaction:string;recap:string;verdict:string;
@@ -219,7 +219,7 @@ export function confirmedAngleColour(entry:ShowResultEntry,showId:string):string
 
 /** How the crowd met a match that played to its taste: tied to the actual
  * response so two matches on one card do not read the same. */
-function tasteFitLine(entry:ShowResultEntry,taste:AudienceResponse["taste"]):string{
+function tasteFitLine(entry:ShowResultEntry,taste:NonNullable<ShowResultEntry["audienceReaction"]>["taste"]):string{
  const label=audienceTasteLabel[taste];
  const key=entry.slotId+":"+taste;
  if(entry.crowdResponse>=75)return pick([
