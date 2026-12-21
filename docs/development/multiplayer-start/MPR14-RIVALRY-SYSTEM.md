@@ -118,7 +118,7 @@ Prefer new **purposes on existing kinds** over new kinds, to keep the blast radi
 Each milestone ends with: typecheck clean, relevant unit + Postgres tests passing, targeted browser specs passing, handover updated, pushed. Mark checkboxes here as you go.
 
 ### M0 — Safety net
-- [ ] Touchpoint audit: list every file per layer for kinds, purposes, stipulations, finales, blueprints in the handover.
+- [x] Touchpoint audit: list the files per layer for kinds, purposes, stipulations, finales and blueprints in the [handover](MPR14-HANDOVER.md#m0-touchpoint-audit).
 - [ ] Convert risky `Partial<Record>` / silent `default` branches to exhaustive forms where possible.
 - [ ] Build the completeness test (1b) against the **current** catalogue and fix anything it finds before adding new content.
 

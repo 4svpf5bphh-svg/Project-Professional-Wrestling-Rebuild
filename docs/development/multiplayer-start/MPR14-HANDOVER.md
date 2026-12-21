@@ -4,21 +4,45 @@ Living handover for [MPR14 — Top-tier rivalry system](MPR14-RIVALRY-SYSTEM.md)
 
 ## Status
 
-- Branch: `multiplayer-start/mpr14-rivalry-system` (not created yet)
-- Base: `main` after PR #215, or PR #215 head `claude/project-thread-m6715h` if #215 is still open
-- Draft PR: (none yet)
-- Branch tip: (none yet)
-- Current milestone: M0 not started
-- Next step: create the branch, run the touchpoint audit (M0)
+- Branch `multiplayer-start/mpr14-rivalry-system`
+- Base `3d3fd8cd559cd993351b5639573e7effdd94b832`, the merge of PR #215 to `main`
+- Draft PR targets `main`. Find the live PR and branch tip with `gh pr view multiplayer-start/mpr14-rivalry-system` and `git ls-remote origin refs/heads/multiplayer-start/mpr14-rivalry-system`.
+- Current milestone is M0. The touchpoint audit below is complete.
+- Next step is the M0 catalogue gate. Start with an exhaustive typed scene-label map and add `tests/rivalry-catalogue-completeness.test.ts`. Use the fixture requirements below to drive the real Booking Room model, signed card validation, scoring and public output.
 
 ## Done
 
 | Item | Commit | Notes |
 |---|---|---|
+| M0 touchpoint audit | `MPR14 M0: audit rivalry catalogue touchpoints` (this checkpoint) | Traced the current catalogue on the PR #215 merge before changing any values. |
 
 ## In progress
 
-(nothing)
+M0 still needs the exhaustiveness changes, the full catalogue gate, a disposable PostgreSQL card covering all kinds, and signed browser coverage as new options arrive. The existing unit suites are the baseline.
+
+### M0 touchpoint audit
+
+Trace new values through the shared rules and the consumers below. Paths in each row are relative to the directory shown. Backward-compatible readers and intentionally partial mappings need explicit coverage along with the signed write path.
+
+| Layer | Files and integration points |
+|---|---|
+| Types and catalogue | `src/simulation/legacy/show-segments.ts` owns kind, video purpose and authored validation. `src/domain/` owns `segment-booking.ts`, `angle-scene.ts`, `angle-sequence.ts`, `segment-creative-beats.ts`, `special-moments.ts`, `match-stipulations.ts`, `bookable-match.ts`, `booking-psychology.ts`, `programme-finales.ts`, `story-blueprints.ts`, and `programme-creative-intent.ts`. |
+| Booking Room and deep links | `src/ui/` contains `card-segment-model.ts`, `card-editor-model.ts`, `card-editor.ts`, `card-booking-readiness.ts`, `card-running-order.ts`, `angle-story-goals.ts`, `angle-sequence-editor.ts`, `segment-creative-options.ts`, `programme-booking-starter.ts`, `story-blueprint-starter.ts`, `programme-desk.ts`, and `shared-supershow.ts`. `src/web/` carries the selection across `card-browser.ts`, `card-rpc.ts`, `host-navigation.ts`, and `workspace-focus.ts`. |
+| Save and validation | `src/db/show-card-editor.ts` routes `cardWriter` through `buildBookedSegmentPayload` and resolves the contracts and card context. Check `canonical-segment-evaluation.ts`, `resolve-canonical-show.ts`, `programme-workspace.ts`, `programme-creative-consent.ts`, and `show-programme-sql.ts` under `src/db/`. |
+| Scoring and progression | `src/simulation/legacy/` contains `show-segments.ts`, `segment-crowd.ts`, `show-programmes.ts`, `show-pacing.ts`, and `match-scoring.ts`. `src/simulation/` contains `tag-match-simulation.ts` and `multi-individual-match.ts`. `src/db/` contains `legacy-match-scoring.ts`, `programme-resolution-history.ts`, and `programme-week-signals.ts`. Check `src/domain/` files `programme-signals.ts`, `programme-match-links.ts`, `programme-match-winners.ts`, `programme-beat-signature.ts`, `programme-blueprint-progress.ts`, and `programme-story-spine.ts`. |
+| Consequences and payoff | `src/domain/` contains `segment-consequences.ts`, `segment-creative-beats.ts`, `post-match-links.ts`, `stable-story-followthrough.ts`, `programme-finales.ts`, `programme-lifecycle.ts`, and `programme-story-follow-up.ts`. `src/db/` has `segment-stable-settlement.ts`, `segment-alignment-settlement.ts`, `segment-programme-settlement.ts`, `faction-development.ts`, `stable-workspace.ts`, `backstage-story-follow-up.ts`, and `standing-programme-review.ts`. Check contract, title and medical eligibility at the signed write and certification stages. |
+| Results and replay | `src/domain/` contains `segment-results.ts`, `show-broadcast-review.ts`, `show-match-story.ts`, `show-finish-replay.ts`, and `verified-programme-broadcast.ts`. `src/db/` contains `completed-show-results.ts`, `public-completed-show.ts`, and `show-results-view.ts`. Check `src/ui/programme-chapter-summary.ts` and the `src/simulation/assemble-archived-show-resolution.ts` reader for old slots. |
+| Commentary and public reactions | `src/domain/` contains `ringside-editorial.ts`, `ringside-narrative-director.ts`, `postshow-voice-batch.ts`, `hot-tag-wrestler-voice.ts`, `hot-tag-news.ts`, `hot-tag-editorial.ts`, `pop-social.ts`, and `show-reaction-wire.ts`. `src/db/` contains `ringside-commentary.ts`, `ringside-continuity.ts`, `world-news.ts`, and `ai-programme-news.ts`. Verify published facts independently of private card state. |
+| Advice | `src/domain/` contains `programme-angle-recommendations.ts`, `programme-blueprint-advice.ts`, `booking-choice-advice.ts`, and `staff-context-advice.ts`. `src/db/right-hand.ts` and `src/ui/programme-staff-advice.ts` carry private advice. |
+| AI and staff booking | `src/domain/` includes `ai-programmes.ts`, `ai-world-card.ts`, `booking-skeleton.ts`, and `wrestling-ai-benchmark.ts`. `src/db/` includes `ai-programmes.ts`, `ai-programme-news.ts`, `head-booker.ts`, `generate-staff-fallback-cards.ts`, and `world-lock.ts`. Trace both the chosen beat and the final slot produced at lock. |
+| Persistence | `db/migrations/0124_programme_finales.sql` defines the initial payoff checks and `0152_any_angle_programme_finale.sql` replaces them. `0153_programme_creative_intent.sql` validates the JSON shape. `0247_private_control_tenure.sql` governs private intent and retains historical blueprint IDs where appropriate. Recheck `src/domain/programme-creative-intent.ts`, `src/db/programme-workspace.ts`, `src/db/programme-resolution-history.ts`, and the archive reader for changes to saved values. |
+| Existing checks to extend | `tests/` includes `phase22-angle-catalogue.test.ts`, `angle-scene-options.test.ts`, `card-segment-model.test.ts`, `card-booking-readiness.test.ts`, `canonical-segment-evaluation.test.ts`, `show-card-editor-postgres.test.ts`, `programme-finales-postgres.test.ts`, `programme-creative-intent-postgres.test.ts`, `ai-programme-world-postgres.test.ts`, and `world-news-postgres.test.ts`. Under `tests/browser/` see `specialist-angle.spec.ts`, `programme-blueprint-beats.spec.ts`, and `phase47-programme-card-handoff.spec.ts`. |
+
+The gate needs valid inputs for each option. A rescue needs two performers and one target. A post-match assault needs an earlier bout featuring the target. Faction angles need a promotion-owned faction and explicit answers where required. A turn needs a chosen alignment and a title vacancy needs a title. Video package purpose and scene purpose are separate fields. Stipulations need a compatible format and finish, and payoff kinds need an eligible slot and programme context.
+
+First exhaustiveness targets are the string-keyed `angleSceneLabel` table and duplicate runtime kind membership in `validateAuthoredSegments`. The preferred-location table and segment rules are already exhaustive. The sparse angle-to-payoff map and historical defaults need documented fallbacks where they are intended. Player-facing raw-ID assertions should cover public output, while checking the internal IDs are preserved in saved state.
+
+The current `storyBlueprintAngleStarter` fills scene and purpose only. `programmeAngleCastStarter` is a separate action. The M0 gate needs to test the actual handoff to see which current suggestions can be saved as-is and which still need prerequisites. The existing `MatchIntent` values describe match psychology. The story-specific intent from M2 has yet to be added.
 
 ## Migrations added
 
@@ -28,6 +52,7 @@ Living handover for [MPR14 — Top-tier rivalry system](MPR14-RIVALRY-SYSTEM.md)
 
 | Date | Head | Typecheck | Unit | Postgres | Browser | Notes |
 |---|---|---|---|---|---|---|
+| 2026-12-21 | `3d3fd8cd` | Passed | 98 passed | Pending | Pending | Existing targeted catalogue, Booking Room, scoring, finale, blueprint and AI tests. |
 
 ## Open questions for the owner or Claude
 

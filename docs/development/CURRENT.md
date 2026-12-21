@@ -4,7 +4,11 @@ The owner consolidated all 235 approved wrestler and Legend overlays into the st
 
 Approved game artwork ships from the public repository in ordinary builds. This applies to future Claude, Codex and Antigravity work. Keep the approved content, accurate credits and licensing status. Do not create a separate private artwork release requirement or remove existing content based on speculative commercial concerns. Bring genuine rights-holder requests to the owner. The release archive and unrelated material are excluded. Player-submitted private portraits keep their existing access rules.
 
-## MPR13.2 Home, contracts and rivalry polish (in review)
+## Active assignment — MPR14 Top-tier rivalry system
+
+Owner launched Codex on `multiplayer-start/mpr14-rivalry-system` from the PR #215 merge `3d3fd8cd`. The M0 touchpoint audit is complete. The next work item is the existing catalogue completeness gate. Follow the [brief](multiplayer-start/MPR14-RIVALRY-SYSTEM.md) and [handover](multiplayer-start/MPR14-HANDOVER.md).
+
+## MPR13.2 Home, contracts and rivalry polish (merged)
 
 Owner feedback 21 Dec. Branch `claude/project-thread-m6715h` from released MPR13.1 `5f92b1f7`. One Right Hand voice on Home, Booker's Challenge as a Booking Room pop-up only, contract renewals led by Talent Manager approach cards, rivalry page redesign. Presentation only, no migration. [Brief and checklist](multiplayer-start/MPR13-2-HOME-CONTRACTS-RIVALRY.md).
 
