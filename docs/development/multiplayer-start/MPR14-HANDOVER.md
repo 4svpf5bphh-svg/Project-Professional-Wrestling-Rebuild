@@ -7,8 +7,8 @@ Living handover for [MPR14 — Top-tier rivalry system](MPR14-RIVALRY-SYSTEM.md)
 - Branch `multiplayer-start/mpr14-rivalry-system`
 - Base `3d3fd8cd559cd993351b5639573e7effdd94b832`, the merge of PR #215 to `main`
 - Draft [PR #216](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/216) targets `main`. The published branch tip is the head SHA on the draft PR and can be verified with `git ls-remote origin refs/heads/multiplayer-start/mpr14-rivalry-system`.
-- Current milestone is M0. The touchpoint audit and catalogue checks for existing angles, match stipulations, payoff types, blueprint handoffs and match intents are complete.
-- Next step is to extend `tests/rivalry-catalogue-completeness.test.ts` to public reaction coverage. Verify that existing catalogue values reach commentary, Wire, Hot Tag and News with grounded player copy. Then cover AI booking and document any options reserved for human bookers.
+- Current milestone is M0. The touchpoint audit and catalogue checks for existing angles, match stipulations, payoff types, blueprint handoffs, match intents and public reaction are complete.
+- Next, extend `tests/rivalry-catalogue-completeness.test.ts` to the existing AI booking builders and their payload validation. Record which player options are intentionally unavailable to AI. Then finish the remaining exhaustive mappings and the catalogue-wide disposable PostgreSQL card.
 
 ## Done
 
@@ -18,7 +18,8 @@ Living handover for [MPR14 — Top-tier rivalry system](MPR14-RIVALRY-SYSTEM.md)
 | M0 angle catalogue coverage | `f153e4cfa9e720b1ad236b30b3f5a2ff22dd5d30` | The canonical tuple supplies both `SegmentKind` and runtime membership. Scene labels are exhaustive. Tests cover all 17 kinds and their Booking Room scene options through payload validation, crowd scoring and player copy. |
 | M0 stipulation and payoff coverage | `be4081c4832e9db1f0867a75ed2f6dac726152d4` | All 16 stipulations exercise the Booking Room and server payload checks, round-trip reload, scoring and results copy. Fixtures cover each offered finish in singles and both Faction War team sizes. All seven payoff types exercise eligible slots and certification, including rejection of interrupted scenes, declined reconciliation, draws, disqualifications and injury stoppages where applicable. |
 | M0 blueprint handoffs | `fca51e0a10749af0f4cd8ceadbe24f1dbfb74e26` | All 48 beats across the 16 blueprints use the shared Booking Room handoff and exercise the actual editor and server payload checks. The authenticated PostgreSQL regression saves and reopens each beat on a linked show card. |
-| M0 match intent coverage | `MPR14 M0: validate every match intent` (this checkpoint) | All eight intents exercise the Booking Room model, payload checks, scoring and results copy across all nine editor formats. The authenticated PostgreSQL fixture saves, scores and resolves an eight-match card and reads each intent from the completed results. |
+| M0 match intent coverage | `6b9c5ff470c9ccc9956818f69fe4460c2f029f29` | All eight intents exercise the Booking Room model, payload checks, scoring and results copy across all nine editor formats. The authenticated PostgreSQL fixture saves, scores and resolves an eight-match card and reads each intent from the completed results. |
+| M0 public reaction coverage | `MPR14 M0: certify catalogue public reactions` (this checkpoint) | Checked Ringside commentary, the show Reaction Wire, Hot Tag fan and wrestler posts, and World News. The public fixtures cover all 17 angle kinds and delivery outcomes, scene options, all 16 stipulations and offered finishes, all 72 intent and format combinations, all seven payoff types and all 48 blueprint beats. |
 
 ## In progress
 
@@ -61,6 +62,7 @@ The two Blueprint entry points share `startBlueprintBeatBooking`, which loads th
 | 2026-12-21 | `be4081c4` | Passed | 169 passed | 10 passed | Pending | Added 23 catalogue tests. Ran the existing card editor, archived scoring, large-team resolution and finale regressions against fresh local PostgreSQL 16 with migrations through 0263. |
 | 2026-12-21 | `fca51e0a` | Passed | 145 passed | 8 passed | 4 Chromium passed | Includes all 48 beats in the unit catalogue and the authenticated PostgreSQL save and reload. Browser journeys cover both entry points at 320/390 px, a rescue, and a faction invitation. The staged web build and approved artwork bundle checks passed. |
 | 2026-12-21 | Match intent checkpoint | Passed | 195 passed | 9 passed | 1 Chromium passed | Covers 72 intent and format combinations in the catalogue, all eight intents in an authenticated save-to-results PostgreSQL fixture, and all eight guided choices at 390 px. The staged web build and approved artwork bundle checks passed. |
+| 2026-12-21 | Public reaction checkpoint | Passed | 301 passed | 15 passed | 10 Chromium passed across two runs | PostgreSQL covered World News, post-show voice, Ringside history and cache, and certification through World resolution. The web build passed. The iPhone World News journey timed out at 30 seconds and passed in 40.7 seconds on a focused rerun with a 90-second limit. |
 
 ## Open questions for the owner or Claude
 
@@ -73,3 +75,5 @@ Faction War failed when reopening a valid 3-on-3 elimination booking. The editor
 Blueprints prefill the roles required by the scene from the available show-date cast. A singles rivalry rescue supplies its attacker and victim and leaves the third wrestler for the booker. Faction beats leave the owned faction and any acceptance or rejection for the booker. Unlinked ideas and missing agreements retain manual casting. No extra read is needed to prefill the draft.
 
 The editor, booking validators and scoring adapters share the runtime match intent tuple. Historical singles bookings with a null intent now use Competitive, as they already did in the editor and the other scoring paths. Completed-match review copy falls back to the Competitive wording for retired or unknown intents. Known intents keep their own copy and scoring styles.
+
+Ringside and the show Reaction Wire acknowledge refused and interrupted scenes. Ringside leaves planned dialogue and actions out of those reports and uses the canonical location and visibility of completed scenes. Hot Tag credits rescues to the rescuer, invitations to the wrestler who issued them, and championship claims to the certified holder. World News and weekly Hot Tag keep their existing publication thresholds. Every delivered angle is eligible for the weekly award. Only selected angles and certified return previews get their own confirmed article. The coverage checks that refusals and interruptions never enter those angle publications and that speculative cast comes from the broadcast. The local match dispatch also preserves cage submissions, battle royal eliminations and finishes without a winner.

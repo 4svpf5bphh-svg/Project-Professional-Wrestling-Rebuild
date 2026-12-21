@@ -172,7 +172,7 @@ export function confirmedAngleColour(entry:ShowResultEntry,showId:string):string
   case "CONFRONTATION":return who+" came face-to-face with "+whom+
    ". For this moment, the focus of the broadcast was squarely on their confrontation.";
   case "CHALLENGE":return who+" issued a challenge to "+whom+
-   ". The challenge is out there; the next move belongs to the opposition.";
+   ". The challenge put their issue in front of the audience.";
   case "CELEBRATION":return who+" took the celebration spot. "+
    "The celebration took centre stage before the show moved on.";
   case "ATTACK":{

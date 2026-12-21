@@ -15,6 +15,8 @@ import {wrestlingMatchIQ,validateWrestlingMechanics} from "./wrestling-iq.js";
 import {ringsideProseQualityFailure,impossibleHoldCount,reportedTapInPinfall,unseenCleanCount} from "./ringside-prose-quality.js";
 import {MATCH_STIPULATIONS,type MatchStipulation} from "./match-stipulations.js";
 import {authoredAngleDialogue} from "./angle-sequence.js";
+import {angleSceneLocationPhrase} from "./angle-scene.js";
+import {formatTitle} from "./show-broadcast-review.js";
 // New writing guidance is independently versioned. Previously published
 // reports stay immutable; an old completed show never needs a fresh API call.
 export const RINGSIDE_PROMPT_VERSION="ringside-v17";
@@ -96,8 +98,12 @@ export interface RingsideCopy{
  slots:{slotId:string;headline:string;recap:string}[];
  pressQuestions?:TerraPressQuestionTails;
 }
-function editorialAngle(context:ShowResultEntry["segmentContext"]){
+function editorialAngle(entry:ShowResultEntry){
+ const context=entry.segmentContext;
  if(!context)return null;
+ if(entry.outcome==="REFUSED"||entry.outcome==="INTERRUPTED"){
+  return {actorNames:context.actorNames,targetNames:context.targetNames,scriptedActions:[]};
+ }
  return {...context,scriptedActions:context.scriptedActions?.map(({line,lineKind,...step})=>{
   const dialogue=authoredAngleDialogue({...step,line,lineKind});
   return {...step,...(dialogue?{line:dialogue}:line?{direction:line}:{})};
@@ -112,7 +118,7 @@ export function ringsideFacts(show:CompletedShowView){
    slotId:e.slotId,position:e.position,type:e.type,
    outcome:e.outcome,crowdScore:e.crowdResponse,
    officialHeadline:e.headline,officialSummary:e.summary,
-   match:e.matchContext??null,angle:editorialAngle(e.segmentContext),
+   match:e.matchContext??null,angle:editorialAngle(e),
    segmentKind:e.segmentKind??null,intent:e.intent??null,
    fallout:e.fallout??null,
    wrestlers:(e.performerIdentities??[]).map(p=>({
@@ -1171,25 +1177,18 @@ export function buildVerifiedRingsideFallback(show:CompletedShowView):RingsideCo
         ". The segment was interrupted before completion. The full planned scene did not play out.")};
     }
     const place=context?.scene?.location;
-    const locations:Record<string,string>={
-     ENTRANCE_RAMP:"the entrance ramp",LOCKER_ROOM:"the locker room",
-     INTERVIEW_AREA:"the interview area",VIDEO_SCREEN:"the arena screens",
-     RING:"the ring",RINGSIDE:"ringside",BACKSTAGE:"backstage",
-     OFFICE:"the office",CAR_PARK:"the car park",CROWD:"the audience",
-     ARENA_FLOOR:"the arena floor"
-    };
-    const location=typeof place==="string"?locations[place]??"the arena":"the arena";
+    const location=place?" "+angleSceneLocationPhrase(place):"";
     const headline=kind==="DEBUT"?speaker+" arrives in "+(show.promotionName??"the promotion"):
-     kind==="PROMO"?speaker+(namedTargets?" warns "+namedTargets:" addresses the crowd"):
-     kind==="INTERVIEW"?speaker+(namedTargets?" calls out "+namedTargets:" speaks out"):
+     kind==="PROMO"?speaker+(namedTargets?" addresses "+namedTargets:" addresses the crowd"):
+     kind==="INTERVIEW"?speaker+(namedTargets?" speaks about "+namedTargets:" speaks out"):
      kind==="VIDEO_PACKAGE"?speaker+(namedTargets?" and "+namedTargets:" in focus"):
      entry.headline||speaker+" on "+(show.showName??"the show");
-    const setup=kind==="DEBUT"?speaker+" made a debut at "+location+".":
-     kind==="PROMO"?speaker+" delivered a promo from "+location+
+    const setup=kind==="DEBUT"?speaker+" made a debut"+location+".":
+     kind==="PROMO"?speaker+" delivered a promo"+location+
       (namedTargets?" directed at "+namedTargets:"")+".":
-     kind==="INTERVIEW"?speaker+" spoke in "+location+
+     kind==="INTERVIEW"?speaker+" spoke"+location+
       (namedTargets?" about "+namedTargets:"")+".":
-     kind==="VIDEO_PACKAGE"?"A video package on "+location+
+     kind==="VIDEO_PACKAGE"?"A video package"+(place&&place!=="VIDEO_SCREEN"?" with footage filmed":"")+location+
       " focused on "+speaker+(namedTargets?" and "+namedTargets:"")+
       (context?.videoPurpose==="FEUD_RECAP"?
        ", revisiting the issue between them without adding a new confrontation.":"."):
@@ -1211,9 +1210,8 @@ export function buildVerifiedRingsideFallback(show:CompletedShowView):RingsideCo
    const winner=names.length?names.join(" & "):"The contest";
    const opponents=sides.filter(side=>!side.some(n=>names.includes(n)))
     .flat().filter(Boolean).slice(0,5).join(" & ");
-   const format=(entry.matchContext?.format??"match").replaceAll("_"," ").toLowerCase();
-   const billing=format==="2v2"?"a tag match":format==="singles"?"a singles match":
-    format==="match"?"the ring":"a "+format+" match";
+   const format=entry.matchContext?formatTitle(entry.matchContext.format,entry.matchContext.stipulatedRules):"Match";
+   const billing=format==="Match"?"the ring":"a "+format;
    const finish:Record<string,string>={
     CLEAN_PIN:"secured a clean pinfall",FLASH_PIN:"snatched a sudden pinfall",
     SUBMISSION:"earned a submission victory",
@@ -1222,6 +1220,7 @@ export function buildVerifiedRingsideFallback(show:CompletedShowView):RingsideCo
     FOREIGN_OBJECT:"emerged victorious after a controversial ending",
     PROTECTED_FINISH:"prevailed after a contentious ending",
     INJURY_STOPPAGE:"prevailed when the match was stopped",
+    OVER_THE_TOP_ROPE:"won by over-the-top-rope elimination",
     RETRIEVAL:"retrieved the suspended prize to claim victory",
     TABLE_BREAK:"won by putting the opponent through a table",
     TEN_COUNT:"won when the opponent failed to answer the ten-count",
@@ -1231,7 +1230,7 @@ export function buildVerifiedRingsideFallback(show:CompletedShowView):RingsideCo
     FIRST_BLOOD:"won after the opponent was the first to bleed",
     CASKET_CLOSE:"won by shutting the casket lid on the opponent"};
    const result=names.length?winner+" "+(finish[entry.outcome]??"won the match"):
-    (describeNoWinnerFinish(entry.outcome,format.startsWith("iron man match"))??
+    (describeNoWinnerFinish(entry.outcome,format.startsWith("Iron Man Match"))??
      "The contest ended without a recorded winning side").replace(/\.$/,"");
    const weapon=entry.outcome==="FOREIGN_OBJECT"&&entry.matchContext?.finishProp?
     " The finish involved "+finishPropLabel(entry.matchContext.finishProp).toLowerCase()+".":"";
@@ -1505,7 +1504,7 @@ export function ringsideBrief(show:CompletedShowView,memory:RingsideMemory={prio
     titleContested:e.matchContext.championshipContested,
     ...(stipulationRules?{stipulationRules}:{})}}:{}),
    ...(e.segmentContext?{angle:creative?creativeAngleBrief(e):
-    editorialAngle(e.outcome==="REFUSED"||e.outcome==="INTERRUPTED"?{...e.segmentContext,scriptedActions:[]}:e.segmentContext)}:{}),
+    editorialAngle(e)}:{}),
    ...(e.segmentKind?{kind:e.segmentKind,...(creative?{stars:e.segmentRatingStars,plannedMinutes:e.segmentMinutes}:{})}:{}),
    ...(e.fallout?{fallout:{
     stars:e.fallout.ratingStars,minutes:e.fallout.actualMinutes,

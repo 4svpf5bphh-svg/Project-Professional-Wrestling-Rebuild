@@ -4,7 +4,8 @@
  * No extra reads, paid models, writeback or current-World lookups.
  */
 import type {CompletedShowView,ShowResultEntry} from "../db/show-results-view.js";
-import {matchSideBillings,matchWinnerBilling} from "./show-match-story.js";
+import {describeNoWinnerFinish,matchSideBillings,matchWinnerBilling} from "./show-match-story.js";
+import {isNoWinnerMatchFinish} from "../simulation/legacy/match-finishes.js";
 
 export type ReactionVoice="THE FRONT ROW"|"THE SKEPTICAL SMARK"|"THE TAPE TRADER"|
  "THE DIEHARD"|"THE HEEL DEFENDER"|"THE CONCERNED FAN"|"THE RIVALRY ADDICT"|"THE BACK ROW";
@@ -56,10 +57,14 @@ function candidate(entry:ShowResultEntry,showId:string):Candidate|null{
    text:pick([
     injury.personName+" was hurt"+(injury.stoppage?" badly enough for the referee to stop it":" during that match")+
      ". Forget the arguments about the result — hoping they're all right.",
-    "Did anyone else see "+injury.personName+" struggling after that? Get well soon.",
+    "Wishing "+injury.personName+" well after "+bout+".",
     "Not the way anyone wanted "+bout+" to end for "+injury.personName+". Sending good vibes.",
     "Wrestling is still real enough to hurt people. Hoping "+injury.personName+" is back soon.",
    ],key,12)};
+  if(isNoWinnerMatchFinish(entry.outcome)||entry.outcome==="INJURY_STOPPAGE"&&!winner)
+   return {...base,voice:"THE SKEPTICAL SMARK",mood:"DEBATE",source:"FINISH",priority:95,
+    text:bout+". "+describeNoWinnerFinish(entry.outcome,entry.matchContext?.format.startsWith("Iron Man Match · "))+
+     " I'm still thinking about that ending."};
   const rating=f?.ratingStars;
   if(rating!==undefined&&rating>=3.75&&entry.crowdResponse<50)
    return {...base,voice:"THE TAPE TRADER",mood:"DEBATE",source:"CRITIC_CROWD",priority:101,
@@ -159,8 +164,8 @@ function candidate(entry:ShowResultEntry,showId:string):Candidate|null{
    return {...base,voice:"THE BACK ROW",mood:"COLD",source:"MATCH",priority:63,
     text:pick([
      "We wanted to care about "+bout+". It never quite hooked the room.",
-     "Bit of a long night for "+bout+". Even the hecklers were running low on material.",
-     "Queue for the bar was busiest during "+bout+". Draw your own conclusions.",
+     "Bit of a long night for "+bout+". I was waiting for it to get going.",
+     bout+" didn't give me much to talk about on the way home.",
      "Not every match can be a classic. "+bout+" really wasn't.",
     ],key,6)};
   return {...base,voice:"THE BACK ROW",mood:"DEBATE",source:"MATCH",priority:20,

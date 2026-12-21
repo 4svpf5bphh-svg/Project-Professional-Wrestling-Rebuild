@@ -204,7 +204,10 @@ function matchNewsFormat(bout:Bout,sides:string[][]){
   sides.some(s=>s.length>1)?sides.length===2?"TAG":"MULTI_TEAM":
   sides.length===3?"TRIPLE_THREAT":sides.length===4?"FOUR_WAY":"SINGLES";
  const stipulation=readMatchStipulation(rules.stipulation,family);
- if(stipulation!=="STANDARD")return stipulationLabel(stipulation).toLowerCase()+" match";
+ if(stipulation!=="STANDARD"){
+  const label=stipulationLabel(stipulation).toLowerCase();
+  return label.endsWith("match")||label.endsWith("brawl")?label:label+" match";
+ }
  return family==="TAG"?"tag team match":family==="MULTI_TEAM"?"multi-team match":
   family==="TRIPLE_THREAT"?"three-way match":family==="FOUR_WAY"?"four-way match":
   family==="BATTLE_ROYAL"?"battle royal":"singles match";
@@ -283,11 +286,11 @@ export function composeWorldNews(bouts:readonly Bout[],angles:readonly Angle[],
    ATTACK:other?pair+" caught up in an on-air attack":lead+" involved in an on-air attack",
    POST_MATCH_ASSAULT:lead+" in the middle of a post-match assault",
    DEBUT:lead+" debuts",
-   STABLE_EXIT:lead+" walks away from the faction",
+   STABLE_EXIT:lead+" at the centre of a faction split",
    STABLE_INVITATION:lead+" involved in a faction invitation",
-   RESCUE:lead+" involved in a ringside save",
+   RESCUE:lead+" involved in a rescue",
    CONFRONTATION:other?pair+" square off":lead+" involved in a confrontation",
-   CHALLENGE:other?pair+" share the ring for a challenge":lead+" involved in an on-air challenge"
+   CHALLENGE:other?lead+" challenges "+other:lead+" involved in an on-air challenge"
   }:{};
   const reaction=Number(s.angle_crowd);
   const recap=s.story_json as {headline?:unknown;summary?:unknown}|null;
@@ -295,7 +298,9 @@ export function composeWorldNews(bouts:readonly Bout[],angles:readonly Angle[],
    typeof recap.summary==="string"&&!/the action unfolded|the intention was to/i.test(recap.summary);
   add("OFFICIAL",s,"angle:"+s.show_id+":"+s.slot_id,
    (reported?String(recap!.headline):headlines[s.kind]??name(s.kind))+" at "+s.show_name,
-   (reported?String(recap!.summary):(cast.length?cast.join(", ")+" featured in the "+name(s.kind).toLowerCase():
+   (reported?String(recap!.summary):(s.kind==="CHALLENGE"&&lead?
+    lead+(other?" challenged "+other:" issued a challenge"):
+    cast.length?cast.join(", ")+" featured in the "+name(s.kind).toLowerCase():
     "The "+name(s.kind).toLowerCase()+" played out")+" on "+s.promotion_name+
    "'s "+s.show_name+".")+ (reaction>=80?" The segment drew a strong crowd reaction.":""),
    "ANGLE",castIds.length?{kind:"ANGLE",personIds:castIds}:undefined);
@@ -415,18 +420,21 @@ export function composeWorldNews(bouts:readonly Bout[],angles:readonly Angle[],
    champion+" left "+title.show_name+" with the "+title.title_name+". The desk theory: "+idea,
    "EVENT",title.championship_id?{kind:"TITLE",championshipId:title.championship_id}:undefined);
  }else if(hot){
-  const castIds=storyPeople(hot.story_json).filter(id=>names.has(id)).slice(0,2);
+  const includeTargets=["ATTACK","POST_MATCH_ASSAULT","CONFRONTATION"].includes(hot.kind);
+  const castIds=storyPeople(hot.story_json,includeTargets).filter(id=>names.has(id)).slice(0,2);
   const cast=castIds.map(id=>names.get(id)!);
   const star=cast[0]??"a wrestler";
-  const other=cast[1]??"another member of the roster";
+  const other=cast[1];
   add("DIRT",hot,"rumour:angle:"+hot.show_id+":"+hot.slot_id,
    hot.kind==="STABLE_EXIT"?"Who gets the last word after "+hot.show_name+"?":
     hot.kind==="TURN"?"Who backs "+star+" after "+hot.show_name+"?":
-     star+" and "+other+" have plenty left to say",
-   star+" and "+other+" shared "+(/^[AEIOU]/.test(hot.kind)?"an ":"a ")+name(hot.kind).toLowerCase()+" scene at "+hot.show_name+". "+
+     other?star+" and "+other+" have plenty left to say":"What follows "+star+"'s appearance at "+hot.show_name+"?",
+   (other?star+" and "+other+" featured in the ":cast.length?star+" featured in the ":"There was a ")+
+   name(hot.kind).toLowerCase()+" segment at "+hot.show_name+". "+
    (hot.kind==="STABLE_EXIT"?"The fun theory is that the faction gives the departing member's spot to the last person they would want there.":
-    hot.kind==="TURN"?"If the turn sticks, every old ally on that entrance ramp becomes a potential problem.":
-     "Our theory? Give them one microphone between them and see who gets to finish a sentence."),
+    hot.kind==="TURN"?"One theory is that the turn could put old alliances to the test.":
+     other?"Our theory? Give them one microphone between them and see who gets to finish a sentence.":
+      "Our theory? Give the story time to breathe and see who asks for the next word."),
    "ANGLE",castIds.length?{kind:"ANGLE",personIds:castIds}:undefined);
  }else if(breakout){
   const participantId=participants(breakout.payload).find(id=>

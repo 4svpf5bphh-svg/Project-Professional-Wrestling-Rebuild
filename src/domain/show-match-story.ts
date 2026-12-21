@@ -1,4 +1,5 @@
 import {finishPropLabel,type FinishProp,type RefereeSpot} from "./bookable-match.js";
+import type {BroadcastTitle} from "./verified-broadcast-fallout.js";
 
 import {isNoWinnerMatchFinish,MATCH_FINISH_LABELS} from "../simulation/legacy/match-finishes.js";
 
@@ -93,4 +94,11 @@ export function matchWinnerBilling(match:MatchBilling|undefined){
  const side=match.sides.findIndex(names=>names.length===match.winnerNames.length&&
   names.every((name,i)=>name===match.winnerNames[i]));
  return match.teamNames?.[side]??match.winnerNames.join(" & ");
+}
+
+export function matchWinnerTitleResult(match:MatchBilling|undefined,title:BroadcastTitle|undefined){
+ const winner=matchWinnerBilling(match);
+ if(!title||!winner)return null;
+ if(title.changed)return title.winnerName===winner?"WON":null;
+ return title.priorHolderName===winner?"RETAINED":null;
 }

@@ -30,7 +30,7 @@ import {projectBroadcastIdentities,broadcastNameplate,type BroadcastIdentity}
  from "../domain/show-broadcast-personas.js";
 import type {SegmentConsequenceIntent} from "../domain/segment-consequences.js";
 import {isAngleScene,type AngleScene} from "../domain/angle-scene.js";
-import {isAuthoredAngleSequence,type AuthoredAngleAction} from "../domain/angle-sequence.js";
+import {angleSequenceRoles,isAuthoredAngleSequence,type AuthoredAngleAction} from "../domain/angle-sequence.js";
 import {describeAuthoredSegment} from "../domain/segment-results.js";
 import type {AudienceResponse} from "../domain/audience-reaction.js";
 import {parseVerifiedProgrammeBroadcast,type VerifiedProgrammeBroadcast}
@@ -581,8 +581,7 @@ export async function readCompletedShowView(
    const segmentContext:CompletedAngleContext={
     actorNames,targetNames,
     ...(scriptedActions?.length?{scriptedActions:scriptedActions.map(x=>({...x}))}:{}),
-    targetPresence:angle.targetPresence==="MENTIONED"||
-     angle.targetPresence==="ON_SCREEN"?angle.targetPresence:null,
+    targetPresence:cast.targetPresence??(angleSequenceRoles(cast).mentioned.length?"MENTIONED":null),
     scene:angle.scene===undefined?null:isAngleScene(angle.scene,segment.kind)?angle.scene:null,
     videoPurpose:typeof angle.videoPurpose==="string"?angle.videoPurpose:null,
     stableDecision:decision==="ACCEPTED"||decision==="REJECTED"?decision:null,

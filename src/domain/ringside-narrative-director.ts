@@ -72,6 +72,8 @@ export function directRingsideMatch(e:ShowResultEntry):MatchDirection|null{
   winner+" prevails via the disputed official decision; invent no weapon, run-in or definite clean fall.":
   finish==="INJURY_STOPPAGE"?
   winner+" is awarded the stoppage; no pin or extra medical consequences.":
+  finish==="OVER_THE_TOP_ROPE"?
+  winner+" is the last wrestler remaining. Use only recorded eliminations.":
   finish==="RETRIEVAL"?
   winner+" retrieves the suspended prize; no decisive three-count.":
   finish==="TABLE_BREAK"?
@@ -107,6 +109,11 @@ export interface AngleDirection{
  */
 export function directRingsideAngle(e:ShowResultEntry):AngleDirection|null{
  if(e.type!=="SEGMENT")return null;
+ if(e.outcome==="REFUSED"||e.outcome==="INTERRUPTED")return {
+  focus:e.outcome==="REFUSED"?"The planned segment was refused and did not go ahead.":
+   "The segment was interrupted before completion.",
+  screen:"Report the recorded outcome. Leave out planned dialogue, actions and consequences."
+ };
  const kind=e.segmentKind??"";
  const actions=e.segmentContext?.scriptedActions??[];
  const spoken=actions.some(a=>a.action==="SPEAK"||a.action==="CHALLENGE");

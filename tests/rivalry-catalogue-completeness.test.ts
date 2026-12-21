@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {cardWriter,type EditedMatchSlot,type EditedSegmentSlot} from "../src/db/show-card-editor.js";
-import type {ShowResultEntry} from "../src/db/show-results-view.js";
+import type {CompletedShowView,ShowResultEntry} from "../src/db/show-results-view.js";
+import {chooseWeeklyAwards,composeWorldNews,type WorldNewsStory} from "../src/db/world-news.js";
 import {
  ANGLE_INTENSITIES,ANGLE_VISUALS,angleLocationsFor,anglePurposesFor,
- angleSceneLabel,initialAngleScene,type AngleScene,
+ angleSceneLabel,angleSceneLocationPhrase,initialAngleScene,type AngleScene,
 } from "../src/domain/angle-scene.js";
+import {angleSequenceRoles} from "../src/domain/angle-sequence.js";
 import {normalizeBookableMatch,type BookableMatch} from "../src/domain/bookable-match.js";
 import {readCanonicalMatchLayout} from "../src/domain/match-sides.js";
 import {
@@ -17,14 +19,23 @@ import {validateProgrammeAngleLinks} from "../src/domain/programme-match-links.j
 import {PROGRAMME_PAYOFFS,certifiedFinaleDelivered,eligibleProgrammePayoffs,
  type ProgrammePayoff} from "../src/domain/programme-finales.js";
 import {SEGMENT_BOOKING_RULES} from "../src/domain/segment-booking.js";
+import {authoredConsequenceIntents} from "../src/domain/segment-consequences.js";
 import {describeAuthoredSegment} from "../src/domain/segment-results.js";
+import {buildVerifiedRingsideFallback,ringsideBrief,ringsideFacts,verifiedRingsideDialogue}
+ from "../src/domain/ringside-editorial.js";
+import {directRingsideAngle,directRingsideMatch} from "../src/domain/ringside-narrative-director.js";
+import {showReactionWire} from "../src/domain/show-reaction-wire.js";
+import {projectPopFeed} from "../src/domain/pop-social.js";
+import {projectHotTagNewsWrestlerPost,projectHotTagShowWrestlerPosts} from "../src/domain/hot-tag-wrestler-voice.js";
+import {localPostShowVoiceCopy,postShowVoiceBrief,validatePostShowVoiceCopy} from "../src/domain/postshow-voice-batch.js";
+import {weeklyDisplaySummary,weeklyHotTagThread,weeklyShowMomentSlot} from "../src/domain/weekly-world-editorial.js";
 import {reviewCompletedEntry} from "../src/domain/show-broadcast-review.js";
 import {replayVerifiedMatchFinish} from "../src/domain/show-finish-replay.js";
-import {describeMatchFinish} from "../src/domain/show-match-story.js";
+import {contradictsNoWinner,describeMatchFinish,supportsNoWinnerFinish} from "../src/domain/show-match-story.js";
 import {STORY_BLUEPRINTS} from "../src/domain/story-blueprints.js";
 import {adaptBookedSinglesMatch,adaptBookedTagReadiness,adaptBookedMultiIndividualReadiness}
  from "../src/simulation/booked-match-adapter.js";
-import {isBookableMatchFinish} from "../src/simulation/legacy/match-finishes.js";
+import {isBookableMatchFinish,NO_WINNER_MATCH_FINISHES} from "../src/simulation/legacy/match-finishes.js";
 import {scoreArchivedSinglesBeforeInjuries} from "../src/simulation/legacy/match-scoring.js";
 import {defaultMatchStyleForIntent} from "../src/simulation/legacy/match-style.js";
 import {evaluateAuthoredSegmentCrowd} from "../src/simulation/legacy/segment-crowd.js";
@@ -159,13 +170,190 @@ function assertMatchResult(bout:BookableMatch,slotId:string,option:string){
   slotId,position:0,type:"MATCH",outcome:bout.plannedFinish,...copy,
   crowdResponse:score.crowdResponse,actorIds:[],targetIds:[],
   matchContext:{format,intent:bout.intent,plannedMinutes:bout.plannedLengthMinutes,
-   sides,winnerNames,championshipContested:Boolean(bout.championshipId)},
+   sides,winnerNames,championshipContested:Boolean(bout.championshipId),isMainEvent:true,
+   sideParticipants:layout.sides.map(side=>side.participants.map(({personId})=>({personId,name:names.get(personId)!}))),
+  },
  } satisfies ShowResultEntry;
  const replay=replayVerifiedMatchFinish(entry);
  assert.ok(replay&&replay.tone!=="UNKNOWN",`${option} finish replay`);
  assertPlayerCopy(replay.title,option);
  assertPlayerCopy(replay.description,option);
  return {entry,score};
+}
+
+const publicBroadcast={
+ show_id:"catalogue-show",promotion_id:"catalogue-promotion",promotion_name:"Test Federation",
+ show_name:"Saturday Showcase",crowd_response:82,booking_class:"REGULAR",
+};
+
+function publicShow(entry:ShowResultEntry):CompletedShowView{
+ return {
+  showId:publicBroadcast.show_id,promotionName:publicBroadcast.promotion_name,
+  showName:publicBroadcast.show_name,year:1,week:14,crowdResponse:publicBroadcast.crowd_response,
+  matchCount:Number(entry.type==="MATCH"),angleCount:Number(entry.type==="SEGMENT"),entries:[entry],
+ };
+}
+
+function publicMatchRow(entry:ShowResultEntry,payload:BookableMatch,actualWinnerSide:string|null){
+ return {...publicBroadcast,slot_id:entry.slotId,position:entry.position,
+  payload,rating_stars:4.5,match_crowd:entry.crowdResponse,
+  actual_finish:entry.outcome,actual_winner_side:actualWinnerSide};
+}
+
+function assertFanCopy(copy:string,option:string){
+ assertPlayerCopy(copy,option);
+ assert.doesNotMatch(copy,/\b(?:person-\d+|deal-\d+|catalogue-show|\d+\.\d+-star|match engine)\b/i,option);
+}
+
+function assertPublicSlot(entry:ShowResultEntry,option:string){
+ const show=publicShow(entry);
+ const recap=buildVerifiedRingsideFallback(show).slots[0]!;
+ const review=reviewCompletedEntry(entry,show.showId);
+ assert.equal(recap.slotId,entry.slotId,option);
+ for(const copy of [recap.headline,recap.recap,review.headline,...review.paragraphs])
+  assertPlayerCopy(copy,option);
+ const wire=showReactionWire(show);
+ assert.deepEqual(wire.map(({slotId})=>slotId),[entry.slotId],option);
+ const hotTag=projectPopFeed(show,wire);
+ assert.deepEqual(hotTag.map(({slotId})=>slotId),[entry.slotId],option);
+ for(const post of [...wire,...hotTag]){
+  assertFanCopy(post.text,option);
+  if(post.reply)assertFanCopy(post.reply.text,option);
+ }
+ return {show,recap,wire:wire[0]!,hotTag:hotTag[0]!,review};
+}
+
+function assertWeeklyStory(report:WorldNewsStory,show:CompletedShowView,option:string){
+ const story={...report,id:report.key,year:show.year,week:show.week,showName:show.showName};
+ assertPlayerCopy(story.title,option);
+ assertPlayerCopy(weeklyDisplaySummary(story),option);
+ const thread=weeklyHotTagThread(story,null);
+ assert.ok(thread.some(post=>!post.replyTo),option);
+ for(const post of thread)assertFanCopy(post.text,option);
+ const slot=show.entries[0]!.slotId;
+ const linked=weeklyShowMomentSlot(story,show.showId,[slot]);
+ assert.equal(linked,story.id===`${story.sourceKind.toLowerCase()}:${show.showId}:${slot}`?slot:null,option);
+ if(linked){
+  const shared=projectPopFeed({...show,weeklyPublicThreads:[{slotId:linked,posts:thread}]},showReactionWire(show));
+  assert.deepEqual(shared.map(post=>post.text),thread.filter(post=>!post.replyTo).map(post=>post.text),option);
+ }
+ return story;
+}
+
+function assertPublicMatch(entry:ShowResultEntry,payload:BookableMatch,option:string){
+ if(!entry.matchContext!.winnerNames.length){
+  assertUndecidedPublicMatch(entry,payload);
+  return;
+ }
+ const {show,recap}=assertPublicSlot(entry,option);
+ const winner=entry.matchContext!.winnerNames[0]!;
+ const direction=directRingsideMatch(entry);
+ assert.ok(direction,option);
+ assert.ok(recap.recap.includes(winner),option);
+ const brief=postShowVoiceBrief(show);
+ assert.equal(brief.mainEvent?.slotId,entry.slotId,option);
+ assert.deepEqual(brief.mainEvent?.winners,entry.matchContext!.winnerNames,option);
+ assert.doesNotMatch(brief.mainEvent!.finish,/unclassified/i,option);
+ const shortform=localPostShowVoiceCopy(show);
+ assert.equal(shortform?.news?.slotId,entry.slotId,option);
+ assert.ok(shortform.news.summary.includes(winner),option);
+ assert.doesNotMatch(shortform.news.summary,/in the match in|match match/i,option);
+ const [post]=projectHotTagShowWrestlerPosts(show);
+ assert.equal(post?.displayName,winner,option);
+ assert.equal(post.slotId,entry.slotId,option);
+ assertFanCopy(post.text,option);
+ if(shortform.wrestler)assert.equal(shortform.wrestler.personId,post.personId,option);
+ if(payload.stipulation==="STEEL_CAGE"&&entry.outcome==="SUBMISSION"){
+  assert.match(shortform.wrestler?.text??"",/submission/i,option);
+  assert.doesNotMatch(shortform.wrestler!.text,/pinfall|three-count/i,option);
+  const opponent=brief.wrestler!.opponentNames[0]!;
+  const invented={wrestler:{text:"I pinned "+opponent+" in that cage, and I would do it again."}};
+  assert.equal(validatePostShowVoiceCopy(brief,invented)?.wrestler??null,null,option);
+ }
+
+ const bout=publicMatchRow(entry,payload,payload.scriptedWinnerSide!);
+ const reports=composeWorldNews([bout],[],[publicBroadcast],[],names);
+ const report=reports.find(row=>row.key==="match:"+show.showId+":"+entry.slotId);
+ assert.ok(report,option);
+ assert.equal(report.certainty,"CONFIRMED",option);
+ assert.ok(report.summary.includes(winner),option);
+ if(entry.outcome==="DISQUALIFICATION")assert.match(report.summary,/won by disqualification/i,option);
+ else if(entry.outcome==="FOREIGN_OBJECT")assert.match(report.summary,/concealed weapon/i,option);
+ else assert.ok(report.summary.includes(entry.summary),option);
+ assert.doesNotMatch(report.summary,/match match/i,option);
+ const story=assertWeeklyStory(report,show,option);
+ const awards=chooseWeeklyAwards([bout],[],names).map(award=>({...award,year:show.year,week:show.week}));
+ const weeklyPost=projectHotTagNewsWrestlerPost(story,awards);
+ assert.ok(weeklyPost,option);
+ assert.ok(entry.matchContext!.sides.flat().includes(weeklyPost.displayName),option);
+ assertFanCopy(weeklyPost.text,option);
+}
+
+const featuredAngles:ReadonlySet<SegmentKind>=new Set([
+ "TURN","ATTACK","POST_MATCH_ASSAULT","DEBUT","STABLE_EXIT","STABLE_INVITATION",
+ "RESCUE","CONFRONTATION","CHALLENGE",
+]);
+
+function assertPublicAngle(payload:ReturnType<typeof buildEditorSegment>,option:string){
+ const story=describeAuthoredSegment(payload,names,true);
+ const performed=story.outcome==="HAPPENS";
+ const [score]=evaluateAuthoredSegmentCrowd([{
+  segment:payload,performers:talent,storylineHeat:55,repetitionCount:0,
+ }]);
+ assert.ok(score,option);
+ const entry:ShowResultEntry={
+  slotId:story.slotId,position:story.position,type:"SEGMENT",segmentKind:story.kind,
+  outcome:story.outcome,headline:story.headline,summary:story.summary,segmentEditorial:true,
+  crowdResponse:score.crowdResponse,actorIds:[...story.actorIds],targetIds:[...story.targetIds],
+  intent:authoredConsequenceIntents(payload)[0]?.intent,
+  segmentContext:{
+   actorNames:story.actorIds.map(id=>names.get(id)!),targetNames:story.targetIds.map(id=>names.get(id)!),
+   targetPresence:payload.targetPresence??(angleSequenceRoles(payload).mentioned.length?"MENTIONED":null),scene:payload.scene,
+   scriptedActions:payload.scriptedActions,videoPurpose:payload.videoPurpose??null,
+   stableDecision:story.stableDecision??null,turnTargetAlignment:payload.turnTargetAlignment??null,
+  },
+ };
+ const {show,recap,wire,hotTag,review}=assertPublicSlot(entry,option);
+ const direction=directRingsideAngle(entry);
+ assert.ok(direction,option);
+ const featured=performed&&featuredAngles.has(story.kind);
+ const [wrestler]=projectHotTagShowWrestlerPosts(show);
+ assert.equal(Boolean(wrestler),featured,option);
+ if(wrestler){
+  assert.equal(wrestler.slotId,entry.slotId,option);
+  assert.equal(wrestler.personId,story.actorIds[story.kind==="RESCUE"?1:0],option);
+  assert.equal(postShowVoiceBrief(show).wrestler?.personId,wrestler.personId,option);
+  assertFanCopy(wrestler.text,option);
+ }
+
+ const row={...publicBroadcast,slot_id:story.slotId,position:story.position,kind:story.kind,
+  authored_outcome:story.outcome,angle_crowd:entry.crowdResponse,story_json:story,
+  return_preview:payload.videoPurpose==="RETURN_HYPE"};
+ const reports=composeWorldNews([], [row],[publicBroadcast],[],names).filter(report=>report.sourceKind==="ANGLE");
+ const official=reports.find(report=>report.key==="angle:"+show.showId+":"+entry.slotId);
+ const preview=reports.find(report=>report.key==="return:"+show.showId+":"+entry.slotId);
+ assert.equal(Boolean(official),featured,option);
+ assert.equal(Boolean(preview),performed&&row.return_preview,option);
+ const awards=chooseWeeklyAwards([], [row],names).map(award=>({...award,year:show.year,week:show.week}));
+ assert.deepEqual(awards.map(award=>award.slotId),performed?[story.slotId]:[],option);
+ for(const report of reports){
+  const published=assertWeeklyStory(report,show,option);
+  assert.equal(published.certainty,report.desk==="OFFICIAL"?"CONFIRMED":"SPECULATION",option);
+  const post=projectHotTagNewsWrestlerPost(published,awards);
+  assert.equal(Boolean(post),report===official,option);
+  if(post)assertFanCopy(post.text,option);
+ }
+ if(performed){
+  assert.equal(recap.recap,story.summary,option);
+ }else{
+  const status=story.outcome==="REFUSED"?/refused/i:/interrupt/i;
+  for(const copy of [recap.recap,review.paragraphs.join(" "),wire.text,hotTag.text,direction.focus])
+   assert.match(copy,status,option);
+  assert.deepEqual(verifiedRingsideDialogue(entry),[],option);
+  assert.deepEqual(ringsideFacts(show).slots[0]!.angle?.scriptedActions,[],option);
+  assert.deepEqual(reports,[],option);
+ }
+ return {entry,show,reports};
 }
 
 test("Booking Room options cover the segment catalogue exactly once",()=>{
@@ -184,9 +372,10 @@ for(const kind of SEGMENT_KINDS){
   assert.ok(angleLocationsFor(kind).includes(scene.location));
   const checkScene=(direction:Partial<AngleScene>,option:Parameters<typeof angleSceneLabel>[0])=>{
    assertPlayerCopy(angleSceneLabel(option),option);
-   assertBookableAngle({...angle,scene:{...scene,...direction},
+   const saved=assertBookableAngle({...angle,scene:{...scene,...direction},
     vacatedChampionshipId:direction.purpose==="VACATE_CHAMPIONSHIP"?"championship":null,
    },`${kind} ${option}`);
+   assertPublicAngle(saved,`${kind} ${option}`);
   };
   assertBookableAngle(angle,`${kind} defaults`);
   for(const purpose of anglePurposesFor(kind))checkScene({purpose},purpose);
@@ -196,11 +385,112 @@ for(const kind of SEGMENT_KINDS){
    for(const visual of ANGLE_VISUALS)checkScene({visual},visual);
   }
   if(kind==="VIDEO_PACKAGE"){
-   for(const videoPurpose of VIDEO_PURPOSES)
-    assertBookableAngle({...angle,videoPurpose},`${kind} ${videoPurpose}`);
+   for(const videoPurpose of VIDEO_PURPOSES){
+    const option=`${kind} ${videoPurpose}`;
+    assertPublicAngle(assertBookableAngle({...angle,videoPurpose},option),option);
+   }
+  }
+ });
+ test(`${kind} reaches public reaction with its actual delivery status`,()=>{
+  for(const outcome of ["HAPPENS","REFUSED","INTERRUPTED"] as const){
+   const option=`${kind} ${outcome}`;
+   assertPublicAngle(assertBookableAngle({...castAngle(kind),outcome},option),option);
   }
  });
 }
+
+test("only delivered dialogue reaches commentary and a mentioned target stays off screen",()=>{
+ const angle=addSegmentPerson(castAngle("PROMO"),"targets",talent[2]!);
+ const line="This house goes quiet when I speak.";
+ angle.scene={...angle.scene!,location:"PARKING_LOT"};
+ angle.scriptedActions=[{by:talent[0]!.personId,action:"SPEAK",line,lineKind:"DIALOGUE"}];
+ for(const outcome of ["HAPPENS","REFUSED","INTERRUPTED"] as const){
+  const {entry,show}=assertPublicAngle(assertBookableAngle({...angle,outcome},outcome),outcome);
+  const fallback=buildVerifiedRingsideFallback({...show,entries:[{...entry,segmentEditorial:undefined}]}).slots[0]!;
+  if(outcome==="HAPPENS"){
+   assert.deepEqual(verifiedRingsideDialogue(entry),[{speaker:talent[0]!.name,line}]);
+   assert.ok(entry.summary.includes(line));
+   assert.ok(fallback.recap.includes(angleSceneLocationPhrase("PARKING_LOT")));
+   assert.ok(fallback.recap.includes(talent[2]!.name+" did not appear in the scene."));
+  }else{
+   assert.ok(!fallback.recap.includes(line));
+   assert.ok(!JSON.stringify(ringsideFacts(show)).includes(line));
+   for(const creative of [true,false])
+    assert.ok(!JSON.stringify(ringsideBrief(show,undefined,false,creative)).includes(line));
+  }
+ }
+});
+
+test("the News desk keeps solo speculation and legacy faction or challenge coverage grounded",()=>{
+ const {reports}=assertPublicAngle(buildEditorSegment(castAngle("TURN")),"solo turn");
+ // Use a high-response fixture to exercise the News selection threshold for Dirt.
+ const cast=describeAuthoredSegment(buildEditorSegment(castAngle("TURN")),names,true);
+ const angle={...publicBroadcast,slot_id:cast.slotId,position:0,kind:cast.kind,
+  authored_outcome:cast.outcome,angle_crowd:92,story_json:cast};
+ const report=composeWorldNews([], [angle],[],[],names).find(row=>row.desk==="DIRT");
+ assert.equal(report?.certainty,"SPECULATION");
+ assert.ok(report.summary.includes(talent[0]!.name));
+ assert.doesNotMatch(report.summary,/another member| shared |entrance ramp/i);
+ assert.ok(reports.some(row=>row.desk==="OFFICIAL"));
+ for(const kind of ["STABLE_EXIT","CHALLENGE"] as const){
+  const legacy={...angle,kind,story_json:{actorIds:[talent[0]!.personId],targetIds:[talent[2]!.personId]}};
+  const [official]=composeWorldNews([], [legacy],[],[],names);
+  assert.equal(official?.desk,"OFFICIAL");
+  assert.doesNotMatch(official.title+" "+official.summary,/walks away|share the ring| at ringside/i);
+ }
+});
+
+function assertUndecidedPublicMatch(entry:ShowResultEntry,payload:BookableMatch){
+ const outcome=entry.outcome;
+ const {show,recap,wire,hotTag}=assertPublicSlot(entry,outcome);
+ assert.deepEqual(projectHotTagShowWrestlerPosts(show),[],outcome);
+ const bout=publicMatchRow(entry,payload,null);
+ const report=composeWorldNews([bout],[],[],[],names)
+  .find(row=>row.key==="match:"+show.showId+":"+entry.slotId);
+ assert.ok(report,outcome);
+ assertWeeklyStory(report,show,outcome);
+ const shortform=localPostShowVoiceCopy(show);
+ assert.ok(shortform?.news,outcome);
+ for(const summary of [recap.recap,report.summary,shortform.news.summary,wire.text,hotTag.text]){
+  assert.ok(supportsNoWinnerFinish(outcome,summary),`${outcome}: ${summary}`);
+  assert.ok(!contradictsNoWinner(summary),summary);
+ }
+}
+
+test("undecided finishes stay undecided in commentary, Wire, Hot Tag and News",()=>{
+ const payload=buildBookedMatch(castMatch("STANDARD"));
+ const {entry}=assertMatchResult(payload,"no-decision","no decision");
+ const context=entry.matchContext;
+ for(const outcome of [...NO_WINNER_MATCH_FINISHES,"INJURY_STOPPAGE"]){
+  const copy=describeMatchFinish({actualFinish:outcome,actualWinnerSide:null,winnerNames:[],
+   participants:context.sides.flat()});
+  assertUndecidedPublicMatch({...entry,...copy,outcome,matchContext:{...context,winnerNames:[]}},payload);
+ }
+});
+
+test("Hot Tag distinguishes the match winner from the retained champion",()=>{
+ const payload=buildBookedMatch(castMatch("STANDARD"));
+ const {entry}=assertMatchResult(payload,"title-result","title result");
+ const winner=entry.matchContext.winnerNames[0]!;
+ const opponent=entry.matchContext.sides[1]![0]!;
+ const crown="Federation Championship";
+ const contested={...entry,matchContext:{...entry.matchContext,championshipContested:true}};
+ const texts=(priorHolderName:string|null,outcome:string)=>{
+  const show=publicShow({...contested,outcome,fallout:{injuries:[],eliminations:[],
+   title:{name:crown,changed:false,priorHolderName,winnerName:winner}}});
+  const claim={wrestler:{text:"I beat "+opponent+" and I'm still champion. I can take on the next challenger."}};
+  const accepted=validatePostShowVoiceCopy(postShowVoiceBrief(show),claim);
+  assert.equal(Boolean(accepted?.wrestler),priorHolderName===winner);
+  return Array.from({length:12},(_,week)=>{
+   const [post]=projectHotTagShowWrestlerPosts({...show,week:week+1});
+   assert.equal(post?.displayName,winner);
+   return post.text;
+  }).join(" ");
+ };
+ assert.doesNotMatch(texts(opponent,"COUNT_OUT"),/still champion|title stays|with the title on my shoulder/i);
+ assert.doesNotMatch(texts(null,"COUNT_OUT"),/still champion|title stays|with the title on my shoulder/i);
+ assert.match(texts(winner,"CLEAN_PIN"),/still champion|title stays/i);
+});
 
 for(const {value:stipulation,label,summary} of MATCH_STIPULATIONS){
  test(`${stipulation} survives Booking Room save, reload, scoring and results`,()=>{
@@ -227,7 +517,8 @@ for(const {value:stipulation,label,summary} of MATCH_STIPULATIONS){
     const headline=bookedMatchHeadline(restored,person=>names.get(person!.personId)!);
     assertPlayerCopy(headline,option);
     if(stipulation!=="STANDARD")assert.ok(headline.startsWith(label+" · "),option);
-    assertMatchResult(payload,bout.slotId,option);
+    const {entry}=assertMatchResult(payload,bout.slotId,option);
+    assertPublicMatch(entry,payload,option);
    }
   }
  });
@@ -264,6 +555,7 @@ for(const intent of MATCH_INTENTS){
    const review=reviewCompletedEntry(entry,"show");
    assert.match(review.paragraphs[0]!,intentOpenings[intent],option);
    for(const paragraph of review.paragraphs)assertPlayerCopy(paragraph,option);
+   assertPublicMatch(entry,payload,option);
   }
  });
 }
@@ -307,6 +599,7 @@ for(const payoff of Object.keys(PROGRAMME_PAYOFFS) as ProgrammePayoff[]){
    const cast=angle.targets.length?angle:addSegmentPerson(angle,"targets",talent[2]!);
    const linked={...cast,programmeId:"rivalry"};
    const payload=assertBookableAngle(linked,payoff);
+   assertPublicAngle(payload,payoff);
    const input={kind:"SEGMENT" as const,payoff,payload,winnerSide:null,angleHappened:true};
    assert.ok(eligibleProgrammePayoffs(input.kind,payload).includes(payoff));
    assert.equal(certifiedFinaleDelivered(input),true);
@@ -320,6 +613,8 @@ for(const payoff of Object.keys(PROGRAMME_PAYOFFS) as ProgrammePayoff[]){
    const payload=buildBookedMatch({...bout,
     ...("championshipId" in booking?{championshipId:booking.championshipId}:{}),
    });
+   const {entry}=assertMatchResult(payload,bout.slotId,payoff);
+   assertPublicMatch(entry,payload,payoff);
    assertCardPayload({slotId:bout.slotId,payload,programmeId:"rivalry"},[],payoff);
    const input={kind:"MATCH" as const,payoff,payload,winnerSide:"A" as const,
     actualFinish:payload.plannedFinish,angleHappened:false};
@@ -373,6 +668,7 @@ for(const blueprint of STORY_BLUEPRINTS){
     }
    }
    const payload=assertBookableAngle(angle,`${blueprint.id}/${beat.id}`);
+   assertPublicAngle(payload,`${blueprint.id}/${beat.id}`);
    assert.deepEqual(buildEditorSegment(restoreEditorSegment(angle.slotId,payload)),payload);
    validateProgrammeAngleLinks([{slotId:angle.slotId,programmeId:blueprintStory.programmeId,
     personIds:payload.participants.map(person=>person.personId)}],blueprintStory.cast.map(person=>({

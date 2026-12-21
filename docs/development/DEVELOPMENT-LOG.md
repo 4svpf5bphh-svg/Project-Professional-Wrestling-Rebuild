@@ -10,6 +10,8 @@ Both Blueprint routes into the Booking Room now prefill the scene and the eligib
 
 The match intent checkpoint exercises all eight intents across the nine Booking Room formats. The editor, booking validation and scorers use one runtime list. Older singles cards with a null intent now score as Competitive, and review copy has an exhaustive line pool for each current intent. The targeted unit suite passed 195 tests.
 
+The public reaction checkpoint runs the existing catalogue through Ringside, the show Reaction Wire, Hot Tag and World News. It checks publication eligibility and exact show-slot attribution. Fixes credit the rescuer and verified champion, keep mentioned wrestlers off screen, preserve refused and interrupted outcomes, and report cage submissions, battle royals and undecided finishes accurately. The targeted unit suite passed 301 tests. See the [handover](multiplayer-start/MPR14-HANDOVER.md#test-results).
+
 ## MPR13.2 Home, contracts and rivalry polish — 21 December 2026
 
 Owner iPhone feedback. Removed the other adviser's second opinion so only the chosen Right Hand speaks. The Booker's Challenge left Home and is now offered per show as a Booking Room pop-up (accept pins it, decline leaves a chip); judging and KP unchanged. Contract renewals now lead with handing the deal to the Talent Manager via four approach cards, then negotiating yourself, then Do not renew; the duplicate same-terms button is gone when a manager exists. Rivalry page redesigned: compact rivalry rows, tale-of-the-tape strip, Up next card, folded story direction, fewer repeated disclaimers. Full Chromium suite green. [Brief](multiplayer-start/MPR13-2-HOME-CONTRACTS-RIVALRY.md).
