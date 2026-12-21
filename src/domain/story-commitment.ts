@@ -1,6 +1,10 @@
-export type StoryKind="LAST_CHANCE"|"RETURN_MATCH";
+export type StoryKind="LAST_CHANCE"|"RETURN_MATCH"|"NUMBER_ONE_CONTENDER";
+export type ContenderWeeks=4|8;
+export interface ContenderStakes{
+ championshipId:string;weeks:ContenderWeeks;
+}
 export interface StoryClause{
- kind:StoryKind;programmeId:string;championId:string;challengerId:string;weeks:2|4;
+ kind:"LAST_CHANCE"|"RETURN_MATCH";programmeId:string;championId:string;challengerId:string;weeks:2|4;
 }
 export type StoryRecord={id:string;kind:StoryKind;name:string;personId:string;made:number;due:number;status:string;delta:number};
 export function readStoryTerms(raw:Record<string,unknown>,ids:string[]){
@@ -22,8 +26,24 @@ export function readStoryTerms(raw:Record<string,unknown>,ids:string[]){
   challengerId:c.challengerId!,weeks:c.weeks};
  return {storyClause};
 }
+export function readContenderStakes(raw:Record<string,unknown>,family:"INDIVIDUAL"|"TEAMS"){
+ if(raw.contenderStakes===undefined)return {};
+ if(family!=="INDIVIDUAL")
+  throw Error("No. 1 contender matches require an individual singles, multi-way or battle royal format.");
+ if(raw.championshipId!==undefined||raw.championshipContest!==undefined||
+  raw.storyClause!==undefined||raw.storyOverride!==undefined||
+  raw.tournamentId!==undefined||raw.titleOpportunityId!==undefined)
+  throw Error("A No. 1 contender match cannot also be a championship, tournament or cash-in match.");
+ const c=raw.contenderStakes as Partial<ContenderStakes>|null;
+ if(!c||typeof c!=="object"||typeof c.championshipId!=="string"||!c.championshipId.trim()||
+  c.championshipId.length>200||(c.weeks!==4&&c.weeks!==8))
+  throw Error("Choose a championship and a four or eight week contender window.");
+ const contenderStakes:ContenderStakes={championshipId:c.championshipId,weeks:c.weeks};
+ return {contenderStakes};
+}
 export function storyLabel(kind:StoryKind){
- return kind==="LAST_CHANCE"?"Last chance":"Promised return match";
+ return kind==="LAST_CHANCE"?"Last chance":
+  kind==="NUMBER_ONE_CONTENDER"?"No. 1 contender":"Promised return match";
 }
 export function storySummary(row:StoryRecord){
  return storyLabel(row.kind)+" · "+row.name+" · "+row.status.toLowerCase()+" · through Y"+

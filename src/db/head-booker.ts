@@ -260,14 +260,14 @@ function suggestion(o:Office,plan:Plan,r:Resources,automatic:boolean,creative?:C
  const recentResults=[...context.recentSingles.get(promotionId)??[],...context.recentTags.get(promotionId)??[]];
  const certifiedLineups=context.lineups.get(promotionId);
  const profile={worldSeed:o.seed,promotionId,year,week,...adviserProfile(o)};
- const terms=o.terms.filter(t=>t.kind!=="RETURN_MATCH"||!other.some(x=>x.people.includes(t.id)&&(!t.title||x.titles.includes(t.title))));
- const promises=terms.filter(t=>t.kind.startsWith("PROMISE_")||t.kind==="RETURN_MATCH").sort((a,b)=>a.due-b.due);
+ const terms=o.terms.filter(t=>(t.kind!=="RETURN_MATCH"&&t.kind!=="NUMBER_ONE_CONTENDER")||!other.some(x=>x.people.includes(t.id)&&(!t.title||x.titles.includes(t.title))));
+ const promises=terms.filter(t=>t.kind.startsWith("PROMISE_")||t.kind==="RETURN_MATCH"||t.kind==="NUMBER_ONE_CONTENDER").sort((a,b)=>a.due-b.due);
  const direction=(id:string)=>o.directions.find(d=>d.id===id)?.choice;
  const stories=context.programmes.get(promotionId)??[];
  const reservedPayoffs=plan.premium?[]:o.payoff_rivalries.filter(story=>
   direction(story.id)!=="PURSUE_REMATCH"&&
   !promises.some(term=>term.title&&term.title===story.title&&
-   (term.kind==="RETURN_MATCH"||term.due<=idx)));
+   (term.kind==="RETURN_MATCH"||term.kind==="NUMBER_ONE_CONTENDER"||term.due<=idx)));
  const reservedSingles=reservedPayoffs.flatMap(story=>story.a.length===1?
   [[story.a[0]!,story.b[0]!] as const]:[]);
  const reserveSingles=(a:string,b:string)=>reservedSingles.some(pair=>pair.includes(a)&&pair.includes(b));

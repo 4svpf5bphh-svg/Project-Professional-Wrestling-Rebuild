@@ -51,6 +51,7 @@ export interface RecordedMatchFalloutRow extends Record<string,unknown>{
  report_linked_programmes?:number|null;report_programme_signal?:string|null;
  championship_name:string|null;title_changed:boolean|null;
  championship_id?:string|null;championship_division?:"SINGLES"|"TAG"|null;
+ contender_championship_name?:string|null;contender_weeks?:number|null;
  title_winner_name:string|null;title_prior_holder_name:string|null;
  injuries:unknown;
 }

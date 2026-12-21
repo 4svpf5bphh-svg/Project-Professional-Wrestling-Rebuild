@@ -49,6 +49,7 @@ export interface CompletedMatchBroadcastContext{
  sides:string[][];sideParticipants?:{personId:string;name:string}[][];
  teamNames?:readonly (string|null)[];
   winnerNames:string[];championshipContested:boolean;
+  contenderStakes?:{championshipName:string;weeks:number;earned:boolean};
 }
 export interface CompletedAngleContext{
  actorNames:string[];targetNames:string[];stakes?:BroadcastAngleStakes;
@@ -345,6 +346,8 @@ export async function readCompletedShowView(
      WHEN 'UNIFICATION' THEN championship.name||' Unification' ELSE championship.name END AS championship_name,
     cc.title_changed,
     cc.championship_id,championship.division AS championship_division,
+    contender_title.name AS contender_championship_name,
+    (cs.payload->'contenderStakes'->>'weeks')::integer AS contender_weeks,
     COALESCE(winner.name,winner_team.name) AS title_winner_name,
     COALESCE(prior_person.name,prior_team.name) AS title_prior_holder_name,
     facts.rating_stars AS report_rating_stars,
@@ -356,6 +359,12 @@ export async function readCompletedShowView(
     facts.programme_signal AS report_programme_signal,
     COALESCE(facts.injuries_json,medical.injuries,'[]'::jsonb) AS injuries
    FROM ppw_completed_show_matches m
+   LEFT JOIN ppw_card_slots cs
+    ON cs.world_id=m.world_id AND cs.draft_id=m.show_id AND cs.slot_id=m.match_id
+   LEFT JOIN ppw_championships contender_title
+    ON contender_title.world_id=m.world_id
+     AND contender_title.promotion_id=$3
+     AND contender_title.championship_id=cs.payload->'contenderStakes'->>'championshipId'
    LEFT JOIN ppw_completed_match_report_facts facts
     ON facts.world_id=m.world_id AND facts.show_id=m.show_id
     AND facts.match_id=m.match_id
@@ -396,7 +405,7 @@ export async function readCompletedShowView(
    ) medical ON TRUE
    WHERE m.world_id=$1 AND m.show_id=$2
    ORDER BY m.position LIMIT 101`,
-   [input.worldId,input.showId]):[];
+   [input.worldId,input.showId,input.promotionId]):[];
   if(falloutRows.length>100)throw new Error("Historic match evidence exceeds show capacity");
   const byFallout=new Map(falloutRows.map(row=>[row.match_id,row]));
   if(byFallout.size!==falloutRows.length||
@@ -535,6 +544,13 @@ export async function readCompletedShowView(
      winnerNames:[...winnerNames],
      championshipContested:typeof payload.championshipId==="string"&&
       payload.championshipId.length>0,
+     ...(byFallout.get(match.matchId)?.contender_championship_name?{
+      contenderStakes:{
+       championshipName:byFallout.get(match.matchId)!.contender_championship_name!,
+       weeks:Number(byFallout.get(match.matchId)!.contender_weeks??4),
+       earned:match.actualWinnerSide!==null&&
+        !["TIME_LIMIT_DRAW","DOUBLE_COUNT_OUT","DOUBLE_DISQUALIFICATION","NO_CONTEST","INJURY_STOPPAGE"].includes(match.actualFinish),
+      }}:{}),
      // Older imported cards can specify a witnessed DQ prop. Never
      // project a planned weapon across a changed finish or unknown foul.
      ...((match.actualFinish==="FOREIGN_OBJECT"||
@@ -551,6 +567,7 @@ export async function readCompletedShowView(
     winnerNames,winningTeam,participants:participants.map(name),
     ironMan:matchContext?.format.startsWith("Iron Man Match · "),
     finishProp:matchContext?.finishProp,refereeSpot:matchContext?.refereeSpot,
+    contenderTitleName:matchContext?.contenderStakes?.championshipName,
    });
    const fallout=projectVerifiedBroadcastFallout(byFallout.get(match.matchId),
     receipt,match,name,new Map(matchContext?.sides.map((side,i)=>[

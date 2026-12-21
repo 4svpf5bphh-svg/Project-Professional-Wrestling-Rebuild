@@ -191,6 +191,13 @@ function candidate(entry:ShowResultEntry,showId:string):Candidate|null{
      "I could have booked "+bout+" from my sofa. Surprise us next time.",
      "Is it me, or have we seen "+bout+" a few too many times now?",
     ],key,18)};
+  if(entry.matchContext?.contenderStakes){
+   const stakes=entry.matchContext.contenderStakes;
+   return {...base,voice:"THE RIVALRY ADDICT",mood:stakes.earned?"BUZZ":"DEBATE",source:"TITLE",priority:86,
+    text:stakes.earned&&winner?
+     winner+" just earned a shot at the "+stakes.championshipName+". Now put them in the ring with the champion.":
+     "A No. 1 contender match for the "+stakes.championshipName+" with no clear challenger? That title picture is wide open."};
+  }
   if(f?.programmeSignal==="HOT_PROGRAMME"&&f.linkedProgrammes&&entry.crowdResponse>=65)
    return {...base,voice:"THE RIVALRY ADDICT",mood:"BUZZ",source:"RIVALRY",priority:83,
     text:pick([

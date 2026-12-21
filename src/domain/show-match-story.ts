@@ -38,12 +38,15 @@ export function describeMatchFinish(input:{
  winnerNames:readonly string[];participants:readonly string[];
  winningTeam?:string|null;
  ironMan?:boolean;finishProp?:FinishProp;refereeSpot?:RefereeSpot;
+ contenderTitleName?:string;
 }):{headline:string;summary:string}{
  const winners=input.winnerNames;
  const finish=input.actualFinish;
+ const contenderTitle=input.contenderTitleName?.trim()||"";
  if(isNoWinnerMatchFinish(finish))return {
   headline:MATCH_FINISH_LABELS[finish]!,
-  summary:describeNoWinnerFinish(finish,input.ironMan)!,
+  summary:describeNoWinnerFinish(finish,input.ironMan)!+
+   (contenderTitle?" No No. 1 contender was decided for the "+contenderTitle+".":""),
  };
  const winner=input.winningTeam??winners.join(" & ");
  const headline=winners.length?winner+" victorious":
@@ -72,10 +75,12 @@ export function describeMatchFinish(input:{
   descriptions[finish]??"The referee brought the match to a close.")+
   (["FOREIGN_OBJECT","PROTECTED_FINISH"].includes(finish)&&
    input.refereeSpot==="REF_BUMP"?" The referee was knocked down before the decision.":"");
- if(finish==="INJURY_STOPPAGE")return {headline,summary:input.actualWinnerSide===null?
-  describeNoWinnerFinish(finish)!:base};
+ if(finish==="INJURY_STOPPAGE")return {headline,summary:(input.actualWinnerSide===null?
+  describeNoWinnerFinish(finish)!:base)+
+  (contenderTitle?" No No. 1 contender was decided for the "+contenderTitle+".":"")};
  if(!winners.length)return {headline,summary:base};
- return {headline,summary:base+" "+winner+" took the decision."};
+ return {headline,summary:base+" "+winner+" took the decision."+
+  (contenderTitle?" "+winner+" earned a shot at the "+contenderTitle+".":"")};
 }
 
 type MatchBilling={sides:readonly (readonly string[])[];winnerNames:readonly string[];

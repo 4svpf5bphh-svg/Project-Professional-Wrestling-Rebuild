@@ -90,11 +90,13 @@ export function projectHotTagShowWrestlerPosts(show:CompletedShowView):HotTagWre
    const titleResult=matchWinnerTitleResult(match,belt);
    const wonTitle=belt&&titleResult==="WON";
    const defended=titleResult==="RETAINED";
+   const contenderWin=Boolean(match.contenderStakes?.earned);
+   const contenderBelt=match.contenderStakes?.championshipName??"the championship";
    const rival=validName(opponent)?opponent.trim():"";
    const vs=rival?" "+rival:"";
    const I=team?"We":"I",me=team?"us":"me",my=team?"our":"my";
    const situation=wonTitle?"BELT":e.outcome==="DISQUALIFICATION"?"DQ":
-    e.outcome==="FOREIGN_OBJECT"?"OBJECT":team?"TEAM":defended?"DEFENCE":"WIN";
+    e.outcome==="FOREIGN_OBJECT"?"OBJECT":team?"TEAM":defended?"DEFENCE":contenderWin?"CONTENDER":"WIN";
    const lines=wonTitle?[
     I+" can finally say it. The "+belt.name+" is coming home with "+me+".",
     "Still looking at the "+belt.name+" and trying to take it in. Thank you to everyone who backed "+me+".",
@@ -142,6 +144,11 @@ export function projectHotTagShowWrestlerPosts(show:CompletedShowView):HotTagWre
     "That one hurt. Glad it's me hurting with the title on my shoulder.",
     "The title stays where it belongs. Thanks for being loud tonight.",
     "Give me the toughest challenger you have. I mean it.",
+   ]:situation==="CONTENDER"?[
+    "No. 1 contender for the "+contenderBelt+". I earned my place at the front of the line.",
+    "Keep the "+contenderBelt+" polished. I won the eliminator and I'm coming for it.",
+    "I didn't ask for a favour. I won the contender's match"+at+" and claimed my shot at the "+contenderBelt+".",
+    "The champion knows who is next for the "+contenderBelt+". Sign the date.",
    ]:[
     "The bell rang, we fought, and I got the win."+opponentText(opponent),
     "Winning is the easy part to post about. Earning it on the night is another story.",
@@ -159,6 +166,7 @@ export function projectHotTagShowWrestlerPosts(show:CompletedShowView):HotTagWre
    const key=show.showId+":"+e.slotId+":WIN";
    candidates.push({post:post(speaker.personId,name,e.slotId,"SHOW",key,lines,{kind:"WIN",team,situation,weekIndex,character:e.performerIdentities?.find(p=>p.personId===speaker.personId)?.character}),
     position:e.position,priority:match.championshipContested?94:
+     contenderWin?90:
      match.isMainEvent?79:e.crowdResponse>=80?70:42});
    continue;
   }

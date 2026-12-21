@@ -80,7 +80,10 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
     'angle',${earnedProgrammeBuildSql("programme","$3-1","SEGMENT")}) END AS payoff_build,`,
    `(SELECT ${storyRecordSql} FROM ppw_story_commitments a JOIN ppw_people challenger USING(world_id,person_id)
      WHERE a.world_id=programme.world_id AND a.promotion_id=programme.promotion_id
-      AND a.programme_id=programme.programme_id ORDER BY a.made DESC LIMIT 1) AS story,`,
+      AND (a.programme_id=programme.programme_id
+       OR (a.programme_id IS NULL AND programme.championship_id IS NOT NULL
+        AND a.championship_id=programme.championship_id AND a.status='PROMISED'))
+     ORDER BY (a.programme_id IS NOT NULL) DESC,a.made DESC LIMIT 1) AS story,`,
    "started_week_index,ended_week_index,activity_count,match_count,programme.follow_up_to_programme_id,",
    "segment_count,side_a_wins,side_b_wins,draws,",
    "direction.choice AS direction_choice,direction.show_id AS direction_show_id,",

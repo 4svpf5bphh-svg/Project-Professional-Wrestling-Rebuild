@@ -37,6 +37,7 @@ interface Bout extends Broadcast{
  audience_reason?:string|null;
  audience_performer?:PerformerCrowdResponse|null;
  replay_moment?:MatchBeat|null;
+ contender_title_name?:string|null;
 }
 interface Angle extends Broadcast{
  slot_id:string;position:number;kind:string;authored_outcome:string;
@@ -273,6 +274,22 @@ export function composeWorldNews(bouts:readonly Bout[],angles:readonly Angle[],
    champion?champion+" won "+c.title_name+" at "+c.show_name+". "+prior+result:
     "The "+c.title_name+" changed hands at "+c.show_name+".",
    "TITLE",c.championship_id?{kind:"TITLE",championshipId:c.championship_id}:undefined);
+ }
+ for(const b of [...bouts].filter(x=>x.contender_title_name&&x.actual_winner_side&&
+  !["TIME_LIMIT_DRAW","DOUBLE_COUNT_OUT","DOUBLE_DISQUALIFICATION","NO_CONTEST","INJURY_STOPPAGE"].includes(x.actual_finish??""))
+  .sort((a,b)=>byId(a,b)).slice(0,4)){
+  const sides=matchNewsSides(b,names);
+  const winners=sides.find(side=>side.key===b.actual_winner_side)?.names??[];
+  if(!winners.length)continue;
+  const winner=winners.join(" & ");
+  const weeks=(b.payload as {contenderStakes?:{weeks?:unknown}}|null)?.contenderStakes?.weeks;
+  const windowText=typeof weeks==="number"?" within "+weeks+" weeks":"";
+  const decision=matchNewsDecision(b,winners,sides.map(side=>side.names));
+  add("OFFICIAL",b,"contender:"+b.show_id+":"+b.slot_id,
+   winner+" earns a "+b.contender_title_name+" shot at "+b.show_name,
+   winner+" won a No. 1 contender "+matchNewsFormat(b,sides.map(side=>side.names))+" at "+
+    b.promotion_name+"’s "+b.show_name+" to earn a "+b.contender_title_name+" opportunity"+windowText+". "+decision,
+   "TITLE");
  }
  for(const s of [...angles].filter(x=>x.authored_outcome==="HAPPENS"&&
   (significant.has(x.kind)||isHandshakePurpose((x.story_json as {scenePurpose?:unknown}|null)?.scenePurpose)||
@@ -555,9 +572,11 @@ export async function publishCertifiedWorldNews(tx:SqlRows,worldId:string,year:n
  const sources=new Map(shows.map(s=>[s.show_id,s]));
  const matches=await tx.query<{show_id:string;slot_id:string;position:number;
    rating_stars:string|number|null;match_crowd:string|number;payload:unknown;actual_finish:string;actual_winner_side:string|null;
-   audience_reason:string|null;audience_performer:PerformerCrowdResponse|null;replay_moment:MatchBeat|null}>(`
+   audience_reason:string|null;audience_performer:PerformerCrowdResponse|null;replay_moment:MatchBeat|null;
+   contender_title_name:string|null}>(`
    SELECT m.show_id,m.match_id AS slot_id,m.position,
     f.rating_stars,m.crowd_response AS match_crowd,slot.payload,m.actual_finish,m.actual_winner_side,
+    contender_title.name AS contender_title_name,
     jsonb_path_query_first(e.evidence_json,'$.narration ? (@.v == 1).beats[*] ? (
      @.kind == "NEAR_FALL" || @.kind == "HOT_TAG" || @.kind == "FINISHER")') AS replay_moment,
     reaction.fact->>'reason' AS audience_reason,
@@ -568,6 +587,9 @@ export async function publishCertifiedWorldNews(tx:SqlRows,worldId:string,year:n
     '$.matches[*] ? (@.matchId == $slot).audienceReaction',jsonb_build_object('slot',m.match_id)) AS fact) reaction
    JOIN ppw_card_slots slot ON slot.world_id=m.world_id
     AND slot.draft_id=m.show_id AND slot.slot_id=m.match_id
+   LEFT JOIN ppw_championships contender_title ON contender_title.world_id=c.world_id
+    AND contender_title.promotion_id=c.promotion_id
+    AND contender_title.championship_id=slot.payload->'contenderStakes'->>'championshipId'
    LEFT JOIN ppw_completed_match_evidence e ON e.world_id=m.world_id AND e.show_id=m.show_id AND e.match_id=m.match_id
    LEFT JOIN ppw_completed_match_report_facts f ON f.world_id=m.world_id
     AND f.show_id=m.show_id AND f.match_id=m.match_id

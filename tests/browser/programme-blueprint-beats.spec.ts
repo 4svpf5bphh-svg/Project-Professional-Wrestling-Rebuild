@@ -24,9 +24,10 @@ for(const scenario of [
   purpose:"MYSTERY_ATTACK",actors:["joe"],targets:["riddle"],choosePurpose:true},
  {width:390,blueprint:"POWER_STRUGGLE",beat:"Force a confrontation",kind:"CONFRONTATION",
   purpose:"AUTHORITY_MAKES_MATCH",actors:["joe"],targets:["riddle"],choosePurpose:true},
+ {...interview,width:390,beat:"Put them under pressure",matchIntent:"STORY",contender:true},
 ]){
  const {width}=scenario;
- test(`${scenario.beat} opens an editable prefilled booking at ${width}px via ${"browse" in scenario?"the Blueprint picker":"the Rivalry Desk"}`,async({page})=>{
+ test(`${scenario.beat}${"contender" in scenario?" (No. 1 contender)":""} opens an editable prefilled booking at ${width}px via ${"browse" in scenario?"the Blueprint picker":"the Rivalry Desk"}`,async({page})=>{
   await page.setViewportSize({width,height:844});
   const matchIntent="matchIntent" in scenario?scenario.matchIntent:null;
   const session={worldId:"world",playerId:"booker",csrfToken:"csrf",
@@ -67,7 +68,11 @@ for(const scenario of [
   const load=()=>({showId:"ascension",year:1,week:6,canEdit:true,ready:false,
    worldRevision:revision,day:5,venueId:"arena",showName:"Ascension",
    promotionName:"CWA",venueName:"Arena",marketName:"Home",
-   bookingClass:"REGULAR",ticketStrategy:"STANDARD",championships:[],
+   bookingClass:"REGULAR",ticketStrategy:"STANDARD",
+   championships:"contender" in scenario?[{
+    championshipId:"world-belt",name:"World Championship",division:"SINGLES",
+    bookingDivision:"MEN",vacant:false,holderId:"champ",holderName:"Marcus King",interim:false,story:null,
+   }]:[],
    programmes:[story],programmeLinks:savedSlotId&&!matchIntent?
     [{slotId:savedSlotId,programmeId:"joe-riddle"}]:[],selectedPeople:[
     {personId:"joe",name:"Samoa Joe",division:"MEN",contractId:"joe-deal",alignment:"FACE"},
@@ -100,7 +105,8 @@ for(const scenario of [
      expect(matches).toHaveLength(1);
      saved=matches[0]!.payload;
      savedSlotId=matches[0]!.slotId;
-     expect(saved).toMatchObject({intent:matchIntent,storyIntent:"KEEP_GOING",participants:[joe,riddle],scriptedWinnerSide:"A"});
+     expect(saved).toMatchObject({intent:matchIntent,storyIntent:"KEEP_GOING",participants:[joe,riddle],scriptedWinnerSide:"A",
+      ...("contender" in scenario?{contenderStakes:{championshipId:"world-belt",weeks:4}}:{})});
      cardWriter({...body,playerId:"booker"} as unknown as SaveCardEditorInput,"PLAYER");
      revision++;
      return r.fulfill({json:{status:"APPLIED",revision,result:{performers:2}}});
@@ -145,12 +151,18 @@ for(const scenario of [
    await expect(matchDialog.locator(".ppw-guide-direction-tile[aria-pressed=true]")).toHaveText(/story/i);
    await matchDialog.getByRole("button",{name:/Rivalry direction/}).click();
    await page.getByRole("button",{name:"Keep it going",exact:true}).click();
+   if("contender" in scenario){
+    await matchDialog.getByRole("button",{name:/No\. 1 contender stakes/}).click();
+    await page.getByRole("button",{name:"World Championship · 4 weeks",exact:true}).click();
+   }
    await matchDialog.locator(".ppw-winner-picker").getByRole("button",{name:/Samoa Joe/}).click();
    await matchDialog.getByRole("button",{name:"Next · Psychology"}).click();
    await matchDialog.getByRole("button",{name:"Complete match"}).click();
    await page.getByRole("button",{name:/Save card|Save changes/}).click();
    await expect(page.getByText("Show card saved")).toBeVisible();
    expect(saved).not.toBeNull();
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth))
+    .toBeLessThanOrEqual(1);
    return;
   }
   const next=dialog.getByRole("button",{name:"Next · Script outcome"});

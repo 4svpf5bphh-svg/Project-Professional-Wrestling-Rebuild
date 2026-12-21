@@ -57,6 +57,8 @@ import {
  type EditorSegment,
 } from "../src/ui/card-segment-model.js";
 import {startBlueprintBeatBooking} from "../src/ui/story-blueprint-starter.js";
+import {storyLabel} from "../src/domain/story-commitment.js";
+import {careerLine} from "../src/domain/career-episodes.js";
 
 const talent=["Alex Stone","Bill Reyes","Casey Kane","Devon Lake",
  "Ellis King","Frank Moss","Glen Fox","Harley Shaw","Isaac Finn","Jack West"].map((name,index)=>({
@@ -591,6 +593,70 @@ test("authority match-making scenes validate supported kinds, use the real owner
  assert.equal(stakes.authorityName,"Victoria Cross");
  assert.equal(stakes.matchName,"Alex Stone vs Casey Kane");
  assert.match(broadcastAngleStakesLine(stakes),/Victoria Cross officially made Alex Stone vs Casey Kane/);
+});
+
+test("number one contender matches validate individual formats, round-trip, and reach public outputs without raw ids",()=>{
+ assert.equal(storyLabel("NUMBER_ONE_CONTENDER"),"No. 1 contender");
+ assertPlayerCopy(careerLine({kind:"NUMBER_ONE_CONTENDER",week:4,due:8,detail:"World Championship"}),"contender open");
+ assertPlayerCopy(careerLine({kind:"NUMBER_ONE_CONTENDER_FULFILLED",week:6,detail:"World Championship",delta:2}),"contender fulfilled");
+
+ for(const format of ["SINGLES","TRIPLE_THREAT","FOUR_WAY"] as const){
+  let bout=newEditorMatch("cont-"+format.toLowerCase(),format);
+  bout.teams.forEach((_,side)=>{bout=assignPerformer(bout,side,0,talent[side]!);});
+  bout={...bout,contenderStakes:{championshipId:"world-belt",weeks:4}};
+  const saved=buildBookedMatch(bout);
+  assert.deepEqual(saved.contenderStakes,{championshipId:"world-belt",weeks:4});
+  assert.deepEqual(buildBookedMatch(restoreEditorMatch(bout.slotId,saved)),saved);
+ }
+ const singlesBout=assignPerformer(assignPerformer(newEditorMatch("cont-single","SINGLES"),0,0,talent[0]!),1,0,talent[2]!);
+ let tagBout=newEditorMatch("cont-tag","TAG");
+ tagBout=assignPerformer(assignPerformer(assignPerformer(assignPerformer(tagBout,0,0,talent[0]!),0,1,talent[1]!),1,0,talent[2]!),1,1,talent[3]!);
+ assert.throws(()=>buildBookedMatch({...tagBout,contenderStakes:{championshipId:"world-belt",weeks:4}}),/individual/);
+ assert.throws(()=>buildBookedMatch({...singlesBout,championshipId:"world-belt",contenderStakes:{championshipId:"world-belt",weeks:4}}),/cannot also be a championship/);
+ assert.throws(()=>buildBookedMatch({...singlesBout,contenderStakes:{championshipId:"world-belt",weeks:2 as 4}}),/four or eight week/);
+
+ const finished=describeMatchFinish({
+  actualFinish:"CLEAN_PIN",actualWinnerSide:"A",
+  winnerNames:[talent[0]!.name],participants:[talent[0]!.name,talent[2]!.name],
+  contenderTitleName:"World Championship",
+ });
+ assert.match(finished.summary,/earned a shot at the World Championship/);
+ const draw=describeMatchFinish({
+  actualFinish:"TIME_LIMIT_DRAW",actualWinnerSide:null,
+  winnerNames:[],participants:[talent[0]!.name,talent[2]!.name],
+  contenderTitleName:"World Championship",
+ });
+ assert.match(draw.summary,/No No\. 1 contender was decided/);
+
+ const entry:ShowResultEntry={
+  slotId:"cont-1",position:1,type:"MATCH",outcome:"CLEAN_PIN",
+  headline:finished.headline,summary:finished.summary,crowdResponse:76,
+  actorIds:[talent[0]!.personId,talent[2]!.personId],targetIds:[],
+  matchContext:{format:"SINGLES",intent:"COMPETITIVE",plannedMinutes:14,
+   sides:[[talent[0]!.name],[talent[2]!.name]],
+   sideParticipants:[[{personId:talent[0]!.personId,name:talent[0]!.name}],[{personId:talent[2]!.personId,name:talent[2]!.name}]],
+   winnerNames:[talent[0]!.name],championshipContested:false,
+   contenderStakes:{championshipName:"World Championship",weeks:4,earned:true}},
+ };
+ const {show,wire,review}=assertPublicSlot(entry,"NUMBER_ONE_CONTENDER");
+ assert.match(review.paragraphs.join(" "),/No\. 1 contender spot for the World Championship/);
+ assert.match(wire.text,/earned a shot at the World Championship/);
+ const direction=directRingsideMatch(entry);
+ assert.ok(direction);
+ assert.match(direction.setup,/No\. 1 contender match for the World Championship/);
+ const [wrestler]=projectHotTagShowWrestlerPosts(show);
+ assert.ok(wrestler);
+ assert.match(wrestler.text,/World Championship/);
+ assertFanCopy(wrestler.text,"NUMBER_ONE_CONTENDER wrestler post");
+
+ const payload=buildBookedMatch({...singlesBout,contenderStakes:{championshipId:"world-belt",weeks:4}});
+ const reports=composeWorldNews([{...publicBroadcast,slot_id:"cont-1",position:1,rating_stars:3.75,
+  match_crowd:76,payload,actual_finish:"CLEAN_PIN",actual_winner_side:"A",
+  contender_title_name:"World Championship"}],[],[publicBroadcast],[],names);
+ const contenderStory=reports.find(r=>r.key==="contender:"+show.showId+":cont-1");
+ assert.ok(contenderStory);
+ assert.match(contenderStory.title,/earns a World Championship shot/);
+ assertPlayerCopy(contenderStory.title+" "+contenderStory.summary,"NUMBER_ONE_CONTENDER news");
 });
 
 test("Booking Room options cover the segment catalogue exactly once",()=>{

@@ -86,7 +86,11 @@ export function shortResultColour(entry:ShowResultEntry,showId:string):string{
   default:story=entry.summary;
  }
  const intervention=certifiedInterferenceLine(entry.fallout?.interference,entry.outcome);
- return [intervention,story,titleConsequence(entry.fallout?.title),mood].filter(Boolean).join(" ");
+ const contender=entry.matchContext?.contenderStakes;
+ const contenderLine=contender?(contender.earned&&winner?
+  winner+" earned a shot at the "+contender.championshipName+" within "+contender.weeks+" weeks.":
+  "No No. 1 contender was decided for the "+contender.championshipName+"."):"";
+ return [intervention,story,titleConsequence(entry.fallout?.title),contenderLine,mood].filter(Boolean).join(" ");
 }
 
 export function certifiedMatchFeature(entry:ShowResultEntry,showId:string){
@@ -147,7 +151,11 @@ export function certifiedMatchFeature(entry:ShowResultEntry,showId:string){
   fallout?.actualMinutes&&fallout.actualMinutes>=22?"They had "+fallout.actualMinutes+" minutes to make it count.":"";
  const injured=fallout?.injuries.find(injury=>!injury.stoppage);
  const medical=injured?injured.personName+" was injured during the match.":"";
+ const contender=matchContext?.contenderStakes;
+ const contenderLine=contender?(contender.earned&&winner?
+  winner+" earned a shot at the "+contender.championshipName+" within "+contender.weeks+" weeks.":
+  "No No. 1 contender was decided for the "+contender.championshipName+"."):"";
  return {headline:headline.slice(0,140),recap:[
-  lead,...action,intervention,finishLine,titleConsequence(title),medical,judgement
+  lead,...action,intervention,finishLine,titleConsequence(title),contenderLine,medical,judgement
  ].filter(Boolean).join(" ")};
 }

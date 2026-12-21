@@ -240,6 +240,13 @@ function renderCertifiedEntry(entry:ShowResultEntry,show:CompletedShowView,cinem
  }
  if(entry.segmentContext?.scene?.purpose==="AUTHORITY_MAKES_MATCH"&&!entry.segmentContext.stakes&&entry.outcome==="HAPPENS")
   notes.append(node("p","ppw-ringside-audience-note",(entry.segmentContext.authorityName??"Management")+" made the match official"));
+ if(entry.matchContext?.contenderStakes){
+  const stakes=entry.matchContext.contenderStakes;
+  const winner=entry.matchContext.winnerNames.join(" & ");
+  notes.append(node("p","ppw-ringside-audience-note",stakes.earned&&winner?
+   "No. 1 contender: "+winner+" earned a shot at the "+stakes.championshipName+" within "+stakes.weeks+" weeks":
+   "No. 1 contender eliminator for the "+stakes.championshipName+" ended without a challenger"));
+ }
  const payoff=entry.programmeChapters?.map(certifiedPayoffLine).find(Boolean);
  if(payoff)append(notes,node("p","ppw-ringside-audience-note",payoff));
  if(entry.audienceReaction){

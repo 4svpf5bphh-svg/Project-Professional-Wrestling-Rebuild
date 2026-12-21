@@ -6,6 +6,7 @@ import {postgresPool} from "../src/db/postgres.js";
 import {resolveCanonicalShow} from "../src/db/resolve-canonical-show.js";
 import {readCompletedShowView} from "../src/db/show-results-view.js";
 import {withWorldTransaction} from "../src/db/transaction.js";
+import {settleBackstagePromises} from "../src/db/backstage-conversations.js";
 import {addPromotion,createWorld} from "../src/db/world-operations.js";
 import {buildVerifiedRingsideFallback} from "../src/domain/ringside-editorial.js";
 import {SEGMENT_BOOKING_RULES} from "../src/domain/segment-booking.js";
@@ -516,4 +517,125 @@ test("authority match-making reads the real owner profile name, links to a later
   }).finally(()=>db.close());
  }
 });
+
+test("number one contender matches reject the reigning champion, create a certified commitment, and fulfil on the title match",{
+ skip:!url?"No disposable PostgreSQL":false,
+},async()=>{
+ const db=postgresPool(url!,3);
+ const worldId="w-cont-"+randomUUID().slice(0,8);
+ const playerId="p-cont-"+randomUUID().slice(0,8);
+ const promotionId="prom-cont";
+ const champ={personId:"cont-champ",contractId:"c-cont-champ",name:"Marcus King"};
+ const c1={personId:"cont-a",contractId:"c-cont-a",name:"Alex Mercer"};
+ const c2={personId:"cont-b",contractId:"c-cont-b",name:"Devon Reid"};
+ try{
+  await withWorldTransaction(db.pool,async tx=>{
+   await createWorld(tx,{id:worldId,name:"Contender World",seed:31,rulesetVersion:"test"});
+   await addPromotion(tx,worldId,{id:promotionId,name:"Contender Pro",tier:"LOCAL"});
+   await tx.query("INSERT INTO ppw_players(player_id) VALUES($1)",[playerId]);
+   await tx.query("INSERT INTO ppw_memberships(world_id,player_id,status) VALUES($1,$2,'ACTIVE')",[worldId,playerId]);
+   await tx.query("INSERT INTO ppw_promotion_controls(world_id,promotion_id,player_id) VALUES($1,$2,$3)",[worldId,promotionId,playerId]);
+   await tx.query("INSERT INTO ppw_venues(world_id,venue_id,name) VALUES($1,'hall','Contender Hall')",[worldId]);
+   for(const p of [champ,c1,c2]){
+    await tx.query(`INSERT INTO ppw_people(world_id,person_id,name,booking_division,
+     in_ring_quality,match_craft,presentation,stamina,safety,fatigue,wear,popularity,recognition,momentum,default_alignment)
+     VALUES($1,$2,$3,'MEN',76,78,76,84,94,5,5,72,70,65,'FACE')`,[worldId,p.personId,p.name]);
+    await tx.query(`INSERT INTO ppw_contracts(world_id,contract_id,person_id,promotion_id,
+     family,status,expires_week_index) VALUES($1,$2,$3,$4,'EXCLUSIVE','SIGNED',52)`,
+     [worldId,p.contractId,p.personId,promotionId]);
+   }
+   await tx.query(`INSERT INTO ppw_championships(world_id,promotion_id,championship_id,name,division,booking_division,prestige,status)
+    VALUES($1,$2,'world-title','World Heavyweight Championship','SINGLES','MEN',85,'ACTIVE')`,[worldId,promotionId]);
+   await tx.query(`INSERT INTO ppw_championship_reigns(world_id,promotion_id,championship_id,reign_id,holder_type,person_id,status,start_week_index)
+    VALUES($1,$2,'world-title','reign-1','PERSON',$3,'ACTIVE',0)`,[worldId,promotionId,champ.personId]);
+   await tx.query(`UPDATE ppw_championships SET current_reign_id='reign-1' WHERE world_id=$1 AND promotion_id=$2 AND championship_id='world-title'`,
+    [worldId,promotionId]);
+   await tx.query(`INSERT INTO ppw_booking_drafts(world_id,draft_id,promotion_id,year,week,status,show_day,venue_id,show_name,event_importance)
+    VALUES($1,'cont-w1',$2,1,1,'DRAFT',3,'hall','Contender Night',65),
+          ($1,'cont-w2',$2,1,2,'DRAFT',3,'hall','Title Night',70)`,[worldId,promotionId]);
+  });
+  const context={pool:db.pool,actor:{playerId}};
+  // Champion cannot enter a No. 1 contender match for their own championship.
+  const illegalBout={...assignPerformer(assignPerformer(newEditorMatch("bad-1","SINGLES"),0,0,champ),1,0,c1),
+   contenderStakes:{championshipId:"world-title",weeks:4 as const}};
+  await assert.rejects(()=>saveCardEditorAsActor(context,{worldId,promotionId,showId:"cont-w1",
+   requestId:"bad-cont",expectedRevision:0,
+   matches:[{slotId:illegalBout.slotId,payload:buildBookedMatch(illegalBout)}],
+   segments:[],runningOrder:[illegalBout.slotId]}),/reigning champion cannot compete/i);
+
+  // Valid contender match between two non-champions saves and resolves cleanly.
+  const eliminator={...assignPerformer(assignPerformer(newEditorMatch("elim-1","SINGLES"),0,0,c1),1,0,c2),
+   contenderStakes:{championshipId:"world-title",weeks:4 as const}};
+  const saved1=await saveCardEditorAsActor(context,{worldId,promotionId,showId:"cont-w1",
+   requestId:"book-cont-1",expectedRevision:0,
+   matches:[{slotId:eliminator.slotId,payload:buildBookedMatch(eliminator)}],
+   segments:[],runningOrder:[eliminator.slotId]});
+  assert.equal(saved1.status,"APPLIED");
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query("UPDATE ppw_booking_drafts SET status='SUBMITTED' WHERE world_id=$1 AND draft_id='cont-w1'",[worldId]);
+   await tx.query("UPDATE ppw_worlds SET phase='RESOLVING',injury_rate_multiplier=0 WHERE world_id=$1",[worldId]);
+   await tx.query(`INSERT INTO ppw_week_resource_clearances(world_id,year,week,eligible_promotions,inspected_slots,command_request_id)
+    VALUES($1,1,1,1,1,'cont-w1')`,[worldId]);
+  });
+  assert.equal(await resolveCanonicalShow(db.pool,{worldId,promotionId,showId:"cont-w1",year:1,week:1,resolutionId:"cont-w1"}),"RECORDED");
+  await withWorldTransaction(db.pool,tx=>settleBackstagePromises(tx,worldId,0));
+  const [opened]=await withWorldTransaction(db.pool,tx=>tx.query<{kind:string;person_id:string;status:string;made:number;due:number}>(
+   "SELECT kind,person_id,status,made,due FROM ppw_story_commitments WHERE world_id=$1",[worldId]));
+  assert.deepEqual(opened,{kind:"NUMBER_ONE_CONTENDER",person_id:c1.personId,status:"PROMISED",made:0,due:4});
+  const view1=await readCompletedShowView(db.pool,{worldId,promotionId,showId:"cont-w1",playerId});
+  const elimEntry=view1.entries.find(e=>e.slotId==="elim-1")!;
+  assert.deepEqual(elimEntry.matchContext?.contenderStakes,{championshipName:"World Heavyweight Championship",weeks:4,earned:true});
+  assert.match(elimEntry.summary,/earned a shot at the World Heavyweight Championship/);
+  const broadcast1=buildVerifiedRingsideFallback(view1);
+  assert.ok(JSON.stringify(broadcast1).includes("World Heavyweight Championship"));
+
+  // Advance to Week 2: a duplicate contender bout is blocked while the commitment is open.
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query("UPDATE ppw_worlds SET phase='OPEN',year=1,week=2,revision=revision+1 WHERE world_id=$1",[worldId]);
+  });
+  const [{revision}]=await withWorldTransaction(db.pool,tx=>tx.query<{revision:number}>(
+   "SELECT revision FROM ppw_worlds WHERE world_id=$1",[worldId]));
+  const dupElim={...assignPerformer(assignPerformer(newEditorMatch("dup-2","SINGLES"),0,0,c1),1,0,c2),
+   contenderStakes:{championshipId:"world-title",weeks:4 as const}};
+  await assert.rejects(()=>saveCardEditorAsActor(context,{worldId,promotionId,showId:"cont-w2",
+   requestId:"dup-cont",expectedRevision:Number(revision),
+   matches:[{slotId:dupElim.slotId,payload:buildBookedMatch(dupElim)}],
+   segments:[],runningOrder:[dupElim.slotId]}),/existing championship commitment/i);
+
+  // Fulfil the commitment with the promised championship match on Week 2.
+  const titleBout={...assignPerformer(assignPerformer(newEditorMatch("title-2","SINGLES"),0,0,champ),1,0,c1),
+   championshipId:"world-title"};
+  const saved2=await saveCardEditorAsActor(context,{worldId,promotionId,showId:"cont-w2",
+   requestId:"book-title-2",expectedRevision:Number(revision),
+   matches:[{slotId:titleBout.slotId,payload:buildBookedMatch(titleBout)}],
+   segments:[],runningOrder:[titleBout.slotId]});
+  assert.equal(saved2.status,"APPLIED");
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query("UPDATE ppw_booking_drafts SET status='SUBMITTED' WHERE world_id=$1 AND draft_id='cont-w2'",[worldId]);
+   await tx.query("UPDATE ppw_worlds SET phase='RESOLVING',injury_rate_multiplier=0 WHERE world_id=$1",[worldId]);
+   await tx.query(`INSERT INTO ppw_week_resource_clearances(world_id,year,week,eligible_promotions,inspected_slots,command_request_id)
+    VALUES($1,1,2,1,1,'cont-w2')`,[worldId]);
+  });
+  assert.equal(await resolveCanonicalShow(db.pool,{worldId,promotionId,showId:"cont-w2",year:1,week:2,resolutionId:"cont-w2"}),"RECORDED");
+  await withWorldTransaction(db.pool,tx=>settleBackstagePromises(tx,worldId,1));
+  const [settled]=await withWorldTransaction(db.pool,tx=>tx.query<{status:string;reason:string|null;trust_delta:number}>(
+   "SELECT status,reason,trust_delta FROM ppw_story_commitments WHERE world_id=$1",[worldId]));
+  assert.deepEqual(settled,{status:"FULFILLED",reason:"CERTIFIED_TITLE_SHOT",trust_delta:2});
+ }finally{
+  await withWorldTransaction(db.pool,async tx=>{
+   for(const table of ["ppw_story_commitments","ppw_backstage_promotion_trust","ppw_championship_contests",
+    "ppw_gimmick_presentations","ppw_crowd_following",
+    "ppw_wrestler_relationship_changes","ppw_wrestler_relationships",
+    "ppw_promotion_alignment_changes","ppw_promotion_wrestler_alignments",
+    "ppw_completed_match_evidence","ppw_completed_match_report_facts",
+    "ppw_completed_show_matches","ppw_completed_show_segments","ppw_gorilla_show_logs","ppw_completed_shows",
+    "ppw_week_resource_clearances","ppw_ledger_events","ppw_command_receipts","ppw_card_slots","ppw_booking_drafts",
+    "ppw_championship_reigns","ppw_championships","ppw_contracts","ppw_people","ppw_venues",
+    "ppw_promotion_controls","ppw_memberships","ppw_promotions","ppw_worlds"])
+    await tx.query("DELETE FROM "+table+" WHERE world_id=$1",[worldId]);
+   await tx.query("DELETE FROM ppw_players WHERE player_id=$1",[playerId]);
+  }).finally(()=>db.close());
+ }
+});
+
 

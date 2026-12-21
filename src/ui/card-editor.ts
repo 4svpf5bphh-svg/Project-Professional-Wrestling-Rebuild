@@ -6,7 +6,7 @@ import {stipulationAllowsRunIn,stipulationLabel} from "../domain/match-stipulati
 import {characterManagerScene} from "../domain/character-managers.js";
 import {createAnimatedEventPoster} from "./animated-event-poster.js";
 import {openNotebook} from "./bookers-notebook.js";
-import {storyLabel,storySummary,type StoryClause} from "../domain/story-commitment.js";
+import {storyLabel,storySummary,type ContenderStakes,type StoryClause} from "../domain/story-commitment.js";
 import {shortBroadcastLoss} from "../domain/show-delivery.js";
 import type {readBookingSkeletons,changeBookingSkeleton} from "../db/booking-skeletons.js";
 import type {SkeletonSlot} from "../domain/booking-skeleton.js";
@@ -560,6 +560,14 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   if(next.championshipId!==matches.get(slotId)?.championshipId||next.championshipContest||
    JSON.stringify(next.teams)!==JSON.stringify(matches.get(slotId)?.teams)){
    next={...next,storyOverride:undefined,storyClause:undefined};
+  }
+  if(next.contenderStakes){
+   const individual=["SINGLES","TRIPLE_THREAT","FOUR_WAY","BATTLE_ROYAL"].includes(next.format);
+   const target=view?.championships.find(c=>c.championshipId===next.contenderStakes!.championshipId);
+   const ids=assignedIds(next);
+   if(!individual||next.championshipId||next.tournamentId||next.titleOpportunityId||
+    (target?.holderId&&ids.includes(target.holderId)))
+    next={...next,contenderStakes:undefined};
   }
   if(next.elimination||next.format!=="SINGLES"&&next.format!=="TAG"&&next.format!=="TRIPLE_THREAT")
    next={...next,tempo:undefined,directive:undefined,afterBell:undefined};
@@ -2320,6 +2328,10 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
       if(m.storyClause)facts.append(el("span","",storyLabel(m.storyClause.kind)+" · "+m.storyClause.weeks+" weeks after a clean title loss"));
       if(title?.story)facts.append(el("span","",storySummary(title.story)+(m.storyOverride?" · Override · −1 trust on delivery":"")));
      }
+     if(m.contenderStakes){
+      const contenderTitle=view.championships.find(c=>c.championshipId===m.contenderStakes!.championshipId);
+      facts.append(el("span","","No. 1 contender · "+(contenderTitle?.name??"Championship")+" · "+m.contenderStakes.weeks+" weeks"));
+     }
      if(m.titleOpportunityDefence)facts.append(el("span","","Title opportunity defence"));
      if(m.titleOpportunityAfterSlotId)facts.append(el("span","","Post-match cash-in"));
      if(m.tournamentId)facts.append(el("span","","Tournament bout"));
@@ -2336,7 +2348,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     const terms=[...facts.children].filter(x=>!x.textContent?.startsWith("Planned winner")&&!x.textContent?.startsWith("No winner"));
     if(terms.length){
      const details=document.createElement("details");
-     const labels=[m?.championshipId?"Title":null,m?.storyClause||view.championships.some(t=>t.championshipId===m?.championshipId&&t.story)?"Commitment":null,
+     const labels=[m?.championshipId?"Title":null,m?.storyClause||m?.contenderStakes||view.championships.some(t=>t.championshipId===m?.championshipId&&t.story)?"Commitment":null,
       segment?.programmeId||m?.programmeId||savedStories.get(slotId)?.length?"Story":null,m?.tournamentId?"Tournament":null];
      details.append(el("summary","",labels.filter(Boolean).join(" · ")||"Stakes"),...terms);
      facts.append(details);
@@ -3631,6 +3643,28 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
        }
        if((m.storyClause||m.storyOverride)&&!active)detailsBlock.append(button("Clear story terms",
         ()=>edit(m,{storyClause:undefined,storyOverride:undefined}),!mutable(),"ppw-card-creative-edit"));
+       const individualFormat=["SINGLES","TRIPLE_THREAT","FOUR_WAY","BATTLE_ROYAL"].includes(m.format);
+       if(!m.championshipId&&!m.tournamentId&&!m.titleOpportunityId&&individualFormat){
+        const currentWeekIdx=(view.year-1)*52+view.week-1;
+        const bookedDivs=new Set(ids.map(id=>roster.get(id)?.division).filter(Boolean));
+        const eligibleTitles=view.championships.filter(c=>
+         c.division==="SINGLES"&&!c.vacant&&c.holderId&&!c.interim&&
+         !(c.story&&c.story.due>=currentWeekIdx)&&
+         !ids.includes(c.holderId)&&
+         (!c.bookingDivision||bookedDivs.size===0||(bookedDivs.size===1&&bookedDivs.has(c.bookingDivision))));
+        const contenderChoices:ContenderStakes[]=eligibleTitles.flatMap(c=>
+         ([4,8] as const).map(weeks=>({championshipId:c.championshipId,weeks})));
+        if(contenderChoices.length||m.contenderStakes){
+         const cKey=(c:ContenderStakes)=>JSON.stringify([c.championshipId,c.weeks]);
+         detailsBlock.append(createChoiceDialog("No. 1 contender stakes",m.contenderStakes?cKey(m.contenderStakes):"",
+          [{value:"",label:"Not a contender match"},...contenderChoices.map(c=>({
+           value:cKey(c),
+           label:(eligibleTitles.find(t=>t.championshipId===c.championshipId)?.name??"Championship")+" · "+c.weeks+" weeks"
+          }))],
+          value=>edit(m,{contenderStakes:contenderChoices.find(c=>cKey(c)===value)}),!mutable()),
+          el("p","ppw-booking-hint","A decisive winner becomes the certified No. 1 contender and earns a promised championship match within the selected window during this reign."));
+        }
+       }
        if(view.programmes.some(p=>p.cast?.length&&
         p.cast.every(person=>assignedIds(m).includes(person.personId))))
         detailsBlock.append(el("p","ppw-guide-winner-reminder",
@@ -4218,6 +4252,11 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
      " · "+m.storyClause.weeks+" weeks if "+roster.get(m.storyClause.challengerId)?.name+" loses by clean pin or submission."));
    if(title?.story)foot.append(el("small","ppw-booking-hint",storySummary(title.story)+
     (m.storyOverride?" · Early rematch costs one trust point once it airs.":"")));
+   if(m.contenderStakes){
+    const cTitle=view.championships.find(t=>t.championshipId===m.contenderStakes!.championshipId);
+    foot.append(el("small","ppw-booking-hint","No. 1 contender · "+(cTitle?.name??"Championship")+
+     " · winner earns a promised title shot within "+m.contenderStakes.weeks+" weeks."));
+   }
   }
   if(port.confirmReady)actionsRow.append(button(
    dirty?"Save & confirm show":view.ready?"Confirmed":"Confirm show",

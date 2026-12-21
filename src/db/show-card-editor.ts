@@ -1108,10 +1108,19 @@ export function cardWriter(input:SaveCardEditorInput,mode:"PLAYER"|"PREVIEW"|"LO
    // The original title champion must be in the bout. A vacant title may
    // crown a winner through verified canonical World resolution instead.
    const titleMatches=matches.filter(m=>m.payload.championshipId!==undefined);
-   if(titleMatches.length){
+   const contenderMatches=matches.filter(m=>m.payload.contenderStakes!==undefined);
+   if(titleMatches.length||contenderMatches.length){
     const titleIds=titleMatches.map(m=>m.payload.championshipId!);
     if(new Set(titleIds).size!==titleIds.length)
      throw new Error("A title may be contested only once on a card");
+    const contenderTitleIds=contenderMatches.map(m=>m.payload.contenderStakes!.championshipId);
+    if(new Set(contenderTitleIds).size!==contenderTitleIds.length)
+     throw new Error("Only one No. 1 contender match per championship may be booked on a card");
+    const allCheckedTitleIds=[...new Set([...titleIds,...contenderTitleIds])];
+    const storyCommitTitleIds=[...new Set([
+     ...titleMatches.filter(m=>m.payload.storyClause).map(m=>m.payload.championshipId!),
+     ...contenderTitleIds,
+    ])];
     const titleRows=await tx.query<{other_card:boolean;story:StoryRecord|null;championship_id:string;division:string;
      person_id:string|null;team_id:string|null;champion_people:string[];booking_division:"MEN"|"WOMEN"|null;
      interim_people:string[];cycle_open:boolean;unify_by_week_index:number|null;heritage_rule:HeritageRule|null}>([
@@ -1119,8 +1128,9 @@ export function cardWriter(input:SaveCardEditorInput,mode:"PLAYER"|"PREVIEW"|"LO
      `EXISTS(SELECT FROM ppw_booking_drafts d JOIN ppw_card_slots other USING(world_id,draft_id)
        WHERE d.world_id=c.world_id AND d.promotion_id=c.promotion_id AND d.year=$4 AND d.week=$5
         AND d.draft_id<>$6 AND d.status IN ('DRAFT','SUBMITTED') AND other.kind='MATCH'
-        AND other.payload->>'championshipId'=c.championship_id
-        AND (other.payload ? 'storyClause' OR c.championship_id=ANY($7::text[]))) AS other_card,`,
+        AND ((other.payload->>'championshipId'=c.championship_id
+         AND (other.payload ? 'storyClause' OR c.championship_id=ANY($7::text[])))
+         OR other.payload->'contenderStakes'->>'championshipId'=c.championship_id)) AS other_card,`,
      reignPeopleSql("r")+" AS champion_people,"+reignPeopleSql("interim")+" AS interim_people,",
      "(cycle.opened_week_index IS NOT NULL) AS cycle_open,cycle.unify_by_week_index",
      "FROM ppw_championships c LEFT JOIN ppw_championship_reigns r",
@@ -1130,9 +1140,8 @@ export function cardWriter(input:SaveCardEditorInput,mode:"PLAYER"|"PREVIEW"|"LO
      activeInterimJoin,
      "WHERE c.world_id=$1 AND c.promotion_id=$2 AND c.status='ACTIVE'",
      "AND c.championship_id=ANY($3::text[])"
-    ].join(" "),[input.worldId,input.promotionId,titleIds,show.year,show.week,input.showId,
-      titleMatches.filter(m=>m.payload.storyClause).map(m=>m.payload.championshipId)]);
-    if(titleRows.length!==titleIds.length)
+    ].join(" "),[input.worldId,input.promotionId,allCheckedTitleIds,show.year,show.week,input.showId,storyCommitTitleIds]);
+    if(titleRows.length!==allCheckedTitleIds.length)
      throw new Error("Title must belong to the active promotion");
     const byTitle=new Map(titleRows.map(t=>[t.championship_id,t]));
     for(const m of titleMatches){
@@ -1143,6 +1152,8 @@ export function cardWriter(input:SaveCardEditorInput,mode:"PLAYER"|"PREVIEW"|"LO
      const active=title.story&&week<=title.story.due?title.story:null;
      if(clause&&(active||title.person_id!==clause.championId||title.cycle_open))
       throw Error("Choose the current champion and resolve any existing story commitment.");
+     if(clause&&contenderTitleIds.includes(m.payload.championshipId!))
+      throw Error("Cannot combine a title story condition with a No. 1 contender match for the same championship on one card.");
      const restricted=active?.kind==="LAST_CHANCE"&&!m.payload.championshipContest&&
       m.payload.participants.some(p=>p.personId===active.personId);
      if(storyOverride!==(restricted?active!.id:undefined))
@@ -1173,6 +1184,26 @@ export function cardWriter(input:SaveCardEditorInput,mode:"PLAYER"|"PREVIEW"|"LO
         [...title.champion_people].sort().join("|"))))
        throw new Error("A tag title needs 2–6 pairs, including the reigning team");
      }else throw new Error("Unsupported championship division");
+    }
+    for(const m of contenderMatches){
+     const stakes=m.payload.contenderStakes!;
+     const title=byTitle.get(stakes.championshipId)!;
+     if(title.division!=="SINGLES")
+      throw new Error("No. 1 contender matches are available for singles championships.");
+     if(!title.person_id||title.cycle_open)
+      throw new Error("A No. 1 contender match requires an active, non-vacant championship with no open interim unification.");
+     if(title.other_card)
+      throw new Error("Another card this week already sets contender or story terms for this championship.");
+     const active=title.story&&week<=title.story.due?title.story:null;
+     if(active)
+      throw new Error("Resolve the existing championship commitment before booking a No. 1 contender match.");
+     if(m.payload.participants.some(p=>p.personId===title.person_id))
+      throw new Error("The reigning champion cannot compete in a No. 1 contender match for their own title.");
+     const bookedDivisions=new Set(m.payload.participants.map(person=>
+      byContract.get(person.personId+"\0"+person.contractId)?.booking_division));
+     if(title.booking_division&&
+      (bookedDivisions.size!==1||!bookedDivisions.has(title.booking_division)))
+      throw new Error("This championship is restricted to its "+title.booking_division.toLowerCase()+"'s division");
     }
     await assertTitleOpportunities(tx,input,week,titleMatches.flatMap(({payload})=>{
      if(!payload.titleOpportunityId)return [];

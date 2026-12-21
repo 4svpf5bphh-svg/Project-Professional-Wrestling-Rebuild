@@ -11,7 +11,7 @@ Living handover for [MPR14 — Top-tier rivalry system](MPR14-RIVALRY-SYSTEM.md)
 
 ## Next step
 
-Add Number One Contender (M3.7). Inspect existing `src/domain/story-commitment.ts`, `src/db/story-commitments.ts`, `src/db/tournament-title-opportunity.ts` and `src/domain/bookable-match.ts` first, then implement a contender's match / eliminator option that creates a certified title-shot commitment when the championship and contenders are eligible, passing the full integration contract through Booking Room, validation, scoring, settlement, Results, Ringside, Wire, Hot Tag, World News and Rivalry Desk.
+Add Higher Stakes (M3.8 — R11): Loser Leaves Town, Career on the Line / Retirement, and Mask vs Mask / Hair vs Hair. Inspect existing wrestler persona/mask/retirement/contract/loan/AI/multiplayer-fairness code first so every stake enforces all safety checks (veterans only + explicit confirmation for Career on the Line; masked wrestlers only for Mask vs Mask; hair as presentation only; no removing/retiring/banning another human promotion's contracted or loaned talent; titles vacated or defended first; safe for AI promotions, tag teams and injured wrestlers). Can be committed cleanly per stake or together.
 
 ## Done
 
@@ -43,11 +43,12 @@ Add Number One Contender (M3.7). Inspect existing `src/domain/story-commitment.t
 | M3 go-home face-off | `adaca315c9798754427a5c86f3a25b8f56d6d3a3` | When the last booked regular show before the premium payoff features both sides in a confrontation or signing, settlement marks the chapter and adds three impact. The flag is retained in Results, Ringside and rivalry history. |
 | M3 The Return scenes | `7dbbdef87220a6ea267c94057bc1cc498ac89263` | Added `SURPRISE_RETURN` to Interruption, Attack and Rescue. Canonical evaluation certifies 4+ weeks off promotion shows or an unreturned cleared injury in the existing people query, awards a modest +2 to +6 pop scaled by length/severity/heat, preserves medical holds, and lets ordinary appearances air cleanly if the expected absence changes. |
 | M3 Mystery Attacker + Reveal | `47632eb8076bf87646b369c1b9f267c800ac212c` | Added `MYSTERY_ATTACK` (Attack, Post-Match Assault) and `REVEAL_ATTACKER` (Confrontation, Promo, Attack, Interruption) with migration `0269_rivalry_mystery_attackers.sql`. Private attacker storage keeps Results, Ringside, Reaction Wire, Hot Tag, World News and programme news free of leaks before reveal; revealing an ally, stablemate, rival or champion earns extra crowd pop (+3 to +6) and rivalry impact (+4 to +8). |
-| M3 Authority Makes the Match | `MPR14 M3.6: add authority match-making purpose on spoken scenes` | Added `AUTHORITY_MAKES_MATCH` to Promo, Confrontation, Interruption and Contract Signing (no migration). Projects the real active owner name from `ppw_promotion_controls` + `ppw_player_profiles` inside the existing people query (falling back to `"Management"`, never inventing a commissioner), links to a later match on the same card via `broadcast-stakes.ts`, adds modest heat-scaled pop and +2 rivalry impact, and reaches Results, Ringside, Reaction Wire, Hot Tag, World News and the Rivalry Desk. |
+| M3 Authority Makes the Match | `dadd0c2a84339bdb2f142366eed3c0895596d5fe` | Added `AUTHORITY_MAKES_MATCH` to Promo, Confrontation, Interruption and Contract Signing (no migration). Projects the real active owner name from `ppw_promotion_controls` + `ppw_player_profiles` inside the existing people query (falling back to `"Management"`, never inventing a commissioner), links to a later match on the same card via `broadcast-stakes.ts`, adds modest heat-scaled pop and +2 rivalry impact, and reaches Results, Ringside, Reaction Wire, Hot Tag, World News and the Rivalry Desk. |
+| M3 Number One Contender | `MPR14 M3.7: add Number One Contender matches and title-shot commitments` | Extended `ppw_story_commitments` via migration `0270_rivalry_contender_commitments.sql` to support `NUMBER_ONE_CONTENDER` (4 or 8 weeks, optional `programme_id`). Individual non-title matches (Singles, Triple Threat, Fatal Four-Way, Battle Royal) can carry `contenderStakes`, validated against active non-vacant singles championships (excluding the reigning champion and conflicting commitments), granting partial prestige in scoring and creating a certified title-shot commitment honoured by the Head Booker, Promise Book, Rivalry Desk, Results, Ringside, Wire, Hot Tag and World News. |
 
 ## In progress
 
-M3 continues with Number One Contender commitments, higher stakes and new blueprints. An authored finale can still close the rivalry early. The Blueprint payoff beat earns credit only after a Build beat.
+M3 continues with higher stakes (Loser Leaves Town, Career on the Line, Mask vs Mask / Hair vs Hair) and new blueprints. An authored finale can still close the rivalry early. The Blueprint payoff beat earns credit only after a Build beat.
 
 ### AI booking and human-only options
 
@@ -96,6 +97,7 @@ Both Blueprint entry points share `startBlueprintBeatBooking`. It prefills an an
 - `0267_rivalry_blueprint_changes.sql` adds a control-tenure-scoped record of Blueprint switches.
 - `0268_rivalry_go_home_faceoffs.sql` records whether a certified rivalry chapter was the go-home face-off.
 - `0269_rivalry_mystery_attackers.sql` stores mystery attackers privately per promotion and records when a certified reveal settles the mystery.
+- `0270_rivalry_contender_commitments.sql` extends `ppw_story_commitments` for `NUMBER_ONE_CONTENDER` matches (4 or 8 week windows, nullable `programme_id`, championship foreign key).
 
 ## Test results
 
@@ -129,6 +131,7 @@ Both Blueprint entry points share `startBlueprintBeatBooking`. It prefills an an
 | 2026-12-21 | M3 The Return | Passed | 179 passed | 8 passed (2 catalogue/return + 6 finale/card-editor) | 9 Chromium passed at 320 and 390 px | Certified 4+ week promotion absence and cleared injury returns on Interruption, Attack and Rescue with modest +2 to +6 pop. Active injury blocked at save; changed absence stayed playable as an ordinary scene. Query budgets unchanged (7/14). Staged web build passed. |
 | 2026-12-21 | M3 Mystery Attacker + Reveal | Passed | 180 passed | 3 passed (catalogue, return, mystery/reveal) | 1 focused 390 px Chromium passed | Migration 0269 applied cleanly twice. Verified zero leaks across Results, Ringside, Reaction Wire, Hot Tag, Post-Show Voice, World News and programme news before reveal; verified meaningful ally reveal pop and impact settlement. Staged web build passed. |
 | 2026-12-21 | M3 Authority Makes the Match | Passed | 173 passed (167 catalogue + 6 AI completeness) | 4 passed (catalogue, return, mystery/reveal, authority) | 1 focused 390 px Chromium passed | Verified active owner display name from `ppw_player_profiles` and fallback to `"Management"` with no invented commissioner, same-card broadcast stakes linkage, Results, Ringside, Reaction Wire, Hot Tag and World News. No migration. Staged web build passed. |
+| 2026-12-21 | M3 Number One Contender | Passed | 174 passed (168 catalogue + 6 AI completeness) | 7 passed (5 catalogue/rivalry + 2 living-careers) | 1 focused 390 px Chromium passed | Migration 0270 applied cleanly twice. Verified champion exclusion, commitment creation (`NUMBER_ONE_CONTENDER`), duplicate blocking, fulfilment (`CERTIFIED_TITLE_SHOT`, +2 trust), Results, Ringside, Reaction Wire, Hot Tag, World News and Booking Room UI at 390 px. Staged web build passed. |
 
 ## Open questions for the owner or Claude
 

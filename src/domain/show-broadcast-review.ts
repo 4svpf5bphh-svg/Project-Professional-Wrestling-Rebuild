@@ -281,7 +281,8 @@ export function reviewCompletedEntry(entry:ShowResultEntry,showId:string,include
   const context=entry.matchContext;
   const billing=context?.sides.map((side,i)=>context.teamNames?.[i]??side.join(" & ")).join(" vs ");
   const opening=intentOpening(context?.intent??"COMPETITIVE",key);
-  const stakes=context?.championshipContested?" A championship was on the line.":"";
+  const stakes=context?.championshipContested?" A championship was on the line.":
+   context?.contenderStakes?" A No. 1 contender spot for the "+context.contenderStakes.championshipName+" was on the line.":"";
   const format=context?formatTitle(context.format,context.stipulatedRules):"match";
   const minutes=entry.fallout?.actualMinutes;
   const rating=entry.fallout?.ratingStars;

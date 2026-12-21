@@ -186,7 +186,9 @@ export async function previewArchivedShowMatchScoresInTransaction(
       slot_id:string;position:number;kind:string;payload:unknown;title_prestige:number|null;title_promotion_id:string|null;heritage_rule:HeritageRule|null;
       named_teams?:{name:string;people:string[]}[];
     }>(
-      `SELECT slot_id,position,kind,payload,c.prestige AS title_prestige,c.promotion_id AS title_promotion_id,c.heritage_rule
+      `SELECT slot_id,position,kind,payload,
+        coalesce(c.prestige, CASE WHEN contender_c.prestige IS NOT NULL THEN round(contender_c.prestige * 0.45)::integer END) AS title_prestige,
+        c.promotion_id AS title_promotion_id,c.heritage_rule
        ${includeMatchBeats?`,CASE WHEN slot.kind='MATCH' AND payload->>'matchType' IN ('TAG','MULTI_TEAM') THEN ARRAY(
          SELECT jsonb_build_object('name',team.name,'people',array_agg(member.person_id))
          FROM ppw_tag_teams team JOIN ppw_tag_team_members member USING(world_id,team_id)
@@ -204,6 +206,8 @@ export async function previewArchivedShowMatchScoresInTransaction(
           AND j.status='SUBMITTED' AND slot.payload->>'titlePromotionId' IN (j.promotion_a,j.promotion_b)
         ),$3)
          AND c.championship_id=slot.payload->>'championshipId' AND c.status='ACTIVE'
+        LEFT JOIN ppw_championships contender_c ON contender_c.world_id=slot.world_id AND contender_c.promotion_id=$3
+         AND contender_c.championship_id=slot.payload->'contenderStakes'->>'championshipId' AND contender_c.status='ACTIVE'
         WHERE slot.world_id=$1 AND slot.draft_id=$2 ORDER BY position LIMIT 101`,
       [input.worldId,input.showId,input.promotionId],
     );
