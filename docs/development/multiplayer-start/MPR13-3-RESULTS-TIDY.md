@@ -16,4 +16,4 @@ Claude, branch `claude/project-thread-47npk6` from released MPR13.2 `3d3fd8cd`. 
 
 ## Merge note
 
-Codex MPR14 (PR 216) edits other functions in `show-broadcast-review.ts`; no overlapping hunks with this branch as of 4f5609b.
+Codex MPR14 (PR 216) edits other functions in `show-broadcast-review.ts`; `git merge-tree` against 4f5609b merges cleanly.
