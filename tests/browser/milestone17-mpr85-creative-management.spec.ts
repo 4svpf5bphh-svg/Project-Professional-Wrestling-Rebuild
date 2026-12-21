@@ -255,7 +255,7 @@ test("signed After the Bell gives Brick and Syble the certified crowd and manage
     await expect(review.getByText(/AJ Styles vs Kurt Angle never found a rhythm together/)).toBeVisible();
     await expect(review.getByText(/Paul Heyman in the corner made/)).toBeVisible();
     await expect(review.getByText(/Review curtain decisions/)).toHaveCount(0);
-    await expect(page.getByText("Crew and Gorilla notes",{exact:true})).toBeVisible();
+    await expect(page.getByText("Crew and Gorilla notes",{exact:true})).toHaveCount(0);
     await expect(page.getByText("Keep the running order.",{exact:false})).not.toBeVisible();
     for(const width of [320,390,430]){
      await page.setViewportSize({width,height:844});

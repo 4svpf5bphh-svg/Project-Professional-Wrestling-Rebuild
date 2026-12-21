@@ -226,17 +226,48 @@ export function confirmedAngleColour(entry:ShowResultEntry,showId:string):string
  }
 }
 
-/** STYLE_FIT is the simulation's default reason, even on low-affinity angles. */
-export function certifiedAudienceFeedback(entry:ShowResultEntry):string|null{
+/** How the crowd met a match that played to its taste: tied to the actual
+ * response so two matches on one card do not read the same. */
+function tasteFitLine(entry:ShowResultEntry,taste:NonNullable<ShowResultEntry["audienceReaction"]>["taste"]):string{
+ const label=audienceTasteLabel[taste];
+ const key=entry.slotId+":"+taste;
+ if(entry.crowdResponse>=75)return pick([
+  "This crowd came for "+label+", and this gave them plenty of it.",
+  "Exactly the "+label+" this crowd pays to see, and they let everyone know.",
+  "The "+label+" played straight into this crowd's hands."],key,21);
+ if(entry.crowdResponse>=50)return pick([
+  "The "+label+" suited this crowd.",
+  "This crowd likes "+label+", and the match kept them with it.",
+  "A sensible fit for a crowd that leans toward "+label+"."],key,22);
+ return pick([
+  "This crowd usually responds to "+label+", but this one did not win them over.",
+  "Even a crowd that likes "+label+" stayed quiet for this.",
+  "The "+label+" was right for this crowd, but it never caught fire."],key,23);
+}
+function tasteFits(entry:ShowResultEntry):boolean{
  const response=entry.audienceReaction;
- if(!response)return null;
+ if(!response||response.reason!=="STYLE_FIT")return false;
  if(entry.type==="MATCH"){
-  if(response.reason!=="STYLE_FIT")return audienceResponseNote(response);
   const intent=entry.matchContext?.intent;
-  const relevant=intent==="TECHNICAL"&&response.taste==="TECHNIQUE"||
+  return intent==="TECHNICAL"&&response.taste==="TECHNIQUE"||
    intent==="HIGH_RISK"&&response.taste==="SPECTACLE"||
    intent==="STORY"&&response.taste==="STORIES";
-  return relevant?"This audience tends to respond to "+audienceTasteLabel[response.taste]+".":null;
+ }
+ return entry.outcome==="HAPPENS"&&response.taste==="STORIES"&&!!entry.segmentContext?.scene?.purpose&&
+  !!entry.programmeChapters?.length;
+}
+
+/** STYLE_FIT is the simulation's default reason, even on low-affinity angles.
+ * Pass the card's earlier entries so the crowd's standing taste is named once
+ * per show rather than repeated under every match that suits it. */
+export function certifiedAudienceFeedback(entry:ShowResultEntry,earlier:readonly ShowResultEntry[]=[]):string|null{
+ const response=entry.audienceReaction;
+ if(!response)return null;
+ const fit=tasteFits(entry)&&!earlier.some(other=>other.slotId!==entry.slotId&&
+  other.audienceReaction?.taste===response.taste&&tasteFits(other));
+ if(entry.type==="MATCH"){
+  if(response.reason!=="STYLE_FIT")return audienceResponseNote(response);
+  return fit?tasteFitLine(entry,response.taste):null;
  }
  if(entry.outcome!=="HAPPENS")return null;
  const purpose=entry.segmentContext?.scene?.purpose;
@@ -245,9 +276,7 @@ export function certifiedAudienceFeedback(entry:ShowResultEntry):string|null{
  const reception=entry.crowdResponse>=75?"strong":entry.crowdResponse<45?"muted":"moderate";
  const observed="The "+kind+" drew a "+reception+" live response. The booked aim was to "+
   angleSceneLabel(purpose).toLowerCase()+".";
- return response.taste==="STORIES"&&response.reason==="STYLE_FIT"&&
-  entry.programmeChapters?.length?
-  observed+" This audience tends to respond to ongoing stories.":observed;
+ return fit?observed+" This audience tends to respond to ongoing stories.":observed;
 }
 
 export function reviewCompletedEntry(entry:ShowResultEntry,showId:string,includeResultFacts=true):BroadcastReview{

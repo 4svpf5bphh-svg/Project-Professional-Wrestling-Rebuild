@@ -258,7 +258,7 @@ function renderCertifiedEntry(entry:ShowResultEntry,show:CompletedShowView,cinem
  if(payoff)append(notes,node("p","ppw-ringside-audience-note",payoff));
  if(entry.audienceReaction){
   const response=entry.audienceReaction;
-  const feedback=certifiedAudienceFeedback(entry);
+  const feedback=certifiedAudienceFeedback(entry,show.entries.slice(0,Math.max(0,show.entries.indexOf(entry))));
   if(feedback)notes.append(node("p","ppw-ringside-audience-note",feedback));
   const investment=node("small","ppw-ringside-investment","Story investment · "+(response.investment>=70?"Strong":
    response.investment>=52?"Steady":"Low"));
@@ -813,12 +813,6 @@ function renderSlotEditorial(entry:HTMLElement,slot:RingsideCopy["slots"][number
  const text=slot.headline+" "+slot.recap;
  report.replaceChildren(node("h3","ppw-ringside-slot-headline",slot.headline),
   ...paragraphs.map(paragraph=>node("p","ppw-ringside-slot-paragraph",paragraph)));
- if(entry.classList.contains("sd-entry")&&result.summary.trim()&&!slot.recap.includes(result.summary.trim())){
-  const record=document.createElement("details");
-  record.className="sd-certified-story";
-  record.append(node("summary","","What happened"),node("p","",result.summary));
-  report.after(record);
- }
  report.after(...missingCertifiedResultFacts(result,text).map(fact=>node("p","ppw-ringside-audience-note",fact)));
 }
 function markRingsideFallback(root:HTMLElement,show:CompletedShowView){

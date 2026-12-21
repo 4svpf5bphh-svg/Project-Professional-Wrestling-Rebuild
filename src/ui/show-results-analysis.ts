@@ -1,10 +1,9 @@
 import {labelPressAction} from "./press-progress.js";
-import {rightHandHeading,rightHandLabel} from "./right-hand.js";
+import {rightHandHeading,rightHandLabel,rightHandName} from "./right-hand.js";
 import type {HeadToHeadNight} from "../domain/head-to-head.js";
 import {shareShowCard} from "./share-show-card.js";
 import {GORILLA_AUDIBLE_LABELS} from "../domain/gorilla-position.js";
 import {arenaPulseArt} from "./arena-pulse-media.js";
-import {postShowStaffObservations} from "../domain/post-show-staff-observations.js";
 import {projectPostShowScorecard} from "./post-show-scorecard.js";
 import {championshipArtworkSource} from "./championship-artwork.js";
 import {showBroadcastHighlights} from "../domain/show-broadcast-highlights.js";
@@ -349,12 +348,13 @@ export function mountCompletedContent(root:HTMLElement,show:CompletedShowView,po
  }
  if(!show.entries.length)timeline.append(node("p","ppw-muted","Nothing was on this card."));
  const report=show.staffReport;
- const observations=report?postShowStaffObservations(show)
-  .filter(observation=>observation.key!=="standout"):[];
  const management=node("section","ppw-post-show-brief ppw-right-hand-panel");
  management.setAttribute("aria-label","Post-show review");
+ // The Right Hand who briefs the owner also hands over the ringside article.
+ const pressLead=node("p","ppw-right-hand-press-lead");
  const renderDebrief=(brief?:RightHandBrief)=>{
   const character=brief?.character??show.assistantCharacter;
+  pressLead.textContent=rightHandName(character)+": \u201cHere\u2019s what the press made of tonight.\u201d";
   if(character)management.dataset.character=character.toLowerCase();
   management.replaceChildren(character?
    rightHandHeading(character,"Post-show management brief",(show.year-1)*52+show.week-1,true):
@@ -364,7 +364,7 @@ export function mountCompletedContent(root:HTMLElement,show:CompletedShowView,po
   const voice=brief?.items.find(item=>item.category==="RESULTS"&&item.id===show.showId);
   if(brief?.continuity)management.append(node("p","ppw-right-hand-continuity",brief.continuity));
   if(voice)management.append(node("p","ppw-right-hand-voice",voice.copy));
-  else if(!observations.length&&report?.recommendation)
+  else if(report?.recommendation)
    management.append(node("p","ppw-road-agent-next",report.recommendation));
   const choices=node("div","ppw-next-show-actions");
   for(const task of actions){
@@ -509,46 +509,17 @@ export function mountCompletedContent(root:HTMLElement,show:CompletedShowView,po
   overview.append(control("Review cash and commitments","ppw-ringside-text-button",()=>openNext("finances")));
  if(!facts.childElementCount)overview.append(node("p","ppw-muted",
   "This show has no detailed ratings or business figures to compare."));
- const crew=node("details","ppw-manager-snapshot ppw-show-crew");
- crew.setAttribute("aria-label","Crew and Gorilla notes");
- crew.append(node("summary","ppw-manager-snapshot-toggle","Crew and Gorilla notes"));
- if(report){
-  const office=node("div","ppw-post-show-road-agent");
-  office.append(node("span","ppw-eyebrow","FROM THE LOCKER ROOM"),
-   node("h3","",report.reporter+" · Road Agent"),
-   node("strong","",report.headline),
-   node("p","ppw-road-agent-voice",report.praise),
-   node("p","ppw-road-agent-voice",report.concern));
-  if(observations.length){
-   const specific=node("div","ppw-road-agent-observations");
-   specific.append(node("strong","","On my desk tonight"));
-   for(const observation of observations){
-    const line=node("article","ppw-road-agent-observation");
-    // Replace an existing certified staff observation instead of adding
-    // another box: the Road Agent sounds human without repeating advice.
-    const rewritten=show.shortform?.roadAgent?.slotId===observation.slotId?
-     show.shortform.roadAgent.note:observation.note;
-    line.append(node("h4","",observation.headline),
-     node("p","",rewritten));
-    if(observation.slotId&&storyLinks.has(observation.slotId))
-     line.append(control("See the moment","ppw-ringside-text-button",()=>openMoment(observation.slotId!)));
-    specific.append(line);
-   }
-   office.append(specific);
-  }
-  crew.append(office);
- }
- const gorilla=show.gorillaLog;
- const position=gorilla?node("section","ppw-staff-show-report ppw-gorilla-log"):null;
- if(position&&gorilla){
-  append(position,node("span","ppw-eyebrow","PPW / GORILLA POSITION"),
-   node("h2","","AT THE CURTAIN"),
-   node("p","",gorilla.staffName+" · "+
-    gorilla.policy.replaceAll("_"," ").toLowerCase()),
-   node("p","","The crew's account of what happened between the curtain and the ring."));
-  if(!gorilla.incidents.length&&!gorilla.audibles?.length)position.append(node("p","",
-   "The crew kept the show on course. No production intervention was needed."));
-  for(const audible of gorilla.audibles??[]){
+ // The Right Hand speaks for the office now, so the old Road Agent and crew
+ // notes are retired. Keep only the tactical audibles the owner called, so
+ // they can see whether each one was actioned at the curtain.
+ const audibles=show.gorillaLog?.audibles??[];
+ const crew=audibles.length?node("section","ppw-staff-show-report ppw-gorilla-log ppw-show-audibles"):null;
+ if(crew){
+  crew.setAttribute("aria-label","Tactical audibles");
+  append(crew,node("span","ppw-eyebrow","FROM GORILLA"),
+   node("h2","","Your tactical audibles"),
+   node("p","ppw-show-audibles-staff",show.gorillaLog!.staffName+" at the curtain"));
+  for(const audible of audibles){
    const line=node("article","ppw-gorilla-incident");
    const source=show.entries.find(entry=>entry.slotId===audible.matchId);
    line.append(node("strong","",GORILLA_AUDIBLE_LABELS[audible.audible]+
@@ -562,21 +533,8 @@ export function mountCompletedContent(root:HTMLElement,show:CompletedShowView,po
     (audible.extraFatigue>0?"+":"")+audible.extraFatigue+" fatigue per wrestler"));
    if(audible.crowdImpact)line.append(node("p","",
     (audible.crowdImpact>0?"+":"")+audible.crowdImpact+" to the show's crowd response"));
-   position.append(line);
+   crew.append(line);
   }
-  for(const incident of gorilla.incidents.slice(0,12)){
-   const line=node("article","ppw-gorilla-incident");
-   const source=show.entries.find(entry=>entry.position===incident.position);
-   line.append(node("strong","",incident.kind.replaceAll("_"," ")+
-    " · "+(source?.headline??"During the show")),
-    node("p","",incident.evidence),
-    node("p","",incident.choice.replaceAll("_"," ")+": "+incident.reason));
-   position.append(line);
-  }
-  if(gorilla.incidents.length>12)position.append(node("p","ppw-muted",
-   "Additional production incidents remain in the official show log."));
-  if(gorilla.crowdAdjustment>0)position.append(node("p","",
-   "Production recovered its rhythm, and the building responded."));
  }
  if(!arena){
   if(highlights.childElementCount)full.insertBefore(highlights,timeline);
@@ -601,7 +559,6 @@ export function mountCompletedContent(root:HTMLElement,show:CompletedShowView,po
  }
  handoffHeading.tabIndex=-1;
  const crowdSections=flowScores.length?[crowdFlow]:[];
- if(position)crew.append(position);
  // MPR12 4.3: a one-tap poster of the owner's certified show.
  const share=node("div","ppw-share-show-card");
  if(!root.classList.contains("ppw-industry")){
@@ -613,7 +570,7 @@ export function mountCompletedContent(root:HTMLElement,show:CompletedShowView,po
   share.append(button,status);
  }
  const comparison=show.headToHead?[headToHeadPanel(show.headToHead)]:[];
- const staff=crew.childElementCount>1?[crew]:[];
+ const staff=crew?[crew]:[];
  const wire=officialDispatch?[officialDispatch]:[];
  const feed=reactions.length||wrestlerPosts.length?[noise]:[];
  const shareStrip=share.childElementCount?[share]:[];
@@ -622,11 +579,14 @@ export function mountCompletedContent(root:HTMLElement,show:CompletedShowView,po
   const numbers=node("section","sd-numbers");
   numbers.setAttribute("aria-label","The night in numbers");
   numbers.append(node("h2","sd-after-heading","The night in numbers"),quickGrid,...(deliveryNote?[deliveryNote]:[]),overview);
-  const ringside=node("details","ppw-manager-snapshot sd-ringside-report");
-  ringside.append(node("summary","ppw-manager-snapshot-toggle","Ringside report"),feature);
+  // The ringside article stays Marty Vale's press verdict, but the Right Hand
+  // hands it over in the open, straight after their own brief.
+  const ringside=node("section","sd-ringside-report ppw-right-hand-press");
+  ringside.setAttribute("aria-label","Ringside report");
+  ringside.append(pressLead,feature);
   const dispatch=officialDispatch?node("details","ppw-manager-snapshot sd-wire-dispatch"):null;
   if(dispatch)dispatch.append(node("summary","ppw-manager-snapshot-toggle","Official Wire dispatch"),officialDispatch!);
-  after.append(numbers,management,...crowdSections,...comparison,...staff,ringside,...(dispatch?[dispatch]:[]),...feed);
+  after.append(numbers,management,ringside,...crowdSections,...comparison,...staff,...(dispatch?[dispatch]:[]),...feed);
  }
  else after.append(handoffHeading,...shareStrip,management,...audience,overview,
   ...comparison,...staff,...crowdSections,...wire,...feed);
