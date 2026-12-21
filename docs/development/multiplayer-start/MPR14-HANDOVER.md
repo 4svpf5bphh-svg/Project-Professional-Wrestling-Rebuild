@@ -54,7 +54,7 @@ Confirm Verify rebuild and the hosted WebKit job on the exact PR #216 head. Afte
 
 ## In progress
 
-The local gates have passed. The hosted jobs remain the review gate. An authored finale can still close the rivalry early. The Blueprint payoff beat earns credit only after a Build beat.
+The local gates have passed. The hosted jobs remain the review gate. The first integrated WebKit run stopped at Playwright installation when the Ubuntu 26.04 runner’s Microsoft APT feed returned 403. The WebKit job now uses Ubuntu 24.04. An authored finale can still close the rivalry early. The Blueprint payoff beat earns credit only after a Build beat.
 
 ### AI booking and human-only options
 

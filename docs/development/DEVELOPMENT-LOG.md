@@ -1,6 +1,6 @@
 ## MPR14 M5 integration proof
 
-The 20-week mixed World aired all 22 Blueprints and exercised the new match stakes and scenes. The signed Chromium journey ran at 320, 390 and 430 px. The run caught a weekly certification failure after a career match and missing broadcast copy for a verified early exile return. Both are covered by the final regressions. See the [handover](multiplayer-start/MPR14-HANDOVER.md#m5-booking-sweep) and [owner playtest](multiplayer-start/mpr14/OWNER-PLAYTEST.md).
+The 20-week mixed World aired all 22 Blueprints and exercised the new match stakes and scenes. The signed Chromium journey ran at 320, 390 and 430 px. The run caught a weekly certification failure after a career match and missing broadcast copy for a verified early exile return. Both are covered by the final regressions. The hosted WebKit job pins Ubuntu 24.04 after the Ubuntu 26.04 image’s Microsoft APT feed returned 403. See the [handover](multiplayer-start/MPR14-HANDOVER.md#m5-booking-sweep) and [owner playtest](multiplayer-start/mpr14/OWNER-PLAYTEST.md).
 
 ## MPR14 M4 rivalry load and wrestler stakes
 

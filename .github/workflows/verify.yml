@@ -1341,7 +1341,8 @@ jobs:
         run: npm run test:world-three-years
   broadcast-webkit:
     name: Approved broadcast films on WebKit
-    runs-on: ubuntu-latest
+    # Keep Playwright's system dependency install on the Ubuntu LTS image.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     services:
       postgres:
