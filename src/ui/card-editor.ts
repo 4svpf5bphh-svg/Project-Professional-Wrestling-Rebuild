@@ -1,3 +1,4 @@
+import {MATCH_STORY_INTENTS,type MatchStoryIntent} from "../domain/match-story-intent.js";
 import {HEAD_BOOKER_TONES,HEAD_BOOKER_TONE_LABELS,type HeadBookerTone} from "../domain/booker-note.js";
 import {stipulationAllowsRunIn,stipulationLabel} from "../domain/match-stipulations.js";
 import {characterManagerScene} from "../domain/character-managers.js";
@@ -3545,6 +3546,18 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
        }
        const storylineField=take("Rivalry (optional)");
        const detailsBlock=block("Direction & duration",direction,grid(minutesField,storylineField));
+       const linkedRivalry=programmeMembers.length<=600&&m.teams.length===2&&matchCastingReadiness(m).complete&&
+        inferProgrammeMatchLinks([{slotId,sideA:m.teams[0]!.map(person=>person!.personId),
+         sideB:m.teams[1]!.map(person=>person!.personId)}],programmeMembers).length>0;
+       if(!m.tournamentId&&(m.programmeId||linkedRivalry)){
+        const storyIntent=createChoiceDialog("Rivalry direction",m.storyIntent??"SETTLE",
+         Object.entries(MATCH_STORY_INTENTS).map(([value,label])=>({value,label})),
+         value=>edit(m,{storyIntent:value as MatchStoryIntent}),!mutable());
+        detailsBlock.append(storyIntent);
+        if(m.storyIntent==="KEEP_GOING")
+         detailsBlock.append(el("p","ppw-booking-hint",
+          "A disputed finish can build towards another chapter. Choose Settle it to make this match the payoff."));
+       }
        const title=view.championships.find(c=>c.championshipId===m.championshipId);
        const ids=assignedIds(m);
        const challenger=ids.find(id=>id!==title?.holderId);

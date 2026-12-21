@@ -28,6 +28,7 @@ export function eligibleProgrammePayoffs(kind:FinaleSlotKind,payload:unknown):re
  if(!payload||typeof payload!=="object"||Array.isArray(payload))return [];
  const data=payload as Record<string,unknown>;
  if(kind==="MATCH"){
+  if(data.storyIntent==="KEEP_GOING")return [];
   const available:ProgrammePayoff[]=["DECISIVE_MATCH"];
   if(typeof data.championshipId==="string"&&data.championshipId.trim())
    available.push("TITLE_SHOWDOWN");

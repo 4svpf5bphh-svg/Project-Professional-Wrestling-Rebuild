@@ -222,6 +222,8 @@ function renderCertifiedEntry(entry:ShowResultEntry,show:CompletedShowView,cinem
   AFTER_BELL[afterBell.beat].text+" · "+afterBell.minutes+" min"));
  if(entry.programmeChapters?.some(chapter=>chapter.storyBeatLanded))
   notes.append(node("p","ppw-ringside-audience-note","Story beat landed"));
+ if(entry.programmeChapters?.some(chapter=>chapter.storyContinued))
+  notes.append(node("p","ppw-ringside-audience-note","The rivalry is far from over."));
  const payoff=entry.programmeChapters?.map(certifiedPayoffLine).find(Boolean);
  if(payoff)append(notes,node("p","ppw-ringside-audience-note",payoff));
  if(entry.audienceReaction){

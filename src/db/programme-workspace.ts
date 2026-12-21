@@ -218,10 +218,10 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
    kind:string;week_index:number;crowd_response:number;signature:string;
    winner_side:"A"|"B"|null;segment_kind:string|null;scene_location:string|null;
    scene_intensity:string|null;scene_visual:string|null;angle_outcome:string|null;
-   turn_alignment:string|null;stable_decision:string|null};
+   turn_alignment:string|null;stable_decision:string|null;story_continued:boolean};
   type Planned={programme_id:string;draft_id:string;slot_id:string;kind:"MATCH"|"SEGMENT";
    segment_kind:string|null;scene_purpose:string|null;match_intent:string|null;
-   title_match:boolean;stipulation_match:boolean;
+   title_match:boolean;stipulation_match:boolean;story_intent:string|null;
    year:number;week:number;show_name:string|null;status:"DRAFT"|"SUBMITTED";
    booking_class:"REGULAR"|"PREMIUM"};
   type Finale={programme_id:string;show_id:string;slot_id:string;
@@ -247,7 +247,7 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
   }>([
    "SELECT 'ACTIVITY'::text AS source,to_jsonb(activity) AS details FROM (",
    "SELECT recent.programme_id,recent.show_id,recent.slot_id,recent.kind,",
-   "recent.week_index,recent.crowd_response,recent.winner_side,recent.signature,",
+   "recent.week_index,recent.crowd_response,recent.winner_side,recent.signature,recent.story_continued,",
    "CASE WHEN recent.kind='SEGMENT' THEN scene.payload->>'kind' ELSE NULL END AS segment_kind,",
    "CASE WHEN recent.kind='SEGMENT' THEN scene.payload->'scene'->>'location' ELSE NULL END AS scene_location,",
    "CASE WHEN recent.kind='SEGMENT' THEN scene.payload->'scene'->>'intensity' ELSE NULL END AS scene_intensity,",
@@ -257,7 +257,7 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
    "CASE WHEN recent.kind='SEGMENT' THEN scene.payload->>'stableDecision' ELSE NULL END AS stable_decision",
    "FROM unnest($3::text[]) AS target(programme_id)",
    "CROSS JOIN LATERAL (SELECT programme_id,show_id,slot_id,kind,",
-   "week_index,crowd_response,winner_side,signature",
+   "week_index,crowd_response,winner_side,signature,story_continued",
    "FROM ppw_programme_resolved_activities",
    "WHERE world_id=$1 AND promotion_id=$2 AND programme_id=target.programme_id",
    "ORDER BY week_index DESC,show_id DESC,slot_id DESC LIMIT 5) recent",
@@ -278,6 +278,7 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
    "CASE WHEN a.kind='SEGMENT' THEN s.payload->>'kind' ELSE NULL END AS segment_kind,",
    "CASE WHEN a.kind='SEGMENT' THEN s.payload->'scene'->>'purpose' ELSE NULL END AS scene_purpose,",
    "CASE WHEN a.kind='MATCH' THEN COALESCE(s.payload->>'intent','COMPETITIVE') END AS match_intent,",
+   "CASE WHEN a.kind='MATCH' THEN s.payload->>'storyIntent' END AS story_intent,",
    "CASE WHEN a.kind='MATCH' THEN",
    "NULLIF(s.payload->>'championshipId','') IS NOT NULL ELSE false END AS title_match,",
    "CASE WHEN a.kind='MATCH' THEN",
@@ -399,7 +400,8 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
       sceneLocation:x.scene_location??null,
       sceneIntensity:x.scene_intensity??null,sceneVisual:x.scene_visual??null,
       angleOutcome:x.angle_outcome??null,turnAlignment:x.turn_alignment??null,
-      stableDecision:x.stable_decision??null})),
+      stableDecision:x.stable_decision??null,
+      ...(x.story_continued?{storyContinued:true}:{})})),
     plannedActivity:(()=>{
      // A six-week arc often contains many more than six segments/matches.
      // Keep the genuine next premium event and the exact authored finale in
@@ -424,6 +426,7 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
      return selected.map(x=>({showId:x.draft_id,slotId:x.slot_id,
       kind:x.kind,segmentKind:x.segment_kind,scenePurpose:x.scene_purpose,
       titleMatch:x.title_match,stipulationMatch:x.stipulation_match,
+      ...(x.story_intent==="KEEP_GOING"?{keepsRivalryGoing:true}:{}),
       ...(x.booking_class==="PREMIUM"?{premium:true}:{}),
       year:x.year,week:x.week,
       showName:x.show_name??"Scheduled show",status:x.status}));

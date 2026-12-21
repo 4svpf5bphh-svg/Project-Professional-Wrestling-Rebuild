@@ -1,3 +1,4 @@
+import {readMatchStoryIntent,type MatchStoryIntent} from "../domain/match-story-intent.js";
 import {stipulationAllowsRunIn} from "../domain/match-stipulations.js";
 import {readStoryTerms,type StoryClause} from "../domain/story-commitment.js";
 import {readInterimContestKind,type InterimContestKind} from "../domain/interim-championship.js";
@@ -24,7 +25,7 @@ export interface EditorMatch extends MatchPsychology{
  slotId:string;format:Format;
  teams:(PersonPick|null)[][];
  winnerSide:number|null;
- intent:string;plannedFinish:string;plannedLengthMinutes:number;
+ intent:string;storyIntent?:MatchStoryIntent;plannedFinish:string;plannedLengthMinutes:number;
  elimination:boolean;eliminationOrder:number[];
  /** Existing optional booking metadata must survive an edit. */
  championshipId?:string;championshipContest?:InterimContestKind;titleOpportunityId?:string;titleOpportunityDefence?:true;titleOpportunityAfterSlotId?:string;tournamentId?:string;tournamentBoutNo?:TournamentBoutNo;tournamentFormat?:TournamentFormat;
@@ -89,6 +90,7 @@ export function restoreEditorMatch(slotId:string,payload:unknown):EditorMatch{
   teams:layout.sides.map(s=>s.participants.map(x=>({...x}))),
   winnerSide:layout.scriptedWinnerSide===null?null:sideIndex,intent:typeof raw.intent==="string"?
    raw.intent:"COMPETITIVE",
+  storyIntent:readMatchStoryIntent(raw.storyIntent),
   plannedFinish:typeof raw.plannedFinish==="string"?raw.plannedFinish:
    format==="BATTLE_ROYAL"?"OVER_THE_TOP_ROPE":"CLEAN_PIN",
   plannedLengthMinutes:typeof raw.plannedLengthMinutes==="number"?
@@ -320,7 +322,7 @@ export function buildBookedMatch(match:EditorMatch):BookableMatch{
   ...(match.elimination?{ruleset:"ELIMINATION",eliminationOrder:
    match.eliminationOrder.map(sideIdAt)}:{}),
   plannedFinish:match.plannedFinish,storyClause:match.storyClause,storyOverride:match.storyOverride,
-  plannedLengthMinutes:match.plannedLengthMinutes,intent:match.intent,
+  plannedLengthMinutes:match.plannedLengthMinutes,intent:match.intent,storyIntent:match.storyIntent,
   tempo:match.tempo,directive:match.directive,afterBell:match.afterBell,
   ...(match.championshipId?{championshipId:match.championshipId,championshipContest:match.championshipContest}:{}),
   ...(match.titleOpportunityId?{titleOpportunityId:match.titleOpportunityId,titleOpportunityDefence:match.titleOpportunityDefence,

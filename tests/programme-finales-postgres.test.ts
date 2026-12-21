@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {randomUUID} from "node:crypto";
+import {saveCardEditorAsActor,showCardEditorAsActor} from "../src/api/world-service.js";
 import {postgresPool} from "../src/db/postgres.js";
 import {withWorldTransaction} from "../src/db/transaction.js";
 import {createWorld,addPromotion} from "../src/db/world-operations.js";
@@ -251,6 +252,56 @@ test("a booked programme finale cannot close a feud until its exact angle happen
     eventImportance:75,matches:[]
    },receipt("week2",2,"final-faceoff","HAPPENS","PROMO"))),
    {recorded:0,programmes:0});
+
+  const continuing=await startProgramme(db.pool,{...scope,requestId:"continue-rivalry",
+   expectedRevision:5,sideA:[{kind:"PERSON",refId:alice}],
+   sideB:[{kind:"PERSON",refId:bob}]});
+  assert.equal(continuing.status,"APPLIED");
+  if(continuing.status!=="APPLIED")throw new Error("Could not start continuing rivalry");
+  const continuedId=continuing.result.programmeId;
+  const context={pool:db.pool,actor:{playerId}};
+  for(const [week,finish] of [[5,"COUNT_OUT"],[6,"DISQUALIFICATION"]] as const){
+   const showId="keep-going-"+week,slotId="rival-match";
+   await withWorldTransaction(db.pool,async tx=>{
+    await tx.query("UPDATE ppw_worlds SET week=$2 WHERE world_id=$1",[worldId,week]);
+    await tx.query("INSERT INTO ppw_booking_drafts(world_id,draft_id,promotion_id,year,week,status)"+
+     " VALUES($1,$2,$3,1,$4,'DRAFT')",[worldId,showId,promotionId,week]);
+   });
+   const card=await showCardEditorAsActor(context,worldId,promotionId,showId);
+   const changed=await saveCardEditorAsActor(context,{...scope,showId,
+    requestId:showId,expectedRevision:card.worldRevision,runningOrder:[slotId],segments:[],
+    matches:[{slotId,payload:{matchType:"SINGLES",participants:[
+     {personId:alice,contractId:"contract-a-"+uuid},{personId:bob,contractId:"contract-b-"+uuid}],
+     scriptedWinner:alice,intent:"COMPETITIVE",storyIntent:"KEEP_GOING",
+     plannedFinish:finish,plannedLengthMinutes:16}}]});
+   assert.equal(changed.status,"APPLIED");
+   const saved=await showCardEditorAsActor(context,worldId,promotionId,showId);
+   assert.equal((saved.slots[0]?.payload as {storyIntent?:string}).storyIntent,"KEEP_GOING");
+   await assert.rejects(chooseProgrammeFinale(db.pool,{...scope,programmeId:continuedId,
+    requestId:"cannot-close-"+week,expectedRevision:saved.worldRevision,
+    showId,slotId,payoff:"DECISIVE_MATCH"}),/doesn't support this payoff/);
+   const certified:CompletedShowReceipt={worldId,promotionId,showId,year:1,week,
+    resolutionId:"resolution-"+showId,crowdResponse:72,segments:[],
+    matches:[{matchId:slotId,position:0,actualFinish:finish,actualWinnerSide:"A",crowdResponse:72}]};
+   await withWorldTransaction(db.pool,async tx=>{
+    await tx.query("UPDATE ppw_booking_drafts SET status='SUBMITTED'"+
+     " WHERE world_id=$1 AND draft_id=$2",[worldId,showId]);
+    await tx.query("INSERT INTO ppw_completed_shows(world_id,promotion_id,show_id,"+
+     "year,week,resolution_id,crowd_response,receipt_json,receipt_digest)"+
+     " VALUES($1,$2,$3,1,$4,$5,72,$6::jsonb,$7)",
+     [worldId,promotionId,showId,week,certified.resolutionId,JSON.stringify(certified),"e".repeat(64)]);
+    assert.deepEqual(await settleCompletedProgrammeHistory(tx,{...scope,
+     showId,year:1,week,eventImportance:65,matches:[{slotId,executionQuality:65}]},certified),
+    {recorded:1,programmes:1});
+   });
+  }
+  const continued=(await readProgrammeWorkspace(db.pool,scope)).programmes
+   .find(p=>p.programmeId===continuedId)!;
+  assert.equal(continued.status,"ACTIVE");
+  assert.equal(continued.finale,null);
+  assert.equal(continued.sideAWins,2);
+  assert.ok(continued.repetition>0);
+  assert.ok(continued.recentActivity.every(chapter=>chapter.storyContinued===true));
  }finally{
   await withWorldTransaction(db.pool,async tx=>{
    for(const table of [

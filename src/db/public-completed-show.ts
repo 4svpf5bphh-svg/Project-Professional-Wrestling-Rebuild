@@ -62,9 +62,13 @@ export async function readPublicCompletedShow(pool:TransactionPool,input:{
    result.showId!==input.showId||result.year!==show.year||result.week!==show.week)
    throw new Error("Completed World receipt does not match the selected show");
   const slots=await tx.query<{slot_id:string;kind:string;position:number;
-   payload:unknown;rating_stars:number|string|null;story_json:unknown|null;blueprint_id:string|null;payoff:string|null;team_names:unknown}>([
+   payload:unknown;rating_stars:number|string|null;story_json:unknown|null;blueprint_id:string|null;payoff:string|null;team_names:unknown;story_continued:boolean}>([
    "SELECT slot.slot_id,slot.kind,slot.position,slot.payload,",
-   "facts.rating_stars,angle.story_json,story.blueprint_id,story.payoff,evidence.evidence_json->'teamNames' AS team_names FROM ppw_card_slots slot",
+   "facts.rating_stars,angle.story_json,story.blueprint_id,story.payoff,evidence.evidence_json->'teamNames' AS team_names,",
+   "EXISTS(SELECT 1 FROM ppw_programme_resolved_activities activity",
+   "WHERE activity.world_id=slot.world_id AND activity.show_id=slot.draft_id",
+   "AND activity.promotion_id=$3 AND activity.slot_id=slot.slot_id AND activity.story_continued) AS story_continued",
+   "FROM ppw_card_slots slot",
    "LEFT JOIN ppw_completed_match_evidence evidence ON (evidence.world_id,evidence.show_id,evidence.match_id)=",
    "(slot.world_id,slot.draft_id,slot.slot_id)",
    "LEFT JOIN LATERAL (SELECT coalesce(p.certified_blueprint_id,p.creative_intent->>'blueprintId') AS blueprint_id,f.payoff",
@@ -85,7 +89,7 @@ export async function readPublicCompletedShow(pool:TransactionPool,input:{
    "AND angle.slot_id=slot.slot_id",
    "WHERE slot.world_id=$1 AND slot.draft_id=$2",
    "ORDER BY slot.position LIMIT 101"
-  ].join(" "),[input.worldId,input.showId]);
+  ].join(" "),[input.worldId,input.showId,input.targetPromotionId]);
   if(slots.length>100||slots.length!==result.matches.length+result.segments.length)
    throw new Error("Completed World card and result count differ");
   const ids=[...new Set(slots.flatMap(x=>readCardParticipants(x.payload)
@@ -100,6 +104,7 @@ export async function readPublicCompletedShow(pool:TransactionPool,input:{
   const entries:PublicShowEntry[]=[];
   const chapter=(slot:typeof slots[number])=>{
    const title=slot.blueprint_id&&publicStoryBlueprintName(slot.blueprint_id);
+   if(slot.story_continued)return {programme:title?title+" · Rivalry continues":"Rivalry continues"};
    return title?{programme:title+(slot.payoff?" · Finale":"")}:{};
   };
   for(const match of result.matches){

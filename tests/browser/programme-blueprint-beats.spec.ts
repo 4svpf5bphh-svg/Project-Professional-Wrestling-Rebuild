@@ -90,7 +90,7 @@ for(const scenario of [
      expect(matches).toHaveLength(1);
      saved=matches[0]!.payload;
      savedSlotId=matches[0]!.slotId;
-     expect(saved).toMatchObject({intent:matchIntent,participants:[joe,riddle],scriptedWinnerSide:"A"});
+     expect(saved).toMatchObject({intent:matchIntent,storyIntent:"KEEP_GOING",participants:[joe,riddle],scriptedWinnerSide:"A"});
      cardWriter({...body,playerId:"booker"} as unknown as SaveCardEditorInput,"PLAYER");
      revision++;
      return r.fulfill({json:{status:"APPLIED",revision,result:{performers:2}}});
@@ -132,6 +132,8 @@ for(const scenario of [
    await expect(matchDialog.getByText("Matt Riddle",{exact:true}).first()).toBeVisible();
    await matchDialog.getByRole("button",{name:"Next · Creative"}).click();
    await expect(matchDialog.locator(".ppw-guide-direction-tile[aria-pressed=true]")).toHaveText(/story/i);
+   await matchDialog.getByRole("button",{name:/Rivalry direction/}).click();
+   await page.getByRole("button",{name:"Keep it going",exact:true}).click();
    await matchDialog.locator(".ppw-winner-picker").getByRole("button",{name:/Samoa Joe/}).click();
    await matchDialog.getByRole("button",{name:"Next · Psychology"}).click();
    await matchDialog.getByRole("button",{name:"Complete match"}).click();

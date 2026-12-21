@@ -1,3 +1,5 @@
+import {MATCH_STORY_INTENTS,matchStoryContinues} from "../src/domain/match-story-intent.js";
+import {certifiedProgrammeBeatSignature} from "../src/domain/programme-beat-signature.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {cardWriter,type EditedMatchSlot,type EditedSegmentSlot} from "../src/db/show-card-editor.js";
@@ -634,6 +636,35 @@ for(const payoff of Object.keys(PROGRAMME_PAYOFFS) as ProgrammePayoff[]){
   }
  });
 }
+
+for(const storyIntent of Object.keys(MATCH_STORY_INTENTS) as (keyof typeof MATCH_STORY_INTENTS)[]){
+ test(`${storyIntent} story intent is saved separately from the match presentation`,()=>{
+  const match=buildBookedMatch({...castMatch("STANDARD"),storyIntent,plannedFinish:"COUNT_OUT"});
+  const {entry}=assertMatchResult(match,"story-match",storyIntent);
+  assertPublicMatch(entry,match,storyIntent);
+  assert.equal(match.intent,"COMPETITIVE");
+  assert.equal(match.storyIntent,storyIntent);
+  assertCardPayload({slotId:"story-match",payload:match},[],storyIntent);
+  assert.deepEqual(buildBookedMatch(restoreEditorMatch("story-match",match)),match);
+  assert.equal(eligibleProgrammePayoffs("MATCH",match).length,storyIntent==="KEEP_GOING"?0:1);
+  for(const finish of ["COUNT_OUT","DISQUALIFICATION","PROTECTED_FINISH","FOREIGN_OBJECT",
+   "DOUBLE_COUNT_OUT","DOUBLE_DISQUALIFICATION","TIME_LIMIT_DRAW","FLASH_PIN"])
+   assert.equal(matchStoryContinues(match,finish),storyIntent==="KEEP_GOING",finish);
+  for(const finish of ["SUBMISSION","CLEAN_PIN","INJURY_STOPPAGE"])
+   assert.equal(matchStoryContinues(match,finish),false,finish);
+ });
+}
+
+test("repeated story finishes between the same pair share one repetition signature",()=>{
+ const payload={storyIntent:"KEEP_GOING",stipulation:"STEEL_CAGE"};
+ const signature=(personIds:readonly string[],storyContinued:boolean)=>
+  certifiedProgrammeBeatSignature({kind:"MATCH",personIds,payload,storyContinued});
+ assert.equal(signature(["a","b"],true),signature(["b","a"],true));
+ assert.notEqual(signature(["a","b"],true),signature(["a","c"],true));
+ assert.notEqual(signature(["a","b"],true),signature(["a","b"],false));
+ assert.throws(()=>normalizeBookableMatch({...buildBookedMatch(castMatch("STANDARD")),
+  storyIntent:"SETTLE_IT"}),/supported rivalry direction/);
+});
 
 const blueprintStory={programmeId:"blueprint-story",programmeFormat:"RIVALRY" as const,cast:[
  {...talent[0]!,side:"A" as const},

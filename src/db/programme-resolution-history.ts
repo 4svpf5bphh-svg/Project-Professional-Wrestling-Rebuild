@@ -1,3 +1,4 @@
+import {matchStoryContinues} from "../domain/match-story-intent.js";
 import {STORY_BLUEPRINTS,matchesBlueprintBeat,storyBlueprint} from "../domain/story-blueprints.js";
 import {blueprintBeatSpecs,blueprintSlotMatchesSql} from "./programme-blueprint-sql.js";
 import {weekDateRangeSql} from "./week-date-sql.js";
@@ -81,8 +82,10 @@ export async function settleCompletedProgrammeHistory(
   const ids=[...new Set(readCardParticipants(payload).map(p=>p.personId))].sort();
   // Keep long tag-team wrestler identifiers off Neon wire and indexes.
   // Hashes preserve the original identical-participant repetition semantics.
+  const storyContinued=link.kind==="MATCH"&&
+   matchStoryContinues(payload,resolvedMatches.get(link.slot_id)?.actualFinish);
   const signature=certifiedProgrammeBeatSignature({
-   kind:link.kind==="MATCH"?"MATCH":"SEGMENT",personIds:ids,payload
+   kind:link.kind==="MATCH"?"MATCH":"SEGMENT",personIds:ids,payload,storyContinued
   });
   const quality=execution.get(link.slot_id);
   if(link.kind==="MATCH"&&(
@@ -103,7 +106,8 @@ export async function settleCompletedProgrammeHistory(
   })():null;
   return {programme_id:link.programme_id,slot_id:link.slot_id,
    week_index:index,kind:link.kind,signature,winner_side,
-   crowd_response:result.crowd,impact:Math.round(impact*100)/100};
+   story_continued:storyContinued,
+   crowd_response:result.crowd,impact:Math.min(100,Math.round((impact+(storyContinued?4:0))*100)/100)};
  });
  const stageCandidates=included.flatMap(link=>{
   const blueprint=link.blueprint_id?storyBlueprint(link.blueprint_id):undefined;
@@ -180,13 +184,13 @@ export async function settleCompletedProgrammeHistory(
  const inserted=await tx.query<{slot_id:string}>([
   "INSERT INTO ppw_programme_resolved_activities",
   "(world_id,promotion_id,programme_id,show_id,slot_id,week_index,",
-  "kind,signature,crowd_response,impact,winner_side)",
+  "kind,signature,crowd_response,impact,winner_side,story_continued)",
   "SELECT $1,$2,x.programme_id,$3,x.slot_id,x.week_index,",
-  "x.kind,x.signature,x.crowd_response,x.impact,x.winner_side",
+  "x.kind,x.signature,x.crowd_response,x.impact,x.winner_side,x.story_continued",
   "FROM jsonb_to_recordset($4::jsonb) AS x(",
   "programme_id text,slot_id text,week_index integer,kind text,",
   "signature text,crowd_response double precision,impact double precision,",
-  "winner_side text)",
+  "winner_side text,story_continued boolean)",
   "RETURNING slot_id"
  ].join(" "),[input.worldId,input.promotionId,input.showId,JSON.stringify(records)]);
  if(inserted.length!==records.length)throw new Error("Incomplete programme history");

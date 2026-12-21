@@ -11,7 +11,7 @@ Living handover for [MPR14 — Top-tier rivalry system](MPR14-RIVALRY-SYSTEM.md)
 
 ## Next step
 
-Add the story match intent through `src/domain/bookable-match.ts`, the Booking Room match editor, and certified rivalry settlement. Keep it going should turn eligible protected finishes into Build chapters, block finale eligibility, preserve repetition pressure, and receive certified results and commentary copy.
+Add the shared scene fit model for location, intensity, purpose, Blueprint fit, wrestler traits and rivalry heat. Call it from Booking Room scene guidance and canonical segment scoring. Keep the impact within six crowd points and verify both routes with the existing scene catalogue.
 
 ## Done
 
@@ -34,10 +34,11 @@ Add the story match intent through `src/domain/bookable-match.ts`, the Booking R
 | M2 act catalogue and Booking Room starters | `MPR14 M2.1: add acts and match beats to blueprints` | All 16 blueprints retain their original three IDs and add a Build bout and a Payoff beat. The starter prefills an eligible signed pairing and leaves incomplete casts editable. The Rivalry Desk reads planned matches and certified history through its existing workspace query. |
 | M2 Rivalry Desk act strip | `MPR14 M2.2: show blueprint progress by act` | Setup, Build, Twist and Payoff display certified and booked state. Book it opens the exact editor draft. Booked beats reopen their original show. The strip includes suggested weeks and eligible payoff labels. |
 | M2 order-aware beat awards | `MPR14 M2.3: award certified blueprint beats in order` | In-order beats earn eight impact, later beats can earn four, and payoff credit waits for a Build beat. Repeat, interrupted and premature payoff cases are covered. Completed results display Story beat landed from the persisted award. |
+| M2 story-match intent | `MPR14 M2.4: let disputed matches build rivalries` | Settle it can remain eligible as a payoff. Keep it going records a Build chapter when a qualifying finish occurs, with exact-match repetition pressure and certified results and commentary copy. |
 
 ## In progress
 
-M2 continues with story-match intent, segment fit, aftermath and autonomous booking. An authored finale can still close the rivalry early. The Blueprint payoff beat earns credit only after a Build beat.
+M2 continues with segment fit, aftermath and autonomous booking. An authored finale can still close the rivalry early. The Blueprint payoff beat earns credit only after a Build beat.
 
 ### AI booking and human-only options
 
@@ -76,11 +77,12 @@ The gate needs valid inputs for each option. A rescue needs two performers and o
 
 The scene labels, valid kinds, preferred and default locations, booking roles, angle-to-payoff eligibility, match intents, intent review copy and Ringside stipulation guidance are exhaustive. Standard rules use the existing match-format guidance. Unknown historical labels retain their safe fallback. The catalogue asserts readable public copy and exact internal IDs in saved payloads.
 
-Both Blueprint entry points share `startBlueprintBeatBooking`. It prefills an angle or match from the show-date cast. A match can use an eligible singles pairing when the whole sides cannot fill a recognised format. Unavailable wrestlers are left for manual casting. Match beats use the existing presentation intent, with a separate story intent still to come.
+Both Blueprint entry points share `startBlueprintBeatBooking`. It prefills an angle or match from the show-date cast. A match can use an eligible singles pairing when the whole sides cannot fill a recognised format. Unavailable wrestlers are left for manual casting. Match beats retain the existing presentation intent. Settle it and Keep it going are separate from how the match is wrestled.
 
 ## Migrations added
 
 - `0264_blueprint_beat_impact.sql` adds a nullable award size to existing completed Blueprint rewards. Original reward rows retain their existing values.
+- `0265_rivalry_match_progress.sql` records whether a certified match continued its story. Existing activity defaults to false.
 
 ## Test results
 
@@ -104,6 +106,7 @@ Both Blueprint entry points share `startBlueprintBeatBooking`. It prefills an an
 | 2026-12-21 | M2 act catalogue | Passed | 172 passed | 4 passed | 4 Chromium passed at 320 and 390 px | The signed PostgreSQL card saves and reopens all 80 beats, including 27 match beats. The workspace still uses seven reads in the budget fixture. The staged build and original Legends bundle check passed. |
 | 2026-12-21 | M2 act strip | Passed | 172 at act catalogue checkpoint | 4 at act catalogue checkpoint | 12 Chromium passed at 320 and 390 px | A Build bout was prefilled, completed and saved from both the Rivalry Desk and the in-editor Blueprint picker. The web build passed. |
 | 2026-12-21 | M2 beat awards | Initial check found a catalogue type error. Corrected by resolving the Blueprint through its public lookup. | 172 at act catalogue checkpoint | 9 passed | 12 at act strip checkpoint | The migrated local database verified full and reduced credit, duplicate suppression, early payoff without Blueprint credit, and the completed-show result projection within five reads. |
+| 2026-12-21 | M2 story matches | Passed | 170 passed | 6 passed | 2 Chromium passed at 390 px | The signed caller saved and reopened the new intent. Disqualification and count-out advanced the still-active rivalry, blocked payoff selection and generated repetition pressure. The staged build passed. |
 
 ## Open questions for the owner or Claude
 

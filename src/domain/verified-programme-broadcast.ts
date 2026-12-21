@@ -11,14 +11,14 @@ export interface VerifiedProgrammeBroadcast{
  previousWinner:"A"|"B"|null;previousMatchWeek:number|null;
  previousChapter?:{kind:"MATCH"|"SEGMENT";weekIndex:number;segmentKind:SegmentKind|null};
  currentWinner:"A"|"B"|null;
- finaleCrowd?:number;storyBeatLanded?:true;
+ finaleCrowd?:number;storyBeatLanded?:true;storyContinued?:true;
 }
 type RawProgramme={
  programmeId?:unknown;sideA?:unknown;sideB?:unknown;programmeFormat?:unknown;
  precedingMatches?:unknown;precedingAngles?:unknown;
  previousWinner?:unknown;previousMatchWeek?:unknown;currentWinner?:unknown;
  previousChapter?:unknown;
- finaleCrowd?:unknown;storyBeatLanded?:unknown;
+ finaleCrowd?:unknown;storyBeatLanded?:unknown;storyContinued?:unknown;
 };
 export function parseVerifiedProgrammeBroadcast(raw:unknown):VerifiedProgrammeBroadcast{
  if(raw===null||typeof raw!=="object"||Array.isArray(raw))
@@ -51,6 +51,7 @@ export function parseVerifiedProgrammeBroadcast(raw:unknown):VerifiedProgrammeBr
    {previousChapter:{kind:previous.kind,weekIndex:previous.weekIndex,
     segmentKind:SEGMENT_KINDS.find(value=>value===previous.segmentKind)??null}}:{}),
   currentWinner:(p.currentWinner??null) as "A"|"B"|null,
+  ...(p.storyContinued===true?{storyContinued:true as const}:{}),
   ...(p.storyBeatLanded===true?{storyBeatLanded:true as const}:{}),
   ...(typeof p.finaleCrowd==="number"&&Number.isFinite(p.finaleCrowd)&&
    p.finaleCrowd>=0&&p.finaleCrowd<=100?{finaleCrowd:p.finaleCrowd}:{})};
@@ -106,7 +107,8 @@ export function programmeBroadcastRecap(
  const other=p.precedingAngles?" "+p.precedingAngles+
   (p.precedingAngles===1?" on-screen chapter":" on-screen chapters")+
   " also developed the issue in that period.":"";
- return pairing+" renewed their rivalry."+past+other+outcome;
+ return pairing+" renewed their rivalry."+past+other+outcome+
+  (p.storyContinued?" The rivalry is far from over.":"");
 }
 export function programmeManagementNote(
  programmes:readonly VerifiedProgrammeBroadcast[],

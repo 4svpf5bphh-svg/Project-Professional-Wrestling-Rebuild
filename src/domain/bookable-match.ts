@@ -1,3 +1,4 @@
+import {readMatchStoryIntent,type MatchStoryIntent} from "./match-story-intent.js";
 import {readStoryTerms,type StoryClause} from "./story-commitment.js";
 import {readInterimContestKind,type InterimContestKind} from "./interim-championship.js";
 import {readMatchPsychology,type MatchPsychology} from "./booking-psychology.js";
@@ -49,7 +50,7 @@ export interface BookableMatch extends MatchPsychology {
  eliminationOrder?:MatchSideId[];
  plannedFinish:string;
  plannedLengthMinutes:number;
- intent:MatchIntent;
+ intent:MatchIntent;storyIntent?:MatchStoryIntent;
  championshipId?:string;
  championshipContest?:InterimContestKind;
  titleOpportunityId?:string;
@@ -76,6 +77,7 @@ export function normalizeBookableMatch(input:unknown):BookableMatch{
  const length=raw.plannedLengthMinutes??(format==="BATTLE_ROYAL"?30:18);
  if(typeof length!=="number"||!Number.isInteger(length)||length<3||length>60)
   throw new Error("Match minutes must be between 3 and 60");
+ const storyIntent=readMatchStoryIntent(raw.storyIntent);
  const intent=raw.intent??"COMPETITIVE";
  if(!isMatchIntent(intent))
   throw new Error("Invalid match intent");
@@ -170,6 +172,7 @@ export function normalizeBookableMatch(input:unknown):BookableMatch{
   ...(layout.ruleset==="ELIMINATION"?{
    ruleset:"ELIMINATION" as const,eliminationOrder:[...layout.eliminationOrder]}:{}),
   plannedFinish:finish,plannedLengthMinutes:length,intent,
+  ...(storyIntent?{storyIntent}:{}),
   ...readStoryTerms(raw,layout.participants.map(p=>p.personId)),
   ...readMatchPsychology(raw,{format,size:layout.sides[0]!.participants.length,
    elimination:layout.ruleset==="ELIMINATION",finish,championship:raw.championshipId!==undefined,

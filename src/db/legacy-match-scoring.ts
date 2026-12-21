@@ -679,7 +679,7 @@ export async function previewArchivedShowMatchScoresInTransaction(
       }
     }
     let showProgrammePreview:ReturnType<typeof evaluateArchivedProgrammeReactions>|null=null;
-    const audienceMemory=new Map<string,{heat:number;repetition:number;progressed:boolean;finale?:ProgrammePayoff}>();
+    const audienceMemory=new Map<string,{heat:number;repetition:number;progressed:boolean;recentContinuation?:boolean;finale?:ProgrammePayoff}>();
     const earnedBuildHeat=new Map<string,number>();
     // A genuinely booked rivalry has its own canonical history even when
     // historical Genesis imports are incomplete. Unlinked shows remain neutral.
@@ -703,12 +703,13 @@ export async function previewArchivedShowMatchScoresInTransaction(
       const programmes=ids.length===0?[]:await tx.query<{
         programme_id:string;promotion_id:string;status:"ACTIVE"|"INACTIVE"|"COMPLETED";
         heat:number|null;repetition:number;earned_build:boolean;
-        last_beat:{kind:string;crowd:number;stipulation:string|null;championshipId:string|null}|null;
+        last_beat:{kind:string;crowd:number;stipulation:string|null;championshipId:string|null;storyContinued?:boolean}|null;
       }>(
         `SELECT p.programme_id,p.promotion_id,p.status,p.heat,p.repetition,
           ${earnedProgrammeBuildSql("p","$5","MATCH")} AS earned_build,
           (SELECT jsonb_build_object('kind',a.kind,'crowd',a.crowd_response,
-           'stipulation',slot.payload->>'stipulation','championshipId',slot.payload->>'championshipId')
+           'stipulation',slot.payload->>'stipulation','championshipId',slot.payload->>'championshipId',
+           'storyContinued',a.story_continued)
            FROM ppw_programme_resolved_activities a
            LEFT JOIN ppw_card_slots slot ON slot.world_id=a.world_id AND slot.draft_id=a.show_id
             AND slot.slot_id=a.slot_id
@@ -738,6 +739,7 @@ export async function previewArchivedShowMatchScoresInTransaction(
        if(stories.length)audienceMemory.set(slotId,{
         ...(finale?.payoff?{finale:finale.payoff}:{}),
         heat:Math.max(...stories.map(p=>p.heat??50)),repetition:Math.max(...stories.map(p=>p.repetition)),
+        recentContinuation:stories.some(({last_beat:prior})=>prior?.storyContinued===true),
         progressed:stories.some(({last_beat:prior})=>prior?.kind==="SEGMENT"&&prior.crowd>=55||
          prior?.kind==="MATCH"&&(typeof booking.championshipId==="string"&&booking.championshipId!==prior.championshipId||
           typeof booking.stipulation==="string"&&booking.stipulation!=="STANDARD"&&booking.stipulation!==prior.stipulation)),

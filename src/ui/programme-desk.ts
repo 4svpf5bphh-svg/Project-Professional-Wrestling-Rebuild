@@ -637,12 +637,11 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
     storyKind(p)==="RIVALRY"?"ON-SCREEN RIVALRY PAYOFF":"ON-SCREEN STORY ENDING"));
    const planned=p.plannedActivity??[];
    const variants=(chapter:typeof planned[number]):{value:ProgrammePayoff;label:string}[]=>{
-    if(chapter.kind==="MATCH")return [
-     {value:"DECISIVE_MATCH",label:"Decisive final match"},
-     ...(chapter.titleMatch?[{value:"TITLE_SHOWDOWN" as const,
-      label:"Championship showdown"}]:[]),
-     ...(chapter.stipulationMatch?[{value:"STIPULATION_SHOWDOWN" as const,
-      label:"Final stipulation match"}]:[])];
+    if(chapter.kind==="MATCH")return eligibleProgrammePayoffs("MATCH",{
+     storyIntent:chapter.keepsRivalryGoing?"KEEP_GOING":undefined,
+     championshipId:chapter.titleMatch?"title":undefined,
+     stipulation:chapter.stipulationMatch?"special":undefined
+    }).map(value=>({value,label:PROGRAMME_PAYOFFS[value]}));
     // The same canonical eligibility drives the Card Editor, Programme Desk
     // and final show certification; the booker need not force an attack.
     return eligibleProgrammePayoffs("SEGMENT",{kind:chapter.segmentKind})

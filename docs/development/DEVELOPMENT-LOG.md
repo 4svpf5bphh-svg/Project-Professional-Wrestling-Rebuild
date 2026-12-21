@@ -1,3 +1,7 @@
+## MPR14 story matches — 21 December 2026
+
+A linked match can keep the rivalry going through a certified disputed finish. These chapters cannot serve as the booked payoff, and repeated continuations between the same pair share a repetition signature. Migration 0265 records the progression for Results, Ringside and the Rivalry Desk. See the [MPR14 handover](multiplayer-start/MPR14-HANDOVER.md#test-results).
+
 ## MPR14 blueprint beat credit — 21 December 2026
 
 World resolution awards full impact to in-order beats and reduced impact to out-of-order beats. A payoff needs a certified Build beat to earn Blueprint credit. The signed completed-show read projects the award with the existing rivalry context. Migration 0264 retains historical reward rows. See the [MPR14 handover](multiplayer-start/MPR14-HANDOVER.md#test-results).

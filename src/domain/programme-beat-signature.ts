@@ -9,13 +9,13 @@ import {isAuthoredAngleSequence} from "./angle-sequence.js";
 import type {SegmentKind} from "../simulation/legacy/show-segments.js";
 
 export function certifiedProgrammeBeatSignature(input:{
- kind:"MATCH"|"SEGMENT";personIds:readonly string[];payload:unknown
+ kind:"MATCH"|"SEGMENT";personIds:readonly string[];payload:unknown;storyContinued?:boolean
 }):string{
  const ids=[...new Set(input.personIds)].sort();
  if(ids.length===0||ids.length>30||ids.some(x=>!x||x.length>200))
   throw new Error("Invalid certified programme participants");
- let category:string=input.kind;
- if(input.kind==="MATCH"&&input.payload&&typeof input.payload==="object"){
+ let category:string=input.storyContinued&&input.kind==="MATCH"?"MATCH:continuation":input.kind;
+ if(input.kind==="MATCH"&&!input.storyContinued&&input.payload&&typeof input.payload==="object"){
   const match=input.payload as {stipulation?:unknown;championshipId?:unknown};
   const stipulation=typeof match.stipulation==="string"&&match.stipulation!=="STANDARD"?
    match.stipulation:null;

@@ -1,3 +1,4 @@
+import {matchStoryContinues} from "../domain/match-story-intent.js";
 import {resolveAfterBell} from "../domain/booking-psychology.js";
 /** Whole-show assembly from DB-backed match projections and canonical,
  * author-owned segment evaluations. Pure: persistence remains World-owned.
@@ -106,7 +107,8 @@ export function assembleArchivedShowResolution(
    return {crowd:m.crowdResponse,payoff,titlePrestige:x.titlePrestige,position:m.position,kind:"MATCH",technical:x.technical,
     spectacle:x.spectacle,story:x.story,strength:50,tag:x.tag,women:x.women,title,
     mainEvent:index===matches.length-1,heat:x.memory?.heat,repetition:x.memory?.repetition,
-    progressed:x.memory?.progressed,
+    progressed:x.memory&&(x.memory.progressed||
+     !x.memory.recentContinuation&&x.memory.repetition===0&&matchStoryContinues(x.payload,m.actualFinish)),
     pacingReason:pacing.get(m.matchId)?.pacingReason??null,
     duration:projection.projections[index]!.score.actualLengthMinutes,
     execution:projection.projections[index]!.score.executionQuality,

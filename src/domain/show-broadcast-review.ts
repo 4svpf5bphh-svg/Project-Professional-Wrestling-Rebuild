@@ -327,7 +327,8 @@ export function reviewCompletedEntry(entry:ShowResultEntry,showId:string,include
   paragraphs=[
    (billing?billing+" met in a "+format+". ":"The contest took place. ")+opening+stakes+measured,
    ...(rivalry?[rivalry]:[]),
-   finishColour(entry.outcome,key)+" "+entry.summary,
+   finishColour(entry.outcome,key)+" "+entry.summary+
+    (entry.programmeChapters?.some(chapter=>chapter.storyContinued)?" The rivalry is far from over.":""),
    reactionText+critics+delivery+chemistryRead+contrast+" "+
     pick(tone==="RED_HOT"?[
     "One of the night's loudest moments.",

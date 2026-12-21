@@ -417,6 +417,7 @@ export async function readCompletedShowView(
    "'previousMatchWeek',past.last_match_week,",
    "'previousChapter',past.last_chapter,",
    "'currentWinner',activity.winner_side,'finaleCrowd',finale.resolved_crowd_response,",
+   "'storyContinued',activity.story_continued,",
    "'storyBeatLanded',EXISTS(SELECT 1 FROM ppw_programme_blueprint_rewards reward",
    "WHERE reward.world_id=activity.world_id AND reward.promotion_id=activity.promotion_id",
    "AND reward.programme_id=activity.programme_id AND reward.show_id=activity.show_id",

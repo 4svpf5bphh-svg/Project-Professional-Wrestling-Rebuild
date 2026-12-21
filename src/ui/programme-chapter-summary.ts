@@ -2,7 +2,7 @@
  * Describes only recorded script and official match result, never inferred reactions.
  */
 export interface CertifiedChapter{
- kind:string;weekIndex:number;winnerSide?:"A"|"B"|null;
+ kind:string;weekIndex:number;storyContinued?:boolean;winnerSide?:"A"|"B"|null;
  segmentKind?:string|null;sceneLocation?:string|null;
  sceneIntensity?:string|null;sceneVisual?:string|null;
  scenePurpose?:string|null;angleOutcome?:string|null;
@@ -22,7 +22,8 @@ export function describeProgrammeChapter(
    detail:"Story-linked match completed",kind:"MATCH"};
   const result=beat.winnerSide==="A"?sideA+" won":beat.winnerSide==="B"?
    sideB+" won":"Match completed";
-  return {headline:result,detail:"Official rivalry match result",kind:"MATCH"};
+  return {headline:result,detail:beat.storyContinued?"The rivalry is far from over.":
+   "Official rivalry match result",kind:"MATCH"};
  }
  const type=words(beat.segmentKind??"On-screen angle");
  const parts:string[]=[];
