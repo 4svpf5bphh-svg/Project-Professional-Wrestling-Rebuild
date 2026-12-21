@@ -7,6 +7,8 @@ import {readNotebook} from "../db/bookers-notebook-sql.js";
 import {readLockerRoom} from "../db/locker-room.js";
 import {PRODUCTION_LEVELS} from "../domain/staff-production.js";
 import {changeBookingSkeleton,readBookingSkeletons} from "../db/booking-skeletons.js";
+import {removePushDevice,savePushDevice} from "../db/phone-notifications.js";
+import {pushKeys} from "./web-push.js";
 import {callMainEvent,nameForfeitShow,raiseCrowdSign,readRivalNight} from "../db/rival-night.js";
 import {changeRatingsChallenge,readRatingsChallenges} from "../db/ratings-challenges.js";
 import {setFeaturedAct} from "../db/featured-acts.js";
@@ -139,6 +141,12 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
  if(method==="bookingSkeletons")return readBookingSkeletons(context.pool,{...partnerScope,showId:id("showId")});
  if(method==="changeBookingSkeleton")return changeBookingSkeleton(context.pool,{...partnerScope,showId:id("showId")},{
   requestId:id("requestId"),expectedRevision:Number(p.expectedRevision),action:p.action});
+ if(method==="phoneNotifications")return {publicKey:pushKeys(process.env)?.publicKey??null};
+ if(method==="savePushDevice"){
+  if(!pushKeys(process.env))throw Error("Phone notifications are not switched on yet");
+  return savePushDevice(context.pool,partnerScope,p.device);
+ }
+ if(method==="removePushDevice")return removePushDevice(context.pool,partnerScope,p.endpoint);
  if(method==="rivalNight")return readRivalNight(context.pool,partnerScope);
  if(["callMainEvent","raiseCrowdSign","nameForfeitShow"].includes(method)){
   const command={requestId:id("requestId"),expectedRevision:Number(p.expectedRevision)};

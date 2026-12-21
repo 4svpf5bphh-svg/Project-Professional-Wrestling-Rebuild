@@ -967,7 +967,11 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
    presentation.prepend(el("p","","Video preferences apply to this player on this device. Disable the TV and PPV introductions or milestone videos individually."));
    presentation.append(button("Replay opening cinematic",()=>playCinematic("opening")));
    view.classList.add("ppw-game-settings");
-   view.append(button("‹ Back",back),heading,assistant,presentation);
+   const phone=el("section","ppw-pulse-panel");phone.hidden=true;
+   void import("../../../src/ui/phone-notifications.js").then(({mountPhoneNotifications})=>
+    mountPhoneNotifications(phone,createCardClient({worldId:currentSession.worldId,promotionId:promotion.id,showId:"",csrfToken:currentSession.csrfToken})))
+    .catch(()=>undefined);
+   view.append(button("‹ Back",back),heading,assistant,phone,presentation);
    if(currentSession.canManageInvitations){
     const panel=el("section","ppw-pulse-panel");
     view.append(panel);
