@@ -115,7 +115,9 @@ export function isAngleScene(value:unknown,kind:string):value is AngleScene{
   !["IN_RING","RINGSIDE","ENTRANCE_RAMP"].includes(String(s.location)))return false;
  return true;
 }
-const names:Record<string,string>={
+type AngleSceneLabelKey=keyof typeof ANGLE_LOCATION_AREAS|AngleLocation|
+ AngleScene["visual"]|AngleScene["purpose"]|NonNullable<AngleScene["intensity"]>;
+const names:Record<AngleSceneLabelKey,string>={
  ARENA:"Inside the arena",BACKSTAGE:"Backstage",OUTSIDE:"Outside the arena",
  IN_RING:"In the ring",RINGSIDE:"At ringside",ENTRANCE_RAMP:"Entrance ramp",
  CROWD_BARRICADE:"By the crowd barricade",IN_CROWD:"Among the crowd",
@@ -153,7 +155,7 @@ const names:Record<string,string>={
  EXPLOIT_TENSION:"Exploit a faction's tension",EXPLAIN_SPLIT:"Explain the split",
  ASSERT_INDEPENDENCE:"Strike out alone",REPAIR_ALLIANCE:"Try to repair the alliance"
 };
-export function angleSceneLabel(value:string){return names[value]??value;}
+export function angleSceneLabel(value:AngleSceneLabelKey):string{return names[value];}
 
 /** Natural on-air scene placement, never technical field labels. */
 export function angleSceneLocationPhrase(place:AngleLocation):string{

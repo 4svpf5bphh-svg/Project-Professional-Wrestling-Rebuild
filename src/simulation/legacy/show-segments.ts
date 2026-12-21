@@ -5,8 +5,13 @@ import {isSegmentCreativeBeat,type SegmentCreativeBeat} from "../../domain/segme
 import {isAngleScene,type AngleScene} from "../../domain/angle-scene.js";
 import {isAuthoredAngleSequence,type AuthoredAngleAction} from "../../domain/angle-sequence.js";
 import {isSpecialMomentForScene,type SpecialMomentSku} from "../../domain/special-moments.js";
-export type SegmentKind="PROMO"|"INTERVIEW"|"CONFRONTATION"|"CHALLENGE"|"CELEBRATION"|"ATTACK"|"INTERRUPTION"|"RESCUE"|"POST_MATCH_ASSAULT"|"TURN"|"CONTRACT_SIGNING"|"INTERFERENCE"|
- "DEBUT"|"VIDEO_PACKAGE"|"STABLE_INVITATION"|"STABLE_EXIT"|"STABLE_RECONCILIATION";
+export const SEGMENT_KINDS=[
+ "PROMO","INTERVIEW","CONFRONTATION","CHALLENGE","CELEBRATION","ATTACK",
+ "INTERRUPTION","RESCUE","POST_MATCH_ASSAULT","TURN","CONTRACT_SIGNING",
+ "INTERFERENCE","DEBUT","VIDEO_PACKAGE","STABLE_INVITATION","STABLE_EXIT",
+ "STABLE_RECONCILIATION"
+] as const;
+export type SegmentKind=(typeof SEGMENT_KINDS)[number];
 export type VideoPurpose="DEBUT_HYPE"|"RETURN_HYPE"|"WRESTLER_HYPE"|
  "FEUD_RECAP"|"EVENT_PROMO";
 export type SegmentOutcome="HAPPENS"|"REFUSED"|"INTERRUPTED";
@@ -47,8 +52,7 @@ export function validateAuthoredSegments(
  return segments.map(s=>{
   if(!s.slotId||slots.has(s.slotId)||!Number.isSafeInteger(s.position)||
    s.position<0||positions.has(s.position)||
-   !["PROMO","INTERVIEW","CONFRONTATION","CHALLENGE","CELEBRATION","ATTACK","INTERRUPTION","RESCUE","POST_MATCH_ASSAULT","TURN","CONTRACT_SIGNING","INTERFERENCE","DEBUT",
-     "VIDEO_PACKAGE","STABLE_INVITATION","STABLE_EXIT","STABLE_RECONCILIATION"].includes(s.kind)||
+   !SEGMENT_KINDS.includes(s.kind)||
    !["HAPPENS","REFUSED","INTERRUPTED"].includes(s.outcome)||
    (s.durationMinutes!==undefined&&(!Number.isSafeInteger(s.durationMinutes)||s.durationMinutes<1||s.durationMinutes>30))||
    !Array.isArray(s.actorIds)||!Array.isArray(s.targetIds)||

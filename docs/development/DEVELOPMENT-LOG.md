@@ -2,6 +2,8 @@
 
 Started from the PR #215 merge `3d3fd8cd`. Mapped the shared catalogue, Booking Room, signed card validation, scoring, consequences, public outputs, AI and saved data. The [handover](multiplayer-start/MPR14-HANDOVER.md) records prerequisites for M0 fixtures and the 98 passing targeted baseline tests.
 
+The first M0 catalogue checks exercise all 17 angle kinds and their scene options through Booking Room readiness, server payload validation, crowd scoring and results copy. The runtime segment kind list now defines the TypeScript union, and scene label coverage is enforced by TypeScript. The targeted suite passed 116 tests.
+
 ## MPR13.2 Home, contracts and rivalry polish — 21 December 2026
 
 Owner iPhone feedback. Removed the other adviser's second opinion so only the chosen Right Hand speaks. The Booker's Challenge left Home and is now offered per show as a Booking Room pop-up (accept pins it, decline leaves a chip); judging and KP unchanged. Contract renewals now lead with handing the deal to the Talent Manager via four approach cards, then negotiating yourself, then Do not renew; the duplicate same-terms button is gone when a manager exists. Rivalry page redesigned: compact rivalry rows, tale-of-the-tape strip, Up next card, folded story direction, fewer repeated disclaimers. Full Chromium suite green. [Brief](multiplayer-start/MPR13-2-HOME-CONTRACTS-RIVALRY.md).

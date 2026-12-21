@@ -6,19 +6,20 @@ Living handover for [MPR14 — Top-tier rivalry system](MPR14-RIVALRY-SYSTEM.md)
 
 - Branch `multiplayer-start/mpr14-rivalry-system`
 - Base `3d3fd8cd559cd993351b5639573e7effdd94b832`, the merge of PR #215 to `main`
-- Draft PR targets `main`. Find the live PR and branch tip with `gh pr view multiplayer-start/mpr14-rivalry-system` and `git ls-remote origin refs/heads/multiplayer-start/mpr14-rivalry-system`.
-- Current milestone is M0. The touchpoint audit below is complete.
-- Next step is the M0 catalogue gate. Start with an exhaustive typed scene-label map and add `tests/rivalry-catalogue-completeness.test.ts`. Use the fixture requirements below to drive the real Booking Room model, signed card validation, scoring and public output.
+- Draft [PR #216](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/216) targets `main`. The published branch tip is the head SHA on the draft PR and can be verified with `git ls-remote origin refs/heads/multiplayer-start/mpr14-rivalry-system`.
+- Current milestone is M0. The touchpoint audit and existing angle coverage are complete.
+- Next step is to extend `tests/rivalry-catalogue-completeness.test.ts` to all match stipulations and payoff kinds. Use a valid 3-on-3 elimination fixture for Faction War and the eligible slot and certified outcome for each payoff. Then add blueprint beat handoffs, match intents, public reactions, and AI booking coverage.
 
 ## Done
 
 | Item | Commit | Notes |
 |---|---|---|
-| M0 touchpoint audit | `MPR14 M0: audit rivalry catalogue touchpoints` (this checkpoint) | Traced the current catalogue on the PR #215 merge before changing any values. |
+| M0 touchpoint audit | `ba02927cc2c34520b685dce02a514c41d3c92352` | Traced the current catalogue on the PR #215 merge before changing any values. |
+| M0 angle catalogue coverage | `MPR14 M0: validate the current angle catalogue` (this checkpoint) | The canonical tuple supplies both `SegmentKind` and runtime membership. Scene labels are exhaustive. Tests cover all 17 kinds and their Booking Room scene options through payload validation, crowd scoring and player copy. |
 
 ## In progress
 
-M0 still needs the exhaustiveness changes, the full catalogue gate, a disposable PostgreSQL card covering all kinds, and signed browser coverage as new options arrive. The existing unit suites are the baseline.
+M0 still needs the remaining exhaustiveness changes, the rest of the catalogue gate and a disposable PostgreSQL card covering all kinds. The current tests exercise the real `cardWriter` payload checks before they enter the database transaction. Fixture-owned title, faction and contract checks need the PostgreSQL run. Signed browser coverage accompanies new options.
 
 ### M0 touchpoint audit
 
@@ -40,9 +41,9 @@ Trace new values through the shared rules and the consumers below. Paths in each
 
 The gate needs valid inputs for each option. A rescue needs two performers and one target. A post-match assault needs an earlier bout featuring the target. Faction angles need a promotion-owned faction and explicit answers where required. A turn needs a chosen alignment and a title vacancy needs a title. Video package purpose and scene purpose are separate fields. Stipulations need a compatible format and finish, and payoff kinds need an eligible slot and programme context.
 
-First exhaustiveness targets are the string-keyed `angleSceneLabel` table and duplicate runtime kind membership in `validateAuthoredSegments`. The preferred-location table and segment rules are already exhaustive. The sparse angle-to-payoff map and historical defaults need documented fallbacks where they are intended. Player-facing raw-ID assertions should cover public output, while checking the internal IDs are preserved in saved state.
+The scene-label table and segment kind membership are now exhaustive. The preferred-location table and segment rules were already exhaustive. The sparse angle-to-payoff map and historical defaults need documented fallbacks where they are intended. Player-facing raw-ID assertions should cover public output, while checking the internal IDs are preserved in saved state.
 
-The current `storyBlueprintAngleStarter` fills scene and purpose only. `programmeAngleCastStarter` is a separate action. The M0 gate needs to test the actual handoff to see which current suggestions can be saved as-is and which still need prerequisites. The existing `MatchIntent` values describe match psychology. The story-specific intent from M2 has yet to be added.
+The current `storyBlueprintAngleStarter` fills scene and purpose only. `programmeAngleCastStarter` is a separate action. The M0 gate needs to test the actual handoff to see which current suggestions can be saved as-is and which still need prerequisites. Existing match intents describe booking style. The story-specific intent from M2 has yet to be added.
 
 ## Migrations added
 
@@ -53,6 +54,7 @@ The current `storyBlueprintAngleStarter` fills scene and purpose only. `programm
 | Date | Head | Typecheck | Unit | Postgres | Browser | Notes |
 |---|---|---|---|---|---|---|
 | 2026-12-21 | `3d3fd8cd` | Passed | 98 passed | Pending | Pending | Existing targeted catalogue, Booking Room, scoring, finale, blueprint and AI tests. |
+| 2026-12-21 | Angle catalogue checkpoint | Passed | 116 passed | Pending | Pending | Includes 18 new catalogue tests. Hosted verification is tracked on PR #216. |
 
 ## Open questions for the owner or Claude
 
