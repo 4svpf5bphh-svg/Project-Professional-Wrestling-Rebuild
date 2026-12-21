@@ -144,7 +144,7 @@ The catalogue tests cover the 17 existing angle kinds and their scene options, a
 - [x] Return (complete), mystery attacker + reveal (complete), respect/refused handshake (complete), authority match (complete), number one contender (complete), go-home face-off (complete).
 - [x] Loser leaves town, career on the line, mask/hair stakes.
 - [x] Blueprint branching.
-- [ ] New blueprints using the new beats.
+- [x] New blueprints using the new beats.
 
 ### M4 — Wrestler stakes and load (R13)
 - [ ] Feud load guidance and crowded-card penalty.

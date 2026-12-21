@@ -37,7 +37,7 @@ import {weeklyDisplaySummary,weeklyHotTagThread,weeklyShowMomentSlot} from "../s
 import {reviewCompletedEntry} from "../src/domain/show-broadcast-review.js";
 import {replayVerifiedMatchFinish} from "../src/domain/show-finish-replay.js";
 import {contradictsNoWinner,describeMatchFinish,supportsNoWinnerFinish} from "../src/domain/show-match-story.js";
-import {STORY_BLUEPRINTS} from "../src/domain/story-blueprints.js";
+import {matchesBlueprintBeat,STORY_BLUEPRINTS} from "../src/domain/story-blueprints.js";
 import {adaptBookedSinglesMatch,adaptBookedTagReadiness,adaptBookedMultiIndividualReadiness}
  from "../src/simulation/booked-match-adapter.js";
 import {isBookableMatchFinish,NO_WINNER_MATCH_FINISHES} from "../src/simulation/legacy/match-finishes.js";
@@ -1067,7 +1067,19 @@ for(const blueprint of STORY_BLUEPRINTS){
     const booking=startBlueprintBeatBooking("blueprint-bout",
      {blueprintId:blueprint.id,beatId:beat.id},blueprintStory);
     assert.ok(booking?.type==="MATCH");
-    const match=buildBookedMatch(booking.match);
+    const draft=booking.match;
+    assert.equal(draft.matchStakes,undefined);
+    assert.equal(draft.contenderStakes,undefined);
+    if(beat.stakes==="CONTENDER")draft.contenderStakes={championshipId:"world-title",weeks:4};
+    if(beat.stakes==="LOSER_LEAVES_TOWN")draft.matchStakes={kind:beat.stakes};
+    if(beat.stakes==="CAREER_ON_THE_LINE")
+     draft.matchStakes={kind:beat.stakes,atRiskSide:"A",confirmed:true};
+    const match=buildBookedMatch(draft);
+    if(beat.stakes){
+     assert.equal(matchesBlueprintBeat(beat,{kind:"MATCH",matchIntent:match.intent}),false);
+     assert.equal(matchesBlueprintBeat(beat,{kind:"MATCH",matchIntent:match.intent,
+      matchStakes:match.contenderStakes?"CONTENDER":match.matchStakes?.kind}),true);
+    }
     assert.equal(match.intent,beat.intent);
     assert.deepEqual(normalizeBookableMatch(match),match);
     assert.deepEqual(buildBookedMatch(restoreEditorMatch("blueprint-bout",match)),match);
@@ -1089,7 +1101,7 @@ for(const blueprint of STORY_BLUEPRINTS){
    const people=(picks:typeof angle.actors)=>picks.map(person=>[person.personId,person.contractId]);
    const picks=(...indices:number[])=>indices.map(i=>[talent[i]!.personId,talent[i]!.contractId]);
    assert.deepEqual(people(angle.actors),beat.kind==="RESCUE"?picks(2,0):picks(0));
-   assert.deepEqual(people(angle.targets),beat.kind==="RESCUE"?picks(1):rules.minTargets?picks(2):[]);
+   assert.deepEqual(people(angle.targets),beat.kind==="RESCUE"?picks(1):rules.minTargets||beat.purpose==="RESPECT_HANDSHAKE"?picks(2):[]);
    const faction=beat.kind==="STABLE_EXIT"||beat.kind==="STABLE_INVITATION"||beat.kind==="STABLE_RECONCILIATION";
    assert.equal(angleCastStageReadiness(angle).complete,!faction);
    if(faction){
@@ -1103,6 +1115,10 @@ for(const blueprint of STORY_BLUEPRINTS){
      assert.equal(angleCastingReadiness(angle).label,"CHOOSE REACTION");
      angle.stableDecision="ACCEPTED";
     }
+   }
+   if(beat.purpose==="RESPECT_HANDSHAKE"||beat.purpose==="REFUSED_HANDSHAKE"){
+    assert.equal(angleCastingReadiness(angle).label,"CHOOSE THE BOUT");
+    angle.sourceMatchSlotId="earlier-bout";
    }
    const payload=assertBookableAngle(angle,`${blueprint.id}/${beat.id}`);
    assertPublicAngle(payload,`${blueprint.id}/${beat.id}`);

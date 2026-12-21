@@ -1,3 +1,7 @@
+## MPR14 M3.9 story Blueprints
+
+The Return, Mystery Attacker, Number One Contender, Loser Leaves Town, Last Stand and Respect Earned now appear in the Rivalry Desk and Booking Room. The signed fixture saves and reopens all 105 beats. See the [MPR14 handover](multiplayer-start/MPR14-HANDOVER.md#test-results).
+
 ## MPR14 promo catalogue and unmasking corrections
 
 The legacy angle catalogue now covers both new promo purposes. A Mask vs Mask loss records the permanent unmasking while preserving the wrestler’s gimmick and portable persona. The signed test verifies both records for a masked monster and rejects rebooking them in Mask vs Mask.

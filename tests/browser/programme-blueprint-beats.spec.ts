@@ -24,11 +24,22 @@ for(const scenario of [
   purpose:"MYSTERY_ATTACK",actors:["joe"],targets:["riddle"],choosePurpose:true},
  {width:390,blueprint:"POWER_STRUGGLE",beat:"Force a confrontation",kind:"CONFRONTATION",
   purpose:"AUTHORITY_MAKES_MATCH",actors:["joe"],targets:["riddle"],choosePurpose:true},
- {...interview,width:390,beat:"Put them under pressure",matchIntent:"STORY",contender:true},
- {...interview,width:390,beat:"Put them under pressure",matchIntent:"STORY",higherStakes:"CAREER_ON_THE_LINE"},
+ {width:390,blueprint:"THE_RETURN",beat:"Bring them back",kind:"INTERRUPTION",
+  purpose:"SURPRISE_RETURN",actors:["joe"],targets:["riddle"]},
+ {width:390,blueprint:"MYSTERY_ATTACKER",beat:"Stage the mystery attack",kind:"ATTACK",
+  purpose:"MYSTERY_ATTACK",actors:["joe"],targets:["riddle"]},
+ {width:390,blueprint:"MYSTERY_ATTACKER",beat:"Reveal the attacker",kind:"CONFRONTATION",
+  purpose:"REVEAL_ATTACKER",actors:["joe"],targets:["riddle"]},
+ {width:390,blueprint:"CONTENDER_SERIES",beat:"Make the eliminator official",kind:"CONFRONTATION",
+  purpose:"AUTHORITY_MAKES_MATCH",actors:["joe"],targets:["riddle"]},
+ {width:390,blueprint:"CONTENDER_SERIES",beat:"Wrestle for the title shot",matchIntent:"COMPETITIVE",contender:true},
+ {width:390,blueprint:"LAST_STAND",beat:"Book the career match",matchIntent:"EPIC",higherStakes:"CAREER_ON_THE_LINE"},
+ {width:390,blueprint:"LOSER_LEAVES_TOWN",beat:"Send the loser packing",matchIntent:"EPIC",higherStakes:"LOSER_LEAVES_TOWN"},
+ {width:390,blueprint:"RESPECT_EARNED",beat:"Shake hands after the bell",kind:"CELEBRATION",
+  purpose:"RESPECT_HANDSHAKE",actors:["joe"],targets:["riddle"],prefilledHandshake:true},
 ]){
  const {width}=scenario;
- test(`${scenario.beat}${"contender" in scenario?" (No. 1 contender)":"higherStakes" in scenario?" (Career on the Line)":""} opens an editable prefilled booking at ${width}px via ${"browse" in scenario?"the Blueprint picker":"the Rivalry Desk"}`,async({page})=>{
+ test(`${scenario.beat}${"contender" in scenario?" (No. 1 contender)":"higherStakes" in scenario?` (${scenario.higherStakes})`:""} opens an editable prefilled booking at ${width}px via ${"browse" in scenario?"the Blueprint picker":"the Rivalry Desk"}`,async({page})=>{
   await page.setViewportSize({width,height:844});
   const matchIntent="matchIntent" in scenario?scenario.matchIntent:null;
   const session={worldId:"world",playerId:"booker",csrfToken:"csrf",
@@ -120,7 +131,7 @@ for(const scenario of [
     expect(saved.actorIds).toEqual(scenario.actors);
     expect(saved.targetIds).toEqual(scenario.targets);
     expect(saved.scene).toMatchObject({purpose:scenario.purpose});
-    if("handshake" in scenario)expect(saved.sourceMatchSlotId).toBe("bout");
+    if("handshake" in scenario||"prefilledHandshake" in scenario)expect(saved.sourceMatchSlotId).toBe("bout");
     expect(saved.creativeBeat).toMatchObject({kind:scenario.kind});
     if(scenario.kind==="STABLE_INVITATION")
      expect(saved).toMatchObject({stableId:"night-shift",stableDecision:"ACCEPTED"});
@@ -149,7 +160,7 @@ for(const scenario of [
    await expect(matchDialog.getByText("Samoa Joe",{exact:true}).first()).toBeVisible();
    await expect(matchDialog.getByText("Matt Riddle",{exact:true}).first()).toBeVisible();
    await matchDialog.getByRole("button",{name:"Next · Creative"}).click();
-   await expect(matchDialog.locator(".ppw-guide-direction-tile[aria-pressed=true]")).toHaveText(/story/i);
+   await expect(matchDialog.locator(".ppw-guide-direction-tile[aria-pressed=true]")).toHaveText(new RegExp(matchIntent.toLowerCase(),"i"));
    await matchDialog.getByRole("button",{name:/Rivalry direction/}).click();
    await page.getByRole("button",{name:"Keep it going",exact:true}).click();
    if("contender" in scenario){
@@ -158,8 +169,10 @@ for(const scenario of [
    }
    if("higherStakes" in scenario){
     await matchDialog.getByRole("button",{name:/Special stakes/}).click();
-    await page.getByRole("button",{name:"Career on the Line",exact:true}).click();
-    await matchDialog.getByLabel(/Confirm permanent in-ring retirement risk/).check();
+    await page.getByRole("button",{name:scenario.higherStakes==="CAREER_ON_THE_LINE"?
+     "Career on the Line":"Loser Leaves Town",exact:true}).click();
+    if(scenario.higherStakes==="CAREER_ON_THE_LINE")
+     await matchDialog.getByLabel(/Confirm permanent in-ring retirement risk/).check();
    }
    await matchDialog.locator(".ppw-winner-picker").getByRole("button",{name:/Samoa Joe/}).click();
    await matchDialog.getByRole("button",{name:"Next · Psychology"}).click();
@@ -169,7 +182,8 @@ for(const scenario of [
    expect(saved).not.toBeNull();
    if("higherStakes" in scenario)
     expect((saved as {matchStakes?:unknown}|null)?.matchStakes).toEqual({
-     kind:"CAREER_ON_THE_LINE",atRiskSide:"BOTH",confirmed:true});
+     kind:scenario.higherStakes,
+     ...(scenario.higherStakes==="CAREER_ON_THE_LINE"?{atRiskSide:"BOTH",confirmed:true}:{})});
    expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth))
     .toBeLessThanOrEqual(1);
    return;

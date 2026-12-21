@@ -89,6 +89,8 @@ test("AI-started blueprints reach contracted booking, linked-slot validation and
  assert.deepEqual([...stories.keys()].sort(),[...AI_PROGRAMME_BLUEPRINTS].sort());
  assertComplement(STORY_BLUEPRINTS.map(blueprint=>blueprint.id),new Set(stories.keys()),[
   "REDEMPTION","LOSING_STREAK","SLOW_BURN_VILLAIN","CORRUPTED_CHAMPION","DESCENT","VENDETTA","POWER_STRUGGLE",
+  // These arcs require authority, private casting, a cleared absence, match stakes or a source bout.
+  "THE_RETURN","MYSTERY_ATTACKER","CONTENDER_SERIES","LOSER_LEAVES_TOWN","LAST_STAND","RESPECT_EARNED",
  ]);
  const kinds=new Set<string>(),video=new Set<string>(),payoffs=new Set<string>();
  const bookedBlueprintBeats=new Set<string>();

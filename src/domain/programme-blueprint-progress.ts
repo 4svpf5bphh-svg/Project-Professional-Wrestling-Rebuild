@@ -9,7 +9,7 @@ export interface BlueprintCertifiedEvidence{
 }
 export interface BlueprintBookedEvidence{
  showId:string;slotId:string;kind:string;segmentKind:string|null;
- scenePurpose?:string|null;matchIntent?:string|null;payoff?:ProgrammePayoff|null;
+ scenePurpose?:string|null;matchIntent?:string|null;matchStakes?:string|null;payoff?:ProgrammePayoff|null;
  year:number;week:number;showName:string;status:"DRAFT"|"SUBMITTED";
 }
 export interface BlueprintBeatProgress{

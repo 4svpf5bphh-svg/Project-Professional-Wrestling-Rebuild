@@ -32,7 +32,7 @@ export function eligibleProgrammePayoffs(kind:FinaleSlotKind,payload:unknown):re
   const available:ProgrammePayoff[]=["DECISIVE_MATCH"];
   if(typeof data.championshipId==="string"&&data.championshipId.trim())
    available.push("TITLE_SHOWDOWN");
-  if(typeof data.stipulation==="string"&&data.stipulation.trim()&&
+  if(data.matchStakes||typeof data.stipulation==="string"&&data.stipulation.trim()&&
     data.stipulation!=="STANDARD")available.push("STIPULATION_SHOWDOWN");
   return available;
  }

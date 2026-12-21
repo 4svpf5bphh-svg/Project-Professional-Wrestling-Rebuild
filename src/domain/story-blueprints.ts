@@ -5,6 +5,7 @@
 import type {SegmentKind} from "../simulation/legacy/show-segments.js";
 import type {MatchIntent} from "../simulation/legacy/types.js";
 import type {ProgrammePayoff} from "./programme-finales.js";
+import type {MatchStakesKind} from "./match-stakes.js";
 import type {AngleScene} from "./angle-scene.js";
 
 export type BlueprintFamily="RISE"|"FALL"|"RELATIONSHIPS"|"CONFLICT";
@@ -18,7 +19,7 @@ export interface BlueprintSegmentBeat extends BlueprintBeatCopy {
  type:"SEGMENT";kind:SegmentKind;purpose:AngleScene["purpose"];
 }
 export interface BlueprintMatchBeat extends BlueprintBeatCopy {
- type:"MATCH";intent:MatchIntent;
+ type:"MATCH";intent:MatchIntent;stakes?:MatchStakesKind|"CONTENDER";
 }
 export type StoryBlueprintBeat=BlueprintSegmentBeat|BlueprintMatchBeat;
 export interface StoryBlueprint {
@@ -33,14 +34,16 @@ const beat=(act:BlueprintAct,id:string,title:string,aiGuardrail:string,
  alternatives?:BlueprintSegmentBeat["alternatives"]):BlueprintSegmentBeat=>
  ({type:"SEGMENT",act,id,title,aiGuardrail,kind,purpose,pitch,...(alternatives?{alternatives}:{})});
 const match=(act:"BUILD"|"PAYOFF",id:string,title:string,aiGuardrail:string,
- intent:MatchIntent,pitch:string,alternatives?:BlueprintMatchBeat["alternatives"]):BlueprintMatchBeat=>
- ({type:"MATCH",act,id,title,aiGuardrail,intent,pitch,...(alternatives?{alternatives}:{})});
+ intent:MatchIntent,pitch:string,alternatives?:BlueprintMatchBeat["alternatives"],
+ stakes?:BlueprintMatchBeat["stakes"]):BlueprintMatchBeat=>
+ ({type:"MATCH",act,id,title,aiGuardrail,intent,pitch,...(alternatives?{alternatives}:{}),...(stakes?{stakes}:{})});
 export const blueprintSegmentOptions=(beat:StoryBlueprintBeat)=>[
  ...(beat.type==="SEGMENT"?[{kind:beat.kind,purpose:beat.purpose}]:[]),...(beat.alternatives??[]),
 ];
 export function matchesBlueprintBeat(beat:StoryBlueprintBeat,
- slot:{kind:string;segmentKind?:string|null;scenePurpose?:string|null;matchIntent?:string|null}):boolean{
- if(slot.kind==="MATCH")return beat.type==="MATCH"&&beat.intent===slot.matchIntent;
+ slot:{kind:string;segmentKind?:string|null;scenePurpose?:string|null;matchIntent?:string|null;matchStakes?:string|null}):boolean{
+ if(slot.kind==="MATCH")return beat.type==="MATCH"&&beat.intent===slot.matchIntent&&
+  (!beat.stakes||beat.stakes===slot.matchStakes);
  return slot.kind==="SEGMENT"&&blueprintSegmentOptions(beat).some(option=>
   option.kind===slot.segmentKind&&option.purpose===slot.scenePurpose);
 }
@@ -180,7 +183,50 @@ export const STORY_BLUEPRINTS=[
    beat("BUILD","interrupt","Undermine a rival","Make the disruption happen on screen.","INTERRUPTION","ASSERT_DOMINANCE","Have a rival interrupt while the wrestler is making their claim."),
    match("BUILD","wrestle-for-control","Take the power struggle into the ring","A win does not confer management authority.","STORY","Put both sides in a match and make them work for the spotlight."),
    beat("TWIST","face","Force a confrontation","Arrange the public conflict.","CONFRONTATION","BUILD_RIVALRY","Bring the rivals together so the contest for influence plays out in public."),
-   match("PAYOFF","take-the-spotlight","Settle who takes the spotlight","A win does not change actual promotion ownership.","EPIC","Book the match that settles which rival gets to stand tall.")]}
+   match("PAYOFF","take-the-spotlight","Settle who takes the spotlight","A win does not change actual promotion ownership.","EPIC","Book the match that settles which rival gets to stand tall.")]},
+ {id:"THE_RETURN",family:"RISE",name:"The Return",description:"Bring an absent wrestler back to a rivalry that carried on without them.",
+  motivation:"Reclaim their place",desiredFeeling:"Surprise and anticipation",recommendedWeeks:[4,6],
+  recommendedFinales:["DECISIVE_MATCH"],beats:[
+   beat("SETUP","back-on-tv","Bring them back","Use a cleared wrestler with a certified absence.","INTERRUPTION","SURPRISE_RETURN","Have the returning wrestler interrupt the person who took their spot."),
+   beat("BUILD","back-in-the-ring","Let them find their feet","Respect current clearance and contract availability.","CONFRONTATION","BUILD_RIVALRY","Let both wrestlers say what changed during the time away."),
+   match("BUILD","first-test","Book the first test back","The first bout does not settle the rivalry.","PROTECTIVE","Give the returning wrestler a test before the deciding match."),
+   match("PAYOFF","reclaim-the-spot","Wrestle for their place","The manager authors the winner.","EPIC","Book the match that decides whether the returning wrestler gets their spot back.")]},
+ {id:"MYSTERY_ATTACKER",family:"CONFLICT",name:"Mystery Attacker",description:"Hide the identity of an attacker until the rivalry is ready for the reveal.",
+  motivation:"Uncover who attacked",desiredFeeling:"Suspicion and surprise",recommendedWeeks:[4,8],
+  recommendedFinales:["DECISIVE_MATCH"],beats:[
+   beat("SETUP","unseen-attack","Stage the mystery attack","Record the real attacker privately.","ATTACK","MYSTERY_ATTACK","Cast the attacker privately and leave the audience guessing."),
+   beat("BUILD","look-for-answers","Ask who was behind it","Do not let the search confirm an identity.","INTERVIEW","REVEAL_MOTIVATION","Give the victim time to ask who was behind the attack."),
+   match("BUILD","fight-through-doubt","Keep the pressure on","Public copy must not connect the attacker to the earlier incident.","STORY","Keep the rivalry moving while the attack is still unsolved."),
+   beat("TWIST","name-the-attacker","Reveal the attacker","Reveal the recorded attacker from the open mystery.","CONFRONTATION","REVEAL_ATTACKER","Cast the same wrestler who made the mystery attack and reveal them face to face."),
+   match("PAYOFF","answer-the-ambush","Answer the ambush in the ring","Use only the manager’s chosen outcome.","EPIC","Let the victim finally face their attacker with everyone watching.")]},
+ {id:"CONTENDER_SERIES",family:"RISE",name:"Number One Contender",description:"Turn a rivalry into a route to a championship match.",
+  motivation:"Earn a championship shot",desiredFeeling:"Competitive tension",recommendedWeeks:[4,8],
+  recommendedFinales:["TITLE_SHOWDOWN","DECISIVE_MATCH"],beats:[
+   beat("SETUP","call-for-a-shot","Call for a title shot","The challenge grants no title commitment.","CHALLENGE","TARGET_CHAMPIONSHIP","Have a wrestler explain why their next win should earn a title shot."),
+   beat("BUILD","make-the-eliminator","Make the eliminator official","Book the ruling before the relevant match on the same card.","CONFRONTATION","AUTHORITY_MAKES_MATCH","Have management announce the eliminator, then place it later on this card."),
+   match("BUILD","earn-the-shot","Wrestle for the title shot","Use an eligible reigning champion and select contender stakes explicitly.","COMPETITIVE","Choose No. 1 contender stakes and the championship your winner will pursue.",undefined,"CONTENDER"),
+   match("PAYOFF","take-the-shot","Deliver the deciding match","Only an eligible title defence can fulfil the actual commitment.","EPIC","Book the title match when the champion is part of this rivalry, or settle the two contenders’ rivalry with a final match.")]},
+ {id:"LOSER_LEAVES_TOWN",family:"CONFLICT",name:"Loser Leaves Town",description:"Make the rivalry cost the loser their place on the promotion’s shows.",
+  motivation:"Force the rival to leave",desiredFeeling:"Dread and anticipation",recommendedWeeks:[6,10],
+  recommendedFinales:["DECISIVE_MATCH","STIPULATION_SHOWDOWN"],beats:[
+   beat("SETUP","demand-an-exit","Demand that someone leaves","A spoken demand does not exile either wrestler.","PROMO","MAKE_STATEMENT","Let one rival say why they want the other gone."),
+   beat("BUILD","make-the-stakes-official","Make the stakes official","Place the ruling before the match it refers to.","CONFRONTATION","AUTHORITY_MAKES_MATCH","Have management announce the stakes and put the bout later on that card."),
+   match("BUILD","fight-for-their-place","Fight for their place","Use an ordinary bout while both rivals are available.","STORY","Let the rivals test each other before the match that sends someone away."),
+   match("PAYOFF","send-them-packing","Send the loser packing","Require eligible exclusive singles wrestlers and an authored stipulation.","EPIC","Choose Loser Leaves Town under Special stakes. Keep The Return in mind for a later rivalry.",undefined,"LOSER_LEAVES_TOWN")]},
+ {id:"LAST_STAND",family:"FALL",name:"Last Stand",description:"A veteran puts their career on the line for one last chance to settle the rivalry.",
+  motivation:"Prove they can still compete",desiredFeeling:"Respect and apprehension",recommendedWeeks:[6,10],
+  recommendedFinales:["DECISIVE_MATCH","STIPULATION_SHOWDOWN"],beats:[
+   beat("SETUP","explain-the-risk","Explain why it matters","The veteran’s interview does not commit them to retirement.","INTERVIEW","REVEAL_MOTIVATION","Ask the veteran why this match matters enough to risk their career."),
+   match("BUILD","test-the-veteran","Give the veteran a test","This bout does not carry retirement stakes.","PROTECTIVE","Give the veteran a match that shows what they still have left."),
+   beat("BUILD","make-the-last-stand","Make the last stand official","Use the real management announcement and a later match on this card.","CONFRONTATION","AUTHORITY_MAKES_MATCH","Have management confirm the final match ahead of the bout."),
+   match("PAYOFF","career-match","Book the career match","Require an eligible veteran and explicit retirement confirmation.","EPIC","Choose Career on the Line under Special stakes, select the veteran and confirm the risk.",undefined,"CAREER_ON_THE_LINE")]},
+ {id:"RESPECT_EARNED",family:"RELATIONSHIPS",name:"Respect Earned",description:"Two rivals earn the respect they could not get by asking.",
+  motivation:"Earn the rival’s respect",desiredFeeling:"Tension followed by respect",recommendedWeeks:[4,6],
+  recommendedFinales:["FINAL_CHAPTER"],beats:[
+   beat("SETUP","ask-for-respect","Demand respect","The speech does not establish a relationship.","PROMO","DEMAND_RESPECT","Let one wrestler say why their rival should take them seriously."),
+   match("BUILD","test-each-other","Test each other in the ring","Book a match with both rivals.","TECHNICAL","Give them a match that makes each rival work for an opening."),
+   beat("BUILD","refuse-the-handshake","Refuse the handshake","Link the refusal to a real earlier match between the rivals.","CONFRONTATION","REFUSED_HANDSHAKE","After the bout, offer a handshake and have the rival turn it down."),
+   beat("PAYOFF","shake-on-it","Shake hands after the bell","Use the actual opponents from a later booked bout.","CELEBRATION","RESPECT_HANDSHAKE","Book a rematch, then let its opponents shake hands afterwards to end the rivalry.")]}
 ] as const satisfies readonly StoryBlueprint[];
 export function storyBlueprint(id:string):StoryBlueprint|undefined{
  return STORY_BLUEPRINTS.find(p=>p.id===id);
@@ -197,6 +243,8 @@ const PUBLIC_BLUEPRINT_NAMES:Readonly<Record<typeof STORY_BLUEPRINTS[number]["id
  DESCENT:"A growing fixation",BETRAYAL:"Tag-team tension",UNEASY_ALLIANCE:"Uneasy alliance",
  MENTOR:"Mentor and protégé",FACTION_CIVIL_WAR:"Faction tensions",VENDETTA:"A personal grievance",
  RESPECT:"A test of respect",GENERATIONS:"Generational clash",POWER_STRUGGLE:"A fight for influence",
+ THE_RETURN:"Back on the card",MYSTERY_ATTACKER:"An unsolved attack",CONTENDER_SERIES:"Race for a title shot",
+ LOSER_LEAVES_TOWN:"Fighting to stay",LAST_STAND:"A veteran’s last stand",RESPECT_EARNED:"Earning respect",
 };
 export function publicStoryBlueprintName(id:string):string|undefined{
  const blueprint=STORY_BLUEPRINTS.find(candidate=>candidate.id===id);

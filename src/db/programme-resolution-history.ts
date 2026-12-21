@@ -137,12 +137,16 @@ export async function settleCompletedProgrammeHistory(
  });
  const stageCandidates=included.flatMap(link=>{
   const blueprint=link.blueprint_id?storyBlueprint(link.blueprint_id):undefined;
-  const payload=bySlot.get(link.slot_id) as {kind?:string;scene?:{purpose?:string};intent?:string};
+  const payload=bySlot.get(link.slot_id) as {kind?:string;scene?:{purpose?:string};intent?:string;matchStakes?:{kind:string};contenderStakes?:unknown};
   const record=records.find(row=>row.programme_id===link.programme_id&&row.slot_id===link.slot_id)!;
   if(!blueprint)return [];
+  const scene=link.kind==="SEGMENT"?receipt.segments.find(segment=>segment.slotId===link.slot_id):undefined;
+  if(payload.scene?.purpose==="SURPRISE_RETURN"&&!scene?.certifiedReturn||
+     payload.scene?.purpose==="REVEAL_ATTACKER"&&!scene?.certifiedReveal)return [];
   const matches=blueprint.beats.filter(beat=>matchesBlueprintBeat(beat,{
    kind:link.kind,segmentKind:payload.kind,scenePurpose:payload.scene?.purpose,
    matchIntent:payload.intent??"COMPETITIVE",
+   matchStakes:payload.contenderStakes?"CONTENDER":payload.matchStakes?.kind,
   }));
   const receiptKind=link.kind==="MATCH"?"MATCH":"SEGMENT";
   const isPayoff=link.finale_payoff!==null&&blueprint.recommendedFinales.includes(link.finale_payoff)&&
@@ -162,7 +166,7 @@ export async function settleCompletedProgrammeHistory(
   const awarded=await tx.query<{programme_id:string;slot_id:string;reward_impact:number}>(`
    WITH specs AS (
     SELECT * FROM jsonb_to_recordset($6::jsonb) AS spec(
-     blueprint_id text,beat_id text,act text,rank integer,options jsonb,match_intent text)
+     blueprint_id text,beat_id text,act text,rank integer,options jsonb,match_intent text,match_stakes text)
    ), candidates AS (
     SELECT DISTINCT ON (candidate.programme_id,candidate.beat_id) candidate.*,spec.act,spec.rank
     FROM jsonb_to_recordset($5::jsonb) AS candidate(

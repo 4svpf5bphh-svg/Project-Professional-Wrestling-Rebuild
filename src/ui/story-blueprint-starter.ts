@@ -1,6 +1,6 @@
 /** One selected Story Blueprint beat becomes an ordinary editable booking. The selection alone never books cast, result, relationship or fee.
  * The saved scene.purpose & validated creativeBeat carry the authored intent. */
-import {anglePurposesFor,initialAngleScene,isAngleScene}
+import {anglePurposesFor,initialAngleScene,isAngleScene,isHandshakePurpose}
  from "../domain/angle-scene.js";
 import {isSegmentCreativeBeat}
  from "../domain/segment-creative-beats.js";
@@ -40,7 +40,8 @@ export function startBlueprintBeatBooking(slotId:string,
  const beat=blueprint?.beats.find(candidate=>candidate.id===reference.beatId);
  if(!blueprint||!beat||!slotId||slotId.length>200)return null;
  if(beat.type==="MATCH")return {type:"MATCH" as const,blueprint,
-  match:storyBlueprintMatchStarter(slotId,beat,story,occupied)};
+  match:storyBlueprintMatchStarter(slotId,beat,story,occupied),
+  stakesPitch:beat.stakes?beat.pitch:null};
  let angle=storyBlueprintAngleStarter(slotId,beat,story?.programmeId);
  const cast=story?.cast??[];
  if(new Set(cast.map(person=>person.personId)).size!==cast.length)
@@ -52,7 +53,7 @@ export function startBlueprintBeatBooking(slotId:string,
  const rivalry=(story?.programmeFormat??"RIVALRY")==="RIVALRY";
  const rules=SEGMENT_BOOKING_RULES[angle.kind];
  let actors=a.slice(0,rules.minActors);
- let targets=(rivalry?b:a.slice(actors.length)).slice(0,rules.minTargets);
+ let targets=(rivalry?b:a.slice(actors.length)).slice(0,isHandshakePurpose(beat.purpose)?1:rules.minTargets);
  if(angle.kind==="RESCUE"){
   // The authoring model stores attacker first, rescuer second. A singles
   // rivalry can supply an attacker and victim, but has no signed rescuer.
@@ -76,13 +77,16 @@ function storyBlueprintMatchStarter(slotId:string,beat:BlueprintMatchBeat,
    .sort((a,b)=>a.name.localeCompare(b.name)||a.personId.localeCompare(b.personId));
   if(!story.programmeFormat||story.programmeFormat==="RIVALRY"){
    const prefilled=programmeMatchStarter(story,slotId,occupied);
-   if(prefilled.ok)match=prefilled.value;
+   if(prefilled.ok&&(!beat.stakes||prefilled.value.format==="SINGLES"))match=prefilled.value;
    else{
     const a=people.find(p=>p.side==="A");
     const b=people.find(p=>p.side==="B"&&p.personId!==a?.personId);
-    if(a&&b)match=assignPerformer(assignPerformer(match,0,0,
-     {personId:a.personId,contractId:a.contractId!}),1,0,
-     {personId:b.personId,contractId:b.contractId!});
+    if(a&&b){
+     match=assignPerformer(assignPerformer(match,0,0,
+      {personId:a.personId,contractId:a.contractId!}),1,0,
+      {personId:b.personId,contractId:b.contractId!});
+     if(beat.stakes)match.programmeId=story.programmeId;
+    }
    }
   }else{
    const lead=people.find(p=>p.side==="A");

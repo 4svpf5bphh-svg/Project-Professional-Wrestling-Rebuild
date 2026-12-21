@@ -19,7 +19,7 @@ import {eligibleProgrammePayoffs,PROGRAMME_PAYOFFS,type ProgrammePayoff}
 import {parseProgrammeCreativeIntent,type ProgrammeCreativeIntent}
  from "../domain/programme-creative-intent.js";
 import {STORY_BLUEPRINTS,storyBlueprint} from "../domain/story-blueprints.js";
-import {blueprintBeatSpecs,blueprintSlotMatchesSql} from "./programme-blueprint-sql.js";
+import {blueprintBeatSpecs,blueprintMatchStakesSql,blueprintSlotMatchesSql} from "./programme-blueprint-sql.js";
 import {factionWarTensionWeeks} from "../domain/faction-development.js";
 import {recentFactionEvidenceSql} from "./faction-development.js";
 import {readProgrammeBlueprintProgress}
@@ -230,7 +230,7 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
    turn_alignment:string|null;stable_decision:string|null;story_continued:boolean;go_home_faceoff:boolean;
    certified_return?:boolean;certified_reveal?:boolean};
   type Planned={programme_id:string;draft_id:string;slot_id:string;kind:"MATCH"|"SEGMENT";
-   segment_kind:string|null;scene_purpose:string|null;match_intent:string|null;
+   segment_kind:string|null;scene_purpose:string|null;match_intent:string|null;match_stakes:string|null;
    title_match:boolean;stipulation_match:boolean;story_intent:string|null;
    year:number;week:number;show_name:string|null;status:"DRAFT"|"SUBMITTED";
    booking_class:"REGULAR"|"PREMIUM"};
@@ -293,11 +293,12 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
    "CASE WHEN a.kind='SEGMENT' THEN s.payload->>'kind' ELSE NULL END AS segment_kind,",
    "CASE WHEN a.kind='SEGMENT' THEN s.payload->'scene'->>'purpose' ELSE NULL END AS scene_purpose,",
    "CASE WHEN a.kind='MATCH' THEN COALESCE(s.payload->>'intent','COMPETITIVE') END AS match_intent,",
+   blueprintMatchStakesSql("s.payload")+" AS match_stakes,",
    "CASE WHEN a.kind='MATCH' THEN s.payload->>'storyIntent' END AS story_intent,",
    "CASE WHEN a.kind='MATCH' THEN",
    "NULLIF(s.payload->>'championshipId','') IS NOT NULL ELSE false END AS title_match,",
    "CASE WHEN a.kind='MATCH' THEN",
-   "COALESCE(s.payload->>'stipulation','STANDARD')<>'STANDARD'",
+   "(COALESCE(s.payload->>'stipulation','STANDARD')<>'STANDARD' OR s.payload ? 'matchStakes')",
    "ELSE false END AS stipulation_match,",
    "d.show_name,d.status,d.booking_class FROM ppw_programme_match_activities a",
    "JOIN ppw_booking_drafts d ON d.world_id=a.world_id",
@@ -323,7 +324,7 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
    "SELECT p.programme_id,spec.beat_id,seen.week_index,seen.crowd_response",
    "FROM ppw_programmes p",
    "JOIN LATERAL jsonb_to_recordset($5::jsonb) AS spec(",
-   "blueprint_id text,beat_id text,options jsonb,match_intent text,payoffs text[])",
+   "blueprint_id text,beat_id text,options jsonb,match_intent text,match_stakes text,payoffs text[])",
    "ON p.creative_intent->>'blueprintId'=spec.blueprint_id",
    "JOIN LATERAL (",
    "SELECT a.week_index,a.crowd_response",
@@ -388,7 +389,7 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
       planned.filter(x=>x.programme_id===p.programme_id).map(x=>({
        showId:x.draft_id,slotId:x.slot_id,
        kind:x.kind,segmentKind:x.segment_kind,scenePurpose:x.scene_purpose,
-       matchIntent:x.match_intent,payoff:f?.resolved_week_index===null&&f.show_id===x.draft_id&&f.slot_id===x.slot_id?f.payoff:null,
+       matchIntent:x.match_intent,matchStakes:x.match_stakes,payoff:f?.resolved_week_index===null&&f.show_id===x.draft_id&&f.slot_id===x.slot_id?f.payoff:null,
        year:x.year,week:x.week,showName:x.show_name??"Scheduled show",
        status:x.status
       }))):null;
@@ -530,7 +531,7 @@ export async function saveProgrammeCreativeIntent(pool:TransactionPool,
     const currentWeek=(auth.year-1)*52+auth.week-1;
     const [evidence]=await tx.query<{aired:boolean;built:boolean}>(`
      SELECT count(*)>0 AS aired,coalesce(bool_or(EXISTS(
-      SELECT 1 FROM jsonb_to_recordset($5::jsonb) AS spec(options jsonb,match_intent text)
+      SELECT 1 FROM jsonb_to_recordset($5::jsonb) AS spec(options jsonb,match_intent text,match_stakes text)
       WHERE ${blueprintSlotMatchesSql}
      )),false) AS built
      FROM ppw_programme_resolved_activities a

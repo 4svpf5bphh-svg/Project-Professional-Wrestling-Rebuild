@@ -277,6 +277,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
  let nextOutlineSlot:number|null=null;
  const slotBookingSteps=new Map<string,"SETUP"|"CAST"|"OUTCOME"|"REVIEW">();
  const guidedPickerSlots=new Set<string>();
+ const blueprintStakesPitches=new Map<string,string>();
  // Both views edit the same slot. Opening the step-by-step view for a
  // blueprint leaves the presentation of the other slots alone.
  const stepByStep=new Map<string,boolean>();
@@ -473,12 +474,22 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
  }
  function applyBlueprintBooking(slotId:string,
   booking:NonNullable<ReturnType<typeof startBlueprintBeatBooking>>){
+  blueprintStakesPitches.delete(slotId);
   if(booking.type==="MATCH"){
+   if(booking.stakesPitch)blueprintStakesPitches.set(slotId,booking.stakesPitch);
    segments.delete(slotId);
    matches.set(slotId,booking.match);
    guidedPickerSlots.add(slotId);
   }else{
-   segments.set(slotId,booking.angle);
+   const angle=booking.angle;
+   const end=order.indexOf(slotId);
+   const source=isHandshakePurpose(angle.scene?.purpose)&&angle.actors.length&&angle.targets.length?
+    order.slice(0,end<0?order.length:end).reverse().map(id=>matches.get(id)).find(match=>
+     match&&matchCastStageReadiness(match).complete&&match.afterBell!=="HANDSHAKE"&&
+     match.teams.findIndex(team=>team.some(p=>p?.personId===angle.actors[0]!.personId))>=0&&
+     match.teams.some(team=>team.some(p=>p?.personId===angle.targets[0]!.personId)&&
+      !team.some(p=>p?.personId===angle.actors[0]!.personId))):undefined;
+   segments.set(slotId,source?{...angle,sourceMatchSlotId:source.slotId}:angle);
    blueprintFamilies.set(slotId,booking.blueprint.family);
    blueprintChoices.set(slotId,booking.blueprint.id);
   }
@@ -3611,6 +3622,8 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
        }
        const storylineField=take("Rivalry (optional)");
        const detailsBlock=block("Direction & duration",direction,grid(minutesField,storylineField));
+       const blueprintStakesPitch=blueprintStakesPitches.get(m.slotId);
+       if(blueprintStakesPitch)detailsBlock.append(el("p","ppw-booking-hint",blueprintStakesPitch));
        const linkedRivalry=programmeMembers.length<=600&&m.teams.length===2&&matchCastingReadiness(m).complete&&
         inferProgrammeMatchLinks([{slotId,sideA:m.teams[0]!.map(person=>person!.personId),
          sideB:m.teams[1]!.map(person=>person!.personId)}],programmeMembers).length>0;

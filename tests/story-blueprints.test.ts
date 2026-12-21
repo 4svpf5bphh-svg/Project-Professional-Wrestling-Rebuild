@@ -8,13 +8,11 @@ import {ANGLE_TYPES,addSegmentPerson,buildEditorSegment,
  restoreEditorSegment} from "../src/ui/card-segment-model.js";
 import {storyBlueprintAngleStarter} from "../src/ui/story-blueprint-starter.js";
 
-test("sixteen distinct flexible story blueprints reuse the original playable angle vocabulary",()=>{
- assert.equal(STORY_BLUEPRINTS.length,16);
- assert.equal(new Set(STORY_BLUEPRINTS.map(x=>x.id)).size,16);
+test("the 22 story blueprints use playable angles, acts and payoffs",()=>{
+ assert.equal(STORY_BLUEPRINTS.length,22);
+ assert.equal(new Set(STORY_BLUEPRINTS.map(x=>x.id)).size,22);
  const families:BlueprintFamily[]=["RISE","FALL","RELATIONSHIPS","CONFLICT"];
- for(const family of families){
-  assert.equal(storyBlueprintFamily(family).length,4);
- }
+ assert.deepEqual(families.map(family=>storyBlueprintFamily(family).length),[6,5,5,6]);
  const kinds=new Set(ANGLE_TYPES.map(x=>x.value));
  const ids=new Set<string>();
  for(const blueprint of STORY_BLUEPRINTS){
@@ -61,7 +59,7 @@ test("sixteen distinct flexible story blueprints reuse the original playable ang
      "Do not invent an established feud in a generic Story Blueprint video");
   }
  }
- assert.equal(ids.size,80);
+ assert.equal(ids.size,105);
 });
 test("booked blueprint intent uses existing canonical segment payload and Programme link",()=>{
  const beat=storyBlueprint("SLOW_BURN_VILLAIN")!.beats[0]! as BlueprintSegmentBeat;
