@@ -1,4 +1,5 @@
 import {STORY_BLUEPRINTS,matchesBlueprintBeat} from "../domain/story-blueprints.js";
+import {blueprintBeatSpecs,blueprintSlotMatchesSql} from "./programme-blueprint-sql.js";
 import {weekDateRangeSql} from "./week-date-sql.js";
 /** Factual completed programme activities and original rolling signal formula.
  * Resolves with the show's transaction. No per-programme queries; only IDs
@@ -105,39 +106,75 @@ export async function settleCompletedProgrammeHistory(
    crowd_response:result.crowd,impact:Math.round(impact*100)/100};
  });
  const stageCandidates=included.flatMap(link=>{
-  if(link.kind!=="SEGMENT"||!link.blueprint_id)return [];
-  const scene=bySlot.get(link.slot_id) as {kind?:string;scene?:{purpose?:string}}|undefined;
   const blueprint=STORY_BLUEPRINTS.find(item=>item.id===link.blueprint_id);
-  const stage=blueprint?.beats.findIndex(beat=>beat.act!=="PAYOFF"&&matchesBlueprintBeat(beat,{
-   kind:link.kind,segmentKind:scene?.kind,scenePurpose:scene?.scene?.purpose
-  }))??-1;
-  const result=results.get(link.slot_id)!;
-  return blueprint&&stage>=0&&result.crowd>=60?[{
-   programme_id:link.programme_id,slot_id:link.slot_id,blueprint_id:blueprint.id,
-   beat_id:blueprint.beats[stage]!.id,kind:scene?.kind,purpose:scene?.scene?.purpose,impact:3+Math.min(2,stage),position:result.position,
-  }]:[];
- }).sort((a,b)=>a.position-b.position);
+  const payload=bySlot.get(link.slot_id) as {kind?:string;scene?:{purpose?:string};intent?:string};
+  const record=records.find(row=>row.programme_id===link.programme_id&&row.slot_id===link.slot_id)!;
+  const beat=blueprint?.beats.find(beat=>matchesBlueprintBeat(beat,{
+   kind:link.kind,segmentKind:payload.kind,scenePurpose:payload.scene?.purpose,
+   matchIntent:payload.intent??"COMPETITIVE"
+  }));
+  if(!blueprint||!beat)return [];
+  if(beat.act==="PAYOFF"&&(!link.finale_payoff||
+   !blueprint.recommendedFinales.includes(link.finale_payoff)||
+   link.finale_planned_week_index===null||index<link.finale_planned_week_index||
+   !certifiedFinaleDelivered({kind:beat.type,payoff:link.finale_payoff,payload,
+    winnerSide:record.winner_side,angleHappened:beat.type==="SEGMENT",
+    actualFinish:resolvedMatches.get(link.slot_id)?.actualFinish??null})))return [];
+  return [{programme_id:link.programme_id,slot_id:link.slot_id,
+   blueprint_id:blueprint.id,beat_id:beat.id,position:results.get(link.slot_id)!.position}];
+ });
  if(stageCandidates.length){
-  const awarded=await tx.query<{programme_id:string;slot_id:string}>(`
-   INSERT INTO ppw_programme_blueprint_rewards
-    (world_id,promotion_id,programme_id,blueprint_id,beat_id,show_id,slot_id,week_index)
-   SELECT DISTINCT ON (stage.programme_id,stage.blueprint_id,stage.beat_id)
-    $1,$2,stage.programme_id,stage.blueprint_id,stage.beat_id,$3,stage.slot_id,$4
-   FROM jsonb_to_recordset($5::jsonb) AS stage(programme_id text,blueprint_id text,beat_id text,slot_id text,position integer,kind text,purpose text)
-   WHERE NOT EXISTS(
-    SELECT 1 FROM ppw_programme_resolved_activities prior
-    JOIN ppw_card_slots scene ON scene.world_id=prior.world_id AND scene.draft_id=prior.show_id AND scene.slot_id=prior.slot_id
-    WHERE prior.world_id=$1 AND prior.promotion_id=$2 AND prior.programme_id=stage.programme_id
-     AND prior.kind='SEGMENT' AND scene.payload->>'kind'=stage.kind
-     AND scene.payload->'scene'->>'purpose'=stage.purpose
+  const relevant=new Set(stageCandidates.map(candidate=>candidate.blueprint_id));
+  const specs=STORY_BLUEPRINTS.filter(blueprint=>relevant.has(blueprint.id)).flatMap(blueprintBeatSpecs);
+  const awarded=await tx.query<{programme_id:string;slot_id:string;reward_impact:number}>(`
+   WITH specs AS (
+    SELECT * FROM jsonb_to_recordset($6::jsonb) AS spec(
+     blueprint_id text,beat_id text,act text,rank integer,options jsonb,match_intent text)
+   ), candidates AS (
+    SELECT DISTINCT ON (candidate.programme_id,candidate.beat_id) candidate.*,spec.act,spec.rank
+    FROM jsonb_to_recordset($5::jsonb) AS candidate(
+     programme_id text,blueprint_id text,beat_id text,slot_id text,position integer)
+    JOIN specs spec USING(blueprint_id,beat_id)
+    ORDER BY candidate.programme_id,candidate.beat_id,candidate.position
+   ), prior AS (
+    SELECT DISTINCT programme.programme_id,spec.beat_id
+    FROM (SELECT DISTINCT programme_id,blueprint_id FROM candidates) programme
+    JOIN specs spec ON spec.blueprint_id=programme.blueprint_id AND spec.act<>'PAYOFF'
+    JOIN ppw_programme_resolved_activities a ON a.world_id=$1 AND a.promotion_id=$2
+     AND a.programme_id=programme.programme_id AND a.week_index<=$4
+    JOIN ppw_card_slots slot ON slot.world_id=a.world_id AND slot.draft_id=a.show_id
+     AND slot.slot_id=a.slot_id AND slot.kind=a.kind AND ${blueprintSlotMatchesSql}
+   ), earlier AS (
+    SELECT present.programme_id,present.beat_id,prior.beat_id AS completed
+    FROM candidates present JOIN prior ON prior.programme_id=present.programme_id
+    UNION
+    SELECT present.programme_id,present.beat_id,other.beat_id
+    FROM candidates present JOIN candidates other ON other.programme_id=present.programme_id
+     AND other.position<present.position
    )
-   ORDER BY stage.programme_id,stage.blueprint_id,stage.beat_id,stage.position
-   ON CONFLICT DO NOTHING RETURNING programme_id,slot_id
-  `,[input.worldId,input.promotionId,input.showId,index,JSON.stringify(stageCandidates)]);
+   INSERT INTO ppw_programme_blueprint_rewards
+    (world_id,promotion_id,programme_id,blueprint_id,beat_id,show_id,slot_id,week_index,reward_impact)
+   SELECT $1,$2,stage.programme_id,stage.blueprint_id,stage.beat_id,$3,stage.slot_id,$4,
+    CASE WHEN NOT EXISTS (
+     SELECT 1 FROM specs preceding
+     WHERE preceding.blueprint_id=stage.blueprint_id AND preceding.rank<stage.rank
+      AND preceding.act<>'TWIST'
+      AND NOT EXISTS(SELECT 1 FROM earlier e WHERE e.programme_id=stage.programme_id
+       AND e.beat_id=stage.beat_id AND e.completed=preceding.beat_id)
+    ) THEN 8 ELSE 4 END
+   FROM candidates stage
+   WHERE NOT EXISTS(SELECT 1 FROM prior p
+    WHERE p.programme_id=stage.programme_id AND p.beat_id=stage.beat_id)
+   AND (stage.act<>'PAYOFF' OR EXISTS(
+    SELECT 1 FROM earlier e JOIN specs build ON build.blueprint_id=stage.blueprint_id
+     AND build.beat_id=e.completed AND build.act='BUILD'
+    WHERE e.programme_id=stage.programme_id AND e.beat_id=stage.beat_id))
+   ON CONFLICT DO NOTHING RETURNING programme_id,slot_id,reward_impact
+  `,[input.worldId,input.promotionId,input.showId,index,JSON.stringify(stageCandidates),
+   JSON.stringify(specs)]);
   for(const stage of awarded){
    const record=records.find(row=>row.programme_id===stage.programme_id&&row.slot_id===stage.slot_id)!;
-   const bonus=stageCandidates.find(row=>row.programme_id===stage.programme_id&&row.slot_id===stage.slot_id)!.impact;
-   record.impact=Math.min(100,Math.round((record.impact+bonus)*100)/100);
+   record.impact=Math.min(100,Math.round((record.impact+stage.reward_impact)*100)/100);
   }
  }
  const inserted=await tx.query<{slot_id:string}>([

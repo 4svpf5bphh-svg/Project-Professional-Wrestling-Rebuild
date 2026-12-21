@@ -1,3 +1,7 @@
+## MPR14 blueprint beat credit — 21 December 2026
+
+World resolution awards full impact to in-order beats and reduced impact to out-of-order beats. A payoff needs a certified Build beat to earn Blueprint credit. The signed completed-show read projects the award with the existing rivalry context. Migration 0264 retains historical reward rows. See the [MPR14 handover](multiplayer-start/MPR14-HANDOVER.md#test-results).
+
 ## MPR14 blueprint acts — 21 December 2026
 
 The 16 existing blueprints now have Setup, Build, optional Twist and Payoff acts, recommended durations and eligible finales. All 48 existing beat IDs were retained. The shared Booking Room starter and the saved-card and certified-history projections now handle match beats. The Rivalry Desk now groups the plan by act and shows which beats have aired, are booked or can be booked next. Twelve mobile Chromium journeys passed, including a prefilled match from each entry point. See the [MPR14 handover](multiplayer-start/MPR14-HANDOVER.md#test-results).

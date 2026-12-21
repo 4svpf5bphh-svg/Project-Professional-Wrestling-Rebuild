@@ -18,7 +18,8 @@ import {eligibleProgrammePayoffs,PROGRAMME_PAYOFFS,type ProgrammePayoff}
  from "../domain/programme-finales.js";
 import {parseProgrammeCreativeIntent,type ProgrammeCreativeIntent}
  from "../domain/programme-creative-intent.js";
-import {STORY_BLUEPRINTS,blueprintSegmentOptions} from "../domain/story-blueprints.js";
+import {STORY_BLUEPRINTS} from "../domain/story-blueprints.js";
+import {blueprintBeatSpecs,blueprintSlotMatchesSql} from "./programme-blueprint-sql.js";
 import {factionWarTensionWeeks} from "../domain/faction-development.js";
 import {recentFactionEvidenceSql} from "./faction-development.js";
 import {readProgrammeBlueprintProgress}
@@ -237,10 +238,7 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
    return intent&&intent.blueprintId!=="CUSTOM"?[intent.blueprintId]:[];
   }));
   const beatSpecs=STORY_BLUEPRINTS.filter(b=>selectedBlueprints.has(b.id))
-   .flatMap(b=>b.beats.map(beat=>({blueprint_id:b.id,beat_id:beat.id,
-    options:beat.type==="SEGMENT"?blueprintSegmentOptions(beat):null,
-    match_intent:beat.type==="MATCH"?beat.intent:null,
-    payoffs:beat.act==="PAYOFF"?b.recommendedFinales:null})));
+   .flatMap(blueprintBeatSpecs);
   type BlueprintFact={programme_id:string;beat_id:string;
    week_index:number|null;crowd_response:number|null};
   const combined=programmes.length?await tx.query<{
@@ -317,13 +315,11 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
    "JOIN ppw_card_slots slot ON slot.world_id=a.world_id",
    "AND slot.draft_id=a.show_id AND slot.slot_id=a.slot_id AND slot.kind=a.kind",
    "WHERE a.world_id=$1 AND a.promotion_id=$2 AND a.programme_id=p.programme_id",
-   "AND ((a.kind='MATCH' AND COALESCE(slot.payload->>'intent','COMPETITIVE')=spec.match_intent)",
-   "OR (a.kind='SEGMENT' AND spec.options @> jsonb_build_array(jsonb_build_object(",
-   "'kind',slot.payload->>'kind','purpose',slot.payload->'scene'->>'purpose'))))",
-   "AND (spec.payoffs IS NULL OR EXISTS(SELECT 1 FROM ppw_programme_finales f",
-   "WHERE f.world_id=a.world_id AND f.promotion_id=a.promotion_id AND f.programme_id=a.programme_id",
-   "AND f.show_id=a.show_id AND f.slot_id=a.slot_id AND f.resolved_week_index=a.week_index",
-   "AND f.payoff=ANY(spec.payoffs)))",
+   "AND "+blueprintSlotMatchesSql,
+   "AND (spec.payoffs IS NULL OR EXISTS(SELECT 1 FROM ppw_programme_blueprint_rewards reward",
+   "WHERE reward.world_id=a.world_id AND reward.promotion_id=a.promotion_id",
+   "AND reward.programme_id=a.programme_id AND reward.blueprint_id=spec.blueprint_id",
+   "AND reward.beat_id=spec.beat_id AND reward.show_id=a.show_id AND reward.slot_id=a.slot_id))",
    "ORDER BY a.week_index,a.show_id,a.slot_id LIMIT 1",
    ") seen ON true",
    "WHERE p.world_id=$1 AND p.promotion_id=$2",
@@ -374,7 +370,7 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
       planned.filter(x=>x.programme_id===p.programme_id).map(x=>({
        showId:x.draft_id,slotId:x.slot_id,
        kind:x.kind,segmentKind:x.segment_kind,scenePurpose:x.scene_purpose,
-       matchIntent:x.match_intent,payoff:f?.show_id===x.draft_id&&f.slot_id===x.slot_id?f.payoff:null,
+       matchIntent:x.match_intent,payoff:f?.resolved_week_index===null&&f.show_id===x.draft_id&&f.slot_id===x.slot_id?f.payoff:null,
        year:x.year,week:x.week,showName:x.show_name??"Scheduled show",
        status:x.status
       }))):null;

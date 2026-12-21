@@ -220,6 +220,8 @@ function renderCertifiedEntry(entry:ShowResultEntry,show:CompletedShowView,cinem
  if(afterBell)append(notes,node("p","ppw-ringside-audience-note",afterBell.held?
   "Medical took priority over the booked post-match beat.":
   AFTER_BELL[afterBell.beat].text+" · "+afterBell.minutes+" min"));
+ if(entry.programmeChapters?.some(chapter=>chapter.storyBeatLanded))
+  notes.append(node("p","ppw-ringside-audience-note","Story beat landed"));
  const payoff=entry.programmeChapters?.map(certifiedPayoffLine).find(Boolean);
  if(payoff)append(notes,node("p","ppw-ringside-audience-note",payoff));
  if(entry.audienceReaction){

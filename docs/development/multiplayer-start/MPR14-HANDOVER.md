@@ -11,7 +11,7 @@ Living handover for [MPR14 — Top-tier rivalry system](MPR14-RIVALRY-SYSTEM.md)
 
 ## Next step
 
-Add order-aware Blueprint rewards in `src/db/programme-resolution-history.ts`. Use the existing certified activity and reward table, gate Payoff credit on a prior Build beat, and project the awarded beat into the existing completed-show results read. Test both award sizes, early payoff and repeat booking.
+Add the story match intent through `src/domain/bookable-match.ts`, the Booking Room match editor, and certified rivalry settlement. Keep it going should turn eligible protected finishes into Build chapters, block finale eligibility, preserve repetition pressure, and receive certified results and commentary copy.
 
 ## Done
 
@@ -33,10 +33,11 @@ Add order-aware Blueprint rewards in `src/db/programme-resolution-history.ts`. U
 | M1 segment reactions and commentary | `MPR14 M1: ground angle reactions and commentary in certified chapters` | Wire and Hot Tag share 30 rivalry lines across five reaction contexts. Ringside cites the latest certified chapter from earlier weeks through the existing completed-show query. |
 | M2 act catalogue and Booking Room starters | `MPR14 M2.1: add acts and match beats to blueprints` | All 16 blueprints retain their original three IDs and add a Build bout and a Payoff beat. The starter prefills an eligible signed pairing and leaves incomplete casts editable. The Rivalry Desk reads planned matches and certified history through its existing workspace query. |
 | M2 Rivalry Desk act strip | `MPR14 M2.2: show blueprint progress by act` | Setup, Build, Twist and Payoff display certified and booked state. Book it opens the exact editor draft. Booked beats reopen their original show. The strip includes suggested weeks and eligible payoff labels. |
+| M2 order-aware beat awards | `MPR14 M2.3: award certified blueprint beats in order` | In-order beats earn eight impact, later beats can earn four, and payoff credit waits for a Build beat. Repeat, interrupted and premature payoff cases are covered. Completed results display Story beat landed from the persisted award. |
 
 ## In progress
 
-M2 continues with order-aware credit and story-match intent. Certified payoff progress requires the matching resolved finale. The order-aware award and the Build prerequisite are the next settlement checkpoint.
+M2 continues with story-match intent, segment fit, aftermath and autonomous booking. An authored finale can still close the rivalry early. The Blueprint payoff beat earns credit only after a Build beat.
 
 ### AI booking and human-only options
 
@@ -79,7 +80,7 @@ Both Blueprint entry points share `startBlueprintBeatBooking`. It prefills an an
 
 ## Migrations added
 
-(none)
+- `0264_blueprint_beat_impact.sql` adds a nullable award size to existing completed Blueprint rewards. Original reward rows retain their existing values.
 
 ## Test results
 
@@ -102,6 +103,7 @@ Both Blueprint entry points share `startBlueprintBeatBooking`. It prefills an an
 
 | 2026-12-21 | M2 act catalogue | Passed | 172 passed | 4 passed | 4 Chromium passed at 320 and 390 px | The signed PostgreSQL card saves and reopens all 80 beats, including 27 match beats. The workspace still uses seven reads in the budget fixture. The staged build and original Legends bundle check passed. |
 | 2026-12-21 | M2 act strip | Passed | 172 at act catalogue checkpoint | 4 at act catalogue checkpoint | 12 Chromium passed at 320 and 390 px | A Build bout was prefilled, completed and saved from both the Rivalry Desk and the in-editor Blueprint picker. The web build passed. |
+| 2026-12-21 | M2 beat awards | Passed | 172 at act catalogue checkpoint | 9 passed | 12 at act strip checkpoint | The migrated local database verified full and reduced credit, duplicate suppression, early payoff without Blueprint credit, and the completed-show result projection within five reads. |
 
 ## Open questions for the owner or Claude
 

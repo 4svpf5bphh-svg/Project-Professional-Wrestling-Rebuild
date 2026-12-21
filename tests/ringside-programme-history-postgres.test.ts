@@ -89,6 +89,10 @@ for(const useGemini of [false,true])test(useGemini?"Historic Ringside: early Ter
     "show_id,slot_id,week_index,kind,signature,crowd_response,impact,winner_side)"+
     " VALUES($1,$2,'story',$3,$4,$5,$6,$7,80,78,$8)",
     [worldId,promotionId,showId,slotId,index,kind,kind+"-"+slotId,winner]);
+   await tx.query("INSERT INTO ppw_programme_blueprint_rewards(world_id,promotion_id,programme_id,"+
+    "blueprint_id,beat_id,show_id,slot_id,week_index,reward_impact)"+
+    " VALUES($1,$2,'story','UNDERDOG','test-the-underdog','current','main',54,8)",
+    [worldId,promotionId]);
   });
   const meter=new MeasuredQuerySession("historical-ringside-programme");
   const pool:TransactionPool={async connect(){
@@ -111,8 +115,10 @@ for(const useGemini of [false,true])test(useGemini?"Historic Ringside: early Ter
   assert.equal(chapter.previousMatchWeek,52);
   assert.deepEqual(chapter.previousChapter,{kind:"MATCH",weekIndex:52,segmentKind:null});
   assert.equal(chapter.currentWinner,"A");
+  assert.equal(chapter.storyBeatLanded,true);
   const promo=view.entries.find(x=>x.slotId==="promo")!;
   assert.equal(promo.programmeChapters?.[0]?.currentWinner,null);
+  assert.equal(promo.programmeChapters?.[0]?.storyBeatLanded,undefined);
   assert.equal(promo.programmeChapters?.[0]?.previousWinner,"B");
   const memory=await readRingsideMemory(pool,scope,view);
   assert.equal(memory.programmes.length,0,
