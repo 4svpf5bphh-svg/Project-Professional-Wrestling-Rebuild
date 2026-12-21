@@ -651,8 +651,7 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
      if(view?.talentManager&&!c.sameTermsUnavailableReason){
       const managerName=view.talentManager.name;
       const staff=el("section","ppw-contract-delegation");
-      staff.append(el("small","ppw-contract-path-tag","EASIEST"),
-       el("h4","","Hand it to "+managerName),
+      staff.append(el("h4","","Hand it to "+managerName),
        el("p","ppw-muted","Pick an approach. "+managerName.split(" ")[0]+
         " makes the offer at World Lock and the wrestler decides whether to accept."));
       const send=(delegation:RenewalDelegation)=>void action("delegate:"+c.contractId,m=>
