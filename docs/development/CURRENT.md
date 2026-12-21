@@ -6,7 +6,7 @@ Approved game artwork ships from the public repository in ordinary builds. This 
 
 ## Active assignment — MPR14 Top-tier rivalry system
 
-Owner launched Codex on `multiplayer-start/mpr14-rivalry-system` from the PR #215 merge `3d3fd8cd`. M0 is complete, including the signed save and certification of one card with all 17 angle kinds. M1 has shared rivalry heat thresholds. Next are the public blueprint names and player-facing beat pitches. Follow the [brief](multiplayer-start/MPR14-RIVALRY-SYSTEM.md), [handover](multiplayer-start/MPR14-HANDOVER.md) and [draft PR #216](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/216).
+Owner launched Codex on `multiplayer-start/mpr14-rivalry-system` from the PR #215 merge `3d3fd8cd`. M0 is complete, including the signed save and certification of one card with all 17 angle kinds. M1 has shared rivalry heat thresholds and player-facing blueprint copy. Next are the rivalry heat reasons, payoff status, fan pulse and rules sheet. Follow the [brief](multiplayer-start/MPR14-RIVALRY-SYSTEM.md), [handover](multiplayer-start/MPR14-HANDOVER.md) and [draft PR #216](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/216).
 
 ## MPR13.2 Home, contracts and rivalry polish (merged)
 

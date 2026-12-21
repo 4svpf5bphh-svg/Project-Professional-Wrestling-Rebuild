@@ -3847,7 +3847,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
             resetGuideScroll=true;render();
            },!mutable(),"ppw-story-blueprint-beat");
            action.append(el("strong","",beat.title),
-            el("small","",beat.intention));
+            el("small","",beat.pitch));
            beats.append(action);
           }
           blueprintPanel.append(beats);

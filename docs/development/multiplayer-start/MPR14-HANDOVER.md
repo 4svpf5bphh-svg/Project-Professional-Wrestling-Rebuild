@@ -7,8 +7,8 @@ Living handover for [MPR14 — Top-tier rivalry system](MPR14-RIVALRY-SYSTEM.md)
 - Branch `multiplayer-start/mpr14-rivalry-system`
 - Base `3d3fd8cd559cd993351b5639573e7effdd94b832`, the merge of PR #215 to `main`
 - Draft [PR #216](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/216) targets `main`. The published branch tip is the head SHA on the draft PR and can be verified with `git ls-remote origin refs/heads/multiplayer-start/mpr14-rivalry-system`.
-- M0 is complete. M1 now uses the shared rivalry heat thresholds in UI, advice, scoring and settlement.
-- Next, give all 48 existing beats a player-facing pitch and write public names for all 16 blueprints in `src/domain/story-blueprints.ts`. Keep the current internal intentions as guardrails and update the three player-facing renderers in `src/ui/programme-desk.ts` and `src/ui/card-editor.ts` to show pitches.
+- M0 is complete. M1 has shared heat thresholds, public names for all 16 blueprints and player-facing pitches for all 48 existing beats.
+- Next, add the rivalry desk's heat reasons, payoff readiness, fan pulse and short rules sheet. Use the existing certified activity, repetition and inactivity evidence. Share the match and segment payoff gate with the workspace read so the desk and settlement agree.
 
 ## Done
 
@@ -23,7 +23,8 @@ Living handover for [MPR14 — Top-tier rivalry system](MPR14-RIVALRY-SYSTEM.md)
 | M0 AI booking coverage | `a11bfd285effc0b86b99f765bbe9f22852e67b29` | Checks the actual AI starter, planner, generated slot payloads, delegated validation and payoff eligibility. Autonomous cards now run canonical slot checks at the batch-write boundary. Creative tag payoffs respect reserved PPV pairings and appearance budgets. |
 | M0 exhaustive catalogue maps | `59938119fe913ce25179d70bd913628a6eb064c4` | Default angle locations, additional angle payoff choices and Ringside stipulation guidance now cover their entire source union. Faction War commentary explicitly follows the certified faction eliminations. |
 | M0 catalogue certification | `2300fbfb88cfa85001089b8a1d4afd74a21b6408` | Signed Booking Room save, reopen and canonical resolution verify all 17 angle kinds in one card. The fixture checks the cage bout, the source-match link, the title vacancy and the owned faction's membership changes. |
-| M1 shared heat | `MPR14 M1: share rivalry heat thresholds` (this checkpoint) | Cold ends at 40, Hot starts at 58 and Must-see starts at 72. The earned payoff heat threshold remains 53. Existing booking and character thresholds with distinct purposes have names in the same table. |
+| M1 shared heat | `870f61245a96a0e73898d4073b4da029fec9270c` | Cold ends at 40, Hot starts at 58 and Must-see starts at 72. The earned payoff heat threshold remains 53. Existing booking and character thresholds with distinct purposes have names in the same table. |
+| M1 blueprint player copy | `MPR14 M1: publish blueprint beat pitches` (this checkpoint) | All 48 existing beats use booker-facing pitches in the Rivalry Desk and Booking Room. Broadcast labels cover all 16 blueprints. Existing ids and the internal creative guardrails are preserved. |
 
 ## In progress
 
@@ -85,7 +86,8 @@ The two Blueprint entry points share `startBlueprintBeatBooking`, which loads th
 | 2026-12-21 | `a11bfd28` | Passed | 206 passed | 11 passed | Server-side work item | The 13-week autonomous audit certified 110 shows and 561 matches with zero provider calls. The delegated career fixture passed the exact-head rerun after timing out initially. |
 | 2026-12-21 | `59938119` | Passed at M0 gate | 209 passed | Verified at M0 gate | Verified at M0 gate | Ringside guidance, default angle locations and all planned angle payoffs exercise the exhaustive mappings. |
 | 2026-12-21 | Signed catalogue checkpoint | Passed | 209 targeted tests at the map checkpoint | 2 passed | 4 Chromium passed | One authenticated save-to-results card covers every angle kind. The finale regression, staged web build and both Booking Room widths passed. |
-| 2026-12-21 | Shared heat checkpoint | M1 typecheck queued | 168 passed | 3 passed | M1 browser run pending | Boundaries checked alongside audience scoring, advice, angles, signed card certification and the finale gate. |
+| 2026-12-21 | `870f6124` | Passed | 168 passed | 3 passed | M1 browser run pending | Boundaries checked alongside audience scoring, advice, angles, signed card certification and the finale gate. |
+| 2026-12-21 | Blueprint player copy checkpoint | Rerun pending | 144 passed | No DB change | Build and browser running | Existing blueprint ids, angle casts, intent and public copy are covered by the catalogue. |
 
 ## Open questions for the owner or Claude
 

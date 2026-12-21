@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {STORY_BLUEPRINTS,storyBlueprint,storyBlueprintFamily,
+import {STORY_BLUEPRINTS,storyBlueprint,storyBlueprintFamily,publicStoryBlueprintName,
  type BlueprintFamily} from "../src/domain/story-blueprints.js";
 import {anglePurposesFor,isAngleScene} from "../src/domain/angle-scene.js";
 import {ANGLE_TYPES,addSegmentPerson,buildEditorSegment,
@@ -18,11 +18,15 @@ test("sixteen distinct flexible story blueprints reuse the original playable ang
  const ids=new Set<string>();
  for(const blueprint of STORY_BLUEPRINTS){
   assert.equal(storyBlueprint(blueprint.id),blueprint);
+  assert.ok(publicStoryBlueprintName(blueprint.id)?.trim());
   assert.ok(blueprint.motivation.length>=10);
   assert.ok(blueprint.desiredFeeling.length>=8);
   assert.ok(blueprint.description.length>=25);
   assert.ok(blueprint.beats.length>=3);
   for(const beat of blueprint.beats){
+   assert.ok(beat.pitch.trim());
+   assert.notEqual(beat.pitch,beat.aiGuardrail);
+   assert.doesNotMatch(beat.pitch,/[A-Z]{3,}_[A-Z]/);
    assert.ok(kinds.has(beat.kind),beat.title);
    assert.ok(anglePurposesFor(beat.kind).includes(beat.purpose),
     blueprint.id+" / "+beat.title+" must be real booking intent");
@@ -77,4 +81,5 @@ test("blueprint starter rejects forged beats and invented Programme references",
  }),/supported/i);
  assert.throws(()=>storyBlueprintAngleStarter("angle",valid," "),/existing rivalry/);
  assert.equal(storyBlueprint("NOT_REAL"),undefined);
+ assert.equal(publicStoryBlueprintName("NOT_REAL"),undefined);
 });

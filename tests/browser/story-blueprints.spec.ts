@@ -91,9 +91,12 @@ for(const width of [320,390]){
   await dialog.getByRole("button",{name:/Slow-Burn Villain/}).click();
   await expect(dialog.locator(".ppw-story-blueprint-intention"))
    .toContainText("overlooked");
+  const suggested=dialog.getByRole("button",{name:/Show signs of frustration/});
+  await expect(suggested).toContainText("Give the overlooked wrestler a chance to say what has been bothering them.");
+  await expect(suggested).not.toContainText("without claiming a past relationship");
   await dialog.locator(".ppw-story-blueprint-links")
    .getByRole("button",{name:"Samoa Joe vs Matt Riddle"}).click();
-  await dialog.getByRole("button",{name:/Show signs of frustration/}).click();
+  await suggested.click();
   await expect(dialog.getByRole("button",{name:"Next · Script outcome"})).toBeVisible();
   await dialog.getByRole("button",{name:"+ Add speaker"}).click();
   const chooser=page.getByRole("dialog",{name:"Choose wrestler"});

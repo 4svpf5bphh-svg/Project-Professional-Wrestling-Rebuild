@@ -467,7 +467,7 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
      suggestedBeat?suggestedBeat.title:"Book the next chapter"),
     element("span","",scheduled?(scheduled.status==="SUBMITTED"?"Confirmed":"Draft")+" · Y"+scheduled.year+" W"+scheduled.week:
      (p.medicalHolds??[]).length?"A match cannot be assumed until clearance.":
-     suggestedBeat?suggestedBeat.intention:"Keep the story moving with a match or an angle."));
+     suggestedBeat?suggestedBeat.pitch:"Keep the story moving with a match or an angle."));
    if(port.openPlanner&&view.canEdit){
     const go=button(scheduled?"Review booked chapter":(p.medicalHolds??[]).length?
      "Review safe next steps":"Book next chapter",()=>port.openPlanner?.(p.programmeId));
@@ -796,7 +796,7 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
       status==="BOOKED"?"ON THE CARD":
       cue?.beatId===beat.id?"SUGGESTED NEXT":"AVAILABLE");
      action.prepend(state);
-     action.append(element("small","",beat.intention));
+     action.append(element("small","",beat.pitch));
      if(status==="PLAYED"&&proof?.playedWeekIndex!==null&&
       proof?.playedWeekIndex!==undefined){
       const year=Math.floor(proof.playedWeekIndex/52)+1;
