@@ -734,3 +734,7 @@
 .ppw-programme-story-follow-up small{line-height:1.45;color:#cbdfec}
 .ppw-programme-story-cue{padding:10px 12px;border-left:3px solid #d7ba7d;
  border-radius:4px;background:rgba(29,51,72,.6);line-height:1.5}
+
+.ppw-programme-aftermath{display:grid;gap:8px;min-width:0}
+.ppw-programme-aftermath h3,.ppw-programme-aftermath p{margin:0}
+.ppw-programme-aftermath .ppw-programme-action{justify-self:start}

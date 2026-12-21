@@ -36,7 +36,7 @@ export interface ProgrammeDeskPort{
  load():Promise<ProgrammeView>;
  start(input:{requestId:string;expectedRevision:number;
   sideA:ProgrammeRef[];sideB:ProgrammeRef[];programmeFormat:ProgrammeFormat;
-  championshipId:string|null}):Promise<unknown>;
+  championshipId:string|null;followUpTo?:string}):Promise<unknown>;
  end(input:{requestId:string;expectedRevision:number;programmeId:string}):Promise<unknown>;
  saveCreativeIntent(input:{requestId:string;expectedRevision:number;
   programmeId:string;creativeIntent:ProgrammeCreativeIntent|null}):Promise<unknown>;
@@ -68,6 +68,7 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
  let refsA:(ProgrammeRef|null)[]=[null],refsB:(ProgrammeRef|null)[]=[null];
  let newFormat:ProgrammeFormat="RIVALRY";
  let titleId:string|null=null;
+ let followUpTo:string|null=null;
  let selectedProgrammeId:string|null=null;
  let activeLane:"PAYOFF"|"HISTORY"|"STORY"|"PLAN"="STORY";
  let selectedArchiveId:string|null=null;
@@ -113,7 +114,7 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
     return;
    }
    view=await port.load();success=result;refsA=[null];refsB=[null];
-   newFormat="RIVALRY";titleId=null;pendingStart=null;
+   newFormat="RIVALRY";titleId=null;followUpTo=null;pendingStart=null;
   }catch(e){error=e instanceof Error?e.message:"Rivalry change failed";}
   finally{working=false;render();}
  }
@@ -183,6 +184,20 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
    values.pop();render();
   },working||!view?.canEdit));
   return wrap;
+ }
+ function draftFollowUp(story:ProgrammeView["programmes"][number],seed:"REMATCH"|"NEW_CHALLENGER"|"TITLE"){
+  const eligible=rosterOptions();
+  const onRoster=(side:typeof story.sideA)=>side.map(member=>
+   eligible.some(item=>item.kind===member.kind&&item.refId===member.refId)?
+    {kind:member.kind,refId:member.refId}:null);
+  const winner=story.finale?.resolvedWinnerSide==="B"?story.sideB:story.sideA;
+  refsA=onRoster(seed==="REMATCH"?story.sideA:winner);
+  refsB=seed==="REMATCH"?onRoster(story.sideB):[null];
+  newFormat="RIVALRY";titleId=null;followUpTo=story.programmeId;creationOpen=true;
+  pendingStart=null;archiveView=false;selectedArchiveId=null;render();
+  const draft=root.querySelector<HTMLElement>(".ppw-programme-create-fold");
+  draft?.scrollIntoView({block:"start"});
+  draft?.querySelector("summary")?.focus({preventScroll:true});
  }
  function face(name:string,personId:string|null):HTMLElement{
   const holder=element("span","ppw-programme-portrait",wrestlerInitials(name));
@@ -492,6 +507,12 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
       !scheduled&&suggestedBeat&&savedBlueprint?{blueprintId:savedBlueprint.id,beatId:suggestedBeat.id}:undefined,
       scheduled?{draftId:scheduled.showId,year:scheduled.year,week:scheduled.week}:undefined));
     go.dataset.ppwAction="primary";nextStep.append(go);
+   }
+   if(p.followUpTo&&view.programmes.some(story=>story.programmeId===p.followUpTo)){
+    const previous=button("View previous rivalry",()=>{
+     selectedArchiveId=p.followUpTo!;archiveView=true;render();
+    });
+    nextStep.append(previous);
    }
    if(!archiveView)panel.append(nextStep);
    const chosen=p.creativeIntent?.followUp;
@@ -997,9 +1018,11 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
   if(!archiveView)root.append(list);
   if(view.canEdit&&!archiveView){
    const creation=element("section","ppw-programme-create");
-   creation.append(element("h2","","Start a story"),
-    element("p","ppw-muted",
-     "Choose the cast and type of story. Only genuine booked chapters affect the World."));
+   const source=view.programmes.find(story=>story.programmeId===followUpTo);
+   creation.append(element("h2","",source?"Start a follow-up rivalry":"Start a story"));
+   if(source)creation.append(element("p","ppw-muted","Follows "+storyLabel(source)),
+    button("Remove link",()=>{followUpTo=null;render();},working));
+   else creation.append(element("p","ppw-muted","Choose the cast and type of story."));
    const formats=element("div","ppw-programme-format-choices");
    formats.setAttribute("role","group");
    formats.setAttribute("aria-label","Rivalry story");
@@ -1015,7 +1038,8 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
     choose.setAttribute("aria-pressed",String(format===newFormat));
     choose.append(element("small","",spec.description));formats.append(choose);
    }
-   creation.append(formats,sideControl("A",refsA));
+   if(!source)creation.append(formats);
+   creation.append(sideControl("A",refsA));
    if(newFormat==="RIVALRY")creation.append(sideControl("B",refsB));
    if(view.championships.length)creation.append(createChoiceDialog(
     "Championship (optional)",titleId??"",[{value:"",label:"No championship"},
@@ -1032,13 +1056,19 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
     (newFormat==="RIVALRY"?b.length>=1&&b.length<=2:b.length===0);
    creation.append(button(working?"Saving…":"Start "+
     (newFormat==="RIVALRY"?"rivalry":"story"),()=>{
-    const intent={sideA:a,sideB:b,programmeFormat:newFormat,championshipId:titleId};
+    const intent={sideA:a,sideB:b,programmeFormat:newFormat,championshipId:titleId,
+     ...(followUpTo?{followUpTo}:{})};
     const key=JSON.stringify(intent);
     if(pendingStart?.key!==key)pendingStart={key,requestId:crypto.randomUUID()};
     const {requestId}=pendingStart;
     void run(async()=>{
      const response=await port.start({...intent,requestId,expectedRevision:view!.worldRevision});
-     if((response as {status?:string})?.status==="STALE")pendingStart=null;
+     const saved=response as {status?:string;result?:{programmeId?:string}}|undefined;
+     if(saved?.status==="STALE")pendingStart=null;
+     if(intent.followUpTo&&saved?.result?.programmeId){
+      selectedProgrammeId=saved.result.programmeId;
+      creationOpen=false;
+     }
      return response;
     },"New "+(newFormat==="RIVALRY"?"rivalry":"story")+" started");
    },working||overlap||!castReady));
@@ -1048,7 +1078,7 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
    createDetails.ontoggle=()=>{
     if(createDetails.isConnected)creationOpen=createDetails.open;
    };
-   const title=element("summary","","New rivalry");title.setAttribute("aria-label","+ Start a new "+(newFormat==="RIVALRY"?"rivalry":"story"));
+   const title=element("summary","",source?"Follow-up rivalry":"New rivalry");title.setAttribute("aria-label","+ Start a new "+(newFormat==="RIVALRY"?"rivalry":"story"));
    // Record the open state before a selection re-renders the creation form.
    // Native details.toggle is asynchronous and may not fire until after the
    // original element has been detached on the first roster selection.
@@ -1117,6 +1147,11 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
      "Concluded story":"Ended · Year "+(Math.floor(p.endedWeekIndex/52)+1)+
       " Week "+(p.endedWeekIndex%52+1)));
     archive.append(heading);
+    if(p.followUpTo&&concluded.some(story=>story.programmeId===p.followUpTo)){
+     archive.append(button("View previous rivalry",()=>{
+      selectedArchiveId=p.followUpTo!;render();
+     }));
+    }
     const rating=evaluateProgrammeReview({heat:p.heat,
      repetition:p.repetition,matchCount:p.matchCount,
      segmentCount:p.segmentCount,finaleCompleted:p.finale?.resolvedWeekIndex!=null,
@@ -1162,7 +1197,24 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
       "ON-SCREEN PAYOFF · "+f.payoff.replaceAll("_"," ")+
       " · "+when+
       (storyKind(p)==="RIVALRY"&&f.resolvedWinnerSide?
-       " · Side "+f.resolvedWinnerSide+" prevailed":"")));
+       " · "+(f.resolvedWinnerSide==="A"?aName:bName)+" prevailed":"")));
+     if(storyKind(p)==="RIVALRY"){
+      const aftermath=element("section","ppw-programme-aftermath");
+      const winner=f.resolvedWinnerSide==="A"?aName:f.resolvedWinnerSide==="B"?bName:null;
+      const loser=f.resolvedWinnerSide==="A"?bName:f.resolvedWinnerSide==="B"?aName:null;
+      aftermath.append(element("h3","","After the payoff"),
+       element("p","","Give both sides a moment of respect with a handshake or a short face-off."));
+      if(loser)aftermath.append(element("p","",loser+" could take time away before a return."));
+      if(winner&&view.championships.length){
+       aftermath.append(element("p","",winner+" could move into the title picture."));
+       if(view.canEdit)aftermath.append(button("Plan a title rivalry",()=>draftFollowUp(p,"TITLE"),working));
+      }
+      aftermath.append(element("p","","A new challenger can pick up where this rivalry ended."));
+      if(view.canEdit)aftermath.append(
+       button("Find a new challenger",()=>draftFollowUp(p,"NEW_CHALLENGER"),working),
+       button("Start a follow-up rivalry",()=>draftFollowUp(p,"REMATCH"),working));
+      archive.append(aftermath);
+     }
     }
     if(p.recentActivity.length){
      archive.append(element("h3","","On-screen history"));

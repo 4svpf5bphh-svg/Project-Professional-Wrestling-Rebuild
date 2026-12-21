@@ -809,9 +809,9 @@ function programmePort(call:ReturnType<typeof createCardClient>,
    }
   },
   openWrestler:personId=>openWrestlerDossier(root,scope,call,personId),
-  start:({requestId,expectedRevision,sideA,sideB,programmeFormat,championshipId})=>
+  start:({requestId,expectedRevision,sideA,sideB,programmeFormat,championshipId,followUpTo})=>
    call("startProgramme",{requestId,expectedRevision,sideA,sideB,
-    programmeFormat,championshipId}),
+    programmeFormat,championshipId,followUpTo}),
   end:({requestId,expectedRevision,programmeId})=>
    call("endProgramme",{requestId,expectedRevision,programmeId}),
   saveCreativeIntent:({requestId,expectedRevision,programmeId,creativeIntent})=>

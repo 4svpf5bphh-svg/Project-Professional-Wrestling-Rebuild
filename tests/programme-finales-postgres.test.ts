@@ -253,9 +253,14 @@ test("a booked programme finale cannot close a feud until its exact angle happen
    },receipt("week2",2,"final-faceoff","HAPPENS","PROMO"))),
    {recorded:0,programmes:0});
 
-  const continuing=await startProgramme(db.pool,{...scope,requestId:"continue-rivalry",
-   expectedRevision:5,sideA:[{kind:"PERSON",refId:alice}],
-   sideB:[{kind:"PERSON",refId:bob}]});
+  const continuationInput={...scope,requestId:"continue-rivalry",
+   expectedRevision:5,sideA:[{kind:"PERSON" as const,refId:alice}],
+   sideB:[{kind:"PERSON" as const,refId:bob}],followUpTo:newProgramme};
+  await assert.rejects(startProgramme(db.pool,{...continuationInput,
+   requestId:"invalid-prior-rivalry",followUpTo:"other-promotions-rivalry"}),
+   /completed rivalry with a performer/);
+  const continuing=await startProgramme(db.pool,continuationInput);
+  assert.equal((await startProgramme(db.pool,continuationInput)).status,"REPLAYED");
   assert.equal(continuing.status,"APPLIED");
   if(continuing.status!=="APPLIED")throw new Error("Could not start continuing rivalry");
   const continuedId=continuing.result.programmeId;
@@ -298,6 +303,8 @@ test("a booked programme finale cannot close a feud until its exact angle happen
   const continued=(await readProgrammeWorkspace(db.pool,scope)).programmes
    .find(p=>p.programmeId===continuedId)!;
   assert.equal(continued.status,"ACTIVE");
+  assert.equal(continued.followUpTo,newProgramme);
+  assert.equal(continued.startedWeekIndex,3);
   assert.equal(continued.finale,null);
   assert.equal(continued.sideAWins,2);
   assert.ok(continued.repetition>0);

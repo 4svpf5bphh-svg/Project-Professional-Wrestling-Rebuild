@@ -11,7 +11,7 @@ Living handover for [MPR14 — Top-tier rivalry system](MPR14-RIVALRY-SYSTEM.md)
 
 ## Next step
 
-Add aftermath suggestions in the completed rivalry retrospective. Let the booker prefill a follow-up or a new challenger in the existing creation form, with a durable link to the certified prior finale. Then integrate the act choices in the autonomous and delegated bookers.
+Use Blueprint act data in the shared autonomous and delegated planner in `src/domain/ai-programmes.ts` and its card builder. Keep reserved premium bouts, legal cast and protected creative rights. Extend the AI catalogue gate and verify World Lock in disposable PostgreSQL.
 
 ## Done
 
@@ -36,10 +36,11 @@ Add aftermath suggestions in the completed rivalry retrospective. Let the booker
 | M2 order-aware beat awards | `MPR14 M2.3: award certified blueprint beats in order` | In-order beats earn eight impact, later beats can earn four, and payoff credit waits for a Build beat. Repeat, interrupted and premature payoff cases are covered. Completed results display Story beat landed from the persisted award. |
 | M2 story-match intent | `MPR14 M2.4: let disputed matches build rivalries` | Settle it can remain eligible as a payoff. Keep it going records a Build chapter when a qualifying finish occurs, with exact-match repetition pressure and certified results and commentary copy. |
 | M2 scene fit | `MPR14 M2.5: score scene fit and explain it in booking` | The shared model reads location, purpose, intensity, Blueprint, wrestler profile and heat. The Booking Room explains the fit, and canonical scoring caps it at six crowd points in either direction. |
+| M2 payoff aftermath | `MPR14 M2.6: link payoff aftermath to follow-up rivalries` | The completed dossier offers aftermath ideas and prefills a rematch, a title rivalry or a new challenger. The signed start command verifies a certified source finale and a returning cast member. The follow-up links back to the original history. |
 
 ## In progress
 
-M2 continues with aftermath and autonomous booking. An authored finale can still close the rivalry early. The Blueprint payoff beat earns credit only after a Build beat.
+M2 continues with autonomous and delegated booking. An authored finale can still close the rivalry early. The Blueprint payoff beat earns credit only after a Build beat.
 
 ### AI booking and human-only options
 
@@ -84,6 +85,7 @@ Both Blueprint entry points share `startBlueprintBeatBooking`. It prefills an an
 
 - `0264_blueprint_beat_impact.sql` adds a nullable award size to existing completed Blueprint rewards. Original reward rows retain their existing values.
 - `0265_rivalry_match_progress.sql` records whether a certified match continued its story. Existing activity defaults to false.
+- `0266_rivalry_follow_ups.sql` adds an optional same-promotion link to the completed source rivalry.
 
 ## Test results
 
@@ -109,6 +111,7 @@ Both Blueprint entry points share `startBlueprintBeatBooking`. It prefills an an
 | 2026-12-21 | M2 beat awards | Initial check found a catalogue type error. Corrected by resolving the Blueprint through its public lookup. | 172 at act catalogue checkpoint | 9 passed | 12 at act strip checkpoint | The migrated local database verified full and reduced credit, duplicate suppression, early payoff without Blueprint credit, and the completed-show result projection within five reads. |
 | 2026-12-21 | M2 story matches | Passed | 170 passed | 6 passed | 2 Chromium passed at 390 px | The signed caller saved and reopened the new intent. Disqualification and count-out advanced the still-active rivalry, blocked payoff selection and generated repetition pressure. The staged build passed. |
 | 2026-12-21 | M2 scene fit | Passed | 175 passed | 8 passed | 6 Chromium passed at 320 and 390 px | The fit gate covers all current scene kinds, locations and purposes. The card read remains within the existing seven-query finance fixture budget. The staged build passed. |
+| 2026-12-21 | M2 payoff aftermath | Passed | No scoring change | 4 passed | 1 Chromium passed at 390 px | The signed path creates and idempotently replays a linked follow-up, and rejects an invalid source. The browser opens the completed rivalry, starts a prefilled follow-up and returns to the source history. |
 
 ## Open questions for the owner or Claude
 

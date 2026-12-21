@@ -28,7 +28,7 @@ export type {ProgrammePayoff} from "../domain/programme-finales.js";
 type Scope={worldId:string;promotionId:string;playerId:string};
 export type ProgrammeCommandInput=Scope&{requestId:string;expectedRevision:number};
 export type StartProgrammeInput=ProgrammeCommandInput&ProgrammeSides&{
- programmeFormat?:ProgrammeFormat;championshipId?:string|null;factionStableId?:string;civilWar?:boolean};
+ programmeFormat?:ProgrammeFormat;championshipId?:string|null;factionStableId?:string;civilWar?:boolean;followUpTo?:string};
 export type EndProgrammeInput=ProgrammeCommandInput&{programmeId:string};
 export type ProgrammeFinaleInput=ProgrammeCommandInput&{programmeId:string;
  showId:string|null;slotId:string|null;payoff:ProgrammePayoff|null};
@@ -63,7 +63,7 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
     programme_format:ProgrammeFormat;heat:number|null;payoff_build:{match:boolean;angle:boolean}|null;
    repetition:number;activity_count:number;match_count:number;segment_count:number;
    side_a_wins:number;side_b_wins:number;draws:number;
-   championship_id:string|null;creative_intent:unknown;started_week_index:number|null;
+   championship_id:string|null;creative_intent:unknown;started_week_index:number|null;follow_up_to_programme_id:string|null;
    ended_week_index:number|null;direction_choice:ProgrammeDirectionChoice|null;
    direction_show_id:string|null;direction_slot_id:string|null;
    direction_week_index:number|null;
@@ -80,7 +80,7 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
    `(SELECT ${storyRecordSql} FROM ppw_story_commitments a JOIN ppw_people challenger USING(world_id,person_id)
      WHERE a.world_id=programme.world_id AND a.promotion_id=programme.promotion_id
       AND a.programme_id=programme.programme_id ORDER BY a.made DESC LIMIT 1) AS story,`,
-   "started_week_index,ended_week_index,activity_count,match_count,",
+   "started_week_index,ended_week_index,activity_count,match_count,programme.follow_up_to_programme_id,",
    "segment_count,side_a_wins,side_b_wins,draws,",
    "direction.choice AS direction_choice,direction.show_id AS direction_show_id,",
    "direction.slot_id AS direction_slot_id,direction.chosen_week_index AS direction_week_index,",
@@ -359,6 +359,7 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
     matchCount:p.match_count,segmentCount:p.segment_count,
     sideAWins:p.side_a_wins,sideBWins:p.side_b_wins,draws:p.draws,
     championshipId:p.championship_id,
+    ...(p.follow_up_to_programme_id?{followUpTo:p.follow_up_to_programme_id}:{}),
     ...(p.story?{story:p.story}:{}),creativeIntent:parseProgrammeCreativeIntent(p.creative_intent),
     blueprintProgress:(()=>{
      const intent=parseProgrammeCreativeIntent(p.creative_intent);
@@ -517,13 +518,16 @@ export async function startProgramme(pool:TransactionPool,input:StartProgrammeIn
   (input.civilWar===true&&!input.factionStableId))throw new Error("Choose a faction for this programme");
  if(input.championshipId!==undefined&&input.championshipId!==null&&!valid(input.championshipId))
   throw new Error("Invalid programme championship");
+ if(input.followUpTo!==undefined&&(!valid(input.followUpTo)||programmeFormat!=="RIVALRY"))
+  throw new Error("Choose a completed rivalry as the starting point");
  const identity=programmeIdentity(sides,programmeFormat);
  return applyWorldCommand(pool,{
   worldId:input.worldId,playerId:input.playerId,requestId:input.requestId,
   expectedRevision:input.expectedRevision,commandType:"START_PROGRAMME",
   requestFingerprint:createHash("sha256").update(JSON.stringify({
    promotionId:input.promotionId,identity,sides,championshipId:input.championshipId??null,
-   factionStableId:input.factionStableId??null,civilWar:input.civilWar===true
+   factionStableId:input.factionStableId??null,civilWar:input.civilWar===true,
+   ...(input.followUpTo?{followUpTo:input.followUpTo}:{})
   })).digest("hex"),
   requiresOpenWeek:true,
   execute:async tx=>{
@@ -565,6 +569,19 @@ export async function startProgramme(pool:TransactionPool,input:StartProgrammeIn
    ].join(" "),[input.worldId,input.promotionId,unique,currentWeek]);
    if(roster.length!==unique.length)
     throw new Error("Programme participants must be on the current roster");
+   if(input.followUpTo){
+    const [parent]=await tx.query<{programme_id:string}>(`
+     SELECT p.programme_id FROM ppw_programmes p
+     JOIN ppw_programme_finales f USING(world_id,promotion_id,programme_id)
+     WHERE p.world_id=$1 AND p.promotion_id=$2 AND p.programme_id=$3
+      AND p.programme_format='RIVALRY' AND p.status='COMPLETED'
+      AND f.resolved_week_index IS NOT NULL AND f.resolved_week_index<=$4
+      AND EXISTS (SELECT 1 FROM ppw_programme_participants cast_member
+       WHERE (cast_member.world_id,cast_member.promotion_id,cast_member.programme_id)=
+        (p.world_id,p.promotion_id,p.programme_id) AND cast_member.person_id=ANY($5::text[]))
+    `,[input.worldId,input.promotionId,input.followUpTo,currentWeek,unique]);
+    if(!parent)throw new Error("Choose a completed rivalry with a performer in your new cast");
+   }
    if(input.factionStableId){
     const [faction]=await tx.query<{members:number;leader:boolean;tension_weeks:number}>(`
      SELECT count(*)::integer AS members,coalesce(bool_or(member.faction_role='LEADER'),false) AS leader,
@@ -606,10 +623,10 @@ export async function startProgramme(pool:TransactionPool,input:StartProgrammeIn
    const programmeId="programme-"+randomUUID();
    await tx.query([
     "INSERT INTO ppw_programmes(world_id,promotion_id,programme_id,status,",
-    "heat,repetition,started_week_index,championship_id,programme_key,programme_format,faction_stable_id,creative_intent)",
-    "VALUES($1,$2,$3,'ACTIVE',NULL,0,$4,$5,$6,$7,$8,$9::jsonb)"
+    "heat,repetition,started_week_index,championship_id,programme_key,programme_format,faction_stable_id,creative_intent,follow_up_to_programme_id)",
+    "VALUES($1,$2,$3,'ACTIVE',NULL,0,$4,$5,$6,$7,$8,$9::jsonb,$10)"
    ].join(" "),[input.worldId,input.promotionId,programmeId,currentWeek,
-    input.championshipId??null,identity,programmeFormat,input.factionStableId??null,civilWarIntent]);
+    input.championshipId??null,identity,programmeFormat,input.factionStableId??null,civilWarIntent,input.followUpTo??null]);
    const inserted=await tx.query<{ref_id:string}>([
     "INSERT INTO ppw_programme_side_refs(world_id,promotion_id,programme_id,",
     "side,position,ref_kind,ref_id)",

@@ -1,3 +1,7 @@
+## MPR14 payoff aftermath — 21 December 2026
+
+The completed rivalry dossier offers an aftermath scene, time away, a title path, a new challenger and a rematch. The existing creation form can prefill a follow-up and link it to the certified ending through migration 0266. See the [MPR14 handover](multiplayer-start/MPR14-HANDOVER.md#test-results).
+
 ## MPR14 scene fit — 21 December 2026
 
 The Booking Room gives a short fit assessment for the scene’s setting, intensity and purpose. The score uses the Blueprint, the lead wrestler and the rivalry heat and is capped at six crowd points in either direction. See the [MPR14 handover](multiplayer-start/MPR14-HANDOVER.md#test-results).
