@@ -23,7 +23,7 @@ test("all 17 angles have curated scene lists and video broadcasts cannot be book
   assert.ok(!angleLocationsFor(kind).includes("PARKING_LOT"));
  assert.ok(angleLocationsFor("PROMO").includes("ARENA_FOYER"));
  assert.ok(angleLocationsFor("PROMO").includes("IN_CROWD"));
- assert.deepEqual(anglePurposesFor("PROMO"),anglePurposesFor("INTERVIEW"));
+ assert.deepEqual(anglePurposesFor("PROMO"),[...anglePurposesFor("INTERVIEW"),"REVEAL_ATTACKER","AUTHORITY_MAKES_MATCH"]);
  assert.ok(isAngleScene({...initialAngleScene("POST_MATCH_ASSAULT"),location:"RINGSIDE"},"POST_MATCH_ASSAULT"));
 });
 test("targets on promos and interviews survive signed booking without making them challenges",()=>{
