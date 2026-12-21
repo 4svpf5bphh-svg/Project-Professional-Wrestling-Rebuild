@@ -30,9 +30,31 @@ export async function settleCompletedProgrammeHistory(
   input.eventImportance<0||input.eventImportance>100)
   throw new Error("Programme history show scope mismatch");
  const entries=await tx.query<{programme_id:string;slot_id:string;kind:string;
-  blueprint_id?:string|null;finale_payoff:ProgrammePayoff|null;finale_planned_week_index:number|null}>([
+  blueprint_id?:string|null;go_home:boolean;finale_payoff:ProgrammePayoff|null;finale_planned_week_index:number|null}>([
   "SELECT a.programme_id,a.slot_id,a.kind,p.creative_intent->>'blueprintId' AS blueprint_id,",
-  "f.payoff AS finale_payoff,f.planned_week_index AS finale_planned_week_index",
+  "f.payoff AS finale_payoff,f.planned_week_index AS finale_planned_week_index,",
+  `(a.kind='SEGMENT' AND p.programme_format='RIVALRY' AND EXISTS (
+   SELECT 1 FROM ppw_card_slots scene
+   JOIN ppw_booking_drafts aired ON (aired.world_id,aired.draft_id)=(scene.world_id,scene.draft_id)
+   JOIN ppw_programme_finales upcoming ON (upcoming.world_id,upcoming.promotion_id,upcoming.programme_id)=
+    (a.world_id,a.promotion_id,a.programme_id) AND upcoming.resolved_week_index IS NULL
+   JOIN ppw_booking_drafts payoff ON (payoff.world_id,payoff.promotion_id,payoff.draft_id)=
+    (upcoming.world_id,upcoming.promotion_id,upcoming.show_id)
+   WHERE (scene.world_id,scene.draft_id,scene.slot_id)=(a.world_id,a.draft_id,a.slot_id)
+    AND scene.payload->>'kind' IN ('CONFRONTATION','CONTRACT_SIGNING')
+    AND aired.booking_class='REGULAR' AND payoff.booking_class='PREMIUM'
+    AND payoff.status IN ('DRAFT','SUBMITTED')
+    AND (payoff.year,payoff.week,coalesce(payoff.show_day,7))>(aired.year,aired.week,coalesce(aired.show_day,0))
+    AND upcoming.planned_week_index BETWEEN (aired.year-1)*52+aired.week-1 AND (aired.year-1)*52+aired.week
+    AND NOT EXISTS (SELECT 1 FROM ppw_booking_drafts other
+     WHERE other.world_id=aired.world_id AND other.promotion_id=aired.promotion_id
+      AND other.status IN ('DRAFT','SUBMITTED') AND other.draft_id NOT IN (aired.draft_id,payoff.draft_id)
+      AND (other.year,other.week,coalesce(other.show_day,7))>(aired.year,aired.week,coalesce(aired.show_day,0))
+      AND (other.year,other.week,coalesce(other.show_day,7))<(payoff.year,payoff.week,coalesce(payoff.show_day,7)))
+    AND 2=(SELECT count(DISTINCT person.side) FROM ppw_programme_participants person
+     WHERE (person.world_id,person.promotion_id,person.programme_id)=(a.world_id,a.promotion_id,a.programme_id)
+      AND (scene.payload->'actorIds' ? person.person_id OR scene.payload->'targetIds' ? person.person_id))
+  )) AS go_home`,
   "FROM ppw_programme_match_activities a",
   "LEFT JOIN ppw_programme_finales f ON f.world_id=a.world_id",
   "AND f.promotion_id=a.promotion_id AND f.programme_id=a.programme_id",
@@ -106,8 +128,8 @@ export async function settleCompletedProgrammeHistory(
   })():null;
   return {programme_id:link.programme_id,slot_id:link.slot_id,
    week_index:index,kind:link.kind,signature,winner_side,
-   story_continued:storyContinued,
-   crowd_response:result.crowd,impact:Math.min(100,Math.round((impact+(storyContinued?4:0))*100)/100)};
+   story_continued:storyContinued,go_home_faceoff:link.go_home===true,
+   crowd_response:result.crowd,impact:Math.min(100,Math.round((impact+(storyContinued?4:0)+(link.go_home?3:0))*100)/100)};
  });
  const stageCandidates=included.flatMap(link=>{
   const blueprint=link.blueprint_id?storyBlueprint(link.blueprint_id):undefined;
@@ -187,13 +209,13 @@ export async function settleCompletedProgrammeHistory(
  const inserted=await tx.query<{slot_id:string}>([
   "INSERT INTO ppw_programme_resolved_activities",
   "(world_id,promotion_id,programme_id,show_id,slot_id,week_index,",
-  "kind,signature,crowd_response,impact,winner_side,story_continued)",
+  "kind,signature,crowd_response,impact,winner_side,story_continued,go_home_faceoff)",
   "SELECT $1,$2,x.programme_id,$3,x.slot_id,x.week_index,",
-  "x.kind,x.signature,x.crowd_response,x.impact,x.winner_side,x.story_continued",
+  "x.kind,x.signature,x.crowd_response,x.impact,x.winner_side,x.story_continued,x.go_home_faceoff",
   "FROM jsonb_to_recordset($4::jsonb) AS x(",
   "programme_id text,slot_id text,week_index integer,kind text,",
   "signature text,crowd_response double precision,impact double precision,",
-  "winner_side text,story_continued boolean)",
+  "winner_side text,story_continued boolean,go_home_faceoff boolean)",
   "RETURNING slot_id"
  ].join(" "),[input.worldId,input.promotionId,input.showId,JSON.stringify(records)]);
  if(inserted.length!==records.length)throw new Error("Incomplete programme history");

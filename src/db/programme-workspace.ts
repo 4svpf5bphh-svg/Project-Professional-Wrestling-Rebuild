@@ -224,7 +224,7 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
    kind:string;week_index:number;crowd_response:number;signature:string;scene_purpose:string|null;
    winner_side:"A"|"B"|null;segment_kind:string|null;scene_location:string|null;
    scene_intensity:string|null;scene_visual:string|null;angle_outcome:string|null;
-   turn_alignment:string|null;stable_decision:string|null;story_continued:boolean};
+   turn_alignment:string|null;stable_decision:string|null;story_continued:boolean;go_home_faceoff:boolean};
   type Planned={programme_id:string;draft_id:string;slot_id:string;kind:"MATCH"|"SEGMENT";
    segment_kind:string|null;scene_purpose:string|null;match_intent:string|null;
    title_match:boolean;stipulation_match:boolean;story_intent:string|null;
@@ -253,7 +253,7 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
   }>([
    "SELECT 'ACTIVITY'::text AS source,to_jsonb(activity) AS details FROM (",
    "SELECT recent.programme_id,recent.show_id,recent.slot_id,recent.kind,",
-   "recent.week_index,recent.crowd_response,recent.winner_side,recent.signature,recent.story_continued,",
+   "recent.week_index,recent.crowd_response,recent.winner_side,recent.signature,recent.story_continued,recent.go_home_faceoff,",
    "CASE WHEN recent.kind='SEGMENT' THEN scene.payload->>'kind' ELSE NULL END AS segment_kind,",
    "CASE WHEN recent.kind='SEGMENT' THEN scene.payload->'scene'->>'purpose' ELSE NULL END AS scene_purpose,",
    "CASE WHEN recent.kind='SEGMENT' THEN scene.payload->'scene'->>'location' ELSE NULL END AS scene_location,",
@@ -264,7 +264,7 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
    "CASE WHEN recent.kind='SEGMENT' THEN scene.payload->>'stableDecision' ELSE NULL END AS stable_decision",
    "FROM unnest($3::text[]) AS target(programme_id)",
    "CROSS JOIN LATERAL (SELECT programme_id,show_id,slot_id,kind,",
-   "week_index,crowd_response,winner_side,signature,story_continued",
+   "week_index,crowd_response,winner_side,signature,story_continued,go_home_faceoff",
    "FROM ppw_programme_resolved_activities",
    "WHERE world_id=$1 AND promotion_id=$2 AND programme_id=target.programme_id",
    "ORDER BY week_index DESC,show_id DESC,slot_id DESC LIMIT 5) recent",
@@ -410,7 +410,8 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
       scenePurpose:x.scene_purpose??null,sceneIntensity:x.scene_intensity??null,sceneVisual:x.scene_visual??null,
       angleOutcome:x.angle_outcome??null,turnAlignment:x.turn_alignment??null,
       stableDecision:x.stable_decision??null,
-      ...(x.story_continued?{storyContinued:true}:{})})),
+      ...(x.story_continued?{storyContinued:true}:{}),
+      ...(x.go_home_faceoff?{goHome:true}:{})})),
     plannedActivity:(()=>{
      // A six-week arc often contains many more than six segments/matches.
      // Keep the genuine next premium event and the exact authored finale in

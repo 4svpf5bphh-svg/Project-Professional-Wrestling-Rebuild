@@ -1164,7 +1164,9 @@ export function buildVerifiedRingsideFallback(show:CompletedShowView):RingsideCo
   closing:bell?.paragraphs[1]??"The bell has sounded. What the promotion does with those results remains to be seen.",
   slots:show.entries.map(entry=>{
    const previous=certifiedPreviousChapterLine(entry.programmeChapters?.[0],(show.year-1)*52+show.week-1);
-   const callback=(entry.programmeChapters?.some(chapter=>chapter.storyContinued)?
+   const callback=(entry.programmeChapters?.some(chapter=>chapter.goHome)?
+    " The rivals faced off before their scheduled payoff.":"")+
+    (entry.programmeChapters?.some(chapter=>chapter.storyContinued)?
     " The rivalry is far from over.":"")+(previous?" "+previous:"");
    if(entry.type==="SEGMENT"){
     const context=entry.segmentContext;

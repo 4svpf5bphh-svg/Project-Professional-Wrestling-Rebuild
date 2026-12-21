@@ -11,14 +11,14 @@ export interface VerifiedProgrammeBroadcast{
  previousWinner:"A"|"B"|null;previousMatchWeek:number|null;
  previousChapter?:{kind:"MATCH"|"SEGMENT";weekIndex:number;segmentKind:SegmentKind|null};
  currentWinner:"A"|"B"|null;
- finaleCrowd?:number;storyBeatLanded?:true;storyContinued?:true;
+ finaleCrowd?:number;storyBeatLanded?:true;storyContinued?:true;goHome?:true;
 }
 type RawProgramme={
  programmeId?:unknown;sideA?:unknown;sideB?:unknown;programmeFormat?:unknown;
  precedingMatches?:unknown;precedingAngles?:unknown;
  previousWinner?:unknown;previousMatchWeek?:unknown;currentWinner?:unknown;
  previousChapter?:unknown;
- finaleCrowd?:unknown;storyBeatLanded?:unknown;storyContinued?:unknown;
+ finaleCrowd?:unknown;storyBeatLanded?:unknown;storyContinued?:unknown;goHome?:unknown;
 };
 export function parseVerifiedProgrammeBroadcast(raw:unknown):VerifiedProgrammeBroadcast{
  if(raw===null||typeof raw!=="object"||Array.isArray(raw))
@@ -51,6 +51,7 @@ export function parseVerifiedProgrammeBroadcast(raw:unknown):VerifiedProgrammeBr
    {previousChapter:{kind:previous.kind,weekIndex:previous.weekIndex,
     segmentKind:SEGMENT_KINDS.find(value=>value===previous.segmentKind)??null}}:{}),
   currentWinner:(p.currentWinner??null) as "A"|"B"|null,
+  ...(p.goHome===true?{goHome:true as const}:{}),
   ...(p.storyContinued===true?{storyContinued:true as const}:{}),
   ...(p.storyBeatLanded===true?{storyBeatLanded:true as const}:{}),
   ...(typeof p.finaleCrowd==="number"&&Number.isFinite(p.finaleCrowd)&&

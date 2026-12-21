@@ -1,3 +1,7 @@
+## MPR14 go-home face-offs — 21 December 2026
+
+A confrontation or signing on the last booked regular show before a premium payoff earns go-home credit when both sides feature. Migration 0268 retains the fact for Results, Ringside and the Rivalry Desk. See the [MPR14 handover](multiplayer-start/MPR14-HANDOVER.md#test-results).
+
 ## MPR14 post-match handshakes — 21 December 2026
 
 A Celebration can stage an accepted handshake and a Confrontation can record a refused offer. The Booking Room validates both against a real earlier bout, and public reaction uses the certified decision. Respect, Generations and Mentor can credit those scenes. See the [MPR14 handover](multiplayer-start/MPR14-HANDOVER.md#test-results).

@@ -11,7 +11,7 @@ Living handover for [MPR14 — Top-tier rivalry system](MPR14-RIVALRY-SYSTEM.md)
 
 ## Next step
 
-Certify go-home face-offs in the existing rivalry activity settlement. Require a real confrontation or signing on the last show before the booked premium payoff and both sides on the scene. Surface the certified fact in Results and rivalry history, then build The Return.
+Add The Return to the existing Interruption, Attack and Rescue scenes. Certify the returning performer from the scoped appearance history or a cleared injury and give the aired scene a modest pop. Preserve medical eligibility and keep ordinary appearances playable when the expected absence changes.
 
 ## Done
 
@@ -40,10 +40,11 @@ Certify go-home face-offs in the existing rivalry activity settlement. Require a
 | M2 AI Blueprint acts | `MPR14 M2.7: book blueprint acts in AI programmes` | Autonomous and delegated cards use supported Setup and Build scenes and the suggested match presentation. Protected Build bouts carry Keep it going. Payoffs use compatible authored endings and keep the existing availability and title gates. |
 | M3 Blueprint branching | `MPR14 M3.1: branch blueprints after a certified build` | A completed Build beat unlocks switching a named Blueprint after the story has aired. Branch history retains both Blueprint IDs and the week in the current control tenure. The rivalry keeps its heat and chapters. |
 | M3 post-match handshake scenes | `MPR14 M3.2: book and certify post-match handshakes` | Celebration can stage respect after the bell. Confrontation can stage an offered handshake that the rival refuses. Both require the actual opponents and an earlier booked bout. The certified decision reaches Results, Ringside, World News and Hot Tag. |
+| M3 go-home face-off | `MPR14 M3.3: certify go-home face-offs before premium payoffs` | When the last booked regular show before the premium payoff features both sides in a confrontation or signing, settlement marks the chapter and adds three impact. The flag is retained in Results, Ringside and rivalry history. |
 
 ## In progress
 
-M3 continues with go-home face-offs, returns, mystery attackers, authority scenes, contender commitments and higher stakes. An authored finale can still close the rivalry early. The Blueprint payoff beat earns credit only after a Build beat.
+M3 continues with returns, mystery attackers, authority scenes, contender commitments and higher stakes. An authored finale can still close the rivalry early. The Blueprint payoff beat earns credit only after a Build beat.
 
 ### AI booking and human-only options
 
@@ -90,6 +91,7 @@ Both Blueprint entry points share `startBlueprintBeatBooking`. It prefills an an
 - `0265_rivalry_match_progress.sql` records whether a certified match continued its story. Existing activity defaults to false.
 - `0266_rivalry_follow_ups.sql` adds an optional same-promotion link to the completed source rivalry.
 - `0267_rivalry_blueprint_changes.sql` adds a control-tenure-scoped record of Blueprint switches.
+- `0268_rivalry_go_home_faceoffs.sql` records whether a certified rivalry chapter was the go-home face-off.
 
 ## Test results
 
@@ -119,6 +121,7 @@ Both Blueprint entry points share `startBlueprintBeatBooking`. It prefills an an
 | 2026-12-21 | M2 integration gate | Passed | 176 passed | 13-week autonomous audit plus 3 focused cases passed | 15 Chromium passed | Fresh seed 31 certified 110 shows and 561 matches with zero provider calls. The protected Build, delegated career, owner PPV hold and signed finale cases passed. An overlapping disposable run deadlocked. The isolated fresh database run passed. |
 | 2026-12-21 | M3 Blueprint branching | Passed | No simulation change | 5 passed | 1 Chromium passed at 390 px | The signed test rejects an early switch, accepts and replays a switch after a certified Build, preserves heat and chapters, and hides branch history across control tenures. The workspace remains seven reads. |
 | 2026-12-21 | M3 handshakes | Passed | 172 across the targeted catalogue and PostgreSQL run | Signed save-to-certification and public publisher tests passed | 2 Chromium passed at 390 px | Accepting and refusing the handshake both save and certify. The gate rejects the wrong bout cast and duplicate handshake outcomes on one match. |
+| 2026-12-21 | M3 go-home face-off | Passed | Existing catalogue gate | 5 passed | 2 Chromium passed at 320 and 390 px | A qualifying final TV confrontation is marked. The same scene without a booked premium payoff stays ordinary. Results keeps the same reads. |
 
 ## Open questions for the owner or Claude
 

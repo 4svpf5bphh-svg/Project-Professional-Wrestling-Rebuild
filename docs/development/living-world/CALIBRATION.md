@@ -1,3 +1,7 @@
+## MPR14 · Go-home face-offs
+
+The final eligible TV confrontation or signing before a premium payoff adds three rivalry impact when both sides appear. Five disposable PostgreSQL tests passed and the mobile Results note was exercised at 320 and 390 px. See the [MPR14 handover](../multiplayer-start/MPR14-HANDOVER.md#test-results).
+
 ## MPR14 · AI Blueprint act integration
 
 The disposable 13-week seed 31 simulation completed 110 certified shows and 561 matches. Autonomous promoters created 32 programmes and delivered 27 payoffs, including five premium payoffs and one title payoff. Provider calls remained at zero. The delegated fixture retained the owner’s authority and the signed PPV hold. See the [MPR14 handover](../multiplayer-start/MPR14-HANDOVER.md#test-results).

@@ -185,9 +185,6 @@ test("a booked programme finale cannot close a feud until its exact angle happen
   await prepare("build-show",3,"confrontation");
   assert.deepEqual(await complete("build-show",3,"confrontation","HAPPENS"),
    {recorded:1,programmes:1});
-  await prepare("repeat-build",4,"repeat-confrontation");
-  assert.deepEqual(await complete("repeat-build",4,"repeat-confrontation","HAPPENS"),
-   {recorded:1,programmes:1});
   await withWorldTransaction(db.pool,async tx=>{
    const pair=[
     {personId:alice,contractId:"contract-a-"+uuid},
@@ -210,6 +207,12 @@ test("a booked programme finale cannot close a feud until its exact angle happen
    programmeId:newProgramme,requestId:"match-finale",expectedRevision:4,
    showId:"final-match-show",slotId:"decider",payoff:"DECISIVE_MATCH"});
   assert.equal(finalMatchPlan.status,"APPLIED");
+  await prepare("repeat-build",4,"repeat-confrontation");
+  assert.deepEqual(await complete("repeat-build",4,"repeat-confrontation","HAPPENS"),
+   {recorded:1,programmes:1});
+  const faceOff=(await readProgrammeWorkspace(db.pool,scope)).programmes.find(p=>p.programmeId===newProgramme)!;
+  assert.equal(faceOff.recentActivity.find(chapter=>chapter.showId==="repeat-build")?.goHome,true);
+  assert.equal(faceOff.recentActivity.find(chapter=>chapter.showId==="build-show")?.goHome,undefined);
   const matchReceipt:CompletedShowReceipt={
    worldId,promotionId,showId:"final-match-show",year:1,week:4,
    resolutionId:"final-match-receipt",crowdResponse:83,
