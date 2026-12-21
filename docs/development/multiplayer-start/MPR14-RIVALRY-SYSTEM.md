@@ -122,7 +122,7 @@ Each milestone ends with: typecheck clean, relevant unit + Postgres tests passin
 - [ ] Convert risky `Partial<Record>` / silent `default` branches to exhaustive forms where possible.
 - [ ] Build the completeness test (1b) against the **current** catalogue and fix anything it finds before adding new content.
 
-The first catalogue tests cover the 17 existing angle kinds, their scene options and video purposes. The remaining coverage is tracked in the [handover](MPR14-HANDOVER.md).
+The catalogue tests cover the 17 existing angle kinds and their scene options, all 16 match stipulations and all seven payoff types. The remaining coverage is tracked in the [handover](MPR14-HANDOVER.md).
 
 ### M1 — Clarity and fans (R1–R5) — no migration expected
 - [ ] One heat threshold table; every consumer reads it.

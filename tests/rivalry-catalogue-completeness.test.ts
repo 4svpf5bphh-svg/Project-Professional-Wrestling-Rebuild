@@ -1,22 +1,38 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {cardWriter} from "../src/db/show-card-editor.js";
+import {cardWriter,type EditedMatchSlot,type EditedSegmentSlot} from "../src/db/show-card-editor.js";
 import {
  ANGLE_INTENSITIES,ANGLE_VISUALS,angleLocationsFor,anglePurposesFor,
  angleSceneLabel,type AngleScene,
 } from "../src/domain/angle-scene.js";
+import type {BookableMatch} from "../src/domain/bookable-match.js";
+import {readCanonicalMatchLayout} from "../src/domain/match-sides.js";
+import {
+ MATCH_STIPULATIONS,permittedStipulationFinishes,stipulationLabel,stipulationScoringFinish,
+ type MatchStipulation,
+} from "../src/domain/match-stipulations.js";
 import {validatePostMatchLinks} from "../src/domain/post-match-links.js";
+import {PROGRAMME_PAYOFFS,certifiedFinaleDelivered,eligibleProgrammePayoffs,
+ type ProgrammePayoff} from "../src/domain/programme-finales.js";
 import {SEGMENT_BOOKING_RULES} from "../src/domain/segment-booking.js";
 import {describeAuthoredSegment} from "../src/domain/segment-results.js";
+import {replayVerifiedMatchFinish} from "../src/domain/show-finish-replay.js";
+import {describeMatchFinish} from "../src/domain/show-match-story.js";
+import {isBookableMatchFinish} from "../src/simulation/legacy/match-finishes.js";
+import {scoreArchivedSinglesBeforeInjuries} from "../src/simulation/legacy/match-scoring.js";
 import {evaluateAuthoredSegmentCrowd} from "../src/simulation/legacy/segment-crowd.js";
 import {SEGMENT_KINDS,type SegmentKind} from "../src/simulation/legacy/show-segments.js";
-import {angleCastingReadiness} from "../src/ui/card-booking-readiness.js";
+import {simulateBookedTagMatch} from "../src/simulation/tag-match-simulation.js";
+import {angleCastingReadiness,matchCastingReadiness} from "../src/ui/card-booking-readiness.js";
+import {assignPerformer,bookedMatchHeadline,buildBookedMatch,changeMatchStipulation,
+ newEditorMatch,restoreEditorMatch,type Format} from "../src/ui/card-editor-model.js";
 import {
  ANGLE_TYPES,VIDEO_PURPOSES,addSegmentPerson,buildEditorSegment,newEditorSegment,
  type EditorSegment,
 } from "../src/ui/card-segment-model.js";
 
-const talent=["Alex Stone","Bill Reyes","Casey Kane"].map((name,index)=>({
+const talent=["Alex Stone","Bill Reyes","Casey Kane","Devon Lake",
+ "Ellis King","Frank Moss","Glen Fox","Harley Shaw"].map((name,index)=>({
  personId:`person-${index}`,contractId:`deal-${index}`,name,
  popularity:60,presentation:65,momentum:55,
 }));
@@ -51,19 +67,22 @@ function assertPlayerCopy(copy:string,option:string){
  assert.doesNotMatch(copy,/[A-Z]{3,}_[A-Z]/,option);
 }
 
-function assertBookableAngle(angle:EditorSegment,option:string){
- const readiness=angleCastingReadiness(angle);
- assert.ok(readiness.complete,`${option}: ${readiness.hint}`);
- const saved=buildEditorSegment(angle);
- const segment={slotId:angle.slotId,payload:saved};
- const runningOrder=[match.slotId,segment.slotId];
+function assertCardPayload(bout:EditedMatchSlot,angles:readonly EditedSegmentSlot[],option:string){
+ const runningOrder=[bout.slotId,...angles.map(angle=>angle.slotId)];
  // cardWriter validates incoming payloads before it opens any transaction.
  // Contract, show and World checks need the separate PostgreSQL fixture.
  assert.doesNotThrow(()=>cardWriter({
   worldId:"world",playerId:"player",promotionId:"promotion",showId:"show",
-  requestId:"request",expectedRevision:0,matches:[match],segments:[segment],runningOrder,
+  requestId:"request",expectedRevision:0,matches:[bout],segments:angles,runningOrder,
  },"PLAYER"),option);
- validatePostMatchLinks([match],[segment],runningOrder);
+ validatePostMatchLinks([bout],angles,runningOrder);
+}
+
+function assertBookableAngle(angle:EditorSegment,option:string){
+ const readiness=angleCastingReadiness(angle);
+ assert.ok(readiness.complete,`${option}: ${readiness.hint}`);
+ const saved=buildEditorSegment(angle);
+ assertCardPayload(match,[{slotId:angle.slotId,payload:saved,programmeId:angle.programmeId}],option);
  assert.deepEqual(saved.scene,angle.scene,option);
  const [resolved]=evaluateAuthoredSegmentCrowd([{
   segment:saved,performers:talent,storylineHeat:55,repetitionCount:0,
@@ -74,6 +93,53 @@ function assertBookableAngle(angle:EditorSegment,option:string){
   assertPlayerCopy(headline,option);
   assertPlayerCopy(summary,option);
  }
+ return saved;
+}
+
+function castMatch(stipulation:MatchStipulation,format:Format="SINGLES"){
+ let bout=newEditorMatch("rivalry-bout",format);
+ for(const [side,positions] of bout.teams.entries())
+  for(const position of positions.keys())
+   bout=assignPerformer(bout,side,position,talent[side*positions.length+position]!);
+ return changeMatchStipulation(bout,stipulation);
+}
+
+const wrestlers=new Map(talent.map(({personId,popularity,momentum,presentation})=>[personId,{
+ skills:{inRingQuality:78,matchCraft:75,presentation,stamina:85,safety:90},
+ popularity,recognition:65,momentum,fatigue:10,wear:5,
+}]));
+
+function assertStipulatedResult(bout:BookableMatch,slotId:string,option:string){
+ const plannedFinish=stipulationScoringFinish(bout.plannedFinish);
+ assert.ok(isBookableMatchFinish(plannedFinish),`${option} scoring finish`);
+ const scoring={worldSeed:"14",matchId:slotId,order:1,eventImportance:65,
+  intent:"COMPETITIVE" as const,style:null,plannedFinish,
+  plannedLengthMinutes:bout.plannedLengthMinutes,chemistryModifier:0,stipulation:bout.stipulation};
+ const layout=readCanonicalMatchLayout(bout);
+ const score=bout.family==="TEAMS"?simulateBookedTagMatch({
+  ...scoring,layout,wrestlers,injuryRateMultiplier:0,mediaReach:80,isMainEvent:true,
+ }).score:scoreArchivedSinglesBeforeInjuries({
+  ...scoring,people:[wrestlers.get(talent[0]!.personId)!,wrestlers.get(talent[1]!.personId)!],
+ });
+ assert.ok(Number.isFinite(score.crowdResponse),`${option} crowd response`);
+ const sides=layout.sides.map(side=>side.participants.map(person=>names.get(person.personId)!));
+ const winnerNames=sides[layout.sides.findIndex(side=>side.sideId===bout.scriptedWinnerSide)]??[];
+ const copy=describeMatchFinish({actualFinish:bout.plannedFinish,actualWinnerSide:bout.scriptedWinnerSide,
+  winnerNames,participants:sides.flat(),ironMan:bout.stipulation==="IRON_MAN"});
+ assertPlayerCopy(copy.headline,option);
+ assertPlayerCopy(copy.summary,option);
+ assert.doesNotMatch(copy.summary,/^The referee brought the match to a close\./,option);
+ const baseFormat=bout.family==="TEAMS"?"Tag":"Singles";
+ const format=bout.stipulation?stipulationLabel(bout.stipulation)+" · "+baseFormat:baseFormat;
+ const replay=replayVerifiedMatchFinish({
+  slotId,position:0,type:"MATCH",outcome:bout.plannedFinish,...copy,
+  crowdResponse:score.crowdResponse,actorIds:[],targetIds:[],
+  matchContext:{format,intent:bout.intent,plannedMinutes:bout.plannedLengthMinutes,
+   sides,winnerNames,championshipContested:Boolean(bout.championshipId)},
+ });
+ assert.ok(replay&&replay.tone!=="UNKNOWN",`${option} finish replay`);
+ assertPlayerCopy(replay.title,option);
+ assertPlayerCopy(replay.description,option);
 }
 
 test("Booking Room options cover the segment catalogue exactly once",()=>{
@@ -106,6 +172,86 @@ for(const kind of SEGMENT_KINDS){
   if(kind==="VIDEO_PACKAGE"){
    for(const videoPurpose of VIDEO_PURPOSES)
     assertBookableAngle({...angle,videoPurpose},`${kind} ${videoPurpose}`);
+  }
+ });
+}
+
+for(const {value:stipulation,label,summary} of MATCH_STIPULATIONS){
+ test(`${stipulation} survives Booking Room save, reload, scoring and results`,()=>{
+  assertPlayerCopy(label,stipulation);
+  assertPlayerCopy(summary,stipulation);
+  const formats:readonly Format[]=stipulation==="FACTION_WAR"?["TRIOS","FOUR_V_FOUR"]:["SINGLES"];
+  for(const format of formats){
+   const bout=castMatch(stipulation,format);
+   const finishes=permittedStipulationFinishes(stipulation,format==="SINGLES"?format:"TAG",
+    {elimination:bout.elimination});
+   assert.ok(finishes.includes(bout.plannedFinish),`${format} default finish for ${stipulation}`);
+   for(const plannedFinish of finishes){
+    const option=`${label} · ${format} · ${plannedFinish}`;
+    const edited={...bout,plannedFinish};
+    const readiness=matchCastingReadiness(edited);
+    assert.ok(readiness.complete,`${option}: ${readiness.hint}`);
+    const payload=buildBookedMatch(edited);
+    assert.equal(payload.stipulation??"STANDARD",stipulation,option);
+    assert.equal(payload.plannedFinish,plannedFinish,option);
+    assertCardPayload({slotId:bout.slotId,payload},[],option);
+    const restored=restoreEditorMatch(bout.slotId,payload);
+    assert.equal(restored.format,format,option);
+    assert.deepEqual(buildBookedMatch(restored),payload,option);
+    const headline=bookedMatchHeadline(restored,person=>names.get(person!.personId)!);
+    assertPlayerCopy(headline,option);
+    if(stipulation!=="STANDARD")assert.ok(headline.startsWith(label+" · "),option);
+    assertStipulatedResult(payload,bout.slotId,option);
+   }
+  }
+ });
+}
+
+const payoffBookings={
+ FINAL_CHAPTER:{segmentKind:"PROMO"},
+ DECISIVE_MATCH:{stipulation:"STANDARD"},
+ TITLE_SHOWDOWN:{stipulation:"STANDARD",championshipId:"rivalry-title"},
+ STIPULATION_SHOWDOWN:{stipulation:"STEEL_CAGE"},
+ BETRAYAL:{segmentKind:"TURN"},
+ RECONCILIATION:{segmentKind:"STABLE_RECONCILIATION"},
+ FINAL_CONFRONTATION:{segmentKind:"CONFRONTATION"},
+} satisfies Record<ProgrammePayoff,{segmentKind:SegmentKind}|
+ {stipulation:MatchStipulation;championshipId?:string}>;
+
+for(const payoff of Object.keys(PROGRAMME_PAYOFFS) as ProgrammePayoff[]){
+ test(`${payoff} is selectable and requires its booked match or delivered scene`,()=>{
+  assertPlayerCopy(PROGRAMME_PAYOFFS[payoff],payoff);
+  const booking=payoffBookings[payoff];
+  if("segmentKind" in booking){
+   const angle=castAngle(booking.segmentKind);
+   const cast=angle.targets.length?angle:addSegmentPerson(angle,"targets",talent[2]!);
+   const linked={...cast,programmeId:"rivalry"};
+   const payload=assertBookableAngle(linked,payoff);
+   const input={kind:"SEGMENT" as const,payoff,payload,winnerSide:null,angleHappened:true};
+   assert.ok(eligibleProgrammePayoffs(input.kind,payload).includes(payoff));
+   assert.equal(certifiedFinaleDelivered(input),true);
+   assert.equal(certifiedFinaleDelivered({...input,angleHappened:false}),false);
+   assert.equal(certifiedFinaleDelivered({...input,kind:"MATCH",payload:match.payload,winnerSide:"A"}),false);
+   if(payoff==="RECONCILIATION")
+    assert.equal(certifiedFinaleDelivered({...input,
+     payload:buildEditorSegment({...linked,stableDecision:"REJECTED"})}),false);
+  }else{
+   const bout=castMatch(booking.stipulation);
+   const payload=buildBookedMatch({...bout,
+    ...("championshipId" in booking?{championshipId:booking.championshipId}:{}),
+   });
+   assertCardPayload({slotId:bout.slotId,payload,programmeId:"rivalry"},[],payoff);
+   const input={kind:"MATCH" as const,payoff,payload,winnerSide:"A" as const,
+    actualFinish:payload.plannedFinish,angleHappened:false};
+   assert.ok(eligibleProgrammePayoffs(input.kind,payload).includes(payoff));
+   assert.equal(certifiedFinaleDelivered(input),true);
+   for(const actualFinish of ["DISQUALIFICATION","INJURY_STOPPAGE"])
+    assert.equal(certifiedFinaleDelivered({...input,actualFinish}),false,actualFinish);
+   assert.equal(certifiedFinaleDelivered({...input,winnerSide:null,actualFinish:"TIME_LIMIT_DRAW"}),false);
+   assert.equal(certifiedFinaleDelivered({...input,kind:"SEGMENT",
+    payload:buildEditorSegment(castAngle("PROMO")),angleHappened:true}),false);
+   if(payoff!=="DECISIVE_MATCH")
+    assert.equal(certifiedFinaleDelivered({...input,payload:match.payload}),false);
   }
  });
 }

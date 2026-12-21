@@ -7,19 +7,20 @@ Living handover for [MPR14 — Top-tier rivalry system](MPR14-RIVALRY-SYSTEM.md)
 - Branch `multiplayer-start/mpr14-rivalry-system`
 - Base `3d3fd8cd559cd993351b5639573e7effdd94b832`, the merge of PR #215 to `main`
 - Draft [PR #216](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/216) targets `main`. The published branch tip is the head SHA on the draft PR and can be verified with `git ls-remote origin refs/heads/multiplayer-start/mpr14-rivalry-system`.
-- Current milestone is M0. The touchpoint audit and existing angle coverage are complete.
-- Next step is to extend `tests/rivalry-catalogue-completeness.test.ts` to all match stipulations and payoff kinds. Use a valid 3-on-3 elimination fixture for Faction War and the eligible slot and certified outcome for each payoff. Then add blueprint beat handoffs, match intents, public reactions, and AI booking coverage.
+- Current milestone is M0. The touchpoint audit and catalogue checks for existing angles, match stipulations and payoff types are complete.
+- Next step is to extend `tests/rivalry-catalogue-completeness.test.ts` to every blueprint beat. Trace each beat from the actual Booking Room handoff through cast, scene and payload validation. Then add match intent, public reaction and AI booking coverage.
 
 ## Done
 
 | Item | Commit | Notes |
 |---|---|---|
 | M0 touchpoint audit | `ba02927cc2c34520b685dce02a514c41d3c92352` | Traced the current catalogue on the PR #215 merge before changing any values. |
-| M0 angle catalogue coverage | `MPR14 M0: validate the current angle catalogue` (this checkpoint) | The canonical tuple supplies both `SegmentKind` and runtime membership. Scene labels are exhaustive. Tests cover all 17 kinds and their Booking Room scene options through payload validation, crowd scoring and player copy. |
+| M0 angle catalogue coverage | `f153e4cfa9e720b1ad236b30b3f5a2ff22dd5d30` | The canonical tuple supplies both `SegmentKind` and runtime membership. Scene labels are exhaustive. Tests cover all 17 kinds and their Booking Room scene options through payload validation, crowd scoring and player copy. |
+| M0 stipulation and payoff coverage | `MPR14 M0: cover stipulations and rivalry payoffs` (this checkpoint) | All 16 stipulations exercise the Booking Room and server payload checks, round-trip reload, scoring and results copy. Fixtures cover each offered finish in singles and both Faction War team sizes. All seven payoff types exercise eligible slots and certification, including rejection of interrupted scenes, declined reconciliation, draws, disqualifications and injury stoppages where applicable. |
 
 ## In progress
 
-M0 still needs the remaining exhaustiveness changes, the rest of the catalogue gate and a disposable PostgreSQL card covering all kinds. The current tests exercise the real `cardWriter` payload checks before they enter the database transaction. Fixture-owned title, faction and contract checks need the PostgreSQL run. Signed browser coverage accompanies new options.
+M0 still needs the remaining exhaustiveness changes, the rest of the catalogue gate and a disposable PostgreSQL card covering all kinds. The catalogue tests exercise the real `cardWriter` payload checks before they enter the database transaction. Fixture-owned title, faction and contract checks still need catalogue-wide PostgreSQL coverage. Signed browser coverage accompanies new options.
 
 ### M0 touchpoint audit
 
@@ -54,7 +55,8 @@ The current `storyBlueprintAngleStarter` fills scene and purpose only. `programm
 | Date | Head | Typecheck | Unit | Postgres | Browser | Notes |
 |---|---|---|---|---|---|---|
 | 2026-12-21 | `3d3fd8cd` | Passed | 98 passed | Pending | Pending | Existing targeted catalogue, Booking Room, scoring, finale, blueprint and AI tests. |
-| 2026-12-21 | Angle catalogue checkpoint | Passed | 116 passed | Pending | Pending | Includes 18 new catalogue tests. Hosted verification is tracked on PR #216. |
+| 2026-12-21 | `f153e4cf` | Passed | 116 passed | Pending | Pending | Includes 18 new catalogue tests. Hosted verification is tracked on PR #216. |
+| 2026-12-21 | Stipulation and payoff checkpoint | Passed | 169 passed | 10 passed | Pending | Added 23 catalogue tests. Ran the existing card editor, archived scoring, large-team resolution and finale regressions against fresh local PostgreSQL 16 with migrations through 0263. |
 
 ## Open questions for the owner or Claude
 
@@ -62,4 +64,4 @@ The current `storyBlueprintAngleStarter` fills scene and purpose only. `programm
 
 ## Decisions taken during implementation
 
-(none)
+Faction War failed when reopening a valid 3-on-3 elimination booking. The editor now uses the same large-team stipulation format when selecting and restoring stipulations. The regression test covers both 3-on-3 and 4-on-4 elimination cards.

@@ -49,6 +49,8 @@ export const FORMATS:readonly {value:Format;label:string}[]=[
 ];
 const isTeam=(format:Format)=>["TAG","TRIOS","FOUR_V_FOUR",
  "FIVE_V_FIVE","MULTI_TEAM"].includes(format);
+const stipulationFormat=(format:Format)=>["TRIOS","FOUR_V_FOUR","FIVE_V_FIVE"].includes(format)?
+ "LARGE_TEAM":format;
 function shape(format:Format):[number,number]{
  switch(format){
   case "SINGLES":return [2,1];
@@ -91,7 +93,7 @@ export function restoreEditorMatch(slotId:string,payload:unknown):EditorMatch{
    format==="BATTLE_ROYAL"?"OVER_THE_TOP_ROPE":"CLEAN_PIN",
   plannedLengthMinutes:typeof raw.plannedLengthMinutes==="number"?
    raw.plannedLengthMinutes:18,
-  stipulation:readMatchStipulation(raw.stipulation,format),
+  stipulation:readMatchStipulation(raw.stipulation,stipulationFormat(format)),
   ...readMatchPsychology(raw,{format,size,elimination:layout.ruleset==="ELIMINATION",
    finish:typeof raw.plannedFinish==="string"?raw.plannedFinish:"CLEAN_PIN",
    championship:typeof raw.championshipId==="string",winner:layout.scriptedWinnerSide!==null}),
@@ -139,8 +141,7 @@ export function editorStyleLoad(match:EditorMatch){
 /** Preserve the authored finish and its details when the new rules allow it. */
 export function changeMatchStipulation(match:EditorMatch,
  stipulation:MatchStipulation):EditorMatch{
- const format=["TRIOS","FOUR_V_FOUR","FIVE_V_FIVE"].includes(match.format)?
-  "LARGE_TEAM":match.format;
+ const format=stipulationFormat(match.format);
  readMatchStipulation(stipulation,format);
  const keepFinish=permittedStipulationFinishes(stipulation,format,{
   elimination:match.elimination,tournament:Boolean(match.tournamentId),block:isTournamentBlockBout(match.tournamentFormat,match.tournamentBoutNo),
