@@ -1,3 +1,4 @@
+import {angleSceneFit} from "../domain/angle-scene-fit.js";
 import {MATCH_STORY_INTENTS,type MatchStoryIntent} from "../domain/match-story-intent.js";
 import {HEAD_BOOKER_TONES,HEAD_BOOKER_TONE_LABELS,type HeadBookerTone} from "../domain/booker-note.js";
 import {stipulationAllowsRunIn,stipulationLabel} from "../domain/match-stipulations.js";
@@ -208,7 +209,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
  let matches=new Map<string,EditorMatch>();
  let segments=new Map<string,EditorSegment>();
  let order:string[]=[];
- let roster=new Map<string,{personId:string;contractId:string;name:string|null;
+ let roster=new Map<string,{personId:string;contractId:string;name:string|null;primaryStyle?:string|null;momentum?:number|null;
   division:string|null;alignment?:string|null;available:boolean;reason:string;appearanceFee?:number|null;creativeControl?:string|null;
   popularity?:number|null;recognition?:number|null;localFollowing?:number;merchandise?:MerchandisePerformer;
   workingConnections?:AdvisorPerson["workingConnections"]}&Partial<ConditionSnapshot>>();
@@ -472,6 +473,17 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    blueprintFamilies.set(slotId,booking.blueprint.family);
    blueprintChoices.set(slotId,booking.blueprint.id);
   }
+ }
+ function sceneFitLine(segment:EditorSegment){
+  if(!segment.scene)return null;
+  const leadPick=segment.actors[segment.kind==="RESCUE"?1:0];
+  const lead=leadPick?roster.get(leadPick.personId):undefined;
+  const linked=view?.programmes.find(p=>p.programmeId===segment.programmeId);
+  const fit=angleSceneFit({kind:segment.kind,scene:segment.scene,
+   heat:linked?.heat??50,blueprintId:linked?.blueprintId,lead});
+  const line=el("p","ppw-booking-hint ppw-angle-scene-fit");
+  line.append(el("strong","",fit.label),document.createTextNode(" · "+fit.reason));
+  return line;
  }
  function markDirty(){dirty=true;pendingRequestId=null;error="";success="";
   port.onDraftChange?.(true);}
@@ -765,6 +777,10 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
      roster.set(person.personId,{...prior,personId:person.personId,
       name:person.name,contractId:person.contractId,
       division:prior?.division??null,available:true,reason:"AVAILABLE",
+      alignment:person.alignment??prior?.alignment,
+      primaryStyle:person.primaryStyle??prior?.primaryStyle,
+      presentation:person.presentation??prior?.presentation,
+      momentum:person.momentum??prior?.momentum,
       appearanceFee:person.appearanceFee??prior?.appearanceFee??null,
       creativeControl:person.creativeControl??prior?.creativeControl??null});
     }
@@ -773,6 +789,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     const prior=roster.get(p.personId);
     roster.set(p.personId,{...prior,personId:p.personId,name:p.name,
      division:p.division,alignment:p.alignment??prior?.alignment??null,
+     primaryStyle:p.primaryStyle??prior?.primaryStyle,momentum:p.momentum??prior?.momentum,
      contractId:p.contractId??prior?.contractId??"",appearanceFee:p.appearanceFee,
      creativeControl:p.creativeControl,
      available:prior?.available??false,reason:prior?.reason??"BOOKED",
@@ -3710,6 +3727,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
       originalField("Exact location")?.remove();originalField("Area")?.remove();
       const scene=block("Set the scene",grid(location,take("Angle duration (minutes)","Duration (minutes)")));
       const purpose=take("Storytelling purpose","Purpose");if(purpose)scene.append(purpose);
+      const fit=sceneFitLine(segment);if(fit)scene.append(fit);
       for(const child of [...controlGrid.children]){
        if(child.classList.contains("ppw-field")){const moved=popout(child as HTMLElement);if(moved)scene.append(moved);}
        else if(child.classList.contains("ppw-angle-guidance"))scene.append(child);
@@ -4054,6 +4072,8 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
          if(linked)why.append(el("p","ppw-guide-angle-feud",
           "Continuing "+linked.label));
         }
+        const fit=sceneFitLine(segment!);
+        if(fit)why.append(fit);
         for(const block of [what,where,why,how]){
          if(block.childElementCount>1)guide.append(block);
         }

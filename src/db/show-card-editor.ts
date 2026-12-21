@@ -302,15 +302,16 @@ export async function readShowCardEditor(pool:TransactionPool,id:CardEditorIdent
   ]))];
   if(personIds.length>100)throw new Error("Too many show wrestler identities");
   const activeProgrammes=await tx.query<{championship_id:string|null;
-   programme_id:string;heat:number|null;repetition:number;
+   programme_id:string;heat:number|null;repetition:number;blueprint_id:string|null;
    activity_count:number;segment_count:number;label:string;
    programme_format:"RIVALRY"|"SOLO"|"RELATIONSHIP"|"FACTION";follow_up:unknown;
    cast:{personId:string;name:string;side:"A"|"B";
-    contractId:string|null;appearanceFee:number|null;creativeControl:string|null}[];
+    contractId:string|null;appearanceFee:number|null;creativeControl:string|null;
+    alignment?:string|null;primaryStyle?:string|null;presentation?:number|null;momentum?:number|null}[];
    last_chapter:{kind:string;weekIndex:number;segmentKind:string|null;crowd:number;
     sceneLocation:string|null;scenePurpose:string|null}|null}>([
    "SELECT p.programme_id,p.championship_id,p.heat,p.repetition,p.activity_count,p.segment_count,",
-   "p.programme_format,CASE WHEN p.programme_format='RIVALRY' THEN",
+   "p.creative_intent->>'blueprintId' AS blueprint_id,p.programme_format,CASE WHEN p.programme_format='RIVALRY' THEN",
    "COALESCE(string_agg(CASE WHEN r.side='A'",
    "THEN COALESCE(person.name,team.name,r.ref_id) END,' & '",
    "ORDER BY r.position),'Story cast') || COALESCE(' vs ' || string_agg(CASE WHEN r.side='B'",
@@ -349,7 +350,8 @@ export async function readShowCardEditor(pool:TransactionPool,id:CardEditorIdent
    "coalesce((SELECT jsonb_agg(DISTINCT jsonb_build_object(",
    "'personId',chapter_cast.person_id,'name',person2.name,'side',chapter_cast.side,",
    "'contractId',rights.contract_id,'appearanceFee',rights.appearance_fee,",
-   "'creativeControl',rights.creative_control))",
+   "'creativeControl',rights.creative_control,'alignment',coalesce(fit_alignment.alignment,person2.default_alignment),",
+   "'primaryStyle',fit_identity.persona->>'primaryStyle','presentation',person2.presentation,'momentum',person2.momentum))",
    "FROM (SELECT ref.ref_id AS person_id,ref.side FROM ppw_programme_side_refs ref",
    "WHERE ref.world_id=$1 AND ref.promotion_id=$2",
    "AND ref.programme_id=p.programme_id AND ref.ref_kind='PERSON'",
@@ -360,6 +362,10 @@ export async function readShowCardEditor(pool:TransactionPool,id:CardEditorIdent
    "AND ref.programme_id=p.programme_id AND ref.ref_kind='TEAM') chapter_cast",
    "JOIN ppw_people person2 ON person2.world_id=$1",
    "AND person2.person_id=chapter_cast.person_id",
+   "LEFT JOIN ppw_portable_personas fit_identity ON (fit_identity.world_id,fit_identity.person_id)=(person2.world_id,person2.person_id)",
+   "LEFT JOIN ppw_promotion_wrestler_alignments fit_alignment ON (fit_alignment.world_id,fit_alignment.promotion_id,fit_alignment.person_id)=(person2.world_id,$2,person2.person_id)",
+   "AND fit_alignment.wrestler_approved AND fit_alignment.approval_receipt_id IS NOT NULL",
+   "AND $3 BETWEEN fit_alignment.starts_week_index AND fit_alignment.expires_week_index",
    // Only suggest signed, clear, show-week-eligible appearances. The canonical
    // save step independently checks every contract, rivalry and consent.
    "LEFT JOIN LATERAL (SELECT contract.contract_id,",
@@ -399,7 +405,7 @@ export async function readShowCardEditor(pool:TransactionPool,id:CardEditorIdent
    "LEFT JOIN ppw_tag_teams team ON team.world_id=r.world_id",
    "AND team.team_id=r.ref_id AND r.ref_kind='TEAM'",
    "WHERE p.world_id=$1 AND p.promotion_id=$2 AND p.status='ACTIVE'",
-   "GROUP BY p.programme_id,p.championship_id,p.heat,p.repetition,p.activity_count,p.segment_count,p.programme_format",
+   "GROUP BY p.programme_id,p.championship_id,p.heat,p.repetition,p.activity_count,p.segment_count,p.programme_format,p.creative_intent",
    "ORDER BY p.programme_id LIMIT 101"
    ].join(" "),[id.worldId,id.promotionId,(show.year-1)*52+show.week-1]);
   if(activeProgrammes.length>100)throw new Error("Too many active programmes");
@@ -435,18 +441,20 @@ export async function readShowCardEditor(pool:TransactionPool,id:CardEditorIdent
   const selectedPeople=personIds.length?await tx.query<{
    person_id:string;name:string;booking_division:string|null;
    popularity:number|null;recognition:number|null;local_following:number;merchandise:MerchandisePerformer|null;
-   in_ring_quality:number|null;match_craft:number|null;presentation:number|null;
+   in_ring_quality:number|null;match_craft:number|null;presentation:number|null;momentum:number|null;
    stamina:number|null;safety:number|null;fatigue:number|null;wear:number|null;alignment:string|null;appearance_fee:string|null;contract_id:string|null;creative_control:string|null;
-   working_connections:WorkingPairSnapshot[]|null}>(
+   primary_style:string|null;working_connections:WorkingPairSnapshot[]|null}>(
     "SELECT p.person_id,p.name,p.booking_division,p.in_ring_quality,p.match_craft,"+
-    "p.presentation,p.stamina,p.safety,p.fatigue,p.wear,"+
+    "p.presentation,p.momentum,p.stamina,p.safety,p.fatigue,p.wear,"+
     (show.event_finance?`p.popularity,p.recognition,${crowdFollowingSql("fan","$4")} AS local_following,
      CASE WHEN rights.promotion_id=$3 THEN jsonb_build_object('personId',p.person_id,
       'overness',coalesce(p.overness,coalesce(p.popularity,50)*.55+coalesce(p.momentum,50)*.45),
       'recognition',coalesce(p.recognition,50),'gimmickReception',coalesce(p.gimmick_reception,50),
       'momentum',coalesce(p.momentum,50),'recentFollowing',${crowdFollowingSql("fan","$4")}) END AS merchandise,`:"")+
     "COALESCE(a.alignment,p.default_alignment) AS alignment,rights.appearance_fee,rights.contract_id,rights.creative_control,"+
+    "fit_identity.persona->>'primaryStyle' AS primary_style,"+
     workingPairsSql("p")+" AS working_connections FROM ppw_people p"+
+    " LEFT JOIN ppw_portable_personas fit_identity ON (fit_identity.world_id,fit_identity.person_id)=(p.world_id,p.person_id)"+
     " LEFT JOIN ppw_promotion_wrestler_alignments a ON a.world_id=p.world_id"+
     " AND a.person_id=p.person_id AND a.promotion_id=$3"+
     (show.event_finance?" LEFT JOIN ppw_crowd_following fan ON (fan.world_id,fan.promotion_id,fan.person_id,fan.context)"+
@@ -576,6 +584,7 @@ export async function readShowCardEditor(pool:TransactionPool,id:CardEditorIdent
    ...(show.event_finance?{popularity:p.popularity,recognition:p.recognition,localFollowing:p.local_following,
     ...(p.merchandise?{merchandise:p.merchandise}:{})}:{}),
    inRingQuality:p.in_ring_quality,matchCraft:p.match_craft,presentation:p.presentation,
+    primaryStyle:p.primary_style??originalPersonaBaseline(p.name??p.person_id,null).primaryStyle,momentum:p.momentum,
     stamina:p.stamina,safety:p.safety,fatigue:p.fatigue,wear:p.wear,
     appearanceFee:p.appearance_fee===null?null:Number(p.appearance_fee),contractId:p.contract_id,
     creativeControl:p.creative_control,
@@ -606,10 +615,11 @@ export async function readShowCardEditor(pool:TransactionPool,id:CardEditorIdent
         direction.laterAngleRecorded===true
       }:null;
     return {programmeId:p.programme_id,programmeFormat:p.programme_format,storyTitle:p.championship_id,
-     label:p.label,heat:p.heat,
+     label:p.label,heat:p.heat,blueprintId:p.blueprint_id,
      repetition:p.repetition,activityCount:p.activity_count,
      segmentCount:p.segment_count,latestFollowUp,
-     cast:p.cast??[],lastChapter:p.last_chapter??null};
+     cast:(p.cast??[]).map(person=>({...person,primaryStyle:person.primaryStyle??
+      originalPersonaBaseline(person.name??person.personId,null).primaryStyle})),lastChapter:p.last_chapter??null};
    }),
    programmeLinks:links.filter(x=>x.kind==="SEGMENT")
     .map(x=>({slotId:x.slot_id,programmeId:x.programme_id})),

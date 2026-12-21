@@ -1,3 +1,4 @@
+import {angleSceneFit} from "../src/domain/angle-scene-fit.js";
 import {MATCH_STORY_INTENTS,matchStoryContinues} from "../src/domain/match-story-intent.js";
 import {certifiedProgrammeBeatSignature} from "../src/domain/programme-beat-signature.js";
 import assert from "node:assert/strict";
@@ -664,6 +665,34 @@ test("repeated story finishes between the same pair share one repetition signatu
  assert.notEqual(signature(["a","b"],true),signature(["a","b"],false));
  assert.throws(()=>normalizeBookableMatch({...buildBookedMatch(castMatch("STANDARD")),
   storyIntent:"SETTLE_IT"}),/supported rivalry direction/);
+});
+
+test("scene guidance and segment scoring use the same bounded fit for an escalation",()=>{
+ const angle=castAngle("ATTACK");
+ const scene={...initialAngleScene("ATTACK"),location:"PARKING_LOT" as const,
+  intensity:"BRUTAL" as const};
+ const lead={...talent[0]!,primaryStyle:"BRAWLER",alignment:"HEEL"};
+ const performers=[lead,...talent.slice(1)];
+ const baseline=buildEditorSegment({...angle,scene:{...scene,location:"BACKSTAGE"}});
+ const fitted=buildEditorSegment({...angle,scene});
+ const scores=(heat:number)=>[baseline,fitted].map(segment=>
+  evaluateAuthoredSegmentCrowd([{segment,performers,storylineHeat:heat,repetitionCount:0,
+   blueprintId:"JEALOUSY"}])[0]!);
+ const hot=angleSceneFit({kind:"ATTACK",scene,lead,heat:70,blueprintId:"JEALOUSY"});
+ const cold=angleSceneFit({kind:"ATTACK",scene,lead,heat:32,blueprintId:"JEALOUSY"});
+ assert.equal(hot.impact,6);
+ assert.match(hot.reason,/car park/);
+ assert.ok(cold.impact<hot.impact);
+ assert.ok(scores(32)[1]!.crowdResponse>scores(32)[0]!.crowdResponse);
+ for(const kind of SEGMENT_KINDS)
+  for(const location of angleLocationsFor(kind))
+   for(const purpose of anglePurposesFor(kind))
+    for(const heat of [0,50,100]){
+     const fit=angleSceneFit({kind,scene:{...initialAngleScene(kind),location,purpose},lead,heat});
+     assert.ok(fit.impact>=-6&&fit.impact<=6);
+     assertPlayerCopy(fit.label,kind);
+     assertPlayerCopy(fit.reason,kind);
+    }
 });
 
 const blueprintStory={programmeId:"blueprint-story",programmeFormat:"RIVALRY" as const,cast:[

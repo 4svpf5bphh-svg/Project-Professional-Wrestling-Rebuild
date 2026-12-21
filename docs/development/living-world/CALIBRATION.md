@@ -1,3 +1,7 @@
+## MPR14 · Scene fit
+
+The scene fit adjustment stays within six crowd points in either direction. The test catalogue covers all offered kind, location and purpose combinations across cold, building and hot contexts. The booking read uses existing person and rivalry projections. The integrated season sweep is pending. See the [MPR14 handover](../multiplayer-start/MPR14-HANDOVER.md#test-results).
+
 ## MPR14 · Story match progression
 
 A Keep it going match with a certified disputed finish adds four impact to its linked chapter. A fresh continuation receives the existing audience progression treatment. Repeated finishes between the same pair accrue the standard repetition pressure. The disposable signed-card fixture certifies a count-out and a disqualification. See the [MPR14 handover](../multiplayer-start/MPR14-HANDOVER.md#test-results).

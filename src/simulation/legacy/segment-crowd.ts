@@ -1,3 +1,4 @@
+import {angleSceneFit} from "../../domain/angle-scene-fit.js";
 /** Pure, provisional segment crowd response. Authored outcome is immutable.
  * Does not alter storylines, alignments, contracts or recorded show results.
  * Tunable first-pass parameters are explicit, not claimed as archived formulas.
@@ -11,12 +12,12 @@ export interface SegmentPerformerContext {
  overness?:number;
  gimmickReception?:number;
  recognition?:number;
- alignment?:string|null;
+ alignment?:string|null;primaryStyle?:string|null;
  localFollowing?:number|null;
 }
 export interface SegmentCrowdContext {
  segment:AuthoredSegment;performers:readonly SegmentPerformerContext[];
- storylineHeat:number;repetitionCount:number;earnedFinale?:boolean;
+ storylineHeat:number;repetitionCount:number;earnedFinale?:boolean;blueprintId?:string|null;
  characterManagers?:readonly CharacterManagerContext[];
 }
 const clamp=(n:number,a:number,b:number)=>Math.max(a,Math.min(b,n));
@@ -46,7 +47,7 @@ export function evaluateAuthoredSegmentCrowd(
  if(contexts.length===0)return [];
  const people=new Set(contexts.flatMap(x=>x.performers.map(p=>p.personId)));
  validateAuthoredSegments(contexts.map(x=>x.segment),people);
- return contexts.map(({segment,performers,storylineHeat,repetitionCount,characterManagers})=>{
+ return contexts.map(({segment,performers,storylineHeat,repetitionCount,characterManagers,blueprintId})=>{
   if(!Number.isFinite(storylineHeat)||storylineHeat<0||storylineHeat>100||
    !Number.isSafeInteger(repetitionCount)||repetitionCount<0||
    performers.length===0||performers.length>40||
@@ -83,12 +84,11 @@ export function evaluateAuthoredSegmentCrowd(
     debut.objective==="UNSETTLE_RIVAL"?(storylineHeat>=PROGRAMME_HEAT_BANDS.debutDisruption?2:-1):
     debut.objective==="REIGNITE_PROGRAMME"?(storylineHeat>=PROGRAMME_HEAT_BANDS.debutReignite?3:-2):0)
   ):0;
-  const purpose=segment.scene?.purpose;
   const reception=featured.reduce((sum,p)=>sum+(p.gimmickReception??50),0)/featured.length;
-  const sceneFit=purpose==="BUILD_CHARACTER"||purpose==="REINVENT_CHARACTER"?
-   clamp((delivery-55)/12+(reception-50)/30,-2,2):
-   purpose==="BUILD_RIVALRY"||purpose==="RECAP_RIVALRY"?
-    clamp((storylineHeat-50)/12,-2,2):0;
+  const lead=featured.find(p=>p.personId===segment.actorIds[segment.kind==="RESCUE"?1:0]);
+  const sceneFit=segment.scene&&segment.outcome==="HAPPENS"?angleSceneFit({
+   kind:segment.kind,scene:segment.scene,heat:storylineHeat,blueprintId,lead,delivery,reception,
+  }).impact:0;
   const kind=baseByKind[segment.kind]+arrivalFit+sceneFit+
    (segment.videoPurpose?videoByPurpose[segment.videoPurpose]:0);
   const repetition=-Math.min(14,repetitionCount*2);

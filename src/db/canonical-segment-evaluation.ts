@@ -1,3 +1,4 @@
+import {originalPersonaBaseline} from "../domain/portable-persona.js";
 /** Read only the submitted, World-locked card and canonical people.
  * This is an evaluation projection, not permission to write World results.
  */
@@ -106,8 +107,8 @@ export async function readCanonicalSegmentContextsInTransaction(
   // Only the submitted show's explicitly linked active stories affect its
   // segment score. One indexed, capped read; never scan World-wide feuds.
   const links=await tx.query<{slot_id:string;programme_id:string;heat:number|null;
-   repetition:number;status:string;payoff:ProgrammePayoff|null;earned:boolean|null}>([
-   "SELECT a.slot_id,a.programme_id,p.heat,p.repetition,p.status,f.payoff,",
+   repetition:number;status:string;blueprint_id:string|null;payoff:ProgrammePayoff|null;earned:boolean|null}>([
+   "SELECT a.slot_id,a.programme_id,p.heat,p.repetition,p.status,f.payoff,p.creative_intent->>'blueprintId' AS blueprint_id,",
    `CASE WHEN f.payoff IS NOT NULL AND p.heat>=${PROGRAMME_HEAT_BANDS.payoffReady}
     THEN ${earnedProgrammeBuildSql("p","$4-1","SEGMENT")} END AS earned`,
    "FROM ppw_programme_match_activities a",
@@ -131,9 +132,10 @@ export async function readCanonicalSegmentContextsInTransaction(
   const people=await tx.query<{person_id:string;name:string;popularity:number|null;
    presentation:number|null;momentum:number|null;recognition:number|null;alignment:string|null;
    overness:number|null;gimmick_reception:number|null;local_following:number;
-   character_manager:CharacterManagerContext|null}>(`
+   primary_style:string|null;character_manager:CharacterManagerContext|null}>(`
    SELECT p.person_id,p.name,p.popularity,p.presentation,p.momentum,p.recognition,
     coalesce(a.alignment,p.default_alignment) AS alignment,
+    identity.persona->>'primaryStyle' AS primary_style,
     coalesce(p.overness,coalesce(p.popularity,50)*0.55+
     coalesce(p.momentum,50)*0.45) AS overness,p.gimmick_reception,
     ${crowdFollowingSql("fan","$4")} AS local_following,
@@ -145,6 +147,7 @@ export async function readCanonicalSegmentContextsInTransaction(
     ON (a.world_id,a.promotion_id,a.person_id)=(p.world_id,$3,p.person_id)
     AND a.wrestler_approved AND a.approval_receipt_id IS NOT NULL
     AND $4 BETWEEN a.starts_week_index AND a.expires_week_index
+   LEFT JOIN ppw_portable_personas identity ON (identity.world_id,identity.person_id)=(p.world_id,p.person_id)
    LEFT JOIN ppw_crowd_following fan ON (fan.world_id,fan.promotion_id,fan.person_id,fan.context)
     =(p.world_id,$3,p.person_id,'SEGMENT')
    LEFT JOIN ppw_character_managers pair ON (pair.world_id,pair.promotion_id,pair.client_id)
@@ -163,6 +166,7 @@ export async function readCanonicalSegmentContextsInTransaction(
   const byId=new Map(people.map(p=>[p.person_id,p]));
   return segments.map(segment=>({
    segment,
+   blueprintId:(linked.get(segment.slotId)??[]).find(link=>link.status==="ACTIVE")?.blueprint_id,
    characterManagers:[...segment.actorIds,...segment.targetIds].flatMap(id=>{
     const guide=byId.get(id)!.character_manager;
     return guide?[guide]:[];
@@ -174,7 +178,8 @@ export async function readCanonicalSegmentContextsInTransaction(
     return {personId:id,name:p.name,popularity:p.popularity,
      presentation:p.presentation,momentum:p.momentum,overness:p.overness??50,
      gimmickReception:p.gimmick_reception??50,recognition:p.recognition??p.popularity,
-     alignment:p.alignment,localFollowing:p.local_following};
+     alignment:p.alignment,localFollowing:p.local_following,
+     primaryStyle:p.primary_style??originalPersonaBaseline(p.name??id,null).primaryStyle};
    }),
    // Unknown historical heat remains neutral; known active heat and
    // repetition are not silently discarded.

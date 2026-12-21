@@ -159,6 +159,7 @@ for(const scenario of [
    await dialog.getByLabel("Faction",{exact:true}).selectOption("night-shift");
   }
   await next.click();
+  await expect(dialog.locator(".ppw-angle-scene-fit")).toContainText(/(Strong|Fair|Weak) fit/);
   await expect(dialog.locator(
    `.ppw-guide-script-choice[data-field="Storytelling purpose"] .ppw-guide-script-tile[data-value="${scenario.purpose}"]`
   )).toHaveAttribute("aria-pressed","true");

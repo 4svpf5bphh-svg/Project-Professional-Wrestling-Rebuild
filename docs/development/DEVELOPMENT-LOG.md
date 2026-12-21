@@ -1,3 +1,7 @@
+## MPR14 scene fit — 21 December 2026
+
+The Booking Room gives a short fit assessment for the scene’s setting, intensity and purpose. The score uses the Blueprint, the lead wrestler and the rivalry heat and is capped at six crowd points in either direction. See the [MPR14 handover](multiplayer-start/MPR14-HANDOVER.md#test-results).
+
 ## MPR14 story matches — 21 December 2026
 
 A linked match can keep the rivalry going through a certified disputed finish. These chapters cannot serve as the booked payoff, and repeated continuations between the same pair share a repetition signature. Migration 0265 records the progression for Results, Ringside and the Rivalry Desk. See the [MPR14 handover](multiplayer-start/MPR14-HANDOVER.md#test-results).

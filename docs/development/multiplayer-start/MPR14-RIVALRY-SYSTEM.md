@@ -136,7 +136,7 @@ The catalogue tests cover the 17 existing angle kinds and their scene options, a
 - [x] Progress strip and pre-filled "Book it" per beat.
 - [x] Order-aware beat bonus, shown in results.
 - [x] Story match intent ("Settle it" / "Keep it going").
-- [ ] Segment fit score + Booking Room fit line.
+- [x] Segment fit score + Booking Room fit line.
 - [ ] Payoff aftermath suggestions and follow-up rivalry.
 - [ ] AI programmes on act blueprints.
 
