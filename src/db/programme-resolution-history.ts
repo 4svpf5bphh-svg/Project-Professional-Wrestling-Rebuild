@@ -1,4 +1,4 @@
-import {STORY_BLUEPRINTS} from "../domain/story-blueprints.js";
+import {STORY_BLUEPRINTS,matchesBlueprintBeat} from "../domain/story-blueprints.js";
 import {weekDateRangeSql} from "./week-date-sql.js";
 /** Factual completed programme activities and original rolling signal formula.
  * Resolves with the show's transaction. No per-programme queries; only IDs
@@ -108,7 +108,9 @@ export async function settleCompletedProgrammeHistory(
   if(link.kind!=="SEGMENT"||!link.blueprint_id)return [];
   const scene=bySlot.get(link.slot_id) as {kind?:string;scene?:{purpose?:string}}|undefined;
   const blueprint=STORY_BLUEPRINTS.find(item=>item.id===link.blueprint_id);
-  const stage=blueprint?.beats.findIndex(beat=>beat.kind===scene?.kind&&beat.purpose===scene?.scene?.purpose)??-1;
+  const stage=blueprint?.beats.findIndex(beat=>beat.act!=="PAYOFF"&&matchesBlueprintBeat(beat,{
+   kind:link.kind,segmentKind:scene?.kind,scenePurpose:scene?.scene?.purpose
+  }))??-1;
   const result=results.get(link.slot_id)!;
   return blueprint&&stage>=0&&result.crowd>=60?[{
    programme_id:link.programme_id,slot_id:link.slot_id,blueprint_id:blueprint.id,

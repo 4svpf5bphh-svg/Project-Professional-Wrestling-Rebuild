@@ -1,18 +1,19 @@
-/** One selected Story Blueprint beat becomes an ordinary original booking
- * segment. The selection alone never books cast, result, relationship or fee.
+/** One selected Story Blueprint beat becomes an ordinary editable booking. The selection alone never books cast, result, relationship or fee.
  * The saved scene.purpose & validated creativeBeat carry the authored intent. */
 import {anglePurposesFor,initialAngleScene,isAngleScene}
  from "../domain/angle-scene.js";
 import {isSegmentCreativeBeat}
  from "../domain/segment-creative-beats.js";
 import {SEGMENT_BOOKING_RULES} from "../domain/segment-booking.js";
-import {STORY_BLUEPRINTS,storyBlueprint,type StoryBlueprintBeat}
+import {STORY_BLUEPRINTS,storyBlueprint,type BlueprintSegmentBeat, type BlueprintMatchBeat}
  from "../domain/story-blueprints.js";
 import {addSegmentPerson,newEditorSegment,type EditorSegment}
  from "./card-segment-model.js";
-import type {FeudCast} from "./programme-booking-starter.js";
+import {programmeMatchStarter,type FeudCast} from "./programme-booking-starter.js";
+import {assignPerformer,changeMatchIntent,newEditorMatch,type EditorMatch}
+ from "./card-editor-model.js";
 
-export function storyBlueprintAngleStarter(slotId:string,beat:StoryBlueprintBeat,
+export function storyBlueprintAngleStarter(slotId:string,beat:BlueprintSegmentBeat,
  programmeId:string|null=null):EditorSegment{
  if(!slotId||slotId.length>200||!STORY_BLUEPRINTS.some(b=>b.beats.some(x=>x===beat)))
   throw new Error("Choose a supported Story Blueprint beat");
@@ -33,14 +34,17 @@ export function storyBlueprintAngleStarter(slotId:string,beat:StoryBlueprintBeat
 /** Both Blueprint entry points start the same draft using only the signed
  * cast on the selected show. Missing roles and faction choices stay editable. */
 export function startBlueprintBeatBooking(slotId:string,
- reference:{blueprintId:string;beatId:string},story?:FeudCast){
+ reference:{blueprintId:string;beatId:string},story?:FeudCast,
+ occupied:ReadonlySet<string>=new Set()){
  const blueprint=storyBlueprint(reference.blueprintId);
  const beat=blueprint?.beats.find(candidate=>candidate.id===reference.beatId);
- if(!blueprint||!beat)return null;
+ if(!blueprint||!beat||!slotId||slotId.length>200)return null;
+ if(beat.type==="MATCH")return {type:"MATCH" as const,blueprint,
+  match:storyBlueprintMatchStarter(slotId,beat,story,occupied)};
  let angle=storyBlueprintAngleStarter(slotId,beat,story?.programmeId);
  const cast=story?.cast??[];
  if(new Set(cast.map(person=>person.personId)).size!==cast.length)
-  return {blueprint,angle};
+  return {type:"SEGMENT" as const,blueprint,angle};
  const signed=cast.filter(person=>person.personId&&person.contractId)
   .sort((a,b)=>a.name.localeCompare(b.name)||a.personId.localeCompare(b.personId));
  const a=signed.filter(person=>person.side==="A");
@@ -61,5 +65,34 @@ export function startBlueprintBeatBooking(slotId:string,
   {personId:person.personId,contractId:person.contractId!});
  for(const person of targets)angle=addSegmentPerson(angle,"targets",
   {personId:person.personId,contractId:person.contractId!});
- return {blueprint,angle};
+ return {type:"SEGMENT" as const,blueprint,angle};
+}
+
+function storyBlueprintMatchStarter(slotId:string,beat:BlueprintMatchBeat,
+ story:FeudCast|undefined,occupied:ReadonlySet<string>):EditorMatch{
+ let match=newEditorMatch(slotId,"SINGLES");
+ if(story){
+  const people=story.cast.filter(p=>p.personId&&p.contractId&&!occupied.has(p.personId))
+   .sort((a,b)=>a.name.localeCompare(b.name)||a.personId.localeCompare(b.personId));
+  if(!story.programmeFormat||story.programmeFormat==="RIVALRY"){
+   const prefilled=programmeMatchStarter(story,slotId,occupied);
+   if(prefilled.ok)match=prefilled.value;
+   else{
+    const a=people.find(p=>p.side==="A");
+    const b=people.find(p=>p.side==="B"&&p.personId!==a?.personId);
+    if(a&&b)match=assignPerformer(assignPerformer(match,0,0,
+     {personId:a.personId,contractId:a.contractId!}),1,0,
+     {personId:b.personId,contractId:b.contractId!});
+   }
+  }else{
+   const lead=people.find(p=>p.side==="A");
+   const other=people.find(p=>p.personId!==lead?.personId);
+   if(lead){
+    match=assignPerformer(match,0,0,{personId:lead.personId,contractId:lead.contractId!});
+    if(other)match=assignPerformer(match,1,0,{personId:other.personId,contractId:other.contractId!});
+    match.programmeId=story.programmeId;
+   }
+  }
+ }
+ return changeMatchIntent(match,beat.intent);
 }

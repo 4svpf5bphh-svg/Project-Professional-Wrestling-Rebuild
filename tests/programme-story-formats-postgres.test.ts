@@ -12,6 +12,7 @@ import {saveCardEditorAsActor,showCardEditorAsActor}
 import {STORY_BLUEPRINTS} from "../src/domain/story-blueprints.js";
 import {angleCastStageReadiness,angleCastingReadiness} from "../src/ui/card-booking-readiness.js";
 import {buildEditorSegment,restoreEditorSegment} from "../src/ui/card-segment-model.js";
+import {buildBookedMatch,restoreEditorMatch} from "../src/ui/card-editor-model.js";
 import {startBlueprintBeatBooking} from "../src/ui/story-blueprint-starter.js";
 
 const url=process.env.PPW_NEON_TEST_URL;
@@ -178,16 +179,31 @@ test("one owner can create and reopen solo, relationship and five-person faction
   // the actor-scoped card command, then reopen the actual saved slots.
   let card=await showCardEditorAsActor(context,worldId,promotionId,draftId);
   const beats=STORY_BLUEPRINTS.flatMap(blueprint=>blueprint.beats.map(beat=>({
-   blueprintId:blueprint.id,beatId:beat.id,
+   blueprintId:blueprint.id,beatId:beat.id,type:beat.type,
   })));
   const matchSlot={slotId:"main",payload:match};
-  for(let offset=0;offset<beats.length;offset+=12){
+  for(const {blueprintId,beatId} of beats.filter(beat=>beat.type==="MATCH")){
    const story=card.programmes.find(p=>p.programmeId===rivalId);
    assert.ok(story);
-   const segments=beats.slice(offset,offset+12).map(reference=>{
+   const booking=startBlueprintBeatBooking("main",{blueprintId,beatId},story);
+   assert.ok(booking?.type==="MATCH");
+   const payload=buildBookedMatch(booking.match);
+   const result=await saveCardEditorAsActor(context,{...scope,showId:draftId,
+    requestId:`blueprint-match-${blueprintId}-${beatId}`,expectedRevision:card.worldRevision,
+    matches:[{slotId:"main",payload}],segments:[],runningOrder:["main"]});
+   assert.equal(result.status,"APPLIED");
+   card=await showCardEditorAsActor(context,worldId,promotionId,draftId);
+   assert.deepEqual(card.matchProgrammeLinks,[{slotId:"main",programmeId:rivalId}]);
+   assert.deepEqual(buildBookedMatch(restoreEditorMatch("main",card.slots[0]!.payload)),payload);
+  }
+  const scenes=beats.filter(beat=>beat.type==="SEGMENT");
+  for(let offset=0;offset<scenes.length;offset+=12){
+   const story=card.programmes.find(p=>p.programmeId===rivalId);
+   assert.ok(story);
+   const segments=scenes.slice(offset,offset+12).map(reference=>{
     const slotId=`${reference.blueprintId}-${reference.beatId}`;
     const booking=startBlueprintBeatBooking(slotId,reference,story);
-    assert.ok(booking);
+    assert.ok(booking?.type==="SEGMENT");
     const {angle}=booking;
     if(angleCastStageReadiness(angle).label==="CHOOSE FACTION")angle.stableId="night-shift";
     if(angleCastingReadiness(angle).label==="CHOOSE REACTION")angle.stableDecision="ACCEPTED";

@@ -139,7 +139,7 @@ test("AI-started blueprints reach contracted booking, linked-slot validation and
      assert.ok(anglePurposesFor(card.angle!.payload.kind).includes(scene.purpose),blueprint);
      assert.ok(angleLocationsFor(card.angle!.payload.kind).includes(scene.location),blueprint);
      for(const option of STORY_BLUEPRINTS.find(option=>option.id===blueprint)!.beats)
-      if(option.kind===card.angle!.payload.kind&&option.purpose===scene.purpose)
+      if(option.type==="SEGMENT"&&option.kind===card.angle!.payload.kind&&option.purpose===scene.purpose)
        bookedBlueprintBeats.add(blueprint+"/"+option.id);
     }else{
      const payload=normalizeBookableMatch(slot.payload);

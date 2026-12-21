@@ -206,7 +206,7 @@ export function planAiProgrammeBeat(input: {
   const opening = storyBlueprint(blueprint)?.beats[0];
   // Saved stories can outlive the starter's catalogue. Only a solo-safe
   // opening can be staged without choosing extra roles or consequences.
-  if (opening && ["PROMO","INTERVIEW","CELEBRATION","VIDEO_PACKAGE"].includes(opening.kind))
+  if (opening?.type === "SEGMENT" && ["PROMO","INTERVIEW","CELEBRATION","VIDEO_PACKAGE"].includes(opening.kind))
    return angle(opening.kind, opening.purpose, [leadId]);
   return angle("INTERVIEW", "BUILD_CHARACTER", [leadId]);
  }

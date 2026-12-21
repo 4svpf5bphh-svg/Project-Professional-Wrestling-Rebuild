@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {STORY_BLUEPRINTS,storyBlueprint,storyBlueprintFamily,publicStoryBlueprintName,
- type BlueprintFamily} from "../src/domain/story-blueprints.js";
+ type BlueprintFamily,type BlueprintSegmentBeat} from "../src/domain/story-blueprints.js";
+import {eligibleProgrammePayoffs} from "../src/domain/programme-finales.js";
 import {anglePurposesFor,isAngleScene} from "../src/domain/angle-scene.js";
 import {ANGLE_TYPES,addSegmentPerson,buildEditorSegment,
  restoreEditorSegment} from "../src/ui/card-segment-model.js";
@@ -22,16 +23,28 @@ test("sixteen distinct flexible story blueprints reuse the original playable ang
   assert.ok(blueprint.motivation.length>=10);
   assert.ok(blueprint.desiredFeeling.length>=8);
   assert.ok(blueprint.description.length>=25);
-  assert.ok(blueprint.beats.length>=3);
+  assert.ok(blueprint.beats.length>=4&&blueprint.beats.length<=6);
+  const build=blueprint.beats.filter(beat=>beat.act==="BUILD");
+  assert.ok(build.length>=2&&build.length<=3);
+  assert.ok(build.some(beat=>beat.type==="MATCH"));
+  assert.equal(blueprint.beats[0]?.act,"SETUP");
+  assert.ok(blueprint.recommendedWeeks[0]<=blueprint.recommendedWeeks[1]);
+  const ending=blueprint.beats.at(-1)!;
+  assert.equal(ending.act,"PAYOFF");
+  assert.equal(blueprint.beats.filter(beat=>beat.act==="PAYOFF").length,1);
+  const eligible=eligibleProgrammePayoffs(ending.type,ending.type==="MATCH"?
+   {championshipId:"title",stipulation:"SUBMISSION"}:{kind:ending.kind});
+  assert.ok(blueprint.recommendedFinales.every(payoff=>eligible.includes(payoff)));
   for(const beat of blueprint.beats){
    assert.ok(beat.pitch.trim());
    assert.notEqual(beat.pitch,beat.aiGuardrail);
    assert.doesNotMatch(beat.pitch,/[A-Z]{3,}_[A-Z]/);
+   assert.ok(!ids.has(blueprint.id+":"+beat.id));
+   ids.add(blueprint.id+":"+beat.id);
+   if(beat.type==="MATCH")continue;
    assert.ok(kinds.has(beat.kind),beat.title);
    assert.ok(anglePurposesFor(beat.kind).includes(beat.purpose),
     blueprint.id+" / "+beat.title+" must be real booking intent");
-   assert.ok(!ids.has(blueprint.id+":"+beat.id));
-   ids.add(blueprint.id+":"+beat.id);
    const angle=storyBlueprintAngleStarter("angle-"+ids.size,beat,null);
    assert.equal(angle.programmeId,null);
    assert.deepEqual(angle.actors,[]);
@@ -46,10 +59,10 @@ test("sixteen distinct flexible story blueprints reuse the original playable ang
      "Do not invent an established feud in a generic Story Blueprint video");
   }
  }
- assert.equal(ids.size,48);
+ assert.equal(ids.size,80);
 });
 test("booked blueprint intent uses existing canonical segment payload and Programme link",()=>{
- const beat=storyBlueprint("SLOW_BURN_VILLAIN")!.beats[0]!;
+ const beat=storyBlueprint("SLOW_BURN_VILLAIN")!.beats[0]! as BlueprintSegmentBeat;
  const draft=storyBlueprintAngleStarter("angle-resentment",beat,"genuine-feud");
  assert.equal(draft.kind,"INTERVIEW");
  assert.equal(draft.programmeId,"genuine-feud");
@@ -64,7 +77,7 @@ test("booked blueprint intent uses existing canonical segment payload and Progra
 });
 test("teased betrayal never silently becomes established ally, completed turn or match winner",()=>{
  const blueprint=storyBlueprint("BETRAYAL")!;
- const hint=storyBlueprintAngleStarter("angle-hint",blueprint.beats[0]!,null);
+ const hint=storyBlueprintAngleStarter("angle-hint",blueprint.beats[0]! as BlueprintSegmentBeat,null);
  assert.equal(hint.kind,"INTERVIEW");
  assert.equal(hint.turnTargetAlignment,"HEEL"); // Editor default only; not booked as a TURN.
  assert.equal(hint.stableId,null);
@@ -74,7 +87,7 @@ test("teased betrayal never silently becomes established ally, completed turn or
  assert.ok(!("scriptedWinner" in hint));
 });
 test("blueprint starter rejects forged beats and invented Programme references",()=>{
- const valid=storyBlueprint("UNDERDOG")!.beats[0]!;
+ const valid=storyBlueprint("UNDERDOG")!.beats[0]! as BlueprintSegmentBeat;
  assert.throws(()=>storyBlueprintAngleStarter("",valid),/supported/i);
  assert.throws(()=>storyBlueprintAngleStarter("angle",{
   ...valid,purpose:"TARGET_CHAMPIONSHIP"

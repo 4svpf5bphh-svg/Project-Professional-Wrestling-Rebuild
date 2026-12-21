@@ -7,11 +7,11 @@ Living handover for [MPR14 — Top-tier rivalry system](MPR14-RIVALRY-SYSTEM.md)
 - Branch `multiplayer-start/mpr14-rivalry-system`
 - Base `3d3fd8cd559cd993351b5639573e7effdd94b832`, the merge of PR #215 to `main`
 - Draft [PR #216](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/216) targets `main`. The published branch tip is the head SHA on the draft PR and can be verified with `git ls-remote origin refs/heads/multiplayer-start/mpr14-rivalry-system`.
-- M0 and M1 are complete. The existing catalogue is verified and the fan and commentary features use certified show facts.
+- M0 and M1 are complete. M2 act data and the Booking Room starters are implemented and verified on the local signed card path.
 
 ## Next step
 
-Start the first unchecked M2 item in `src/domain/story-blueprints.ts`. Keep the three original beat IDs per blueprint and add Setup, Build, optional Twist and Payoff acts, a match beat in Build, recommended durations and eligible payoff types. Update the shared Blueprint starter and its Booking Room call sites for match beats, then extend the existing progress projection and catalogue coverage.
+Group the existing Blueprint plan by Setup, Build, optional Twist and Payoff in `src/ui/programme-desk.ts`. Show the certified, booked and upcoming state for each act, expose the suggested duration and payoff types, and let Book it open the exact beat through the existing planner handoff. Extend the mobile journey to book a Blueprint match.
 
 ## Done
 
@@ -31,10 +31,11 @@ Start the first unchecked M2 item in `src/domain/story-blueprints.ts`. Keep the 
 | M1 rivalry desk briefing | `4f5609b54eb2e4e8de21162d147430fb032baae6` | The rivalry desk shows heat reasons, payoff readiness and a fan pulse from certified activity. The workspace and settlement share the earned-build query. The rules sheet explains the same behaviour. |
 | M1 human rivalry coverage | `51bae9b16f7c7641828570b32362617b4048a480` | Human rivalry chapters share the existing six official places with AI stories. Coverage uses certified match, angle and finale facts, plus prior crowd evidence for cooling. Human creative intent is excluded. |
 | M1 segment reactions and commentary | `MPR14 M1: ground angle reactions and commentary in certified chapters` | Wire and Hot Tag share 30 rivalry lines across five reaction contexts. Ringside cites the latest certified chapter from earlier weeks through the existing completed-show query. |
+| M2 act catalogue and Booking Room starters | `MPR14 M2.1: add acts and match beats to blueprints` | All 16 blueprints retain their original three IDs and add a Build bout and a Payoff beat. The starter prefills an eligible signed pairing and leaves incomplete casts editable. The Rivalry Desk reads planned matches and certified history through its existing workspace query. |
 
 ## In progress
 
-M2 uses the existing M0 catalogue gates for new Booking Room choices and results. Original blueprint beat IDs are compatibility fixtures.
+M2 continues with the progress strip, order-aware credit and story-match intent. Certified payoff progress requires the matching resolved finale. The order-aware award and the Build prerequisite are the next settlement checkpoint.
 
 ### AI booking and human-only options
 
@@ -73,7 +74,7 @@ The gate needs valid inputs for each option. A rescue needs two performers and o
 
 The scene labels, valid kinds, preferred and default locations, booking roles, angle-to-payoff eligibility, match intents, intent review copy and Ringside stipulation guidance are exhaustive. Standard rules use the existing match-format guidance. Unknown historical labels retain their safe fallback. The catalogue asserts readable public copy and exact internal IDs in saved payloads.
 
-The two Blueprint entry points share `startBlueprintBeatBooking`, which loads the catalogue scene and casts eligible participants from the linked story. The standalone starter keeps the scene editable with no cast supplied. Existing match intents describe booking style. The story-specific intent from M2 has yet to be added.
+Both Blueprint entry points share `startBlueprintBeatBooking`. It prefills an angle or match from the show-date cast. A match can use an eligible singles pairing when the whole sides cannot fill a recognised format. Unavailable wrestlers are left for manual casting. Match beats use the existing presentation intent, with a separate story intent still to come.
 
 ## Migrations added
 
@@ -97,6 +98,8 @@ The two Blueprint entry points share `startBlueprintBeatBooking`, which loads th
 | 2026-12-21 | `4f5609b5` | Passed at M1 gate | 138 passed | 4 passed | 3 Chromium passed across this and the blueprint checkpoint | Workspace, finale settlement and signed catalogue verification passed with the shared earned-build rule. |
 | 2026-12-21 | `51bae9b1` | Passed at M1 gate | 157 passed | 8 passed | Public copy and publisher tests | Published human and AI stories coexist in the same issue. Private plans stay out of the human article, and existing News query counts passed. |
 | 2026-12-21 | M1 segment reactions and commentary | Passed | 190 passed | 3 passed | 2 Chromium at 320 and 390 px | Every context supplies six distinct lines to Wire and Hot Tag. Ringside keeps its five-read completed-show budget and excludes future and current-week chapters. |
+
+| 2026-12-21 | M2 act catalogue | Passed | 172 passed | 4 passed | 4 Chromium passed at 320 and 390 px | The signed PostgreSQL card saves and reopens all 80 beats, including 27 match beats. The workspace still uses seven reads in the budget fixture. The staged build and original Legends bundle check passed. |
 
 ## Open questions for the owner or Claude
 

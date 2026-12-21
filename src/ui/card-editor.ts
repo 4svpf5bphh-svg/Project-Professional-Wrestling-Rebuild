@@ -460,6 +460,18 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   return [m.stipulation&&m.stipulation!=="STANDARD"?fmt:null,
    cast<needed?cast+" / "+needed+" cast":null,nice(m.plannedFinish)].filter(Boolean).join(" · ");
  };
+ function applyBlueprintBooking(slotId:string,
+  booking:NonNullable<ReturnType<typeof startBlueprintBeatBooking>>){
+  if(booking.type==="MATCH"){
+   segments.delete(slotId);
+   matches.set(slotId,booking.match);
+   guidedPickerSlots.add(slotId);
+  }else{
+   segments.set(slotId,booking.angle);
+   blueprintFamilies.set(slotId,booking.blueprint.family);
+   blueprintChoices.set(slotId,booking.blueprint.id);
+  }
+ }
  function markDirty(){dirty=true;pendingRequestId=null;error="";success="";
   port.onDraftChange?.(true);}
  function startWizard(slotId:string){
@@ -777,13 +789,11 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     initialProgrammeFocusDone=true;
     const selected=view.programmes.find(p=>p.programmeId===port.focusProgrammeId);
     const booking=selected&&view.canEdit&&port.focusBlueprintBeat?
-     startBlueprintBeatBooking("angle-"+crypto.randomUUID(),port.focusBlueprintBeat,selected):null;
+     startBlueprintBeatBooking("beat-"+crypto.randomUUID(),port.focusBlueprintBeat,selected,
+      new Set([...matches.values()].flatMap(assignedIds))):null;
     if(booking){
-     const {angle,blueprint}=booking;
-     const slotId=angle.slotId;
-     segments.set(slotId,angle);
-     blueprintFamilies.set(slotId,blueprint.family);
-     blueprintChoices.set(slotId,blueprint.id);
+     const slotId=booking.type==="MATCH"?booking.match.slotId:booking.angle.slotId;
+     applyBlueprintBooking(slotId,booking);
      slotBookingSteps.set(slotId,"CAST");
      order.push(slotId);expanded=slotId;startWizard(slotId);
     }else if(selected&&view.canEdit&&port.focusProgrammeIdeaKind){
@@ -3839,9 +3849,10 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
           for(const beat of selected.beats){
            const action=button("",()=>{
             const story=view?.programmes.find(p=>p.programmeId===segment!.programmeId);
-            const booking=startBlueprintBeatBooking(slotId,{blueprintId:selected.id,beatId:beat.id},story);
+            const booking=startBlueprintBeatBooking(slotId,{blueprintId:selected.id,beatId:beat.id},story,
+             new Set([...matches.values()].flatMap(assignedIds)));
             if(!booking)return;
-            segments.set(slotId,booking.angle);
+            applyBlueprintBooking(slotId,booking);
             markDirty();
             slotBookingSteps.set(slotId,"CAST");
             resetGuideScroll=true;render();

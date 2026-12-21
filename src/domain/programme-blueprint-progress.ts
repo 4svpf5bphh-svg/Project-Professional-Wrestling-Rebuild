@@ -2,13 +2,14 @@
  * programme history or an actual saved card. Neither a manager's intention nor
  * a skipped/interrupted scene can complete a beat. No state is persisted here.
  */
-import type {StoryBlueprint} from "./story-blueprints.js";
+import {matchesBlueprintBeat,type StoryBlueprint} from "./story-blueprints.js";
+import type {ProgrammePayoff} from "./programme-finales.js";
 export interface BlueprintCertifiedEvidence{
  beatId:string;weekIndex:number|null;crowdResponse:number|null;
 }
 export interface BlueprintBookedEvidence{
  showId:string;slotId:string;kind:string;segmentKind:string|null;
- scenePurpose?:string|null;
+ scenePurpose?:string|null;matchIntent?:string|null;payoff?:ProgrammePayoff|null;
  year:number;week:number;showName:string;status:"DRAFT"|"SUBMITTED";
 }
 export interface BlueprintBeatProgress{
@@ -32,8 +33,8 @@ export function readProgrammeBlueprintProgress(blueprint:StoryBlueprint,
   if(proven)return {beatId:beat.id,status:"PLAYED" as const,
    playedWeekIndex:proven.weekIndex!,crowdResponse:proven.crowdResponse!,
    bookedAt:null};
-  const booked=planned.find(x=>x.kind==="SEGMENT"&&
-   x.segmentKind===beat.kind&&x.scenePurpose===beat.purpose&&
+  const booked=planned.find(x=>matchesBlueprintBeat(beat,x)&&
+   (beat.act!=="PAYOFF"||x.payoff&&blueprint.recommendedFinales.includes(x.payoff))&&
    x.showId.length>0&&x.slotId.length>0&&
    Number.isSafeInteger(x.year)&&Number.isSafeInteger(x.week));
   if(booked)return {beatId:beat.id,status:"BOOKED" as const,

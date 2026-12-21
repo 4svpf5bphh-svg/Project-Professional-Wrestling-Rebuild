@@ -32,8 +32,8 @@ for(const width of [320,390]){
     creativeIntent:{blueprintId:"JEALOUSY",
      motivation:"Resents the other's spotlight",audienceGoal:"Tension",destination:"PPV"},
     blueprintProgress:{blueprintId:"JEALOUSY",
-     played:0,booked:0,available:3,suggestedBeatId:"grudge",
-     beats:["grudge","interrupt","attack"].map(beatId=>({
+     played:0,booked:0,available:5,suggestedBeatId:"grudge",
+     beats:["grudge","interrupt","share-the-ring","attack","settle-the-obsession"].map(beatId=>({
       beatId,status:"AVAILABLE",playedWeekIndex:null,
       crowdResponse:null,bookedAt:null
      }))}

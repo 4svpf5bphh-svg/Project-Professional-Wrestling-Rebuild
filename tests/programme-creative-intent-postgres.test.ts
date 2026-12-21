@@ -89,10 +89,10 @@ test("saved Story Blueprint persists, respects owner revision/retry and leaves a
   });
   const proven=(await readProgrammeWorkspace(db.pool,scope)).programmes[0]!;
   assert.deepEqual(proven.blueprintProgress?.beats.map(x=>x.status),
-   ["PLAYED","BOOKED","AVAILABLE"]);
+   ["PLAYED","BOOKED","AVAILABLE","AVAILABLE","AVAILABLE"]);
   assert.equal(proven.blueprintProgress?.played,1);
   assert.equal(proven.blueprintProgress?.booked,1);
-  assert.equal(proven.blueprintProgress?.suggestedBeatId,"choice");
+  assert.equal(proven.blueprintProgress?.suggestedBeatId,"fight-through-doubt");
   assert.equal(proven.blueprintProgress?.beats[0]?.playedWeekIndex,0);
   assert.equal(proven.blueprintProgress?.beats[0]?.crowdResponse,77);
   assert.deepEqual(proven.blueprintProgress?.beats[1]?.bookedAt,{

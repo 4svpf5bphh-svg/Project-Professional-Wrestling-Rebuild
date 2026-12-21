@@ -643,10 +643,24 @@ const blueprintStory={programmeId:"blueprint-story",programmeFormat:"RIVALRY" as
 
 for(const blueprint of STORY_BLUEPRINTS){
  for(const beat of blueprint.beats){
+  if(beat.type==="MATCH"){
+   test(`${blueprint.id}/${beat.id} hands off a playable match and signed cast`,()=>{
+    const booking=startBlueprintBeatBooking("blueprint-bout",
+     {blueprintId:blueprint.id,beatId:beat.id},blueprintStory);
+    assert.ok(booking?.type==="MATCH");
+    const match=buildBookedMatch(booking.match);
+    assert.equal(match.intent,beat.intent);
+    assert.deepEqual(normalizeBookableMatch(match),match);
+    assert.deepEqual(buildBookedMatch(restoreEditorMatch("blueprint-bout",match)),match);
+    const {entry}=assertMatchResult(match,"blueprint-bout",beat.id);
+    assertPublicMatch(entry,match,beat.id);
+   });
+   continue;
+  }
   test(`${blueprint.id}/${beat.id} hands off its scene and signed cast to Booking Room validation`,()=>{
    const reference={blueprintId:blueprint.id,beatId:beat.id};
    const booking=startBlueprintBeatBooking("blueprint-angle",reference,blueprintStory);
-   assert.ok(booking);
+   assert.ok(booking?.type==="SEGMENT");
    const {angle}=booking;
    assert.equal(booking.blueprint.id,blueprint.id);
    assert.equal(angle.programmeId,blueprintStory.programmeId);
@@ -685,7 +699,7 @@ for(const blueprint of STORY_BLUEPRINTS){
 test("a singles rivalry prefills the attacker and victim of a rescue, leaving the rescuer for the booker",()=>{
  const booking=startBlueprintBeatBooking("rescue",{blueprintId:"REDEMPTION",beatId:"help"},
   {...blueprintStory,cast:[blueprintStory.cast[0]!,blueprintStory.cast[2]!]});
- assert.ok(booking);
+ assert.ok(booking?.type==="SEGMENT");
  assert.deepEqual(booking.angle.actors.map(person=>person.personId),[talent[2]!.personId]);
  assert.deepEqual(booking.angle.targets.map(person=>person.personId),[talent[0]!.personId]);
  assert.equal(angleCastStageReadiness(booking.angle).label,"NEEDS PERFORMER");
@@ -695,19 +709,19 @@ test("a singles rivalry prefills the attacker and victim of a rescue, leaving th
 test("standalone, solo and unavailable cast handoffs leave missing roles for the booker",()=>{
  const reference={blueprintId:"UNDERDOG",beatId:"defy"};
  const standalone=startBlueprintBeatBooking("standalone",reference);
- assert.ok(standalone);
+ assert.ok(standalone?.type==="SEGMENT");
  assert.deepEqual(standalone.angle.actors,[]);
  assert.deepEqual(standalone.angle.targets,[]);
  assert.equal(standalone.angle.programmeId,null);
  assert.equal(startBlueprintBeatBooking("stale",{...reference,beatId:"unknown"},blueprintStory),null);
  const solo=startBlueprintBeatBooking("solo",reference,{...blueprintStory,
   programmeFormat:"SOLO",cast:[blueprintStory.cast[0]!]});
- assert.ok(solo);
+ assert.ok(solo?.type==="SEGMENT");
  assert.deepEqual(solo.angle.actors.map(person=>person.personId),[talent[0]!.personId]);
  assert.deepEqual(solo.angle.targets,[]);
  const blocked=startBlueprintBeatBooking("blocked",reference,{...blueprintStory,
   cast:[blueprintStory.cast[0]!,{...blueprintStory.cast[2]!,contractId:null}]});
- assert.ok(blocked);
+ assert.ok(blocked?.type==="SEGMENT");
  assert.deepEqual(blocked.angle.targets,[]);
  assert.equal(angleCastStageReadiness(blocked.angle).label,"NEEDS TARGET");
 });

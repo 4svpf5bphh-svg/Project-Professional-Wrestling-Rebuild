@@ -18,7 +18,7 @@ import {eligibleProgrammePayoffs,PROGRAMME_PAYOFFS,type ProgrammePayoff}
  from "../domain/programme-finales.js";
 import {parseProgrammeCreativeIntent,type ProgrammeCreativeIntent}
  from "../domain/programme-creative-intent.js";
-import {STORY_BLUEPRINTS} from "../domain/story-blueprints.js";
+import {STORY_BLUEPRINTS,blueprintSegmentOptions} from "../domain/story-blueprints.js";
 import {factionWarTensionWeeks} from "../domain/faction-development.js";
 import {recentFactionEvidenceSql} from "./faction-development.js";
 import {readProgrammeBlueprintProgress}
@@ -219,7 +219,7 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
    scene_intensity:string|null;scene_visual:string|null;angle_outcome:string|null;
    turn_alignment:string|null;stable_decision:string|null};
   type Planned={programme_id:string;draft_id:string;slot_id:string;kind:"MATCH"|"SEGMENT";
-   segment_kind:string|null;scene_purpose:string|null;
+   segment_kind:string|null;scene_purpose:string|null;match_intent:string|null;
    title_match:boolean;stipulation_match:boolean;
    year:number;week:number;show_name:string|null;status:"DRAFT"|"SUBMITTED";
    booking_class:"REGULAR"|"PREMIUM"};
@@ -238,7 +238,9 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
   }));
   const beatSpecs=STORY_BLUEPRINTS.filter(b=>selectedBlueprints.has(b.id))
    .flatMap(b=>b.beats.map(beat=>({blueprint_id:b.id,beat_id:beat.id,
-    segment_kind:beat.kind,scene_purpose:beat.purpose})));
+    options:beat.type==="SEGMENT"?blueprintSegmentOptions(beat):null,
+    match_intent:beat.type==="MATCH"?beat.intent:null,
+    payoffs:beat.act==="PAYOFF"?b.recommendedFinales:null})));
   type BlueprintFact={programme_id:string;beat_id:string;
    week_index:number|null;crowd_response:number|null};
   const combined=programmes.length?await tx.query<{
@@ -277,6 +279,7 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
    "SELECT a.programme_id,a.draft_id,a.slot_id,a.kind,d.year,d.week,",
    "CASE WHEN a.kind='SEGMENT' THEN s.payload->>'kind' ELSE NULL END AS segment_kind,",
    "CASE WHEN a.kind='SEGMENT' THEN s.payload->'scene'->>'purpose' ELSE NULL END AS scene_purpose,",
+   "CASE WHEN a.kind='MATCH' THEN COALESCE(s.payload->>'intent','COMPETITIVE') END AS match_intent,",
    "CASE WHEN a.kind='MATCH' THEN",
    "NULLIF(s.payload->>'championshipId','') IS NOT NULL ELSE false END AS title_match,",
    "CASE WHEN a.kind='MATCH' THEN",
@@ -306,23 +309,26 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
    "SELECT p.programme_id,spec.beat_id,seen.week_index,seen.crowd_response",
    "FROM ppw_programmes p",
    "JOIN LATERAL jsonb_to_recordset($5::jsonb) AS spec(",
-   "blueprint_id text,beat_id text,segment_kind text,scene_purpose text)",
+   "blueprint_id text,beat_id text,options jsonb,match_intent text,payoffs text[])",
    "ON p.creative_intent->>'blueprintId'=spec.blueprint_id",
-   "LEFT JOIN LATERAL (",
+   "JOIN LATERAL (",
    "SELECT a.week_index,a.crowd_response",
    "FROM ppw_programme_resolved_activities a",
-   "JOIN ppw_card_slots scene ON scene.world_id=a.world_id",
-   "AND scene.draft_id=a.show_id AND scene.slot_id=a.slot_id",
-   "AND scene.kind='SEGMENT'",
-   "WHERE a.world_id=$1 AND a.promotion_id=$2",
-   "AND a.programme_id=p.programme_id AND a.kind='SEGMENT'",
-   "AND scene.payload->>'kind'=spec.segment_kind",
-   "AND scene.payload->'scene'->>'purpose'=spec.scene_purpose",
+   "JOIN ppw_card_slots slot ON slot.world_id=a.world_id",
+   "AND slot.draft_id=a.show_id AND slot.slot_id=a.slot_id AND slot.kind=a.kind",
+   "WHERE a.world_id=$1 AND a.promotion_id=$2 AND a.programme_id=p.programme_id",
+   "AND ((a.kind='MATCH' AND COALESCE(slot.payload->>'intent','COMPETITIVE')=spec.match_intent)",
+   "OR (a.kind='SEGMENT' AND spec.options @> jsonb_build_array(jsonb_build_object(",
+   "'kind',slot.payload->>'kind','purpose',slot.payload->'scene'->>'purpose'))))",
+   "AND (spec.payoffs IS NULL OR EXISTS(SELECT 1 FROM ppw_programme_finales f",
+   "WHERE f.world_id=a.world_id AND f.promotion_id=a.promotion_id AND f.programme_id=a.programme_id",
+   "AND f.show_id=a.show_id AND f.slot_id=a.slot_id AND f.resolved_week_index=a.week_index",
+   "AND f.payoff=ANY(spec.payoffs)))",
    "ORDER BY a.week_index,a.show_id,a.slot_id LIMIT 1",
    ") seen ON true",
    "WHERE p.world_id=$1 AND p.promotion_id=$2",
    "AND p.programme_id=ANY($3::text[])",
-   "ORDER BY p.programme_id,spec.beat_id LIMIT 301) proof"
+   "ORDER BY p.programme_id,spec.beat_id LIMIT 601) proof"
   ].join(" "),[scope.worldId,scope.promotionId,programmes,currentWeek,
    JSON.stringify(beatSpecs)]):[];
   const recent=combined.filter(x=>x.source==="ACTIVITY")
@@ -335,7 +341,7 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
    .map(x=>x.details as Finale);
   const blueprintFacts=combined.filter(x=>x.source==="BLUEPRINT")
    .map(x=>x.details as BlueprintFact);
-  if(blueprintFacts.length>300)throw new Error("Programme blueprint evidence exceeds bound");
+  if(blueprintFacts.length>600)throw new Error("Programme blueprint evidence exceeds bound");
   if(recent.length>500)throw new Error("Programme history view limit exceeded");
   if(agreements.length>300)throw new Error("Too many rivalry agreements");
   if(planned.length>300)throw new Error("Too many planned rivalry chapters");
@@ -360,6 +366,7 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
     blueprintProgress:(()=>{
      const intent=parseProgrammeCreativeIntent(p.creative_intent);
      const blueprint=STORY_BLUEPRINTS.find(b=>b.id===intent?.blueprintId);
+     const f=finales.find(x=>x.programme_id===p.programme_id);
      return blueprint?readProgrammeBlueprintProgress(blueprint,
       blueprintFacts.filter(x=>x.programme_id===p.programme_id).map(x=>({
        beatId:x.beat_id,weekIndex:x.week_index,crowdResponse:x.crowd_response
@@ -367,6 +374,7 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
       planned.filter(x=>x.programme_id===p.programme_id).map(x=>({
        showId:x.draft_id,slotId:x.slot_id,
        kind:x.kind,segmentKind:x.segment_kind,scenePurpose:x.scene_purpose,
+       matchIntent:x.match_intent,payoff:f?.show_id===x.draft_id&&f.slot_id===x.slot_id?f.payoff:null,
        year:x.year,week:x.week,showName:x.show_name??"Scheduled show",
        status:x.status
       }))):null;

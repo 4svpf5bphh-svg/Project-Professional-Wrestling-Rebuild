@@ -23,14 +23,16 @@ for(const width of [320,390]){
    creativeIntent:{blueprintId:"SLOW_BURN_VILLAIN",
     motivation:"Feels overlooked",audienceGoal:"Unease",destination:"PPV"},
    blueprintProgress:{blueprintId:"SLOW_BURN_VILLAIN",
-    played:1,booked:1,available:1,suggestedBeatId:"turn",
+    played:1,booked:1,available:3,suggestedBeatId:"put-them-under-pressure",
     beats:[
      {beatId:"resent",status:"PLAYED",playedWeekIndex:4,crowdResponse:73,bookedAt:null},
      {beatId:"line",status:"BOOKED",playedWeekIndex:null,crowdResponse:null,
       bookedAt:{draftId:"future-show",slotId:"interrupt",
        year:1,week:7,showName:"Ascension",submitted:false}},
+     {beatId:"put-them-under-pressure",status:"AVAILABLE",playedWeekIndex:null,crowdResponse:null,bookedAt:null},
      {beatId:"turn",status:"AVAILABLE",playedWeekIndex:null,crowdResponse:null,
-      bookedAt:null}]}
+      bookedAt:null},
+     {beatId:"answer-for-it",status:"AVAILABLE",playedWeekIndex:null,crowdResponse:null,bookedAt:null}]}
   };
   const planner={worldName:"Genesis",promotionName:"CWA",year:1,week:6,
    canEdit:true,worldRevision:8,homeMarketId:"home",venues:[],
@@ -69,10 +71,10 @@ for(const width of [320,390]){
   await page.goto("/#/programmes");
   await page.getByRole("button",{name:"Plan",exact:true}).click();
   const beats=page.locator(".ppw-programme-next-beats");
-  await expect(beats).toContainText("1 performed · 1 booked · 1 still to explore");
+  await expect(beats).toContainText("1 performed · 1 booked · 3 still to explore");
   const performed=beats.locator('[data-beat-id="resent"]');
   const booked=beats.locator('[data-beat-id="line"]');
-  const available=beats.locator('[data-beat-id="turn"]');
+  const available=beats.locator('[data-beat-id="put-them-under-pressure"]');
   await expect(performed).toHaveAttribute("data-beat-status","played");
   await expect(performed).toContainText("Performed Y1 W5 · Crowd 73/100");
   await expect(booked).toHaveAttribute("data-beat-status","booked");
