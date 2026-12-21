@@ -125,7 +125,7 @@ Each milestone ends with: typecheck clean, relevant unit + Postgres tests passin
 The catalogue tests cover the 17 existing angle kinds and their scene options, all 16 match stipulations, all seven payoff types, all 48 blueprint handoffs and all eight existing match intents across the nine editor formats. The public reaction checks exercise Ringside, the show Reaction Wire, Hot Tag and World News, including publication eligibility and did-not-deliver outcomes. AI booking checks exercise the autonomous slot builder and delegated payload validation. The [handover](MPR14-HANDOVER.md) records the human-only options and signed PostgreSQL certification of a card containing every angle kind.
 
 ### M1 — Clarity and fans (R1–R5) — no migration expected
-- [ ] One heat threshold table; every consumer reads it.
+- [x] One heat threshold table; every consumer reads it.
 - [ ] Blueprint player text, all 16 public names, internal guardrails hidden.
 - [ ] "Why it moved", payoff status, fan pulse, "How rivalries work" sheet.
 - [ ] Human rivalries in World News.

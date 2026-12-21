@@ -3,6 +3,7 @@
  * Both Programme Desk and the actual card editor use these same choices.
  * No new Neon reads, AI calls, or other persistent state.
  */
+import {PROGRAMME_HEAT_BANDS} from "./programme-signals.js";
 import type {SegmentKind} from "../simulation/legacy/show-segments.js";
 import type {StoryFollowUp} from "./programme-story-follow-up.js";
 import type {AngleScene} from "./angle-scene.js";
@@ -180,14 +181,14 @@ function rawProgrammeAngles(p:ProgrammeAngleContext):readonly ProgrammeAngleIdea
    idea("CHALLENGE","Raise the stakes","Give the next meeting a clear purpose, rather than repeating an ordinary bout.")
   ];
  }
- if((p.heat??0)>=75){
+ if((p.heat??0)>=PROGRAMME_HEAT_BANDS.mustSee){
   return [
    idea("CONTRACT_SIGNING","Build to the big match","Audience interest is high. Establish the terms of a major confrontation.",7),
    idea("CHALLENGE","Make it official","Turn the rivalry's momentum into a clear demand for the next match."),
    idea("VIDEO_PACKAGE","Recap the road here","Use past certified chapters to make the eventual payoff feel earned.",3)
   ];
  }
- if((p.heat??0)<35){
+ if((p.heat??0)<PROGRAMME_HEAT_BANDS.building){
   return [
    idea("INTERVIEW","Give the issue a voice","Show why the wrestlers care before pushing another match.",6),
    idea("CONFRONTATION","Establish the conflict","Put the two sides face to face and choose how they leave the scene."),

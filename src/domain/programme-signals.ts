@@ -9,6 +9,12 @@ export interface ProgrammeSignal{
  heat:number|null;repetition:number;recentActivityCount:number;
  latestActivityAgeWeeks:number|null;
 }
+export const PROGRAMME_HEAT_BANDS={
+ building:40,hot:58,mustSee:72,payoffReady:53,
+ // These gates control existing booking and scoring policies, separate from the public bands.
+ reservePremiumBooking:70,protectMainEvent:85,personalMemory:55,
+ debutDisruption:60,debutReignite:65,
+} as const;
 const clamp=(n:number,a:number,b:number)=>Math.max(a,Math.min(b,n));
 const round2=(n:number)=>Math.round(n*100)/100;
 const recency=(age:number,window:number)=>age<0||age>=window?0:(window-age)/window;
@@ -55,5 +61,8 @@ export function evaluateProgrammeSignals(
 
 
 export function programmeHeatBand(heat:number|null):"Unproven"|"Cold"|"Building"|"Hot"|"Must-see"{
- return heat===null?"Unproven":heat<40?"Cold":heat<58?"Building":heat<72?"Hot":"Must-see";
+ return heat===null?"Unproven":
+  heat<PROGRAMME_HEAT_BANDS.building?"Cold":
+  heat<PROGRAMME_HEAT_BANDS.hot?"Building":
+  heat<PROGRAMME_HEAT_BANDS.mustSee?"Hot":"Must-see";
 }

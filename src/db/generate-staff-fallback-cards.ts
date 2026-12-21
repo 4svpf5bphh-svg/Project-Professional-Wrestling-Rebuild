@@ -1,3 +1,4 @@
+import {PROGRAMME_HEAT_BANDS} from "../domain/programme-signals.js";
 import {cardSlotAppearanceSql} from "./founding-guest-rights.js";
 import {unsuspendedSql} from "./world-access-authorization.js";
 import {prepareHeadBooker,type HeadCard} from "./head-booker.js";
@@ -754,7 +755,7 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
              const vacancy=t.holderId===null&&t.championshipId===chaseTitle(promotionId);
              if(vacancy)return !duePremium.has(promotionId);
              return (eventType==="MAJOR"&&year<worlds[0]!.premium_plan_start_year)||
-              (t.holderId===null&&weekIndex%4===0&&!rivals.some(r=>r.heat>=85));
+              (t.holderId===null&&weekIndex%4===0&&!rivals.some(r=>r.heat>=PROGRAMME_HEAT_BANDS.protectMainEvent));
             });
            const challengers=titles.flatMap<AiFeaturedPair>(t=>{
              if(t.holderId===null){

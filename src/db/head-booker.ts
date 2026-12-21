@@ -1,3 +1,4 @@
+import {PROGRAMME_HEAT_BANDS} from "../domain/programme-signals.js";
 import {characterManagerScene} from "../domain/character-managers.js";
 import {bookerNote,type HeadBookerTone} from "../domain/booker-note.js";
 import {characterManagerCastSql,type BookableCharacterManager} from "./character-managers.js";
@@ -113,7 +114,7 @@ async function office(tx:SqlRows,owner:Controller,selected?:string,manageProgram
      (story.world_id,story.promotion_id,story.programme_id)) side_members
    WHERE EXISTS(SELECT 1 FROM upcoming_premium) AND story.world_id=o.world_id AND story.promotion_id=$2
     AND story.status='ACTIVE' AND NOT story.ai_authored AND story.programme_format='RIVALRY'
-    AND story.heat>=70 AND cardinality(side_members.a)=cardinality(side_members.b)
+    AND story.heat>=${PROGRAMME_HEAT_BANDS.reservePremiumBooking} AND cardinality(side_members.a)=cardinality(side_members.b)
     AND cardinality(side_members.a) BETWEEN 1 AND 2
    ORDER BY story.heat DESC,story.programme_id LIMIT 12) payoff_rivalries,
   (SELECT jsonb_object_agg(series,day) FROM (

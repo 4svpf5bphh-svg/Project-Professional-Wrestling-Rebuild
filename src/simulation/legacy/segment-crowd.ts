@@ -2,6 +2,7 @@
  * Does not alter storylines, alignments, contracts or recorded show results.
  * Tunable first-pass parameters are explicit, not claimed as archived formulas.
  */
+import {PROGRAMME_HEAT_BANDS} from "../../domain/programme-signals.js";
 import {validateAuthoredSegments,type AuthoredSegment} from "./show-segments.js";
 import {characterManagerEffect,characterManagerScene,type CharacterManagerContext} from "../../domain/character-managers.js";
 export interface SegmentPerformerContext {
@@ -79,8 +80,8 @@ export function evaluateAuthoredSegmentCrowd(
     debut.objective==="BUILD_EXCITEMENT"?1:
     debut.objective==="CREATE_MYSTERY"?
      (debut.presentation==="SURPRISE_REVEAL"?2:0):
-    debut.objective==="UNSETTLE_RIVAL"?(storylineHeat>=60?2:-1):
-    debut.objective==="REIGNITE_PROGRAMME"?(storylineHeat>=65?3:-2):0)
+    debut.objective==="UNSETTLE_RIVAL"?(storylineHeat>=PROGRAMME_HEAT_BANDS.debutDisruption?2:-1):
+    debut.objective==="REIGNITE_PROGRAMME"?(storylineHeat>=PROGRAMME_HEAT_BANDS.debutReignite?3:-2):0)
   ):0;
   const purpose=segment.scene?.purpose;
   const reception=featured.reduce((sum,p)=>sum+(p.gimmickReception??50),0)/featured.length;

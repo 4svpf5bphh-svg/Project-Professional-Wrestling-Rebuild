@@ -1,6 +1,7 @@
 /** Optional, client-side creative notes from verified programme data only.
  * No server read, Groq request, future booking or confidential rival data.
  */
+import {PROGRAMME_HEAT_BANDS} from "../domain/programme-signals.js";
 export interface ProgrammeAdviceEvidence{
  heat:number|null;
  repetition:number;
@@ -44,7 +45,7 @@ function baseProgrammeAdvice(p:ProgrammeAdviceEvidence){
    suggestion:"Give "+(p.sideAWins>p.sideBWins?p.sideBName??"the trailing side":
     p.sideAName??"the trailing side")+
     " a credible answer: a confrontation, a challenge or an earned opportunity. You still choose the winner."};
- if((p.heat??0)>=75&&p.matchCount>=1)
+ if((p.heat??0)>=PROGRAMME_HEAT_BANDS.mustSee&&p.matchCount>=1)
   return {headline:p.championshipId?"The title stakes are working":"There is a real audience to reward",
    observation:"This rivalry has earned strong attention from the audience.",
    suggestion:p.championshipId?

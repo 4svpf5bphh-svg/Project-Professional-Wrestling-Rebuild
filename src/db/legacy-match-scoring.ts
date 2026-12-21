@@ -1,3 +1,4 @@
+import {PROGRAMME_HEAT_BANDS} from "../domain/programme-signals.js";
 import {stipulationAllowsRunIn} from "../domain/match-stipulations.js";
 import {showProgramme} from "../domain/show-delivery.js";
 import type {ShowTier} from "../domain/legacy-show-economics.js";
@@ -733,7 +734,7 @@ export async function previewArchivedShowMatchScoresInTransaction(
        const stories=linked.map(id=>programmeById.get(id)!).filter(p=>p.status==="ACTIVE");
        const booking=lockedById.get(slotId)!;
        const finale=links.find(link=>link.slot_id===slotId&&link.payoff&&stories.some(story=>
-        story.programme_id===link.programme_id&&story.earned_build&&(story.heat??0)>=53));
+        story.programme_id===link.programme_id&&story.earned_build&&(story.heat??0)>=PROGRAMME_HEAT_BANDS.payoffReady));
        const builtStories=stories.filter(story=>story.earned_build);
        if(builtStories.length)earnedBuildHeat.set(slotId,Math.max(...builtStories.map(story=>
         story.heat??0)));

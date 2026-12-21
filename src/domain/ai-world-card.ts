@@ -2,6 +2,7 @@
  * capable resolver. Card depth follows programme length, tier and the
  * available budget, subject to genuine scheduled talent and venue rights.
  */
+import {PROGRAMME_HEAT_BANDS} from "./programme-signals.js";
 import {stageAttraction,type Attraction} from "./ai-attractions.js";
 import type {InterimContestKind} from "./interim-championship.js";
 import {createHash} from "node:crypto";
@@ -384,7 +385,7 @@ function buildAiCard(input:AiCardInput,schedule:StaffScheduleChoice,
  // A hot feud keeps its weekly headline. Only an inaugural TV title bout
  // or a major tag title match may ask an unestablished pair to team up.
  const hotProgramme=(input.featuredPairs??[]).some(f=>
-  f.kind==="PROGRAMME"&&f.heat>=85);
+  f.kind==="PROGRAMME"&&f.heat>=PROGRAMME_HEAT_BANDS.protectMainEvent);
  const inauguralWeek=((input.year-1)*52+input.week-1)%4===0&&!hotProgramme;
  const titleOpportunity=(input.eventType==="MAJOR"||inauguralWeek)&&
   titleCandidates.some(t=>input.eventType==="MAJOR"||t.holderTeamId===null);

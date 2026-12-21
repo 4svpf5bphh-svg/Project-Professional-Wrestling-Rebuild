@@ -18,6 +18,8 @@ Angle default locations, payoff choices and Ringside stipulation guidance now re
 
 One authenticated Booking Room card containing all 17 existing angle kinds passed save, reopen and canonical certification in disposable PostgreSQL. The fixture checks the source bout, faction memberships and title vacancy. This completes M0.
 
+Rivalry heat now uses one threshold table for the desk, staff advice, audience scoring and the payoff gate. The match and angle payoff gate keeps 53 as its heat requirement.
+
 ## MPR13.2 Home, contracts and rivalry polish — 21 December 2026
 
 Owner iPhone feedback. Removed the other adviser's second opinion so only the chosen Right Hand speaks. The Booker's Challenge left Home and is now offered per show as a Booking Room pop-up (accept pins it, decline leaves a chip); judging and KP unchanged. Contract renewals now lead with handing the deal to the Talent Manager via four approach cards, then negotiating yourself, then Do not renew; the duplicate same-terms button is gone when a manager exists. Rivalry page redesigned: compact rivalry rows, tale-of-the-tape strip, Up next card, folded story direction, fewer repeated disclaimers. Full Chromium suite green. [Brief](multiplayer-start/MPR13-2-HOME-CONTRACTS-RIVALRY.md).

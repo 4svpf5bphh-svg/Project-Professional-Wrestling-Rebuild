@@ -1,6 +1,7 @@
 /** Read only the submitted, World-locked card and canonical people.
  * This is an evaluation projection, not permission to write World results.
  */
+import {PROGRAMME_HEAT_BANDS} from "../domain/programme-signals.js";
 import type {TransactionPool} from "./transaction.js";
 import type {SqlRows} from "./world-operations.js";
 import {withWorldTransaction} from "./transaction.js";
@@ -106,7 +107,7 @@ export async function readCanonicalSegmentContextsInTransaction(
   const links=await tx.query<{slot_id:string;programme_id:string;heat:number|null;
    repetition:number;status:string;payoff:ProgrammePayoff|null;earned:boolean|null}>([
    "SELECT a.slot_id,a.programme_id,p.heat,p.repetition,p.status,f.payoff,",
-   "CASE WHEN f.payoff IS NOT NULL AND p.heat>=53 THEN (",
+   "CASE WHEN f.payoff IS NOT NULL AND p.heat>="+PROGRAMME_HEAT_BANDS.payoffReady+" THEN (",
    "SELECT count(DISTINCT chapter.week_index)>=2 AND count(DISTINCT chapter.signature)>=2",
    "FROM ppw_programme_resolved_activities chapter",
    "WHERE (chapter.world_id,chapter.promotion_id,chapter.programme_id)=",

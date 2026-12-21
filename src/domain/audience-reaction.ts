@@ -1,5 +1,6 @@
 import type {HouseStyle,Philosophy} from "./promotion-house-style.js";
 import type {ShowFlowReasonCode} from "../simulation/legacy/show-pacing.js";
+import {PROGRAMME_HEAT_BANDS} from "./programme-signals.js";
 /** A small, deterministic adjustment to the existing crowd score. The inputs
  * are the locked card, current market and bounded certified programme form. */
 export const AUDIENCE_TASTES=["TECHNIQUE","SPECTACLE","STORIES","STARS"] as const;
@@ -76,8 +77,9 @@ export function reactToShowCard(profile:AudienceProfile,beats:readonly CrowdBeat
    (beat.women&&beat.spectacle>=62?weights.SPECTACLE:0)+
    (talents.some(p=>p.stage==="SPECIAL_ATTRACTION")?1.8*weights.STARS:0);
   const heatLevel=beat.heat??50;
-  const memory=heatLevel>=72?clamp((heatLevel-55)*.15,2.5,5.5):
-   heatLevel>=58?(heatLevel-50)*.13:heatLevel>=40?(heatLevel-50)*.07:clamp((heatLevel-50)*.12,-4,-1.2);
+  const memory=heatLevel>=PROGRAMME_HEAT_BANDS.mustSee?clamp((heatLevel-55)*.15,2.5,5.5):
+   heatLevel>=PROGRAMME_HEAT_BANDS.hot?(heatLevel-50)*.13:
+   heatLevel>=PROGRAMME_HEAT_BANDS.building?(heatLevel-50)*.07:clamp((heatLevel-50)*.12,-4,-1.2);
   const familiarity=clamp((beat.repetition??0)*.09,0,6);
   const repetition=beat.kind==="MATCH"?familiarity:0;
   const progression=beat.progressed?Math.min(repetition,3)+1.5:0;

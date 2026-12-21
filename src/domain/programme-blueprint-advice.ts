@@ -2,6 +2,7 @@
  * No World mutation, invented narrative, Groq call or extra Neon query.
  * A recommended beat is never a performed beat or automatic alignment turn.
  */
+import {PROGRAMME_HEAT_BANDS} from "./programme-signals.js";
 import type {StoryBlueprint,StoryBlueprintBeat} from "./story-blueprints.js";
 import type {ProgrammeBlueprintProgress} from "./programme-blueprint-progress.js";
 import type {ProgrammeCrowdTrend} from "./programme-crowd-trend.js";
@@ -71,7 +72,7 @@ export function recommendProgrammeBlueprintBeat(input:ProgrammeBlueprintAdviceIn
   if(variety)return choose(variety,"REPETITION",
    "The programme is repeating familiar patterns. A different presentation can move the narrative forward.");
  }
- if((input.heat??0)>=75&&progress.played>=2){
+ if((input.heat??0)>=PROGRAMME_HEAT_BANDS.mustSee&&progress.played>=2){
   const climax=byKind(available,["CONFRONTATION","CHALLENGE","TURN","ATTACK","STABLE_EXIT"]);
   if(climax)return choose(climax,"HOT",
    "The rivalry has genuine heat and established chapters. You could raise the stakes or move toward a payoff; no outcome is assumed.");

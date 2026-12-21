@@ -28,6 +28,9 @@ import {describeWrestlerStory} from "../domain/programme-story-spine.js";
 import {createWrestlerPortrait} from "./wrestler-portrait.js";
 import {createWrestlerCard} from "./wrestler-card.js";
 import {wrestlerInitials} from "./wrestler-card.js";
+const HEAT_ACCENT:Record<ReturnType<typeof programmeHeatBand>,string>={
+ Unproven:"unrated",Cold:"developing",Building:"building",Hot:"hot","Must-see":"hot",
+};
 export type ProgrammeView=Awaited<ReturnType<typeof readProgrammeWorkspace>>;
 export interface ProgrammeDeskPort{
  load():Promise<ProgrammeView>;
@@ -317,9 +320,10 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
    if(storyKind(item)!=="RIVALRY")row.append(element("small","",PROGRAMME_FORMATS[storyKind(item)].label));
    row.append(identity.querySelector("strong")!);
    const band=element("span","ppw-rivalry-row-heat");
-   band.dataset.heat=item.heat===null?"unrated":item.heat>=75?"hot":item.heat>=45?"building":"developing";
+   const heatBand=programmeHeatBand(item.heat);
+   band.dataset.heat=HEAT_ACCENT[heatBand];
    band.append(element("b","",item.heat===null?"—":String(Math.round(item.heat))),
-    element("span","",programmeHeatBand(item.heat===null?null:Math.max(0,Math.min(100,item.heat)))));
+    element("span","",heatBand));
    if(item.heat!==null){const track=element("span","ppw-programme-signal-track");const fill=element("span","ppw-programme-signal-fill");fill.style.width=Math.max(0,Math.min(100,item.heat))+"%";track.append(fill);band.append(track);}
    row.append(band,element("span","ppw-programme-switch-sub",note));
    faces.dataset.count=String(faces.childElementCount);
@@ -358,11 +362,12 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
    else header.append(element("span","ppw-programme-story-type",
     PROGRAMME_FORMATS[storyKind(p)].label));
    const heat=p.heat===null?null:Math.max(0,Math.min(100,p.heat));
-   panel.dataset.storyHeat=heat===null?"unrated":heat>=75?"hot":heat>=45?"building":"developing";
+   const heatBand=programmeHeatBand(heat);
+   panel.dataset.storyHeat=HEAT_ACCENT[heatBand];
    const pulse=element("div","ppw-programme-heat");
    pulse.append(element("span","",storyKind(p)==="RIVALRY"?
     "RIVALRY HEAT":"STORY HEAT"),
-    element("strong","",programmeHeatBand(heat)+(heat===null?"":" · "+Math.round(heat)+"/100")));
+    element("strong","",heatBand+(heat===null?"":" · "+Math.round(heat)+"/100")));
    const track=element("span","ppw-programme-signal-track");
    const fill=element("span","ppw-programme-signal-fill");
    fill.style.width=(heat??0)+"%";track.append(fill);pulse.append(track);
