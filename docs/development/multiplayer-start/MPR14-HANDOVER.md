@@ -103,7 +103,7 @@ Both Blueprint entry points share `startBlueprintBeatBooking`. It prefills an an
 
 | 2026-12-21 | M2 act catalogue | Passed | 172 passed | 4 passed | 4 Chromium passed at 320 and 390 px | The signed PostgreSQL card saves and reopens all 80 beats, including 27 match beats. The workspace still uses seven reads in the budget fixture. The staged build and original Legends bundle check passed. |
 | 2026-12-21 | M2 act strip | Passed | 172 at act catalogue checkpoint | 4 at act catalogue checkpoint | 12 Chromium passed at 320 and 390 px | A Build bout was prefilled, completed and saved from both the Rivalry Desk and the in-editor Blueprint picker. The web build passed. |
-| 2026-12-21 | M2 beat awards | Passed | 172 at act catalogue checkpoint | 9 passed | 12 at act strip checkpoint | The migrated local database verified full and reduced credit, duplicate suppression, early payoff without Blueprint credit, and the completed-show result projection within five reads. |
+| 2026-12-21 | M2 beat awards | Initial check found a catalogue type error. Corrected by resolving the Blueprint through its public lookup. | 172 at act catalogue checkpoint | 9 passed | 12 at act strip checkpoint | The migrated local database verified full and reduced credit, duplicate suppression, early payoff without Blueprint credit, and the completed-show result projection within five reads. |
 
 ## Open questions for the owner or Claude
 

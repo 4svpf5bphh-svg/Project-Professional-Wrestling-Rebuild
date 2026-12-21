@@ -1,4 +1,4 @@
-import {STORY_BLUEPRINTS,matchesBlueprintBeat} from "../domain/story-blueprints.js";
+import {STORY_BLUEPRINTS,matchesBlueprintBeat,storyBlueprint} from "../domain/story-blueprints.js";
 import {blueprintBeatSpecs,blueprintSlotMatchesSql} from "./programme-blueprint-sql.js";
 import {weekDateRangeSql} from "./week-date-sql.js";
 /** Factual completed programme activities and original rolling signal formula.
@@ -106,7 +106,7 @@ export async function settleCompletedProgrammeHistory(
    crowd_response:result.crowd,impact:Math.round(impact*100)/100};
  });
  const stageCandidates=included.flatMap(link=>{
-  const blueprint=STORY_BLUEPRINTS.find(item=>item.id===link.blueprint_id);
+  const blueprint=link.blueprint_id?storyBlueprint(link.blueprint_id):undefined;
   const payload=bySlot.get(link.slot_id) as {kind?:string;scene?:{purpose?:string};intent?:string};
   const record=records.find(row=>row.programme_id===link.programme_id&&row.slot_id===link.slot_id)!;
   const beat=blueprint?.beats.find(beat=>matchesBlueprintBeat(beat,{
