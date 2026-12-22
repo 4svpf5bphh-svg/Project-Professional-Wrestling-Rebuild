@@ -95,9 +95,9 @@ test("eight players each get their own colour and badge on one map",async({page}
  await expect(region.getByRole("region",{name:"River Market"})).toContainText("Too close to call between you, Crown Pro and Atlas");
  // A tap on the land itself works too, not only on its name.
  const map=region.getByRole("group",{name:"Territory map"});
- await expect.poll(()=>map.locator("canvas").evaluate((c:HTMLCanvasElement)=>c.width)).toBe(585);
+ await expect.poll(()=>map.locator("canvas").evaluate((c:HTMLCanvasElement)=>c.width)).toBe(780);
  const box=(await map.boundingBox())!;
- await map.locator("canvas").click({position:{x:box.width*(225/390),y:box.height*(58/500)}});
+ await map.locator("canvas").click({position:{x:box.width*.577,y:box.height*.075}});
  await expect(region.getByRole("region",{name:"North District"})).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
  await map.scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath("eight.png"),fullPage:true});

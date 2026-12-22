@@ -1,20 +1,14 @@
 import type {TerritoryView} from "../db/territory-war.js";
+import {TERRITORY_SHAPES} from "./territory-shapes.js";
 
-/** The board is a Blender render from the visual lab (Codex, December 2026).
- * The mask holds a number per territory, 1 to 20 in this order, so colours are
- * painted live and any number of promotions can share the map. */
-const PLACES:readonly (readonly [name:string,x:number,y:number])[]=[
- ["North District",188,42],["South Circuit",163,450],["East Territory",331,219],["West Region",52,223],
- ["Central Market",229,229],["Upper Territory",279,66],["Lower Circuit",103,389],["Grand Circuit",285,388],
- ["River Market",141,207],["Crown Territory",330,304],["Iron Territory",237,143],["Coastal Territory",325,136],
- ["Metro District",246,308],["Highland District",92,67],["Capital District",195,374],["Lakes Territory",148,123],
- ["Valley Territory",62,309],["Midland District",151,294],["Frontier Territory",54,145],["Harbour Market",254,451]];
-const WIDTH=390,HEIGHT=500,BOARD="/assets/territory/board.webp",MASK="/assets/territory/mask.png";
+/** The printed touring map Josh chose on 22 December 2026. The land is coloured live
+ * from its outlines, so any number of promotions can share it. */
+const WIDTH=1000,HEIGHT=1270,PIXELS=780,MAP="/assets/territory/map.webp";
 
 export interface MapPlayer{id:string;colour:string;mark:string}
 /** A colour and a badge each, because colour alone is no help to everybody.
  * You are always first; the others keep their order from week to week. */
-const LOOKS=[["#42dafa","✦"],["#ff5a73","♛"],["#8fe388","▲"],["#b79bff","◆"],["#ff9f45","●"],["#ffe066","■"],["#ff8ad8","✚"],["#d5dde6","✖"]] as const;
+const LOOKS=[["#25b8dc","✦"],["#f0445e","♛"],["#35b15a","▲"],["#5b8cff","◆"],["#ff8a1f","●"],["#e6bd12","■"],["#ff94ab","✚"],["#a3b0bd","✖"]] as const;
 export function mapPlayers(ids:readonly string[]):MapPlayer[]{
  return ids.map((id,index)=>{
   const [colour,mark]=LOOKS[index%LOOKS.length]!;
@@ -22,18 +16,36 @@ export function mapPlayers(ids:readonly string[]):MapPlayer[]{
  });
 }
 
-let mask:Promise<{width:number;height:number;ids:Uint8ClampedArray}>|undefined;
-function readMask(){
- return mask??=(async()=>{
-  const image=new Image();image.src=MASK;await image.decode();
-  // A third of the drawn size is plenty for a tint and quick on a phone.
-  const canvas=document.createElement("canvas");canvas.width=WIDTH*1.5;canvas.height=HEIGHT*1.5;
-  const context=canvas.getContext("2d",{willReadFrequently:true})!;
-  context.imageSmoothingEnabled=false;context.drawImage(image,0,0,canvas.width,canvas.height);
-  return {width:canvas.width,height:canvas.height,ids:context.getImageData(0,0,canvas.width,canvas.height).data};
- })().catch(error=>{mask=undefined;throw error;});
+let artwork:Promise<{colour:HTMLImageElement;grey:HTMLCanvasElement}>|undefined;
+/** Held land is tinted over a grey copy, so its own pastel never muddies a promotion's colour.
+ * Worked out here because iPhones do not support the canvas filter that would do it. */
+function readArtwork(){
+ return artwork??=(async()=>{
+  const colour=new Image();colour.src=MAP;await colour.decode();
+  const grey=document.createElement("canvas");grey.width=PIXELS;grey.height=Math.round(PIXELS*HEIGHT/WIDTH);
+  const context=grey.getContext("2d",{willReadFrequently:true})!;
+  context.drawImage(colour,0,0,grey.width,grey.height);
+  const pixels=context.getImageData(0,0,grey.width,grey.height),data=pixels.data;
+  for(let at=0;at<data.length;at+=4)data[at]=data[at+1]=data[at+2]=data[at]!*.3+data[at+1]!*.59+data[at+2]!*.11;
+  context.putImageData(pixels,0,0);
+  return {colour,grey};
+ })().catch(error=>{artwork=undefined;throw error;});
 }
-const rgb=(hex:string)=>[1,3,5].map(at=>parseInt(hex.slice(at,at+2),16)) as [number,number,number];
+/** 0 to 1: how far clear of second place the holder is. */
+function lead(territory:TerritoryView):number{
+ const holder=territory.gains[territory.holder!]??0;
+ const second=Math.max(0,...Object.entries(territory.gains).filter(([id])=>id!==territory.holder).map(([,ground])=>ground));
+ return Math.max(0,Math.min(1,(holder-second)/6));
+}
+/** Diagonal bands across the land being painted, one colour after another. A null band leaves the paper showing. */
+function stripes(context:CanvasRenderingContext2D,colours:readonly (string|null)[]){
+ const band=26;context.lineWidth=band+1;
+ for(let at=-HEIGHT,index=0;at<WIDTH;at+=band*Math.SQRT2,index++){
+  const colour=colours[index%colours.length];
+  if(!colour)continue;
+  context.strokeStyle=colour;context.beginPath();context.moveTo(at,0);context.lineTo(at+HEIGHT,HEIGHT);context.stroke();
+ }
+}
 
 export interface TerritoryMapOptions{
  territories:readonly TerritoryView[];players:readonly MapPlayer[];describe(territory:TerritoryView):string;
@@ -41,12 +53,12 @@ export interface TerritoryMapOptions{
 }
 export function drawTerritoryMap(options:TerritoryMapOptions):HTMLElement{
  const root=document.createElement("div"),chart=document.createElement("div"),canvas=document.createElement("canvas");
- root.className="ppw-war-board";chart.className="ppw-war-map";chart.style.backgroundImage=`url("${BOARD}")`;
+ root.className="ppw-war-board";chart.className="ppw-war-map";
  chart.setAttribute("role","group");chart.setAttribute("aria-label","Territory map");canvas.setAttribute("aria-hidden","true");
  chart.append(canvas);root.append(chart);
  const player=new Map(options.players.map(p=>[p.id,p]));
  const byName=new Map(options.territories.map(t=>[t.name,t]));
- const placed=PLACES.map(([name])=>byName.get(name)??null);
+ const placed=TERRITORY_SHAPES.map(({name})=>byName.get(name)??null);
  const pin=(territory:TerritoryView,label:string)=>{
   const button=document.createElement("button"),name=document.createElement("span");
   button.type="button";button.className="ppw-war-pin";button.dataset.market=territory.marketId;
@@ -63,7 +75,7 @@ export function drawTerritoryMap(options:TerritoryMapOptions):HTMLElement{
   button.onclick=()=>options.select(territory.marketId);
   return button;
  };
- PLACES.forEach(([name,x,y],index)=>{
+ TERRITORY_SHAPES.forEach(({name,x,y},index)=>{
   const territory=placed[index];
   if(!territory)return;
   const button=pin(territory,name.split(" ")[0]!);
@@ -75,25 +87,36 @@ export function drawTerritoryMap(options:TerritoryMapOptions):HTMLElement{
   const list=document.createElement("div");list.className="ppw-war-elsewhere";
   list.append(...others.map(t=>pin(t,t.name)));root.append(list);
  }
- void readMask().then(({width,height,ids})=>{
-  canvas.width=width;canvas.height=height;
-  const context=canvas.getContext("2d")!,pixels=context.createImageData(width,height);
-  // One colour for a holder, stripes for everyone still in a close fight.
-  const paint=placed.map(t=>!t?[]:(t.holder?[t.holder]:t.contenders).flatMap(id=>player.has(id)?[rgb(player.get(id)!.colour)]:[]));
-  const chosen=placed.findIndex(t=>t!==null&&t.marketId===options.selected);
-  for(let at=0,pixel=0;at<ids.length;at+=4,pixel++){
-   const index=ids[at]!-1,colours=paint[index];
-   if(!colours||!colours.length&&index!==chosen)continue;
-   const x=pixel%width,y=Math.floor(pixel/width);
-   const edge=ids[at-8]!==ids[at]||ids[at+8]!==ids[at]||ids[at-width*8]!==ids[at]||ids[at+width*8]!==ids[at];
-   const colour=index===chosen&&(edge||!colours.length)?[255,255,255]:colours[Math.floor((x+y)/14)%colours.length]!;
-   pixels.data.set([colour[0]!,colour[1]!,colour[2]!,edge?250:colours.length?118:60],at);
+ void readArtwork().then(({colour,grey})=>{
+  canvas.width=grey.width;canvas.height=grey.height;
+  const context=canvas.getContext("2d")!,outlines=TERRITORY_SHAPES.map(({path})=>new Path2D(path));
+  context.scale(grey.width/WIDTH,grey.height/HEIGHT);context.drawImage(colour,0,0,WIDTH,HEIGHT);
+  const colourOf=(id:string)=>player.get(id)?.colour;
+  placed.forEach((territory,index)=>{
+   if(!territory)return;
+   const holder=territory.holder?colourOf(territory.holder):undefined;
+   const fighting=territory.holder?[]:territory.contenders.flatMap(id=>colourOf(id)??[]);
+   if(!holder&&!fighting.length)return;
+   context.save();context.clip(outlines[index]!);context.drawImage(grey,0,0,WIDTH,HEIGHT);
+   context.globalCompositeOperation="multiply";
+   if(holder){
+    const strength=lead(territory);
+    context.globalAlpha=.45+strength*.5;context.fillStyle=holder;context.fillRect(0,0,WIDTH,HEIGHT);
+    if(strength<.4){context.globalAlpha=.55;stripes(context,[holder,null]);}
+   }else{context.globalAlpha=.85;stripes(context,fighting);}
+   context.restore();
+  });
+  const chosen=outlines[placed.findIndex(t=>t!==null&&t.marketId===options.selected)];
+  if(chosen){
+   const others=new Path2D();others.rect(0,0,WIDTH,HEIGHT);others.addPath(chosen);
+   context.fillStyle="#0b152257";context.fill(others,"evenodd");
+   context.strokeStyle="#fff";context.lineWidth=9;context.lineJoin="round";context.stroke(chosen);
   }
-  context.putImageData(pixels,0,0);
   canvas.onclick=event=>{
    const box=canvas.getBoundingClientRect();
-   const x=Math.floor((event.clientX-box.left)/box.width*width),y=Math.floor((event.clientY-box.top)/box.height*height);
-   const territory=placed[ids[(y*width+x)*4]!-1];
+   // isPointInPath takes canvas pixels, while the outlines follow the scale set above.
+   const x=(event.clientX-box.left)/box.width*canvas.width,y=(event.clientY-box.top)/box.height*canvas.height;
+   const territory=placed[outlines.findIndex(outline=>context.isPointInPath(outline,x,y))];
    if(territory)options.select(territory.marketId);
   };
  }).catch(()=>{/* The badges and names still tell the story. */});

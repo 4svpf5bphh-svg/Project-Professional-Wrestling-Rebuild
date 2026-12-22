@@ -2261,3 +2261,7 @@ Owner switching to Antigravity. Active branch multiplayer-readiness/mpr5c-assign
 
 ## 2026-12-22 — MPR15 tweaks after the owner's screenshot review
 Seven tweaks built across the three stacked draft PRs (220, 221, 222): scenes for the MPR14 angles in Add angle, Promoter Prestige "Up next", own-word crowd signs with designs, dark match first in the running order with a Right Hand pick at World Lock, tryouts limited to lower-card and enhancement talent, contract talks in rows, and old purple replaced on these screens. Unreleased migrations 0272 and 0275 each gained one column. Results screens untouched. Details and tests in [MPR15-CREATIVE-BATCHES.md](multiplayer-start/MPR15-CREATIVE-BATCHES.md). Not merged or deployed; waits for the owner's release word.
+
+
+## 2026-12-22 — MPR15 new Territory War map
+The owner supplied a printed touring map to replace the Codex board (PR 222). Artwork, outlines and painting only; the Territory War rules, data and migrations are unchanged. Not merged or deployed.

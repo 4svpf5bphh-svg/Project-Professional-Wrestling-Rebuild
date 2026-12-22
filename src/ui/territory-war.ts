@@ -85,7 +85,7 @@ export function mountTerritoryWar(root:HTMLElement,port:TerritoryWarPort){
  }
  function detail(){
   const t=selected?place(selected):null;
-  if(!t)return el("p","ppw-war-hint","Tap a territory to see who is winning it.");
+  if(!t)return el("p","ppw-war-hint","Tap a territory to see who is winning it. Stripes mean it's close. A solid colour means someone is well ahead.");
   const box=el("section","ppw-war-detail");box.setAttribute("aria-label",t.name);
   box.append(el("h3","",t.name),el("p","",state(t)+"."+(t.home.length?" Home of "+t.home.join(" and ")+".":"")));
   const gains=el("dl","ppw-war-gains");

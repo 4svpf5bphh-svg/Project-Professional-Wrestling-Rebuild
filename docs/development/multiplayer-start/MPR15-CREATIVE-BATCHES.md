@@ -75,9 +75,10 @@ Branch `claude/project-thread-pccuyc-batch3`, stacked on batch 2.
       **Any number of players.** Everyone who sends someone to the same place clashes: the best night counts double, every other counts half,
       and one story names them all. A territory is held by whoever is clear of second place; otherwise everyone still level is shown.
       Most territories wins the season, and level at the top is a draw. Tested with eight.
-- [x] Codex's map, reviewed 22 December and adopted. Board and mask copied from `experiments/arena-pulse-visual-lab` (d765b2c, `studio/`
-      rebuilds them) to `apps/web/public/assets/territory/`. `src/ui/territory-map.ts` paints it live with a colour and badge for each
-      player, stripes for a close fight. Not taken: the lab's own rules, which only handle two sides.
+- [x] The map is a printed touring map that Josh supplied on 22 December. It **replaces Codex's Blender board**, which he said looked like a
+      fantasy map and did not suit PPW. Do not bring the old board back. Artwork `apps/web/public/assets/territory/map.webp`, outlines
+      `src/ui/territory-shapes.ts`, painting `src/ui/territory-map.ts`. Each player has a colour and badge. Stripes in several colours are a
+      close fight, stripes in one colour a narrow lead, and a solid colour a clear lead. The rules did not change.
 - [x] Contract talks: the wrestler opens with what matters most to them, raises a broken or kept promise from the last 26 weeks, and
       reacts to each approach or package. `src/domain/contract-talk.ts` is wording only. Offers and decisions are unchanged.
 - [x] Dark matches: one per show, booked above match 1 in the running order, in the week of the show. An unsigned tryout, or a return for someone left off the
@@ -133,3 +134,4 @@ Branch `claude/project-thread-pccuyc-batch3`, stacked on batch 2.
   PostgreSQL files pass, 178 related Chromium specs pass.
 - 22 Dec tweaks: `tsc` clean, unit 1,873 pass, 0 fail (353 database-gated skips). Dark match, rival night, overview, six-week and contract
   query-budget PostgreSQL files pass. Right Hand dark matches were filled and settled over two real World Locks on a disposable World.
+- 22 Dec new map: `tsc` clean, unit suite and the Territory War Chromium specs pass at 320, 390 and 430 px, and with eight players.
