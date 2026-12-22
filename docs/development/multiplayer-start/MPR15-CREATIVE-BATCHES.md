@@ -6,8 +6,18 @@ Owner-approved 21 December 2026 (22:59 to 23:01, Josh). Claude is the sole write
 ## Exact next step
 
 All three batches are built and wait for Josh's review. Release in order (batch 1, 2, 3) only when he says so. Then: remove the
-retired results skins with the World reset. **Daily World Lock is not automatic yet** (Josh, 22 Dec, expects a daily deadline that
-advances by itself). It needs its own brief.
+retired results skins with the World reset.
+
+**Daily World Lock: do nothing until Josh asks** (22 Dec: already configured, disabled during testing). For whoever switches it on: the
+daily schedule is in the original repository's `vercel.json`. This repository has no `crons` entry or scheduled route, on purpose,
+and tests assert that. A schedule here must go through the publish step in `/api/playtest-week`
+(`src/web/ppw-host-api.ts`), or "the World has advanced" is not sent.
+
+**Television calendar** (Josh, 22 Dec): player promotions run TV every other week because they are not big enough for more. If they grow,
+broadcasters will expect a show a week. Two open points, neither built:
+
+- Broadcasters do not ask for weekly TV yet. They judge a promotion against its own saved calendar, whatever its size.
+- Road weeks need a week with no show, so a promotion on weekly TV would get none. Its away shows still win ground.
 
 Home, Settings and Business have tests that count their reads. New panels must load on a tap or arrive with an existing read.
 
@@ -47,7 +57,7 @@ Branch `claude/project-thread-pccuyc-batch2`, stacked on batch 1.
       itself at a daily deadline, so nothing announces a ready show or a closing deadline. A public move reaches every other player, a
       private deal only its partner. `playerMove` and `notifyWorldAdvanced` in `src/db/phone-notifications.ts`, `src/web/web-push.ts`
       (no dependency), switch in Settings. Hidden until the three keys below exist. `notifyWorldAdvanced` is called where a week is
-      published, so a scheduled job must publish through the same path. **That job does not exist yet: an operator still advances the World.**
+      published, so a scheduled job must publish through the same path (see "Daily World Lock" above).
 - [x] Tryout match during Preparation. Own roster, saved nowhere. `src/domain/tryout-match.ts`, `src/ui/tryout-match.ts`.
 
 ## Batch 3, after beta feedback
