@@ -1,105 +1,107 @@
 /* One look for every contract: a title plate, then rows under plain headings,
-   like the broadcast. Used by the Contract Desk and by offers to new signings. */
+   in the Arena Pulse management colours (navy panels, cyan labels, gold money).
+   The blue plate, red edge and Anton lettering belong to match results. Used by the Contract Desk and by offers to new signings. */
 :is(html body #game,html body .ppw-contract-overlay) :is(.ppw-contract-desk,.ppw-contract-card,.ppw-directory-offer) {
- --deal-line:#ffffff24;
- --deal-head:400 21px/1.2 "PPW Director Anton",Impact,sans-serif;
+ --deal-line:#35526a;
+ --deal-head:800 17px/1.25 system-ui,sans-serif;
 }
 /* Contract Desk: the list, and the plate each name becomes when it opens. */
-html body :is(#game,.ppw-contract-overlay) .ppw-contract-card { padding:0;overflow:hidden;border:1px solid #2d465b!important;border-left:4px solid #6fd3ff!important;border-radius:4px 12px 12px 4px!important;background:#0a111b!important;box-shadow:none!important }
-html body :is(#game,.ppw-contract-overlay) .ppw-contract-card.ppw-contract-urgent { border-left-color:#ffc65c!important }
-html body :is(#game,.ppw-contract-overlay) .ppw-contract-card[open] { border-left-color:#e5304a!important }
-html body :is(#game,.ppw-contract-overlay) .ppw-contract-card>summary { padding:14px!important;background:#101a28 }
-html body :is(#game,.ppw-contract-overlay) .ppw-contract-card[open]>summary { background:linear-gradient(110deg,#164b80,#12233a 75%) }
-html body :is(#game,.ppw-contract-overlay) .ppw-contract-card .ppw-contract-heading strong { font:400 clamp(21px,6vw,26px)/1.15 "PPW Director Anton",Impact,sans-serif!important;letter-spacing:0;text-transform:uppercase;color:#f8fafc;overflow-wrap:anywhere }
+html body :is(#game,.ppw-contract-overlay) .ppw-contract-card { padding:0;overflow:hidden;border:1px solid #35526a!important;border-radius:16px!important;background:linear-gradient(145deg,#172c3e,#112133)!important;box-shadow:none!important }
+html body :is(#game,.ppw-contract-overlay) .ppw-contract-card.ppw-contract-urgent { border-color:#97764c!important }
+html body :is(#game,.ppw-contract-overlay) .ppw-contract-card[open] { border-color:#426078!important }
+html body :is(#game,.ppw-contract-overlay) .ppw-contract-card>summary { padding:14px!important;background:#132638 }
+html body :is(#game,.ppw-contract-overlay) .ppw-contract-card[open]>summary { background:radial-gradient(ellipse at 95% 0,#30546b,transparent 68%),linear-gradient(135deg,#19354a,#132638) }
+html body :is(#game,.ppw-contract-overlay) .ppw-contract-card .ppw-contract-heading strong { font:850 18px/1.2 system-ui,sans-serif!important;letter-spacing:-.02em;color:#f8fafc;overflow-wrap:anywhere }
 html body :is(#game,.ppw-contract-overlay) .ppw-contract-card .ppw-contract-heading span { font-size:13px!important;color:#d3e0ec!important }
 html body :is(#game,.ppw-contract-overlay) .ppw-contract-card .ppw-v22-agreement-terms strong { font-size:16px!important }
 html body :is(#game,.ppw-contract-overlay) .ppw-contract-card .ppw-v22-agreement-terms small { font-size:12px;color:#d3e0ec }
 html body :is(#game,.ppw-contract-overlay) .ppw-contract-card .ppw-contract-details { display:grid;gap:0;padding:0;border:0 }
 html body :is(#game,.ppw-contract-overlay) .ppw-contract-card .ppw-contract-details>* { margin:0;padding:14px;border:0;border-bottom:1px solid var(--deal-line);border-radius:0;background:none;opacity:1 }
 html body :is(#game,.ppw-contract-overlay) .ppw-contract-card .ppw-contract-details>:last-child { border-bottom:0 }
-html body :is(#game,.ppw-contract-overlay) .ppw-contract-card .ppw-contract-details>button { width:calc(100% - 28px);min-height:46px;margin:14px;padding:10px 14px;border:1px solid #426078;border-radius:9px;text-align:center }
-html body :is(#game,.ppw-contract-overlay) .ppw-contract-card .ppw-contract-details h4 { margin:0 0 4px;font:var(--deal-head);letter-spacing:.01em;text-transform:uppercase;color:#f8fafc }
+html body :is(#game,.ppw-contract-overlay) .ppw-contract-card .ppw-contract-details>button { width:calc(100% - 28px);min-height:46px;margin:14px;padding:10px 14px;border:1px solid #426078;border-radius:11px;text-align:center }
+html body :is(#game,.ppw-contract-overlay) .ppw-contract-card .ppw-contract-details h4 { margin:0 0 4px;font:var(--deal-head);letter-spacing:-.02em;color:#f8fafc }
 html body :is(#game,.ppw-contract-overlay) .ppw-contract-card .ppw-contract-current dl { display:grid;grid-template-columns:minmax(0,1fr) auto;margin:0 }
-html body :is(#game,.ppw-contract-overlay) .ppw-contract-card .ppw-contract-current :is(dt,dd) { margin:0;padding:10px 0;border-bottom:1px solid #ffffff1a;font-size:14px;line-height:1.35 }
-html body :is(#game,.ppw-contract-overlay) .ppw-contract-card .ppw-contract-current dt { padding-right:12px;color:#dbe6f0 }
+html body :is(#game,.ppw-contract-overlay) .ppw-contract-card .ppw-contract-current :is(dt,dd) { margin:0;padding:10px 0;border-bottom:1px solid #35526a99;font-size:14px;line-height:1.35 }
+html body :is(#game,.ppw-contract-overlay) .ppw-contract-card .ppw-contract-current dt { padding-right:12px;color:#d3e0ec }
 html body :is(#game,.ppw-contract-overlay) .ppw-contract-card .ppw-contract-current dd { font-weight:800;text-align:right;color:#f8fafc;font-variant-numeric:tabular-nums }
 html body :is(#game,.ppw-contract-overlay) .ppw-contract-card .ppw-contract-current :is(dt,dd):nth-last-of-type(1) { border-bottom:0 }
 html body :is(#game,.ppw-contract-overlay) .ppw-contract-card .ppw-contract-renew-choices { gap:0;padding:0 }
 html body :is(#game,.ppw-contract-overlay) .ppw-contract-card .ppw-contract-renew-choices>* { margin:0;padding:14px;border:0;border-bottom:1px solid var(--deal-line);border-radius:0;background:none }
 html body :is(#game,.ppw-contract-overlay) .ppw-contract-card .ppw-contract-renew-choices>:last-child { border-bottom:0 }
-html body :is(#game,.ppw-contract-overlay) .ppw-contract-card .ppw-contract-renew-choices>.ppw-contract-renew-title { padding-bottom:0;border-bottom:0;font-size:26px }
+html body :is(#game,.ppw-contract-overlay) .ppw-contract-card .ppw-contract-renew-choices>.ppw-contract-renew-title { padding-bottom:0;border-bottom:0;font-size:21px }
 html body :is(#game,.ppw-contract-overlay) .ppw-contract-card .ppw-contract-renew-choices .ppw-deal { margin:14px -14px -14px;border-radius:0 }
 html body :is(#game,.ppw-contract-overlay) .ppw-contract-card .ppw-contract-strategy-options { grid-template-columns:minmax(0,1fr);gap:0 }
 html body :is(#game,.ppw-contract-overlay) .ppw-contract-card .ppw-contract-strategy-options legend { position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%) }
-html body :is(#game,.ppw-contract-overlay) .ppw-contract-card .ppw-contract-strategy-option { min-height:64px;padding:11px 44px 11px 12px;border:0;border-left:4px solid transparent;border-bottom:1px solid #ffffff1a;border-radius:0;background:none;box-shadow:none }
+html body :is(#game,.ppw-contract-overlay) .ppw-contract-card .ppw-contract-strategy-option { min-height:64px;padding:11px 44px 11px 12px;border:0;border-left:4px solid transparent;border-bottom:1px solid #35526a99;border-radius:0;background:none;box-shadow:none }
 html body :is(#game,.ppw-contract-overlay) .ppw-contract-card .ppw-contract-strategy-option::after { top:50%;right:12px;translate:0 -50% }
-html body :is(#game,.ppw-contract-overlay) .ppw-contract-card .ppw-contract-strategy-option:has(input:checked) { border-left-color:#6fd3ff;background:#14456f }
-html body :is(#game,.ppw-contract-overlay) .ppw-contract-card .ppw-contract-strategy-option:has(input:checked)::after { border-color:#6fd3ff;background:#6fd3ff }
+html body :is(#game,.ppw-contract-overlay) .ppw-contract-card .ppw-contract-strategy-option:has(input:checked) { border-left-color:#79d8e7;background:#234356 }
+html body :is(#game,.ppw-contract-overlay) .ppw-contract-card .ppw-contract-strategy-option:has(input:checked)::after { border-color:#79d8e7;background:#79d8e7 }
 html body :is(#game,.ppw-contract-overlay) .ppw-contract-card .ppw-contract-strategy-copy { gap:2px;padding:0 }
 html body :is(#game,.ppw-contract-overlay) .ppw-contract-card .ppw-contract-strategy-copy>span { font-size:14px }
 html body :is(#game,.ppw-contract-overlay) .ppw-contract-card .ppw-contract-strategy-cost { font-size:12px;letter-spacing:.02em;text-transform:none }
 html body :is(#game,.ppw-contract-overlay) .ppw-contract-card .ppw-contract-strategy-limits:not([hidden]) { display:grid;gap:0 }
-html body :is(#game,.ppw-contract-overlay) .ppw-contract-card .ppw-contract-field { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,150px);gap:12px;align-items:center;margin:0;padding:8px 0;border-bottom:1px solid #ffffff1a;font-size:14px;font-weight:600;line-height:1.3;color:#dbe6f0 }
-html body :is(#game,.ppw-contract-overlay) .ppw-contract-card .ppw-contract-field input { width:100%;min-height:46px;margin:0;padding:8px 10px;border:1px solid #426078;border-radius:9px;background:#101f2e!important;color:#f8fafc;font-size:16px;font-weight:700;text-align:right }
+html body :is(#game,.ppw-contract-overlay) .ppw-contract-card .ppw-contract-field { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,150px);gap:12px;align-items:center;margin:0;padding:8px 0;border-bottom:1px solid #35526a99;font-size:14px;font-weight:600;line-height:1.3;color:#d3e0ec }
+html body :is(#game,.ppw-contract-overlay) .ppw-contract-card .ppw-contract-field input { width:100%;min-height:46px;margin:0;padding:8px 10px;border:1px solid #426078;border-radius:11px;background:#0e2030!important;color:#f8fafc;font-size:16px;font-weight:700;text-align:right }
 html body :is(#game,.ppw-contract-overlay) .ppw-contract-card .ppw-contract-details section :is(p,small) { font-size:14px;line-height:1.45 }
 html body :is(#game,.ppw-contract-overlay) .ppw-contract-card .ppw-contract-details .ppw-contract-talk-bubble p { font-size:15px }
-html body :is(#game,.ppw-contract-overlay) .ppw-contract-card .ppw-contract-details :is(section,.ppw-contract-date-action)>button { width:100%;min-height:48px;margin-top:6px;border-radius:9px;text-align:center }
-html body :is(#game,.ppw-contract-overlay) .ppw-contract-card .ppw-contract-details [data-ppw-action="primary"] { border:0;background:#6fd3ff!important;color:#08131f!important;font-size:15px;font-weight:800 }
+html body :is(#game,.ppw-contract-overlay) .ppw-contract-card .ppw-contract-details :is(section,.ppw-contract-date-action)>button { width:100%;min-height:48px;margin-top:6px;border-radius:11px;text-align:center }
+html body :is(#game,.ppw-contract-overlay) .ppw-contract-card .ppw-contract-details [data-ppw-action="primary"] { border:0;background:linear-gradient(#ffe5a4,#efbf60)!important;color:#192737!important;font-size:15px;font-weight:800 }
 html body :is(#game,.ppw-contract-overlay) .ppw-contract-card .ppw-contract-danger { border:0;padding:0 }
+html body :is(#game,.ppw-contract-overlay) .ppw-contract-card .ppw-contract-details .ppw-deal>button[data-ppw-action="primary"] { width:calc(100% - 28px);margin:14px }
 /* What the roster costs, and the Offers tab. */
 html body :is(#game,.ppw-contract-overlay) .ppw-contract-exposure-parts { display:grid;grid-template-columns:minmax(0,1fr);gap:0 }
-html body :is(#game,.ppw-contract-overlay) .ppw-contract-exposure-parts .ppw-contract-exposure-part { display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;grid-column:1/-1;margin:0;padding:10px 0;border:0;border-bottom:1px solid #ffffff1a }
+html body :is(#game,.ppw-contract-overlay) .ppw-contract-exposure-parts .ppw-contract-exposure-part { display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;grid-column:1/-1;margin:0;padding:10px 0;border:0;border-bottom:1px solid #35526a99 }
 html body :is(#game,.ppw-contract-overlay) .ppw-contract-exposure-parts :is(dt,dd) { margin:0;font-size:14px;line-height:1.35 }
 html body :is(#game,.ppw-contract-overlay) .ppw-contract-exposure-parts dd { font-weight:800;text-align:right }
-html body :is(#game,.ppw-contract-overlay) :is(.ppw-contract-pending,.ppw-contract-decisions) { padding:0;overflow:hidden;border:1px solid #2d465b;border-left:4px solid #e5304a;border-radius:4px 12px 12px 4px;background:#0a111b!important }
-html body :is(#game,.ppw-contract-overlay) :is(.ppw-contract-pending,.ppw-contract-decisions)>summary { min-height:52px;padding:14px;background:linear-gradient(110deg,#164b80,#12233a 75%);font:var(--deal-head);text-transform:uppercase;color:#f8fafc }
+html body :is(#game,.ppw-contract-overlay) :is(.ppw-contract-pending,.ppw-contract-decisions) { padding:0;overflow:hidden;border:1px solid #35526a;border-radius:16px;background:linear-gradient(145deg,#172c3e,#112133)!important }
+html body :is(#game,.ppw-contract-overlay) :is(.ppw-contract-pending,.ppw-contract-decisions)>summary { min-height:52px;padding:14px;background:radial-gradient(ellipse at 95% 0,#30546b,transparent 68%),linear-gradient(135deg,#19354a,#132638);font:var(--deal-head);letter-spacing:-.02em;color:#f8fafc }
 html body :is(#game,.ppw-contract-overlay) .ppw-contract-pending .ppw-contract-request,
 html body :is(#game,.ppw-contract-overlay) .ppw-contract-decisions .ppw-contract-decision { margin:0;padding:14px;border:0;border-bottom:1px solid var(--deal-line);border-radius:0;background:none }
 html body :is(#game,.ppw-contract-overlay) .ppw-contract-decisions .ppw-contract-decision-list { gap:0;margin:0;padding:0 }
 html body :is(#game,.ppw-contract-overlay) :is(.ppw-contract-pending,.ppw-contract-decisions) :is(.ppw-contract-request,.ppw-contract-decision):last-child { border-bottom:0 }
-html body :is(#game,.ppw-contract-overlay) :is(.ppw-contract-offer-name,.ppw-contract-decision>strong) { font:var(--deal-head);text-transform:uppercase;color:#f8fafc }
+html body :is(#game,.ppw-contract-overlay) :is(.ppw-contract-offer-name,.ppw-contract-decision>strong) { font:var(--deal-head);letter-spacing:-.02em;color:#f8fafc }
 html body :is(#game,.ppw-contract-overlay) .ppw-contract-pending .ppw-contract-renegotiate-fields { grid-template-columns:minmax(0,1fr);gap:0 }
-html body :is(#game,.ppw-contract-overlay) .ppw-contract-pending .ppw-contract-renegotiate-fields label { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,150px);gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid #ffffff1a;font-size:14px }
+html body :is(#game,.ppw-contract-overlay) .ppw-contract-pending .ppw-contract-renegotiate-fields label { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,150px);gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid #35526a99;font-size:14px }
 html body :is(#game,.ppw-contract-overlay) :is(.ppw-contract-pending,.ppw-contract-decisions) button { text-align:center }
 html body :is(#game,.ppw-contract-overlay) .ppw-contract-inbox { margin:16px 0;padding:0;border:0!important;background:none!important;box-shadow:none!important }
 html body :is(#game,.ppw-contract-overlay) .ppw-contract-inbox>.ppw-contract-pending { margin:0 }
 html body :is(#game,.ppw-contract-overlay) .ppw-contract-decisions .ppw-contract-decision-list { grid-template-columns:minmax(0,1fr) }
 html body :is(#game,.ppw-contract-overlay) .ppw-contract-decision-state { justify-self:start }
 /* Offers to new signings. */
-html body #game .ppw-market-edit .ppw-directory-offer { gap:0!important;padding:0!important;overflow:hidden;border:1px solid #2d465b!important;border-radius:4px 12px 12px 4px;background:#0a111b!important;box-shadow:none }
+html body #game .ppw-market-edit .ppw-directory-offer { gap:0!important;padding:0!important;overflow:hidden;border:1px solid #35526a!important;border-radius:16px;background:linear-gradient(145deg,#172c3e,#112133)!important;box-shadow:none }
 html body #game .ppw-market-edit .ppw-directory-offer>* { margin:0!important;padding:14px!important;border:0!important;border-bottom:1px solid var(--deal-line)!important;border-radius:0!important;background:none!important;box-shadow:none!important }
 html body #game .ppw-market-edit .ppw-directory-offer>:is([hidden],:empty) { display:none!important }
-html body #game .ppw-market-edit .ppw-directory-offer>.ppw-offer-plate { border-left:4px solid #e5304a!important;background:linear-gradient(110deg,#164b80,#12233a 75%)!important }
-html body #game .ppw-market-edit .ppw-directory-offer .ppw-offer-plate small { font:800 12px/1.4 system-ui,sans-serif;letter-spacing:.04em;color:#6fd3ff }
-html body #game .ppw-market-edit .ppw-directory-offer .ppw-offer-plate h3 { margin:3px 0 0;font:400 clamp(26px,8vw,34px)/1.12 "PPW Director Anton",Impact,sans-serif;text-transform:uppercase;color:#f8fafc;overflow-wrap:anywhere }
+html body #game .ppw-market-edit .ppw-directory-offer>.ppw-offer-plate { background:radial-gradient(ellipse at 95% 0,#30546b,transparent 68%),linear-gradient(135deg,#19354a,#132638)!important }
+html body #game .ppw-market-edit .ppw-directory-offer .ppw-offer-plate small { font:800 12px/1.4 system-ui,sans-serif;letter-spacing:.04em;color:#79d8e7 }
+html body #game .ppw-market-edit .ppw-directory-offer .ppw-offer-plate h3 { margin:3px 0 0;font:900 clamp(24px,7vw,29px)/1.08 system-ui,sans-serif;letter-spacing:-.035em;text-transform:uppercase;color:#f8fafc;overflow-wrap:anywhere }
 html body #game .ppw-market-edit .ppw-directory-offer>.ppw-offer-notice { border-left:4px solid #ffa95b!important;color:#ffe2bb }
-html body #game .ppw-market-edit .ppw-directory-offer>.ppw-directory-offer-timing { padding-block:10px!important;font-size:14px;color:#dbe6f0 }
+html body #game .ppw-market-edit .ppw-directory-offer>.ppw-directory-offer-timing { padding-block:10px!important;font-size:14px;color:#d3e0ec }
 html body #game .ppw-market-edit .ppw-directory-offer>.ppw-directory-exclusive-minimum[data-shortfall="true"] { border-left:4px solid #ffa95b!important }
-html body #game .ppw-market-edit .ppw-directory-offer :is(.ppw-directory-term-menu>strong,.ppw-directory-advanced-terms h4,.ppw-directory-affordability>strong,.ppw-directory-adviser>h4,.ppw-directory-manager-proposal h4) { margin:0 0 6px;padding:0;font:var(--deal-head);letter-spacing:.01em;text-transform:uppercase;color:#f8fafc }
-html body #game .ppw-market-edit .ppw-directory-offer .ppw-directory-presets>.ppw-directory-preset { border:1px solid #35526a!important;border-radius:9px;background:#101f2e!important;color:#f8fafc!important;text-align:left }
-html body #game .ppw-market-edit .ppw-directory-offer .ppw-directory-presets>.ppw-directory-preset-active { border-color:#6fd3ff!important;background:#14456f!important }
+html body #game .ppw-market-edit .ppw-directory-offer :is(.ppw-directory-term-menu>strong,.ppw-directory-advanced-terms h4,.ppw-directory-affordability>strong,.ppw-directory-adviser>h4,.ppw-directory-manager-proposal h4) { margin:0 0 6px;padding:0;font:var(--deal-head);letter-spacing:-.02em;color:#f8fafc }
+html body #game .ppw-market-edit .ppw-directory-offer .ppw-directory-presets>.ppw-directory-preset { border:1px solid #35526a!important;border-radius:11px;background:#0e2030!important;color:#f8fafc!important;text-align:left }
+html body #game .ppw-market-edit .ppw-directory-offer .ppw-directory-presets>.ppw-directory-preset-active { border-color:#79d8e7!important;background:#234356!important }
 html body #game .ppw-market-edit .ppw-directory-offer :is(.ppw-directory-advanced-terms,.ppw-directory-offer-fields,.ppw-directory-advanced-fields) { display:grid;grid-template-columns:minmax(0,1fr)!important;gap:0!important }
 html body #game .ppw-market-edit .ppw-directory-offer .ppw-directory-advanced-fields { margin:0;padding:0 }
 html body #game .ppw-market-edit .ppw-directory-offer .ppw-directory-field,
-html body #game .ppw-market-edit .ppw-directory-offer .ppw-choice-field { display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,170px);gap:12px;align-items:center;grid-column:1/-1;margin:0;padding:8px 0;border-bottom:1px solid #ffffff1a;font-size:14px!important;font-weight:600;line-height:1.3;color:#dbe6f0 }
-html body #game .ppw-market-edit .ppw-directory-offer .ppw-choice-field>span { font-size:14px!important;color:#dbe6f0!important }
-html body #game .ppw-market-edit .ppw-directory-offer :is(input[type=number],.ppw-choice-trigger) { width:100%;min-height:46px;margin:0;padding:8px 10px;border:1px solid #426078!important;border-radius:9px;background:#101f2e!important;color:#f8fafc!important;font-size:15px }
+html body #game .ppw-market-edit .ppw-directory-offer .ppw-choice-field { display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,170px);gap:12px;align-items:center;grid-column:1/-1;margin:0;padding:8px 0;border-bottom:1px solid #35526a99;font-size:14px!important;font-weight:600;line-height:1.3;color:#d3e0ec }
+html body #game .ppw-market-edit .ppw-directory-offer .ppw-choice-field>span { font-size:14px!important;color:#d3e0ec!important }
+html body #game .ppw-market-edit .ppw-directory-offer :is(input[type=number],.ppw-choice-trigger) { width:100%;min-height:46px;margin:0;padding:8px 10px;border:1px solid #426078!important;border-radius:11px;background:#0e2030!important;color:#f8fafc!important;font-size:15px }
 html body #game .ppw-market-edit .ppw-directory-offer input[type=number] { font-size:16px;font-weight:700;text-align:right }
 html body #game .ppw-market-edit .ppw-directory-offer .ppw-directory-adviser-content { padding:0 }
 html body #game .ppw-market-edit .ppw-directory-offer .ppw-directory-adviser-note { padding:4px 0 4px 12px;border-radius:0;background:none }
 html body #game .ppw-market-edit .ppw-directory-offer .ppw-directory-adviser-note strong { font-size:14px;color:#f8fafc }
 html body #game .ppw-market-edit .ppw-directory-offer .ppw-directory-adviser-note p { font-size:14px }
-html body #game .ppw-market-edit .ppw-directory-offer .ppw-directory-contract-estimate-top>span { font-size:12px;letter-spacing:.04em;color:#6fd3ff }
-html body #game .ppw-market-edit .ppw-directory-offer .ppw-directory-contract-estimate-top>strong { font:400 clamp(30px,9vw,40px)/1.1 "PPW Director Anton",Impact,sans-serif;color:#6fd3ff }
+html body #game .ppw-market-edit .ppw-directory-offer .ppw-directory-contract-estimate-top>span { font-size:12px;letter-spacing:.04em;color:#79d8e7 }
+html body #game .ppw-market-edit .ppw-directory-offer .ppw-directory-contract-estimate-top>strong { font:900 31px/1.15 system-ui,sans-serif;letter-spacing:-1px;color:#f5d494 }
 html body #game .ppw-market-edit .ppw-directory-offer .ppw-directory-contract-breakdown,
 html body #game .ppw-market-edit .ppw-directory-offer .ppw-directory-affordability { gap:0 }
-html body #game .ppw-market-edit .ppw-directory-offer :is(.ppw-directory-contract-cost-row,.ppw-directory-affordability-row) { padding:10px 0;border:0;border-bottom:1px solid #ffffff1a;font-size:14px }
+html body #game .ppw-market-edit .ppw-directory-offer :is(.ppw-directory-contract-cost-row,.ppw-directory-affordability-row) { padding:10px 0;border:0;border-bottom:1px solid #35526a99;font-size:14px }
 html body #game .ppw-market-edit .ppw-directory-offer :is(.ppw-directory-contract-cost-row,.ppw-directory-affordability-row)>:is(span,strong) { font-size:14px;color:#f8fafc }
 html body #game .ppw-market-edit .ppw-directory-offer .ppw-directory-contract-assumption { font-size:13px;color:#b4c3d1 }
-html body #game .ppw-market-edit .ppw-directory-offer .ppw-directory-cash-stress { margin:0;padding:6px 0;border:0;border-bottom:1px solid #ffffff1a;border-radius:0;background:none }
+html body #game .ppw-market-edit .ppw-directory-offer .ppw-directory-cash-stress { margin:0;padding:6px 0;border:0;border-bottom:1px solid #35526a99;border-radius:0;background:none }
 html body #game .ppw-market-edit .ppw-directory-offer>small { border-bottom:0!important;font-size:13px }
-html body #game .ppw-market-edit .ppw-directory-offer>button.ppw-directory-button { width:calc(100% - 28px);min-height:48px;margin:14px!important;padding:10px 14px!important;border:1px solid #426078!important;border-radius:9px!important;background:#16324a!important }
-html body #game .ppw-market-edit .ppw-directory-offer>button.ppw-directory-button[data-ppw-action="primary"] { margin-top:0!important;border:0!important;background:#6fd3ff!important;color:#08131f!important;font-size:15px;font-weight:800 }
+html body #game .ppw-market-edit .ppw-directory-offer>button.ppw-directory-button { width:calc(100% - 28px);min-height:48px;margin:14px!important;padding:10px 14px!important;border:1px solid #426078!important;border-radius:11px!important;background:#173147!important }
+html body #game .ppw-market-edit .ppw-directory-offer>button.ppw-directory-button[data-ppw-action="primary"] { margin-top:0!important;border:0!important;background:linear-gradient(#ffe5a4,#efbf60)!important;color:#192737!important;font-size:15px;font-weight:800 }
 @media(max-width:350px){
  html body :is(#game,.ppw-contract-overlay) .ppw-contract-card .ppw-contract-field,
  html body #game .ppw-market-edit .ppw-directory-offer :is(.ppw-directory-field,.ppw-choice-field) { grid-template-columns:minmax(0,1fr);gap:5px }

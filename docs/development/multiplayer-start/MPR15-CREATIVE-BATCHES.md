@@ -116,6 +116,14 @@ Josh's reports after the release. **Live since 22 December 2026, 16:05 UTC**, on
 
 Tested: typecheck, 1,873 unit tests, 98 Postgres tests from the affected files, and 559 Chromium tests. The 8 Phase 32 reveal recordings need ffmpeg and cannot run in the cloud container; they run in hosted CI.
 
+## Contract colours (22 Dec, 16:21)
+
+Josh liked the new contract layout, but its colours were too close to the results screens. Colours and lettering only, no migration. Waiting for his word to release.
+
+- `src/ui/deal-sheet.css` and the `.ppw-deal` rules in `contract-desk.css` now use the Arena Pulse management palette (`arena-pulse-management-v22.css`): navy panels, cyan labels and selections, gold money and main buttons, 16px corners, the normal game lettering.
+- The blue plate, red edge and Anton lettering belong to match results. Do not reuse them on management screens. Borrowing a layout from results is fine; its colours are not.
+- Also fixed: "Send negotiated renewal" ran past the right edge of its panel.
+
 ## Release notes
 
 - Batch 2: apply `0272_rival_night.sql` and `0273_phone_notifications.sql` (both additive) before merging.

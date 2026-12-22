@@ -1,3 +1,7 @@
+## Contract screens in Arena Pulse colours (22 December 2026)
+
+The new contract layout stays, but takes the management palette and lettering instead of the results look. Details in `multiplayer-start/MPR15-CREATIVE-BATCHES.md`.
+
 ## MPR15 fixes from the live game (22 December 2026)
 
 Three reports from Josh after the MPR15 release, no migration. A dark match can be booked as soon as its show is on the calendar, using the wrestlers' availability in the show's own week, and warns when somebody in it is later put on the card. Home names whoever is on the road and where, on the existing overview read. Every contract surface (Contract Desk cards, pending offers, decisions, and the Talent Market offer form) now shares one look in `src/ui/deal-sheet.css`: title plate, then rows. Numbers and rules are unchanged. Details in `multiplayer-start/MPR15-CREATIVE-BATCHES.md`.
