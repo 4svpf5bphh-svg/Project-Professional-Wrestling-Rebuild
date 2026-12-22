@@ -829,5 +829,5 @@ html body #game dialog.ppw-promoter-dialog .ppw-promoter-choice .ppw-choice-opti
 .ppw-promoter-own small{font-weight:500}
 /* The dialog scrolls as one page, so the ready-made lines aren't squeezed. */
 .ppw-choice-dialog.ppw-promoter-dialog{max-height:min(88dvh,760px)}
-.ppw-promoter-dialog .ppw-promoter-choice{overflow:auto;overscroll-behavior:contain;padding:2px}
+.ppw-promoter-dialog .ppw-promoter-choice{grid-auto-rows:max-content;align-content:start;overflow:auto;overscroll-behavior:contain;padding:2px}
 .ppw-promoter-dialog .ppw-choice-options{overflow:visible}
