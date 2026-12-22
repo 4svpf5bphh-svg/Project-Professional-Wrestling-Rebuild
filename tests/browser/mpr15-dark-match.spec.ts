@@ -42,6 +42,7 @@ for(const width of [320,390,430])test("an unsaved card survives booking a dark m
    selectedPeople:[{personId:"alice",name:"Alice",division:"MEN"},{personId:"bob",name:"Bob",division:"MEN"}],
    slots:[{slotId:"main",kind:"MATCH",position:0,payload:baseMatch}]}});
   if(input.method==="darkMatch")return route.fulfill({json:{worldRevision:revision,canAct:true,plan,
+   last:{kind:"TRYOUT",status:"DONE",featured:"Old Hand",opponent:"Idle Hands",crowd:"WARM",report:"Idle Hands beat Old Hand before the cameras rolled."},
    roster:[people.idle,people.her],unsigned:[people.rookie]}});
   if(input.method==="planDarkMatch"){
    revision++;plan=input.featuredId?{kind:"TRYOUT",featured:people.rookie,opponent:people.idle,winnerId:input.winnerId}:null;
@@ -61,6 +62,7 @@ for(const width of [320,390,430])test("an unsaved card survives booking a dark m
  const dark=page.locator(".ppw-dark");
  await dark.locator("summary").click();
  await expect(dark).toContainText("never touches your ratings, records or stars");
+ await expect(dark.getByRole("complementary",{name:"Dark match"})).toContainText("Idle Hands beat Old Hand");
  const book=dark.getByRole("button",{name:"Book the dark match"});
  await expect(book).toBeDisabled();
  await dark.getByLabel("Wrestler on trial").selectOption("rookie");
@@ -80,24 +82,4 @@ for(const width of [320,390,430])test("an unsaved card survives booking a dark m
  await expect(page.locator(".ppw-alert.ppw-error")).toHaveCount(0);
  await dark.getByRole("button",{name:"Remove it"}).click();
  await expect(book).toBeVisible();
-});
-
-test("the results tell only the promoter how the dark match went",async({page},info)=>{
- await page.setViewportSize({width:390,height:844});
- const show={showId:"night",showName:"Dynamite",promotionName:"Independent",bookingClass:"REGULAR",year:1,week:4,crowdResponse:80,matchCount:0,angleCount:0,
-  darkMatch:{kind:"TRYOUT",status:"DONE",featured:"Rookie Prospect",opponent:"Idle Hands",crowd:"WARM",
-   report:"Idle Hands beat Rookie Prospect before the cameras rolled. The early crowd warmed to Rookie Prospect as it went on."},entries:[]};
- await page.route("**/api/session",route=>route.fulfill({json:session}));
- await page.route("**/api/results-commentary",route=>route.fulfill({json:{status:"pending"}}));
- await page.route("**/api/card",route=>{
-  const {method}=route.request().postDataJSON() as {method:string};
-  return route.fulfill({json:method==="results"?show:method==="resultsArchive"?{items:[{...show,entries:undefined}],nextCursor:null}:method==="overview"?overview:{}});
- });
- await page.goto("/#/results");
- await page.getByRole("button",{name:/Read ringside report/}).click();
- const note=page.getByRole("complementary",{name:"Dark match"});
- await expect(note).toContainText("Rookie Prospect vs Idle Hands");
- await expect(note).toContainText("before the cameras rolled");
- await note.scrollIntoViewIfNeeded();
- await page.screenshot({path:info.outputPath("note.png")});
 });

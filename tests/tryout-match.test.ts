@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {TRYOUT_FINISHES,TRYOUT_PACES,tryoutCrowd,tryoutReport,tryoutVerdict,type TryoutWrestler} from "../src/domain/tryout-match.js";
-import {reportLines} from "../src/ui/ringside-playback.js";
+import {reportLines} from "../src/ui/tryout-playback.js";
 
 const wrestler=(name:string,alignment:string|null,extra:Partial<TryoutWrestler>={}):TryoutWrestler=>({personId:name,name,division:"MEN",
  alignment,popularity:60,inRingQuality:70,...extra});

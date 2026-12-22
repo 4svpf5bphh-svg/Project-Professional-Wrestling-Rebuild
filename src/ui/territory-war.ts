@@ -1,6 +1,6 @@
 import type {TerritoryView,TerritoryWarView} from "../db/territory-war.js";
 import {createChoiceDialog} from "./choice-dialog.js";
-import {drawTerritoryMap,type MapSide} from "./territory-map.js";
+import {drawTerritoryMap,mapPlayers} from "./territory-map.js";
 import {createWrestlerPortrait} from "./wrestler-portrait.js";
 import "./territory-war.css";
 
@@ -23,9 +23,11 @@ export function mountTerritoryWar(root:HTMLElement,port:TerritoryWarPort){
  let view:TerritoryWarView|null=null,selected:string|null=null,choosing=false,everyone=false,busy=false,notice="";
  const place=(id:string)=>view!.territories.find(t=>t.marketId===id);
  const nameOf=(id:string)=>id===view!.you.id?"You":view!.rivals.find(r=>r.id===id)?.name??"A rival";
- const side=(t:TerritoryView):MapSide=>t.holder===view!.you.id?"YOURS":t.holder?"THEIRS":t.contested?"CONTESTED":"OPEN";
+ /** You first, then the others in an order that never changes. */
+ const players=()=>mapPlayers([view!.you.id,...view!.rivals.map(r=>r.id).sort()]);
+ const list=(names:string[])=>names.length<2?names.join(""):names.slice(0,-1).join(", ")+" and "+names.at(-1);
  const state=(t:TerritoryView)=>t.holder===view!.you.id?"You hold it":t.holder?nameOf(t.holder)+" hold it":
-  t.contested?"Too close to call":"Nobody has made a move";
+  t.contested?"Too close to call between "+list([...t.contenders].sort((a,b)=>Number(b===view!.you.id)-Number(a===view!.you.id)).map(id=>id===view!.you.id?"you":nameOf(id))):"Nobody has made a move";
  async function run(work:()=>Promise<unknown>,done:string){
   if(busy)return;
   busy=true;notice="";render();
@@ -35,8 +37,10 @@ export function mountTerritoryWar(root:HTMLElement,port:TerritoryWarPort){
  }
  function score(){
   const board=el("dl","ppw-war-score");
-  for(const [id,side] of [[view!.you.id,"YOURS"],...view!.rivals.map(r=>[r.id,"THEIRS"])] as [string,string][]){
-   const line=el("div","",el("dt","",nameOf(id)),el("dd","",String(view!.held[id]??0)));line.dataset.side=side;board.append(line);
+  const held=(id:string)=>view!.held[id]??0;
+  for(const {id,colour,mark} of players().sort((a,b)=>held(b.id)-held(a.id))){
+   const badge=el("span","ppw-war-mark",mark);badge.setAttribute("aria-hidden","true");
+   const line=el("div","",el("dt","",badge,nameOf(id)),el("dd","",String(held(id))));line.style.setProperty("--side",colour);board.append(line);
   }
   return board;
  }
@@ -45,11 +49,11 @@ export function mountTerritoryWar(root:HTMLElement,port:TerritoryWarPort){
   if(!last)return null;
   const box=el("section","ppw-war-last",el("strong","",last.winner?(last.youWon?"You won":last.winner+" won")+" season "+last.season:"Season "+last.season+" ended level"));
   if(last.choices.length){
-   box.append(el("p","","Your prize: you set the rules for the next supershow main event."+(last.stipulation?" You chose "+last.stipulation+".":"")));
+   box.append(el("p","","Your prize: you set the main event rules for your next supershow."+(last.stipulation?" You chose "+last.stipulation+".":"")));
    box.append(createChoiceDialog("Main event rules",last.choices.find(c=>c.label===last.stipulation)?.value??"",
     [{value:"",label:"Choose the rules"},...last.choices.map(({value,label})=>({value,label}))],
     value=>{if(value)void run(()=>port.chooseRules(value),"The rules are set.");},busy));
-  }else if(last.stipulation)box.append(el("p","","Their prize: the next supershow main event is under "+last.stipulation+" rules."));
+  }else if(last.stipulation)box.append(el("p","","Their prize: their next supershow main event is under "+last.stipulation+" rules."));
   return box;
  }
  function road(){
@@ -58,7 +62,10 @@ export function mountTerritoryWar(root:HTMLElement,port:TerritoryWarPort){
   const box=el("div","ppw-war-week"),trip=view!.trip;
   box.append(el("strong","",trip?trip.name+" is going to "+(place(trip.marketId)?.name??"the road"):"It's a road week"),
    el("p","",trip?"You can change your mind until World Lock.":"No show this week, so send one wrestler to win fans. Pick a territory on the map."));
-  for(const rival of view!.rivals)box.append(el("small","",rival.name+": "+(!rival.roadWeek?"has a show this week":rival.decided?"decided":"still deciding")));
+  const away=view!.rivals.filter(r=>r.roadWeek);
+  if(view!.rivals.length>3)box.append(el("small","",away.length?away.filter(r=>r.decided).length+" of "+away.length+" rivals on the road have decided.":
+   "Every rival has a show this week."));
+  else for(const rival of view!.rivals)box.append(el("small","",rival.name+": "+(!rival.roadWeek?"has a show this week":rival.decided?"decided":"still deciding")));
   return box;
  }
  function candidates(t:TerritoryView){
@@ -81,12 +88,13 @@ export function mountTerritoryWar(root:HTMLElement,port:TerritoryWarPort){
   const box=el("section","ppw-war-detail");box.setAttribute("aria-label",t.name);
   box.append(el("h3","",t.name),el("p","",state(t)+"."+(t.home.length?" Home of "+t.home.join(" and ")+".":"")));
   const gains=el("dl","ppw-war-gains");
-  for(const id of [view!.you.id,...view!.rivals.map(r=>r.id)])gains.append(el("div","",el("dt","",nameOf(id)),el("dd","","+"+(t.gains[id]??0))));
+  const ranked=[view!.you.id,...view!.rivals.filter(r=>view!.rivals.length<=3||(t.gains[r.id]??0)>0).map(r=>r.id)].sort((a,b)=>(t.gains[b]??0)-(t.gains[a]??0));
+  for(const id of ranked)gains.append(el("div","",el("dt","",nameOf(id)),el("dd","","+"+(t.gains[id]??0))));
   box.append(gains,el("small","","Ground gained this season. "+(t.known>=60?"You're a household name here.":t.known>=30?"Plenty of people here know you.":
    t.known>=12?"A few people here know you.":"Hardly anyone here knows you yet.")));
   if(view!.roadWeek&&view!.canAct){
    if(choosing)box.append(el("h4","","Who's going to "+t.name+"?"),
-    el("p","","If your rival sends someone here too, the better night counts double. Going back to the same place counts for less."),
+    el("p","","If anyone else sends someone here too, the best night counts double and the rest win less. Going back to the same place counts for less."),
     candidates(t),button("Back",()=>{choosing=false;everyone=false;render();},true));
    else box.append(button(view!.trip?"Send someone here instead":"Send someone here",()=>{choosing=true;render();}));
   }
@@ -102,8 +110,8 @@ export function mountTerritoryWar(root:HTMLElement,port:TerritoryWarPort){
    el("p","ppw-war-season","Season "+view.season+" · Week "+view.week+" of "+view.weeks),
    ...(alone?[el("p","ppw-war-week","The war starts when a second player joins. Until then, the map shows the ground you've gained.")]:[]),
    score(),...(last?[last]:[]),road(),status,
-   drawTerritoryMap({territories:view.territories,side,selected,trip:view.trip?.marketId??null,flag,
-    describe:t=>t.name+". "+state(t)+".",select:id=>{selected=id;choosing=false;everyone=false;notice="";render(id);}}),
+   drawTerritoryMap({territories:view.territories,players:players(),selected,trip:view.trip?.marketId??null,flag,
+    describe:t=>t.name+". "+state(t)+".",select:id=>{selected=id;choosing=false;everyone=false;notice="";render(id);root.querySelector(".ppw-war-detail")?.scrollIntoView({block:"nearest"});}}),
    detail());
   if(view.stories.length){
    const tales=el("section","ppw-war-stories",el("h3","","From the road"));
@@ -111,7 +119,7 @@ export function mountTerritoryWar(root:HTMLElement,port:TerritoryWarPort){
     (story.clash==="WON"?" · won the clash":story.clash==="LOST"?" · lost the clash":"")),el("p","",story.story)));
    root.append(tales);
   }
-  if(focus)root.querySelector<SVGGElement>('[data-market="'+CSS.escape(focus)+'"]')?.focus({preventScroll:true});
+  if(focus)root.querySelector<HTMLElement>('[data-market="'+CSS.escape(focus)+'"]')?.focus({preventScroll:true});
  }
  async function load(){
   root.replaceChildren(el("p","","Unrolling the map…"));

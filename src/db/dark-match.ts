@@ -11,11 +11,16 @@ export interface DarkMatchPerson{personId:string;name:string;division:string|nul
 export interface DarkMatchView{
  worldRevision:number;canAct:boolean;
  plan:{kind:DarkMatchKind;featured:DarkMatchPerson;opponent:DarkMatchPerson;winnerId:string}|null;
+ /** How your last one went. Only you ever read it. */
+ last:DarkMatchResult|null;
  /** Your own wrestlers with nothing on this week's cards. */
  roster:DarkMatchPerson[];
  /** Wrestlers nobody has signed. */
  unsigned:DarkMatchPerson[];
 }
+const resultJson=`jsonb_build_object('kind',dark.kind,'status',dark.status,'featured',f.name,'opponent',o.name,'crowd',dark.crowd,'report',dark.report)`;
+const resultFrom=`ppw_dark_matches dark JOIN ppw_people f ON (f.world_id,f.person_id)=(dark.world_id,dark.featured_id)
+ JOIN ppw_people o ON (o.world_id,o.person_id)=(dark.world_id,dark.opponent_id)`;
 const index="((w.year-1)*52+w.week-1)";
 /** Your show, this week, still open for changes. */
 const showSql=`FROM ppw_worlds w
@@ -44,8 +49,10 @@ const choicesSql=`SELECT p.person_id,p.name,p.booking_division,p.popularity,own.
 
 export async function readDarkMatch(pool:TransactionPool,scope:Scope&{showId:string;search:string}):Promise<DarkMatchView>{
  return withSqlClient(pool,async tx=>{
-  const [row]=await tx.query<{revision:number;open:boolean;plan:DarkMatchView["plan"];roster:DarkMatchPerson[];unsigned:DarkMatchPerson[]}>(`
+  const [row]=await tx.query<{revision:number;open:boolean;plan:DarkMatchView["plan"];last:DarkMatchView["last"];roster:DarkMatchPerson[];unsigned:DarkMatchPerson[]}>(`
    SELECT w.revision::float8 AS revision,(w.phase='OPEN' AND w.next_lock_at>clock_timestamp() AND ${thisWeekSql}) AS open,
+    (SELECT ${resultJson} FROM ${resultFrom} WHERE dark.world_id=w.world_id AND dark.promotion_id=$2 AND dark.status<>'PLANNED'
+     AND dark.week_index<${index} ORDER BY dark.week_index DESC,dark.show_id LIMIT 1) AS last,
     (SELECT jsonb_build_object('kind',dark.kind,'featured',${personJson("f")},'opponent',${personJson("o")},'winnerId',dark.winner_id)
      FROM ppw_dark_matches dark JOIN ppw_people f ON (f.world_id,f.person_id)=(dark.world_id,dark.featured_id)
      JOIN ppw_people o ON (o.world_id,o.person_id)=(dark.world_id,dark.opponent_id)
@@ -56,7 +63,7 @@ export async function readDarkMatch(pool:TransactionPool,scope:Scope&{showId:str
       ORDER BY x.popularity DESC NULLS LAST,x.name,x.person_id LIMIT ${side==="mine"?80:40}) p)`).join(" AS roster,\n    ")} AS unsigned
    ${showSql}`,[scope.worldId,scope.promotionId,scope.playerId,scope.showId,scope.search.replace(/[\\%_]/g,"\\$&")]);
   if(!row)throw Error("Dark match access denied");
-  return {worldRevision:row.revision,canAct:row.open,plan:row.plan,roster:row.roster,unsigned:row.unsigned};
+  return {worldRevision:row.revision,canAct:row.open,plan:row.plan,last:row.last,roster:row.roster,unsigned:row.unsigned};
  });
 }
 
@@ -135,11 +142,5 @@ export async function settleDarkMatches(tx:SqlRows,worldId:string,week:number){
  return results.filter(r=>r.report).length;
 }
 
-/** What the show's own promoter reads in the results, and nobody else. */
-export const darkMatchResultSql=(show:string,promotion:string)=>`(SELECT jsonb_build_object('kind',dark.kind,'status',dark.status,
-  'featured',f.name,'opponent',o.name,'crowd',dark.crowd,'report',dark.report)
- FROM ppw_dark_matches dark JOIN ppw_people f ON (f.world_id,f.person_id)=(dark.world_id,dark.featured_id)
- JOIN ppw_people o ON (o.world_id,o.person_id)=(dark.world_id,dark.opponent_id)
- WHERE (dark.world_id,dark.show_id)=(${show}.world_id,${show}.show_id) AND dark.promotion_id=${promotion} AND dark.status<>'PLANNED')`;
 export interface DarkMatchResult{kind:DarkMatchKind;status:"DONE"|"CALLED_OFF";featured:string;opponent:string;
  crowd:"LOUD"|"WARM"|"QUIET"|null;report:string|null}

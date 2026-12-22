@@ -65,6 +65,7 @@ export function createDarkMatchPanel(port:DarkMatchPort,onSaved:(revision:number
   if(notice){const status=el("p","ppw-dark-notice",notice);status.setAttribute("role","status");body.append(status);}
   if(!view){body.append(busy?el("p","","Loading…"):button("Try again",()=>void load(),true));return;}
   const plan=view.plan;
+  if(view.last)body.append(darkMatchNote(view.last));
   state.textContent=plan?plan.featured.name+" vs "+plan.opponent.name:"Optional, before the cameras roll";
   if(plan&&!editing){
    const winnerName=plan.winnerId===plan.featured.personId?plan.featured.name:plan.opponent.name;
@@ -104,7 +105,7 @@ export function createDarkMatchPanel(port:DarkMatchPort,onSaved:(revision:number
    select("Opponent from your roster",opponents,opponentId,id=>{opponentId=id;}));
   if(featured&&opponent)body.append(choice("Who wins?",[["FEATURED",featured.name,""],["OPPONENT",opponent.name,""]] as const,winner,value=>{winner=value;}));
   const go=button(busy?"Saving…":"Book the dark match",()=>void save({featuredId,opponentId,
-   winnerId:winner==="FEATURED"?featuredId:opponentId},"Booked. You'll read how it went in the show's results."));
+   winnerId:winner==="FEATURED"?featuredId:opponentId},"Booked. You'll read how it went here after the show."));
   go.disabled=busy||!featured||!opponent;
   body.append(el("div","ppw-dark-actions",go,...(plan?[button("Keep it as it was",()=>{editing=false;render();},true)]:[])));
   if(focused)body.querySelector<HTMLElement>(`[aria-label="${CSS.escape(focused)}"]`)?.focus({preventScroll:true});
@@ -113,9 +114,9 @@ export function createDarkMatchPanel(port:DarkMatchPort,onSaved:(revision:number
  return root;
 }
 
-/** The promoter's private note in the results. */
-export function darkMatchNote(result:DarkMatchResult):HTMLElement{
- const note=el("aside","ppw-dark-note",el("small","","Before the cameras rolled"),
+/** The promoter's private note on the last one. */
+function darkMatchNote(result:DarkMatchResult):HTMLElement{
+ const note=el("aside","ppw-dark-note",el("small","","Last time, before the cameras rolled"),
   el("strong","",result.featured+" vs "+result.opponent));
  note.setAttribute("aria-label","Dark match");
  note.append(el("p","",result.status==="DONE"&&result.report?result.report:

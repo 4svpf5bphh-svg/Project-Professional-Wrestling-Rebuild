@@ -6,7 +6,8 @@ Owner-approved 21 December 2026 (22:59 to 23:01, Josh). Claude is the sole write
 ## Exact next step
 
 All three batches are built and wait for Josh's review. Release in order (batch 1, 2, 3) only when he says so. Then: remove the
-retired results skins with the World reset, and swap in Codex's Territory War map if he approves it.
+retired results skins with the World reset. **Daily World Lock is not automatic yet** (Josh, 22 Dec, expects a daily deadline that
+advances by itself). It needs its own brief.
 
 Home, Settings and Business have tests that count their reads. New panels must load on a tap or arrive with an existing read.
 
@@ -16,9 +17,9 @@ Home, Settings and Business have tests that count their reads. New panels must l
   no per-wrestler cards, no developer companies, no realtime 3D arena.
 - Migrations are additive only, numbered from 0272, and listed under "Release notes".
 - Player wording is British English, says "Rivalry", and shows no formulas or decimals. Only the chosen Right Hand speaks.
-- Never touch `experiments/arena-pulse-visual-lab`. Codex is building the Territory War map there from
-  `TERRITORY-WAR-MAP-LAB.md`.
-- Left out on purpose: star rating changes, fuller cards, portrait hosting.
+- Never touch `experiments/arena-pulse-visual-lab`.
+- **The results screens stay exactly as they are on `main`** (Josh, 22 Dec).
+- Left out on purpose: star rating changes, any results change, fuller cards, portrait hosting.
 
 ## Batch 1, before the World reset
 
@@ -28,22 +29,25 @@ Branch `claude/project-thread-pccuyc`.
       Face against heel now counts in tag and multi-person matches, and moves the crowd but never the stars.
 - [x] Booking Room shows the card first. Advice, challenge, delegation and rivalry shortcuts follow it.
 - [x] Style sliders sit behind "Fine tune the style". A Right Hand who cannot book this show says so in one line.
-- [x] Home hides empty rivalry and promise panels. Results and desks show whole numbers. Results lines regain their margin.
+- [x] Home hides empty rivalry and promise panels. Desks show whole numbers. The results screens are untouched (Josh, 22 Dec).
 - [ ] Remaining code for the four retired results skins goes with the World reset, not before.
 
 ## Batch 2, before the beta
 
 Branch `claude/project-thread-pccuyc-batch2`, stacked on batch 1.
 
-- [x] Results play out: the AI report a sentence at a time, crowd meter moving, winner, headline and stars last, Skip always there.
-- [x] After-the-bell call: handshake, beatdown or walk away. Never changes the result. Sets the mood of the rivalry's next chapter.
-- [x] Watch a rival's show unspoiled, with crowd-sign reactions.
+- **Removed 22 December.** Josh said no to the results change: playing the report out before the winner, and the after-the-bell call.
+      Watching a rival's show unspoiled went with it, because it changed the results screen. **Every results screen and its reads match
+      `main`. Do not propose this again.** The playback now lives only in the tryout match (`src/ui/tryout-playback.ts`).
+- [x] Crowd signs: hold one up at a rival's last show from Home. They see it on their Home, not in their results.
 - [x] Call the rival's main event. Bragging rights only. Never reveal a planned winner.
 - [x] Promoter statement in your own words, 140 characters, one a week, printed in the Hot Tag.
 - [x] Forfeits: loser flies the winner's banner for four weeks, or the winner names the loser's next show.
-- [x] Phone notifications: show ready, rival move needs an answer, booking closes soon. `src/web/web-push.ts` (no dependency),
-      `src/db/phone-notifications.ts`, switch in Settings. Hidden until the three keys below exist. There is no scheduled job, so
-      "closes soon" goes out when anybody opens the game in the last three hours; the other two are sent straight away.
+- [x] Phone notifications, two only (Josh, 22 Dec): another player has made a move, and the World has advanced. The World moves on by
+      itself at a daily deadline, so nothing announces a ready show or a closing deadline. A public move reaches every other player, a
+      private deal only its partner. `playerMove` and `notifyWorldAdvanced` in `src/db/phone-notifications.ts`, `src/web/web-push.ts`
+      (no dependency), switch in Settings. Hidden until the three keys below exist. `notifyWorldAdvanced` is called where a week is
+      published, so a scheduled job must publish through the same path. **That job does not exist yet: an operator still advances the World.**
 - [x] Tryout match during Preparation. Own roster, saved nowhere. `src/domain/tryout-match.ts`, `src/ui/tryout-match.ts`.
 
 ## Batch 3, after beta feedback
@@ -53,13 +57,19 @@ Branch `claude/project-thread-pccuyc-batch3`, stacked on batch 2.
 - [x] Road weeks: send one headliner to one territory in a week off television. No money involved. A trip raises how well known the
       promotion is there by a small amount. `src/domain/territory-war.ts`, `src/db/territory-war.ts`.
 - [x] Territory War: 12-week season, ground gained, a clash in the same territory counts double for its winner, and the season's winner
-      picks the supershow main event stipulation. Drawn by `src/ui/territory-map.ts` (Business, Territories, "Territory War" tab). Codex's map
-      from the visual lab can replace that one file: it takes the same territories, sides and tap handler.
+      picks the main event stipulation of their own next supershow. Business, Territories, "Territory War" tab.
+      **Any number of players.** Everyone who sends someone to the same place clashes: the best night counts double, every other counts half,
+      and one story names them all. A territory is held by whoever is clear of second place; otherwise everyone still level is shown.
+      Most territories wins the season, and level at the top is a draw. Tested with eight.
+- [x] Codex's map, reviewed 22 December and adopted. Board and mask copied from `experiments/arena-pulse-visual-lab` (d765b2c, `studio/`
+      rebuilds them) to `apps/web/public/assets/territory/`. `src/ui/territory-map.ts` paints it live with a colour and badge for each
+      player, stripes for a close fight. Not taken: the lab's own rules, which only handle two sides.
 - [x] Contract talks: the wrestler opens with what matters most to them, raises a broken or kept promise from the last 26 weeks, and
       reacts to each approach or package. `src/domain/contract-talk.ts` is wording only. Offers and decisions are unchanged.
 - [x] Dark matches: one per show, booked under the card in the week of the show. An unsigned tryout, or a return for someone left off the
       card. Own table, never a card slot, so running time, dates, fees, ratings, records and stars cannot see it. A tryout tells you what the
-      wrestler wants. A return gives a small morale lift after three weeks off the shows, once a month at most.
+      wrestler wants. A return gives a small morale lift after three weeks off the shows, once a month at most. You read how
+      it went in the same Booking Room panel, never in the results.
       `src/domain/dark-match.ts`, `src/db/dark-match.ts`, `src/ui/dark-match.ts`.
 
 ## Release notes

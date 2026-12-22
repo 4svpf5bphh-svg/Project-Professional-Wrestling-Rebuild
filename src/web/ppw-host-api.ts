@@ -50,7 +50,7 @@ import {AccessChanged,readAccessState,retireHostSession,signedAccessPool,signedR
  from "../db/world-access-authorization.js";
 import {AdmissionError} from "../db/world-admission.js";
 import type {PpvPosterStorage} from "./ppv-poster-storage.js";
-import {notifyBookingClosing,notifyRivalMove,notifyShowsReady,rivalMove} from "../db/phone-notifications.js";
+import {notifyPlayerMove,notifyWorldAdvanced,playerMove} from "../db/phone-notifications.js";
 import {pushKeys} from "./web-push.js";
 import {handleCardHttp} from "./card-http.js";
 import {authenticateInvite,inviteDigest,clearSessionCookie,readSessionCookie,
@@ -740,7 +740,7 @@ async function handleSignedHost(req:Request,pool:TransactionPool,basePool:Transa
     groqKey:postShowVoiceEnabled(process.env,cfg.worldId)?process.env.GROQ_API_KEY:undefined});
    if(editorial){
     const keys=editorial.status==="PUBLISHED"?pushKeys(process.env):null;
-    if(keys)await notifyShowsReady(basePool,scope.worldId,scope.year,scope.week,keys).catch(()=>0);
+    if(keys)await notifyWorldAdvanced(basePool,scope.worldId,scope.year,scope.week,keys).catch(()=>0);
     return json(200,editorial);
    }
    const result=await advancePlaytestWeek(pool,scope.worldId,scope.year,scope.week,true);
@@ -925,22 +925,15 @@ async function signedResultsCommentary(req:Request,pool:TransactionPool,cfg:Invi
 
 }
 
-let closingChecked=0;
 /** Phone notifications follow a saved action. They never delay a failure and
  * never turn a saved action into one. */
 async function followWithNotifications(cfg:InviteConfig,user:PlayerSession,command:Record<string,unknown>|null){
  const keys=pushKeys(process.env),pool=cache.pool;
  if(!keys||!pool||!command)return;
  try{
-  const move=rivalMove(command);
+  const move=playerMove(command);
   if(move&&typeof command.promotionId==="string")
-   await notifyRivalMove(pool,{worldId:cfg.worldId,playerId:user.playerId,promotionId:command.promotionId},move,keys);
-  // No scheduled job runs in this World, so an ordinary visit carries the
-  // three-hour reminder for everyone. Each manager gets it once a week.
-  if(command.method==="overview"&&Date.now()-closingChecked>10*60_000){
-   closingChecked=Date.now();
-   await notifyBookingClosing(pool,cfg.worldId,keys);
-  }
+   await notifyPlayerMove(pool,{worldId:cfg.worldId,playerId:user.playerId,promotionId:command.promotionId},move,keys);
  }catch{/* A missed notification is not worth a failed action. */}
 }
 async function signedCardRequest(req:Request,pool:TransactionPool,cfg:InviteConfig,user:PlayerSession,storage?:PpvPosterStorage){

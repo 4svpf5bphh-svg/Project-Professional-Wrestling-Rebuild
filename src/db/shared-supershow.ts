@@ -64,7 +64,7 @@ export async function readSharedSupershow(pool:TransactionPool,scope:PartnerScop
   const {own,partner:selected,partners,others}=await readHumanPartners(tx,scope);
   const [j]=await tx.query<Joint&{venue_name:string;war_rule:{stipulation:string;winner:string}|null}>(`
    SELECT ${jointColumns},v.name AS venue_name,
-    CASE WHEN j.status='NEGOTIATING' THEN ${warRuleSql("j.world_id")} END AS war_rule FROM ppw_shared_supershows j
+    CASE WHEN j.status='NEGOTIATING' THEN ${warRuleSql("j.world_id","j.promotion_a","j.promotion_b")} END AS war_rule FROM ppw_shared_supershows j
    JOIN ppw_venues v ON v.world_id=j.world_id AND v.venue_id=j.venue_id
    WHERE j.world_id=$1 AND j.year BETWEEN $2 AND $2+1
     AND ${partnershipActorSql("j","$3","$4")}
@@ -315,7 +315,7 @@ export async function changeSharedSupershow(pool:TransactionPool,scope:PartnerSc
     if(raw.interference||raw.tournamentId)throw Error("Book the supershow outside existing tournaments or run-ins");
     // The only special rules here are the ones the Territory War winner chose.
     const ruled=raw.stipulation!==undefined&&raw.stipulation!=="STANDARD";
-    if(ruled&&raw.stipulation!==(await supershowWarRule(tx,world))?.stipulation)throw Error("Choose one of your listed match rules");
+    if(ruled&&raw.stipulation!==(await supershowWarRule(tx,world,[j.promotion_a,j.promotion_b]))?.stipulation)throw Error("Choose one of your listed match rules");
     const draft=normalizeBookableMatch({...(ruled&&{stipulation:raw.stipulation}),participants,sides:[
      {sideId:"A",participants:participants.slice(0,half)},{sideId:"B",participants:participants.slice(half)}
     ],matchType:tag?"TAG":"SINGLES",family:tag?"TEAMS":"INDIVIDUAL",
@@ -415,7 +415,7 @@ export async function changeSharedSupershow(pool:TransactionPool,scope:PartnerSc
     const slots=(await jointSlots(tx,world,j.show_id)).filter(s=>s.shared_match);
     if(slots.length<2||new Set(slots.map(s=>s.side)).size!==2||slots.some(s=>!s.partner_approved))
      throw Error("Share at least one match each and approve every partner match before confirming the card");
-    const rule=await supershowWarRule(tx,world);
+    const rule=await supershowWarRule(tx,world,[j.promotion_a,j.promotion_b]);
     if(rule&&slots.find(s=>s.slot_id===j.running_order.at(-1))?.shared_match?.match.stipulation!==rule.stipulation)
      throw Error("The Territory War winner has set the main event rules");
     const people=slots.flatMap(s=>s.shared_match!.match.participants.map(p=>p.personId));

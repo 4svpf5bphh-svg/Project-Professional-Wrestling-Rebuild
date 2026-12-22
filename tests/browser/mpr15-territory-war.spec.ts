@@ -9,7 +9,7 @@ const war=(extra={})=>({worldRevision:7,season:2,week:4,weeks:12,canAct:true,you
  rivals:[{id:"rival",name:"Crown Pro",roadWeek:true,decided:true}],
  territories:names.map((name,i)=>{const [a,b]=gains[name]??[0,0];
   return {marketId:"m"+i,name,home:name==="River Market"?["Northstar"]:name==="Crown Territory"?["Crown Pro"]:[],gains:{mine:a,rival:b},
-   holder:a>b?"mine":b>a?"rival":null,contested:a>0&&a===b,known:20};}),
+   holder:a>b?"mine":b>a?"rival":null,contested:a>0&&a===b,contenders:a>0&&a===b?["mine","rival"]:[],known:20};}),
  held:{mine:3,rival:2},roadWeek:true,trip:null,
  candidates:[...Array(9)].map((_,i)=>({personId:"p"+i,name:"Wrestler "+i,reason:"A face people know",unavailable:i===8?"Injured":null})),
  stories:[{weekIndex:13,promotionId:"mine",promotionName:"Northstar",personId:"p1",name:"Wrestler 1",marketId:"m8",place:"River Market",clash:"WON",
@@ -73,4 +73,29 @@ test("a show week explains itself and the map works from the keyboard",async({pa
  await expect(river).toHaveAttribute("aria-pressed","true");
  await expect(river).toBeFocused();
  await expect(region.getByRole("button",{name:"Send someone here"})).toHaveCount(0);
+});
+test("eight players each get their own colour and badge on one map",async({page},info)=>{
+ await page.setViewportSize({width:390,height:844});
+ const rivals=["Crown Pro","Atlas","Iron City","Lucha Sur","Harbour Pro","Kings Road","Neon"].map((name,i)=>({id:"r"+i,name,roadWeek:true,decided:i%2===0}));
+ const ids=["mine",...rivals.map(r=>r.id)];
+ const base=war();
+ const territories=base.territories.map((t,i)=>({...t,gains:Object.fromEntries(ids.map((id,n)=>[id,n===i%9?4:i%9===8&&n<3?3:0])),
+  holder:i%9<8?ids[i%9]!:null,contested:i%9===8,contenders:i%9===8?ids.slice(0,3):[]}));
+ await host(page,war({rivals,territories,lastSeason:null,held:Object.fromEntries(ids.map((id,i)=>[id,i<2?3:2]))}));
+ await page.goto("/#/business-territories");
+ await page.getByRole("tab",{name:"Territory War"}).click();
+ const region=page.getByRole("region",{name:"Territory War",exact:true});
+ await expect(region).toContainText("4 of 7 rivals on the road have decided");
+ const marks=await region.locator(".ppw-war-score .ppw-war-mark").allInnerTexts();
+ expect(new Set(marks).size).toBe(8);
+ await region.getByRole("button",{name:/^River Market/}).click();
+ await expect(region.getByRole("region",{name:"River Market"})).toContainText("Too close to call between you, Crown Pro and Atlas");
+ // A tap on the land itself works too, not only on its name.
+ const map=region.getByRole("group",{name:"Territory map"});
+ await expect.poll(()=>map.locator("canvas").evaluate((c:HTMLCanvasElement)=>c.width)).toBe(585);
+ const box=(await map.boundingBox())!;
+ await map.locator("canvas").click({position:{x:box.width*(225/390),y:box.height*(58/500)}});
+ await expect(region.getByRole("region",{name:"North District"})).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+ await map.scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath("eight.png"),fullPage:true});
 });

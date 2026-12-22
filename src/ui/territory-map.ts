@@ -1,84 +1,101 @@
 import type {TerritoryView} from "../db/territory-war.js";
 
-/** A drawn board of the World's territories. The art is generated, so every
- * World gets a map; a richer one can replace this file without touching rules. */
-const svg=<K extends keyof SVGElementTagNameMap>(tag:K,attributes:Record<string,string|number>={})=>{
- const node=document.createElementNS("http://www.w3.org/2000/svg",tag);
- for(const [key,value] of Object.entries(attributes))node.setAttribute(key,String(value));
- return node;
-};
-/** Where the names say they are: north at the top, harbours on the coast. */
-const PLACES=["Frontier Territory","North District","Highland District","Upper Territory",
- "West Region","Lakes Territory","Capital District","Crown Territory",
- "Iron Territory","Central Market","Metro District","East Territory",
- "Valley Territory","River Market","Midland District","Coastal Territory",
- "Lower Circuit","Grand Circuit","South Circuit","Harbour Market"];
-const COLUMNS=4,CELL=100,ROW=96,EDGE=22;
+/** The board is a Blender render from the visual lab (Codex, December 2026).
+ * The mask holds a number per territory, 1 to 20 in this order, so colours are
+ * painted live and any number of promotions can share the map. */
+const PLACES:readonly (readonly [name:string,x:number,y:number])[]=[
+ ["North District",188,42],["South Circuit",163,450],["East Territory",331,219],["West Region",52,223],
+ ["Central Market",229,229],["Upper Territory",279,66],["Lower Circuit",103,389],["Grand Circuit",285,388],
+ ["River Market",141,207],["Crown Territory",330,304],["Iron Territory",237,143],["Coastal Territory",325,136],
+ ["Metro District",246,308],["Highland District",92,67],["Capital District",195,374],["Lakes Territory",148,123],
+ ["Valley Territory",62,309],["Midland District",151,294],["Frontier Territory",54,145],["Harbour Market",254,451]];
+const WIDTH=390,HEIGHT=500,BOARD="/assets/territory/board.webp",MASK="/assets/territory/mask.png";
 
-const noise=(a:number,b:number,c:number)=>{
- const n=Math.sin(a*127.1+b*311.7+c*74.7)*43758.5453;
- return (n-Math.floor(n))*2-1;
-};
-type Point=readonly [number,number];
-
-export function territoryOrder<T extends {name:string}>(territories:readonly T[]):T[]{
- const rank=new Map(PLACES.map((name,index)=>[name,index]));
- return [...territories].sort((a,b)=>(rank.get(a.name)??99)-(rank.get(b.name)??99));
+export interface MapPlayer{id:string;colour:string;mark:string}
+/** A colour and a badge each, because colour alone is no help to everybody.
+ * You are always first; the others keep their order from week to week. */
+const LOOKS=[["#42dafa","✦"],["#ff5a73","♛"],["#8fe388","▲"],["#b79bff","◆"],["#ff9f45","●"],["#ffe066","■"],["#ff8ad8","✚"],["#d5dde6","✖"]] as const;
+export function mapPlayers(ids:readonly string[]):MapPlayer[]{
+ return ids.map((id,index)=>{
+  const [colour,mark]=LOOKS[index%LOOKS.length]!;
+  return {id,colour,mark:index<LOOKS.length?mark+"\uFE0E":String(index+1)};
+ });
 }
 
-function corner(column:number,row:number,rows:number):Point{
- const coast=column===0||row===0||column===COLUMNS||row===rows;
- const reach=coast?11:15;
- return [EDGE+column*CELL+noise(column,row,1)*reach,EDGE+row*ROW+noise(column,row,2)*reach];
+let mask:Promise<{width:number;height:number;ids:Uint8ClampedArray}>|undefined;
+function readMask(){
+ return mask??=(async()=>{
+  const image=new Image();image.src=MASK;await image.decode();
+  // A third of the drawn size is plenty for a tint and quick on a phone.
+  const canvas=document.createElement("canvas");canvas.width=WIDTH*1.5;canvas.height=HEIGHT*1.5;
+  const context=canvas.getContext("2d",{willReadFrequently:true})!;
+  context.imageSmoothingEnabled=false;context.drawImage(image,0,0,canvas.width,canvas.height);
+  return {width:canvas.width,height:canvas.height,ids:context.getImageData(0,0,canvas.width,canvas.height).data};
+ })().catch(error=>{mask=undefined;throw error;});
 }
-/** Neighbours share this exact line, so borders always meet. */
-function border(from:Point,to:Point,coast:boolean):Point[]{
- const [ax,ay]=from,[bx,by]=to,forward=ax<bx||ax===bx&&ay<by;
- const [sx,sy,ex,ey]=forward?[ax,ay,bx,by]:[bx,by,ax,ay];
- const length=Math.hypot(ex-sx,ey-sy)||1,points:Point[]=[];
- for(let step=1;step<6;step++){
-  const t=step/6,push=noise(sx+step,ey,3)*(coast?7:4);
-  points.push([sx+(ex-sx)*t-(ey-sy)/length*push,sy+(ey-sy)*t+(ex-sx)/length*push]);
- }
- return forward?points:points.reverse();
-}
-const outline=(column:number,row:number,rows:number)=>{
- const [a,b,c,d]=[corner(column,row,rows),corner(column+1,row,rows),corner(column+1,row+1,rows),corner(column,row+1,rows)];
- const points=[a,...border(a,b,row===0),b,...border(b,c,column===COLUMNS-1),c,...border(c,d,row===rows-1),d,...border(d,a,column===0)];
- return "M"+points.map(([x,y])=>x.toFixed(1)+" "+y.toFixed(1)).join("L")+"Z";
-};
+const rgb=(hex:string)=>[1,3,5].map(at=>parseInt(hex.slice(at,at+2),16)) as [number,number,number];
 
-export type MapSide="YOURS"|"THEIRS"|"CONTESTED"|"OPEN";
-export function drawTerritoryMap(options:{
- territories:readonly TerritoryView[];side(territory:TerritoryView):MapSide;describe(territory:TerritoryView):string;
+export interface TerritoryMapOptions{
+ territories:readonly TerritoryView[];players:readonly MapPlayer[];describe(territory:TerritoryView):string;
  selected:string|null;trip:string|null;flag:string|null;select(id:string):void;
-}):SVGSVGElement{
- const ordered=territoryOrder(options.territories),rows=Math.max(1,Math.ceil(ordered.length/COLUMNS));
- const width=EDGE*2+COLUMNS*CELL,height=EDGE*2+rows*ROW;
- const map=svg("svg",{viewBox:`0 0 ${width} ${height}`,class:"ppw-war-map",role:"group","aria-label":"Territory map"});
- const defs=svg("defs"),stripes=svg("pattern",{id:"ppw-war-contested",width:12,height:12,patternUnits:"userSpaceOnUse",patternTransform:"rotate(45)"});
- stripes.append(svg("rect",{width:12,height:12,class:"is-yours"}),svg("rect",{width:6,height:12,class:"is-theirs"}));
- defs.append(stripes);map.append(defs);
- let chosen:SVGGElement|undefined;
- for(const [index,territory] of ordered.entries()){
-  const column=index%COLUMNS,row=Math.floor(index/COLUMNS);
-  const region=svg("g",{class:"ppw-war-region",role:"button",tabindex:0,"data-side":options.side(territory),
-   "aria-label":options.describe(territory),"aria-pressed":String(territory.marketId===options.selected)});
-  region.dataset.market=territory.marketId;
-  const x=EDGE+(column+.5)*CELL,y=EDGE+(row+.5)*ROW;
-  region.append(svg("path",{d:outline(column,row,rows)}));
-  const [first,...rest]=territory.name.split(" ");
-  for(const [line,text] of [first!,rest.join(" ")].filter(Boolean).entries()){
-   const label=svg("text",{x,y:y+(line?16:0),"text-anchor":"middle",class:line?"is-second":""});label.textContent=text;region.append(label);
+}
+export function drawTerritoryMap(options:TerritoryMapOptions):HTMLElement{
+ const root=document.createElement("div"),chart=document.createElement("div"),canvas=document.createElement("canvas");
+ root.className="ppw-war-board";chart.className="ppw-war-map";chart.style.backgroundImage=`url("${BOARD}")`;
+ chart.setAttribute("role","group");chart.setAttribute("aria-label","Territory map");canvas.setAttribute("aria-hidden","true");
+ chart.append(canvas);root.append(chart);
+ const player=new Map(options.players.map(p=>[p.id,p]));
+ const byName=new Map(options.territories.map(t=>[t.name,t]));
+ const placed=PLACES.map(([name])=>byName.get(name)??null);
+ const pin=(territory:TerritoryView,label:string)=>{
+  const button=document.createElement("button"),name=document.createElement("span");
+  button.type="button";button.className="ppw-war-pin";button.dataset.market=territory.marketId;
+  button.setAttribute("aria-label",options.describe(territory));
+  button.setAttribute("aria-pressed",String(territory.marketId===options.selected));
+  const holder=territory.holder?player.get(territory.holder):undefined;
+  if(holder||territory.contested){
+   const badge=document.createElement("b");badge.textContent=holder?holder.mark:"⚔\uFE0E";
+   badge.style.color=holder?.colour??"#fff";button.append(badge);
   }
-  if(territory.marketId===options.trip)region.append(svg("path",{class:"ppw-war-trip",d:`M${x} ${y-14}c-9-11-12-15-12-21a12 12 0 0 1 24 0c0 6-3 10-12 21z`}));
-  else if(territory.marketId===options.flag)region.append(svg("path",{class:"ppw-war-flag",d:`M${x-8} ${y-14}v-26h2l18 6-18 7v13z`}));
-  const pick=()=>options.select(territory.marketId);
-  region.onclick=pick;
-  region.onkeydown=event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();pick();}};
-  if(territory.marketId===options.selected)chosen=region;else map.append(region);
+  name.textContent=label;button.append(name);
+  const note=territory.marketId===options.trip?"Your trip":territory.marketId===options.flag?"Champions":"";
+  if(note){const small=document.createElement("small");small.textContent=note;button.append(small);}
+  button.onclick=()=>options.select(territory.marketId);
+  return button;
+ };
+ PLACES.forEach(([name,x,y],index)=>{
+  const territory=placed[index];
+  if(!territory)return;
+  const button=pin(territory,name.split(" ")[0]!);
+  button.style.left=x/WIDTH*100+"%";button.style.top=y/HEIGHT*100+"%";chart.append(button);
+ });
+ // A renamed or added territory has no place on the artwork, but still counts.
+ const others=options.territories.filter(t=>!placed.includes(t));
+ if(others.length){
+  const list=document.createElement("div");list.className="ppw-war-elsewhere";
+  list.append(...others.map(t=>pin(t,t.name)));root.append(list);
  }
- // Drawn last so its outline sits above every neighbour's.
- if(chosen)map.append(chosen);
- return map;
+ void readMask().then(({width,height,ids})=>{
+  canvas.width=width;canvas.height=height;
+  const context=canvas.getContext("2d")!,pixels=context.createImageData(width,height);
+  // One colour for a holder, stripes for everyone still in a close fight.
+  const paint=placed.map(t=>!t?[]:(t.holder?[t.holder]:t.contenders).flatMap(id=>player.has(id)?[rgb(player.get(id)!.colour)]:[]));
+  const chosen=placed.findIndex(t=>t!==null&&t.marketId===options.selected);
+  for(let at=0,pixel=0;at<ids.length;at+=4,pixel++){
+   const index=ids[at]!-1,colours=paint[index];
+   if(!colours||!colours.length&&index!==chosen)continue;
+   const x=pixel%width,y=Math.floor(pixel/width);
+   const edge=ids[at-8]!==ids[at]||ids[at+8]!==ids[at]||ids[at-width*8]!==ids[at]||ids[at+width*8]!==ids[at];
+   const colour=index===chosen&&(edge||!colours.length)?[255,255,255]:colours[Math.floor((x+y)/14)%colours.length]!;
+   pixels.data.set([colour[0]!,colour[1]!,colour[2]!,edge?250:colours.length?118:60],at);
+  }
+  context.putImageData(pixels,0,0);
+  canvas.onclick=event=>{
+   const box=canvas.getBoundingClientRect();
+   const x=Math.floor((event.clientX-box.left)/box.width*width),y=Math.floor((event.clientY-box.top)/box.height*height);
+   const territory=placed[ids[(y*width+x)*4]!-1];
+   if(territory)options.select(territory.marketId);
+  };
+ }).catch(()=>{/* The badges and names still tell the story. */});
+ return root;
 }

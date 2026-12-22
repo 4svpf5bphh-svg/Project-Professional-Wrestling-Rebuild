@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {createECDH,createPublicKey,verify} from "node:crypto";
 import {encryptPush,pushDevice,pushKeys,sendPush,vapidHeader} from "../src/web/web-push.js";
-import {rivalMove} from "../src/db/phone-notifications.js";
+import {playerMove} from "../src/db/phone-notifications.js";
 
 // RFC 8291, appendix A.
 const device={endpoint:"https://updates.push.services.mozilla.com/wpush/v2/abc",auth:"BTBZMqHH6r4Tts7J_aSIgg",
@@ -50,11 +50,17 @@ test("a lost phone is forgotten and an outage is quiet",async()=>{
  assert.equal(await sendPush(device,message,keys,reply(500)),"FAILED");
  assert.equal(await sendPush(device,message,keys,(async()=>{throw Error("down");}) as typeof fetch),"FAILED");
 });
-test("only a move that waits for an answer becomes a notification",()=>{
+test("a notification says that a move was made, never what is in it",()=>{
  const base={requestId:"r1",promotionId:"a"};
- assert.equal(rivalMove({...base,method:"changeRatingsChallenge",action:{kind:"INVITE",opponentId:"b"}})?.target,"b");
- assert.ok(rivalMove({...base,method:"talentPact",action:{kind:"COUNTER"}}));
- assert.ok(rivalMove({...base,method:"sharedSupershowAction",action:{kind:"PROPOSE"}}));
- for(const command of [null,{...base,method:"talentPact",action:{kind:"APPROVE"}},{...base,method:"overview"},
-  {...base,method:"changeRatingsChallenge",action:{kind:"ACCEPT"}}])assert.equal(rivalMove(command),null);
+ const invite=playerMove({...base,method:"changeRatingsChallenge",action:{kind:"INVITE",opponentId:"b"}});
+ assert.deepEqual([invite?.to,invite?.id,invite?.answer],["PARTNER","b",true]);
+ assert.equal(playerMove({...base,method:"talentPact",action:{kind:"COUNTER"}})?.answer,true);
+ assert.equal(playerMove({...base,method:"talentPact",action:{kind:"APPROVE"}})?.answer,false);
+ assert.equal(playerMove({...base,method:"sharedSupershowAction",partnerPromotionId:"c",action:{kind:"PROPOSE"}})?.id,"c");
+ assert.equal(playerMove({...base,method:"changeRatingsChallenge",action:{kind:"ACCEPT",challengeId:"x"}})?.to,"CHALLENGE");
+ assert.deepEqual([playerMove({...base,method:"ready"})?.to,playerMove({...base,method:"ready"})?.weekly],["EVERYONE",true]);
+ const sign=playerMove({...base,method:"raiseCrowdSign",targetShowId:"s",sign:"BOOKER"});
+ assert.equal(sign?.to,"SHOW");assert.doesNotMatch(JSON.stringify(sign),/BOOKER/);
+ for(const command of [null,{...base,method:"overview"},{...base,method:"save"},{...base,method:"sharedSupershowAction",action:{kind:"SCRIPT"}},
+  {method:"ready",promotionId:"a"}])assert.equal(playerMove(command),null);
 });

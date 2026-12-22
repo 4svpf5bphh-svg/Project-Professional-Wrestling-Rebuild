@@ -1,3 +1,7 @@
+## MPR15 owner feedback (22 December 2026)
+
+Josh rejected the results change, so every results screen and its reads are back to `main`: no playback, no after-the-bell call, no unspoiled reveal of rival shows. Crowd signs live on Home and dark match reports in the Booking Room. Phone notifications are now two: another player has made a move, and the World has advanced. Territory War takes any number of players and uses Codex's rendered board. A supershow prize only binds the winner's own next supershow. No new migration.
+
 ## MPR15 batch 3: road weeks, Territory War, contract talks and dark matches (22 December 2026)
 
 A week off television can send one wrestler to win a territory, scored over a 12-week Territory War whose winner sets the supershow main event rules. Renewals open as a conversation with unchanged numbers. One untelevised dark match can precede each show. Migrations 0274 and 0275, both additive. Checklist, release notes and test log: `docs/development/multiplayer-start/MPR15-CREATIVE-BATCHES.md`.

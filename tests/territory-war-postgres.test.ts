@@ -94,9 +94,49 @@ test("road weeks win ground, hide the rival's choice and decide a season",{skip:
   await assert.rejects(command("bravo","chooseWarStipulation",{stipulation:"STEEL_CAGE"}),/last season's winner/);
   await assert.rejects(command("alpha","chooseWarStipulation",{stipulation:"CASKET"}),/listed match rules/);
   await command("alpha","chooseWarStipulation",{stipulation:"STEEL_CAGE"});
-  assert.deepEqual(await withWorldTransaction(db.pool,tx=>supershowWarRule(tx,worldId)),{stipulation:"STEEL_CAGE",label:"Steel Cage",winner:"ALPHA"});
+  assert.deepEqual(await withWorldTransaction(db.pool,tx=>supershowWarRule(tx,worldId,["alpha","bravo"])),{stipulation:"STEEL_CAGE",label:"Steel Cage",winner:"ALPHA"});
+  assert.equal(await withWorldTransaction(db.pool,tx=>supershowWarRule(tx,worldId,["bravo","house"])),null,"a supershow between two others is left alone");
   assert.equal((await sql("SELECT 1 FROM ppw_world_news_items WHERE world_id=$1 AND story_key='territory-war:0'")).length,1);
   await assert.rejects(rpc("house","territoryWar"),/denied/);
+ }finally{await db.close();}
+});
+
+test("eight managers share one map, one clash and one season",{skip:!url?"Disposable PostgreSQL required":false},async()=>{
+ const db=postgresPool(url!,3),worldId="territory-many-"+randomUUID(),clubs=["a","b","c","d","e","f","g","h"];
+ const war=(club:string)=>dispatchCardRpc({pool:db.pool,actor:{playerId:worldId+"-"+club}},"territoryWar",{worldId,promotionId:club}) as unknown as Promise<TerritoryWarView>;
+ const sql=(text:string,params:readonly unknown[]=[])=>withWorldTransaction(db.pool,tx=>tx.query(text,[worldId,...params]));
+ try{
+  await withWorldTransaction(db.pool,async tx=>{
+   await createWorld(tx,{id:worldId,name:"Busy fixture",seed:43,rulesetVersion:"test"});
+   for(const market of ["crown","river"])await tx.query(`INSERT INTO ppw_markets(world_id,market_id,name,audience_potential,wrestling_interest,spending_index)
+    VALUES($1,$2,initcap($2),50,50,100)`,[worldId,market]);
+   for(const club of clubs){
+    await addPromotion(tx,worldId,{id:club,name:"Club "+club,tier:"INDEPENDENT"});
+    await tx.query(`INSERT INTO ppw_promotion_market_states(world_id,promotion_id,market_id,awareness,live_strength,loyalty)
+     SELECT $1,$2,market_id,10,10,10 FROM ppw_markets WHERE world_id=$1`,[worldId,club]);
+    await tx.query("INSERT INTO ppw_players(player_id) VALUES($1)",[worldId+"-"+club]);
+    await tx.query("INSERT INTO ppw_memberships(world_id,player_id,status) VALUES($1,$2,'ACTIVE')",[worldId,worldId+"-"+club]);
+    await tx.query("INSERT INTO ppw_promotion_controls(world_id,promotion_id,player_id,active) VALUES($1,$2,$3,true)",[worldId,club,worldId+"-"+club]);
+    await tx.query("INSERT INTO ppw_people(world_id,person_id,name,popularity,in_ring_quality,status) VALUES($1,$2,$2,60,70,'ACTIVE')",[worldId,club+"-star"]);
+    await tx.query(`INSERT INTO ppw_contracts(world_id,contract_id,promotion_id,person_id,status,family,start_week_index,expires_week_index)
+     VALUES($1,'c-'||$3,$2,$3,'SIGNED','EXCLUSIVE',0,200)`,[worldId,club,club+"-star"]);
+    await tx.query(`INSERT INTO ppw_show_series(world_id,series_id,promotion_id,name,role,event_type,anchor_week,cadence_weeks,importance)
+     VALUES($1,$2||'-tv',$2,'TV','FLAGSHIP','REGULAR',0,2,60)`,[worldId,club]);
+   }
+  });
+  await sql("UPDATE ppw_worlds SET week=2,next_lock_at=clock_timestamp()+interval '1 day' WHERE world_id=$1");
+  await sql(`INSERT INTO ppw_road_trips(world_id,promotion_id,week_index,player_id,market_id,person_id)
+   SELECT world_id,promotion_id,1,player_id,'river',promotion_id||'-star' FROM ppw_promotion_controls WHERE world_id=$1`);
+  const stories=await withWorldTransaction(db.pool,tx=>settleTerritoryWeek(tx,worldId,1));
+  assert.equal(stories.length,1,"eight in one place is still one story");
+  const settled=await sql("SELECT clash,ground FROM ppw_road_trips WHERE world_id=$1");
+  assert.deepEqual([settled.filter(r=>r.clash==="WON").length,settled.filter(r=>r.clash==="LOST").length],[1,7]);
+  // The last player in order sees the same map as the first.
+  const [first,last]=[await war("a"),await war("h")];
+  assert.equal(last.rivals.length,7);
+  const river=(view:TerritoryWarView)=>view.territories.find(t=>t.marketId==="river")!;
+  assert.equal(river(last).holder,stories[0]!.promotionId);assert.equal(river(first).holder,river(last).holder);
+  assert.deepEqual(first.held,last.held);
  }finally{await db.close();}
 });
 

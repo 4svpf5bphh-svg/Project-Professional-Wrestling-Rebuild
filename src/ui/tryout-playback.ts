@@ -3,7 +3,7 @@ import {el,reaction,reduced} from "./arena-moments.js";
 
 const ABBREVIATION=/(?:^|[\s("“‘])(?:Mr|Mrs|Ms|Dr|St|Jr|Sr|vs|No|Prof|Sgt|Lt|Capt|[A-Z])\.$/;
 
-/** The report exactly as written, cut only at sentence ends.
+/** The practice match report, cut only at sentence ends.
  * Joining the pieces back together returns the original text. */
 export function reportLines(text:string):string[]{
  const lines:string[]=[];
@@ -42,7 +42,7 @@ export function crowdPath(slotId:string,final:number,lines:number):number[]{
 
 export interface Playback{element:HTMLElement;stop():void}
 
-/** Play the report out before the winner, headline and stars are shown. */
+/** Play the practice match out before its winner is shown. */
 export function playReport(entry:Pick<ShowResultEntry,"slotId"|"crowdResponse"|"audienceReaction">,text:string,onFinished:()=>void):Playback{
  const lines=reportLines(text.trim());
  const path=crowdPath(entry.slotId,entry.crowdResponse,lines.length);
@@ -84,51 +84,4 @@ export function playReport(entry:Pick<ShowResultEntry,"slotId"|"crowdResponse"|"
  // Fast readers tap the report to bring the next line on.
  copy.onclick=()=>{if(!done)step();};
  return {element,stop(){done=true;clearTimeout(timer);}};
-}
-
-export type BellCall="LET_STAND"|"PLAN_RETALIATION"|"PURSUE_REMATCH";
-export const BELL_CALLS:readonly {choice:BellCall;label:string;detail:string;done:string}[]=[
- {choice:"LET_STAND",label:"Offer a handshake",detail:"Respect. The rivalry cools into something bigger than a grudge.",
-  done:"A hand is offered, and the crowd rises for both sides."},
- {choice:"PLAN_RETALIATION",label:"Order a beatdown",detail:"Bad blood. Somebody will want an answer next time.",
-  done:"The beatdown starts before the music stops. This needs an answer."},
- {choice:"PURSUE_REMATCH",label:"Walk away",detail:"Unfinished. A rematch hangs in the air.",
-  done:"They walk away without a word. Nobody believes it is over."},
-];
-
-/** The one match on a show that earns an after-the-bell call: the main event
- * if it belongs to a live rivalry, otherwise the last rivalry match. */
-export function bellCallMatch(entries:readonly ShowResultEntry[]){
- const linked=entries.flatMap(entry=>{
-  if(entry.type!=="MATCH"||entry.fallout?.afterBell)return [];
-  const chapter=entry.programmeChapters?.find(item=>item.finaleCrowd===undefined&&
-   (item.programmeFormat===undefined||item.programmeFormat==="RIVALRY"||item.programmeFormat==="FACTION"));
-  return chapter?[{slotId:entry.slotId,programmeId:chapter.programmeId,main:entry.matchContext?.isMainEvent===true}]:[];
- });
- return linked.find(item=>item.main)??linked.at(-1)??null;
-}
-
-export function bellCallPanel(choose:(choice:BellCall)=>Promise<unknown>):HTMLElement{
- const panel=el("section","sd-bell-call");
- const title=el("h3","","The bell has rung. What happens now?");
- const status=el("p","sd-bell-status","It won't change the result. It sets the mood for their next chapter.");
- status.setAttribute("role","status");
- const buttons=BELL_CALLS.map(call=>{
-  const button=document.createElement("button");button.type="button";button.className="sd-bell-choice";
-  button.append(el("strong","",call.label),el("span","",call.detail));
-  button.onclick=()=>{
-   for(const other of buttons)other.disabled=true;
-   status.textContent="Sending word to the ring…";
-   void choose(call.choice).then(()=>{
-    for(const other of buttons)other.remove();
-    title.textContent=call.label;status.textContent=call.done;
-   }).catch(error=>{
-    status.textContent=error instanceof Error&&error.message?error.message:"The call didn't reach the ring. Try again.";
-    for(const other of buttons)other.disabled=false;
-   });
-  };
-  return button;
- });
- panel.append(el("div","sd-kicker","After the bell"),title,status,...buttons);
- return panel;
 }

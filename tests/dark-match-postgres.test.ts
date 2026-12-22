@@ -75,6 +75,8 @@ test("a dark match uses free wrestlers only and settles once, off the record",{s
   assert.equal(await morale("rookie"),50);assert.equal(await morale("idle"),50);
   // A return lifts someone who has been left out, but not week after week.
   await at(11);
+  const told=(await read("next")).last;
+  assert.deepEqual([told?.featured,told?.opponent,told?.status,told?.report===done.report],["Rookie","Idle","DONE",true],"only the promoter reads it, in the Booking Room");
   await plan("spare","idle","spare","next");
   await complete("next",11);
   assert.equal(await settle(10),1);assert.equal(await morale("spare"),52);

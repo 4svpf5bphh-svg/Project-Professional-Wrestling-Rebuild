@@ -1,4 +1,3 @@
-import {CROWD_SIGNS,isCrowdSign} from "../domain/rival-night.js";
 import type {CompletedShowView,ShowResultEntry} from "../db/show-results-view.js";
 import {arenaVenue} from "../domain/arena-style.js";
 import {formatTvRating} from "../domain/commercial-offers.js";
@@ -79,7 +78,7 @@ export function arenaBroadcast(show:CompletedShowView){
    art??shot(2,"",true),
    el("div","sd-channelbar",el("span","","Y"+show.year+" / Week "+show.week),el("span","sd-bug",identity.label)),
    el("div","sd-wordmark",kicker(name+" / "+type),el("h1","",event),
-    el("div","sd-meta",s!.venueName+" · "+show.matchCount+(show.matchCount===1?" match · ":" matches · ")+show.angleCount+(show.angleCount===1?" angle":" angles"))));
+    el("div","sd-meta",s!.venueName+" · "+show.matchCount+" matches · "+show.angleCount+" angles")));
   return wrap(marquee);
  }
  function arena(){
@@ -152,12 +151,6 @@ export function arenaBroadcast(show:CompletedShowView){
    billing.append(el("div","sd-stakes",art,el("div","",kicker("Defending champion"),el("b","",title.priorHolderName))));
   }
   return wrap(el("div","",channel("Segment "+(index+1)+" of "+show.entries.length,index,true),billing));
- }
- /** The segment while it is still running: who is out there, never who wins. */
- function live(e:ShowResultEntry,index:number,playback:HTMLElement){
-  const names=e.type==="MATCH"?contest(e):e.segmentContext?.actorNames.join(" & ")??"";
-  return wrap(el("div","",channel("Segment "+(index+1)+" of "+show.entries.length,index,true),
-   el("article","sd-live",el("div","sd-cardhead",kicker(format(e)),el("h2","",names||format(e))),playback)));
  }
  function verdict(e:ShowResultEntry){
   if(e.type==="SEGMENT")return e.segmentContext?.actorNames.join(" & ")||e.headline;
@@ -234,7 +227,7 @@ export function arenaBroadcast(show:CompletedShowView){
    number(attendance!)+" attending"].filter(Boolean);
   const summary=el("section","sd-summary",channel("Show complete",show.entries.length),
    el("div","sd-final",shot(0,"",true),kicker("Final Bell · "+event),
-    el("h2","",String(Math.round(show.crowdResponse)),el("small",""," / 100 crowd")),el("div","",metrics.join(" · "))));
+    el("h2","",String(show.crowdResponse),el("small",""," / 100 crowd")),el("div","",metrics.join(" · "))));
   const highlights=el("div","sd-bell-headlines");
   for(const e of show.entries){
    const changed=titleWin(e);
@@ -243,12 +236,9 @@ export function arenaBroadcast(show:CompletedShowView){
   const best=show.entries.filter(e=>e.type==="MATCH"&&typeof e.fallout?.ratingStars==="number")
    .sort((a,b)=>b.fallout!.ratingStars!-a.fallout!.ratingStars!||b.crowdResponse-a.crowdResponse)[0];
   if(best&&show.entries.filter(e=>e.type==="MATCH").length>1)highlights.append(el("div","",kicker("Match of the night"),
-   el("b","",contest(best)||best.headline),el("span","sd-bell-note",best.fallout!.ratingStars!.toFixed(2)+" / 5 · "+Math.round(best.crowdResponse)+" / 100 crowd")));
+   el("b","",contest(best)||best.headline),el("span","sd-bell-note",best.fallout!.ratingStars!.toFixed(2)+" / 5 · "+best.crowdResponse+" / 100 crowd")));
   for(const career of show.careerBreakthroughs??[])
    highlights.append(el("div","",kicker("Career breakthrough"),el("b","",career.name)));
-  for(const raised of show.crowdSigns??[])
-   if(isCrowdSign(raised.sign))highlights.append(el("div","sd-crowd-sign",kicker(raised.promotionName+" held up a sign"),
-    el("b","",CROWD_SIGNS[raised.sign])));
   if(highlights.childElementCount)summary.append(highlights);
   if(show.entries.length)summary.append(el("h3","","Full results"));
   for(const [i,e] of show.entries.entries()){
@@ -267,5 +257,5 @@ export function arenaBroadcast(show:CompletedShowView){
   }
   return wrap(summary);
  }
- return {wrap,opening,arena,entrance,bill,live,result,finalBell};
+ return {wrap,opening,arena,entrance,bill,result,finalBell};
 }

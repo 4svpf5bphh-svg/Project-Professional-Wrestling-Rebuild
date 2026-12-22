@@ -340,7 +340,10 @@ html[data-ppw-screen=backstage] body{background:#0b1724!important}
 #game .ppw-home[data-office].v22-home .ppw-rival-sides{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
 #game .ppw-home[data-office].v22-home .ppw-rival-sides button{min-height:52px;padding:8px 10px;border:1px solid #58718a;border-radius:12px;background:#0f1b29;color:#f3f7fb;font:700 14px/1.25 system-ui}
 #game .ppw-home[data-office].v22-home .ppw-rival-sides button[aria-pressed="true"]{border-color:#ffc65c;background:#3a2c10;color:#ffe2a6}
-#game .ppw-home[data-office].v22-home .ppw-rival-status,#game .ppw-home[data-office].v22-home .ppw-rival-record small{color:#b9cad9;font-size:13px}
+#game .ppw-home[data-office].v22-home .ppw-rival-night .ppw-crowd-sign{background:#f4efe2;color:#14181f;border-width:3px;border-radius:3px;font:900 14px/1.2 system-ui}
+#game .ppw-home[data-office].v22-home .ppw-rival-night button.ppw-crowd-sign[aria-pressed="true"]{border-color:#ffc65c;background:#f4efe2;color:#14181f}
+#game .ppw-home[data-office].v22-home .ppw-rival-seen p.ppw-crowd-sign{justify-self:start;padding:9px 14px;font-size:17px;transform:rotate(-1.5deg)}
+#game .ppw-home[data-office].v22-home .ppw-rival-seen small,#game .ppw-home[data-office].v22-home .ppw-rival-status,#game .ppw-home[data-office].v22-home .ppw-rival-record small{color:#b9cad9;font-size:13px}
 #game .ppw-home[data-office].v22-home .ppw-forfeit-claim label{display:grid;gap:6px;font-weight:700}
 #game .ppw-home[data-office].v22-home .ppw-forfeit-claim input{min-height:46px;padding:0 12px;border:1px solid #58718a;border-radius:10px;background:#0a131e;color:#f3f7fb;font:600 16px system-ui}
 #game .ppw-home[data-office].v22-home .ppw-forfeit-claim button{min-height:46px}

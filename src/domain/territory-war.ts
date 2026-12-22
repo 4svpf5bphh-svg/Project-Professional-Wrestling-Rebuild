@@ -10,12 +10,16 @@ export const lastWeekOfSeason=(weekIndex:number)=>seasonWeek(weekIndex)===SEASON
 
 /** A lead smaller than this is still anybody's. */
 const CLEAR_LEAD=1;
-export type GroundState={holder:string|null;contested:boolean};
+export type GroundState={holder:string|null;contested:boolean;
+ /** Everyone still in a close fight. Empty when somebody holds it or nobody has moved. */
+ contenders:string[]};
+/** Works for any number of promotions: the leader has to be clear of second. */
 export function groundState(gains:Readonly<Record<string,number>>):GroundState{
  const [first,second]=Object.entries(gains).sort((a,b)=>b[1]-a[1]);
- if(!first||first[1]<.5)return {holder:null,contested:false};
- const lead=first[1]-Math.max(0,second?.[1]??0);
- return lead>=CLEAR_LEAD?{holder:first[0],contested:false}:{holder:null,contested:(second?.[1]??0)>=.5};
+ if(!first||first[1]<.5)return {holder:null,contested:false,contenders:[]};
+ if(first[1]-Math.max(0,second?.[1]??0)>=CLEAR_LEAD)return {holder:first[0],contested:false,contenders:[]};
+ const contenders=Object.entries(gains).filter(([,gain])=>gain>=.5&&first[1]-gain<CLEAR_LEAD).map(([id])=>id).sort();
+ return {holder:null,contested:contenders.length>1,contenders:contenders.length>1?contenders:[]};
 }
 /** Most territories wins. Level at the top is a draw. */
 export function seasonResult(territories:readonly Readonly<Record<string,number>>[],promotions:readonly string[]){
@@ -67,8 +71,15 @@ const lost=[
  (t:RoadTrip,o:RoadTrip)=>`Wrong night to be in ${t.marketName}. ${o.promotionName} sent ${o.personName}, and ${t.personName} spent the evening hearing the cheers through the wall.`,
 ] as const;
 
-/** Settle one week of trips. Same-place trips clash: the better night counts
- * double and the other counts half. The same week always settles the same way. */
+const names=(trips:readonly RoadTrip[])=>trips.map(o=>`${o.personName} of ${o.promotionName}`).join(", ").replace(/, ([^,]*)$/," and $1");
+/** Three or more promotions in one place. */
+const crowded=[
+ (t:RoadTrip,o:readonly RoadTrip[])=>`${t.marketName} has never had a night like it. ${names(o)} were all in town, and ${t.personName} still had the longest queue.`,
+ (t:RoadTrip,o:readonly RoadTrip[])=>`Every hall in ${t.marketName} was booked on the same night. ${names(o)} put up a fight, but the crowd went home talking about ${t.personName}.`,
+] as const;
+
+/** Settle one week of trips. Same-place trips clash, however many arrive: the
+ * best night counts double and every other counts half. The same week always settles the same way. */
 export function settleRoadTrips(seed:string,trips:readonly RoadTrip[]):RoadResult[]{
  const draws=new Map([...trips].sort((a,b)=>a.promotionId<b.promotionId?-1:1).map(trip=>{
   const rng=new DeterministicRng(deterministicSeedFromText(seed+":road:"+trip.promotionId+":"+trip.personId));
@@ -85,7 +96,7 @@ export function settleRoadTrips(seed:string,trips:readonly RoadTrip[]):RoadResul
   const room=1-Math.max(0,Math.min(100,trip.awareness))/140;
   const ground=(pull(trip)-.5+swing)*room*(trip.repeat?.5:1)*(clash==="WON"?2:clash==="LOST"?.5:1);
   const pick=<T>(bank:readonly T[])=>bank[Math.min(bank.length-1,Math.floor(line*bank.length))]!;
-  const story=clash?pick(clash==="WON"?won:lost)(trip,rival!):pick(trip.repeat?again:solo)(trip);
+  const story=clash?(clash==="WON"&&others.length>1?pick(crowded)(trip,others):pick(clash==="WON"?won:lost)(trip,rival!)):pick(trip.repeat?again:solo)(trip);
   return {trip,ground:Math.round(Math.min(100-trip.awareness,ground)*100)/100,clash,story};
  });
 }

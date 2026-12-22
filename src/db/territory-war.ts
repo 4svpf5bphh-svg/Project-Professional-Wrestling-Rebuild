@@ -13,7 +13,7 @@ type Scope={worldId:string;promotionId:string;playerId:string};
 export interface TerritoryView{
  marketId:string;name:string;home:string[];
  /** Whole points of ground gained this season, by promotion id. */
- gains:Record<string,number>;holder:string|null;contested:boolean;
+ gains:Record<string,number>;holder:string|null;contested:boolean;contenders:string[];
  /** How well known you are there today, 0 to 100. */
  known:number;
 }
@@ -77,7 +77,7 @@ export async function readTerritoryWar(pool:TransactionPool,scope:Scope):Promise
      EXISTS(SELECT FROM ppw_road_trips t WHERE (t.world_id,t.promotion_id,t.week_index)=(p.world_id,p.promotion_id,me.index)) AS decided
     FROM me JOIN (${activeHumansSql("$1")}) h ON true
     JOIN ppw_promotions p ON (p.world_id,p.promotion_id)=(me.world_id,h.promotion_id)
-    ORDER BY p.promotion_id LIMIT 6
+    ORDER BY p.promotion_id LIMIT 40
    )
    SELECT me.revision::float8 AS revision,me.index,
     (me.phase='OPEN' AND me.preparation_week IS NULL AND me.next_lock_at>clock_timestamp()) AS open,
@@ -110,7 +110,7 @@ export async function readTerritoryWar(pool:TransactionPool,scope:Scope):Promise
     (SELECT to_jsonb(x) FROM (
       SELECT s.season,s.winner_promotion_id AS winner_id,p.name AS winner,s.held,s.stipulation,
        EXISTS(SELECT FROM ppw_shared_supershows j WHERE j.world_id=s.world_id AND j.status='CERTIFIED'
-        AND (j.year-1)*52+j.week-1>s.closed_week) AS used
+        AND s.winner_promotion_id IN (j.promotion_a,j.promotion_b) AND (j.year-1)*52+j.week-1>s.closed_week) AS used
       FROM ppw_territory_seasons s LEFT JOIN ppw_promotions p ON (p.world_id,p.promotion_id)=(s.world_id,s.winner_promotion_id)
       WHERE s.world_id=$1 ORDER BY s.season DESC LIMIT 1) x) AS season
    FROM me`,[scope.worldId,scope.promotionId,scope.playerId,SEASON_WEEKS]);
@@ -173,7 +173,7 @@ export async function chooseWarStipulation(pool:TransactionPool,input:Command&{s
     WHERE s.world_id=$1 AND s.winner_promotion_id=$2
      AND s.season=(SELECT max(season) FROM ppw_territory_seasons WHERE world_id=$1)
      AND EXISTS(SELECT FROM (${activeHumansSql("$1")}) h WHERE h.promotion_id=$2 AND h.player_id=$3)
-     AND NOT EXISTS(SELECT FROM ppw_shared_supershows j WHERE j.world_id=$1 AND (j.status IN ('SUBMITTED','CERTIFIED')
+     AND NOT EXISTS(SELECT FROM ppw_shared_supershows j WHERE j.world_id=$1 AND $2 IN (j.promotion_a,j.promotion_b) AND (j.status IN ('SUBMITTED','CERTIFIED')
       OR j.status='NEGOTIATING' AND (j.confirmed_a IS NOT NULL OR j.confirmed_b IS NOT NULL))
       AND (j.year-1)*52+j.week-1>s.closed_week) RETURNING s.season`,
     [input.worldId,input.promotionId,input.playerId,stipulation]);
@@ -182,19 +182,21 @@ export async function chooseWarStipulation(pool:TransactionPool,input:Command&{s
   }});
 }
 
-/** The rules the next supershow main event must use, if a winner chose any. */
-export const warRuleSql=(world:string)=>`(SELECT jsonb_build_object('stipulation',s.stipulation,'winner',p.name) FROM ppw_territory_seasons s
+/** The rules a supershow main event must use, if a winner chose any. The prize
+ * is for the winner's own next supershow, so one between two other promotions
+ * is left alone. */
+export const warRuleSql=(world:string,a:string,b:string)=>`(SELECT jsonb_build_object('stipulation',s.stipulation,'winner',p.name) FROM ppw_territory_seasons s
  JOIN ppw_promotions p ON (p.world_id,p.promotion_id)=(s.world_id,s.winner_promotion_id)
- WHERE s.world_id=${world} AND s.stipulation IS NOT NULL
+ WHERE s.world_id=${world} AND s.stipulation IS NOT NULL AND s.winner_promotion_id IN (${a},${b})
   AND s.season=(SELECT max(season) FROM ppw_territory_seasons WHERE world_id=${world})
-  AND NOT EXISTS(SELECT FROM ppw_shared_supershows used WHERE used.world_id=${world} AND used.status='CERTIFIED'
+  AND NOT EXISTS(SELECT FROM ppw_shared_supershows used WHERE used.world_id=${world} AND used.status='CERTIFIED' AND s.winner_promotion_id IN (used.promotion_a,used.promotion_b)
    AND (used.year-1)*52+used.week-1>s.closed_week))`;
 export interface WarRule{stipulation:MatchStipulation;label:string;winner:string}
 export function readWarRule(row:{stipulation:string;winner:string}|null|undefined):WarRule|null{
  return row&&isWarStipulation(row.stipulation)?{stipulation:row.stipulation,label:stipulationLabel(row.stipulation),winner:row.winner}:null;
 }
-export async function supershowWarRule(tx:SqlRows,worldId:string){
- const [row]=await tx.query<{rule:{stipulation:string;winner:string}|null}>(`SELECT ${warRuleSql("$1")} AS rule`,[worldId]);
+export async function supershowWarRule(tx:SqlRows,worldId:string,parties:readonly [string,string]){
+ const [row]=await tx.query<{rule:{stipulation:string;winner:string}|null}>(`SELECT ${warRuleSql("$1","$2::text","$3::text")} AS rule`,[worldId,...parties]);
  return readWarRule(row?.rule);
 }
 
@@ -230,7 +232,7 @@ export async function settleTerritoryWeek(tx:SqlRows,worldId:string,index:number
   FROM ppw_road_trips t JOIN ppw_worlds w USING(world_id) JOIN ppw_promotions p USING(world_id,promotion_id)
   JOIN ppw_people person USING(world_id,person_id) JOIN ppw_markets k USING(world_id,market_id)
   JOIN ppw_promotion_market_states s USING(world_id,promotion_id,market_id)
-  WHERE t.world_id=$1 AND t.week_index=$2 AND t.status='PLANNED' ORDER BY t.promotion_id LIMIT 6`,[worldId,index]);
+  WHERE t.world_id=$1 AND t.week_index=$2 AND t.status='PLANNED' ORDER BY t.promotion_id LIMIT 40`,[worldId,index]);
  if(!rows.length)return [];
  const results=settleRoadTrips(rows[0]!.seed+":"+index,rows.filter(row=>row.fit));
  await tx.query(`
@@ -263,7 +265,7 @@ export async function closeTerritorySeason(tx:SqlRows,worldId:string,index:numbe
   JOIN (${activeHumansSql("$1")}) h ON h.promotion_id=b.promotion_id
   JOIN ppw_promotions p ON (p.world_id,p.promotion_id)=(b.world_id,b.promotion_id)
   JOIN ppw_promotion_market_states s ON (s.world_id,s.promotion_id,s.market_id)=(b.world_id,b.promotion_id,b.market_id)
-  WHERE b.world_id=$1 AND b.season=$2 ORDER BY b.market_id,b.promotion_id LIMIT 400`,[worldId,season]);
+  WHERE b.world_id=$1 AND b.season=$2 ORDER BY b.market_id,b.promotion_id LIMIT 1600`,[worldId,season]);
  const names=new Map(rows.map(row=>[row.promotion_id,row.name]));
  if(names.size>1){
   const markets=new Map<string,Record<string,number>>();
@@ -278,7 +280,7 @@ export async function closeTerritorySeason(tx:SqlRows,worldId:string,index:numbe
    SELECT $1,$3/52+1,$3%52+1,'territory-war:'||$2,'OFFICIAL','CONFIRMED',$6,$7,$8,$9,'EVENT' FROM closed ON CONFLICT DO NOTHING`,
    [worldId,season,index,JSON.stringify(held),winner,lead,names.get(lead),
     winner?names.get(winner)+" win the Territory War":"The Territory War ends level",
-    "Territories held after twelve weeks: "+score+"."+(winner?" "+names.get(winner)+" choose the rules for the next supershow main event.":"")]);
+    "Territories held after twelve weeks: "+score+"."+(winner?" "+names.get(winner)+" choose the main event rules for their next supershow.":"")]);
  }
  await openSeason(tx,worldId,season+1);
  return season;
