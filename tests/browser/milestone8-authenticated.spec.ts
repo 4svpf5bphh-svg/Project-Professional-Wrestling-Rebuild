@@ -218,7 +218,7 @@ test("signed manager books, advances and reads actual certified weeks",async({pa
     measurements={cold,warm,home,openingCard,interactions,preparationMs};
    }
    if(fullJourney){
-    // Week 2: advanced title match plus PPV, then a truly dark Week 3.
+    // Week 2: advanced title match plus PPV, then a Week 3 left empty for the Right Hand.
     await enterHome(page,host.origin);
     await tap(homeCard(page));
     await bookMatch(page,{first:"Samoa Joe",second:"Will Ospreay",
@@ -284,7 +284,7 @@ test("signed manager books, advances and reads actual certified weeks",async({pa
      FROM ppw_worlds w JOIN ppw_championships c ON c.world_id=w.world_id AND c.promotion_id=$2
      JOIN ppw_championship_reigns r ON r.world_id=c.world_id AND r.reign_id=c.current_reign_id
      WHERE w.world_id=$1`,[worldId,promotionId]);
-    expect(continuity[0]).toMatchObject({week:5,seals:4,show_weeks:[1,2,2,4],
+    expect(continuity[0]).toMatchObject({week:5,seals:4,show_weeks:[1,2,2,3,4],
      holder:chooseChallenger?"will-ospreay":"samoa-joe",defences:chooseChallenger?1:2});
     measurements={...measurements,continuity:continuity[0]};
     if(!baseline){
