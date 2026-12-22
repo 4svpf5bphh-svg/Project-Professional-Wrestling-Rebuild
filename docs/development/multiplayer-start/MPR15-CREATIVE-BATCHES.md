@@ -5,8 +5,10 @@ Owner-approved 21 December 2026 (22:59 to 23:01, Josh). Claude is the sole write
 
 ## Exact next step
 
-All three batches are built and wait for Josh's review. Release in order (batch 1, 2, 3) only when he says so. Then: remove the
-retired results skins with the World reset.
+**Released 22 December 2026, 13:05 UTC**, on Josh's word. PRs 220, 221 and 222 merged together as main `58b2359e`, Vercel
+`dpl_H8iqBDP3AUJTkq2FprrMMknVZZiP`, players' domain promoted by hand. Code rollback `dpl_EEjomSv2Xv8wgm7G663vBygwByhM`. Database backup
+`ppw-pre-mpr15-release-2026-12-22`. Migrations 0272 to 0276 are on production, so the next number is 0277. The three notification keys are set in
+Vercel production. Next: Josh's iPhone check, then the World reset, which also removes the retired results skins.
 
 **Daily World Lock: do nothing until Josh asks** (22 Dec: already configured, disabled during testing). For whoever switches it on: the
 daily schedule is in the original repository's `vercel.json`. This repository has no `crons` entry or scheduled route, on purpose,

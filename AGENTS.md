@@ -2,9 +2,9 @@
 
 Approved game artwork ships from the public repository in ordinary builds. This applies to future Claude, Codex and Antigravity work. Keep the approved content, accurate credits and licensing status. Do not create a separate private artwork release requirement or remove existing content based on speculative commercial concerns. Bring genuine rights-holder requests to the owner. The release archive and unrelated material are excluded. Player-submitted private portraits keep their existing access rules.
 
-## Active assignment — MPR15 Creative batches
+## Released — MPR15 Creative batches (22 Dec 2026, main `58b2359e`)
 
-Claude sole writer. MPR14 and MPR13.3 are released (PR #218, main `ad2ceba7`). Read `docs/development/multiplayer-start/MPR15-CREATIVE-BATCHES.md` for the approved scope, rules, status and exact next step. Nothing merges to `main` without Josh.
+No active assignment. Read `docs/development/multiplayer-start/MPR15-CREATIVE-BATCHES.md` for what shipped, the owner's rules and the next step.
 
 ## Released — MPR14 Top-tier rivalry system
 

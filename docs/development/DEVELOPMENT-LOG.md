@@ -2265,3 +2265,7 @@ Seven tweaks built across the three stacked draft PRs (220, 221, 222): scenes fo
 
 ## 2026-12-22 — MPR15 new Territory War map
 The owner supplied a printed touring map to replace the Codex board (PR 222). Artwork, outlines and painting only; the Territory War rules, data and migrations are unchanged. Not merged or deployed.
+
+
+## 2026-12-22 — MPR15 released
+Owner approved. PRs 220, 221 and 222 merged together as main 58b2359e after hosted checks passed on 14a826a. Migrations 0272 to 0276 applied first, in one transaction, after a database backup. Domain promoted by hand and checked: page 200, API 401 when signed out, no runtime errors. Not tested: a physical iPhone or a real phone notification.
