@@ -58,7 +58,8 @@ export interface PlayerWorldOverview {
  rightHandGuidance?:GuidancePreferences;
  promotion:null|{id:string;name:string;tier:string;homeMarketName:string|null;cash:number;debt:number;
     milestoneFrame?:"GOLD"|"PLATINUM"|null;
-    promoterPrestige?:{rank:string;earnedCount:number;total:number;prestigeScore:number};
+    promoterPrestige?:{rank:string;earnedCount:number;total:number;prestigeScore:number;
+     nextUp?:{label:string;recorded:string}|null};
    /** The same player-owned KP broadcast style shown on actual TV graphics. */
    broadcastPackageStyle?:string|null;
    standing?:{position:number;total:number}|null;
@@ -1197,7 +1198,7 @@ export async function readPlayerWorldOverview(
     broadcastPackageStyle:x.broadcast_package_style,
     promoterPrestige:{rank:achievementSummary.rank,
      earnedCount:achievementSummary.earnedCount,total:achievementSummary.total,
-     prestigeScore:achievementSummary.prestigeScore},
+     prestigeScore:achievementSummary.prestigeScore,nextUp:achievementSummary.nextUp},
      milestoneFrame:x.prestige_style==="GOLD"||x.prestige_style==="PLATINUM"?x.prestige_style:null,
     standing:x.standing&&typeof x.standing==="object"&&"position" in x.standing&&
      "total" in x.standing&&typeof x.standing.position==="number"&&

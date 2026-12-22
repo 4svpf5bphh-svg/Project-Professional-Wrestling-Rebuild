@@ -1,5 +1,6 @@
 import type {RivalNightView,RivalMainEvent} from "../db/rival-night.js";
-import {callRecordLine,CROWD_SIGNS,forfeitShowName,isCrowdSign,type CrowdSign} from "../domain/rival-night.js";
+import {callRecordLine,CROWD_SIGN_IDEAS,crowdSignWords,forfeitShowName,isSignDesign,SIGN_DESIGNS,SIGN_LIMIT,
+ type RaisedSign,type SignDesign} from "../domain/rival-night.js";
 import {createPromotionLogo} from "./promotion-logo.js";
 import {promotionBrand} from "./broadcast-identity.js";
 
@@ -7,7 +8,7 @@ export interface RivalNightPort{
  load():Promise<RivalNightView>;
  call(showId:string,picked:readonly string[]):Promise<unknown>;
  nameShow(challengeId:string,name:string):Promise<unknown>;
- raiseSign(showId:string,sign:CrowdSign):Promise<unknown>;
+ raiseSign(showId:string,sign:RaisedSign):Promise<unknown>;
 }
 const el=(tag:string,className="",text="")=>{
  const node=document.createElement(tag);node.className=className;if(text)node.textContent=text;return node;
@@ -38,29 +39,54 @@ function mainEventCard(event:RivalMainEvent,port:RivalNightPort,status:HTMLEleme
  return card;
 }
 
+const signBoard=(tag:string,sign:{words:string;design:string})=>{
+ const board=el(tag,"ppw-crowd-sign",sign.words);board.dataset.design=isSignDesign(sign.design)?sign.design:"CARD";return board;
+};
 /** Hold up one sign at a rival's last show. They see it here, on their Home. */
 function signCard(show:RivalNightView["lastShows"][number],port:RivalNightPort){
  const card=el("section","panel ppw-rival-signs");
  card.setAttribute("aria-label","Hold up a sign at "+show.showName);
- const up=(sign:CrowdSign)=>"Your sign is up: “"+CROWD_SIGNS[sign]+"”. "+show.promotionName+" will see it on their Home screen.";
- const status=el("p","ppw-rival-status",show.sign&&isCrowdSign(show.sign)?up(show.sign):"One sign a show. "+show.promotionName+" will see it on their Home screen.");
- status.setAttribute("role","status");
- const list=el("div","ppw-rival-sides");
- const buttons=(Object.keys(CROWD_SIGNS) as CrowdSign[]).map(sign=>{
-  const button=document.createElement("button");button.type="button";button.className="ppw-crowd-sign";button.textContent=CROWD_SIGNS[sign];
-  button.setAttribute("aria-pressed",String(show.sign===sign));
-  button.onclick=()=>{
-   for(const other of buttons)other.disabled=true;
-   void port.raiseSign(show.showId,sign).then(()=>{
-    for(const other of buttons)other.setAttribute("aria-pressed",String(other===button));
-    status.textContent=up(sign);
-   }).catch(error=>{status.textContent=error instanceof Error?error.message:"The sign didn't go up. Try again.";})
-    .finally(()=>{for(const other of buttons)other.disabled=false;});
-  };
-  return button;
+ let up=show.sign,design:SignDesign=up&&isSignDesign(up.design)?up.design:"CARD",busy=false;
+ const preview=signBoard("p",{words:"",design});
+ const input=document.createElement("input");input.type="text";input.maxLength=SIGN_LIMIT;input.autocomplete="off";
+ input.placeholder="Write your own";input.value=up?.words??"";
+ const count=el("small","ppw-sign-count");
+ const words=document.createElement("label");words.append(el("span","","Your message"),input,count);
+ const ideas=el("div","ppw-sign-ideas");ideas.setAttribute("role","group");ideas.setAttribute("aria-label","Ideas for your sign");
+ for(const idea of CROWD_SIGN_IDEAS){
+  const pick=document.createElement("button");pick.type="button";pick.textContent=idea;
+  pick.onclick=()=>{input.value=idea;paint();};ideas.append(pick);
+ }
+ const designs=el("div","ppw-sign-designs");designs.setAttribute("role","group");designs.setAttribute("aria-label","Sign design");
+ const swatches=(Object.keys(SIGN_DESIGNS) as SignDesign[]).map(key=>{
+  const swatch=document.createElement("button");swatch.type="button";swatch.dataset.design=key;
+  const chip=signBoard("span",{words:"PPW",design:key});chip.setAttribute("aria-hidden","true");
+  swatch.append(chip,el("small","",SIGN_DESIGNS[key]));swatch.onclick=()=>{design=key;paint();};
+  return swatch;
  });
- list.append(...buttons);
- card.append(el("div","label","Hold up a sign"),el("h3","",show.promotionName+" · "+show.showName),list,status);
+ designs.append(...swatches);
+ const send=document.createElement("button");send.type="button";send.className="primary";
+ const status=el("p","ppw-rival-status");status.setAttribute("role","status");
+ const told=()=>{status.textContent=up?"Your sign is up. "+show.promotionName+" will see it on their Home screen.":
+  "One sign a show. "+show.promotionName+" will see it on their Home screen.";};
+ const paint=()=>{
+  const ready=crowdSignWords(input.value);
+  preview.textContent=input.value.trim()||"YOUR SIGN HERE";preview.dataset.design=design;
+  count.textContent=[...input.value].length+" of "+SIGN_LIMIT;
+  for(const swatch of swatches)swatch.setAttribute("aria-pressed",String(swatch.dataset.design===design));
+  send.textContent=up?"Change your sign":"Hold it up";
+  send.disabled=busy||!ready||up?.words===ready&&up.design===design;
+ };
+ input.oninput=paint;
+ send.onclick=()=>{
+  const ready=crowdSignWords(input.value);if(!ready||busy)return;
+  const raised={words:ready,design};busy=true;paint();
+  void port.raiseSign(show.showId,raised).then(()=>{up=raised;told();})
+   .catch(error=>{status.textContent=error instanceof Error?error.message:"The sign didn't go up. Try again.";})
+   .finally(()=>{busy=false;paint();});
+ };
+ card.append(el("div","label","Hold up a sign"),el("h3","",show.promotionName+" · "+show.showName),preview,words,ideas,designs,send,status);
+ told();paint();
  return card;
 }
 
@@ -83,9 +109,9 @@ export function mountRivalNight(root:HTMLElement,banner:HTMLElement,port:RivalNi
    OUTCOME[record.latest.outcome]+" at "+record.latest.showName+"."));
   root.append(row);
  }
- for(const raised of view.signs)if(isCrowdSign(raised.sign)){
+ for(const raised of view.signs){
   const seen=el("section","panel ppw-rival-seen");
-  seen.append(el("div","label",raised.promotionName+" held up a sign"),el("p","ppw-crowd-sign",CROWD_SIGNS[raised.sign]),
+  seen.append(el("div","label",raised.promotionName+" held up a sign"),signBoard("p",raised.sign),
    el("small","","At "+raised.showName));
   root.append(seen);
  }

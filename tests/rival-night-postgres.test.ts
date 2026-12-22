@@ -75,14 +75,15 @@ test("rivals call announced main events, raise signs and pay forfeits without se
   assert.deepEqual([settled.yours,settled.theirs,settled.latest?.outcome],[{right:1,total:1},{right:0,total:0},"RIGHT"]);
   assert.deepEqual((await night("bravo")).records[0]!.theirs,{right:1,total:1});
   await command("alpha","raiseCrowdSign",{targetShowId:"bravo-1",sign:"AWESOME"});
-  await command("alpha","raiseCrowdSign",{targetShowId:"bravo-1",sign:"BOOKER"});
-  assert.deepEqual(await sql("SELECT promotion_id,sign FROM ppw_crowd_signs WHERE world_id=$1"),[{promotion_id:"alpha",sign:"BOOKER"}]);
+  await command("alpha","raiseCrowdSign",{targetShowId:"bravo-1",sign:"  My nan   books better 🔥 ",design:"NEON"});
+  assert.deepEqual(await sql("SELECT promotion_id,sign,design FROM ppw_crowd_signs WHERE world_id=$1"),[{promotion_id:"alpha",sign:"My nan books better 🔥",design:"NEON"}]);
   const seenBy=await night("alpha");
-  assert.deepEqual(seenBy.lastShows.map(s=>[s.showId,s.sign]),[["bravo-1","BOOKER"]]);assert.deepEqual(seenBy.signs,[]);
+  assert.deepEqual(seenBy.lastShows.map(s=>[s.showId,s.sign]),[["bravo-1",{words:"My nan books better 🔥",design:"NEON"}]]);assert.deepEqual(seenBy.signs,[]);
   const received=await night("bravo");
-  assert.deepEqual(received.signs.map(s=>[s.promotionName,s.sign]),[["ALPHA","BOOKER"]]);
+  assert.deepEqual(received.signs.map(s=>[s.promotionName,s.sign]),[["ALPHA",{words:"My nan books better 🔥",design:"NEON"}]]);
   await assert.rejects(command("bravo","raiseCrowdSign",{targetShowId:"bravo-1",sign:"AWESOME"}),/another player's show/);
-  await assert.rejects(command("alpha","raiseCrowdSign",{targetShowId:"bravo-1",sign:"<b>"}),/Choose a sign/);
+  await assert.rejects(command("alpha","raiseCrowdSign",{targetShowId:"bravo-1",sign:"x".repeat(41)}),/2 to 40 characters/);
+  await assert.rejects(command("alpha","raiseCrowdSign",{targetShowId:"bravo-1",sign:"Hi there",design:"GLITTER"}),/2 to 40 characters/);
 
   // A recast main event makes the call void, never wrong.
   await book("bravo-2","bravo",2,true);

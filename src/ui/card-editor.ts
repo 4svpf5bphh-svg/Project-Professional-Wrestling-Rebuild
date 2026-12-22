@@ -35,7 +35,7 @@ import {newEditorMatch,restoreEditorMatch,assignPerformer,changeWinner,
 import {ANGLE_TYPES,VIDEO_PURPOSES,REQUIRED_TARGETS,LIMITED_ACTORS,newEditorSegment,
  restoreEditorSegment,addSegmentPerson,buildEditorSegment,liveSegmentPersonIds,type EditorSegment}
  from "./card-segment-model.js";
-import {ANGLE_STORY_GOALS,angleGoalFor,anglesForGoal,firstAngleFor,angleDirection,
+import {ANGLE_STORY_GOALS,STORY_ANGLES,storyAngleFor,angleGoalFor,anglesForGoal,firstAngleFor,angleDirection,
  type AngleGoal} from "./angle-story-goals.js";
 import type {readShowCardEditor,readBookableCardTalent,
  saveShowCardMatches} from "../db/show-card-editor.js";
@@ -59,7 +59,7 @@ import {initialCreativeBeat,supportsCreativeBeat,type SegmentCreativeBeat}
  from "../domain/segment-creative-beats.js";
 import {creativeFields,creativeSummary} from "./segment-creative-options.js";
 import {SPECIAL_MOMENTS,specialMomentBySku} from "../domain/special-moments.js";
-import {initialAngleScene,ANGLE_LOCATION_AREAS,ANGLE_VISUALS,ANGLE_INTENSITIES,angleLocationsFor,anglePurposesFor,angleLocationArea,angleSceneLabel} from "../domain/angle-scene.js";
+import {type AngleScene,initialAngleScene,ANGLE_LOCATION_AREAS,ANGLE_VISUALS,ANGLE_INTENSITIES,angleLocationsFor,anglePurposesFor,angleLocationArea,angleSceneLabel} from "../domain/angle-scene.js";
 import {recommendProgrammeAngles,type ProgrammeAngleIdea} from "../domain/programme-angle-recommendations.js";
 import {creativeForSlot,consentRebookingAdvice} from "./card-creative-review.js";
 import {previewMatchCreativeTerms} from "./card-creative-term-preview.js";
@@ -2115,7 +2115,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    const label=el("div","");
    if(m&&committedOrder.slice(committedOrder.indexOf(slotId)+1)
     .every(id=>!matches.has(id)))card.classList.add("ppw-main-event");
-   const angleName=segment?(segment.kind==="INTERFERENCE"?"Ringside disruption":
+   const angleName=segment?storyAngleFor(segment)?.label??(segment.kind==="INTERFERENCE"?"Ringside disruption":
     ANGLE_TYPES.find(x=>x.value===segment.kind)?.label??"Angle"):"";
    const anglePeople=segment?[
     segment.actors.length?
@@ -2393,16 +2393,17 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     const readiness=angleCastingReadiness(segment);
     body.append(el("p","ppw-booking-hint",readiness.hint));
     const controls=el("div","ppw-control-grid ppw-angle-controls");
-    const setAngle=(kind:EditorSegment["kind"])=>{
+    const story=storyAngleFor(segment);
+    const angleChange=(kind:EditorSegment["kind"]):Partial<EditorSegment>=>{
      if(["STABLE_INVITATION","STABLE_EXIT","STABLE_RECONCILIATION"].includes(kind))
       void loadStableChoices();
-     editSegment(segment,{kind,
+     return {kind,
       creativeBeat:segment.kind===kind?segment.creativeBeat:
        initialCreativeBeat(kind),
-      scene:segment.kind===kind?segment.scene:initialAngleScene(kind),
+      scene:segment.kind===kind?(story&&segment.scene?{...segment.scene,purpose:initialAngleScene(kind).purpose}:segment.scene):initialAngleScene(kind),
       specialMoment:null,
       scriptedActions:segment.kind===kind?segment.scriptedActions:[],
-      sourceMatchSlotId:segment.kind===kind?segment.sourceMatchSlotId:null,
+      sourceMatchSlotId:segment.kind===kind&&!story?segment.sourceMatchSlotId:null,
       stableId:["STABLE_INVITATION","STABLE_EXIT","STABLE_RECONCILIATION"].includes(kind)?
        segment.stableId:null,
       stableDecision:["STABLE_INVITATION","STABLE_RECONCILIATION"].includes(kind)?
@@ -2412,9 +2413,30 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
        (kind==="RESCUE"||kind==="TURN")?segment.actors.slice(0,2):segment.actors,
       targets:["CELEBRATION","CONTRACT_SIGNING","DEBUT"].includes(kind)?
        []:["INTERRUPTION","RESCUE","POST_MATCH_ASSAULT"].includes(kind)?
-        segment.targets.slice(0,1):segment.targets});
+        segment.targets.slice(0,1):segment.targets};
     };
-    const goal=angleGoalFor(segment.kind);
+    const setAngle=(kind:EditorSegment["kind"])=>editSegment(segment,angleChange(kind));
+    const purposeChange=(from:EditorSegment,why:AngleScene["purpose"]):Partial<EditorSegment>=>{
+     const beat=from.creativeBeat;
+     const creativeBeat=beat?.kind==="ATTACK"?{...beat,objective:
+       (why==="BUILD_TARGET_SYMPATHY"?"BUILD_SYMPATHY":
+        why==="BUILD_RIVALRY"?"ESCALATE_RIVALRY":"GENERATE_HEAT") as
+         typeof beat.objective}:
+       beat?.kind==="DEBUT"?{...beat,objective:
+        (why==="BUILD_ANTICIPATION"?"BUILD_EXCITEMENT":
+         why==="UNSETTLE_RIVAL"?"UNSETTLE_RIVAL":
+         why==="INTRODUCE_WRESTLER"?"ESTABLISH_STAR":"CREATE_MYSTERY") as
+          typeof beat.objective}:beat;
+      const source=isHandshakePurpose(why)?
+       [...order.slice(0,order.indexOf(slotId))].reverse().map(id=>matches.get(id))
+        .find(match=>match&&matchCastingReadiness(match).complete&&match.afterBell!=="HANDSHAKE"&&
+         (!from.actors.length||assignedIds(match).includes(from.actors[0]!.personId))):null;
+      return {scene:{...from.scene!,purpose:why},creativeBeat,
+       sourceMatchSlotId:from.kind==="POST_MATCH_ASSAULT"?from.sourceMatchSlotId:source?.slotId??null,
+       ...(source?handshakeOpponents(source,from):{}),
+       vacatedChampionshipId:why==="VACATE_CHAMPIONSHIP"?from.vacatedChampionshipId:null};
+    };
+    const goal=story?.goal??angleGoalFor(segment.kind);
     controls.append(el("h3","ppw-angle-workflow-title","2 · What happens?"));
     controls.append(field("Creative direction",selector(goal,
      ANGLE_STORY_GOALS.map(x=>[x.value,x.label]),value=>
@@ -2425,8 +2447,9 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
      anglesForGoal(goal).includes(x.kind));
     if(usual.length||unlocked.length){
      const options:[string,string][]=[...usual.map(x=>[x.value,x.label] as [string,string]),
+      ...STORY_ANGLES.filter(x=>x.goal===goal).map(x=>[x.value,x.label] as [string,string]),
       ...unlocked.map(x=>[x.sku,"★ "+x.label] as [string,string])];
-     controls.append(field("Angle type",selector(segment.specialMoment??segment.kind,
+     controls.append(field("Angle type",selector(segment.specialMoment??story?.value??segment.kind,
       options,value=>{
        const moment=specialMomentBySku(value);
        if(moment){const scene=segment.kind===moment.kind?
@@ -2434,7 +2457,14 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
         editSegment(segment,{kind:moment.kind,specialMoment:moment.sku,
          scene:{...scene,location:moment.locations[0]},
          creativeBeat:initialCreativeBeat(moment.kind)});
-       }else setAngle(value as EditorSegment["kind"]);
+       }else{
+        const chosen=STORY_ANGLES.find(x=>x.value===value);
+        if(!chosen)setAngle(value as EditorSegment["kind"]);
+        else{
+         const change=angleChange(chosen.kind);
+         editSegment(segment,{...change,...purposeChange({...segment,...change},chosen.purpose)});
+        }
+       }
       },!mutable())));
     }
      controls.append(field("Angle duration (minutes)",selector(String(segment.durationMinutes),
@@ -2572,25 +2602,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
      controls.append(field("Storytelling purpose",selector(scene.purpose,
       purposes.map(v=>[v,angleSceneLabel(v)]),
       value=>{
-       const why=value as typeof scene.purpose;
-       const beat=segment.creativeBeat;
-       const creativeBeat=beat?.kind==="ATTACK"?{...beat,objective:
-        (why==="BUILD_TARGET_SYMPATHY"?"BUILD_SYMPATHY":
-         why==="BUILD_RIVALRY"?"ESCALATE_RIVALRY":"GENERATE_HEAT") as
-          typeof beat.objective}:
-        beat?.kind==="DEBUT"?{...beat,objective:
-         (why==="BUILD_ANTICIPATION"?"BUILD_EXCITEMENT":
-          why==="UNSETTLE_RIVAL"?"UNSETTLE_RIVAL":
-          why==="INTRODUCE_WRESTLER"?"ESTABLISH_STAR":"CREATE_MYSTERY") as
-           typeof beat.objective}:beat;
-       const source=isHandshakePurpose(why)?
-        [...order.slice(0,order.indexOf(slotId))].reverse().map(id=>matches.get(id))
-         .find(match=>match&&matchCastingReadiness(match).complete&&match.afterBell!=="HANDSHAKE"&&
-          (!segment.actors.length||assignedIds(match).includes(segment.actors[0]!.personId))):null;
-       editSegment(segment,{scene:{...scene,purpose:why},creativeBeat,
-        sourceMatchSlotId:segment.kind==="POST_MATCH_ASSAULT"?segment.sourceMatchSlotId:source?.slotId??null,
-        ...(source?handshakeOpponents(source,segment):{}),
-        vacatedChampionshipId:why==="VACATE_CHAMPIONSHIP"?segment.vacatedChampionshipId:null});
+       editSegment(segment,purposeChange(segment,value as AngleScene["purpose"]));
       },!mutable())));
      if(scene.purpose==="ANNOUNCE_TITLE_OPPORTUNITY")
       controls.append(el("p","ppw-angle-guidance","Cast the wrestler alone. A promo or interview can announce their agreed Backstage title opportunity."));
@@ -3864,7 +3876,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
       };
       if(error||success){const notice=el("p",error?"ppw-error":"ppw-success",error||success);notice.setAttribute("role",error?"alert":"status");form.append(notice);}
       const goals=native("Creative direction"),types=native("Angle type");
-      const names:Record<AngleGoal,string>={CHARACTER:"Promos & interviews",RIVALRY:"Conflict & attacks",CHALLENGE:"Challenges",FACTION:"Alliances",TURN:"Turns",ARRIVAL:"Debuts",VIDEO:"Video packages"};
+      const names:Record<AngleGoal,string>={CHARACTER:"Promos & interviews",RIVALRY:"Conflict & attacks",CHALLENGE:"Challenges",FACTION:"Alliances",TURN:"Turns",ARRIVAL:"Debuts & returns",VIDEO:"Video packages"};
       block("Choose your angle",pickButtons(goals,"ppw-v22-angle-categories",names),el("span","ppw-v22-edit-label","Choose the scene"),pickButtons(types,"ppw-v22-angle-types",{"INTERFERENCE":"Ringside disruption"}));
       const location=segment.scene?(()=>{const current=segment.scene!;const moment=segment.specialMoment?specialMomentBySku(segment.specialMoment):null;const available=moment?.locations??angleLocationsFor(segment.kind);const choices=(available as readonly string[]).includes(current.location)?available:[...available,current.location];return createChoiceDialog("Location",current.location,choices.map(x=>({value:x,label:angleSceneLabel(x)})),value=>{const place=value as typeof current.location;const beat=segment.creativeBeat;const creativeBeat=segment.kind==="INTERVIEW"&&beat?.kind==="INTERVIEW"?{...beat,format:(place==="IN_RING"?"IN_RING":["OFFICE","HOTEL_LOBBY"].includes(place)?"SIT_DOWN":"BACKSTAGE") as typeof beat.format}:beat;editSegment(segment,{scene:{...current,location:place},creativeBeat});},!mutable());})():null;
       originalField("Exact location")?.remove();originalField("Area")?.remove();
@@ -4045,12 +4057,12 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
          '[aria-label="Creative direction"]');
         const typeSelect=essentials.querySelector<HTMLSelectElement>(
          '[aria-label="Angle type"]');
-        const goal=angleGoalFor(segment!.kind);
+        const goal=storyAngleFor(segment!)?.goal??angleGoalFor(segment!.kind);
         const categories=el("div","ppw-angle-category-tiles");
         const categoryLabels:Record<AngleGoal,string>={
          CHARACTER:"Promos & interviews",RIVALRY:"Conflict & attacks",
          CHALLENGE:"Challenges",FACTION:"Alliances",TURN:"Turns",
-         ARRIVAL:"Debuts",VIDEO:"Video packages"
+         ARRIVAL:"Debuts & returns",VIDEO:"Video packages"
         };
         for(const category of ANGLE_STORY_GOALS){
          const tile=button(categoryLabels[category.value],()=>{
@@ -4071,7 +4083,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
            typeSelect.dispatchEvent(new Event("change",{bubbles:true}));
           },!mutable(),"ppw-angle-type-tile");
           choice.setAttribute("aria-pressed",String(item.value===
-           (segment!.specialMoment??segment!.kind)));
+           (segment!.specialMoment??storyAngleFor(segment!)?.value??segment!.kind)));
           tiles.append(choice);
          }
          angleSetup.append(el("strong","ppw-guide-section-label",

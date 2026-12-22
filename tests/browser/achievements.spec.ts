@@ -73,7 +73,7 @@ test("Option A Home crest uses real prestige from the existing overview call, no
   world:{...session.overview.world,id:"world",day:1},
   promotion:{...session.overview.promotion,homeMarketName:"River Market",
    cash:128000,debt:0,lastWeeklyNet:0,milestoneFrame:"GOLD",
-   promoterPrestige:{rank:"RISING STAR",earnedCount:12,total:47,prestigeScore:18},
+   promoterPrestige:{rank:"RISING STAR",earnedCount:12,total:47,prestigeScore:18,nextUp:{label:"Show Stealer",recorded:"4 of 5 · 4★ matches"}},
    attention:{plannedShows:1,unpreparedShow:false,pendingBackstage:false,
     expiringTalent:false,pendingContractOffers:false,kpClaimAvailable:false,
     unseenLegends:0}}};
@@ -94,6 +94,7 @@ test("Option A Home crest uses real prestige from the existing overview call, no
  await expect(crest).toBeVisible();
  await expect(crest.locator(".ppw-prestige-crest-rank")).toHaveText("RISING STAR");
  await expect(crest).toContainText("12 / 47 achievements");
+ await expect(crest.locator(".v22-prestige-next")).toHaveText("Up nextShow Stealer4 of 5 · 4★ matches");
  await expect(crest).toHaveAttribute("data-finish","gold");
  expect(calls).toEqual(["overview"]);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);

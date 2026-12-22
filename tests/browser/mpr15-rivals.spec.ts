@@ -32,7 +32,7 @@ test("Home shows the call, the record and the forfeit, and saves each once",asyn
   records:[{promotionId:"rival",promotionName:"Crown Pro",yours:{right:7,total:11},theirs:{right:0,total:0},
    latest:{showName:"Crown Night",outcome:"RIGHT",by:"YOU"}}],
   lastShows:[{showId:"rival-last",showName:"Crown Rush",promotionName:"Crown Pro",sign:null}],
-  signs:[{promotionName:"Crown Pro",showName:"Dynamite",sign:"BOOKER"}],
+  signs:[{promotionName:"Crown Pro",showName:"Dynamite",sign:{words:"FIRE THE BOOKER",design:"FLAMES"}}],
   forfeits:[{challengeId:"c1",kind:"BANNER",winner:"Crown Pro",loser:"Northstar",youWon:false,weeksLeft:3,name:null},
    {challengeId:"c2",kind:"NAME_SHOW",winner:"Northstar",loser:"Crown Pro",youWon:true,weeksLeft:4,name:null}]},
   raiseCrowdSign:{status:"APPLIED",revision:45,result:{}},callMainEvent:{status:"APPLIED",revision:43,result:{}},nameForfeitShow:{status:"APPLIED",revision:44,result:{}}});
@@ -49,9 +49,17 @@ test("Home shows the call, the record and the forfeit, and saves each once",asyn
  expect(calls.filter(call=>call.method==="callMainEvent").map(call=>[call.targetShowId,call.picked])).toEqual([["rival-show",["p2","p3"]]]);
  await expect(region.locator(".ppw-rival-seen")).toContainText("FIRE THE BOOKER");
  const signs=region.getByRole("region",{name:"Hold up a sign at Crown Rush"});
+ await expect(signs.getByRole("button",{name:"Hold it up"})).toBeDisabled();
  await signs.getByRole("button",{name:"RUN IT BACK"}).click();
+ await expect(signs.getByLabel("Your message")).toHaveValue("RUN IT BACK");
+ await signs.getByLabel("Your message").fill("Who booked this? www.rubbish.com");
+ await expect(signs.getByRole("button",{name:"Hold it up"})).toBeDisabled();
+ await signs.getByLabel("Your message").fill("My nan books better");
+ await signs.getByRole("button",{name:"Comic book"}).click();
+ await expect(signs.locator("p.ppw-crowd-sign")).toHaveAttribute("data-design","COMIC");
+ await signs.getByRole("button",{name:"Hold it up"}).click();
  await expect(signs.getByRole("status")).toContainText("Your sign is up");
- expect(calls.find(call=>call.method==="raiseCrowdSign")).toMatchObject({targetShowId:"rival-last",sign:"REMATCH"});
+ expect(calls.find(call=>call.method==="raiseCrowdSign")).toMatchObject({targetShowId:"rival-last",sign:"My nan books better",design:"COMIC"});
  await region.getByLabel("Name Crown Pro's next show").fill("<b>");
  await region.getByRole("button",{name:"Make it official"}).click();
  await expect(region).toContainText("Use 3 to 40 letters");

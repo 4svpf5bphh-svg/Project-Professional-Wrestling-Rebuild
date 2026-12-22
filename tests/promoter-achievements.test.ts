@@ -31,6 +31,9 @@ test("Promoter prestige is earned from facts; purchases never affect it",()=>{
  assert.equal(progressed.achievements.find(a=>a.key==="FIRST_CLASSIC")?.earned,true);
  assert.equal(progressed.achievements.find(a=>a.key==="PREMIUM_PROFIT")?.earned,false);
  assert.ok(progressed.prestigeScore>0&&progressed.earnedCount>0);
+ assert.equal(empty.nextUp?.label,"First Bell");
+ const near=derivePromoterAchievements({...EMPTY_PROMOTER_COUNTERS,shows:1,greatMatches:4,totalAttendance:600});
+ assert.deepEqual(near.nextUp,{label:"Show Stealer",recorded:"4 of 5 · 4★ matches"});
  const later=derivePromoterAchievements({...EMPTY_PROMOTER_COUNTERS,shows:1000,
   premiumShows:100,liveSegments:100,hotSegments:100,
   greatMatches:100,excellentMatches:100,fiveStarMatches:50,

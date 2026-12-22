@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {announcedMainEvent,forfeitShowName,isCrowdSign,settleMainEventCall} from "../src/domain/rival-night.js";
+import {announcedMainEvent,forfeitShowName,crowdSignWords,isSignDesign,settleMainEventCall} from "../src/domain/rival-night.js";
 
 const slot=(slotId:string,position:number,...sides:string[][])=>({slotId,position,payload:{scriptedWinnerSide:"B",
  sides:sides.map((people,i)=>({sideId:"ABCD"[i],participants:people.map(personId=>({personId}))}))}});
@@ -22,5 +22,6 @@ test("draws and recast matches are void",()=>{
 test("forfeit names and signs accept only what is safe to print",()=>{
  assert.equal(forfeitShowName("  Bravo's   Big Mistake! "),"Bravo's Big Mistake!");
  for(const bad of ["ab","<b>hello</b>","x".repeat(41),"123 456",null,"a\u0000bcd"])assert.equal(forfeitShowName(bad),null);
- assert.equal(isCrowdSign("AWESOME"),true);assert.equal(isCrowdSign("toString"),false);
+ assert.equal(crowdSignWords("  Fire   the booker "),"Fire the booker");assert.equal(crowdSignWords("x".repeat(41)),null);
+ assert.equal(crowdSignWords("see www.a.com"),null);assert.equal(isSignDesign("NEON"),true);assert.equal(isSignDesign("toString"),false);
 });

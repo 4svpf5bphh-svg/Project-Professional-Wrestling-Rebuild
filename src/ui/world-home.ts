@@ -708,7 +708,14 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   if(pr)progress.setAttribute("aria-label",pr.earnedCount+" of "+pr.total+" achievements");
   const fill=el("i");
   fill.style.width=pr&&pr.total>0?Math.max(0,Math.min(100,pr.earnedCount/pr.total*100))+"%":"0%";
-  progress.append(fill);prestige.append(progress);pair.append(prestige);
+  progress.append(fill);prestige.append(progress);
+  if(pr?.nextUp){
+   const next=el("div","v22-prestige-next");
+   next.append(el("span","","Up next"),el("b","",pr.nextUp.label),el("small","",pr.nextUp.recorded));
+   prestige.append(next);
+   prestige.setAttribute("aria-label",prestige.getAttribute("aria-label")+". Up next: "+pr.nextUp.label+", "+pr.nextUp.recorded);
+  }
+  pair.append(prestige);
 
   const ratings=el("section","v22-ratings-panel ppw-home-competition");
   ratings.setAttribute("aria-label","Your current promotional competition");
