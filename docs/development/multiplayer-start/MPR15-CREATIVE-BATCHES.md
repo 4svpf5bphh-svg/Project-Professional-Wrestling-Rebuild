@@ -5,6 +5,8 @@ Owner-approved 21 December 2026 (22:59 to 23:01, Josh). Claude is the sole write
 
 ## Exact next step
 
+The newest live build is the 16:05 UTC one in "Fixes from the live game" below.
+
 **Released 22 December 2026, 13:05 UTC**, on Josh's word. PRs 220, 221 and 222 merged together as main `58b2359e`, Vercel
 `dpl_H8iqBDP3AUJTkq2FprrMMknVZZiP`, players' domain promoted by hand. Code rollback `dpl_EEjomSv2Xv8wgm7G663vBygwByhM`. Database backup
 `ppw-pre-mpr15-release-2026-12-22`. Migrations 0272 to 0276 are on production, so the next number is 0277. The three notification keys are set in
@@ -105,13 +107,73 @@ Branch `claude/project-thread-pccuyc-batch3`, stacked on batch 2.
 
 ## Fixes from the live game (22 Dec, 14:56)
 
-Josh's reports after the release. Built on PR 223, no migration. Waiting for his word to release.
+Josh's reports after the release. **Live since 22 December 2026, 16:05 UTC**, on his word: PR 223 merged as main `30850d62`, Vercel
+`dpl_CayENNdbjhZq4Vvn2zHeo71DUfYQ`, players' domain promoted by hand. Code rollback `dpl_H8iqBDP3AUJTkq2FprrMMknVZZiP`. No migration, so no new backup.
 
 - Dark match: it was only bookable in the show's own week, so Edit card looked locked when the next show was a week away. It now opens as soon as the show is on the calendar and closes when that week locks. Availability is checked for the show's week. If somebody in it is later put on the card, the panel says so.
 - On the road: the trip was saved but Home never changed. Home now names the traveller and the place (`roadTrip` on the existing overview read) and offers "See or change the trip".
 - Contracts: only the "Negotiate a new package" panel had the new look. `src/ui/deal-sheet.css` now covers the open contract, handing it to the Talent Manager, letting it end, extra dates, pending offers, decisions, and offers to new signings. When restyling, cover every screen that shows the same thing.
 
 Tested: typecheck, 1,873 unit tests, 98 Postgres tests from the affected files, and 559 Chromium tests. The 8 Phase 32 reveal recordings need ffmpeg and cannot run in the cloud container; they run in hosted CI.
+
+## Contract colours (22 Dec, 16:21)
+
+Josh liked the new contract layout, but its colours were too close to the results screens. Colours and lettering only, no migration. Waiting for his word to release.
+
+- `src/ui/deal-sheet.css` and the `.ppw-deal` rules in `contract-desk.css` now use the Arena Pulse management palette (`arena-pulse-management-v22.css`): navy panels, cyan labels and selections, gold money and main buttons, 16px corners, the normal game lettering.
+- The blue plate, red edge and Anton lettering belong to match results. Do not reuse them on management screens. Borrowing a layout from results is fine; its colours are not.
+- Also fixed: "Send negotiated renewal" ran past the right edge of its panel.
+
+## Pre-beta once over (22 Dec, stacked on the contract recolour)
+
+A two-player run on a disposable World found two bugs. Josh approved both fixes. No migration. Waiting for his word to release.
+
+- Commercial bids: any move by another player made the bid stale, and the notice rendered far above the visible area. The bid is now sent again
+  while the week and exact terms are unchanged (at most four attempts), and the notice is scrolled into view. Staff offers scroll their notice too.
+- Road trips: a supershow only becomes an ordinary card at World Lock, so its cast looked free to travel, and one trip cancelled the confirmed event.
+  Anyone on a shared supershow match that week is now "Booked on a show this week", and Home names the supershow instead of saying "You have no show".
+
+Missed shows are always covered. Josh chose "Always on for everyone" (22 Dec 18:59 UTC). Before this, a new World started with cover off, a missed
+show refused the manual advance or left a deadline lock stuck in RESOLVING, and "Emergency cover" on its own stopped the World half-way through the
+update for good. Now, on both a manual advance and a deadline lock, for every active human manager:
+
+| Player has booked | What happens |
+| --- | --- |
+| Nothing, or a date with no matches | The Right Hand books a full card, and a planned PPV if one is empty |
+| Some matches, not confirmed | The saved matches run as they are, nothing added |
+| Saved matches that can't run (expired deal, injury, no venue, guest without consent) | The Right Hand replaces the card. A confirmed card is never replaced |
+| No card is possible (no usable roster, venue or budget) | That promotion sits the week out (`UNCOVERED_DARK_WEEK` in the ledger), everyone else carries on |
+
+- Two saved, unconfirmed cards that clash (same wrestler or venue): one runs as saved and the Right Hand rebooks the other.
+- The World still waits in three cases: a suspended or departed manager holds a promotion with an unfinished show; no promotion at all could run a show;
+  or two confirmed cards use the same wrestler on the same day or past their weekly limit.
+- Two confirmed cards can no longer clash. Confirming a card checks every other confirmed card that week and refuses if a wrestler is already on one the same day,
+  or would pass their weekly limit. The first to confirm keeps the wrestler; the message never names the other card. World Lock and Right Hand cards don't run this check,
+  because they only ever fill the gaps around confirmed cards.
+- In preparation week Brick or Syble adds a "Heels and faces" briefing when one side is at least double the other, or a division has no heel or no face
+  (`src/domain/roster-balance.ts`). Tweeners and founding guests are left out. Starting rosters are unchanged.
+- `recordWeekContinuity` freezes cover for every active controller, so `ppw_promotion_controls.ai_head_booker` no longer decides anything at World Lock.
+  Managing rivalries (`ai_head_booker_programmes`) stays opt-in. The column, the API field and `allow_unfinished_fallback` remain, so no migration is needed.
+- The "books missing shows" and "Emergency cover" switches are gone from the Staff desk. `staff-schedule-fallback.ts` was only reachable from its own test
+  and was removed. The emergency branch in `generate-staff-fallback-cards.ts` (status `STAFF_FALLBACK_ELIGIBLE`) can no longer run and can be deleted later.
+- A solo manager with no show no longer gets an automatic off-week. The Right Hand books it. All managers can still approve a shared dark week.
+- Covered by `tests/missed-show-cover-postgres.test.ts` (eight no-show cases and the clash, both ways of advancing).
+
+### Daily lock (built, switched off)
+
+Josh, 22 December: booking closes at 8pm and reopens at 8:30pm. It follows UK time all year. Migration `0277_daily_lock.sql` adds
+`ppw_worlds.daily_lock` (default false) and `booking_opens_at`. Every World, including a new one after a reset, starts with it off.
+
+- **To turn it on:** set `CRON_SECRET` (16+ random characters) in Vercel production once and redeploy, then press "Turn on the daily lock" in the Control Room.
+  The same button turns it off and leaves booking open. "Keep booking open for 5 years" also turns it off. No release is needed either way.
+- **Schedule:** `vercel.json` calls `GET /api/playtest-week` every 15 minutes from 8pm to 9:45pm Europe/London. Hobby starts each run up to 15 minutes late.
+  Without the right secret it gets 401; with the lock off it does nothing. An unfinished update resumes on the next visit.
+- **8pm:** the existing deadline (`next_lock_at`) closes booking on the second, whether or not the schedule has started.
+- **8:30pm:** a week that finishes early waits. `booking_opens_at` is set and the deadline stays in the past, so every desk stays closed while results can be read.
+  The first Home load after 8:30pm, or the next scheduled visit, opens booking. A week that finishes later opens at once.
+- Advancing by hand still works. The next lock is the first 8pm at least four hours away.
+- In preparation, 8pm opens Week 1. If a founder has not joined, preparation gets another day.
+- Code: `src/db/daily-lock.ts`, `src/db/world-schedule.ts`. Tests: `tests/daily-lock-postgres.test.ts`, `tests/browser/daily-lock.spec.ts`.
 
 ## Release notes
 
@@ -146,4 +208,7 @@ Tested: typecheck, 1,873 unit tests, 98 Postgres tests from the affected files, 
   PostgreSQL files pass, 178 related Chromium specs pass.
 - 22 Dec tweaks: `tsc` clean, unit 1,873 pass, 0 fail (353 database-gated skips). Dark match, rival night, overview, six-week and contract
   query-budget PostgreSQL files pass. Right Hand dark matches were filled and settled over two real World Locks on a disposable World.
+- 22 Dec always-on cover: `tsc` clean, unit 1,873 pass, all 198 local PostgreSQL files pass, 550 unsigned Chromium specs pass (76 skipped). The signed specs
+  pass, run one test at a time where a file has several, except two that also fail on main 30850d62: `milestone17-mpr2` (a results marquee overflow at
+  320 px) and the first test in `milestone17-iphone-refinement` (one PPV intro film is requested early).
 - 22 Dec new map: `tsc` clean, unit suite and the Territory War Chromium specs pass at 320, 390 and 430 px, and with eight players.

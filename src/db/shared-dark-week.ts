@@ -139,18 +139,8 @@ export async function setSharedDarkWeekConsent(pool:TransactionPool,input:{
  * Zero dates are charged and no draft is rewritten. A saved show takes priority
  * if a manager confirms it after the approvals were recorded. */
 export async function prepareManualWeekContinuity(tx:SqlRows,worldId:string,year:number,week:number){
- const owners=await tx.query<SharedWeekReadiness&{player_id:string;has_draft:boolean;delegated:boolean;booker:boolean}>(`
-  SELECT manager.*,c.player_id,c.ai_head_booker AND NOT EXISTS(
-    SELECT FROM ppw_booking_drafts d WHERE d.world_id=$1 AND d.promotion_id=manager."promotionId"
-     AND d.year=$2 AND d.week=$3 AND d.status='DRAFT' AND d.lock_ready_fingerprint IS NULL
-     AND (d.skeleton_plan IS NOT NULL OR EXISTS(SELECT FROM ppw_card_slots s
-      WHERE s.world_id=d.world_id AND s.draft_id=d.draft_id))) AS booker,
-   EXISTS(SELECT FROM ppw_booking_drafts d WHERE d.world_id=$1
-    AND d.promotion_id=manager."promotionId" AND d.year=$2 AND d.week=$3
-    AND d.status IN ('DRAFT','SUBMITTED')) AS has_draft,
-   EXISTS(SELECT FROM ppw_staff_continuity_settings s
-    WHERE s.world_id=$1 AND s.promotion_id=manager."promotionId"
-     AND s.owner_player_id=c.player_id AND s.allow_unfinished_fallback) AS delegated
+ const owners=await tx.query<SharedWeekReadiness&{player_id:string}>(`
+  SELECT manager.*,c.player_id
   FROM (${sharedWeekReadinessSql("$1","$2","$3","NULL::text")}) manager
   JOIN ppw_promotion_controls c ON c.world_id=$1 AND c.promotion_id=manager."promotionId" AND c.active`,
   [worldId,year,week]);
@@ -158,15 +148,16 @@ export async function prepareManualWeekContinuity(tx:SqlRows,worldId:string,year
   throw Error("The World needs an active human controller to advance");
  const shared=owners.length>=2&&owners.length<=5&&owners.every(owner=>owner.available)&&
   new Set(owners.map(owner=>owner.player_id)).size===owners.length;
- const dark=owners.filter(owner=>!owner.scheduledOff&&!owner.ready&&!owner.submitted&&(
-  shared?owner.approvals===owners.length&&!owner.confirmed:owners.length===1&&owner.available&&!owner.has_draft&&!owner.booker));
- if(owners.some(owner=>!owner.scheduledOff&&!owner.ready&&!dark.includes(owner)&&
-  !(owner.available&&(owner.booker||owner.delegated&&!owner.has_draft)))){
-  throw Error("A manager has an unfinished current-week show. Review the card, staff cover or dark week approvals before advancing.");
+ const dark=owners.filter(owner=>!owner.scheduledOff&&!owner.ready&&!owner.submitted&&
+  shared&&owner.approvals===owners.length&&!owner.confirmed);
+ // An unbooked or half-finished show never holds the World up: saved matches
+ // run as they are, and the Right Hand books anything left empty.
+ if(owners.some(owner=>!owner.scheduledOff&&!owner.ready&&!dark.includes(owner)&&!owner.available)){
+  throw Error("A manager who can't play right now has an unfinished current-week show. Review their place in the World before advancing.");
  }
  if(!dark.length)return;
  await lockCurrentElectorate(tx,worldId,owners.map(owner=>owner.player_id));
- return markDarkWeeks(tx,worldId,year,week,dark,shared?"SHARED_DARK_WEEK":"SOLO_PLAYTEST_DARK_WEEK");
+ return markDarkWeeks(tx,worldId,year,week,dark,"SHARED_DARK_WEEK");
 }
 
 /** Explicit operator retry with the current electorate's approval after a genuine blocker.
@@ -231,6 +222,20 @@ async function lockCurrentElectorate(tx:SqlRows,worldId:string,players:string[])
   SELECT NOT EXISTS(SELECT FROM ppw_account_suspensions
    WHERE world_id=$1 AND player_id=ANY($2::text[]) AND transfer_pending) AS available`,[worldId,players]);
  if(!state?.available)throw new RecoveryConsentChanged("The current electorate changed. Review the affected promotion.");
+}
+
+/** The last resort at World Lock: the Right Hand could not staff a legal card,
+ * so the promotion sits the week out instead of stopping everybody else. */
+export async function markUncoveredWeeks(tx:SqlRows,worldId:string,year:number,week:number,promotionIds:readonly string[]){
+ if(!promotionIds.length)return [];
+ const dark=await tx.query<{promotionId:string;player_id:string}>(`
+  SELECT c.promotion_id AS "promotionId",c.player_id FROM ppw_promotion_controls c
+  WHERE c.world_id=$1 AND c.active AND c.promotion_id=ANY($4::text[])
+   AND NOT EXISTS(SELECT FROM ppw_booking_drafts d WHERE d.world_id=c.world_id AND d.promotion_id=c.promotion_id
+    AND d.year=$2 AND d.week=$3 AND d.status='SUBMITTED')
+  ORDER BY c.promotion_id`,[worldId,year,week,promotionIds]);
+ if(dark.length)await markDarkWeeks(tx,worldId,year,week,dark,"UNCOVERED_DARK_WEEK");
+ return dark.map(owner=>owner.promotionId);
 }
 
 async function markDarkWeeks(tx:SqlRows,worldId:string,year:number,week:number,

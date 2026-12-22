@@ -5,6 +5,7 @@ import {openingNight} from "./opening-night.js";
 import {foundingFavourMaximum} from "../domain/founding-favour.js";
 import {createWrestlerPortrait} from "./wrestler-portrait.js";
 import {foundingRightHandPanel,rightHandPanel} from "./right-hand.js";
+import {rosterBalanceAdvice} from "../domain/roster-balance.js";
 import {arenaPulseIcon as v22Icon} from "./arena-pulse-icons.js";
 import {confirmAction} from "./confirm-action.js";
 import {careerApproaches} from "../domain/career-project.js";
@@ -200,19 +201,20 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
  let clockTimer:ReturnType<typeof setInterval>|null=null;
  function clearClock(){if(clockTimer!==null){clearInterval(clockTimer);clockTimer=null;}}
  function startClock(node:HTMLElement,world:PlayerWorldOverview["world"],
-  onDeadline:()=>void){
-  if(world.phase!=="OPEN"||!Number.isFinite(world.nextLockEpoch)||
+  onDeadline:()=>void,opening=false){
+  const target=opening?world.bookingOpensEpoch!:world.nextLockEpoch;
+  if(world.phase!=="OPEN"||!Number.isFinite(target)||
    !Number.isFinite(world.serverEpoch))return;
   const origin=Date.now(),serverStart=world.serverEpoch;
   const tick=()=>{
    if(!root.isConnected||!root.contains(node)){clearClock();return false;}
-   const seconds=Math.max(0,Math.ceil(world.nextLockEpoch-
+   const seconds=Math.max(0,Math.ceil(target-
     (serverStart+(Date.now()-origin)/1000)));
-   if(seconds===0){node.textContent="Booking deadline reached · check World status";
+   if(seconds===0){node.textContent=opening?"Opening the new week…":"Booking deadline reached · check World status";
     clearClock();onDeadline();return false;}
    const days=Math.floor(seconds/86400),hours=Math.floor(seconds%86400/3600),
     mins=Math.floor(seconds%3600/60),secs=seconds%60;
-   node.textContent="Booking closes in "+(days?days+"d ":"")+
+   node.textContent=(opening?"Booking opens in ":"Booking closes in ")+(days?days+"d ":"")+
     String(hours).padStart(2,"0")+":"+String(mins).padStart(2,"0")+
     ":"+String(secs).padStart(2,"0");
    return true;
@@ -309,6 +311,10 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
    (Number.isFinite(world.nextLockEpoch)&&Number.isFinite(world.serverEpoch)
     &&world.nextLockEpoch<=world.serverEpoch));
   const bookingOpen=world.phase==="OPEN"&&!deadlineDue;
+  // With the daily lock, booking closes at 8pm and always reopens at 8:30pm UK time.
+  const opensAt=world.phase==="OPEN"?world.bookingOpensEpoch:undefined;
+  const reopening=world.dailyLock?"Booking reopens at "+new Date((opensAt??world.nextLockEpoch+1800)*1000)
+   .toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"})+".":"";
   const upcoming=promotion?.upcomingShows??[];
   const currentShows=upcoming.filter(show=>show.year===world.year&&show.week===world.week);
   const unfinished=currentShows.find(show=>!show.ready&&show.status!=="SUBMITTED");
@@ -329,7 +335,7 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
    hero.append(el("span","tag","PREPARATION · WEEK 1 OPENS NEXT"),
     el("h2","showname","Opening night"));
    if(world.nextLockEpoch>0)hero.append(el("p","ppw-home-countdown",deadlineDue?
-    "Preparation deadline reached. Waiting for World Lock.":
+    "Preparation deadline reached. "+(reopening||"Waiting for World Lock."):
     "Bids close "+new Date(world.nextLockEpoch*1000).toLocaleString(undefined,{
      weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short",
     })+"."));
@@ -358,7 +364,9 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
    const hasCommercial=(kind:"BROADCAST"|"SPONSOR")=>office.commercialSigned?.includes(kind)||
     office.commercialPending?.includes(kind);
    const commercialAction=port.commercials??port.business;
+   const balance=office.rosterBalance&&rosterBalanceAdvice(office.rosterBalance,character);
    root.append(foundingRightHandPanel(character,[
+    ...(balance?[{title:"Heels and faces",label:"Open your roster",open:port.roster,advice:balance}]:[]),
     {title:"Finances",label:"Review finances",open:port.finances??port.business,
      advice:brick?"Boss, set aside "+v22Money(office.weeklyCost)+" for this week’s wages and overhead. Then work out what you can pay for another name.":
       "Darling, ring-fence "+v22Money(office.weeklyCost)+" for this week. Price any new deal across its whole term before you commit."},
@@ -485,7 +493,7 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
    el("h2","showname"+(!focus&&!legacyNext?" v22-empty-show":""),focus?.showName.toUpperCase()??legacyNext?.showName.toUpperCase()??(needsRegular?(regularDue.format==="TV"?"TV SHOW DUE THIS WEEK":"LIVE SHOW DUE THIS WEEK"):
     supershowThisWeek?supershowThisWeek.name.toUpperCase():regularDue===null?"OFF WEEK":"NO SHOW SCHEDULED")));
   const meta=el("div","meta");
-  const phaseText=deadlineDue?"DEADLINE REACHED":world.phase==="OPEN"?"WORLD OPEN":
+  const phaseText=opensAt?"RESULTS ARE IN":deadlineDue?"DEADLINE REACHED":world.phase==="OPEN"?"WORLD OPEN":
    world.phase==="LOCKED"?"CARDS LOCKED":world.phase==="UPDATING"?"WORLD UPDATING":"WORLD PROCESSING";
   const phase=el("strong","status ppw-home-phase-tag",phaseText);
   phase.dataset.phase=deadlineDue?"due":world.phase.toLowerCase();
@@ -495,7 +503,7 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   hero.append(meta);
   const longTestWindow=bookingOpen&&Number.isFinite(world.nextLockEpoch)&&
    Number.isFinite(world.serverEpoch)&&world.nextLockEpoch-world.serverEpoch>30*86400;
-  const detail=el("p","ppw-home-countdown",deadlineDue?"Booking deadline reached":bookingOpen?
+  const detail=el("p","ppw-home-countdown",opensAt?reopening:deadlineDue?reopening?"The shows are airing. "+reopening:"Booking deadline reached":bookingOpen?
    longTestWindow?"Booking is open":Number.isFinite(world.nextLockEpoch)&&Number.isFinite(world.serverEpoch)?"Booking closes soon":"Booking is open":
    world.phase==="UPDATING"?"Results appear once the show airs.":
    "Check the World for the latest status.");
@@ -589,6 +597,7 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
    if(assistant)root.append(assistant);
   }
 
+  if(opensAt)startClock(detail,world,()=>void load(),true);
   if(bookingOpen&&!longTestWindow)startClock(detail,world,()=>{expiredOnScreen=key;draw();});
   if(progressedFrom&&!promotion){
    const status=el("p","ppw-home-week-notice",
@@ -797,11 +806,11 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   if(port.territoryWar&&bookingOpen&&!world.preparationWeek&&isRoadWeek((world.year-1)*52+world.week-1)){
    const off=overview.sharedWeekReadiness?.find(entry=>entry.promotionId===promotion.id)?.scheduledOff;
    const road=el("section","panel ppw-road-week");
-   const trip=overview.roadTrip;
+   const trip=overview.roadTrip,joint=supershowThisWeek;
    road.append(...(trip?[el("h2","",trip.name+" is on the road"),
     el("p","","They're going to "+trip.place+" to win fans for you"+(off?".":", so they'll miss this week's show.")+" You can change your mind until World Lock."),
     v22Primary("See or change the trip",port.territoryWar)]:[el("h2","","It's a road week"),
-    el("p","",(off?"You have no show, so send":"Send")+" one wrestler to win fans in a territory."+(off?"":" They'll miss this week's show.")+" They'll come back with a story."),
+    el("p","",(joint?joint.name+" is this week, so send one wrestler who isn't on its card":(off?"You have no show, so send":"Send")+" one wrestler")+" to win fans in a territory."+(off||joint?"":" They'll miss this week's show.")+" They'll come back with a story."),
     v22Primary("Send someone on the road",port.territoryWar)]));
    hero.after(road);
   }

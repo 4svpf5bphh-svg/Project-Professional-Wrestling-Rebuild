@@ -235,7 +235,9 @@ test("a capacity-blocked locked World resumes only after both managers consent t
    WHERE world_id=$1 AND event_type='SHARED_DARK_WEEK_RECOVERY'`),[{n:1}]);
   await assert.rejects(attempt(),/already progressed/);
   // Past-week consent can never carry forward to the next booking window.
-  await assert.rejects(advancePlaytestWeek(db.pool,worldId,1,2),/unfinished current-week show/);
+  // Neither manager can staff a card, and at least one promotion has to run.
+  await assert.rejects(advancePlaytestWeek(db.pool,worldId,1,2),/at least one promotion/);
+  assert.deepEqual(await read("SELECT promotion_id FROM ppw_playtest_dark_weeks WHERE world_id=$1 AND week=2"),[]);
 
  }finally{
   await withWorldTransaction(db.pool,async tx=>{

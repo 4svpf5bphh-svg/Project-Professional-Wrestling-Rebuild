@@ -57,15 +57,21 @@ export const blockedSql=(person:string,promotion:string,index:string)=>`CASE
  WHEN EXISTS(SELECT FROM ppw_rivalry_exiles ex WHERE ex.world_id=${person}.world_id AND ex.person_id=${person}.person_id
   AND ex.promotion_id=${promotion} AND ex.returned_show_id IS NULL AND ex.until_week_index>=${index}) THEN 'EXILED'
  WHEN ${backstageHoldSql(person+".world_id",person+".person_id",index)} THEN 'AWAY' END`;
-/** On any card in the World this week: your own, a rival's or a supershow. */
+/** On any card in the World this week: your own, a rival's or a supershow.
+ * A supershow only becomes an ordinary card at World Lock, so its shared
+ * matches are read from the joint card before then. */
 const onCardSql=(person:string,year:string,week:string)=>`EXISTS(SELECT FROM ppw_booking_drafts card
  JOIN ppw_card_slots slot ON (slot.world_id,slot.draft_id)=(card.world_id,card.draft_id)
  WHERE card.world_id=${person}.world_id AND (card.year,card.week)=(${year},${week}) AND card.status IN ('DRAFT','SUBMITTED')
-  AND position(to_jsonb(${person}.person_id)::text IN slot.payload::text)>0)`;
+  AND position(to_jsonb(${person}.person_id)::text IN slot.payload::text)>0)
+ OR EXISTS(SELECT FROM ppw_shared_supershows joint JOIN ppw_shared_supershow_slots slot
+  ON (slot.world_id,slot.show_id)=(joint.world_id,joint.show_id)
+ WHERE joint.world_id=${person}.world_id AND (joint.year,joint.week)=(${year},${week}) AND joint.status<>'CANCELLED'
+  AND position(to_jsonb(${person}.person_id)::text IN slot.shared_match::text)>0)`;
 const inDarkMatchSql=(person:string,index:string)=>`EXISTS(SELECT FROM ppw_dark_matches dark WHERE dark.world_id=${person}.world_id
  AND dark.week_index=${index} AND dark.status='PLANNED' AND ${person}.person_id IN (dark.featured_id,dark.opponent_id))`;
 const travelBlockSql=(person:string,promotion:string,index:string,year:string,week:string)=>`coalesce(${blockedSql(person,promotion,index)},
- CASE WHEN ${onCardSql(person,year,week)} OR ${inDarkMatchSql(person,index)} THEN 'BOOKED' END)`;
+ CASE WHEN (${onCardSql(person,year,week)}) OR ${inDarkMatchSql(person,index)} THEN 'BOOKED' END)`;
 const blockedText:Record<string,string>={INJURED:"Injured",EXILED:"Lost a Loser Leaves Town match",AWAY:"Not available this week",BOOKED:"Booked on a show this week"};
 
 type Season={season:number;winner:string|null;winner_id:string|null;held:Record<string,number>;stipulation:string|null;used:boolean};

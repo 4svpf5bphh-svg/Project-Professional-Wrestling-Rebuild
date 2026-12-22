@@ -6,6 +6,8 @@ import type {GuidancePreferences} from "../domain/right-hand-guidance.js";
 import type {OpeningReport,OpeningStory} from "./opening-night.js";
 import {humanCalendarOffWeekSql} from "./premium-only-week.js";
 import type {FoundingOffice} from "./founding-preparation.js";
+import {effectiveWrestlerAlignment} from "../domain/original-alignment.js";
+import {rosterBalance} from "../domain/roster-balance.js";
 import {currentRightHandSql,rightHandBrief,type RightHandRow} from "./right-hand.js";
 import {favourChampionAdvice,type FavourChampionTitle,type RightHandBrief} from "../domain/right-hand.js";
 import {reignPeopleSql} from "./interim-championships.js";
@@ -49,7 +51,9 @@ type FoundingGuestStatus={personId:string;name:string;remaining:number;expired:b
 
 export interface PlayerWorldOverview {
  world:{id:string;name:string;year:number;week:number;day:number;
-  preparationWeek?:number;phase:string;revision:number;nextLockEpoch:number;serverEpoch:number};
+  preparationWeek?:number;phase:string;revision:number;nextLockEpoch:number;serverEpoch:number;
+  /** Booking closes daily at 8pm UK time. The second is set only while a finished week waits to open. */
+  dailyLock?:true;bookingOpensEpoch?:number};
  membership:"ACTIVE"|"INACTIVE"|"NONE";
  sharedWeekReadiness?:SharedWeekReadiness[];
  /** A ratings challenge forfeit is waiting to be seen or paid. */
@@ -127,7 +131,7 @@ export async function readPlayerWorldOverview(
  return withSqlClient(pool,async tx=>{
   const rows=await tx.query<{
    world_id:string;world_name:string;year:number;week:number;day:number;
-   preparation_week:number|null;founding:FoundingOffice|FoundingCompetition|null;phase:string;revision:string|number;next_lock_epoch:string;
+   preparation_week:number|null;founding:FoundingOffice&{seed:string;roster:[string,string,string|null,string|null][]}|FoundingCompetition|null;phase:string;revision:string|number;next_lock_epoch:string;
    server_epoch:string;membership_status:"ACTIVE"|"INACTIVE"|null;
    promotion_id:string|null;promotion_name:string|null;tier:string|null;
    home_market_name:string|null;prestige_style:string|null;prestige_metrics:unknown;
@@ -170,7 +174,13 @@ export async function readPlayerWorldOverview(
        WHERE deal.world_id=f.world_id AND deal.promotion_id=f.promotion_id AND deal.status='ACTIVE'
         AND 0 BETWEEN deal.start_week_index AND deal.end_week_index),
       'pendingStaff',(SELECT count(*) FROM ppw_sealed_staff_offers bid WHERE bid.world_id=f.world_id
-       AND bid.promotion_id=f.promotion_id AND bid.player_id=f.player_id AND bid.status='PENDING'))
+       AND bid.promotion_id=f.promotion_id AND bid.player_id=f.player_id AND bid.status='PENDING'),
+      'seed',w.seed::text,'roster',(SELECT coalesce(jsonb_agg(jsonb_build_array(p.person_id,p.booking_division,p.default_alignment,aligned.alignment)),'[]'::jsonb)
+       FROM ppw_contracts c JOIN ppw_people p ON (p.world_id,p.person_id)=(c.world_id,c.person_id)
+       LEFT JOIN ppw_promotion_wrestler_alignments aligned ON (aligned.world_id,aligned.promotion_id,aligned.person_id)=
+        (c.world_id,c.promotion_id,c.person_id)
+       WHERE c.world_id=f.world_id AND c.promotion_id=f.promotion_id AND c.status='SIGNED'
+        AND 0 BETWEEN c.start_week_index AND c.expires_week_index AND c.person_id IS DISTINCT FROM f.guest_id))
 
      FROM ppw_founding_promotions f
      CROSS JOIN LATERAL (
@@ -220,7 +230,10 @@ export async function readPlayerWorldOverview(
      WHERE (f.world_id,f.promotion_id,f.tenure_id,f.player_id)=
       (w.world_id,owned.promotion_id,owned.tenure_id,$2)
     ) END AS founding,
-    floor(extract(epoch FROM w.next_lock_at))::text AS next_lock_epoch,
+    -- Only a World on the daily lock appends "/" and, while booking waits to open, that time.
+    -- The Home read has a fixed byte budget, so other Worlds send nothing more.
+    floor(extract(epoch FROM w.next_lock_at))::text||CASE WHEN w.daily_lock THEN
+     '/'||coalesce(ceil(extract(epoch FROM w.booking_opens_at))::text,'') ELSE '' END AS next_lock_epoch,
     extract(epoch FROM clock_timestamp())::text AS server_epoch,
     m.status AS membership_status,
     owned.promotion_id,owned.name AS promotion_name,owned.tier,owned.home_market_name,owned.regular_due,
@@ -1195,8 +1208,10 @@ export async function readPlayerWorldOverview(
    world:{id:x.world_id,name:x.world_name,
     year:x.year,week:x.week,day:x.day,phase:x.phase,
     ...(x.preparation_week?{preparationWeek:x.preparation_week}:{}),
-    revision:Number(x.revision),nextLockEpoch:Number(x.next_lock_epoch),
-    serverEpoch:Number(x.server_epoch)},
+    revision:Number(x.revision),nextLockEpoch:Number(x.next_lock_epoch.split("/")[0]),
+    serverEpoch:Number(x.server_epoch),
+    ...(x.next_lock_epoch.includes("/")?{dailyLock:true as const}:{}),
+    ...(x.next_lock_epoch.split("/")[1]?{bookingOpensEpoch:Number(x.next_lock_epoch.split("/")[1])}:{})},
    membership:x.membership_status??"NONE",
    promotion:x.promotion_id!==null?{
     id:x.promotion_id,name:x.promotion_name!,tier:x.tier!,
@@ -1222,7 +1237,8 @@ export async function readPlayerWorldOverview(
     cash:Number(x.cash),debt:Number(x.debt),
     lastWeeklyNet:x.last_weekly_net===null?null:Number(x.last_weekly_net),
     runwayWeeks:x.runway_weeks,financialDistress:x.financial_distress,
-    ...(x.founding?"guests" in x.founding?{founding:x.founding}:{...(x.founding.guest?{foundingGuest:x.founding.guest}:{}),
+    ...(x.founding?"guests" in x.founding?{founding:(({seed,roster,...office})=>({...office,rosterBalance:rosterBalance(roster.map(
+     ([personId,division,own,here])=>({division,alignment:effectiveWrestlerAlignment(seed,personId,own,here)})))}))(x.founding)}:{...(x.founding.guest?{foundingGuest:x.founding.guest}:{}),
      ...(x.founding.opening?{openingNight:x.founding.opening}:{})}:{}),
     ...(x.right_hand?{rightHand:(()=>{
      const brief=rightHandBrief(x.right_hand);

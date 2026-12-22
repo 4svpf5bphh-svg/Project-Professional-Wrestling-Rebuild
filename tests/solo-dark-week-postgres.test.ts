@@ -7,10 +7,10 @@ import {createWorld,addPromotion} from "../src/db/world-operations.js";
 import {advancePlaytestWeek} from "../src/db/manual-playtest-week.js";
 import {processWorldUpdate} from "../src/db/world-updating.js";
 const url=process.env.PPW_NEON_TEST_URL;
-/** The live player has NO Week 4 show and an intact Week 5 card. A solo
- * Advance Week must be able to close the real off-week while AI runs and
+/** The live player has NO Week 1 show, no roster to staff one, and an intact
+ * Week 2 card. Advance Week must close the week as a dark one while AI runs and
  * original payroll, medical, market and one certification still settle. */
-test("solo dark week advances with AI results, without fabricating the owner's show or losing future cards",{
+test("a missed week the Right Hand cannot staff goes dark, without fabricating a show or losing future cards",{
  skip:!url?"No disposable PostgreSQL":false
 },async()=>{
  const nonce=randomUUID(),worldId="solo-dark-"+nonce;
@@ -91,7 +91,7 @@ test("solo dark week advances with AI results, without fabricating the owner's s
    [worldId,future]);
   assert.deepEqual(preserved,[{draft_id:future,week:2,status:"DRAFT"}]);
   assert.equal((await read<{n:string}>(
-   "SELECT count(*)::text AS n FROM ppw_ledger_events WHERE world_id=$1 AND event_type='SOLO_PLAYTEST_DARK_WEEK'",
+   "SELECT count(*)::text AS n FROM ppw_ledger_events WHERE world_id=$1 AND event_type='UNCOVERED_DARK_WEEK'",
    [worldId]))[0]!.n,"1");
   assert.ok((await read<{seconds:number}>(
    "SELECT extract(epoch from next_lock_at-clock_timestamp())::integer AS seconds FROM ppw_worlds WHERE world_id=$1",
@@ -104,7 +104,7 @@ test("solo dark week advances with AI results, without fabricating the owner's s
     "ppw_individual_field_career_effects","ppw_tag_match_career_effects",
     "ppw_completed_show_matches","ppw_completed_shows","ppw_show_resolutions",
     "ppw_week_resolution_seals","ppw_week_resource_clearances",
-    "ppw_week_prepared_finalizations","ppw_week_continuity_assessments",
+    "ppw_week_prepared_finalizations","ppw_week_staff_fallback_runs","ppw_week_continuity_assessments",
     "ppw_playtest_dark_weeks","ppw_ledger_events","ppw_command_receipts",
     "ppw_card_slots","ppw_booking_drafts","ppw_contracts","ppw_people",
     "ppw_venues","ppw_promotion_controls","ppw_memberships","ppw_promotions"])
@@ -114,7 +114,7 @@ test("solo dark week advances with AI results, without fabricating the owner's s
   }).finally(()=>db.close());
  }
 });
-test("multiple active human controllers cannot silently skip each other's show",{
+test("the World waits when a manager who cannot play still holds a promotion",{
  skip:!url?"No disposable PostgreSQL":false
 },async()=>{
  const nonce=randomUUID(),worldId="multi-dark-"+nonce;
@@ -130,11 +130,10 @@ test("multiple active human controllers cannot silently skip each other's show",
    await tx.query("INSERT INTO ppw_promotion_controls(world_id,player_id,promotion_id,active) VALUES($1,$2,$3,true),($1,$4,$5,true)",
     [worldId,people[0],promos[0],people[1],promos[1]]);
   });
-  await assert.rejects(advancePlaytestWeek(db.pool,worldId,1,1),/unfinished current-week show/);
   await withWorldTransaction(db.pool,tx=>tx.query(
    "UPDATE ppw_memberships SET status='INACTIVE' WHERE world_id=$1 AND player_id=$2",
    [worldId,people[1]]));
-  await assert.rejects(advancePlaytestWeek(db.pool,worldId,1,1),/unfinished current-week show/);
+  await assert.rejects(advancePlaytestWeek(db.pool,worldId,1,1),/can't play right now/);
 
   const state=await withWorldTransaction(db.pool,tx=>tx.query<{phase:string}>(
    "SELECT phase FROM ppw_worlds WHERE world_id=$1",[worldId]));

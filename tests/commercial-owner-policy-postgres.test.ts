@@ -131,7 +131,7 @@ test("matched owners retain control and bear the cost of their actual venue and 
     "ppw_medical_absences","ppw_completed_match_evidence","ppw_individual_field_career_effects",
     "ppw_completed_show_matches","ppw_show_economics","ppw_completed_shows","ppw_show_resolutions",
     "ppw_week_resolution_seals","ppw_week_resource_clearances","ppw_week_prepared_finalizations",
-    "ppw_week_logistics_authorizations","ppw_week_continuity_assessments","ppw_ledger_events",
+    "ppw_week_logistics_authorizations","ppw_week_staff_fallback_runs","ppw_week_continuity_assessments","ppw_ledger_events",
     "ppw_command_receipts","ppw_card_slots","ppw_booking_drafts","ppw_contracts","ppw_people",
     "ppw_venues","ppw_promotion_market_states","ppw_promotion_controls","ppw_memberships","ppw_promotions","ppw_markets","ppw_worlds",
    ])await tx.query("DELETE FROM "+table+" WHERE world_id=ANY($1::text[])",[worlds]);

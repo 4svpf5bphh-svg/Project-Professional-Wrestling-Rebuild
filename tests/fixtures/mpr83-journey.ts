@@ -16,6 +16,9 @@ export function signedJourney(kind:"LAST_CHANCE"|"RETURN_MATCH"|"CONSENT"|"WAIT"
   const worldId="career-"+randomUUID();
   const sql=(query:string)=>withSqlClient(db.pool,tx=>tx.query(query,[worldId]));
   await seedMilestone8World(db.pool,worldId,{commercial:true});
+  // These journeys follow one TV rivalry. An unbooked Week 2 PPV would now be
+  // covered by the Right Hand and change Ospreay's latest result.
+  await sql("DELETE FROM ppw_booking_drafts WHERE world_id=$1 AND draft_id='the-lottery'");
   await saveRightHandPreference(db.pool,{worldId,promotionId,playerId:managerId},{character:"BRICK",editorialOptIn:false});
   await saveRightHandGuidance(db.pool,worldId,managerId,promotionId,{enabled:false});
   if(kind==="CONSENT"){

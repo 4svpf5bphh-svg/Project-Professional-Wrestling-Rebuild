@@ -5,7 +5,8 @@ const overview=(preparing:boolean)=>({world:{id:"world",name:"PPW",revision:42,y
   ...(preparing&&{preparationWeek:1}),nextLockEpoch:now()+200000,serverEpoch:now()},membership:"ACTIVE",rightHandGuidance:{enabled:false},
  promotion:{id:"mine",name:"Northstar",tier:"LOCAL",cash:100000,debt:0,lastWeeklyNet:0,financialDistress:"HEALTHY",
   homeMarketName:"River Market",rightHand:{character:"BRICK"},promoterPrestige:{rank:"ROOKIE PROMOTER",earnedCount:0,total:47,prestigeScore:0},
-  ...(preparing&&{founding:{weeklyCost:12000,bonus:0,guestId:null,guests:[],pendingStaff:0,commercialSigned:[],commercialPending:[]}}),
+  ...(preparing&&{founding:{weeklyCost:12000,bonus:0,guestId:null,guests:[],pendingStaff:0,commercialSigned:[],commercialPending:[],
+   rosterBalance:[{division:"MEN",faces:6,heels:3},{division:"WOMEN",faces:4,heels:2}]}}),
   upcomingShows:[],latestShows:[],attention:{plannedShows:0,unpreparedShow:false,pendingBackstage:false,backstageUnreadCount:0,
    expiringTalent:false,pendingContractOffers:false,contractAlerts:[],backstageRequests:[],offerResults:[],dateDecisions:[],
    backstageResults:[],businessUpdates:[],injuryNews:[],medicalClearances:[],titleNews:[],worldStories:[]}}});
@@ -54,6 +55,19 @@ for(const width of [320,390,430])test("a new promoter books, watches and learns 
  await ring.getByRole("button",{name:"Close"}).click();
  await expect(ring).toBeHidden();
  expect(calls.filter(call=>call.method!=="wrestlerDirectory"&&"requestId" in call)).toEqual([]);
+});
+
+test("Brick flags a lopsided roster while alignment changes are free",async({page},info)=>{
+ await page.setViewportSize({width:390,height:844});
+ await host(page,true,{});
+ await page.goto("/#/home");
+ const briefing=page.getByRole("region",{name:"Right Hand preparation briefing"});
+ await expect(briefing.getByText("Heels and faces",{exact:true})).toBeVisible();
+ await expect(briefing).toContainText("we’ve got ten faces and only five heels");
+ await briefing.scrollIntoViewIfNeeded();
+ await page.screenshot({path:info.outputPath("roster-balance.png")});
+ await briefing.getByRole("button",{name:"Open your roster"}).click();
+ await expect(page).toHaveURL(/#\/roster/);
 });
 
 test("phone notifications ask only after a tap and can be turned off",async({page},info)=>{

@@ -880,7 +880,8 @@ export function cardWriter(input:SaveCardEditorInput,mode:"PLAYER"|"PREVIEW"|"LO
     "SELECT slot_id,position,kind,payload FROM ppw_card_slots"+
     " WHERE world_id=$1 AND draft_id=$2 ORDER BY position LIMIT 101",
     [input.worldId,input.showId]));
-   if(mode!=="PLAYER"&&(current.length||show.lock_ready_fingerprint))throw Error("Existing card preserved");
+   // World Lock may replace saved matches that can't run, never a confirmed card.
+   if(mode!=="PLAYER"&&(show.lock_ready_fingerprint||mode!=="LOCK"&&current.length))throw Error("Existing card preserved");
    const existingSegments=current.filter(s=>s.kind==="SEGMENT");
    const segments=authored??existingSegments.map(s=>({
     slotId:s.slot_id,payload:s.payload

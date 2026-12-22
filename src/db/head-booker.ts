@@ -127,8 +127,10 @@ async function office(tx:SqlRows,owner:Controller,selected?:string,manageProgram
     FROM ppw_show_series WHERE world_id=$1 AND promotion_id=$2 ORDER BY series_id LIMIT 64) series,
   ARRAY(SELECT jsonb_build_object('id',d.draft_id,'pricing',coalesce(d.ticket_strategy,'STANDARD'),'name',d.show_name,'series',d.show_series_id,'day',d.show_day,
     'premium',d.booking_class='PREMIUM','venue',d.venue_id,'importance',d.event_importance,'level',coalesce(d.production_level,'STANDARD'),
-    'empty',d.status='DRAFT' AND d.lock_ready_fingerprint IS NULL AND d.skeleton_plan IS NULL AND
-      NOT EXISTS(SELECT FROM ppw_card_slots WHERE world_id=$1 AND draft_id=d.draft_id),
+    -- At World Lock, saved matches that could run are already submitted. An
+    -- unconfirmed card still here is empty or can't run, so it is rebooked.
+    'empty',d.status='DRAFT' AND d.lock_ready_fingerprint IS NULL AND ($4::text IS NULL OR (d.skeleton_plan IS NULL AND
+      NOT EXISTS(SELECT FROM ppw_card_slots WHERE world_id=$1 AND draft_id=d.draft_id))),
     'people',ARRAY(SELECT DISTINCT who->>'personId' FROM ppw_card_slots s CROSS JOIN LATERAL jsonb_array_elements(s.payload->'participants') who
       WHERE s.world_id=$1 AND s.draft_id=d.draft_id),
     'titles',ARRAY(SELECT payload->>'championshipId' FROM ppw_card_slots WHERE world_id=$1 AND draft_id=d.draft_id AND payload?'championshipId'),

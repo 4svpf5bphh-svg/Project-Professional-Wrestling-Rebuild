@@ -187,7 +187,7 @@ test("manager's 2v2v2 inaugural tag title survives World Lock, next-week defence
     "ppw_completed_show_matches","ppw_show_economics","ppw_completed_shows",
     "ppw_show_resolutions","ppw_week_resolution_seals","ppw_week_resource_clearances",
     "ppw_week_prepared_finalizations","ppw_week_logistics_authorizations",
-    "ppw_week_continuity_assessments","ppw_ledger_events",
+    "ppw_week_staff_fallback_runs","ppw_week_continuity_assessments","ppw_ledger_events",
     "ppw_command_receipts","ppw_promotion_alignment_changes",
     "ppw_card_slots","ppw_booking_drafts","ppw_championships",
     "ppw_tag_team_members","ppw_tag_teams","ppw_contracts","ppw_people","ppw_venues",

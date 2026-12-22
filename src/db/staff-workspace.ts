@@ -173,7 +173,7 @@ export async function readStaffWorkspace(pool:TransactionPool,input:{
     (w.phase='OPEN' AND w.next_lock_at>clock_timestamp()) AS can_edit,
     (SELECT gp.policy FROM ppw_gorilla_policies gp WHERE gp.world_id=w.world_id
      AND gp.promotion_id=$3 AND gp.owner_player_id=$2) AS gorilla_policy,
-    c.ai_head_booker,c.ai_head_booker_programmes,c.ai_head_booker_tone,CASE WHEN c.ai_head_booker THEN (
+    c.ai_head_booker,c.ai_head_booker_programmes,c.ai_head_booker_tone,(
      SELECT 'Y'||run.year||' W'||run.week||' · '||(gap->>'reason')
      FROM ppw_week_staff_fallback_runs run
      JOIN ppw_command_receipts rc ON rc.world_id=run.world_id AND rc.request_id=run.command_request_id
@@ -185,7 +185,7 @@ export async function readStaffWorkspace(pool:TransactionPool,input:{
       (CASE WHEN w.week=1 THEN w.year-1 ELSE w.year END,CASE WHEN w.week=1 THEN 52 ELSE w.week-1 END))
       AND gap->>'promotionId'=$3 AND gap->>'reason' LIKE 'Head Booker · %'
      ORDER BY run.year DESC,run.week DESC LIMIT 1
-    ) END AS booker_notice,s.allow_unfinished_fallback,s.allow_logistics_fallback,
+    ) AS booker_notice,s.allow_unfinished_fallback,s.allow_logistics_fallback,
     s.permitted_days,s.permitted_venue_ids,s.auto_renew_same_terms,
     l.allow_logistics_fallback AS frozen_logistics
    FROM ppw_worlds w JOIN ppw_promotion_controls c

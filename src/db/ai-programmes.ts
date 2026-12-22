@@ -105,7 +105,7 @@ function delegatedProgrammeAuthority(promotion:string){
  return `EXISTS (SELECT FROM ppw_week_continuity_assessments a
   JOIN ppw_promotion_controls c ON (c.world_id,c.promotion_id,c.player_id)=
    (a.world_id,a.promotion_id,a.controller_player_id) AND c.active
-   AND c.ai_head_booker AND c.ai_head_booker_programmes
+   AND c.ai_head_booker_programmes
   JOIN ppw_memberships m ON m.world_id=c.world_id AND m.player_id=c.player_id AND m.status='ACTIVE'
   WHERE a.world_id=$1 AND a.promotion_id=${promotion} AND (a.year,a.week)=($2,$3)
    AND a.controller_player_id=$6 AND a.ai_head_booker AND a.ai_head_booker_programmes)`;

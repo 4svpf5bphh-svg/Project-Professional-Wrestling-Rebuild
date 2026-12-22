@@ -75,6 +75,12 @@ test("two founding tenures, a single sealed window and three later private seats
   assert.deepEqual(await query("SELECT objective,qualified_weeks FROM ppw_board_seasons WHERE world_id=$1 ORDER BY promotion_id"),
    [{objective:"AUDIENCE",qualified_weeks:0},{objective:"OPERATING_SURPLUS",qualified_weeks:0}]);
   await assert.rejects(lockWorldWeek(pool,{worldId,requestId:randomUUID(),expectedRevision:await revision(),manualPreview:true}),/preparation/);
+  // Real rosters start with both sides in every division, before any guest signs.
+  for(const {playerId} of [a,b]){
+   const balance=(await readPlayerWorldOverview(pool,worldId,playerId))!.promotion!.founding!.rosterBalance!;
+   assert.deepEqual(balance.map(d=>d.division),["MEN","WOMEN"]);
+   assert.ok(balance.every(d=>d.faces>0&&d.heels>0),JSON.stringify(balance));
+  }
   const guest=async(playerId:string)=>(await readPlayerWorldOverview(pool,worldId,playerId))!.promotion!.founding!.guests[0]!;
   const ga=await guest(a.playerId),gb=await guest(b.playerId);
   assert.notEqual(ga.id,gb.id);

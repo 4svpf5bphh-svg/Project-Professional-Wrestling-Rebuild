@@ -119,12 +119,6 @@ test("two signed managers retain private cards through World readiness and venue
     await page.getByRole("button",{name:"Advance Week",exact:true}).tap();
     await page.getByRole("dialog",{name:"Advance the shared World?"}).getByRole("button",{name:"Advance Week",exact:true}).click();
    };
-   await advance();
-   await expect(page.getByText("A manager has an unfinished current-week show",{exact:false})).toBeVisible();
-   const [open]=await withWorldTransaction(db.pool,tx=>tx.query(
-    "SELECT week,phase FROM ppw_worlds WHERE world_id=$1",[worldId]));
-   expect(open).toEqual({week:1,phase:"OPEN"});
-
    await saveAndConfirm(rival,rivalPromotionId,"atlas-1",["talent-1-0","talent-1-1"]);
    const denied=await rival.request.post(host.origin+"/api/card",{headers:{
     origin:host.origin,"x-ppw-csrf":(await (await rival.request.get(host.origin+"/api/session")).json()).csrfToken,

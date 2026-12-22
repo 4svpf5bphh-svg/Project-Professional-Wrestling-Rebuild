@@ -27,7 +27,9 @@ test("a locked weekly capacity conflict waits for fresh consent from two signed 
     [worldId,rivalPromotionId]);
    await tx.query(`UPDATE ppw_contracts SET remaining_dates=1
     WHERE world_id=$1 AND contract_id='deal-alex-shelley'`,[worldId]);
-   await tx.query(`UPDATE ppw_booking_drafts SET status='SUBMITTED'
+   // The Right Hand only replaces a player's own saved card. When cards it
+   // has already booked clash, the managers still decide.
+   await tx.query(`UPDATE ppw_booking_drafts SET status='SUBMITTED',booking_origin='AI'
     WHERE world_id=$1 AND draft_id IN ('tv-1','atlas-1')`,[worldId]);
    for(const [showId,sharedContract,opponent] of [
     ["tv-1","deal-alex-shelley","chris-sabin"],["atlas-1","atlas-shelley","talent-1-0"]
