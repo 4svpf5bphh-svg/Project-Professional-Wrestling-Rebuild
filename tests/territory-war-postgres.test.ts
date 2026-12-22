@@ -4,7 +4,7 @@ import {randomUUID} from "node:crypto";
 import {postgresPool} from "../src/db/postgres.js";
 import {withWorldTransaction} from "../src/db/transaction.js";
 import {createWorld,addPromotion} from "../src/db/world-operations.js";
-import {closeTerritorySeason,settleTerritoryWeek,supershowWarRule,territoryWorkSql,type TerritoryWarView} from "../src/db/territory-war.js";
+import {closeTerritorySeason,planRoadTrip,readTerritoryWar,settleTerritoryWeek,supershowWarRule,territoryWorkSql,type TerritoryWarView} from "../src/db/territory-war.js";
 import {incidentRestrictedSql} from "../src/db/backstage-incident-availability.js";
 import {changeSharedSupershow,readSharedSupershow} from "../src/db/shared-supershow.js";
 import {seedMilestone8World,managerId,promotionId,rivalManagerId,rivalPromotionId} from "./fixtures/milestone8-local-world.js";
@@ -188,5 +188,16 @@ test("the winner's rules are required on the last supershow match",{skip:!url?"D
   await change(crown,{...keys,kind:"CONFIRM",cardVersion:4});
   await change(atlas,{...keys,kind:"CONFIRM",cardVersion:4});
   assert.equal((await readSharedSupershow(db.pool,crown)).event?.confirmedPartner,true);
+  // Travelling would cancel the confirmed event, so its cast cannot be sent on the road.
+  await sql("UPDATE ppw_worlds SET week=2,next_lock_at=clock_timestamp()+interval '1 day' WHERE world_id=$1");
+  await sql("UPDATE ppw_shared_supershows SET week=2 WHERE world_id=$1");
+  await sql(`INSERT INTO ppw_promotion_market_states(world_id,promotion_id,market_id,awareness,live_strength,loyalty)
+   SELECT p.world_id,p.promotion_id,k.market_id,10,10,10 FROM ppw_promotions p JOIN ppw_markets k USING(world_id) WHERE p.world_id=$1 ON CONFLICT DO NOTHING`);
+  const [ground]=await sql("SELECT market_id,(SELECT revision::float8 FROM ppw_worlds WHERE world_id=$1) AS revision FROM ppw_markets WHERE world_id=$1 LIMIT 1");
+  const send=(personId:string)=>planRoadTrip(db.pool,{...crown,requestId:randomUUID(),expectedRevision:Number(ground!.revision),marketId:ground!.market_id,personId});
+  assert.equal((await readTerritoryWar(db.pool,crown)).candidates.find(c=>c.personId==="alex-shelley")?.unavailable,"Booked on a show this week");
+  await assert.rejects(send("alex-shelley"),/booked on a show this week/);
+  await sql("UPDATE ppw_shared_supershows SET status='CANCELLED' WHERE world_id=$1");
+  assert.equal((await send("alex-shelley")).status,"APPLIED","a cancelled supershow holds nobody back");
  }finally{await db.close();}
 });

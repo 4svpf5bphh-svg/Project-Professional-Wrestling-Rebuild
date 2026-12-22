@@ -116,3 +116,13 @@ test("eight players each get their own colour and badge on one map",async({page}
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
  await map.scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath("eight.png"),fullPage:true});
 });
+
+test("a supershow week says who to leave at home",async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ const joint={...overview,promotion:{...overview.promotion,sharedSupershow:{name:"Frozen Crown",year:1,week:16,status:"NEGOTIATING",partnerName:"Crown Pro"}}};
+ await page.route("**/api/session",r=>r.fulfill({json:{worldId:"world",playerId:"owner",csrfToken:"opaque",overview:joint,availablePromotions:[]}}));
+ await page.route("**/api/card",r=>r.fulfill({json:joint}));
+ await page.goto("/#/home");
+ await expect(page.locator(".ppw-road-week")).toContainText("Frozen Crown is this week, so send one wrestler who isn't on its card");
+ await expect(page.locator(".ppw-road-week")).not.toContainText("You have no show");
+});

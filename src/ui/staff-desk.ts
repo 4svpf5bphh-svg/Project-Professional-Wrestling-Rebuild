@@ -99,7 +99,8 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort,initialPane:Staff
     action==="RENEW"?"Staff contract renewed on the agreed terms.":
     "Employee released. The buyout was charged once and the position is free.";
   }catch(e){error=e instanceof Error?e.message:"The employment decision was not saved";}
-  finally{saving=false;render();}
+  finally{saving=false;render();
+   root.querySelector(":scope > .ppw-alert")?.scrollIntoView({block:"center",behavior:"auto"});}
  }
  async function save(){
   if(!view?.canEdit||saving)return;

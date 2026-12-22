@@ -273,6 +273,16 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
   }catch(err){error=err instanceof Error?err.message:"The sporting goal could not be saved.";}
   finally{goalBusy=false;draw();}
  }
+ /** Offers sit far below the notice, so bring the outcome of a deal to you. */
+ function showNotice(){
+  root.querySelector(":scope > .ppw-alert")?.scrollIntoView({block:"center",behavior:"auto"});
+ }
+ /** Everything the player agrees to when they submit a commercial bid. */
+ function commercialTerms(current:BusinessView,offerCode:string){
+  const offer=current.commercialOffers.find(o=>o.code===offerCode);
+  return offer?JSON.stringify([current.year,current.week,current.preparationWeek??null,current.tier,offer,
+   current.commercialAgreements.filter(d=>d.kind===offer.kind).map(d=>[d.dealId,d.endWeekIndex,d.currentWeeklyIncome??d.weeklyIncome,d.airingDay,d.airingHour])]):null;
+ }
  async function acceptCommercial(offerCode:string){
   if(commercialBusy||!port.signCommercial||!view)return;
   const term=COMMERCIAL_COMPANIES[offerCode];
@@ -302,11 +312,18 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
   if(commercialBusy)return;
   commercialBusy=true;error="";commercialNotice="";draw();
   try{
-   const result=await port.signCommercial({offerCode,requestId:crypto.randomUUID(),
-    expectedRevision:view.worldRevision});
-   const receipt=result as {status?:string;result?:{accepted?:boolean;pending?:boolean}};
-   if(receipt.status==="STALE"){
+   // Another player's move makes this bid stale without touching its terms.
+   // Send it again only while the exact deal you agreed to is still on offer.
+   const agreed=commercialTerms(view,offerCode);
+   let receipt:{status?:string;result?:{accepted?:boolean;pending?:boolean}}={};
+   for(let attempt=0;attempt<4;attempt++){
+    receipt=await port.signCommercial({offerCode,requestId:crypto.randomUUID(),
+     expectedRevision:view.worldRevision}) as typeof receipt;
+    if(receipt.status!=="STALE")break;
     await refresh();
+    if(error||commercialTerms(view,offerCode)!==agreed)break;
+   }
+   if(receipt.status==="STALE"){
     if(!error)error="Your bid was not submitted because the World changed. Review the updated offers and submit again when ready.";
    }else if(receipt.status==="APPLIED"||receipt.status==="REPLAYED"){
     await refresh();commercialNotice=receipt.result?.pending?
@@ -314,7 +331,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
      "Commercial agreement signed. It will settle with your normal weekly accounts.";
    }else error="The agreement was not accepted.";
   }catch(e){error=e instanceof Error?e.message:"Agreement could not be signed";}
-  finally{commercialBusy=false;draw();}
+  finally{commercialBusy=false;draw();showNotice();}
  }
  async function sendBroadcastDayRequest(dealId:string){
   if(commercialBusy||!port.requestBroadcastDay||!view)return;
@@ -339,7 +356,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
      "Your broadcaster approved the new weekly TV day.";
    }else error="Your network did not approve the day change.";
   }catch(e){error=e instanceof Error?e.message:"The day-change request was refused.";}
-  finally{commercialBusy=false;draw();}
+  finally{commercialBusy=false;draw();showNotice();}
  }
  async function reviewRescue(){
   if(rescueBusy||!port.previewRestructure)return;

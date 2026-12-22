@@ -322,3 +322,40 @@ test("320px VibeFlix honours fortnightly slots without disguising an earlier mis
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth))
   .toBeLessThanOrEqual(1);
 });
+
+for(const changed of [false,true])
+ test(changed?"A bid whose terms moved is not sent, and says so on screen":"A bid survives another player's move and confirms it on screen",async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  let revision=5,weeklyIncome=312000;
+  const bids:number[]=[];
+  const offers=()=>["BROADCAST_GROWTH","BROADCAST_STABLE"].map(code=>({code,kind:"BROADCAST",name:code,description:"",
+   weeklyIncome,reachIncrease:15,termWeeks:26,obligation:"Maintain your normal programme of shows."}));
+  const owner={world:{revision,name:"Genesis",year:1,week:5,phase:"OPEN",
+   nextLockEpoch:Date.now()/1000+5000,serverEpoch:Date.now()/1000},
+   membership:"ACTIVE",promotion:{id:"indie",name:"Independent Wrestling",tier:"LOCAL",cash:500000,debt:0}};
+  await page.route("**/api/session",route=>route.fulfill({json:{
+   worldId:"genesis",playerId:"owner",csrfToken:"opaque",overview:owner,availablePromotions:[]}}));
+  await page.route("**/api/card",route=>{
+   const data=route.request().postDataJSON() as Record<string,unknown>;
+   if(data.method==="signCommercial"){
+    bids.push(data.expectedRevision as number);
+    if(bids.length===1){
+     // The other player acts while the confirmation is open.
+     revision=6;if(changed)weeklyIncome=290000;
+     return route.fulfill({json:{status:"STALE",revision}});
+    }
+    revision=7;
+    return route.fulfill({json:{status:"APPLIED",revision,result:{accepted:false,pending:true}}});
+   }
+   return route.fulfill({json:{
+    name:"Independent Wrestling",tier:"LOCAL",year:1,week:5,worldRevision:revision,phase:"OPEN",homeMarketName:"Territory 0",mediaReach:90,
+    cash:500000,debt:0,standing:null,weeklyMediaIncome:0,weeklySponsorIncome:0,weeklyFixedOverhead:60000,weeklyGuarantees:15000,weeklyStaffPayroll:0,
+    recurringMargin:0,lastWeeklyNet:0,runwayWeeks:null,financialDistress:"HEALTHY",shows:[],territories:[],recentTransactions:[],
+    rollingFourWeeks:{income:0,spending:0,net:0,byCategory:[]},commercialMarketShared:true,commercialAgreements:[],commercialOffers:offers()}});
+  });
+  await page.goto("/#/commercials");
+  await page.getByRole("button",{name:"Sign VibeFlix"}).click();
+  await page.getByRole("dialog",{name:"Submit commercial offer?"}).getByRole("button",{name:"Submit offer",exact:true}).click();
+  await expect(page.getByText(changed?/Your bid was not submitted because the World changed/:"Private commercial offer submitted for this World Lock.")).toBeInViewport();
+  expect(bids).toEqual(changed?[5]:[5,6]);
+ });

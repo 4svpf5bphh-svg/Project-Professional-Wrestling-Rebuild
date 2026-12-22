@@ -797,11 +797,11 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   if(port.territoryWar&&bookingOpen&&!world.preparationWeek&&isRoadWeek((world.year-1)*52+world.week-1)){
    const off=overview.sharedWeekReadiness?.find(entry=>entry.promotionId===promotion.id)?.scheduledOff;
    const road=el("section","panel ppw-road-week");
-   const trip=overview.roadTrip;
+   const trip=overview.roadTrip,joint=supershowThisWeek;
    road.append(...(trip?[el("h2","",trip.name+" is on the road"),
     el("p","","They're going to "+trip.place+" to win fans for you"+(off?".":", so they'll miss this week's show.")+" You can change your mind until World Lock."),
     v22Primary("See or change the trip",port.territoryWar)]:[el("h2","","It's a road week"),
-    el("p","",(off?"You have no show, so send":"Send")+" one wrestler to win fans in a territory."+(off?"":" They'll miss this week's show.")+" They'll come back with a story."),
+    el("p","",(joint?joint.name+" is this week, so send one wrestler who isn't on its card":(off?"You have no show, so send":"Send")+" one wrestler")+" to win fans in a territory."+(off||joint?"":" They'll miss this week's show.")+" They'll come back with a story."),
     v22Primary("Send someone on the road",port.territoryWar)]));
    hero.after(road);
   }

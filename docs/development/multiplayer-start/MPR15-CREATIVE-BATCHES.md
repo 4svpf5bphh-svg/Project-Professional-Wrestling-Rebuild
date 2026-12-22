@@ -124,6 +124,24 @@ Josh liked the new contract layout, but its colours were too close to the result
 - The blue plate, red edge and Anton lettering belong to match results. Do not reuse them on management screens. Borrowing a layout from results is fine; its colours are not.
 - Also fixed: "Send negotiated renewal" ran past the right edge of its panel.
 
+## Pre-beta once over (22 Dec, stacked on the contract recolour)
+
+A two-player run on a disposable World found two bugs. Josh approved both fixes. No migration. Waiting for his word to release.
+
+- Commercial bids: any move by another player made the bid stale, and the notice rendered far above the visible area. The bid is now sent again
+  while the week and exact terms are unchanged (at most four attempts), and the notice is scrolled into view. Staff offers scroll their notice too.
+- Road trips: a supershow only becomes an ordinary card at World Lock, so its cast looked free to travel, and one trip cancelled the confirmed event.
+  Anyone on a shared supershow match that week is now "Booked on a show this week", and Home names the supershow instead of saying "You have no show".
+
+No-show cover, checked on main 30850d62 but not changed (both players in the live World have both switches on):
+
+| Player has booked | "Right Hand books missing shows" on | Only "Emergency cover" on | Neither on |
+| --- | --- | --- | --- |
+| Nothing, or a date with no matches | Full card, week completes | Nothing booked: World stops half-way through the update, "Evidence requires complete canonical singles booking", and retrying does not clear it | Manual advance refused; a deadline lock leaves the World stuck in RESOLVING |
+| Some matches, not marked ready | Manual advance refused; a deadline lock runs the saved matches | Not tested | Manual advance refused; a deadline lock runs the saved matches |
+
+With only emergency cover on, a date with no matches also refuses a manual advance. Both switches start off in a new World.
+
 ## Release notes
 
 - Batch 2: apply `0272_rival_night.sql` and `0273_phone_notifications.sql` (both additive) before merging.
