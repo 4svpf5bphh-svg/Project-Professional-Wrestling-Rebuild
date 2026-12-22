@@ -1,4 +1,5 @@
 import type {RosterBalance} from "../domain/roster-balance.js";
+import {dailyDeadlineSql,dailyReopeningSql} from "./daily-lock.js";
 import {publishAiMediaPlays} from "./promoter-media-plays.js";
 import {canAcceptTerms,marketWeeklyValue,validateOfferTerms,type OfferTerms} from "../domain/contract-economics.js";
 import {premiumFavourTerms} from "../domain/founding-favour.js";
@@ -129,7 +130,9 @@ export function advancePreparation(pool:TransactionPool,worldId:string,week:numb
    if(await queueAiMarketBids(tx,worldId,-1,state.seed,true))await settleFoundingRecruitment(tx,worldId,true);
    await recordOpeningNight(tx,worldId);
    await publishAiMediaPlays(tx,worldId,state.seed,-1);
-   await tx.query(`UPDATE ppw_worlds SET preparation_week=NULL,next_lock_at=clock_timestamp()+interval '1 day'
+   await tx.query(`UPDATE ppw_worlds SET preparation_week=NULL,
+     booking_opens_at=CASE WHEN daily_lock THEN ${dailyReopeningSql()} END,
+     next_lock_at=CASE WHEN daily_lock THEN ${dailyDeadlineSql} ELSE clock_timestamp()+interval '1 day' END
     WHERE world_id=$1`,[worldId]);
    return {completedPreparation:week};
   }

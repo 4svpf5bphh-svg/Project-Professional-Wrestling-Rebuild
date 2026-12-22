@@ -6,7 +6,7 @@ import {publishedShowSql} from "../db/published-show-sql.js";
  */
 import {postgresPool} from "../db/postgres.js";
 import {requireIsolatedPreviewHost} from "../domain/preview-host-isolation.js";
-import {manualPlaytestEnabled,aiBenchmarkPreviewOperatorEnabled} from "../domain/manual-playtest-permission.js";
+import {mainWorldEnabled,manualPlaytestEnabled,aiBenchmarkPreviewOperatorEnabled} from "../domain/manual-playtest-permission.js";
 import {loadRingsideCommentary,generateGroqReview,inspectRingsidePrompt,inspectRingsideFixture,evaluateRingsideFixtureDraft,type FixtureEditorialProvider,
  RingsideGenerationError,type RingsideGenerationTrace} from "../db/ringside-commentary.js";
 import {openAiIncentiveRoute} from "../domain/openai-incentive-policy.js";
@@ -35,6 +35,8 @@ import {readAdminRingsideSettings,changeAdminRingsideSettings,rearmFailedRingsid
 import {validateRingsideSettings} from "../domain/ringside-settings.js";
 import {processWorldUpdate} from "../db/world-updating.js";
 import {advancePlaytestWeek,extendPlaytestBooking} from "../db/manual-playtest-week.js";
+import {openBookingIfDue,setDailyLock} from "../db/daily-lock.js";
+import {runScheduledWorld} from "../db/world-schedule.js";
 import {postShowVoiceEnabled} from "../db/postshow-voice-batches.js";
 import {readWeeklyWorldEditorialRuns} from "../db/weekly-world-editorial.js";
 import {readLegendPilot,armLegendPilot,cancelLegendPilot} from "../db/legend-reveal-pilot.js";
@@ -186,6 +188,7 @@ export async function handlePpwHostApi(req:Request,posterStorage?:PpvPosterStora
    return json(200,{ok:true},{"set-cookie":sessionCookie(signed.token,cfg)});
   }catch{return json(503,{error:"Sign-in temporarily unavailable"});}
  }
+ if(path==="/api/playtest-week"&&get&&req.headers.has("authorization"))return scheduledWorld(req,pool,cfg);
  const user=session(req,cfg);
  if(!user)return denied();
  const access={...accessSession(cfg,user.playerId,user.generation),sessionId:inviteDigest(user.csrfToken)};
@@ -702,6 +705,10 @@ async function handleSignedHost(req:Request,pool:TransactionPool,basePool:Transa
   if(!allow("reopen:"+cfg.worldId,4,10*60_000))
    return json(429,{error:"Booking extension rate limit reached"});
   const b=await limitedBody(req);
+  if(b?.confirm==="SET_DAILY_LOCK"&&typeof b.enabled==="boolean"){
+   try{return json(200,await setDailyLock(pool,cfg.worldId,b.enabled));}
+   catch(e){return json(409,{error:e instanceof Error?e.message:"The daily lock could not be changed."});}
+  }
   if(!b||b.confirm!=="EXTEND_SHARED_BOOKING"||
    !Number.isSafeInteger(b.year)||!Number.isSafeInteger(b.week))
    return json(400,{error:"Confirm the exact shared week"});
@@ -728,23 +735,7 @@ async function handleSignedHost(req:Request,pool:TransactionPool,basePool:Transa
    return json(400,{error:"Confirm the exact shared World week before advancing"});
   try{
    const scope={worldId:cfg.worldId,year:b.year as number,week:b.week as number};
-   const live=liveRingsideProvider(process.env);
-   const editorial=await processWorldUpdate(pool,scope,{
-    resultsIncentive:openAiIncentiveRoute(process.env,cfg.worldId,"RESULTS"),
-    mediaIncentive:openAiIncentiveRoute(process.env,cfg.worldId,"MEDIA"),
-    dialogueRoutine:geminiEditorialConfig(process.env,cfg.worldId,"DIALOGUE"),
-    dialogueComplex:openAiIncentiveRoute(process.env,cfg.worldId,"DIALOGUE"),
-    advice:openAiIncentiveRoute(process.env,cfg.worldId,"ADVICE").config,
-    terraKey:live.provider==="OPENAI"?live.key:undefined,
-    gemini:live.provider==="OPENAI"?geminiEditorialConfig(process.env,cfg.worldId,"RESULTS_FALLBACK"):undefined,
-    groqKey:postShowVoiceEnabled(process.env,cfg.worldId)?process.env.GROQ_API_KEY:undefined});
-   if(editorial){
-    const keys=editorial.status==="PUBLISHED"?pushKeys(process.env):null;
-    if(keys)await notifyWorldAdvanced(basePool,scope.worldId,scope.year,scope.week,keys).catch(()=>0);
-    return json(200,editorial);
-   }
-   const result=await advancePlaytestWeek(pool,scope.worldId,scope.year,scope.week,true);
-   return json(200,result.status==="PUBLISHED"?{...result,status:"LIMIT_REACHED"}:result);
+   return json(200,await advanceSharedWorld(pool,basePool,scope));
   }catch(e){
    const message=e instanceof Error?e.message:"";
    return json(409,{error:/must confirm its regular show/i.test(message)?
@@ -770,10 +761,13 @@ async function handleSignedHost(req:Request,pool:TransactionPool,basePool:Transa
    return json(429,{error:"Too many requests"});
   try{
    if(routeUrl.searchParams.get("view")==="revision")return await signedWorldRevision(pool,cfg,user);
-   const [overview,ownerName]=await Promise.all([
+   let [overview,ownerName]=await Promise.all([
     overviewAsActor(actor,cfg.worldId),
     getOwnerDisplayName(pool,user.playerId)
    ]);
+   // The first visit after 8:30pm opens the new week, however late the schedule runs.
+   if((overview?.world.bookingOpensEpoch??Infinity)<=(overview?.world.serverEpoch??0)&&await openBookingIfDue(basePool,cfg.worldId))
+    overview=await overviewAsActor(actor,cfg.worldId);
    if(!overview)return json(503,{error:"Configured World is unavailable"});
    const options=overview.membership==="ACTIVE"&&!overview.promotion?
     await availablePromotionsAsActor(actor,cfg.worldId,null,40):[];
@@ -885,6 +879,42 @@ async function signedPosterRequest(req:Request,pool:TransactionPool,cfg:InviteCo
   return await handlePpvPoster(req,pool,{worldId:cfg.worldId,playerId:user.playerId},routeUrl.searchParams,storage);
  }catch(error){
   return error instanceof AccessChanged?denied():json(503,{error:"Poster storage is unavailable. Try again."});
+ }
+}
+
+/** One bounded step of the shared World, for the operator's button and the daily schedule alike. */
+async function advanceSharedWorld(pool:TransactionPool,basePool:TransactionPool,scope:{worldId:string;year:number;week:number}){
+ const live=liveRingsideProvider(process.env);
+ const editorial=await processWorldUpdate(pool,scope,{
+  resultsIncentive:openAiIncentiveRoute(process.env,scope.worldId,"RESULTS"),
+  mediaIncentive:openAiIncentiveRoute(process.env,scope.worldId,"MEDIA"),
+  dialogueRoutine:geminiEditorialConfig(process.env,scope.worldId,"DIALOGUE"),
+  dialogueComplex:openAiIncentiveRoute(process.env,scope.worldId,"DIALOGUE"),
+  advice:openAiIncentiveRoute(process.env,scope.worldId,"ADVICE").config,
+  terraKey:live.provider==="OPENAI"?live.key:undefined,
+  gemini:live.provider==="OPENAI"?geminiEditorialConfig(process.env,scope.worldId,"RESULTS_FALLBACK"):undefined,
+  groqKey:postShowVoiceEnabled(process.env,scope.worldId)?process.env.GROQ_API_KEY:undefined});
+ if(editorial){
+  const keys=editorial.status==="PUBLISHED"?pushKeys(process.env):null;
+  if(keys)await notifyWorldAdvanced(basePool,scope.worldId,scope.year,scope.week,keys).catch(()=>0);
+  return editorial;
+ }
+ const result=await advancePlaytestWeek(pool,scope.worldId,scope.year,scope.week,true);
+ return result.status==="PUBLISHED"?{...result,status:"LIMIT_REACHED" as const}:result;
+}
+
+/** Vercel's schedule calls this between 8pm and 10pm UK time with the deployment's own secret. */
+async function scheduledWorld(req:Request,pool:TransactionPool,cfg:InviteConfig):Promise<Response>{
+ const secret=process.env.CRON_SECRET;
+ if(!secret||secret.length<16||inviteDigest(req.headers.get("authorization")??"")!==inviteDigest("Bearer "+secret))return denied();
+ if(!mainWorldEnabled(process.env,cfg.worldId))return json(403,{error:"The daily lock runs only for the main World"});
+ try{
+  const run=await runScheduledWorld(pool,cfg.worldId,scope=>advanceSharedWorld(pool,pool,scope));
+  if(run.status==="BLOCKED")console.warn("Daily World update is waiting",run.year,run.week,run.blockers);
+  return json(200,run);
+ }catch(e){
+  console.error("Daily World update failed",e instanceof Error?e.message:"Unknown error");
+  return json(500,{error:"The daily World update did not finish. It will try again."});
  }
 }
 

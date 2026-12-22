@@ -9,6 +9,7 @@ import {settleInterimTitleCycles} from "./interim-championships.js";
 import {publishChampionshipVacancyNews,settleDepartedChampions} from "./championship-vacancies.js";
 import {settleCareerProjects} from "./career-project-settlement.js";
 import {startWorldUpdating} from "./world-updating.js";
+import {dailyDeadlineSql,dailyReopeningSql} from "./daily-lock.js";
 import type {TransactionPool} from "./transaction.js";
 import {settleLivingWrestlerCareers} from "./living-world-career-settlement.js";
 import {settleWorldHeritage} from "./world-heritage.js";
@@ -252,12 +253,15 @@ export async function advanceResolvedWorldWeek(pool:TransactionPool,input:Advanc
         `UPDATE ppw_worlds
            SET year=CASE WHEN week=52 THEN year+1 ELSE year END,
                week=CASE WHEN week=52 THEN 1 ELSE week+1 END,
-               day=1,phase='OPEN',next_lock_at=CASE WHEN $4::boolean
+               day=1,phase='OPEN',
+               booking_opens_at=CASE WHEN daily_lock THEN ${dailyReopeningSql()} END,
+               next_lock_at=CASE WHEN daily_lock THEN ${dailyDeadlineSql}
+                WHEN $4::boolean
                 THEN GREATEST(next_lock_at+interval '1 day',clock_timestamp()+interval '5 years')
                 ELSE next_lock_at+interval '1 day' END
          WHERE world_id=$1 AND phase='RESOLVING'
            AND year=$2 AND week=$3
-           AND ($4::boolean OR next_lock_at+interval '1 day'>clock_timestamp())
+           AND ($4::boolean OR daily_lock OR next_lock_at+interval '1 day'>clock_timestamp())
          RETURNING year,week,EXISTS(
           SELECT FROM ppw_account_suspensions s WHERE s.world_id=$1 AND s.transfer_pending
          ) AS handover_pending`,

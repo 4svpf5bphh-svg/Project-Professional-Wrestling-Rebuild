@@ -51,7 +51,9 @@ type FoundingGuestStatus={personId:string;name:string;remaining:number;expired:b
 
 export interface PlayerWorldOverview {
  world:{id:string;name:string;year:number;week:number;day:number;
-  preparationWeek?:number;phase:string;revision:number;nextLockEpoch:number;serverEpoch:number};
+  preparationWeek?:number;phase:string;revision:number;nextLockEpoch:number;serverEpoch:number;
+  /** Booking closes daily at 8pm UK time. The second is set only while a finished week waits to open. */
+  dailyLock?:true;bookingOpensEpoch?:number};
  membership:"ACTIVE"|"INACTIVE"|"NONE";
  sharedWeekReadiness?:SharedWeekReadiness[];
  /** A ratings challenge forfeit is waiting to be seen or paid. */
@@ -129,7 +131,7 @@ export async function readPlayerWorldOverview(
  return withSqlClient(pool,async tx=>{
   const rows=await tx.query<{
    world_id:string;world_name:string;year:number;week:number;day:number;
-   preparation_week:number|null;founding:FoundingOffice&{seed:string;roster:[string,string,string|null,string|null][]}|FoundingCompetition|null;phase:string;revision:string|number;next_lock_epoch:string;
+   daily_lock:boolean;booking_opens_epoch:number|null;preparation_week:number|null;founding:FoundingOffice&{seed:string;roster:[string,string,string|null,string|null][]}|FoundingCompetition|null;phase:string;revision:string|number;next_lock_epoch:string;
    server_epoch:string;membership_status:"ACTIVE"|"INACTIVE"|null;
    promotion_id:string|null;promotion_name:string|null;tier:string|null;
    home_market_name:string|null;prestige_style:string|null;prestige_metrics:unknown;
@@ -230,6 +232,7 @@ export async function readPlayerWorldOverview(
     ) END AS founding,
     floor(extract(epoch FROM w.next_lock_at))::text AS next_lock_epoch,
     extract(epoch FROM clock_timestamp())::text AS server_epoch,
+    w.daily_lock,extract(epoch FROM w.booking_opens_at)::float8 AS booking_opens_epoch,
     m.status AS membership_status,
     owned.promotion_id,owned.name AS promotion_name,owned.tier,owned.home_market_name,owned.regular_due,
      showcase.style AS prestige_style,achievement.prestige_metrics,
@@ -1204,7 +1207,9 @@ export async function readPlayerWorldOverview(
     year:x.year,week:x.week,day:x.day,phase:x.phase,
     ...(x.preparation_week?{preparationWeek:x.preparation_week}:{}),
     revision:Number(x.revision),nextLockEpoch:Number(x.next_lock_epoch),
-    serverEpoch:Number(x.server_epoch)},
+    serverEpoch:Number(x.server_epoch),
+    ...(x.daily_lock?{dailyLock:true as const}:{}),
+    ...(x.booking_opens_epoch?{bookingOpensEpoch:x.booking_opens_epoch}:{})},
    membership:x.membership_status??"NONE",
    promotion:x.promotion_id!==null?{
     id:x.promotion_id,name:x.promotion_name!,tier:x.tier!,

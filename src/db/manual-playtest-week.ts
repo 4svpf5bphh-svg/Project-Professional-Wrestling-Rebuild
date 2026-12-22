@@ -61,6 +61,7 @@ export async function advancePlaytestWeek(pool:TransactionPool,worldId:string,
 
 /** A deliberate, operator-only rescue of an expired but still OPEN test week.
  * The extension applies equally to all promotions and never simulates a card.
+ * It also turns the daily lock off, which would otherwise keep a five-year deadline.
  */
 export async function extendPlaytestBooking(pool:TransactionPool,worldId:string,
  expectedYear:number,expectedWeek:number):Promise<{status:"OPEN";year:number;week:number}>{
@@ -76,7 +77,8 @@ export async function extendPlaytestBooking(pool:TransactionPool,worldId:string,
    w.phase!=="OPEN")throw new Error("Booking cannot be extended");
   const saved=await tx.query<{world_id:string}>(`
    UPDATE ppw_worlds
-   SET next_lock_at=GREATEST(next_lock_at,clock_timestamp()+interval '5 years'),revision=revision+1
+   SET next_lock_at=GREATEST(next_lock_at,clock_timestamp()+interval '5 years'),revision=revision+1,
+    daily_lock=false,booking_opens_at=NULL
    WHERE world_id=$1 AND year=$2 AND week=$3 AND phase='OPEN'
    RETURNING world_id`,[worldId,expectedYear,expectedWeek]);
   if(saved.length!==1)throw new Error("Booking extension failed");

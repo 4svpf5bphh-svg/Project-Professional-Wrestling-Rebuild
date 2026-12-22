@@ -24,7 +24,7 @@ import {inspectWorldArbitrationRecovery} from "./world-arbitration-coordinator.j
 import {settlePendingWorldContracts} from "./world-contract-desk-resolution.js";
 import type {RemediationChoice} from "../domain/resource-remediation.js";
 export type ResolutionReadiness={
- preparation?:{week:number;revision:number};year:number;week:number;phase:string;active:number;submitted:number;regularSubmitted:number;
+ preparation?:{week:number;revision:number};dailyLock:{on:boolean;closesAt:number;opensAt:number|null};year:number;week:number;phase:string;active:number;submitted:number;regularSubmitted:number;
  showEconomicsEnabled:boolean;
  cleared:number|null;certified:number|null;legacyResolved:number;
  detailedResolved:number;blockers:string[];fallbackPending?:boolean;editorialProgress?:{total:number;completed:number;fallbacks:number;state:"WAITING"|"PROCESSING"|"RECOVERY_AVAILABLE"};
@@ -34,10 +34,13 @@ export async function inspectWorldResolutionReadiness(
 ):Promise<ResolutionReadiness>{
  if(!worldId)throw new Error("World ID required");
  return withWorldTransaction(pool,async tx=>{
-  const w=await tx.query<{year:number;week:number;phase:string;preparation_week:number|null;revision:string;show_economics_enabled:boolean}>(
-   "SELECT year,week,phase,preparation_week,revision,show_economics_enabled FROM ppw_worlds WHERE world_id=$1 FOR UPDATE",[worldId]);
+  const w=await tx.query<{year:number;week:number;phase:string;preparation_week:number|null;revision:string;show_economics_enabled:boolean;
+   daily_lock:boolean;closes_at:number;opens_at:number|null}>(
+   "SELECT year,week,phase,preparation_week,revision,show_economics_enabled,daily_lock,"+
+   "extract(epoch FROM next_lock_at)::float8 AS closes_at,extract(epoch FROM booking_opens_at)::float8 AS opens_at FROM ppw_worlds WHERE world_id=$1 FOR UPDATE",[worldId]);
   if(w.length!==1)throw new Error("World not found");
   const {year,week,phase}=w[0]!;
+  const dailyLock={on:w[0]!.daily_lock,closesAt:w[0]!.closes_at,opensAt:w[0]!.opens_at};
   if(phase==="UPDATING"){
    const rows=await tx.query<NonNullable<ResolutionReadiness["editorialProgress"]>>(`
     SELECT count(j.show_id)::integer AS total,
@@ -60,7 +63,7 @@ export async function inspectWorldResolutionReadiness(
     FROM ppw_world_update_runs r LEFT JOIN ppw_world_update_jobs j USING(world_id,year,week)
     WHERE r.world_id=$1 AND r.state='ACTIVE'
     GROUP BY r.world_id,r.year,r.week`,[worldId]);
-   return {year,week,phase,showEconomicsEnabled:w[0]!.show_economics_enabled===true,
+   return {year,week,phase,dailyLock,showEconomicsEnabled:w[0]!.show_economics_enabled===true,
     active:0,submitted:0,regularSubmitted:0,cleared:null,certified:null,legacyResolved:0,detailedResolved:0,
     blockers:[],editorialProgress:rows[0]!};
   }
@@ -109,7 +112,7 @@ export async function inspectWorldResolutionReadiness(
   if(r.cleared!==r.active)blockers.push("RESOURCES_NOT_CLEARED");
   if(r.legacy_resolved>r.submitted||r.detailed_resolved>r.submitted)
    blockers.push("EXCESS_RESOLUTION_RECEIPTS");
-  return {year,week,phase,showEconomicsEnabled:w[0]!.show_economics_enabled===true,
+  return {year,week,phase,dailyLock,showEconomicsEnabled:w[0]!.show_economics_enabled===true,
    ...(w[0]!.preparation_week?{preparation:{week:w[0]!.preparation_week,revision:Number(w[0]!.revision)}}:{}),
    active:r.active,submitted:r.submitted,regularSubmitted:r.regular_submitted,fallbackPending:r.fallback_pending,
    cleared:r.cleared,certified:r.certified,legacyResolved:r.legacy_resolved,

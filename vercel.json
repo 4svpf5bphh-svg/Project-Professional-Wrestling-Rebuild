@@ -4,12 +4,20 @@
   "buildCommand": "npm run web:release",
   "outputDirectory": "dist/web",
   "functions": {
-    "api/playtest-week.ts": {"maxDuration": 180},
+    "api/playtest-week.ts": {"maxDuration": 300},
     "api/admin-preview.ts": {
       "maxDuration": 180
     },
     "api/results-commentary.ts": {
       "maxDuration": 180
+    }
+  },
+  "schedules": {
+    "daily-world-lock": {
+      "schedule": "*/15 20-21 * * *",
+      "timezone": "Europe/London",
+      "path": "/api/playtest-week",
+      "requestMethod": "GET"
     }
   },
   "git": {

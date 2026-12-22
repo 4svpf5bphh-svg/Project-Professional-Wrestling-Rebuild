@@ -159,6 +159,22 @@ update for good. Now, on both a manual advance and a deadline lock, for every ac
 - A solo manager with no show no longer gets an automatic off-week. The Right Hand books it. All managers can still approve a shared dark week.
 - Covered by `tests/missed-show-cover-postgres.test.ts` (eight no-show cases and the clash, both ways of advancing).
 
+### Daily lock (built, switched off)
+
+Josh, 22 December: booking closes at 8pm and reopens at 8:30pm. It follows UK time all year. Migration `0277_daily_lock.sql` adds
+`ppw_worlds.daily_lock` (default false) and `booking_opens_at`. Every World, including a new one after a reset, starts with it off.
+
+- **To turn it on:** set `CRON_SECRET` (16+ random characters) in Vercel production once and redeploy, then press "Turn on the daily lock" in the Control Room.
+  The same button turns it off and leaves booking open. "Keep booking open for 5 years" also turns it off. No release is needed either way.
+- **Schedule:** `vercel.json` calls `GET /api/playtest-week` every 15 minutes from 8pm to 9:45pm Europe/London. Hobby starts each run up to 15 minutes late.
+  Without the right secret it gets 401; with the lock off it does nothing. An unfinished update resumes on the next visit.
+- **8pm:** the existing deadline (`next_lock_at`) closes booking on the second, whether or not the schedule has started.
+- **8:30pm:** a week that finishes early waits. `booking_opens_at` is set and the deadline stays in the past, so every desk stays closed while results can be read.
+  The first Home load after 8:30pm, or the next scheduled visit, opens booking. A week that finishes later opens at once.
+- Advancing by hand still works. The next lock is the first 8pm at least four hours away.
+- In preparation, 8pm opens Week 1. If a founder has not joined, preparation gets another day.
+- Code: `src/db/daily-lock.ts`, `src/db/world-schedule.ts`. Tests: `tests/daily-lock-postgres.test.ts`, `tests/browser/daily-lock.spec.ts`.
+
 ## Release notes
 
 - Batch 2: apply `0272_rival_night.sql` and `0273_phone_notifications.sql` (both additive) before merging.

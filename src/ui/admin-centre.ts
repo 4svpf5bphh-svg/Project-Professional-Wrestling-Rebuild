@@ -13,7 +13,7 @@ import {sameShowComparisons,type SameShowProviderResult}
  from "../domain/ai-lab-head-to-head.js";
 type ActionPlan={
  year:number;week:number;blockers:string[];
- ready:{preparation?:{week:number;revision:number};phase:string;active:number;regularSubmitted:number;submitted:number;
+ ready:{preparation?:{week:number;revision:number};dailyLock?:{on:boolean;closesAt:number;opensAt:number|null};phase:string;active:number;regularSubmitted:number;submitted:number;
   cleared:number|null;certified:number|null;legacyResolved:number;detailedResolved:number;editorialProgress?:{total:number;completed:number;fallbacks:number;state:"WAITING"|"PROCESSING"|"RECOVERY_AVAILABLE"}};
 };
 type LegendPilot={status:"ARMED"|"CONSUMED"|"CANCELLED";promotionId:string;
@@ -910,7 +910,7 @@ export async function mountAdminCentre(root:HTMLElement,ctx:Context){
   for(const [label,value] of [["Active promotions",ready.active],["Submitted shows",ready.submitted]] as const){
    const tile=el("div","ppw-pulse-world-metric");tile.append(el("small","",label),el("strong","",String(value)));readiness.append(tile);
   }
-  if(!showtime)status.append(readiness);else{const badge=el("span","ct-world-state",ready.phase==="OPEN"?"OPEN · MANUAL ONLY":ready.phase.replaceAll("_"," "));status.prepend(badge);}
+  if(!showtime)status.append(readiness);else{const badge=el("span","ct-world-state",ready.phase==="OPEN"?ready.dailyLock?.on?"OPEN · DAILY LOCK":"OPEN · MANUAL ONLY":ready.phase.replaceAll("_"," "));status.prepend(badge);}
   if(ready.phase!=="OPEN"&&ready.submitted>0){
    const meter=document.createElement("progress");meter.className="ppw-pulse-world-resolution";
    meter.max=ready.submitted;meter.value=Math.max(0,Math.min(ready.submitted,ready.detailedResolved));
@@ -1016,9 +1016,35 @@ export async function mountAdminCentre(root:HTMLElement,ctx:Context){
     lastNotice=info.textContent??"";lastError=true;}
    finally{busy=false;reopen.disabled=false;}
   };
-  reopen.hidden=ready.phase!=="OPEN";
+  const daily=ready.dailyLock;
+  // Turning the daily lock off already leaves booking open.
+  reopen.hidden=ready.phase!=="OPEN"||!!daily?.on;
   actions.append(advance);
   if(!showtime)actions.append(reopen);
+  if(!showtime&&daily){
+   const ukTime=(epoch:number)=>new Date(epoch*1000).toLocaleString("en-GB",{weekday:"short",day:"numeric",month:"short",
+    hour:"numeric",minute:"2-digit",hour12:true,timeZone:"Europe/London"})+" UK time";
+   status.append(el("p","ppw-daily-lock",!daily.on?"Daily lock is off. The World only moves when you advance it.":
+    daily.opensAt?"Daily lock is on. Booking opens "+ukTime(daily.opensAt)+".":
+    ready.phase==="OPEN"&&daily.closesAt*1000>Date.now()?"Daily lock is on. Booking next closes "+ukTime(daily.closesAt)+".":
+    "Daily lock is on. The World is updating. If it stops, it tries again every 15 minutes until 10pm UK time."));
+   const toggle=el("button","ppw-admin-secondary",daily.on?"Turn off the daily lock":"Turn on the daily lock") as HTMLButtonElement;
+   toggle.type="button";
+   toggle.disabled=!daily.on&&ready.phase!=="OPEN";
+   toggle.onclick=async()=>{
+    if(busy||!await confirmAction(daily.on?"The World will only move when you advance it, and booking stays open.":
+     "Every day, booking closes at 8pm, the shows run, and the next week opens for everyone at 8:30pm UK time. Any show left empty is booked by the Right Hand.",
+     {title:daily.on?"Turn off the daily lock?":"Turn on the daily lock?",confirm:daily.on?"Turn it off":"Turn it on"})||busy||!toggle.isConnected)return;
+    busy=true;toggle.disabled=true;
+    try{
+     await request("/api/playtest-booking","POST",ctx.csrfToken,{confirm:"SET_DAILY_LOCK",enabled:!daily.on});
+     lastNotice=daily.on?"Daily lock turned off. Booking stays open.":"Daily lock turned on.";lastError=false;await load();
+    }catch(e){message(info,e instanceof Error?e.message:"The daily lock could not be changed.",true);
+     lastNotice=info.textContent??"";lastError=true;}
+    finally{busy=false;toggle.disabled=false;}
+   };
+   actions.append(toggle);
+  }
   const refresh=el("button","ppw-admin-secondary","Refresh diagnostics") as HTMLButtonElement;
   refresh.type="button";refresh.onclick=()=>void load().catch(e=>
    message(info,e instanceof Error?e.message:"Cannot refresh World status",true));
@@ -1041,6 +1067,7 @@ export async function mountAdminCentre(root:HTMLElement,ctx:Context){
   }
   if(showtime)return;
   world.append(el("p","ppw-admin-small",
+   daily?.on?"The World moves at 8pm UK time each day, or when you press Advance Week. It is never reset automatically.":
    "No automatic World advance or reset. Only your explicit Advance Week action moves the clock."));
   if(!data)return;
 
