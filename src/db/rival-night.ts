@@ -25,7 +25,7 @@ export interface RivalForfeit{challengeId:string;kind:Forfeit;winner:string;lose
 export const forfeitDueSql=(world:string,promotion:string)=>`EXISTS(SELECT FROM ppw_ratings_challenges c
  WHERE c.world_id=${world}.world_id AND c.status='SETTLED' AND c.forfeit IS NOT NULL
   AND c.challenger_average<>c.opponent_average AND ${promotion} IN (c.challenger_id,c.opponent_id)
-  AND c.closed_week BETWEEN (${world}.year-1)*52+${world}.week-1-${BANNER_WEEKS+1} AND (${world}.year-1)*52+${world}.week-2
+  AND c.closed_week BETWEEN (${world}.year-1)*52+${world}.week-1-${BANNER_WEEKS} AND (${world}.year-1)*52+${world}.week-2
   AND (${world}.phase<>'UPDATING' OR c.closed_week<(${world}.year-1)*52+${world}.week-2))`;
 export interface RivalNightView{
  worldRevision:number;canCall:boolean;
@@ -102,7 +102,7 @@ export async function readRivalNight(pool:TransactionPool,scope:Scope):Promise<R
     WHERE c.world_id=$1 AND c.status='SETTLED' AND c.forfeit IS NOT NULL
      AND c.challenger_average<>c.opponent_average AND (c.challenger_id=$2 OR c.opponent_id=$2)
      AND c.closed_week<w.week_index AND (w.phase<>'UPDATING' OR c.closed_week<w.week_index-1)
-     AND c.closed_week>=w.week_index-$4-1
+     AND c.closed_week>=w.week_index-$4
     ORDER BY c.closed_week DESC,c.challenge_id LIMIT 4
    ), last_shows AS (
     SELECT show.show_id AS "showId",coalesce(nullif(btrim(d.show_name),''),'Last week''s show') AS "showName",p.name AS "promotionName",
@@ -163,7 +163,7 @@ export async function readRivalNight(pool:TransactionPool,scope:Scope):Promise<R
     return {challengeId:item.id,kind:item.kind,winner:challengerWon?item.challenger:item.opponent,
      loser:challengerWon?item.opponent:item.challenger,
      youWon:(challengerWon?item.challengerId:item.opponentId)===scope.promotionId,
-     weeksLeft:Math.max(1,item.closedWeek+BANNER_WEEKS+2-row.index),name:item.name};
+     weeksLeft:Math.max(1,item.closedWeek+BANNER_WEEKS+1-row.index),name:item.name};
    })};
  });
 }
@@ -231,7 +231,7 @@ export async function nameForfeitShow(pool:TransactionPool,scope:Scope,input:{
     FROM ppw_ratings_challenges WHERE world_id=$1 AND challenge_id=$2 AND status='SETTLED' AND forfeit='NAME_SHOW'
      AND forfeit_name IS NULL AND challenger_average<>opponent_average
      AND CASE WHEN challenger_average>opponent_average THEN challenger_id ELSE opponent_id END=$3
-     AND closed_week<$4::integer AND closed_week>=$4::integer-$5::integer-1 FOR UPDATE`,
+     AND closed_week<$4::integer AND closed_week>=$4::integer-$5::integer FOR UPDATE`,
     [scope.worldId,input.challengeId,scope.promotionId,me.index,BANNER_WEEKS]);
    if(!claim)throw Error("This forfeit has already been claimed or has run out");
    const [show]=await tx.query<{id:string;year:number;week:number}>(`
