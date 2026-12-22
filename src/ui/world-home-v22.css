@@ -187,7 +187,7 @@ html[data-ppw-screen="home"] body:has(.v22-home) #game{max-width:none;margin:0;p
 #game .ppw-home[data-office].v22-home .hero:after{width:auto;height:auto;border-radius:0;clip-path:none;transform:none}
 #game .ppw-home[data-office].v22-home .hero .primary{margin-top:10px}
 #game .ppw-home[data-office].v22-home .hero .ppw-home-countdown{margin-top:2px}
-#game .ppw-home[data-office].v22-home .v22-ratings-panel.ppw-home-competition{display:block;grid-column:auto;align-self:stretch;isolation:auto;margin:0;padding:0;background:none;border:0;border-radius:0;box-shadow:none}
+#game .ppw-home[data-office].v22-home .v22-ratings-panel.ppw-home-competition{display:flex;flex-direction:column;grid-column:auto;align-self:stretch;isolation:auto;margin:0;padding:0;background:none;border:0;border-radius:0;box-shadow:none}
 #game .ppw-home[data-office].v22-home .v22-ratings-panel>.panel{display:flex;flex-direction:column;align-items:stretch;justify-content:center;text-align:left}
 #game .ppw-home[data-office].v22-home .v22-rating-context{display:grid;gap:3px;margin-top:6px;color:var(--muted);font-size:10px;line-height:1.3;text-align:left;overflow-wrap:anywhere}
 #game .ppw-home[data-office].v22-home .prestige .crest{width:24px;flex-basis:24px;height:40px}
