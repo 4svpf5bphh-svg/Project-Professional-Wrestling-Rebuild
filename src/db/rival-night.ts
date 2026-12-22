@@ -1,5 +1,5 @@
-import {announcedMainEvent,BANNER_WEEKS,CROWD_SIGNS,forfeitShowName,isCrowdSign,settleMainEventCall,
- type CallOutcome,type CrowdSign,type Forfeit} from "../domain/rival-night.js";
+import {announcedMainEvent,BANNER_WEEKS,crowdSignWords,forfeitShowName,isSignDesign,settleMainEventCall,
+ type CallOutcome,type Forfeit,type RaisedSign} from "../domain/rival-night.js";
 import {withSqlClient} from "./postgres.js";
 import {publishedRivalResultSql,publishedShowSql} from "./published-show-sql.js";
 import type {TransactionPool} from "./transaction.js";
@@ -27,13 +27,14 @@ export const forfeitDueSql=(world:string,promotion:string)=>`EXISTS(SELECT FROM 
   AND c.challenger_average<>c.opponent_average AND ${promotion} IN (c.challenger_id,c.opponent_id)
   AND c.closed_week BETWEEN (${world}.year-1)*52+${world}.week-1-${BANNER_WEEKS} AND (${world}.year-1)*52+${world}.week-2
   AND (${world}.phase<>'UPDATING' OR c.closed_week<(${world}.year-1)*52+${world}.week-2))`;
+const signJson="jsonb_build_object('words',raised.sign,'design',raised.design)";
 export interface RivalNightView{
  worldRevision:number;canCall:boolean;
  mainEvents:RivalMainEvent[];records:RivalCallRecord[];forfeits:RivalForfeit[];
  /** Last week's shows by other players, and the sign you held up at each. */
- lastShows:{showId:string;showName:string;promotionName:string;sign:CrowdSign|null}[];
+ lastShows:{showId:string;showName:string;promotionName:string;sign:RaisedSign|null}[];
  /** Signs other players held up at your shows last week. */
- signs:{promotionName:string;showName:string;sign:CrowdSign}[];
+ signs:{promotionName:string;showName:string;sign:RaisedSign}[];
 }
 const slotsSql=(show:string)=>`(SELECT coalesce(jsonb_agg(jsonb_build_object(
  'slotId',s.slot_id,'position',s.position,'payload',s.payload)),'[]'::jsonb)
@@ -106,7 +107,7 @@ export async function readRivalNight(pool:TransactionPool,scope:Scope):Promise<R
     ORDER BY c.closed_week DESC,c.challenge_id LIMIT 4
    ), last_shows AS (
     SELECT show.show_id AS "showId",coalesce(nullif(btrim(d.show_name),''),'Last week''s show') AS "showName",p.name AS "promotionName",
-     (SELECT raised.sign FROM ppw_crowd_signs raised WHERE (raised.world_id,raised.show_id,raised.promotion_id)=(show.world_id,show.show_id,$2)) AS sign
+     (SELECT ${signJson} FROM ppw_crowd_signs raised WHERE (raised.world_id,raised.show_id,raised.promotion_id)=(show.world_id,show.show_id,$2)) AS sign
     FROM ppw_completed_shows show JOIN me w ON w.world_id=show.world_id
     JOIN ppw_booking_drafts d ON (d.world_id,d.draft_id)=(show.world_id,show.show_id)
     JOIN ppw_promotions p ON (p.world_id,p.promotion_id)=(show.world_id,show.promotion_id)
@@ -114,7 +115,7 @@ export async function readRivalNight(pool:TransactionPool,scope:Scope):Promise<R
     WHERE show.world_id=$1 AND show.promotion_id<>$2 AND (show.year-1)*52+show.week-1=w.week_index-1
      AND ${publishedShowSql("show","w")} AND ${publishedRivalResultSql("show")} ORDER BY p.name,show.show_id LIMIT 8
    ), signs AS (
-    SELECT holder.name AS "promotionName",coalesce(nullif(btrim(d.show_name),''),'your show') AS "showName",raised.sign
+    SELECT holder.name AS "promotionName",coalesce(nullif(btrim(d.show_name),''),'your show') AS "showName",${signJson} AS sign
     FROM ppw_crowd_signs raised JOIN me w ON w.world_id=raised.world_id
     JOIN ppw_completed_shows show ON (show.world_id,show.show_id)=(raised.world_id,raised.show_id) AND show.promotion_id=$2
     JOIN ppw_booking_drafts d ON (d.world_id,d.draft_id)=(show.world_id,show.show_id)
@@ -196,24 +197,24 @@ export async function callMainEvent(pool:TransactionPool,scope:Scope,input:{
 
 /** A sign goes up after the show, at another player's published event. */
 export async function raiseCrowdSign(pool:TransactionPool,scope:Scope,input:{
- requestId:string;expectedRevision:number;showId:string;sign:unknown}){
- const {sign}=input;
- if(!isCrowdSign(sign)||!text(input.showId))throw Error("Choose a sign");
+ requestId:string;expectedRevision:number;showId:string;sign:unknown;design:unknown}){
+ const words=crowdSignWords(input.sign),design=input.design??"CARD";
+ if(!words||!isSignDesign(design)||!text(input.showId))throw Error("A sign needs 2 to 40 characters and no links");
  return applyWorldCommand(pool,{...scope,requestId:input.requestId,expectedRevision:input.expectedRevision,
   requiresOpenWeek:true,commandType:"RAISE_CROWD_SIGN",
   execute:async tx=>{
    await owner(tx,scope);
    const [raised]=await tx.query<{sign:string}>(`
-    INSERT INTO ppw_crowd_signs(world_id,show_id,promotion_id,player_id,sign)
-    SELECT show.world_id,show.show_id,$2,$3,$5 FROM ppw_completed_shows show JOIN ppw_worlds w USING(world_id)
+    INSERT INTO ppw_crowd_signs(world_id,show_id,promotion_id,player_id,sign,design)
+    SELECT show.world_id,show.show_id,$2,$3,$5,$6 FROM ppw_completed_shows show JOIN ppw_worlds w USING(world_id)
     WHERE show.world_id=$1 AND show.show_id=$4 AND show.promotion_id<>$2
      AND ${publishedShowSql("show","w")} AND ${publishedRivalResultSql("show")}
      AND EXISTS(SELECT FROM ppw_promotion_controls rival WHERE (rival.world_id,rival.promotion_id)=
       (show.world_id,show.promotion_id) AND rival.active AND rival.player_id<>$3)
-    ON CONFLICT(world_id,show_id,promotion_id) DO UPDATE SET sign=excluded.sign,raised_at=clock_timestamp()
-    RETURNING sign`,[scope.worldId,scope.promotionId,scope.playerId,input.showId,sign]);
+    ON CONFLICT(world_id,show_id,promotion_id) DO UPDATE SET sign=excluded.sign,design=excluded.design,raised_at=clock_timestamp()
+    RETURNING sign`,[scope.worldId,scope.promotionId,scope.playerId,input.showId,words,design]);
    if(!raised)throw Error("Signs can only go up at another player's show");
-   return {sign,label:CROWD_SIGNS[sign]};
+   return {words,design};
   }});
 }
 

@@ -33,6 +33,7 @@ CREATE TABLE IF NOT EXISTS ppw_crowd_signs (
  FOREIGN KEY(world_id,promotion_id) REFERENCES ppw_promotions(world_id,promotion_id) ON DELETE CASCADE,
  FOREIGN KEY(world_id,show_id) REFERENCES ppw_booking_drafts(world_id,draft_id) ON DELETE CASCADE
 );
+ALTER TABLE ppw_crowd_signs ADD COLUMN IF NOT EXISTS design text NOT NULL DEFAULT 'CARD' CHECK(length(design) BETWEEN 1 AND 20);
 ALTER TABLE ppw_ratings_challenges ADD COLUMN IF NOT EXISTS forfeit text;
 ALTER TABLE ppw_ratings_challenges ADD COLUMN IF NOT EXISTS forfeit_show_id text;
 ALTER TABLE ppw_ratings_challenges ADD COLUMN IF NOT EXISTS forfeit_name text;

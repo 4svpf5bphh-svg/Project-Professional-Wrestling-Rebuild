@@ -1,17 +1,14 @@
-/** Signs the crowd can hold up at a rival's show. A fixed list, so nothing
- * needs moderating and every sign reads well. */
-export const CROWD_SIGNS={
- AWESOME:"THIS IS AWESOME",
- STOLE:"YOU STOLE THE SHOW",
- HOLY:"HOLY SHIP",
- BETTER:"MY SHOW WAS BETTER",
- BORING:"I PAID FOR THIS?",
- BOOKER:"FIRE THE BOOKER",
- REMATCH:"RUN IT BACK",
- SCARED:"SEE YOU NEXT WEEK",
-} as const;
-export type CrowdSign=keyof typeof CROWD_SIGNS;
-export const isCrowdSign=(value:unknown):value is CrowdSign=>typeof value==="string"&&Object.hasOwn(CROWD_SIGNS,value);
+import {promoterOwnWords} from "./own-words.js";
+
+/** Ideas for a sign at a rival's show. A player can use one or write their own. */
+export const CROWD_SIGN_IDEAS=["THIS IS AWESOME","YOU STOLE THE SHOW","HOLY SHIP","MY SHOW WAS BETTER",
+ "I PAID FOR THIS?","FIRE THE BOOKER","RUN IT BACK","SEE YOU NEXT WEEK"] as const;
+export const SIGN_LIMIT=40;
+export const crowdSignWords=(value:unknown)=>promoterOwnWords(value,SIGN_LIMIT);
+export const SIGN_DESIGNS={CARD:"Marker pen",GOLD:"Gold glitter",NEON:"Neon",FLAMES:"Flames",COMIC:"Comic book",CHALK:"Chalkboard"} as const;
+export type SignDesign=keyof typeof SIGN_DESIGNS;
+export interface RaisedSign{words:string;design:SignDesign}
+export const isSignDesign=(value:unknown):value is SignDesign=>typeof value==="string"&&Object.hasOwn(SIGN_DESIGNS,value);
 
 export type MainEventSide={people:readonly string[];label:string};
 type Slot={slotId:string;position:number;payload:unknown};

@@ -150,7 +150,7 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
  if(["callMainEvent","raiseCrowdSign","nameForfeitShow"].includes(method)){
   const command={requestId:id("requestId"),expectedRevision:Number(p.expectedRevision)};
   if(method==="callMainEvent")return callMainEvent(context.pool,partnerScope,{...command,showId:id("targetShowId"),picked:p.picked});
-  if(method==="raiseCrowdSign")return raiseCrowdSign(context.pool,partnerScope,{...command,showId:id("targetShowId"),sign:p.sign});
+  if(method==="raiseCrowdSign")return raiseCrowdSign(context.pool,partnerScope,{...command,showId:id("targetShowId"),sign:p.sign,design:p.design});
   return nameForfeitShow(context.pool,partnerScope,{...command,challengeId:id("challengeId"),name:p.name});
  }
  if(method==="ratingsChallenges")return readRatingsChallenges(context.pool,partnerScope);
