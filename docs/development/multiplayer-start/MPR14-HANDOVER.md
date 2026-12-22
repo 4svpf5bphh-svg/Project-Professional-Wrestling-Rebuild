@@ -11,6 +11,8 @@ Living handover for [MPR14 — Top-tier rivalry system](MPR14-RIVALRY-SYSTEM.md)
 
 ## Next step
 
+**Released 21 Dec 2026 19:49 UTC** with MPR13.3 via PR #218 (`main` `ad2ceba7`, Vercel `dpl_EEjomSv2Xv8wgm7G663vBygwByhM`, migrations 0264-0271 applied to production, rollback `dpl_AQUAKDS4Ug5dv1upe2GDfJAUrNQn`). Next work starts from `main`; gather owner and beta feedback before changing rivalry tuning. The notes below are the pre-release history.
+
 Confirm Verify rebuild and hosted WebKit on the review-fix commit before approval. In review, check the linked match and angle coverage around the reveal, the first credit at the reveal, and World Lock clearance for a stale card after a Loser Leaves Town loss. The [owner playtest](mpr14/OWNER-PLAYTEST.md) includes the signed Booking Room journeys.
 
 ## Done
