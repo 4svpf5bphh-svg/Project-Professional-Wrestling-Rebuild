@@ -28,14 +28,19 @@ const business={name:"Northstar",tier:"LOCAL",year:1,week:16,phase:"OPEN",homeMa
  weeklyMediaIncome:0,weeklySponsorIncome:0,weeklyFixedOverhead:8000,weeklyGuarantees:0,weeklyStaffPayroll:0,recurringMargin:0,lastWeeklyNet:0,
  runwayWeeks:3,financialDistress:"HEALTHY",shows:[],rollingFourWeeks:{income:0,spending:0,net:0,byCategory:[]},recentTransactions:[],territories:[]};
 async function host(page:Page,first=war()){
- const calls:Record<string,unknown>[]=[];let current=first;
+ const calls:Record<string,unknown>[]=[];let current=first,revision=7;
+ // Home reads who is away with everything else it shows.
+ const home=()=>({...overview,world:{...overview.world,revision},
+  ...(current.trip?{roadTrip:{name:(current.trip as {name:string}).name,place:"Valley Territory"}}:{})});
+ await page.route("**/api/session?view=revision",r=>r.fulfill({json:{worldId:"world",playerId:"owner",promotionId:"mine",revision,year:1,week:16}}));
  page.on("pageerror",error=>{throw error;});
  await page.route("**/api/session",r=>r.fulfill({json:{worldId:"world",playerId:"owner",csrfToken:"opaque",overview,availablePromotions:[]}}));
  await page.route("**/api/card",r=>{
   const body=r.request().postDataJSON() as Record<string,string>;calls.push(body);
+  if(body.method==="planRoadTrip")revision++;
   if(body.method==="planRoadTrip")current={...current,trip:body.personId?{marketId:body.marketId,personId:body.personId,name:"Wrestler "+body.personId.slice(1)}:null} as never;
-  return r.fulfill({json:body.method==="territoryWar"?current:body.method==="business"?business:body.method==="overview"?overview:
-   ["planRoadTrip","chooseWarStipulation"].includes(body.method)?{status:"APPLIED",revision:8,result:{}}:{}});
+  return r.fulfill({json:body.method==="territoryWar"?current:body.method==="business"?business:body.method==="overview"?home():
+   ["planRoadTrip","chooseWarStipulation"].includes(body.method)?{status:"APPLIED",revision,result:{}}:{}});
  });
  return calls;
 }
@@ -61,9 +66,18 @@ for(const width of [320,390,430])test("a promoter reads the map and sends someon
  expect(calls.find(call=>call.method==="planRoadTrip")).toMatchObject({marketId:"m16",personId:"p2",expectedRevision:7});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
  await page.screenshot({path:info.outputPath("sent.png"),fullPage:true});
+ // Home says who is away, and changes back when the trip is called off.
+ const road=page.locator(".ppw-road-week");
+ await page.evaluate(()=>{location.hash="#/home";});
+ await expect(road).toContainText("Wrestler 2 is on the road");
+ await expect(road).toContainText("Valley Territory");
+ await road.scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath("home.png")});
+ await road.getByRole("button",{name:"See or change the trip"}).click();
  await region.getByRole("button",{name:"Call off the trip"}).click();
  await expect(region).toContainText("Wrestler 2 can be booked again");
  await expect(region).toContainText("whoever travels misses it");
+ await page.evaluate(()=>{location.hash="#/home";});
+ await expect(road.getByRole("button",{name:"Send someone on the road"})).toBeVisible();
 });
 test("a week between trips explains itself and the map works from the keyboard",async({page})=>{
  await host(page,war({roadWeek:false,candidates:[],lastSeason:null,stories:[]}));

@@ -14,7 +14,7 @@ const button=(label:string,action:()=>void,secondary=false)=>{
  node.type="button";node.onclick=action;return node;
 };
 
-const IDLE="First up, before the cameras roll";
+const IDLE="Book one to open the night, before the cameras roll";
 
 /** One optional match before the broadcast. Nothing loads until it is opened. */
 export function createDarkMatchPanel(port:DarkMatchPort,onSaved:(revision:number)=>void):HTMLElement{
@@ -41,7 +41,7 @@ export function createDarkMatchPanel(port:DarkMatchPort,onSaved:(revision:number
  };
  const select=(label:string,people:readonly DarkMatchPerson[],value:string,change:(id:string)=>void)=>{
   const node=document.createElement("select");
-  const blank=document.createElement("option");blank.value="";blank.textContent=people.length?"Choose a wrestler":"Nobody is free this week";
+  const blank=document.createElement("option");blank.value="";blank.textContent=people.length?"Choose a wrestler":"Nobody is free that week";
   node.append(blank);
   for(const person of people){
    const option=document.createElement("option");option.value=person.personId;option.textContent=person.name;node.append(option);
@@ -73,6 +73,7 @@ export function createDarkMatchPanel(port:DarkMatchPort,onSaved:(revision:number
    const winnerName=plan.winnerId===plan.featured.personId?plan.featured.name:plan.opponent.name;
    body.append(el("p","ppw-dark-plan",el("strong","",plan.featured.name+" vs "+plan.opponent.name),
     el("span","",(plan.kind==="TRYOUT"?"Tryout":"Ring return")+" · "+winnerName+" to win"+(plan.rightHand?" · "+(view.rightHand??"Your Right Hand")+"'s pick":""))));
+   if(plan.needed)body.append(el("p","ppw-dark-error",plan.needed+" is on your card now, so this won't go ahead. Change it or take them off the card."));
    if(view.canAct){
     const actions=el("div","ppw-dark-actions",button("Change it",()=>{
      editing=true;notice="";kind=plan.kind;featuredId=plan.featured.personId;opponentId=plan.opponent.personId;
@@ -83,7 +84,7 @@ export function createDarkMatchPanel(port:DarkMatchPort,onSaved:(revision:number
    }
    return;
   }
-  if(!view.canAct){body.append(el("p","ppw-dark-muted","You can add a dark match in the week of the show, until World Lock."));return;}
+  if(!view.canAct){body.append(el("p","ppw-dark-muted","This show is closed, so its dark match can't be changed."));return;}
   if(view.rightHand&&!plan){
    const name=view.rightHand,pick=button("Let "+name+" pick",()=>void save("PICK",()=>name+" has booked it. Change it if you'd rather."),true);
    pick.disabled=busy;

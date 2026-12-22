@@ -13,10 +13,12 @@ export interface DarkMatchView{
  worldRevision:number;canAct:boolean;
  /** Whoever sits at your side, if you have chosen. They pick one if you don't. */
  rightHand:string|null;
- plan:{kind:DarkMatchKind;featured:DarkMatchPerson;opponent:DarkMatchPerson;winnerId:string;rightHand:boolean}|null;
+ plan:{kind:DarkMatchKind;featured:DarkMatchPerson;opponent:DarkMatchPerson;winnerId:string;rightHand:boolean;
+  /** Someone in it who has since been put on the card, so it would be called off. */
+  needed?:string|null}|null;
  /** How your last one went. Only you ever read it. */
  last:DarkMatchResult|null;
- /** Your own wrestlers with nothing on this week's cards. */
+ /** Your own wrestlers with nothing on your cards that week. */
  roster:DarkMatchPerson[];
  /** Wrestlers nobody has signed. */
  unsigned:DarkMatchPerson[];
@@ -24,18 +26,20 @@ export interface DarkMatchView{
 const resultJson=`jsonb_build_object('kind',dark.kind,'status',dark.status,'featured',f.name,'opponent',o.name,'crowd',dark.crowd,'report',dark.report,'rightHand',dark.right_hand)`;
 const resultFrom=`ppw_dark_matches dark JOIN ppw_people f ON (f.world_id,f.person_id)=(dark.world_id,dark.featured_id)
  JOIN ppw_people o ON (o.world_id,o.person_id)=(dark.world_id,dark.opponent_id)`;
-const index="((w.year-1)*52+w.week-1)";
-/** Your show, this week, still open for changes. */
+const now="((w.year-1)*52+w.week-1)";
+/** The show's own week. Many cards are built a week or more ahead, so everyone's availability is checked for then. */
+const index="((d.year-1)*52+d.week-1)";
+/** Your show, however far ahead it is on the calendar. */
 const showSql=`FROM ppw_worlds w
  JOIN ppw_promotion_controls c ON c.world_id=w.world_id AND c.promotion_id=$2 AND c.player_id=$3 AND c.active
  JOIN ppw_memberships m ON (m.world_id,m.player_id)=(c.world_id,c.player_id) AND m.status='ACTIVE'
  JOIN ppw_booking_drafts d ON d.world_id=w.world_id AND d.draft_id=$4 AND d.promotion_id=c.promotion_id
  WHERE w.world_id=$1`;
-const thisWeekSql="(w.preparation_week IS NULL AND (d.year,d.week)=(w.year,w.week) AND d.status IN ('DRAFT','SUBMITTED'))";
+const openSql="(w.preparation_week IS NULL AND (d.year,d.week)>=(w.year,w.week) AND d.status IN ('DRAFT','SUBMITTED'))";
 /** Already on one of this promotion's cards for the week, in any part. */
 const bookedSql=(person:string)=>`EXISTS(SELECT FROM ppw_booking_drafts card
  JOIN ppw_card_slots slot ON (slot.world_id,slot.draft_id)=(card.world_id,card.draft_id)
- WHERE card.world_id=${person}.world_id AND card.promotion_id=$2 AND (card.year,card.week)=(w.year,w.week)
+ WHERE card.world_id=${person}.world_id AND card.promotion_id=$2 AND (card.year,card.week)=(d.year,d.week)
   AND card.status IN ('DRAFT','SUBMITTED') AND position(to_jsonb(${person}.person_id)::text IN slot.payload::text)>0)`;
 const otherDarkSql=(person:string,week:string)=>`EXISTS(SELECT FROM ppw_dark_matches dark WHERE dark.world_id=${person}.world_id
  AND dark.week_index=${week} AND dark.status='PLANNED' AND dark.show_id<>d.draft_id AND ${person}.person_id IN (dark.featured_id,dark.opponent_id))`;
@@ -69,11 +73,12 @@ const shortlistSql=(busy:string,promotion?:string,week=index)=>["x.mine","NOT x.
 export async function readDarkMatch(pool:TransactionPool,scope:Scope&{showId:string;search:string}):Promise<DarkMatchView>{
  return withSqlClient(pool,async tx=>{
   const [row]=await tx.query<{revision:number;open:boolean;right_hand:string|null;plan:DarkMatchView["plan"];last:DarkMatchView["last"];roster:DarkMatchPerson[];unsigned:DarkMatchPerson[]}>(`
-   SELECT w.revision::float8 AS revision,(w.phase='OPEN' AND w.next_lock_at>clock_timestamp() AND ${thisWeekSql}) AS open,
+   SELECT w.revision::float8 AS revision,(w.phase='OPEN' AND w.next_lock_at>clock_timestamp() AND ${openSql}) AS open,
     (SELECT initcap(character) FROM ppw_right_hand_preferences r WHERE (r.world_id,r.promotion_id,r.player_id)=(w.world_id,$2,$3)) AS right_hand,
     (SELECT ${resultJson} FROM ${resultFrom} WHERE dark.world_id=w.world_id AND dark.promotion_id=$2 AND dark.status<>'PLANNED'
-     AND dark.week_index<${index} ORDER BY dark.week_index DESC,dark.show_id LIMIT 1) AS last,
-    (SELECT jsonb_build_object('kind',dark.kind,'featured',${personJson("f")},'opponent',${personJson("o")},'winnerId',dark.winner_id,'rightHand',dark.right_hand)
+     AND dark.week_index<${now} ORDER BY dark.week_index DESC,dark.show_id LIMIT 1) AS last,
+    (SELECT jsonb_build_object('kind',dark.kind,'featured',${personJson("f")},'opponent',${personJson("o")},'winnerId',dark.winner_id,'rightHand',dark.right_hand,
+      'needed',CASE WHEN ${bookedSql("f")} THEN f.name WHEN ${bookedSql("o")} THEN o.name END)
      FROM ppw_dark_matches dark JOIN ppw_people f ON (f.world_id,f.person_id)=(dark.world_id,dark.featured_id)
      JOIN ppw_people o ON (o.world_id,o.person_id)=(dark.world_id,dark.opponent_id)
      WHERE (dark.world_id,dark.show_id)=(w.world_id,d.draft_id)) AS plan,
@@ -112,23 +117,23 @@ export async function planDarkMatch(pool:TransactionPool,input:Command&{featured
    }
    if(pick){
     const [list]=await tx.query<{index:number;open:boolean;own:DarkMatchCandidate[];trial:DarkMatchCandidate[]}>(`
-     SELECT ${index} AS index,${thisWeekSql} AS open,${shortlistSql(bookedSql("x"))}
+     SELECT ${index} AS index,${openSql} AS open,${shortlistSql(bookedSql("x"))}
      ${showSql} AND EXISTS(SELECT FROM ppw_right_hand_preferences r WHERE (r.world_id,r.promotion_id,r.player_id)=(w.world_id,$2,$3))`,
      [input.worldId,input.promotionId,input.playerId,showId]);
     if(!list)throw Error("Dark match access denied");
-    if(!list.open)throw Error("Dark matches are booked in the week of the show");
+    if(!list.open)throw Error("That show is no longer open for changes");
     const chosen=pickDarkMatch(showId+":"+input.requestId,list.own,list.trial);
     if(!chosen)throw Error("Nobody suitable is free for a dark match this week");
     await store(tx,input.worldId,[{...chosen,showId,promotionId:input.promotionId,week:list.index,rightHand:true}]);
     return {planned:true};
    }
    const [row]=await tx.query<{index:number;open:boolean;people:{id:string;mine:boolean;division:string|null}[]}>(`
-    SELECT ${index} AS index,${thisWeekSql} AS open,
+    SELECT ${index} AS index,${openSql} AS open,
      (SELECT coalesce(jsonb_agg(jsonb_build_object('id',x.person_id,'mine',x.mine,'division',x.booking_division)),'[]')
       FROM (${choicesSql} AND p.person_id IN ($5,$6) AND NOT ${bookedSql("p")}) x) AS people
     ${showSql}`,[input.worldId,input.promotionId,input.playerId,showId,featuredId,opponentId]);
    if(!row)throw Error("Dark match access denied");
-   if(!row.open)throw Error("Dark matches are booked in the week of the show");
+   if(!row.open)throw Error("That show is no longer open for changes");
    const featured=row.people.find(p=>p.id===featuredId),opponent=row.people.find(p=>p.id===opponentId);
    if(!featured||!opponent?.mine)throw Error("Choose wrestlers who are free this week");
    if(featured.division&&opponent.division&&featured.division!==opponent.division)

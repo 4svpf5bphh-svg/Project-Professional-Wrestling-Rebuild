@@ -103,6 +103,16 @@ Branch `claude/project-thread-pccuyc-batch3`, stacked on batch 2.
 - Batch 3: tryouts are limited to unsigned, available lower-card and enhancement talent (`TRYOUT_DRAW_LIMIT`), checked on the server too.
 - Batch 3: contract talks are rows in blocks, inspired by the results design. Wording and decisions are unchanged.
 
+## Fixes from the live game (22 Dec, 14:56)
+
+Josh's reports after the release. Built on PR 223, no migration. Waiting for his word to release.
+
+- Dark match: it was only bookable in the show's own week, so Edit card looked locked when the next show was a week away. It now opens as soon as the show is on the calendar and closes when that week locks. Availability is checked for the show's week. If somebody in it is later put on the card, the panel says so.
+- On the road: the trip was saved but Home never changed. Home now names the traveller and the place (`roadTrip` on the existing overview read) and offers "See or change the trip".
+- Contracts: only the "Negotiate a new package" panel had the new look. `src/ui/deal-sheet.css` now covers the open contract, handing it to the Talent Manager, letting it end, extra dates, pending offers, decisions, and offers to new signings. When restyling, cover every screen that shows the same thing.
+
+Tested: typecheck, 1,873 unit tests, 98 Postgres tests from the affected files, and 559 Chromium tests. The 8 Phase 32 reveal recordings need ffmpeg and cannot run in the cloud container; they run in hosted CI.
+
 ## Release notes
 
 - Batch 2: apply `0272_rival_night.sql` and `0273_phone_notifications.sql` (both additive) before merging.
