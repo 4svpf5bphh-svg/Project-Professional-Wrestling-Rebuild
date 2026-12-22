@@ -92,6 +92,8 @@ export function mountRivalNight(root:HTMLElement,banner:HTMLElement,port:RivalNi
    root.append(claim);
   }else root.append(el("p","panel ppw-forfeit-note",forfeit.winner+" won the right to name one of your shows."));
  }
+ if(!root.childElementCount&&!banner.childElementCount)
+  root.append(el("p","panel ppw-forfeit-note","No main event to call yet. Look again once a rival confirms their show."));
  const calls=root.querySelectorAll(".ppw-rival-call");
  calls[calls.length-1]?.append(status);
 }

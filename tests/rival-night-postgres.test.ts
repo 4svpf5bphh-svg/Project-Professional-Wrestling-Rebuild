@@ -1,3 +1,4 @@
+import {forfeitDueSql} from "../src/db/rival-night.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {randomUUID} from "node:crypto";
@@ -118,8 +119,11 @@ test("rivals call announced main events, raise signs and pay forfeits without se
   await sql("UPDATE ppw_worlds SET week=10 WHERE world_id=$1");
   const flown=async()=>(await night("alpha")).forfeits.filter(item=>item.kind==="BANNER");
   assert.deepEqual((await flown()).map(item=>[item.winner,item.youWon,item.weeksLeft]),[["BRAVO",false,5]]);
+  // Home's own flag agrees with the full view, so it knows when to open it.
+  const due=async()=>(await sql(`SELECT ${forfeitDueSql("w","'alpha'")} AS due FROM ppw_worlds w WHERE w.world_id=$1`))[0]!.due;
+  assert.equal(await due(),true);
   await sql("UPDATE ppw_worlds SET week=15 WHERE world_id=$1");
-  assert.deepEqual(await flown(),[]);
+  assert.deepEqual(await flown(),[]);assert.equal(await due(),false);
   await withWorldTransaction(db.pool,tx=>settleRatingsChallenges(tx,worldId,30));
  }finally{
   await withWorldTransaction(db.pool,async tx=>{

@@ -88,6 +88,9 @@ test("Home shows the call, the record and the forfeit, and saves each once",asyn
   forfeits:[{challengeId:"c1",kind:"BANNER",winner:"Crown Pro",loser:"Northstar",youWon:false,weeksLeft:3,name:null},
    {challengeId:"c2",kind:"NAME_SHOW",winner:"Northstar",loser:"Crown Pro",youWon:true,weeksLeft:4,name:null}]},
   callMainEvent:{status:"APPLIED",revision:43,result:{}},nameForfeitShow:{status:"APPLIED",revision:44,result:{}}});
+ // A forfeit is outstanding, so Home shows it without a tap.
+ await page.route("**/api/session",r=>r.fulfill({json:{worldId:"world",playerId:"owner",csrfToken:"opaque",
+  overview:{...overview,forfeitDue:true},availablePromotions:[]}}));
  await page.goto("/#/home");
  const region=page.getByRole("region",{name:"Between promoters"});
  await expect(region).toContainText("You: 7 called right out of 11");
@@ -106,4 +109,17 @@ test("Home shows the call, the record and the forfeit, and saves each once",asyn
  for(const width of [320,390,430]){await page.setViewportSize({width,height:844});await fits(page);}
  await page.setViewportSize({width:390,height:844});
  await region.scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath("home.png"),fullPage:true});
+});
+
+test("without a forfeit, Home waits for a tap before it reads anything about the rival",async({page})=>{
+ await page.setViewportSize({width:320,height:844});
+ const calls=await host(page,{rivalNight:{worldRevision:42,canCall:true,mainEvents:[],records:[],forfeits:[]}});
+ await page.goto("/#/home");
+ const region=page.getByRole("region",{name:"Between promoters"});
+ const open=region.getByRole("button",{name:"Call their main event"});
+ await expect(open).toBeVisible();await fits(page);
+ expect(calls).toEqual([]);
+ await open.click();
+ await expect(region).toContainText("No main event to call yet");
+ expect(calls.map(call=>call.method)).toEqual(["rivalNight"]);
 });
