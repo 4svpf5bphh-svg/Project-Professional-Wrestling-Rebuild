@@ -147,8 +147,11 @@ update for good. Now, on both a manual advance and a deadline lock, for every ac
 - Two saved, unconfirmed cards that clash (same wrestler or venue): one runs as saved and the Right Hand rebooks the other.
 - The World still waits in three cases: a suspended or departed manager holds a promotion with an unfinished show; no promotion at all could run a show;
   or two confirmed cards use the same wrestler on the same day or past their weekly limit.
-- That last case is an open bug, also on main 30850d62: outside founding guest deals, confirming a card does not check the other player's confirmed cast,
-  and a confirmed card can't be sent dark, so the World stays in RESOLVING (`WRESTLER_DAY_CONFLICT` or `WRESTLER_WEEK_CAPACITY`). Not fixed here.
+- Two confirmed cards can no longer clash. Confirming a card checks every other confirmed card that week and refuses if a wrestler is already on one the same day,
+  or would pass their weekly limit. The first to confirm keeps the wrestler; the message never names the other card. World Lock and Right Hand cards don't run this check,
+  because they only ever fill the gaps around confirmed cards.
+- In preparation week Brick or Syble adds a "Heels and faces" briefing when one side is at least double the other, or a division has no heel or no face
+  (`src/domain/roster-balance.ts`). Tweeners and founding guests are left out. Starting rosters are unchanged.
 - `recordWeekContinuity` freezes cover for every active controller, so `ppw_promotion_controls.ai_head_booker` no longer decides anything at World Lock.
   Managing rivalries (`ai_head_booker_programmes`) stays opt-in. The column, the API field and `allow_unfinished_fallback` remain, so no migration is needed.
 - The "books missing shows" and "Emergency cover" switches are gone from the Staff desk. `staff-schedule-fallback.ts` was only reachable from its own test

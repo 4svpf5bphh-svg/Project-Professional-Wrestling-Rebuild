@@ -3,10 +3,12 @@ import test from "node:test";
 import {randomUUID} from "node:crypto";
 import {postgresPool} from "../src/db/postgres.js";
 import {withWorldTransaction} from "../src/db/transaction.js";
+import {saveShowCardMatches} from "../src/db/show-card-editor.js";
+import {markPreparedShowReady} from "../src/db/ready-prepared-show.js";
 import {advancePlaytestWeek} from "../src/db/manual-playtest-week.js";
 import {lockWorldWeek} from "../src/db/world-lock.js";
 import {driveWorldResolution} from "../src/db/world-resolution-pipeline.js";
-import {promotionId,rivalPromotionId,seedMilestone8World} from "./fixtures/milestone8-local-world.js";
+import {managerId,promotionId,rivalManagerId,rivalPromotionId,seedMilestone8World} from "./fixtures/milestone8-local-world.js";
 
 const url=process.env.PPW_NEON_TEST_URL;
 const savedMatch={matchType:"SINGLES",intent:"TECHNICAL",scriptedWinner:"samoa-joe",
@@ -56,6 +58,35 @@ test("missed show cover: two saved cards over one wrestler's weekly limit keep o
   assert.equal(shows.length,2);
   assert.equal(shows.filter(show=>show.saved&&show.matches===1).length,1,"One saved card runs untouched");
   assert.equal(shows.filter(show=>!show.saved&&show.matches>1).length,1,"The Right Hand rebooks the other");
+ }finally{await db.close();}
+});
+for(const clashOn of ["SAME_DAY","WEEKLY_LIMIT"] as const)test("the second player cannot confirm a wrestler who is already taken: "+clashOn,{
+ skip:!url?"Disposable PostgreSQL required":false,timeout:120_000,
+},async()=>{
+ const db=postgresPool(url!,3),worldId="confirmed-clash-"+randomUUID();
+ const q=<T extends Record<string,unknown>>(sql:string)=>withWorldTransaction(db.pool,tx=>tx.query<T>(sql,[worldId]));
+ try{
+  await seedMilestone8World(db.pool,worldId,{commercial:true,secondManager:true});
+  await q(clash);
+  if(clashOn==="SAME_DAY"){
+   await q("UPDATE ppw_commercial_deals SET airing_day=3 WHERE world_id=$1");
+   await q("UPDATE ppw_booking_drafts SET show_day=3 WHERE world_id=$1 AND draft_id='atlas-1'");
+  }else await q("UPDATE ppw_people SET weekly_service_capacity=1 WHERE world_id=$1 AND person_id='samoa-joe'");
+  const revision=async()=>Number((await q<{revision:string}>("SELECT revision FROM ppw_worlds WHERE world_id=$1"))[0]!.revision);
+  const mine={worldId,playerId:managerId,promotionId,showId:"tv-1"},rival={worldId,playerId:rivalManagerId,promotionId:rivalPromotionId,showId:"atlas-1"};
+  const save=async(who:typeof mine,payload:object)=>assert.equal((await saveShowCardMatches(db.pool,{...who,requestId:randomUUID(),
+   expectedRevision:await revision(),runningOrder:["owner-main"],matches:[{slotId:"owner-main",payload:payload as typeof savedMatch}]})).status,"APPLIED");
+  const confirm=async(who:typeof mine)=>(await markPreparedShowReady(db.pool,{...who,requestId:randomUUID(),
+   expectedRevision:await revision(),confirmReadyToRun:true})).status;
+  await save(mine,savedMatch);await save(rival,rivalCard);
+  assert.equal(await confirm(mine),"APPLIED");
+  await assert.rejects(confirm(rival),/already on another confirmed show that day or has reached their weekly limit/);
+  assert.equal((await q<{ready:boolean}>("SELECT lock_ready_fingerprint IS NOT NULL AS ready FROM ppw_booking_drafts WHERE world_id=$1 AND draft_id='atlas-1'"))[0]!.ready,false);
+  await save(rival,{...rivalCard,scriptedWinner:"talent-1-1",participants:[{personId:"talent-1-1",contractId:"deal-talent-1-1"},{personId:"talent-1-0",contractId:"deal-talent-1-0"}]});
+  assert.equal(await confirm(rival),"APPLIED","Swapping the wrestler clears it");
+  let status="";
+  for(let i=0;i<10&&status!=="PUBLISHED";i++)status=(await advancePlaytestWeek(db.pool,worldId,1,1,true)).status;
+  assert.equal(status,"PUBLISHED");
  }finally{await db.close();}
 });
 for(const item of cases)test("missed show cover: "+item.name+" never stops the World",{

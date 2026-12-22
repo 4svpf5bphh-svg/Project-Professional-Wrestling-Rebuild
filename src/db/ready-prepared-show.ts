@@ -10,6 +10,7 @@ import {snapshotPreparedShowDemand} from "./prepared-show-demand.js";
 import {creativeReviewsInTransaction,creativeApprovalRequired} from "./match-creative-consent.js";
 import {verifyFactionWarRosters} from "./faction-development.js";
 import {normalizeBookableMatch} from "../domain/bookable-match.js";
+import {appearancesFromSlots} from "../domain/card-participants.js";
 
 export interface MarkPreparedShowInput {
   worldId:string;playerId:string;requestId:string;expectedRevision:number;
@@ -26,8 +27,37 @@ export async function markPreparedShowReady(pool:TransactionPool,input:MarkPrepa
     worldId:input.worldId,playerId:input.playerId,
     requestId:input.requestId,expectedRevision:input.expectedRevision,
     commandType:"MARK_PREPARED_SHOW_READY",requiresOpenWeek:true,
-    execute:tx=>checkAndPrepareShow(tx,input),
+    execute:async tx=>{
+      const ready=await checkAndPrepareShow(tx,input);
+      await assertCastFreeOfConfirmedShows(tx,input);
+      return ready;
+    },
   });
+}
+
+/** The first confirmed card keeps a shared wrestler. Two confirmed cards that
+ * need them on one day, or past their weekly limit, would stop World Lock and
+ * neither may be replaced. World commands run one at a time, so the later
+ * confirmation always sees the earlier one. */
+async function assertCastFreeOfConfirmedShows(tx:import("./world-operations.js").SqlRows,input:Pick<MarkPreparedShowInput,"worldId"|"showId">){
+  const cards=await tx.query<{draft_id:string;show_day:number;payloads:unknown[]}>(`
+    SELECT d.draft_id,d.show_day,jsonb_agg(s.payload) AS payloads
+    FROM ppw_booking_drafts mine JOIN ppw_booking_drafts d ON (d.world_id,d.year,d.week)=(mine.world_id,mine.year,mine.week)
+    JOIN ppw_card_slots s ON (s.world_id,s.draft_id)=(d.world_id,d.draft_id)
+    WHERE mine.world_id=$1 AND mine.draft_id=$2 AND (d.draft_id=mine.draft_id OR d.status='SUBMITTED' OR
+     (d.status='DRAFT' AND d.lock_ready_fingerprint IS NOT NULL))
+    GROUP BY d.draft_id,d.show_day`,[input.worldId,input.showId]);
+  const cast=(card:{payloads:unknown[]})=>new Set(appearancesFromSlots(card.payloads).map(a=>a.personId));
+  const mine=cards.find(card=>card.draft_id===input.showId);
+  if(!mine||cards.length<2)return;
+  const others=cards.filter(card=>card!==mine).map(card=>({day:card.show_day,people:cast(card)}));
+  const shared=[...cast(mine)].map(personId=>({personId,shows:others.filter(show=>show.people.has(personId))})).filter(p=>p.shows.length);
+  if(!shared.length)return;
+  const limits=new Map((await tx.query<{person_id:string;capacity:number}>(
+    "SELECT person_id,coalesce(weekly_service_capacity,7) AS capacity FROM ppw_people WHERE world_id=$1 AND person_id=ANY($2::text[])",
+    [input.worldId,shared.map(p=>p.personId)])).map(row=>[row.person_id,row.capacity]));
+  if(shared.some(p=>p.shows.some(show=>show.day===mine.show_day)||p.shows.length+1>(limits.get(p.personId)??7)))
+    throw new Error("A wrestler is already on another confirmed show that day or has reached their weekly limit.");
 }
 
 /** Shared checks for an explicit confirmation or a locked Head Booker mandate. */

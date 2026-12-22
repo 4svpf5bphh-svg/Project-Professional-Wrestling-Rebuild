@@ -5,6 +5,7 @@ import {openingNight} from "./opening-night.js";
 import {foundingFavourMaximum} from "../domain/founding-favour.js";
 import {createWrestlerPortrait} from "./wrestler-portrait.js";
 import {foundingRightHandPanel,rightHandPanel} from "./right-hand.js";
+import {rosterBalanceAdvice} from "../domain/roster-balance.js";
 import {arenaPulseIcon as v22Icon} from "./arena-pulse-icons.js";
 import {confirmAction} from "./confirm-action.js";
 import {careerApproaches} from "../domain/career-project.js";
@@ -358,7 +359,9 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
    const hasCommercial=(kind:"BROADCAST"|"SPONSOR")=>office.commercialSigned?.includes(kind)||
     office.commercialPending?.includes(kind);
    const commercialAction=port.commercials??port.business;
+   const balance=office.rosterBalance&&rosterBalanceAdvice(office.rosterBalance,character);
    root.append(foundingRightHandPanel(character,[
+    ...(balance?[{title:"Heels and faces",label:"Open your roster",open:port.roster,advice:balance}]:[]),
     {title:"Finances",label:"Review finances",open:port.finances??port.business,
      advice:brick?"Boss, set aside "+v22Money(office.weeklyCost)+" for this week’s wages and overhead. Then work out what you can pay for another name.":
       "Darling, ring-fence "+v22Money(office.weeklyCost)+" for this week. Price any new deal across its whole term before you commit."},

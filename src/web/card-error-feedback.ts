@@ -3,12 +3,13 @@
  * contract values, private promotions, SQL diagnostics or server internals.
  */
 export type BookingErrorCode=
- "DEADLINE"|"SCHEDULE"|"VENUE"|"TALENT"|"MATCH"|"ANGLE"|"PROGRAMME"|"CONSENT"|"DIVISION"|"ORDER"|"TITLE"|"BUDGET"|"CONFIRMED"|"CAREER_ANNOUNCEMENT"|"MANAGER_MATCH"|"GUEST_SCHEDULE"|"GUEST_DATES"|"GUEST_CONTENT";
+ "DEADLINE"|"SCHEDULE"|"VENUE"|"TALENT"|"MATCH"|"ANGLE"|"PROGRAMME"|"CONSENT"|"DIVISION"|"ORDER"|"TITLE"|"BUDGET"|"CONFIRMED"|"CAREER_ANNOUNCEMENT"|"MANAGER_MATCH"|"GUEST_SCHEDULE"|"GUEST_DATES"|"GUEST_CONTENT"|"CAST_TAKEN";
 const messages:Readonly<Record<BookingErrorCode,string>>={
  DEADLINE:"The booking deadline has passed. Your show is now read-only.",
  GUEST_SCHEDULE:"A wrestler has a confirmed booking or needs a travel day. Choose another date or replace them in the card.",
  GUEST_DATES:"The guest agreement is unavailable or all its dates are used or reserved. Change the card or release a previously confirmed date.",
  GUEST_CONTENT:"Talent on loan can work non-title matches and promotional angles. After-bell attacks, turns, run-ins and tournament bouts need an invasion agreement. Change the segment or replace them.",
+ CAST_TAKEN:"A wrestler on this card is already on another confirmed show that day, or has reached their weekly limit. Swap them or move the show, then confirm.",
  SCHEDULE:"This show conflicts with its calendar or an existing booking. Refresh Planner and review the week.",
  VENUE:"That venue or market is unavailable for this show. Choose another location or day.",
  TALENT:"One of your selected wrestlers is unavailable, out of dates or not eligible. Review the roster and booking card.",
@@ -29,6 +30,7 @@ export function bookingErrorMessage(code:unknown):string|null{
   messages[code as BookingErrorCode]:null;
 }
 export function bookingErrorCode(message:string):BookingErrorCode|null{
+ if(/already on another confirmed show that day/.test(message))return "CAST_TAKEN";
  if(/has a confirmed booking or needs a travel day/.test(message))return "GUEST_SCHEDULE";
  if(/^(All available guest dates are used or reserved\.|The guest agreement or its dates are unavailable\.)/.test(message))return "GUEST_DATES";
  if(/^(Guest dates support non-title matches|The founding guest agreement covers live appearances only)/.test(message))return "GUEST_CONTENT";

@@ -1,3 +1,4 @@
+import type {RosterBalance} from "../domain/roster-balance.js";
 import {publishAiMediaPlays} from "./promoter-media-plays.js";
 import {canAcceptTerms,marketWeeklyValue,validateOfferTerms,type OfferTerms} from "../domain/contract-economics.js";
 import {premiumFavourTerms} from "../domain/founding-favour.js";
@@ -17,7 +18,7 @@ export type FoundingOffice={
  guests:(FoundingGuest&{popularity?:number;inRingQuality?:number})[];
  guestId:string|null;bonus:number;weeklyCost:number;pending:number;
  commercialPending?:("BROADCAST"|"SPONSOR")[];commercialSigned?:("BROADCAST"|"SPONSOR")[];
- pendingStaff?:number;
+ pendingStaff?:number;rosterBalance?:RosterBalance[];
 };
 export function callInFavour(pool:TransactionPool,input:{
  worldId:string;playerId:string;promotionId:string;personId:string;expectedRevision:number;requestId:string
