@@ -5,7 +5,10 @@ Owner-approved 21 December 2026 (22:59 to 23:01, Josh). Claude is the sole write
 
 ## Exact next step
 
-See "Status" below. Take the first unticked item in the lowest unfinished batch, on that batch's branch.
+All three batches are built and wait for Josh's review. Release in order (batch 1, 2, 3) only when he says so. Then: remove the
+retired results skins with the World reset, and swap in Codex's Territory War map if he approves it.
+
+Home, Settings and Business have tests that count their reads. New panels must load on a tap or arrive with an existing read.
 
 ## Rules for every batch
 
@@ -47,14 +50,22 @@ Branch `claude/project-thread-pccuyc-batch2`, stacked on batch 1.
 
 Branch `claude/project-thread-pccuyc-batch3`, stacked on batch 2.
 
-- [ ] Road weeks: send one headliner to one territory in a week off television. No money involved.
-- [ ] Territory War: 12-week season, ground gained, clash weeks count double, winner picks the supershow main event stipulation.
-- [ ] Contract talks as a Backstage conversation. The numbers stay the same.
-- [ ] Dark matches: untelevised, no TV time, no effect on TV rating or star averages.
+- [x] Road weeks: send one headliner to one territory in a week off television. No money involved. A trip raises how well known the
+      promotion is there by a small amount. `src/domain/territory-war.ts`, `src/db/territory-war.ts`.
+- [x] Territory War: 12-week season, ground gained, a clash in the same territory counts double for its winner, and the season's winner
+      picks the supershow main event stipulation. Drawn by `src/ui/territory-map.ts` (Business, Territories, "Territory War" tab). Codex's map
+      from the visual lab can replace that one file: it takes the same territories, sides and tap handler.
+- [x] Contract talks: the wrestler opens with what matters most to them, raises a broken or kept promise from the last 26 weeks, and
+      reacts to each approach or package. `src/domain/contract-talk.ts` is wording only. Offers and decisions are unchanged.
+- [x] Dark matches: one per show, booked under the card in the week of the show. An unsigned tryout, or a return for someone left off the
+      card. Own table, never a card slot, so running time, dates, fees, ratings, records and stars cannot see it. A tryout tells you what the
+      wrestler wants. A return gives a small morale lift after three weeks off the shows, once a month at most.
+      `src/domain/dark-match.ts`, `src/db/dark-match.ts`, `src/ui/dark-match.ts`.
 
 ## Release notes
 
 - Batch 2: apply `0272_rival_night.sql` and `0273_phone_notifications.sql` (both additive) before merging.
+- Batch 3: apply `0274_territory_war.sql` and `0275_dark_matches.sql` (both additive) before merging.
 - Batch 2, optional: notifications need `PPW_VAPID_PUBLIC_KEY`, `PPW_VAPID_PRIVATE_KEY` and `PPW_VAPID_SUBJECT` (an https or
   mailto address) in Vercel. Generate the pair with `npx web-push generate-vapid-keys`. Never commit them. Keep them the same
   between releases or every phone has to opt in again. On iPhone the game must be on the Home Screen.
@@ -68,3 +79,5 @@ Branch `claude/project-thread-pccuyc-batch3`, stacked on batch 2.
   Home, rivalries, statements and query budgets pass. New Chromium specs `mpr15-rivals-and-playback` and `mpr15-tryout-and-phone`
   pass at 320, 390 and 430 px. Encryption matches the RFC 8291 worked example. Not tested: a real phone receiving a notification,
   WebKit, the signed-host browser journeys.
+- Batch 2 follow-up: hosted CI caught an extra read on Home and in Settings. The notification key now arrives with the session, and the
+  rival view loads on a tap unless a forfeit is outstanding (`forfeitDue` on the overview).

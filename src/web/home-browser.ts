@@ -1,3 +1,4 @@
+import {rememberTerritoryWarVisit} from "../ui/territory-war-visit.js";
 import type {WrestlerDirectoryData} from "../ui/roster-market.js";
 import {mountWorldHome,type WorldHomePort} from "../ui/world-home.js";
 import "../ui/world-home.css";
@@ -86,7 +87,7 @@ export function mountWorldHomePage(root:HTMLElement,scope:CardSessionScope,
    call:(targetShowId,picked)=>rivalCommand(call,"callMainEvent",{targetShowId,picked}),
    nameShow:(challengeId,name)=>rivalCommand(call,"nameForfeitShow",{challengeId,name})},
   ratingsWar:()=>{window.location.hash=businessRatingsHash;},
-  territoryWar:()=>{window.location.hash=hostSectionHash("business-territories");},
+  territoryWar:()=>{rememberTerritoryWarVisit();window.location.hash=hostSectionHash("business-territories");},
   staff:go("staff"),
   industry:go("promotions"),
   news:go("news"),

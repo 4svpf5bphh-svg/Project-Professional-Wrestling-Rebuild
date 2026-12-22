@@ -1,3 +1,4 @@
+import {takeTerritoryWarVisit} from "./territory-war-visit.js";
 import type {TerritoryWarPort} from "./territory-war.js";
 import {arenaPreferences} from "./arena-preferences.js";
 import type {ArenaStyle} from "../domain/arena-style.js";
@@ -156,7 +157,8 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
  let financeTab:"cash"|"spending"|"investment"="cash";
  let activityTab:"transactions"|"merchandise"|"featured"="transactions";
  let standingTab:"standing"|"board"|"identity"="standing";
- let territoryTab:"markets"|"touring"="markets";
+ // A road week on Home opens straight on the map.
+ let territoryTab:"war"|"markets"|"touring"=port.territoryWar&&takeTerritoryWarVisit()?"war":"markets";
  let eventFilter:"all"|"TV"|"PPV"="all";
  let selectedEventId:string|undefined;
  let territoryFilter:"all"|"home"|"contested"="all";
@@ -2154,13 +2156,18 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
    renderPartnerDesk("BROADCAST");renderPartnerDesk("SPONSOR");
   }
   if(pane==="TERRITORIES"){
-   if(port.territoryWar){
-    const war=el("section","ppw-war"),territoryPort=port.territoryWar;war.setAttribute("aria-label","Territory War");root.append(war);
+   const war=el("section","ppw-war"),territoryPort=port.territoryWar;war.setAttribute("aria-label","Territory War");
+   let warOpened=false;
+   // The map is read when its tab opens, never with the rest of Business.
+   const openWar=()=>{
+    if(warOpened||!territoryPort)return;
+    warOpened=true;
     void import("./territory-war.js").then(({mountTerritoryWar})=>{if(war.isConnected)mountTerritoryWar(war,territoryPort);})
-     .catch(()=>war.remove());
-   }
-   const tabs=businessTabs("Territories",[["markets","Your markets"],["touring","Touring strategy"]],
-    territoryTab,value=>{territoryTab=value;});
+     .catch(()=>{warOpened=false;war.replaceChildren(el("p","ppw-business-muted","The map didn't load. Open this tab again."));});
+   };
+   const tabs=businessTabs<"war"|"markets"|"touring">("Territories",[...(territoryPort?[["war","Territory War"] as const]:[]),
+    ["markets","Your markets"],["touring","Touring strategy"]],territoryTab,value=>{territoryTab=value;if(value==="war")openWar();});
+   if(territoryPort)tabs.page("war").append(war);
    tabs.mount(root);
    const markets=tabs.page("markets");
    const touring=tabs.page("touring");

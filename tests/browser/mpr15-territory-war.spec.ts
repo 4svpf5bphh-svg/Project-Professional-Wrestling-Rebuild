@@ -65,6 +65,7 @@ for(const width of [320,390,430])test("a promoter reads the map and sends someon
 test("a show week explains itself and the map works from the keyboard",async({page})=>{
  await host(page,war({roadWeek:false,candidates:[],lastSeason:null,stories:[]}));
  await page.goto("/#/business-territories");
+ await page.getByRole("tab",{name:"Territory War"}).click();
  const region=page.getByRole("region",{name:"Territory War",exact:true});
  await expect(region).toContainText("You have a show to run this week");
  const river=region.getByRole("button",{name:/^River Market/});

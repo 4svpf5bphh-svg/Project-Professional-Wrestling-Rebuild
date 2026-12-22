@@ -1,3 +1,7 @@
+## MPR15 batch 3: road weeks, Territory War, contract talks and dark matches (22 December 2026)
+
+A week off television can send one wrestler to win a territory, scored over a 12-week Territory War whose winner sets the supershow main event rules. Renewals open as a conversation with unchanged numbers. One untelevised dark match can precede each show. Migrations 0274 and 0275, both additive. Checklist, release notes and test log: `docs/development/multiplayer-start/MPR15-CREATIVE-BATCHES.md`.
+
 ## MPR15 batch 2: results play out, rivals, notifications and tryouts (21 December 2026)
 
 Reports play a sentence at a time before the winner appears. Rivals can be watched unspoiled, their main event called, signs raised and forfeits paid. Promoters can write their own statement, turn on three phone notifications and book a practice match during Preparation. Migrations 0272 and 0273, both additive. Details and release steps in `multiplayer-start/MPR15-CREATIVE-BATCHES.md`.
