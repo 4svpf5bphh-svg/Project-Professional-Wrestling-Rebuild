@@ -33,7 +33,7 @@ export function unpackSignedCommitments(rows:readonly CompactSignedCommitment[]|
   remainingDates,startWeekIndex,expiresWeekIndex
  }));
 }
-const ROLES:Record<Role,number>={
+export const ROLES:Record<Role,number>={
   DEVELOPMENTAL:25,ENHANCEMENT_TALENT:31,LOWER_CARD:45,MID_CARD:62,
   UPPER_CARD:76,MAIN_EVENT:90,SPECIAL_ATTRACTION:88,
   REGULAR:45,FEATURED:62,MIDCARD:45,

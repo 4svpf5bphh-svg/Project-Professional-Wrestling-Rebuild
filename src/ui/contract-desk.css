@@ -296,3 +296,13 @@
 .ppw-contract-upcoming strong{color:#f2d392;font-size:15px}
 .ppw-contract-upcoming p{margin:0;color:#e4d6b6;font-size:13px;line-height:1.4}
 .ppw-contract-upcoming .ppw-contract-button{justify-self:start}
+
+.ppw-contract-talk{display:grid;gap:8px}
+.ppw-contract-talk-bubble{position:relative;margin:0;padding:11px 14px 12px;border:1px solid #4a6488;
+ border-radius:4px 16px 16px 16px;background:#22344d;color:#f4f8ff}
+.ppw-contract-talk-bubble cite{display:block;margin-bottom:3px;font-size:11px;font-style:normal;font-weight:800;
+ letter-spacing:.06em;color:#ffd98a}
+.ppw-contract-talk-bubble p{margin:0;font-size:15px;line-height:1.45;color:#f4f8ff}
+.ppw-contract-talk-bubble p+p{margin-top:6px}
+.ppw-contract-talk-want{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;margin:0;font-size:13px;color:#b9cae2}
+.ppw-contract-talk-want strong{color:#fff}
