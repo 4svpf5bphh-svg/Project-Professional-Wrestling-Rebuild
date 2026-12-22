@@ -127,15 +127,17 @@ test("two signed tiers book contrasting shows and reconcile their first two week
     expect(remote[0]?.reconciled).toBe(true);
     for(const target of [page,atlas]){
      await goto(target,"business-activity");
-     await expect(target.getByRole("heading",{name:"Merchandise",exact:true})).toBeVisible();
-     await expect(target.getByText("Net merchandise income",{exact:true})).toBeVisible();
+     // Merchandise has had its own tab since the Financial Activity redesign.
+     await target.getByRole("tab",{name:"Merchandise",exact:true}).click();
+     await expect(target.getByRole("heading",{name:"Merchandise performance",exact:true})).toBeVisible();
+     await expect(target.getByText("Net merchandise income · Last four weeks",{exact:true})).toBeVisible();
     }
     const evidence=process.env.PPW_M8_EVIDENCE;
     if(evidence){
      await mkdir(evidence,{recursive:true});
      for(const width of [320,390,430,1280]){
       await page.setViewportSize({width,height:width>=1000?900:844});
-      await page.getByRole("heading",{name:"Merchandise",exact:true}).scrollIntoViewIfNeeded();
+      await page.getByRole("heading",{name:"Merchandise performance",exact:true}).scrollIntoViewIfNeeded();
       expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
       await page.screenshot({path:join(evidence,"merchandise-finances-"+width+".png"),animations:"disabled"});
      }
