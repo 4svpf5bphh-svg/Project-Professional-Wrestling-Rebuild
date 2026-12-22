@@ -827,3 +827,7 @@ html body #game dialog.ppw-promoter-dialog .ppw-promoter-choice .ppw-choice-opti
 .ppw-promoter-own{display:grid;gap:6px;margin-block:12px;font-weight:700}
 .ppw-promoter-own textarea{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #58718a;border-radius:10px;background:#0a131e;color:#f3f7fb;font:500 16px/1.45 system-ui;resize:vertical}
 .ppw-promoter-own small{font-weight:500}
+/* The dialog scrolls as one page, so the ready-made lines aren't squeezed. */
+.ppw-choice-dialog.ppw-promoter-dialog{max-height:min(88dvh,760px)}
+.ppw-promoter-dialog .ppw-promoter-choice{overflow:auto;overscroll-behavior:contain;padding:2px}
+.ppw-promoter-dialog .ppw-choice-options{overflow:visible}
