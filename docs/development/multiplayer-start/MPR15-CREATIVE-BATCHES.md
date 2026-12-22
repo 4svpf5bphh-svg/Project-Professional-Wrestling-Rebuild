@@ -5,6 +5,8 @@ Owner-approved 21 December 2026 (22:59 to 23:01, Josh). Claude is the sole write
 
 ## Exact next step
 
+The newest live build is the 16:05 UTC one in "Fixes from the live game" below.
+
 **Released 22 December 2026, 13:05 UTC**, on Josh's word. PRs 220, 221 and 222 merged together as main `58b2359e`, Vercel
 `dpl_H8iqBDP3AUJTkq2FprrMMknVZZiP`, players' domain promoted by hand. Code rollback `dpl_EEjomSv2Xv8wgm7G663vBygwByhM`. Database backup
 `ppw-pre-mpr15-release-2026-12-22`. Migrations 0272 to 0276 are on production, so the next number is 0277. The three notification keys are set in
@@ -105,7 +107,8 @@ Branch `claude/project-thread-pccuyc-batch3`, stacked on batch 2.
 
 ## Fixes from the live game (22 Dec, 14:56)
 
-Josh's reports after the release. Built on PR 223, no migration. Waiting for his word to release.
+Josh's reports after the release. **Live since 22 December 2026, 16:05 UTC**, on his word: PR 223 merged as main `30850d62`, Vercel
+`dpl_CayENNdbjhZq4Vvn2zHeo71DUfYQ`, players' domain promoted by hand. Code rollback `dpl_H8iqBDP3AUJTkq2FprrMMknVZZiP`. No migration, so no new backup.
 
 - Dark match: it was only bookable in the show's own week, so Edit card looked locked when the next show was a week away. It now opens as soon as the show is on the calendar and closes when that week locks. Availability is checked for the show's week. If somebody in it is later put on the card, the panel says so.
 - On the road: the trip was saved but Home never changed. Home now names the traveller and the place (`roadTrip` on the existing overview read) and offers "See or change the trip".
