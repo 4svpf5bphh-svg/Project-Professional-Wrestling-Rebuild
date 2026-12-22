@@ -1,3 +1,7 @@
+## MPR15 fixes from the live game (22 December 2026)
+
+Three reports from Josh after the MPR15 release, no migration. A dark match can be booked as soon as its show is on the calendar, using the wrestlers' availability in the show's own week, and warns when somebody in it is later put on the card. Home names whoever is on the road and where, on the existing overview read. Every contract surface (Contract Desk cards, pending offers, decisions, and the Talent Market offer form) now shares one look in `src/ui/deal-sheet.css`: title plate, then rows. Numbers and rules are unchanged. Details in `multiplayer-start/MPR15-CREATIVE-BATCHES.md`.
+
 ## MPR15 weekly television and road weeks (22 December 2026)
 
 A network agreement a player signs as a national or global promotion now expects a show every week. Agreements already running are unchanged. Road weeks come every other week for everyone, so a promotion on weekly TV keeps its place in the Territory War. Whoever travels cannot be booked anywhere that week. Migration 0276, additive. Details in `multiplayer-start/MPR15-CREATIVE-BATCHES.md`.
@@ -2265,3 +2269,7 @@ Seven tweaks built across the three stacked draft PRs (220, 221, 222): scenes fo
 
 ## 2026-12-22 — MPR15 new Territory War map
 The owner supplied a printed touring map to replace the Codex board (PR 222). Artwork, outlines and painting only; the Territory War rules, data and migrations are unchanged. Not merged or deployed.
+
+
+## 2026-12-22 — MPR15 released
+Owner approved. PRs 220, 221 and 222 merged together as main 58b2359e after hosted checks passed on 14a826a. Migrations 0272 to 0276 applied first, in one transaction, after a database backup. Domain promoted by hand and checked: page 200, API 401 when signed out, no runtime errors. Not tested: a physical iPhone or a real phone notification.

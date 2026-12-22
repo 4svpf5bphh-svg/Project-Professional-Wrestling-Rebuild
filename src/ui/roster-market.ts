@@ -269,7 +269,9 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
    defaults:{...defaults,family:"EXCLUSIVE" as const,dates:defaults.weeks});
   choices.set(personId,draft);
   const editor=el("div","ppw-directory-offer");
-  editor.append(el("h3","","Make an offer"));
+  const plate=el("header","ppw-offer-plate");
+  plate.append(el("small","","Make an offer"),el("h3","",prospect?.name??"New signing"));
+  editor.append(plate);
   if(recovery||error){
    const notice=el("div","ppw-offer-notice",[error,recovery?.message].filter(Boolean).join(" "));
    notice.setAttribute("role","alert");notice.tabIndex=-1;

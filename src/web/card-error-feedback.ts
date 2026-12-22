@@ -84,7 +84,7 @@ export function deskErrorCode(message:string,method:string):DeskErrorCode|null{
  if(method==="callMainEvent"&&/main event|World booking deadline passed/i.test(message))return "RIVAL_CALL";
  if(method==="raiseCrowdSign"&&/sign/i.test(message))return "RIVAL_SIGN";
  if(method==="planDarkMatch"){
-  if(/^Dark matches are booked/.test(message))return "DARK_WEEK";
+  if(/^That show is no longer open/.test(message))return "DARK_WEEK";
   if(/^Choose two wrestlers from the same/.test(message))return "DARK_DIVISION";
   if(/^Choose (wrestlers who|two different)/.test(message))return "DARK_CHOICE";
  }
@@ -176,7 +176,7 @@ export function deskErrorMessage(code:unknown):string|null{
   LEGEND_LOCKED:"This legend has not entered the shared World yet. Check the Vault clues.",
   RIVAL_CALL:"That main event has changed or the call has closed. Reopen Home to see the latest match.",
   RIVAL_SIGN:"Signs can only go up at another player's finished show.",
-  DARK_WEEK:"You can add a dark match in the week of the show, until World Lock.",
+  DARK_WEEK:"That show is closed, so its dark match can't be changed.",
   DARK_CHOICE:"One of them isn't free this week any more. Choose again.",
   DARK_DIVISION:"Choose two wrestlers from the same division.",
   ROAD_WEEK:"Road trips leave every other week. The next ones go next week.",

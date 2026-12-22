@@ -5,8 +5,10 @@ Owner-approved 21 December 2026 (22:59 to 23:01, Josh). Claude is the sole write
 
 ## Exact next step
 
-All three batches are built and wait for Josh's review. Release in order (batch 1, 2, 3) only when he says so. Then: remove the
-retired results skins with the World reset.
+**Released 22 December 2026, 13:05 UTC**, on Josh's word. PRs 220, 221 and 222 merged together as main `58b2359e`, Vercel
+`dpl_H8iqBDP3AUJTkq2FprrMMknVZZiP`, players' domain promoted by hand. Code rollback `dpl_EEjomSv2Xv8wgm7G663vBygwByhM`. Database backup
+`ppw-pre-mpr15-release-2026-12-22`. Migrations 0272 to 0276 are on production, so the next number is 0277. The three notification keys are set in
+Vercel production. Next: Josh's iPhone check, then the World reset, which also removes the retired results skins.
 
 **Daily World Lock: do nothing until Josh asks** (22 Dec: already configured, disabled during testing). For whoever switches it on: the
 daily schedule is in the original repository's `vercel.json`. This repository has no `crons` entry or scheduled route, on purpose,
@@ -100,6 +102,16 @@ Branch `claude/project-thread-pccuyc-batch3`, stacked on batch 2.
   free. They can also ask for a pick. Migration 0275 gained a `right_hand` column.
 - Batch 3: tryouts are limited to unsigned, available lower-card and enhancement talent (`TRYOUT_DRAW_LIMIT`), checked on the server too.
 - Batch 3: contract talks are rows in blocks, inspired by the results design. Wording and decisions are unchanged.
+
+## Fixes from the live game (22 Dec, 14:56)
+
+Josh's reports after the release. Built on PR 223, no migration. Waiting for his word to release.
+
+- Dark match: it was only bookable in the show's own week, so Edit card looked locked when the next show was a week away. It now opens as soon as the show is on the calendar and closes when that week locks. Availability is checked for the show's week. If somebody in it is later put on the card, the panel says so.
+- On the road: the trip was saved but Home never changed. Home now names the traveller and the place (`roadTrip` on the existing overview read) and offers "See or change the trip".
+- Contracts: only the "Negotiate a new package" panel had the new look. `src/ui/deal-sheet.css` now covers the open contract, handing it to the Talent Manager, letting it end, extra dates, pending offers, decisions, and offers to new signings. When restyling, cover every screen that shows the same thing.
+
+Tested: typecheck, 1,873 unit tests, 98 Postgres tests from the affected files, and 559 Chromium tests. The 8 Phase 32 reveal recordings need ffmpeg and cannot run in the cloud container; they run in hosted CI.
 
 ## Release notes
 

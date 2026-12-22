@@ -49,7 +49,19 @@ test("a dark match uses free wrestlers only and settles once, off the record",{s
   assert.deepEqual(open.unsigned.map(p=>p.personId),["other_free","rookie"],"nobody signed elsewhere");
   assert.deepEqual((await read("tv","rook")).unsigned.map(p=>p.personId),["rookie"]);
   assert.deepEqual((await read("tv","%")).unsigned,[],"search text is only text");
-  assert.equal((await read("next")).canAct,false);
+  // A card can be built weeks ahead, and so can its dark match. Availability is for the week of the show.
+  const ahead=await read("next");
+  assert.equal(ahead.canAct,true);
+  assert.deepEqual(ahead.roster.map(p=>p.personId),["booked","her","idle","spare"]);
+  await plan("rookie","booked","booked","next");
+  assert.equal((await read("next")).plan?.featured.name,"Rookie");
+  assert.ok(!(await read()).plan,"this week's show keeps its own");
+  await sql("INSERT INTO ppw_card_slots(world_id,draft_id,slot_id,position,kind,payload) VALUES($1,'next','s1',0,'MATCH','{\"participants\":[{\"personId\":\"booked\"}]}'::jsonb)");
+  assert.equal((await read("next")).plan?.needed,"Booked");
+  await sql("DELETE FROM ppw_card_slots WHERE world_id=$1 AND draft_id='next'");
+  assert.equal(await settle(9),0,"nothing happens before the show");
+  assert.equal((await read("next")).plan?.needed,null);
+  await plan(null,null,null,"next");
   await assert.rejects(read("other"),/denied/);
   await assert.rejects(rpc("darkMatch",{targetShowId:"tv"},"stranger"),/denied/);
   await assert.rejects(plan("theirs","idle","idle"),/free this week/);
@@ -57,7 +69,6 @@ test("a dark match uses free wrestlers only and settles once, off the record",{s
   await assert.rejects(plan("rookie","other_free","rookie"),/free this week/,"the opponent must be yours");
   await assert.rejects(plan("other_free","idle","idle"),/same division/);
   await assert.rejects(plan("rookie","idle","spare"),/different wrestlers and a winner/);
-  await assert.rejects(plan("rookie","idle","rookie","next"),/week of the show/);
   const before=await sql("SELECT * FROM ppw_card_slots WHERE world_id=$1");
   await plan("idle","spare","idle");
   await plan(null,null,null);
@@ -83,6 +94,8 @@ test("a dark match uses free wrestlers only and settles once, off the record",{s
   await sql("INSERT INTO ppw_booking_drafts(world_id,draft_id,promotion_id,year,week) VALUES($1,'third','alpha',1,12),($1,'fourth','alpha',1,13)");
   await at(12);await plan("spare","idle","spare","third");await complete("third",12);
   assert.equal(await settle(11),1);assert.equal(await morale("spare"),52);
+  assert.equal((await read("tv")).canAct,false);
+  await assert.rejects(plan("rookie","idle","rookie","tv"),/no longer open/);
   // Injury, or a show that never ran, calls it off with no penalty.
   await at(13);await plan("rookie","spare","rookie","fourth");
   await sql("UPDATE ppw_people SET status='INJURED' WHERE world_id=$1 AND person_id='rookie'");

@@ -558,25 +558,27 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
       appearanceFee:c.appearanceFee,signingBonus:c.signingBonus
      }).plannedFullTermCost;
     }catch{ /* Incomplete imported contract: show only known terms. */ }
-    body.append(el("strong","ppw-contract-current-value",
-     originalTotal===null?"Signed deal · full-term package unavailable":
-      "Signed deal · "+money(originalTotal)+" full-term potential"),
-     el("p","ppw-muted","Weekly "+money(c.weeklyGuarantee)+
-     " · Appearance "+money(c.appearanceFee)),
-     el("p","ppw-muted","Contract role expectation: "+contractRoleLabel(c.roleExpectation)+
-     " · Creative control: "+title(c.creativeControl)));
+    // What they have now, as rows, before any talk of what comes next.
+    const deal=el("section","ppw-contract-current"),facts=document.createElement("dl");
+    deal.append(el("h4","","Current deal"),facts);
+    const fact=(label:string,value:string)=>facts.append(el("dt","",label),el("dd","",value));
+    fact("Weekly pay",money(c.weeklyGuarantee));
+    fact("Pay per appearance",money(c.appearanceFee));
+    if(originalTotal!==null)fact("Most this deal can cost",money(originalTotal));
+    fact("Expected place on the card",contractRoleLabel(c.roleExpectation));
+    fact("Creative control",title(c.creativeControl));
     if(c.recognition!=null&&c.popularity!=null){
+     fact("Recognition",String(Math.round(c.recognition)));
+     fact("Popularity",String(Math.round(c.popularity)));
      const share=view!.talentBudget?.currentGuarantees??0;
-     const bill=share>0&&c.weeklyGuarantee>0&&c.weeksRemaining>0&&c.startWeekIndex<=view!.currentWeekIndex?" · "+
-      Math.round(100*c.weeklyGuarantee/share)+"% of current wrestler wages":"";
-     const evidence=el("p","ppw-contract-commercial-value",
-      "Audience recognition "+Math.round(c.recognition)+" · Popularity "+Math.round(c.popularity)+bill);
-     body.append(evidence);
-     if(c.careerStage==="PROSPECT")body.append(el("p","ppw-muted",
+     if(share>0&&c.weeklyGuarantee>0&&c.weeksRemaining>0&&c.startWeekIndex<=view!.currentWeekIndex)
+      fact("Share of your weekly wages",Math.round(100*c.weeklyGuarantee/share)+"%");
+     if(c.careerStage==="PROSPECT")deal.append(el("p","ppw-muted",
       "Prospect · Compare the cost of regular dates with the audience they reach as their role grows."));
-     else if(c.careerStage==="SPECIAL_ATTRACTION"||c.careerStage==="VETERAN")body.append(el("p","ppw-muted",
+     else if(c.careerStage==="SPECIAL_ATTRACTION"||c.careerStage==="VETERAN")deal.append(el("p","ppw-muted",
       "Consider the gate and availability for the dates you want to feature them."));
     }
+    body.append(deal);
     if(port.openWrestler)body.append(btn("Wrestler profile ↗",
      ()=>port.openWrestler?.(c.personId)));
     if(c.contractId.startsWith("favour:"))body.append(el("p","ppw-contract-renew-hint",
@@ -595,7 +597,7 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
      const values=amounts.get(c.contractId)??{dates:Math.min(3,maxExtra),payment:0};
      values.dates=Math.min(values.dates,maxExtra);
      const section=el("div","ppw-contract-date-action");
-     section.append(el("span","","Request more dates"));
+     section.append(el("h4","","Ask for more dates"));
      const dates=document.createElement("input");
      dates.type="number";dates.inputMode="numeric";
      dates.min="1";dates.max=String(maxExtra);dates.value=String(values.dates);
@@ -604,6 +606,9 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
      pay.type="number";pay.inputMode="numeric";
      pay.min="0";pay.max="1000000000";pay.value=String(values.payment);
      pay.setAttribute("aria-label","Additional payment offered for "+c.name);
+     const field=(label:string,input:HTMLInputElement)=>{
+      const row=el("label","ppw-contract-field",label);row.append(input);return row;
+     };
      dates.onchange=()=>{values.dates=Number(dates.value);amounts.set(c.contractId,values);clear("dates:"+c.contractId);};
      pay.onchange=()=>{values.payment=Number(pay.value);amounts.set(c.contractId,values);clear("dates:"+c.contractId);};
      amounts.set(c.contractId,values);
@@ -622,8 +627,7 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
      section.append(el("small","ppw-contract-renew-hint",
       "Maximum "+maxExtra+" further "+(maxExtra===1?"date":"dates")+
       " before expiry · one booked appearance per week"),
-      el("label","","Dates"),dates,
-      el("label","","Extra payment ($)"),pay,submit);
+      field("Dates",dates),field("Extra payment ($)",pay),submit);
      datesSection=section;
     }
     const negotiatedPending=c.renewalArranged||view!.offers.some(o=>o.source_contract_id===c.contractId)||
