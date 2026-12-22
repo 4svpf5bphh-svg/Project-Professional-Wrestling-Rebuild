@@ -1064,8 +1064,3 @@ html[data-ppw-screen="results"] #game:has(.arena-broadcast) {
   clip-path: inset(50%);
 }
 #game .ppw-results .sd-after .ppw-results-page > :is(.ppw-share-show-card,.sd-after-actions) { padding-block: .75rem; }
-
-/* Lines that sit outside the edge-to-edge broadcast frame keep its margin. */
-#game .ppw-results .ppw-ringside-reveal-status.sd-reveal-status,
-#game .ppw-results .ppw-v22-ringside-intro > .ppw-ringside-meta { padding-inline: 5%; }
-#game .ppw-results .ppw-ringside-reveal-status.sd-reveal-status { margin-block: 10px; }

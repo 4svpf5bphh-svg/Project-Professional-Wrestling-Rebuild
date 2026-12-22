@@ -25,7 +25,7 @@ Branch `claude/project-thread-pccuyc`.
       Face against heel now counts in tag and multi-person matches, and moves the crowd but never the stars.
 - [x] Booking Room shows the card first. Advice, challenge, delegation and rivalry shortcuts follow it.
 - [x] Style sliders sit behind "Fine tune the style". A Right Hand who cannot book this show says so in one line.
-- [x] Home hides empty rivalry and promise panels. Results and desks show whole numbers. Results lines regain their margin.
+- [x] Home hides empty rivalry and promise panels. Desks show whole numbers. The results screens are untouched (Josh, 22 Dec).
 - [ ] Remaining code for the four retired results skins goes with the World reset, not before.
 
 ## Batch 2, before the beta

@@ -558,7 +558,6 @@ function renderResultsReport(root:HTMLElement,show:CompletedShowView,port:Result
  const full=node("section","ppw-results-page"+(isPublic?" ppw-public-results":""));full.dataset.page="full";
  const timeline=node("section","ppw-result-timeline");
  timeline.append(node("h2","ppw-broadcast-section-title","Full show"));
- if(arena)timeline.firstElementChild!.classList.add("sd-full-heading");
  const entries=new Map<string,HTMLElement>();
  const commentary={status:"loading" as "loading"|"ready"|"pending"|"unavailable",copy:undefined as RingsideCopy|undefined};
  let started=false,fullyRevealed=false;
@@ -578,7 +577,7 @@ function renderResultsReport(root:HTMLElement,show:CompletedShowView,port:Result
  }
  const stage=node("div","ppw-arena-stage");
  const progress=readRingsideProgress(cinematicScope,show.showId);
- const liveStatus=node("p","ppw-ringside-reveal-status"+(arena?" sd-reveal-status":""));
+ const liveStatus=node("p","ppw-ringside-reveal-status");
  liveStatus.setAttribute("role","status");
  const revealActions=node("div","ppw-ringside-experience-actions");
  const next=control("Reveal next segment","ppw-results-next",startProgressiveResults);
@@ -669,6 +668,7 @@ function renderResultsReport(root:HTMLElement,show:CompletedShowView,port:Result
    },()=>select(2));
    summary.querySelector<HTMLElement>(".sd-summary")!.tabIndex=-1;
    full.insertBefore(summary,timeline);
+   timeline.querySelector("h2")?.classList.add("sd-full-heading");
   }
   const fullTab=control("Full show","ppw-results-section-tab",()=>select(1));
   fullTab.setAttribute("aria-pressed","true");
