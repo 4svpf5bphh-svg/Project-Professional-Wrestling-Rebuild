@@ -455,7 +455,7 @@ html[data-ppw-screen=backstage] #game .ppw-messenger .ppw-backstage-curveball .p
 #game .ppw-contract-danger{border-left:5px solid #ff3679}
 #game .ppw-contract-pending-label{background:#ffd15e;color:#2a1d40;
  border-radius:3px;font-weight:950}
-#game .ppw-contract-renegotiate{border:1px solid #7c75b2;background:#27233f}
+#game .ppw-contract-renegotiate{border:1px solid #3a5b75;background:#0f2234}
 #game .ppw-contract-button{border-radius:5px}
 /* STAFF / TALENT GROUPS: office folders and recruitment papers. */
 #game .ppw-staff-head h1{font-size:clamp(35px,9vw,55px);
