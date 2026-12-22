@@ -63,7 +63,7 @@ type SessionView={
  accessGeneration?:number;controlTenure?:string|null;
  worldId:string;playerId:string;ownerName?:string|null;csrfToken:string;
  overview:PlayerWorldOverview;
- canManualAdvance?:boolean;canAiBenchmark?:boolean;
+ canManualAdvance?:boolean;canAiBenchmark?:boolean;phoneKey?:string|null;
  canManageInvitations?:boolean;canLeaveWorld?:boolean;
  unseenLegendReveal?:boolean;
  availablePromotions:AvailablePromotion[];
@@ -968,8 +968,9 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
    presentation.append(button("Replay opening cinematic",()=>playCinematic("opening")));
    view.classList.add("ppw-game-settings");
    const phone=el("section","ppw-pulse-panel");phone.hidden=true;
-   void import("../../../src/ui/phone-notifications.js").then(({mountPhoneNotifications})=>
-    mountPhoneNotifications(phone,createCardClient({worldId:currentSession.worldId,promotionId:promotion.id,showId:"",csrfToken:currentSession.csrfToken})))
+   // The key arrives with the session, so Settings needs no read of its own.
+   if(currentSession.phoneKey)void import("../../../src/ui/phone-notifications.js").then(({mountPhoneNotifications})=>
+    mountPhoneNotifications(phone,currentSession.phoneKey!,createCardClient({worldId:currentSession.worldId,promotionId:promotion.id,showId:"",csrfToken:currentSession.csrfToken})))
     .catch(()=>undefined);
    view.append(button("‹ Back",back),heading,assistant,phone,presentation);
    if(currentSession.canManageInvitations){

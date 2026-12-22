@@ -141,7 +141,6 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
  if(method==="bookingSkeletons")return readBookingSkeletons(context.pool,{...partnerScope,showId:id("showId")});
  if(method==="changeBookingSkeleton")return changeBookingSkeleton(context.pool,{...partnerScope,showId:id("showId")},{
   requestId:id("requestId"),expectedRevision:Number(p.expectedRevision),action:p.action});
- if(method==="phoneNotifications")return {publicKey:pushKeys(process.env)?.publicKey??null};
  if(method==="savePushDevice"){
   if(!pushKeys(process.env))throw Error("Phone notifications are not switched on yet");
   return savePushDevice(context.pool,partnerScope,p.device);

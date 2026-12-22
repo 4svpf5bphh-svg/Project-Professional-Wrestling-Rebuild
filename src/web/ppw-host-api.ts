@@ -784,7 +784,7 @@ async function handleSignedHost(req:Request,pool:TransactionPool,basePool:Transa
     accessGeneration:user.generation,controlTenure:initial.tenure_id,
     ...(initial.managed?{canManageInvitations:invitationOwner,
      canLeaveWorld:user.playerId!==initial.owner_id}:{}),
-    unseenLegendReveal,
+    unseenLegendReveal,phoneKey:pushKeys(process.env)?.publicKey??null,
     canManualAdvance:manualPlaytestEnabled(process.env,cfg.worldId,user.playerId),
     canAiBenchmark:aiBenchmarkPreviewOperatorEnabled(process.env,
      cfg.worldId,user.playerId)});

@@ -11,11 +11,11 @@ const overview=(preparing:boolean)=>({world:{id:"world",name:"PPW",revision:42,y
    backstageResults:[],businessUpdates:[],injuryNews:[],medicalClearances:[],titleNews:[],worldStories:[]}}});
 const wrestler=(personId:string,name:string,alignment:string,popularity:number,extra={})=>({personId,name,division:"MEN",alignment,popularity,
  inRingQuality:72,signatureMove:"Cold Snap",finisherMove:"Final Curtain",medicalWeeksRemaining:null,...extra});
-async function host(page:Page,preparing:boolean,answers:Record<string,unknown>){
+async function host(page:Page,preparing:boolean,answers:Record<string,unknown>,phoneKey:string|null=null){
  const calls:Record<string,unknown>[]=[];
  page.on("pageerror",error=>{throw error;});
  await page.route("**/api/session",r=>r.fulfill({json:{worldId:"world",playerId:"owner",csrfToken:"opaque",
-  overview:overview(preparing),availablePromotions:[]}}));
+  overview:overview(preparing),availablePromotions:[],phoneKey}}));
  await page.route("**/api/card",r=>{
   const body=r.request().postDataJSON() as Record<string,unknown>;calls.push(body);
   return r.fulfill({json:answers[String(body.method)]??(body.method==="overview"?overview(preparing):{})});
@@ -53,7 +53,7 @@ for(const width of [320,390,430])test("a new promoter books, watches and learns 
  await expect(ring.getByLabel("In the other")).not.toHaveValue("bea");
  await ring.getByRole("button",{name:"Close"}).click();
  await expect(ring).toBeHidden();
- expect(calls.filter(call=>!["wrestlerDirectory","phoneNotifications"].includes(String(call.method))&&"requestId" in call)).toEqual([]);
+ expect(calls.filter(call=>call.method!=="wrestlerDirectory"&&"requestId" in call)).toEqual([]);
 });
 
 test("phone notifications ask only after a tap and can be turned off",async({page},info)=>{
@@ -67,8 +67,8 @@ test("phone notifications ask only after a tap and can be turned off",async({pag
   Object.defineProperty(window,"Notification",{value:{requestPermission:async()=>{state.asked++;return "granted";}}});
   Object.defineProperty(window,"PushManager",{value:class{}});
  });
- const calls=await host(page,false,{phoneNotifications:{publicKey:"BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4"},
-  savePushDevice:{on:true},removePushDevice:{on:false}});
+ const calls=await host(page,false,{savePushDevice:{on:true},removePushDevice:{on:false}},
+  "BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4");
  await page.goto("/#/settings");
  const panel=page.getByRole("region",{name:"Phone notifications"});
  await expect(panel.getByRole("button",{name:"Turn on notifications"})).toBeVisible();
@@ -84,7 +84,7 @@ test("phone notifications ask only after a tap and can be turned off",async({pag
 });
 
 test("nothing is offered until notifications are set up for the game",async({page})=>{
- await host(page,false,{phoneNotifications:{publicKey:null}});
+ await host(page,false,{});
  await page.goto("/#/settings");
  await expect(page.getByRole("heading",{name:"Your right hand"})).toBeVisible();
  await expect(page.getByRole("region",{name:"Phone notifications"})).toHaveCount(0);

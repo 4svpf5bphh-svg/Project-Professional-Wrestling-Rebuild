@@ -10,6 +10,7 @@ import {currentRightHandSql,rightHandBrief,type RightHandRow} from "./right-hand
 import {favourChampionAdvice,type FavourChampionTitle,type RightHandBrief} from "../domain/right-hand.js";
 import {reignPeopleSql} from "./interim-championships.js";
 import {weeklyRecapSql,type WeeklyRecap} from "./weekly-recap.js";
+import {forfeitDueSql} from "./rival-night.js";
 import {beforeWeekClearanceSql,sharedWeekReadinessSql,type SharedWeekReadiness} from "./shared-dark-week.js";
 import {publishedShowSql} from "./published-show-sql.js";
 import {staffPressureSql,staffPressureEvidenceSql} from "./staff-pressure-sql.js";
@@ -51,6 +52,8 @@ export interface PlayerWorldOverview {
   preparationWeek?:number;phase:string;revision:number;nextLockEpoch:number;serverEpoch:number};
  membership:"ACTIVE"|"INACTIVE"|"NONE";
  sharedWeekReadiness?:SharedWeekReadiness[];
+ /** A ratings challenge forfeit is waiting to be seen or paid. */
+ forfeitDue?:true;
  sharedDarkRecovery?:boolean;
  rightHandGuidance?:GuidancePreferences;
  promotion:null|{id:string;name:string;tier:string;homeMarketName:string|null;cash:number;debt:number;
@@ -139,7 +142,7 @@ export async function readPlayerWorldOverview(
    kp_claim_available:boolean|null;unseen_legends:number|null;
    standing:unknown;upcoming_shows:HomeUpcomingShow[]|null;latest_shows:unknown;flagship_name:string|null;
    office:{development?:OfficeCareerProject;medical?:OfficeMedicalHold;programme?:OfficeProgramme;
-    promise?:OfficePromise;sharedWeekReadiness?:SharedWeekReadiness[];sharedDarkRecovery?:true;sharedSupershow?:UpcomingSharedSupershow;
+    promise?:OfficePromise;sharedWeekReadiness?:SharedWeekReadiness[];sharedDarkRecovery?:true;forfeitDue?:true;sharedSupershow?:UpcomingSharedSupershow;
     nextPpv?:{name:string;year:number;week:number};
     marketResults?:MarketResultNotice[];guidance?:GuidancePreferences}|null;
    cp:PromotionCompetitionCard|null;weekly_recap:WeeklyRecap|null;right_hand:RightHandRow|null;
@@ -255,6 +258,7 @@ export async function readPlayerWorldOverview(
         ${sharedWeekReadinessSql("w.world_id","w.year","w.week","$2","w.phase='RESOLVING'")}
        ) recovery_row HAVING count(*) BETWEEN 2 AND 5
       ) END,
+      'forfeitDue',CASE WHEN m.status='ACTIVE' AND owned.promotion_id IS NOT NULL AND ${forfeitDueSql("w","owned.promotion_id")} THEN true END,
       'sharedDarkRecovery',CASE WHEN owned.promotion_id IS NOT NULL AND w.phase='RESOLVING' AND
        ${beforeWeekClearanceSql("w.world_id","w.year","w.week")} THEN true END,
       'guidance',CASE WHEN owned.promotion_id IS NOT NULL THEN (
@@ -1179,6 +1183,7 @@ export async function readPlayerWorldOverview(
   return {
    ...(x.office?.sharedWeekReadiness?{sharedWeekReadiness:x.office.sharedWeekReadiness,
     ...(x.office.sharedDarkRecovery?{sharedDarkRecovery:true}:{})}:{}),
+   ...(x.office?.forfeitDue?{forfeitDue:true as const}:{}),
    ...(x.office?.guidance?{rightHandGuidance:x.office.guidance}:{}),
    world:{id:x.world_id,name:x.world_name,
     year:x.year,week:x.week,day:x.day,phase:x.phase,

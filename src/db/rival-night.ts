@@ -20,6 +20,13 @@ export interface RivalCallRecord{
 }
 export interface RivalForfeit{challengeId:string;kind:Forfeit;winner:string;loser:string;youWon:boolean;
  weeksLeft:number;name:string|null}
+/** A banner to fly or a show to name. Home reads this with its overview, so
+ * the full rival view loads on its own only when a forfeit is outstanding. */
+export const forfeitDueSql=(world:string,promotion:string)=>`EXISTS(SELECT FROM ppw_ratings_challenges c
+ WHERE c.world_id=${world}.world_id AND c.status='SETTLED' AND c.forfeit IS NOT NULL
+  AND c.challenger_average<>c.opponent_average AND ${promotion} IN (c.challenger_id,c.opponent_id)
+  AND c.closed_week BETWEEN (${world}.year-1)*52+${world}.week-1-${BANNER_WEEKS+1} AND (${world}.year-1)*52+${world}.week-2
+  AND (${world}.phase<>'UPDATING' OR c.closed_week<(${world}.year-1)*52+${world}.week-2))`;
 export interface RivalNightView{
  worldRevision:number;canCall:boolean;
  mainEvents:RivalMainEvent[];records:RivalCallRecord[];forfeits:RivalForfeit[];

@@ -784,16 +784,26 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   }
   pair.append(ratings);root.append(pair);
 
-  // Calls, records and forfeits only exist between two players, so they load
-  // on their own and only when another player is in the World.
+  // Calls, records and forfeits only exist between two players. A forfeit
+  // shows at once; the rest waits for a tap, so Home needs no extra read.
   if(port.rivalNight&&!world.preparationWeek&&((overview.sharedWeekReadiness?.length??0)>1||comparison?.humanManaged)){
    const region=el("section","ppw-rival-night"),banner=el("div","ppw-forfeit-flags");
    region.setAttribute("aria-label","Between promoters");
    hero.before(banner);root.append(region);
    const rival=port.rivalNight;
-   void Promise.all([rival.load(),import("./rival-night.js")]).then(([view,{mountRivalNight}])=>{
+   const show=()=>Promise.all([rival.load(),import("./rival-night.js")]).then(([view,{mountRivalNight}])=>{
     if(region.isConnected)mountRivalNight(region,banner,rival,view);
-   }).catch(()=>{region.remove();banner.remove();});
+   });
+   if(overview.forfeitDue)void show().catch(()=>{region.remove();banner.remove();});
+   else{
+    const card=el("section","panel ppw-rival-open"),note=el("p","","Call the winner of their main event, and see who calls it better.");
+    const open=actionButton("primary","Call their main event",()=>{
+     open.disabled=true;
+     void show().catch(()=>{open.disabled=false;note.textContent="That didn't load. Try again.";});
+    });
+    note.setAttribute("role","status");
+    card.append(v22Label("Between promoters",true),note,open);region.append(card);
+   }
   }
 
   const attention=promotion.attention;

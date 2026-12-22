@@ -5,10 +5,7 @@ const el=(tag:string,text="",className="")=>{
 const bytes=(value:string)=>Uint8Array.from(atob(value.replace(/-/g,"+").replace(/_/g,"/")+"=".repeat((4-value.length%4)%4)),c=>c.charCodeAt(0));
 
 /** One switch in Settings. The phone only asks for permission after a tap. */
-export async function mountPhoneNotifications(root:HTMLElement,call:Call){
- const settings=await call("phoneNotifications") as {publicKey:string|null};
- if(!settings.publicKey||!root.isConnected)return;
- const publicKey=settings.publicKey;
+export async function mountPhoneNotifications(root:HTMLElement,publicKey:string,call:Call){
  root.hidden=false;
  root.setAttribute("aria-label","Phone notifications");
  const status=el("p");status.setAttribute("role","status");
