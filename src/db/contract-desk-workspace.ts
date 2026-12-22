@@ -1,3 +1,4 @@
+import {strongestWant} from "../domain/contract-talk.js";
 import {rightHandColumn,rightHandView,type RightHandRow} from "./right-hand.js";
 import type {RenewalStrategy} from "../domain/delegated-renewal.js";
 import type {OfferTerms} from "../domain/contract-economics.js";
@@ -79,13 +80,17 @@ export async function readContractDesk(
    presentation:number|null;stamina:number|null;fatigue:number|null;weekly_service_capacity:number|null;
    other_commitments:CompactSignedCommitment[]|null;
    backstage_contract_request_id:string|null;next_term_start:number|null;
-   response_open:boolean;let_expire:boolean;
+   response_open:boolean;let_expire:boolean;priorities:unknown;last_promise:string|null;
   }>(`
    SELECT c.contract_id,c.person_id,p.name,c.family,c.status,
      c.remaining_dates,c.expires_week_index,c.start_week_index,c.date_entitlement,c.weekly_guarantee,
      c.appearance_fee,c.signing_bonus,c.creative_control,c.role_expectation,
      p.popularity,p.recognition,p.morale,p.career_stage,p.in_ring_quality,
-     p.match_craft,p.presentation,p.stamina,p.fatigue,p.weekly_service_capacity,
+     p.match_craft,p.presentation,p.stamina,p.fatigue,p.weekly_service_capacity,p.contract_priorities AS priorities,
+     (SELECT m.kind FROM ppw_backstage_memories m WHERE m.world_id=c.world_id
+       AND m.promotion_id=c.promotion_id AND m.person_id=c.person_id
+       AND m.kind IN ('PROMISE_KEPT','PROMISE_BROKEN') AND m.occurred_week_index BETWEEN $3-26 AND $3
+      ORDER BY m.occurred_week_index DESC,m.memory_id DESC LIMIT 1) AS last_promise,
      (SELECT jsonb_agg(jsonb_build_array(other.family='EXCLUSIVE',other.remaining_dates,other.start_week_index,other.expires_week_index))
       FROM ppw_signed_service_windows other WHERE other.world_id=c.world_id AND other.person_id=c.person_id
        AND other.contract_id<>c.contract_id AND other.status='SIGNED' AND other.expires_week_index>=$3) AS other_commitments,
@@ -284,6 +289,9 @@ export async function readContractDesk(
     roleExpectation:cost.role_expectation,creativeControl:cost.creative_control,
     popularity:cost.popularity,recognition:cost.recognition,morale:cost.morale,
     careerStage:cost.career_stage,estimatedWeeklyValue,
+    talk:{wants:strongestWant(cost.priorities),
+     promise:cost.last_promise==="PROMISE_BROKEN"?"BROKEN" as const:
+      cost.last_promise==="PROMISE_KEPT"?"KEPT" as const:null},
     nextTermServiceDensity:cost.stamina!==null&&cost.fatigue!==null&&
      ["PROSPECT","PRIME","VETERAN","SPECIAL_ATTRACTION"].includes(cost.career_stage??"")?
       Math.max(0,serviceCapacityDatesPerWeek({careerStage:cost.career_stage as Stage,

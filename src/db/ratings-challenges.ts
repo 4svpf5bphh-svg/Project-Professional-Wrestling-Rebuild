@@ -1,4 +1,5 @@
 import {randomUUID} from "node:crypto";
+import {FORFEITS,isForfeit,type Forfeit} from "../domain/rival-night.js";
 import {CHALLENGE_LABELS,isChallengeMetric,ratingsChallengePreview,type ChallengeMetric} from "../domain/ratings-challenge.js";
 import {withSqlClient} from "./postgres.js";
 import type {TransactionPool} from "./transaction.js";
@@ -8,19 +9,20 @@ import type {WorldNewsStory} from "./world-news.js";
 
 type Scope={worldId:string;promotionId:string;playerId:string};
 type ChallengeAction=
- |{kind:"INVITE";opponentId:string;metric:ChallengeMetric;preview:string}
+ |{kind:"INVITE";opponentId:string;metric:ChallengeMetric;preview:string;forfeit?:Forfeit|null}
  |{kind:"ACCEPT"|"DECLINE";challengeId:string;preview:string};
 type ChallengeRow={
  id:string;challengerId:string;challenger:string;opponentId:string;opponent:string;
  metric:ChallengeMetric;preview:string;startWeek:number;endWeek:number;
  status:"INVITED"|"ACTIVE"|"DECLINED"|"EXPIRED"|"SETTLED"|"VOID";
+ forfeit:Forfeit|null;
  challengerCount:number|null;opponentCount:number|null;challengerAverage:number|null;opponentAverage:number|null;
 };
 const partyJoins=`
  JOIN ppw_promotions a ON (a.world_id,a.promotion_id)=(c.world_id,c.challenger_id)
  JOIN ppw_promotions b ON (b.world_id,b.promotion_id)=(c.world_id,c.opponent_id)`;
 const forClient=`c.challenge_id AS id,a.promotion_id AS "challengerId",a.name AS challenger,
- b.promotion_id AS "opponentId",b.name AS opponent,c.metric,c.preview,c.start_week AS "startWeek",
+ b.promotion_id AS "opponentId",b.name AS opponent,c.metric,c.preview,c.forfeit,c.start_week AS "startWeek",
  c.end_week AS "endWeek",c.status,c.challenger_count AS "challengerCount",c.opponent_count AS "opponentCount",
  c.challenger_average::float8 AS "challengerAverage",c.opponent_average::float8 AS "opponentAverage"`;
 
@@ -69,7 +71,8 @@ export async function changeRatingsChallenge(pool:TransactionPool,scope:Scope,in
  const action=input.action as ChallengeAction|null;
  const id=(x:unknown):x is string=>typeof x==="string"&&x.length>0&&x.length<=200;
  if(!action||typeof action.preview!=="string"||action.preview.length>900||
-  (action.kind==="INVITE"?(!id(action.opponentId)||!isChallengeMetric(action.metric)):
+  (action.kind==="INVITE"?(!id(action.opponentId)||!isChallengeMetric(action.metric)||
+   action.forfeit!=null&&!isForfeit(action.forfeit)):
    !["ACCEPT","DECLINE"].includes(action.kind)||!id(action.challengeId)))
   throw Error("Invalid Ratings War challenge");
  return applyWorldCommand(pool,{...scope,requestId:input.requestId,expectedRevision:input.expectedRevision,
@@ -81,19 +84,19 @@ export async function changeRatingsChallenge(pool:TransactionPool,scope:Scope,in
    if(action.kind==="INVITE"){
     const opponent=owner.eligible.find(p=>p.id===action.opponentId);
     if(!opponent)throw Error("Choose another human-managed promotion");
-    const text=ratingsChallengePreview(owner.name,opponent.name,action.metric,index);
+    const text=ratingsChallengePreview(owner.name,opponent.name,action.metric,index,action.forfeit??null);
     if(action.preview!==text)throw Error("The challenge preview changed");
     const [added]=await tx.query<{id:string}>(`
      INSERT INTO ppw_ratings_challenges(world_id,challenge_id,challenger_id,opponent_id,
-      challenger_player_id,opponent_player_id,metric,preview,invited_week,start_week,end_week,status)
-     SELECT $1,$7,$2,$4,$3,target.player_id,$5,$6,$8,$8+2,$8+5,'INVITED'
+      challenger_player_id,opponent_player_id,metric,preview,invited_week,start_week,end_week,status,forfeit)
+     SELECT $1,$7,$2,$4,$3,target.player_id,$5,$6,$8,$8+2,$8+5,'INVITED',$9
      FROM ppw_promotion_controls target
      WHERE target.world_id=$1 AND target.promotion_id=$4 AND target.active
       AND NOT EXISTS(SELECT FROM ppw_ratings_challenges c WHERE c.world_id=$1
        AND (c.challenger_id IN ($2,$4) OR c.opponent_id IN ($2,$4))
        AND (c.status IN ('INVITED','ACTIVE') OR c.closed_week>=$8-4))
      RETURNING challenge_id AS id`,[scope.worldId,scope.promotionId,scope.playerId,
-      opponent.id,action.metric,text,randomUUID(),index]);
+      opponent.id,action.metric,text,randomUUID(),index,action.forfeit??null]);
     if(!added)throw Error("A promotion already has a challenge or is in its four-week cooldown");
     return {id:added.id,status:"INVITED"};
    }
@@ -155,6 +158,7 @@ export async function settleRatingsChallenges(tx:SqlRows,worldId:string,index:nu
   return {key:"ratings-challenge:"+row.id,desk:"OFFICIAL",certainty:"CONFIRMED",sourceKind:"EVENT",
    promotionId:row.challengerId,promotionName:row.challenger,showId:"",title,
    summary:CHALLENGE_LABELS[row.metric]+" · "+row.challenger+" "+format(row.challengerAverage,row.challengerCount)+
-    " · "+row.opponent+" "+format(row.opponentAverage,row.opponentCount)};
+    " · "+row.opponent+" "+format(row.opponentAverage,row.opponentCount)+
+    (row.forfeit&&row.status==="SETTLED"&&row.challengerAverage!==row.opponentAverage?" · "+FORFEITS[row.forfeit].clause:"")};
  });
 }

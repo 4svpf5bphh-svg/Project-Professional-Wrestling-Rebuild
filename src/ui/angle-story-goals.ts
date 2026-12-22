@@ -1,6 +1,7 @@
 /** Creative navigation adapted from the original card's story-goal choices.
  * Each goal selects an already-supported segment, not a new outcome type.
  */
+import type {AngleScene} from "../domain/angle-scene.js";
 import {ANGLE_TYPES,type EditorSegment} from "./card-segment-model.js";
 export type AngleGoal="CHARACTER"|"RIVALRY"|"CHALLENGE"|"FACTION"|"TURN"|"ARRIVAL"|"VIDEO";
 type Kind=EditorSegment["kind"];
@@ -35,6 +36,22 @@ export function firstAngleFor(goal:AngleGoal):Kind{
  const first=anglesForGoal(goal)[0];
  if(!first)throw new Error("Creative direction has no angle");
  return first;
+}
+/** Well-known wrestling moments, offered beside the ordinary scenes. Each one is
+ * an existing scene and purpose, so nothing new is stored on the card. */
+export const STORY_ANGLES:readonly{
+ value:string;label:string;goal:AngleGoal;kind:Kind;purpose:AngleScene["purpose"];
+}[]=[
+ {value:"STORY_RETURN",label:"Surprise return",goal:"ARRIVAL",kind:"INTERRUPTION",purpose:"SURPRISE_RETURN"},
+ {value:"STORY_MYSTERY",label:"Mystery attacker",goal:"RIVALRY",kind:"ATTACK",purpose:"MYSTERY_ATTACK"},
+ {value:"STORY_REVEAL",label:"Attacker revealed",goal:"RIVALRY",kind:"CONFRONTATION",purpose:"REVEAL_ATTACKER"},
+ {value:"STORY_REFUSED",label:"Refused handshake",goal:"RIVALRY",kind:"CONFRONTATION",purpose:"REFUSED_HANDSHAKE"},
+ {value:"STORY_RESPECT",label:"Handshake of respect",goal:"CHARACTER",kind:"CELEBRATION",purpose:"RESPECT_HANDSHAKE"},
+ {value:"STORY_AUTHORITY",label:"Authority makes the match",goal:"CHALLENGE",kind:"CONFRONTATION",purpose:"AUTHORITY_MAKES_MATCH"}
+];
+export function storyAngleFor(segment:Pick<EditorSegment,"kind"|"scene"|"specialMoment">){
+ return segment.specialMoment?undefined:
+  STORY_ANGLES.find(x=>x.kind===segment.kind&&x.purpose===segment.scene?.purpose);
 }
 /** Guidance is advisory; match finishes and scripted angles never change here. */
 export function angleDirection(kind:Kind):string{

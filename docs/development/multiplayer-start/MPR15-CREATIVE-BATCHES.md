@@ -1,0 +1,137 @@
+# MPR15 Creative batches
+
+Owner-approved 21 December 2026 (22:59 to 23:01, Josh). Claude is the sole writer. Three stacked branches, one draft PR each.
+**No merge to `main` (it deploys), no production or live World writes, no World Lock, until Josh says so.**
+
+## Exact next step
+
+All three batches are built and wait for Josh's review. Release in order (batch 1, 2, 3) only when he says so. Then: remove the
+retired results skins with the World reset.
+
+**Daily World Lock: do nothing until Josh asks** (22 Dec: already configured, disabled during testing). For whoever switches it on: the
+daily schedule is in the original repository's `vercel.json`. This repository has no `crons` entry or scheduled route, on purpose,
+and tests assert that. A schedule here must go through the publish step in `/api/playtest-week`
+(`src/web/ppw-host-api.ts`), or "the World has advanced" is not sent.
+
+**Television calendar** (Josh, 22 Dec): player promotions run TV every other week because they are not big enough for more. If they grow,
+broadcasters expect a show a week. Built on batch 3:
+
+- A network agreement a player signs while NATIONAL or GLOBAL is due every week (`ppw_commercial_deals.weekly_tv`, migration 0276). A week
+  without a show then counts as missed in the existing reviews and mandate. The calendar is never changed for them, pay is unchanged, and an
+  agreement signed before they grew keeps its own schedule. AI agreements are untouched. `networkExpectsWeeklyTv`, `agreedScheduleSql`.
+- Road weeks are every other week for everyone, whatever their calendar (`src/domain/road-week.ts`), including rivals and supershow weeks.
+  Whoever travels cannot appear on any card or dark match that week, through `incidentRestrictedSql`, which every booking path already used.
+  Someone already on a card cannot be sent. A trip can be called off until World Lock. Only their own promoter sees why they are away.
+
+Home, Settings and Business have tests that count their reads. New panels must load on a tap or arrive with an existing read.
+
+## Rules for every batch
+
+- Match star ratings do not change. AI match reports appear word for word. No finance changes, no new paid AI calls,
+  no per-wrestler cards, no developer companies, no realtime 3D arena.
+- Migrations are additive only, numbered from 0272, and listed under "Release notes".
+- Player wording is British English, says "Rivalry", and shows no formulas or decimals. Only the chosen Right Hand speaks.
+- Never touch `experiments/arena-pulse-visual-lab`.
+- **The results screens stay exactly as they are on `main`** (Josh, 22 Dec).
+- Left out on purpose: star rating changes, any results change, fuller cards, portrait hosting.
+
+## Batch 1, before the World reset
+
+Branch `claude/project-thread-pccuyc`.
+
+- [x] Real alignments for all 567 wrestlers. Data `src/domain/roster-alignments.ts`, readable list `MPR15-ROSTER-ALIGNMENTS.md`.
+      Face against heel now counts in tag and multi-person matches, and moves the crowd but never the stars.
+- [x] Booking Room shows the card first. Advice, challenge, delegation and rivalry shortcuts follow it.
+- [x] Style sliders sit behind "Fine tune the style". A Right Hand who cannot book this show says so in one line.
+- [x] Home hides empty rivalry and promise panels. Desks show whole numbers. The results screens are untouched (Josh, 22 Dec).
+- [ ] Remaining code for the four retired results skins goes with the World reset, not before.
+
+## Batch 2, before the beta
+
+Branch `claude/project-thread-pccuyc-batch2`, stacked on batch 1.
+
+- **Removed 22 December.** Josh said no to the results change: playing the report out before the winner, and the after-the-bell call.
+      Watching a rival's show unspoiled went with it, because it changed the results screen. **Every results screen and its reads match
+      `main`. Do not propose this again.** The playback now lives only in the tryout match (`src/ui/tryout-playback.ts`).
+- [x] Crowd signs: hold one up at a rival's last show from Home. They see it on their Home, not in their results.
+- [x] Call the rival's main event. Bragging rights only. Never reveal a planned winner.
+- [x] Promoter statement in your own words, 140 characters, one a week, printed in the Hot Tag.
+- [x] Forfeits: loser flies the winner's banner for four weeks, or the winner names the loser's next show.
+- [x] Phone notifications, two only (Josh, 22 Dec): another player has made a move, and the World has advanced. The World moves on by
+      itself at a daily deadline, so nothing announces a ready show or a closing deadline. A public move reaches every other player, a
+      private deal only its partner. `playerMove` and `notifyWorldAdvanced` in `src/db/phone-notifications.ts`, `src/web/web-push.ts`
+      (no dependency), switch in Settings. Hidden until the three keys below exist. `notifyWorldAdvanced` is called where a week is
+      published, so a scheduled job must publish through the same path (see "Daily World Lock" above).
+- [x] Tryout match during Preparation. Own roster, saved nowhere. `src/domain/tryout-match.ts`, `src/ui/tryout-match.ts`.
+
+## Batch 3, after beta feedback
+
+Branch `claude/project-thread-pccuyc-batch3`, stacked on batch 2.
+
+- [x] Road weeks: every other week, send one wrestler to one territory. No money involved. A trip raises how well known the
+      promotion is there by a small amount. `src/domain/territory-war.ts`, `src/db/territory-war.ts`.
+- [x] Territory War: 12-week season, ground gained, a clash in the same territory counts double for its winner, and the season's winner
+      picks the main event stipulation of their own next supershow. Business, Territories, "Territory War" tab.
+      **Any number of players.** Everyone who sends someone to the same place clashes: the best night counts double, every other counts half,
+      and one story names them all. A territory is held by whoever is clear of second place; otherwise everyone still level is shown.
+      Most territories wins the season, and level at the top is a draw. Tested with eight.
+- [x] The map is a printed touring map that Josh supplied on 22 December. It **replaces Codex's Blender board**, which he said looked like a
+      fantasy map and did not suit PPW. Do not bring the old board back. Artwork `apps/web/public/assets/territory/map.webp`, outlines
+      `src/ui/territory-shapes.ts`, painting `src/ui/territory-map.ts`. Each player has a colour and badge. Stripes in several colours are a
+      close fight, stripes in one colour a narrow lead, and a solid colour a clear lead. The rules did not change.
+- [x] Contract talks: the wrestler opens with what matters most to them, raises a broken or kept promise from the last 26 weeks, and
+      reacts to each approach or package. `src/domain/contract-talk.ts` is wording only. Offers and decisions are unchanged.
+- [x] Dark matches: one per show, booked above match 1 in the running order, in the week of the show. An unsigned tryout, or a return for someone left off the
+      card. Own table, never a card slot, so running time, dates, fees, ratings, records and stars cannot see it. A tryout tells you what the
+      wrestler wants. A return gives a small morale lift after three weeks off the shows, once a month at most. You read how
+      it went in the same Booking Room panel, never in the results.
+      `src/domain/dark-match.ts`, `src/db/dark-match.ts`, `src/ui/dark-match.ts`.
+
+## Josh's tweaks after the screenshots (22 Dec)
+
+- **No purple.** It is the old PPW style. Use the Arena Pulse navy, cyan and gold. Shared fields and buttons (`apps/web/polish.css`) and the
+  contract, booking and Business screens are changed. Some older corners (news poster and Hot Tag avatars, a few old desks) still have it.
+- Batch 1: the MPR14 angles (mystery attacker, attacker revealed, refused handshake, surprise return, handshake of respect, authority makes the
+  match) were only in the "Purpose" list. They are now scenes in Add angle (`src/ui/angle-story-goals.ts`). Same stored values as before.
+- Batch 1: Promoter Prestige shows the closest achievement as "Up next" (`promoterPrestige.nextUp`, on the existing overview read).
+- Batch 2: crowd signs in the player's own words, 40 characters, filtered like statements (`src/domain/own-words.ts`), with six designs.
+  Migration 0272 gained a `design` column.
+- Batch 3: the dark match opens the running order. If the player leaves it empty, their Right Hand picks one at World Lock from people who are
+  free. They can also ask for a pick. Migration 0275 gained a `right_hand` column.
+- Batch 3: tryouts are limited to unsigned, available lower-card and enhancement talent (`TRYOUT_DRAW_LIMIT`), checked on the server too.
+- Batch 3: contract talks are rows in blocks, inspired by the results design. Wording and decisions are unchanged.
+
+## Release notes
+
+- Batch 2: apply `0272_rival_night.sql` and `0273_phone_notifications.sql` (both additive) before merging.
+- Batch 3: apply `0274_territory_war.sql`, `0275_dark_matches.sql` and `0276_weekly_tv_deals.sql` (all additive) before merging.
+- Batch 2, optional: notifications need `PPW_VAPID_PUBLIC_KEY`, `PPW_VAPID_PRIVATE_KEY` and `PPW_VAPID_SUBJECT` (an https or
+  mailto address) in Vercel. Generate the pair with `npx web-push generate-vapid-keys`. Never commit them. Keep them the same
+  between releases or every phone has to opt in again. On iPhone the game must be on the Home Screen.
+- Batch 1: no migration. Existing Worlds show the new alignments at once; the match engine only knows them after a World reset.
+
+## Test log
+
+- Batch 1: `tsc` clean, `npm test` 1,848 pass, 0 fail (346 database-gated skips). 10 local PostgreSQL journey files pass.
+  150 Chromium booking, Home, results and right-hand specs pass. Not tested: WebKit and a physical iPhone.
+- Batch 2: `tsc` clean, unit suite 1,862 pass, 0 fail (348 database-gated skips). 55 local PostgreSQL files that touch results,
+  Home, rivalries, statements and query budgets pass. New Chromium specs `mpr15-rivals-and-playback` and `mpr15-tryout-and-phone`
+  pass at 320, 390 and 430 px. Encryption matches the RFC 8291 worked example. Not tested: a real phone receiving a notification,
+  WebKit, the signed-host browser journeys.
+- Batch 2 follow-up: hosted CI caught an extra read on Home and in Settings. The notification key now arrives with the session, and the
+  rival view loads on a tap unless a forfeit is outstanding (`forfeitDue` on the overview).
+- Batch 3: `tsc` clean, unit suite 1,871 pass, 0 fail (351 database-gated skips). All 198 local PostgreSQL files pass,
+  the three-year World included. All unsigned Chromium specs pass (the eight
+  Phase 32 reveal recordings need an ffmpeg this container lacks). Signed journeys pass; specs with several tests ran one test at a time.
+  The old `milestone17-foundations-baseline` calibration spec looked for Merchandise outside its tab and was corrected.
+- Hosted CI now applies every `027x` migration twice. Add new number ranges to `.github/workflows/verify.yml` with their migration.
+- Not tested: a physical iPhone, and a real phone receiving a notification.
+- 22 Dec screenshot pass (all three batches on a disposable World with the real roster, iPhone 14 size). Fixed what it showed:
+  the match style fold had no open/close mark; Home's Prestige and Ratings War panels had uneven heights; tryout choices were pink;
+  the rival panel only mentioned main event calls, even in weeks without one; the own-words field squeezed the ready-made lines;
+  a forfeit banner flew for five weeks when four were agreed; road trip reasons repeated; "Your trip" was unreadable on a selected
+  territory; the road week panel touched the panel above. `tsc` clean, unit 1,871 pass, the rival night and Territory War
+  PostgreSQL files pass, 178 related Chromium specs pass.
+- 22 Dec tweaks: `tsc` clean, unit 1,873 pass, 0 fail (353 database-gated skips). Dark match, rival night, overview, six-week and contract
+  query-budget PostgreSQL files pass. Right Hand dark matches were filled and settled over two real World Locks on a disposable World.
+- 22 Dec new map: `tsc` clean, unit suite and the Territory War Chromium specs pass at 320, 390 and 430 px, and with eight players.

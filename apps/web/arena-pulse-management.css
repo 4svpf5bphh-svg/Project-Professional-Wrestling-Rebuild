@@ -56,7 +56,7 @@ html[data-ppw-screen="backstage"] #game .ppw-pulse-backstage-brand h1{font-size:
 .ppw-pulse-cash-chart svg{width:100%;height:auto;display:block;background:repeating-linear-gradient(0deg,#47647b35 0 1px,transparent 1px 24px)}
 .ppw-pulse-cash-chart>small{color:#b9ccda;font-size:10px}
 .ppw-pulse-chart-labels{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));font-size:10px;text-align:center;color:#b9ccda}
-#game .ppw-ratings-war-faceoff{border-radius:16px;border-color:#47647b;background:linear-gradient(125deg,#17384b,#312b3d)}
+#game .ppw-ratings-war-faceoff{border-radius:16px;border-color:#47647b;background:linear-gradient(125deg,#17384b,#1b2c3d)}
 #game .ppw-ratings-war-score{min-width:0;border-radius:12px}
 #game .ppw-ratings-war-versus{color:#e9c785;font-style:italic;font-weight:900}
 #game .ppw-results .ppw-pulse-night-ribbon{background:#14283a!important;color:#eff6ff!important;border-color:#47647b!important}

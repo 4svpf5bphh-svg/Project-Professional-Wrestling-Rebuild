@@ -91,7 +91,7 @@ export function assembleArchivedShowResolution(
    (finish?.modifier??0)+(programme?.modifier??0)+(afterBell?.crowdDelta??0);
   const crowdResponse=Math.round(Math.max(0,Math.min(100,receipt.crowdResponse+change))*10)/10;
   return {evidence:afterBell?{...evidence,afterBell}:evidence,receipt:{...receipt,crowdResponse},weight:flow?.weight??1,
-   baseCrowd:receipt.crowdResponse};
+   baseCrowd:receipt.crowdResponse,alignmentCrowd:alignment?.modifier??0};
  });
  const scoredSegments=evaluateAuthoredSegmentCrowd(segments);
  const kinds=new Map(segments.map(s=>[s.segment.slotId,s.segment.kind]));
@@ -186,7 +186,9 @@ export function assembleArchivedShowResolution(
   const memory=projection.audienceMatches?.[index]?.memory;
   return certifiedRating({
    execution:match.score.executionQuality,minutes:actualMinutes,
-   intent:intent&&intent in lengthFit?intent:"COMPETITIVE",crowd:final.crowdResponse,
+   intent:intent&&intent in lengthFit?intent:"COMPETITIVE",
+   // Face against heel moves the crowd, never the star rating (owner, 21 Dec 2026).
+   crowd:clamp(final.crowdResponse-matches[index]!.alignmentCrowd,0,100),
    originalCrowd:matches[index]!.baseCrowd,stopped:final.actualFinish==="INJURY_STOPPAGE",
    minimumMinutes:match.stipulation?stipulationMinimumMinutes(match.stipulation):3,
    field:Boolean(match.multi||match.tag),earnedBuildHeat:context?.earnedBuildHeat??0,

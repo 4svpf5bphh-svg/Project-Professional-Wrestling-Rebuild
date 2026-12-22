@@ -116,8 +116,8 @@ export function mountStableDesk(root:HTMLElement,port:StableDeskPort,onBack?:()=
     el("p","ppw-muted",stable.currentMembers.length+" members · Formed Y"+
       (Math.floor(stable.formedWeekIndex/52)+1)+" W"+(stable.formedWeekIndex%52+1)));
    if(stable.heat!=null)card.append(el("p","",
-    "Faction heat "+stable.heat.toFixed(1)+(stable.cohesion!=null?
-     " · Tag execution "+stable.cohesion.toFixed(1):"")));
+    "Faction heat "+Math.round(stable.heat)+(stable.cohesion!=null?
+     " · Tag execution "+Math.round(stable.cohesion):"")));
    if(stable.tensionWeeks>0)card.append(el("p","ppw-muted",
     stable.tensionWeeks+(stable.tensionWeeks===1?" recent week":" recent weeks")+" of tension"));
    if(stable.lastCoup)card.append(el("p","",stable.lastCoup.status==="WON"?

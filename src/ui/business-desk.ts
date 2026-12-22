@@ -1,3 +1,5 @@
+import {takeTerritoryWarVisit} from "./territory-war-visit.js";
+import type {TerritoryWarPort} from "./territory-war.js";
 import {arenaPreferences} from "./arena-preferences.js";
 import type {ArenaStyle} from "../domain/arena-style.js";
 import {mountRatingsChallenges,type RatingsChallengePort} from "./ratings-challenge.js";
@@ -21,7 +23,7 @@ import {confirmAction} from "./confirm-action.js";
 import {promotionBrand} from "./broadcast-identity.js";
 import {createPromotionLogo,fictionalPromotionLogoSources} from "./promotion-logo.js";
 import type {readBusinessWorkspace} from "../db/business-workspace.js";
-import {commercialCompanyName,COMMERCIAL_COMPANIES,broadcasterRatingTarget,partnerResponse,formatTvRating,
+import {commercialCompanyName,COMMERCIAL_COMPANIES,broadcasterRatingTarget,networkExpectsWeeklyTv,partnerResponse,formatTvRating,
  commercialEntryRequirements,commercialRequiredShows,COMMERCIAL_TIER_RATING_TARGET}
  from "../domain/commercial-offers.js";
 import {commercialPartnerBrand} from "./commercial-partner-identity.js";
@@ -40,6 +42,7 @@ export interface BusinessPort{
  loadTouringPlan?():Promise<PlannerView>;
  loadProductionStaff?():ReturnType<typeof readStaffWorkspace>;
  ratingsChallenges?:RatingsChallengePort;
+ territoryWar?:TerritoryWarPort;
  signCommercial?(input:{requestId:string;expectedRevision:number;offerCode:string}):Promise<unknown>;
  setFeaturedAct?(input:{personId:string|null;requestId:string;expectedRevision:number}):Promise<unknown>;
  requestBroadcastDay?(input:{requestId:string;expectedRevision:number;dealId:string;requestedDay:number}):Promise<unknown>;
@@ -154,7 +157,8 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
  let financeTab:"cash"|"spending"|"investment"="cash";
  let activityTab:"transactions"|"merchandise"|"featured"="transactions";
  let standingTab:"standing"|"board"|"identity"="standing";
- let territoryTab:"markets"|"touring"="markets";
+ // A road week on Home opens straight on the map.
+ let territoryTab:"war"|"markets"|"touring"=port.territoryWar&&takeTerritoryWarVisit()?"war":"markets";
  let eventFilter:"all"|"TV"|"PPV"="all";
  let selectedEventId:string|undefined;
  let territoryFilter:"all"|"home"|"contested"="all";
@@ -290,6 +294,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
    proposed.termWeeks+" weeks."+comparison+schedule+
    (view.preparationWeek?" Bids close after preparation. A winning agreement starts in Week 1.":view.commercialMarketShared?" Your bid stays sealed until World Lock.":"")+
    (proposed.kind==="SPONSOR"?" "+proposed.obligation:"")+
+   (proposed.kind==="BROADCAST"&&networkExpectsWeeklyTv(view.tier)?" They expect a show every week, and a week without one counts as missed. You can change how often your show runs in the Calendar.":"")+
    (mandate?" The 13-week mandate can reduce the guaranteed uplift or end the deal after notice.":"")+
    (current?" The next term starts after the current one ends.":""),{
     title:"Submit commercial offer?",confirm:"Submit offer",
@@ -1990,6 +1995,8 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
        "Your contracted TV night · "+(day[deal.airingDay-1]??"Weekly")+
         " at "+String(deal.airingHour).padStart(2,"0")+":00 · "+
         broadcastScheduleLabel(deal.regularSchedule)));
+      if(!deal.weeklyTv&&networkExpectsWeeklyTv(business.tier))item.append(el("small","",
+       "You are big enough for weekly TV now. This deal keeps its own schedule, but your next network will expect a show every week."));
       if(port.requestBroadcastDay&&deal.source==="HUMAN"){
        const open=requestingDayFor===deal.dealId;
        item.append(button(open?"Cancel day request":"Request a different broadcast day",()=>{
@@ -2101,6 +2108,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
        slot.dataset.occupied=String(!!signedRivals.length);
        facts.append(timing,measures,slot);
        item.append(el("span","ppw-network-open",business.commercialMarketShared?"Open to bids":"Open offer"),facts);
+       if(networkExpectsWeeklyTv(business.tier))item.append(el("small","","Expects a show every week."));
        if(offer.renewalConfidence)item.append(el("small","",offer.renewalConfidence==="STRONG"?
         "Consistent delivery improved your renewal offer.":
         "Recent mandate warnings reduced your renewal offer."));
@@ -2152,8 +2160,18 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
    renderPartnerDesk("BROADCAST");renderPartnerDesk("SPONSOR");
   }
   if(pane==="TERRITORIES"){
-   const tabs=businessTabs("Territories",[["markets","Your markets"],["touring","Touring strategy"]],
-    territoryTab,value=>{territoryTab=value;});
+   const war=el("section","ppw-war"),territoryPort=port.territoryWar;war.setAttribute("aria-label","Territory War");
+   let warOpened=false;
+   // The map is read when its tab opens, never with the rest of Business.
+   const openWar=()=>{
+    if(warOpened||!territoryPort)return;
+    warOpened=true;
+    void import("./territory-war.js").then(({mountTerritoryWar})=>{if(war.isConnected)mountTerritoryWar(war,territoryPort);})
+     .catch(()=>{warOpened=false;war.replaceChildren(el("p","ppw-business-muted","The map didn't load. Open this tab again."));});
+   };
+   const tabs=businessTabs<"war"|"markets"|"touring">("Territories",[...(territoryPort?[["war","Territory War"] as const]:[]),
+    ["markets","Your markets"],["touring","Touring strategy"]],territoryTab,value=>{territoryTab=value;if(value==="war")openWar();});
+   if(territoryPort)tabs.page("war").append(war);
    tabs.mount(root);
    const markets=tabs.page("markets");
    const touring=tabs.page("touring");

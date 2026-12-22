@@ -45,7 +45,7 @@ import {previewArchivedMatchConsequences}
   from "../simulation/legacy/match-consequences.js";
 import {evaluateArchivedMatchPacing,type PacingMatch}
   from "../simulation/legacy/show-pacing.js";
-import {evaluateArchivedShowAlignments,combineArchivedPacingAndAlignments,
+import {evaluateArchivedShowAlignments,sideAlignment,combineArchivedPacingAndAlignments,
  type WrestlerAlignment,type AlignmentChangeMethod}
  from "../simulation/legacy/show-alignment.js";
 import {evaluateArchivedProgrammeReactions} from "../simulation/legacy/show-programmes.js";
@@ -646,8 +646,7 @@ export async function previewArchivedShowMatchScoresInTransaction(
     // canonical promotion override and 8-week changed-history are batch
     // projected only after confirmed historical coverage and match scoring.
     let showAlignmentPreview:ReturnType<typeof combineArchivedPacingAndAlignments>|null=null;
-    if(showPacingPreview!==null && show.alignment_history_loaded &&
-       projections.every(p=>p.tag===null&&p.multi===null)){
+    if(showPacingPreview!==null && show.alignment_history_loaded){
       const ids=[...appearances].sort();
       const overrides=await tx.query<{person_id:string;alignment:WrestlerAlignment}>(
         `SELECT person_id,alignment FROM ppw_promotion_wrestler_alignments
@@ -659,7 +658,7 @@ export async function previewArchivedShowMatchScoresInTransaction(
       );
       const actual=new Map(baseAlignments);
       for(const o of overrides)actual.set(o.person_id,o.alignment);
-      if([...appearances].every(id=>actual.get(id)!==null && actual.has(id))){
+      {
         const currentWeekIndex=(show.year-1)*52+show.week-1;
         const history=await tx.query<{person_id:string;year:number;week:number;
            method:AlignmentChangeMethod;changed:boolean}>(
@@ -672,18 +671,18 @@ export async function previewArchivedShowMatchScoresInTransaction(
           [input.worldId,input.promotionId,ids,Math.max(0,currentWeekIndex-7),currentWeekIndex],
         );
         if(history.length>4096)throw new Error("Alignment history exceeds bounded projection");
-        const alignmentFor=(id:string):WrestlerAlignment=>{
-          const value=actual.get(id);
-          if(!value)throw new Error("Missing canonical match alignment");
-          return value;
-        };
-        const alignments=evaluateArchivedShowAlignments(matches.map(slot=>{
-          const [a,b]=readCardParticipants(slot.payload);
-          return {matchId:slot.slot_id,position:slot.position,
-            aId:a!.personId,bId:b!.personId,
-            aAlignment:alignmentFor(a!.personId),
-            bAlignment:alignmentFor(b!.personId)};
-        }),history.map(c=>({personId:c.person_id,weekIndex:(c.year-1)*52+c.week-1,
+        // A run-in can appear on the card without competing.
+        const competitors=new Set(layouts.flatMap(l=>l.sides.flatMap(side=>side.participants.map(p=>p.personId))));
+        const alignments=evaluateArchivedShowAlignments(matches.map((slot,index)=>{
+          const sides=layouts[index]!.sides.map(side=>side.participants.map(p=>p.personId));
+          const people=sides.flat();
+          const known=people.every(id=>Boolean(actual.get(id)));
+          const side=(i:number)=>sideAlignment(known?sides[i]!.map(id=>actual.get(id)!):[]);
+          return {matchId:slot.slot_id,position:slot.position,people,
+            neutral:!known||sides.length!==2,
+            aId:sides[0]![0]!,bId:sides[1]![0]!,
+            aAlignment:side(0),bAlignment:side(1)};
+        }),history.filter(c=>competitors.has(c.person_id)).map(c=>({personId:c.person_id,weekIndex:(c.year-1)*52+c.week-1,
           method:c.method,changed:c.changed})),currentWeekIndex);
         showAlignmentPreview=combineArchivedPacingAndAlignments(showPacingPreview,alignments);
       }
@@ -765,7 +764,8 @@ export async function previewArchivedShowMatchScoresInTransaction(
     let showFinishPreview:ReturnType<typeof evaluateArchivedFinishReactions>|null=null;
     // Actual, post-medical and post-interference finishes are authoritative
     // inputs. No guessed alignment or invented zero historical cheating.
-    if(showPacingPreview!==null&&projections.every(p=>p.tag===null)&&
+    if(showPacingPreview!==null&&projections.every(p=>p.tag===null&&p.multi===null)&&
+       [...appearances].every(id=>Boolean(baseAlignments.get(id)))&&
        show.dirty_finish_history_loaded&&
        show.alignment_history_loaded&&showAlignmentPreview!==null){
       const currentWeekIndex=(show.year-1)*52+show.week-1;

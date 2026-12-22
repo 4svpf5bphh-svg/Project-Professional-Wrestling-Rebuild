@@ -3,6 +3,7 @@ import {promotionBrand} from "./broadcast-identity.js";
 import {createPromotionLogo} from "./promotion-logo.js";
 import {createChoiceDialog} from "./choice-dialog.js";
 import {CHALLENGE_LABELS,CHALLENGE_METRICS,ratingsChallengePreview,type ChallengeMetric} from "../domain/ratings-challenge.js";
+import {FORFEITS,type Forfeit} from "../domain/rival-night.js";
 import type {readRatingsChallenges,changeRatingsChallenge} from "../db/ratings-challenges.js";
 import {confirmAction} from "./confirm-action.js";
 
@@ -68,12 +69,15 @@ export function mountRatingsChallenges(port:RatingsChallengePort){
     };
     const opponent=select("Rival promotion",view.eligible.map(p=>({value:p.id,label:p.name})));
     const metric=select("Compare",CHALLENGE_METRICS.map(value=>({value,label:CHALLENGE_LABELS[value]})));
+    const forfeit=select("Forfeit",[{value:"",label:"No forfeit"},
+     ...Object.entries(FORFEITS).map(([value,item])=>({value,label:item.label}))]);
     form.append(button("Preview invitation",()=>{
      const target=view.eligible.find(p=>p.id===opponent.value);
      if(!target)return;
      const selected=metric.value as ChallengeMetric;
-     const preview=ratingsChallengePreview(view.name,target.name,selected,(view.year-1)*52+view.week-1);
-     void submit({kind:"INVITE",opponentId:target.id,metric:selected,preview},preview,"Send invitation");
+     const stake=(forfeit.value||null) as Forfeit|null;
+     const preview=ratingsChallengePreview(view.name,target.name,selected,(view.year-1)*52+view.week-1,stake);
+     void submit({kind:"INVITE",opponentId:target.id,metric:selected,preview,...(stake?{forfeit:stake}:{})},preview,"Send invitation");
     }));
     controls.append(form);
    }else if(!view.eligible.length)controls.append(node("p","Another human-managed promotion can accept a challenge.","ppw-business-muted"));

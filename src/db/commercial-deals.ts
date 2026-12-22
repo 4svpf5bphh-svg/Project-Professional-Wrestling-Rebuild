@@ -11,7 +11,7 @@ import {commercialPartnerFit} from "../domain/commercial-ai-market.js";
 import {applyWorldCommand} from "./world-commands.js";
 import type {BroadcasterMandate} from "../domain/broadcaster-mandates.js";
 import type {TransactionPool} from "./transaction.js";
-import {COMMERCIAL_COMPANIES,type CommercialKind,type CommercialEvidence}
+import {COMMERCIAL_COMPANIES,networkExpectsWeeklyTv,type CommercialKind,type CommercialEvidence}
  from "../domain/commercial-offers.js";
 
 export type CommercialDeal={
@@ -159,11 +159,12 @@ export async function signCommercialDeal(pool:TransactionPool,input:CommercialSi
     INSERT INTO ppw_commercial_deals(world_id,deal_id,promotion_id,kind,
      offer_code,status,baseline_income,agreed_income,baseline_reach,
      agreed_reach,start_week_index,end_week_index,source,exclusive_rights,
-     airing_day,airing_hour,mandate_target)
-    VALUES($1,$2,$3,$4,$5,'ACTIVE',$6,$7,$8,$9,$10,$11,'HUMAN',true,$12,$13,$14)
+     airing_day,airing_hour,mandate_target,weekly_tv)
+    VALUES($1,$2,$3,$4,$5,'ACTIVE',$6,$7,$8,$9,$10,$11,'HUMAN',true,$12,$13,$14,$15)
    `,[input.worldId,dealId,input.promotionId,valid.kind,valid.code,
     baselineIncome,valid.weeklyIncome,baselineReach,agreedReach,start,
-    start+valid.termWeeks-1,airingDay,airingHour,valid.mandateTarget??null]);
+    start+valid.termWeeks-1,airingDay,airingHour,valid.mandateTarget??null,
+    valid.kind==="BROADCAST"&&networkExpectsWeeklyTv(p.tier)]);
    await tx.query(`
     UPDATE ppw_promotions SET
      weekly_media_income=CASE WHEN $3='BROADCAST' THEN $4

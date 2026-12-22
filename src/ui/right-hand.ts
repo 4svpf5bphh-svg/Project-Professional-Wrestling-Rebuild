@@ -182,8 +182,8 @@ export function chooseRightHand(current:RightHandPreference|undefined,
   choice.append(image,bio);choices.append(choice);
  }
  const parity=node("section","ppw-right-hand-parity");
- parity.append(node("strong","","Same expertise. Different personalities."),
-  node("p","ppw-right-hand-fact","Your choice changes how advice sounds. Both advisers use the same evidence and game rules."));
+ parity.append(node("strong","","Same expertise. Different booking instincts."),
+  node("p","ppw-right-hand-fact","They read the same evidence and follow the same rules, but they put different things first and book a card their own way."));
  dialog.addEventListener("cancel",event=>{if(close.disabled)event.preventDefault();});
  dialog.append(header,choices,parity,privacy,report);
  dialog.showModal();close.focus();

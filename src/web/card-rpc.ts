@@ -7,6 +7,11 @@ import {readNotebook} from "../db/bookers-notebook-sql.js";
 import {readLockerRoom} from "../db/locker-room.js";
 import {PRODUCTION_LEVELS} from "../domain/staff-production.js";
 import {changeBookingSkeleton,readBookingSkeletons} from "../db/booking-skeletons.js";
+import {removePushDevice,savePushDevice} from "../db/phone-notifications.js";
+import {pushKeys} from "./web-push.js";
+import {planDarkMatch,readDarkMatch} from "../db/dark-match.js";
+import {chooseWarStipulation,planRoadTrip,readTerritoryWar} from "../db/territory-war.js";
+import {callMainEvent,nameForfeitShow,raiseCrowdSign,readRivalNight} from "../db/rival-night.js";
 import {changeRatingsChallenge,readRatingsChallenges} from "../db/ratings-challenges.js";
 import {setFeaturedAct} from "../db/featured-acts.js";
 import {confirmPromoterStatement} from "../db/promoter-dialogue.js";
@@ -138,6 +143,28 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
  if(method==="bookingSkeletons")return readBookingSkeletons(context.pool,{...partnerScope,showId:id("showId")});
  if(method==="changeBookingSkeleton")return changeBookingSkeleton(context.pool,{...partnerScope,showId:id("showId")},{
   requestId:id("requestId"),expectedRevision:Number(p.expectedRevision),action:p.action});
+ if(method==="savePushDevice"){
+  if(!pushKeys(process.env))throw Error("Phone notifications are not switched on yet");
+  return savePushDevice(context.pool,partnerScope,p.device);
+ }
+ if(method==="removePushDevice")return removePushDevice(context.pool,partnerScope,p.endpoint);
+ if(method==="territoryWar")return readTerritoryWar(context.pool,partnerScope);
+ if(method==="planRoadTrip"||method==="chooseWarStipulation"){
+  const command={...partnerScope,requestId:id("requestId"),expectedRevision:Number(p.expectedRevision)};
+  return method==="planRoadTrip"?planRoadTrip(context.pool,{...command,marketId:p.marketId,personId:p.personId}):
+   chooseWarStipulation(context.pool,{...command,stipulation:p.stipulation});
+ }
+ if(method==="darkMatch")return readDarkMatch(context.pool,{...partnerScope,showId:id("targetShowId"),
+  search:typeof p.search==="string"?p.search.trim().slice(0,60):""});
+ if(method==="planDarkMatch")return planDarkMatch(context.pool,{...partnerScope,requestId:id("requestId"),
+  expectedRevision:Number(p.expectedRevision),showId:id("targetShowId"),featuredId:p.featuredId,opponentId:p.opponentId,winnerId:p.winnerId,pick:p.pick===true});
+ if(method==="rivalNight")return readRivalNight(context.pool,partnerScope);
+ if(["callMainEvent","raiseCrowdSign","nameForfeitShow"].includes(method)){
+  const command={requestId:id("requestId"),expectedRevision:Number(p.expectedRevision)};
+  if(method==="callMainEvent")return callMainEvent(context.pool,partnerScope,{...command,showId:id("targetShowId"),picked:p.picked});
+  if(method==="raiseCrowdSign")return raiseCrowdSign(context.pool,partnerScope,{...command,showId:id("targetShowId"),sign:p.sign,design:p.design});
+  return nameForfeitShow(context.pool,partnerScope,{...command,challengeId:id("challengeId"),name:p.name});
+ }
  if(method==="ratingsChallenges")return readRatingsChallenges(context.pool,partnerScope);
  if(method==="changeRatingsChallenge")return changeRatingsChallenge(context.pool,partnerScope,{
   requestId:id("requestId"),expectedRevision:Number(p.expectedRevision),action:p.action});

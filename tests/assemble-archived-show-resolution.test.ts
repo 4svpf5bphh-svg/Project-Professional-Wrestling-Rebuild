@@ -80,15 +80,16 @@ test("certification uses known alignment and dirty-finish modifiers exactly once
 });
 
 function rateSingles({executionQuality,actualLengthMinutes,crowdResponse,
- intent="COMPETITIVE",earnedBuildHeat=0,prestige=0,finalCrowdDelta=0}:{
+ intent="COMPETITIVE",earnedBuildHeat=0,prestige=0,finalCrowdDelta=0,alignmentDelta=0}:{
  executionQuality:number;actualLengthMinutes:number;crowdResponse:number;
- intent?:string;earnedBuildHeat?:number;prestige?:number;finalCrowdDelta?:number;
+ intent?:string;earnedBuildHeat?:number;prestige?:number;finalCrowdDelta?:number;alignmentDelta?:number;
 }){
  const base=projection.projections[0]!;
  const bout={...base,score:{executionQuality,actualLengthMinutes},
   interferencePreview:{...base.interferencePreview,crowdResponse}};
  return assembleArchivedShowResolution({...projection,projections:[bout],
-  showAlignmentPreview:{matches:[{matchId:"m",modifier:finalCrowdDelta}]},
+  showPacingPreview:{matches:[{matchId:"m",pacingModifier:finalCrowdDelta,weight:1}]},
+  showAlignmentPreview:{matches:[{matchId:"m",modifier:alignmentDelta}]},
   ratingContext:[{intent,earnedBuildHeat,prestige}]} as never,[],"ratings");
 }
 
@@ -130,4 +131,13 @@ test("sustained standout reaction can earn five without a title or programme",()
  assert.equal(rateSingles({...strong,finalCrowdDelta:-5}).ratings.get("m"),4.75);
  assert.equal(rateSingles({...strong,crowdResponse:92,finalCrowdDelta:5}).ratings.get("m"),4.75);
  assert.ok(rateSingles({...strong,executionQuality:95}).ratings.get("m")!<5);
+});
+
+test("face against heel moves the crowd without moving the stars",()=>{
+ for(const crowdResponse of [48,65,82,92])for(const alignmentDelta of [-3.5,-.3,2.2]){
+  const bout={executionQuality:97,actualLengthMinutes:16,crowdResponse};
+  const plain=rateSingles(bout),read=rateSingles({...bout,alignmentDelta});
+  assert.equal(read.ratings.get("m"),plain.ratings.get("m"));
+  assert.ok(Math.abs(read.receipt.matches[0]!.crowdResponse-crowdResponse-alignmentDelta)<.06);
+ }
 });

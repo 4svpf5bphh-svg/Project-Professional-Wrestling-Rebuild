@@ -6,6 +6,16 @@ const holds=(alias:string)=>`(${alias}.kind='TRAVEL' OR (${alias}.kind='WELLNESS
  * World week; a recorded fine election releases the disciplinary hold.
  * The reason is private. Other employers see generic unavailability. */
 export function incidentRestrictedSql(world:string,person:string,week:string){
+ return `(${backstageHoldSql(world,person,week)} OR ${onRoadSql(world,person,week)})`;
+}
+/** Away on a Territory War road trip, so not available to any show that week. */
+export function onRoadSql(world:string,person:string,week:string){
+ return `EXISTS(SELECT 1 FROM ppw_road_trips road
+  WHERE road.world_id=${world} AND road.person_id=${person}
+   AND road.week_index=(${week}) AND road.status<>'CALLED_OFF')`;
+}
+/** The backstage reasons alone. */
+export function backstageHoldSql(world:string,person:string,week:string){
  return `EXISTS(SELECT 1 FROM ppw_backstage_curveballs incident
   WHERE incident.world_id=${world} AND incident.person_id=${person}
    AND incident.opened_week_index=(${week})

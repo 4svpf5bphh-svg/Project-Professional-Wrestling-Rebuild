@@ -112,7 +112,9 @@ test("signed Head Booker · preview, edit, discard, confirm and revoke",async({p
   await expect(btn("Confirmed")).toBeVisible();
   expect((await retry()).reason).toMatch(/empty/);
   await btn("Ask Syble").click();
-  await expect(btn("Let Syble book this show")).toBeDisabled();
+  // A started card is protected in one line instead of a disabled button.
+  await expect(page.getByText("Syble can only book an empty, unconfirmed show.")).toBeVisible();
+  await expect(btn("Let Syble book this show")).toHaveCount(0);
   await btn("Ongoing delegation").click();
   const toggle=page.getByRole("checkbox",{name:/Syble books missing shows/});
   const storyScope=page.getByRole("checkbox",{name:/Let Syble manage rivalries/});

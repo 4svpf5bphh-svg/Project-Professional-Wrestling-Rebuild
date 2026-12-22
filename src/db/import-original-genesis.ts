@@ -12,6 +12,7 @@ import {seedCmllGenesisContracts} from "../domain/cmll-genesis-contracts.js";
 import {CANONICAL_GENESIS_ORIGINAL_POPULATION,CANONICAL_GENESIS_PLAYABLE_POPULATION,filterExcludedGenesisSource} from "../domain/owner-roster-exclusions.js";
 
 import {authenticShowSeries} from "../domain/show-calendar.js";
+import {rosterAlignment} from "../domain/roster-alignments.js";
 
 /** Trusted bootstrap only. No client manifests, user IDs, prices or overwrite path. */
 export async function importFoundingGenesis(pool:TransactionPool,raw:OriginalGenesisSource,
@@ -43,10 +44,12 @@ async function insertGenesis(pool:TransactionPool,source:OriginalGenesisSource,
   const world=await tx.query<{world_id:string}>(`
    INSERT INTO ppw_worlds(world_id,name,seed,ruleset_version,
     year,week,day,phase,offer_acceptance_threshold,injury_rate_multiplier,
-    show_economics_enabled,major_event_interval_weeks,talent_population_target)
-   VALUES($1,$2,$3,$4,1,1,1,'OPEN',$5,$6,true,$7,$8) RETURNING world_id`,
+    show_economics_enabled,major_event_interval_weeks,talent_population_target,alignment_history_loaded)
+   VALUES($1,$2,$3,$4,1,1,1,'OPEN',$5,$6,true,$7,$8,$9) RETURNING world_id`,
    [g.world.id,g.world.name,g.world.seed,g.world.rulesetVersion,
-    g.world.acceptance,g.world.injury,g.world.majorEventIntervalWeeks,g.people.length]);
+    g.world.acceptance,g.world.injury,g.world.majorEventIntervalWeeks,g.people.length,
+    // A fresh roster with known alignments has a genuinely empty turn history.
+    canonical]);
   if(world.length!==1)throw new Error("Could not initialise fresh original World");
   // One narrow, batched insert per original Genesis entity family.
   // Market identity must exist before promotion homes and venue markets.
@@ -166,7 +169,8 @@ async function insertGenesis(pool:TransactionPool,source:OriginalGenesisSource,
      division text,alignment text,gimmick text)
     RETURNING person_id
    ) SELECT count(*)::integer AS count FROM inserted`,
-   [g.world.id,JSON.stringify(g.people.map(p=>({...p,career_stage:p.careerStage,
+   [g.world.id,JSON.stringify(g.people.map(p=>({...p,alignment:p.alignment??(canonical?rosterAlignment(p.id):null),
+     career_stage:p.careerStage,
      biological_age:p.biologicalAge,career_experience:p.careerExperience,
      development_aptitude:p.developmentAptitude,generated_talent:p.generatedTalent})))]);
   // Persist the original main's *actual* wrestler-owned persona identities

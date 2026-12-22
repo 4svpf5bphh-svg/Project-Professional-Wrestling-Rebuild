@@ -862,7 +862,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
      for(const [label,note] of [
       ["MEDIA REACH",p.mediaReach===null?"Not published":Math.round(p.mediaReach).toLocaleString("en-GB")],
       ["RECENT SHOWS",String(p.recentShowCount)],
-      ["CROWD FORM",p.recentAverageCrowd===null?"Awaiting results":p.recentAverageCrowd.toFixed(1)+"/100"]
+      ["CROWD FORM",p.recentAverageCrowd===null?"Awaiting results":Math.round(p.recentAverageCrowd)+"/100"]
      ] as const){
       const metric=el("div","ppw-industry-company-metric");
       metric.append(el("small","",label),el("strong","",note));stats.append(metric);

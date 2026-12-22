@@ -146,9 +146,11 @@ for(const width of [320,390,1280]){
   expect(calls).toEqual([]);
   await expect(page.getByRole("button",{name:"Check World status"})).toBeVisible();
   await expect(page.locator(".v22-home .hero")).toBeVisible();
-  await expect(page.locator(".v22-home .champ")).toBeVisible();
+  // With no rivalry or promise running, the empty panels stay out of the way.
+  await expect(page.locator(".v22-home .champ")).toHaveCount(0);
+  await expect(page.getByRole("button",{name:"Open Rivalries"})).toBeVisible();
   await expect(page.locator(".v22-home .minirow .money")).toHaveText("$100,000");
-  await expect(page.locator(".v22-home .minirow .panel").first()).toContainText("No active promise");
+  await expect(page.locator(".v22-home .minirow .panel")).toHaveCount(1);
   // Screenshot is captured from the real running PPW browser component.
   // No generated interface art, and all displayed data is fixture-labelled.
   const reference=await page.context().newPage();
@@ -159,14 +161,14 @@ for(const width of [320,390,1280]){
   // The live component and approved document must have the same column width,
   // hierarchy, card shapes and original artwork. The live countdown, actual
   // decisions, additional event rows and owned broadcast frame add real content.
-  for(const selector of [".hero",".pair",".champ",".minirow",".lower .list"]){
+  for(const selector of [".hero",".pair",".minirow",".lower .list"]){
    const actual=page.locator(".v22-home "+selector);
    const approved=reference.locator(selector);
    const a=await actual.boundingBox(),b=await approved.boundingBox();
    expect(a).not.toBeNull();expect(b).not.toBeNull();
    expect(Math.abs(a!.width-b!.width),selector+" width").toBeLessThanOrEqual(2);
    expect(Math.abs(a!.x-b!.x),selector+" horizontal alignment").toBeLessThanOrEqual(2);
-   if(selector===".hero"||selector===".champ"){
+   if(selector===".hero"){
     const style=async (locator:typeof actual)=>locator.evaluate(e=>({radius:getComputedStyle(e).borderRadius,image:getComputedStyle(e,"::before").backgroundImage}));
     const actualStyle=await style(actual),approvedStyle=await style(approved);
     expect(actualStyle.radius).toBe(approvedStyle.radius);

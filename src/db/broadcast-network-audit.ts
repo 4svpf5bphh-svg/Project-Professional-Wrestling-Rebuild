@@ -9,6 +9,9 @@ import type {SqlRows} from "./world-operations.js";
 import {assessBroadcastNetwork,type BroadcastNetworkReview,
  type CertifiedNetworkWeek,type BroadcastNetworkTerms}
  from "../domain/broadcast-network-review.js";
+/** A weekly agreement is due every week, whatever the promotion's calendar says. */
+export const agreedScheduleSql=(deal:string,calendar:string)=>
+ `CASE WHEN ${deal}.weekly_tv THEN '[{"cadenceWeeks":1,"anchorWeek":0}]'::jsonb ELSE ${calendar} END`;
 interface ReviewRow extends Record<string,unknown>{
  deal_id:string;promotion_id:string;promotion_name:string;offer_code:string;
  mandate_target:number|null;mandate_progress:BroadcasterMandate|null;
@@ -36,7 +39,7 @@ export async function reviewWorldBroadcasters(tx:SqlRows,
   deal.offer_code,p.tier,deal.start_week_index,deal.end_week_index,
   deal.mandate_target,deal.mandate_progress,
   deal.airing_day,deal.airing_hour,deal.agreed_reach,
-  regular.schedule AS regular_schedule,
+  ${agreedScheduleSql("deal","regular.schedule")} AS regular_schedule,
   (SELECT max((e.payload->>'effectiveWeekIndex')::integer)
    FROM ppw_ledger_events e
    WHERE e.world_id=deal.world_id

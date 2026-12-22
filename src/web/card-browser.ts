@@ -5,7 +5,7 @@ import {clearLegendRevealPortal} from "../ui/legend-reveal-portal.js";
 import {mountPlanner,type PlannerPort} from "../ui/show-planner.js";
 import type {CalendarPort} from "../ui/world-calendar.js";
 import type {CardEditorPort} from "../ui/card-editor.js";
-import {createCardClient,type CardSessionScope} from "./card-client.js";
+import {createCardClient,type CardSessionScope,rivalCommand} from "./card-client.js";
 import {plannerCardHash,hostSectionHash,contractAttentionHash,type HostSection,type ContractFocus} from "./host-navigation.js";
 import {consumeBackstageRecruitmentFocus,consumeContractFocus,consumeProgrammeBookingFocus,
  openFocusedContracts,queueBackstageRecruitmentFocus,queueBackstageRivalryFocus,
@@ -123,6 +123,9 @@ export function mountBookingPage(root:HTMLElement,scope:Scope,
   },
   openKayfabe:navigate("kayfabe",()=>
    mountKayfabePage(root,scope,()=>mountCardEditor(root,port))),
+  darkMatch:{load:search=>call("darkMatch",{targetShowId:scope.showId,search}),
+   save:async plan=>(await rivalCommand(call,"planDarkMatch",{targetShowId:scope.showId,
+    ...(plan==="PICK"?{pick:true}:plan??{featuredId:null,opponentId:null,winnerId:null})})).revision},
   previewHeadBooker:input=>call("previewHeadBooker",input),
   save:({requestId,expectedRevision,matches,segments,runningOrder})=>
    call("save",{requestId,expectedRevision,matches,segments,runningOrder}),
@@ -446,6 +449,9 @@ function businessPort(root:HTMLElement,scope:Scope,
   load:()=>call("business"),
   loadTouringPlan:()=>call("planner"),
   loadProductionStaff:()=>call("staff"),
+  territoryWar:{load:()=>call("territoryWar"),send:(marketId,personId)=>rivalCommand(call,"planRoadTrip",{marketId,personId}),
+   callOff:()=>rivalCommand(call,"planRoadTrip",{marketId:null,personId:null}),
+   chooseRules:stipulation=>rivalCommand(call,"chooseWarStipulation",{stipulation})},
   ratingsChallenges:{load:()=>call("ratingsChallenges"),change:input=>call("changeRatingsChallenge",input),motionScope:scope},
   openPromoterRelations:trigger=>{void import("../ui/promoter-relations.js").then(({openPromoterRelations})=>{
    if(trigger.isConnected)openPromoterRelations(industryPort(root,scope,call).promoterRelations!,trigger);
