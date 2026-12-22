@@ -105,7 +105,7 @@ test("rivals call announced main events, raise signs and pay forfeits without se
   await sql("UPDATE ppw_ratings_challenges SET status='SETTLED',closed_week=7,challenger_count=2,opponent_count=2,challenger_average=1300,opponent_average=1050 WHERE world_id=$1");
   await sql("UPDATE ppw_worlds SET week=9 WHERE world_id=$1");
   const won=(await night("alpha")).forfeits[0]!;
-  assert.deepEqual([won.youWon,won.loser,won.weeksLeft],[true,"BRAVO",5]);
+  assert.deepEqual([won.youWon,won.loser,won.weeksLeft],[true,"BRAVO",4]);
   assert.equal((await night("bravo")).forfeits[0]!.youWon,false);
   const claim=(who:string,name:string)=>command(who,"nameForfeitShow",{challengeId:won.challengeId,name});
   await assert.rejects(claim("alpha","The ALPHA Appreciation Hour"),/no regular show planned/);
@@ -122,11 +122,14 @@ test("rivals call announced main events, raise signs and pay forfeits without se
    VALUES($1,'flag','alpha','bravo','a','b','CROWD','x',2,4,7,'SETTLED',8,2,2,60,71,'BANNER')`);
   await sql("UPDATE ppw_worlds SET week=10 WHERE world_id=$1");
   const flown=async()=>(await night("alpha")).forfeits.filter(item=>item.kind==="BANNER");
-  assert.deepEqual((await flown()).map(item=>[item.winner,item.youWon,item.weeksLeft]),[["BRAVO",false,5]]);
+  assert.deepEqual((await flown()).map(item=>[item.winner,item.youWon,item.weeksLeft]),[["BRAVO",false,4]]);
   // Home's own flag agrees with the full view, so it knows when to open it.
   const due=async()=>(await sql(`SELECT ${forfeitDueSql("w","'alpha'")} AS due FROM ppw_worlds w WHERE w.world_id=$1`))[0]!.due;
   assert.equal(await due(),true);
-  await sql("UPDATE ppw_worlds SET week=15 WHERE world_id=$1");
+  // Four weeks were agreed, so it flies for exactly four.
+  await sql("UPDATE ppw_worlds SET week=13 WHERE world_id=$1");
+  assert.deepEqual((await flown()).map(item=>item.weeksLeft),[1]);assert.equal(await due(),true);
+  await sql("UPDATE ppw_worlds SET week=14 WHERE world_id=$1");
   assert.deepEqual(await flown(),[]);assert.equal(await due(),false);
   await withWorldTransaction(db.pool,tx=>settleRatingsChallenges(tx,worldId,30));
  }finally{
