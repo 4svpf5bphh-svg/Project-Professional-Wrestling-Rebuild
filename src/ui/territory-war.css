@@ -1,0 +1,38 @@
+/* MPR15 batch 3: the Territory War map and road trips. */
+#game .ppw-war { display: grid; gap: 12px; margin: 0 0 18px; padding: 16px 14px; border: 1px solid #3b4d61; border-radius: 14px; background: #0c1420; color: #f3f7fb; font-size: 15px; line-height: 1.5; min-width: 0; }
+#game .ppw-war :is(h2,h3,h4,p,dl,dd) { margin: 0; }
+#game .ppw-war h2 { font-size: 24px; line-height: 1.15; }
+#game .ppw-war h3 { font-size: 19px; }
+#game .ppw-war h4 { font-size: 16px; }
+#game .ppw-war small,#game .ppw-war-season,#game .ppw-war-hint { color: #b9cad9; font-size: 14px; }
+#game .ppw-war-score { display: grid; grid-template-columns: repeat(auto-fit,minmax(110px,1fr)); gap: 8px; }
+#game .ppw-war-score > div { padding: 10px 12px; border-radius: 10px; border-left: 5px solid #ffc65c; background: #17212f; }
+#game .ppw-war-score > div[data-side="THEIRS"] { border-left-color: #59b6e8; }
+#game .ppw-war-score dt { color: #dce9f5; font-size: 14px; overflow-wrap: anywhere; }
+#game .ppw-war-score dd { font-size: 28px; font-weight: 800; line-height: 1.1; }
+#game .ppw-war-last,#game div.ppw-war-week,#game .ppw-war-detail { display: grid; gap: 8px; padding: 12px; border-radius: 10px; background: #17212f; }
+#game .ppw-war-notice { color: #ffe2a6; font-weight: 700; }
+#game .ppw-war-notice:empty { display: none; }
+#game .ppw-war-map { display: block; width: 100%; max-width: 520px; height: auto; margin: 0 auto; border-radius: 12px; background: radial-gradient(circle at 40% 30%,#17324a,#0a1826); }
+#game .ppw-war-region { cursor: pointer; outline: none; }
+#game .ppw-war-region path:first-child { fill: #41505f; stroke: #0a1826; stroke-width: 2.5; stroke-linejoin: round; }
+#game .ppw-war-region[data-side="YOURS"] path:first-child,#game .ppw-war-map .is-yours { fill: #a8700f; }
+#game .ppw-war-region[data-side="THEIRS"] path:first-child,#game .ppw-war-map .is-theirs { fill: #1d6590; }
+#game .ppw-war-region[data-side="CONTESTED"] path:first-child { fill: url(#ppw-war-contested); }
+#game .ppw-war-region[aria-pressed="true"] path:first-child { stroke: #fff; stroke-width: 3.5; }
+#game .ppw-war-region:focus-visible path:first-child { stroke: #ffe2a6; stroke-width: 5; }
+#game .ppw-war-region text { fill: #fff; font: 700 15px/1 system-ui,sans-serif; pointer-events: none; paint-order: stroke; stroke: #0a1826; stroke-width: 3.5px; stroke-linejoin: round; }
+#game .ppw-war-region text.is-second { font-size: 12.5px; font-weight: 600; }
+#game .ppw-war-trip,#game .ppw-war-flag { fill: #fff; stroke: #0a1826; stroke-width: 2; pointer-events: none; }
+#game .ppw-war-gains { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+#game .ppw-war-gains dt { color: #b9cad9; font-size: 14px; }
+#game .ppw-war-gains dd { font-size: 22px; font-weight: 800; }
+#game .ppw-war button.ppw-war-button { width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid #ffc65c; border-radius: 10px; background: #ffc65c; color: #14181f; font: 700 16px/1.2 system-ui,sans-serif; }
+#game .ppw-war button.ppw-war-button.is-secondary { border-color: #6d8294; background: transparent; color: #dce9f5; }
+#game .ppw-war-people { display: grid; gap: 8px; }
+#game .ppw-war button.ppw-war-person { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px 10px; border: 1px solid #3b4d61; border-radius: 10px; background: #0f1826; color: #f3f7fb; font: 400 15px/1.35 system-ui,sans-serif; text-align: left; }
+#game .ppw-war button.ppw-war-person:disabled { opacity: .55; }
+#game .ppw-war-person img { flex: none; width: 48px; height: 48px; object-fit: cover; object-position: top; border-radius: 8px; }
+#game .ppw-war-person :is(strong,small) { display: block; }
+#game .ppw-war-stories { display: grid; gap: 12px; }
+#game .ppw-war-stories article { display: grid; gap: 3px; padding-top: 10px; border-top: 1px solid #2a394a; }

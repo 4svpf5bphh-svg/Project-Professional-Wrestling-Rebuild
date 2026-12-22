@@ -1,6 +1,7 @@
 import {isAuthorityMatchPurpose,isHandshakePurpose} from "../domain/angle-scene.js";
 import type {OpeningStory} from "./opening-night.js";
 import {settleRatingsChallenges} from "./ratings-challenges.js";
+import {settleTerritoryWeek,territoryWorkSql} from "./territory-war.js";
 import {industryEraAt} from "../domain/industry-era.js";
 import {describeMatchFinish} from "../domain/show-match-story.js";
 import {narrateCertifiedMatchBeats,type MatchBeat} from "../domain/certified-match-beats.js";
@@ -561,7 +562,7 @@ export async function publishCertifiedWorldNews(tx:SqlRows,worldId:string,year:n
   throw new Error("World news cannot precede certification");
  const weekIndex=(year-1)*52+week-1;
  const era=industryEraAt(certified[0]!.seed,weekIndex);
- const begun=await tx.query<{world_id:string;media:boolean;challenges:boolean}>(`
+ const begun=await tx.query<{world_id:string;media:boolean;challenges:boolean;territory:boolean}>(`
   WITH era_record AS (
    INSERT INTO ppw_industry_eras(world_id,started_week_index,recorded_week_index,ends_week_index,trend,climate_basis_points)
    SELECT $1::text,$4::integer,$5::integer,$6::integer,$7::text,$8::smallint
@@ -573,7 +574,8 @@ export async function publishCertifiedWorldNews(tx:SqlRows,worldId:string,year:n
    SELECT 1 FROM ppw_media_plays m WHERE m.world_id=$1 AND m.outcome IS NULL
     AND m.due_week BETWEEN ($2-1)*52+$3-1 AND ($2-1)*52+$3) AS media,
     EXISTS(SELECT FROM ppw_ratings_challenges c WHERE c.world_id=$1
-     AND (c.status='ACTIVE' AND c.end_week=$5 OR c.status='INVITED' AND c.start_week=$5+1)) AS challenges`,[worldId,year,week,era.start,weekIndex,era.end,era.trend,era.climate]);
+     AND (c.status='ACTIVE' AND c.end_week=$5 OR c.status='INVITED' AND c.start_week=$5+1)) AS challenges,
+    ${territoryWorkSql("$5::integer")} AS territory`,[worldId,year,week,era.start,weekIndex,era.end,era.trend,era.climate]);
  if(!begun.length)return {published:false,awards:0,stories:0};
  const shows=await tx.query<Broadcast>(`
   SELECT c.show_id,c.promotion_id,p.name AS promotion_name,
@@ -831,12 +833,13 @@ export async function publishCertifiedWorldNews(tx:SqlRows,worldId:string,year:n
  })));
  const programmes=await readCertifiedProgrammeNews(tx,worldId,year,week);
  const media=begun[0]!.media?await resolveStrategicMedia(tx,worldId,year,week):[];
+ const road=begun[0]!.territory?await settleTerritoryWeek(tx,worldId,weekIndex):[];
  const challenges=begun[0]!.challenges?await settleRatingsChallenges(tx,worldId,weekIndex):[];
  const opening=(certified[0]!.opening_news??[]).map(story=>({...story,showId:"",sourceKind:"EVENT" as const}));
  const openingKeys=new Set(opening.map(story=>story.key));
  const sharedSigningKeys=new Set(opening.filter(s=>s.key.startsWith("opening:shared-signing:"))
   .flatMap(s=>s.key.slice("opening:shared-signing:".length).split(",").map(eventId=>"signing:"+eventId)));
- const stories=[...challenges,...opening,...publicSignings.filter(story=>!openingKeys.has(story.key)&&!sharedSigningKeys.has(story.key)),...programmes,...rumourEdition,...pressFollowups,...media];
+ const stories=[...challenges,...road,...opening,...publicSignings.filter(story=>!openingKeys.has(story.key)&&!sharedSigningKeys.has(story.key)),...programmes,...rumourEdition,...pressFollowups,...media];
  if(awards.length)await tx.query(`
   INSERT INTO ppw_world_news_awards(world_id,year,week,kind,
    promotion_id,promotion_name,show_id,show_name,slot_id,title,

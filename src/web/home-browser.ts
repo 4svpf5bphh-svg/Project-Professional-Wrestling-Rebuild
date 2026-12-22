@@ -2,7 +2,7 @@ import type {WrestlerDirectoryData} from "../ui/roster-market.js";
 import {mountWorldHome,type WorldHomePort} from "../ui/world-home.js";
 import "../ui/world-home.css";
 import {createCardClient,type CardSessionScope,rivalCommand} from "./card-client.js";
-import {businessRatingsHash,legendsVaultHash,type HostSection,type HomeAttentionFocus} from "./host-navigation.js";
+import {businessRatingsHash,hostSectionHash,legendsVaultHash,type HostSection,type HomeAttentionFocus} from "./host-navigation.js";
 import {openFocusedContracts,queueBackstageStoryFocus,queueBookingFocus,queueTitleChallengeFocus} from "./workspace-focus.js";
 import type {PlayerWorldOverview} from "../db/player-world-overview.js";
 
@@ -86,6 +86,7 @@ export function mountWorldHomePage(root:HTMLElement,scope:CardSessionScope,
    call:(targetShowId,picked)=>rivalCommand(call,"callMainEvent",{targetShowId,picked}),
    nameShow:(challengeId,name)=>rivalCommand(call,"nameForfeitShow",{challengeId,name})},
   ratingsWar:()=>{window.location.hash=businessRatingsHash;},
+  territoryWar:()=>{window.location.hash=hostSectionHash("business-territories");},
   staff:go("staff"),
   industry:go("promotions"),
   news:go("news"),

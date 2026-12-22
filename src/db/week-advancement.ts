@@ -40,6 +40,7 @@ import {settleCommercialWorldWeek} from "./weekly-commercial-settlement.js";
 import {reviewWorldPromotionCompetition} from "./promotion-competition.js";
 import {commitNextAiPremiumSeason} from "./annual-premium-calendar.js";
 import {evaluateYearEndPromotionStandings} from "./annual-promotion-standing.js";
+import {closeTerritorySeason} from "./territory-war.js";
 import {settleWeekLocalMarkets} from "./market-response.js";
 import {refreshWorldProgrammeSignals} from "./programme-week-signals.js";
 import {settleBackstagePromises,publishBackstageRequests} from "./backstage-conversations.js";
@@ -243,6 +244,7 @@ export async function advanceResolvedWorldWeek(pool:TransactionPool,input:Advanc
       // Market response must update while the World is still RESOLVING;
       // the eventual clock move/payroll/health writes share this transaction.
       await settleWeekLocalMarkets(tx,input.worldId,year,week);
+      await closeTerritorySeason(tx,input.worldId,weekIndex);
       // Retain the canonical daily cadence (a 52-week year, 1 real day/week).
       // If the resolver misses a whole day, do not reopen with a deadline
       // already in the past; this needs an explicit recovery policy.

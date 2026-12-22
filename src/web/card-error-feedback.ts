@@ -72,7 +72,7 @@ export function cardActionDomain(method:string):
   return "business";
  return "general";
 }
-export type DeskErrorCode="RIVAL_CALL"|"RIVAL_SIGN"|"FORFEIT_NAME"|"FORFEIT_DONE"|"FORFEIT_WAIT"|"CHALLENGE_PREPARATION"|"CHALLENGE_UNAVAILABLE"|"CONTRACT_PREPARATION"|"KP_RETIRED"|"KP_BALANCE"|"ALREADY_OWNED"|"ART_PENDING"|"LEGEND_LOCKED"|
+export type DeskErrorCode="SHARED_WAR_RULE"|"ROAD_WEEK"|"ROAD_CHOICE"|"WAR_RULES"|"RIVAL_CALL"|"RIVAL_SIGN"|"FORFEIT_NAME"|"FORFEIT_DONE"|"FORFEIT_WAIT"|"CHALLENGE_PREPARATION"|"CHALLENGE_UNAVAILABLE"|"CONTRACT_PREPARATION"|"KP_RETIRED"|"KP_BALANCE"|"ALREADY_OWNED"|"ART_PENDING"|"LEGEND_LOCKED"|
  "FAVOUR_UNAVAILABLE"|"FAVOUR_FINAL"|"RENEWAL_ARRANGED"|"RENEWAL_VETO"|"RENEWAL_MANUAL"|"CONTRACT_EXPIRED"|"STORY_CHANGED"|
  "OFFER_PENDING"|"OFFER_OVERLAP"|"OFFER_MINIMUM"|"OFFER_START"|
  "OFFER_CAPACITY"|"OFFER_TERMS"|"RENEWAL_SOURCE"|"CAREER_PROJECT"|
@@ -83,6 +83,11 @@ export function deskErrorCode(message:string,method:string):DeskErrorCode|null{
  const domain=cardActionDomain(method);
  if(method==="callMainEvent"&&/main event|World booking deadline passed/i.test(message))return "RIVAL_CALL";
  if(method==="raiseCrowdSign"&&/sign/i.test(message))return "RIVAL_SIGN";
+ if(method==="planRoadTrip"){
+  if(/^Road trips are for weeks/.test(message))return "ROAD_WEEK";
+  if(/^Choose someone available|^Choose a wrestler and/.test(message))return "ROAD_CHOICE";
+ }
+ if(method==="chooseWarStipulation"&&/^Only the last season|^Choose one of the listed/.test(message))return "WAR_RULES";
  if(method==="nameForfeitShow"){
   if(/^Use 3 to 40/.test(message))return "FORFEIT_NAME";
   if(/^This forfeit has already/.test(message))return "FORFEIT_DONE";
@@ -127,6 +132,7 @@ export function deskErrorCode(message:string,method:string):DeskErrorCode|null{
  }
  if(method==="sharedSupershowAction"){
   // MPR11.8: name the exact step still missing before a joint confirm.
+  if(/Territory War winner has set/.test(message))return "SHARED_WAR_RULE";
   if(/approve every partner match before confirming/i.test(message))return "SHARED_APPROVAL";
   if(/required wrestler approvals|refusal requires a different script/i.test(message))return "SHARED_CONSENT";
   if(/budget|funds|combined cost/i.test(message))return "SHARED_COST";
@@ -164,6 +170,9 @@ export function deskErrorMessage(code:unknown):string|null{
   LEGEND_LOCKED:"This legend has not entered the shared World yet. Check the Vault clues.",
   RIVAL_CALL:"That main event has changed or the call has closed. Reopen Home to see the latest match.",
   RIVAL_SIGN:"Signs can only go up at another player's finished show.",
+  ROAD_WEEK:"Road trips are for weeks with no show. Check your calendar.",
+  ROAD_CHOICE:"That wrestler or territory isn't available now. Choose again.",
+  WAR_RULES:"Only the last season's winner can choose, and only before the supershow card is confirmed.",
   FORFEIT_NAME:"Use 3 to 40 letters, numbers and ordinary punctuation.",
   FORFEIT_DONE:"This forfeit has already been claimed or has run out.",
   FORFEIT_WAIT:"They have no regular show planned yet. Try again once they do.",
@@ -184,6 +193,7 @@ export function deskErrorMessage(code:unknown):string|null{
   OFFER_TERMS:"Those terms are not valid for this contract type. Review its length, dates, wage and appearance fee.",
   RENEWAL_SOURCE:"The current agreement is no longer eligible for renewal. Refresh Contract Desk and review the wrestler's latest contract.",
   CAREER_PROJECT:"Check the wrestler’s current deal, your three available project slots and the chosen veteran’s roster availability.",
+  SHARED_WAR_RULE:"The Territory War winner chose the main event rules. Put a match with those rules last in the running order.",
   SHARED_COST:"Review the combined budget, venue and appearance fees. Both promotions must be able to pay their shares.",
   SHARED_APPROVAL:"Not ready to confirm yet. Each promotion must share at least one match, and both managers must approve every partner match first.",
   SHARED_CONSENT:"A wrestler on a shared match has not given their creative approval. Share the exact match again to ask, or change the script if they refused.",

@@ -9,6 +9,7 @@ import {PRODUCTION_LEVELS} from "../domain/staff-production.js";
 import {changeBookingSkeleton,readBookingSkeletons} from "../db/booking-skeletons.js";
 import {removePushDevice,savePushDevice} from "../db/phone-notifications.js";
 import {pushKeys} from "./web-push.js";
+import {chooseWarStipulation,planRoadTrip,readTerritoryWar} from "../db/territory-war.js";
 import {callMainEvent,nameForfeitShow,raiseCrowdSign,readRivalNight} from "../db/rival-night.js";
 import {changeRatingsChallenge,readRatingsChallenges} from "../db/ratings-challenges.js";
 import {setFeaturedAct} from "../db/featured-acts.js";
@@ -147,6 +148,12 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
   return savePushDevice(context.pool,partnerScope,p.device);
  }
  if(method==="removePushDevice")return removePushDevice(context.pool,partnerScope,p.endpoint);
+ if(method==="territoryWar")return readTerritoryWar(context.pool,partnerScope);
+ if(method==="planRoadTrip"||method==="chooseWarStipulation"){
+  const command={...partnerScope,requestId:id("requestId"),expectedRevision:Number(p.expectedRevision)};
+  return method==="planRoadTrip"?planRoadTrip(context.pool,{...command,marketId:p.marketId,personId:p.personId}):
+   chooseWarStipulation(context.pool,{...command,stipulation:p.stipulation});
+ }
  if(method==="rivalNight")return readRivalNight(context.pool,partnerScope);
  if(["callMainEvent","raiseCrowdSign","nameForfeitShow"].includes(method)){
   const command={requestId:id("requestId"),expectedRevision:Number(p.expectedRevision)};

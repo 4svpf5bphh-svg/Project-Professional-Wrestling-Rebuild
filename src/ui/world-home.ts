@@ -47,6 +47,7 @@ export interface WorldHomePort{
  finances?():void;
  ratingsWar?():void;
  rivalNight?:RivalNightPort;
+ territoryWar?():void;
  /** Everyone who could work a practice match during Preparation. */
  tryoutRoster?():Promise<readonly TryoutWrestler[]>;
  industry():void;calendar():void;championships():void;news?():void;
@@ -783,6 +784,15 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
    ratings.append(reveal);
   }
   pair.append(ratings);root.append(pair);
+
+  // A week with no show has its own decision: one wrestler, one territory.
+  if(port.territoryWar&&bookingOpen&&overview.sharedWeekReadiness?.find(entry=>entry.promotionId===promotion.id)?.scheduledOff){
+   const road=el("section","panel ppw-road-week");
+   road.append(el("h2","","It's a road week"),
+    el("p","","You have no show, so send one wrestler to win fans in a territory. They'll come back with a story."),
+    v22Primary("Send someone on the road",port.territoryWar));
+   hero.after(road);
+  }
 
   // Calls, records and forfeits only exist between two players, so they load
   // on their own and only when another player is in the World.

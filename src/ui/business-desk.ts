@@ -1,3 +1,4 @@
+import type {TerritoryWarPort} from "./territory-war.js";
 import {arenaPreferences} from "./arena-preferences.js";
 import type {ArenaStyle} from "../domain/arena-style.js";
 import {mountRatingsChallenges,type RatingsChallengePort} from "./ratings-challenge.js";
@@ -40,6 +41,7 @@ export interface BusinessPort{
  loadTouringPlan?():Promise<PlannerView>;
  loadProductionStaff?():ReturnType<typeof readStaffWorkspace>;
  ratingsChallenges?:RatingsChallengePort;
+ territoryWar?:TerritoryWarPort;
  signCommercial?(input:{requestId:string;expectedRevision:number;offerCode:string}):Promise<unknown>;
  setFeaturedAct?(input:{personId:string|null;requestId:string;expectedRevision:number}):Promise<unknown>;
  requestBroadcastDay?(input:{requestId:string;expectedRevision:number;dealId:string;requestedDay:number}):Promise<unknown>;
@@ -2152,6 +2154,11 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
    renderPartnerDesk("BROADCAST");renderPartnerDesk("SPONSOR");
   }
   if(pane==="TERRITORIES"){
+   if(port.territoryWar){
+    const war=el("section","ppw-war"),territoryPort=port.territoryWar;war.setAttribute("aria-label","Territory War");root.append(war);
+    void import("./territory-war.js").then(({mountTerritoryWar})=>{if(war.isConnected)mountTerritoryWar(war,territoryPort);})
+     .catch(()=>war.remove());
+   }
    const tabs=businessTabs("Territories",[["markets","Your markets"],["touring","Touring strategy"]],
     territoryTab,value=>{territoryTab=value;});
    tabs.mount(root);

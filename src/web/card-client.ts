@@ -55,7 +55,7 @@ export function createCardClient(scope:CardSessionScope,
   return latest;
  };
  async function request(method:string,extra:Record<string,unknown>){
-  if(!["overview","phoneNotifications","savePushDevice","removePushDevice","rivalNight","callMainEvent","raiseCrowdSign","nameForfeitShow","callInFavour","setRightHand","setRightHandGuidance","rightHandHistory","rightHandResults","setSharedDarkWeek","dismissAttention","dismissAttentionBatch","load","talent","previewHeadBooker","save","ready","creativeConsent","results","programmes","startProgramme","endProgramme","saveProgrammeCreativeIntent","planProgrammeFinale","chooseProgrammeDirection","standingProgrammeConsent","stables","createStable",
+  if(!["overview","phoneNotifications","savePushDevice","removePushDevice","territoryWar","planRoadTrip","chooseWarStipulation","rivalNight","callMainEvent","raiseCrowdSign","nameForfeitShow","callInFavour","setRightHand","setRightHandGuidance","rightHandHistory","rightHandResults","setSharedDarkWeek","dismissAttention","dismissAttentionBatch","load","talent","previewHeadBooker","save","ready","creativeConsent","results","programmes","startProgramme","endProgramme","saveProgrammeCreativeIntent","planProgrammeFinale","chooseProgrammeDirection","standingProgrammeConsent","stables","createStable",
    "addStableMember","removeStableMember","disbandStable","setStableRole","stableChoices",
    "workingConnections","persona","requestPersona","backstage","markBackstageRead",
    "markBackstageWorldRead","chooseBackstageStoryFollowUp","respondBackstageNetwork","respondBackstageStaff","respondBackstageDisagreement","respondBackstageFreeAgent","respondPartnerMediation","respondBackstageCurveball",
@@ -99,7 +99,7 @@ export function createCardClient(scope:CardSessionScope,
 
 /** Small rival-night commands read the revision first, so an unrelated change
  * elsewhere in the World never turns a tap into a failure. */
-export async function rivalCommand(call:ReturnType<typeof createCardClient>,method:"callMainEvent"|"raiseCrowdSign"|"nameForfeitShow",
+export async function rivalCommand(call:ReturnType<typeof createCardClient>,method:"callMainEvent"|"raiseCrowdSign"|"nameForfeitShow"|"planRoadTrip"|"chooseWarStipulation",
  input:Record<string,unknown>){
  const requestId=crypto.randomUUID();
  for(let attempt=0;attempt<2;attempt++){

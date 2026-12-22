@@ -1,0 +1,97 @@
+import {MATCH_STIPULATIONS,compatibleStipulations,type MatchStipulation} from "./match-stipulations.js";
+import {DeterministicRng,deterministicSeedFromText} from "../simulation/legacy/rng.js";
+
+/** The Territory War: twelve weeks, scored on ground gained since the season
+ * began, so the better-known promotion has no head start. */
+export const SEASON_WEEKS=12;
+export const seasonOf=(weekIndex:number)=>Math.floor(weekIndex/SEASON_WEEKS);
+export const seasonWeek=(weekIndex:number)=>weekIndex%SEASON_WEEKS+1;
+export const lastWeekOfSeason=(weekIndex:number)=>seasonWeek(weekIndex)===SEASON_WEEKS;
+
+/** A lead smaller than this is still anybody's. */
+const CLEAR_LEAD=1;
+export type GroundState={holder:string|null;contested:boolean};
+export function groundState(gains:Readonly<Record<string,number>>):GroundState{
+ const [first,second]=Object.entries(gains).sort((a,b)=>b[1]-a[1]);
+ if(!first||first[1]<.5)return {holder:null,contested:false};
+ const lead=first[1]-Math.max(0,second?.[1]??0);
+ return lead>=CLEAR_LEAD?{holder:first[0],contested:false}:{holder:null,contested:(second?.[1]??0)>=.5};
+}
+/** Most territories wins. Level at the top is a draw. */
+export function seasonResult(territories:readonly Readonly<Record<string,number>>[],promotions:readonly string[]){
+ const held=Object.fromEntries(promotions.map(id=>[id,0])) as Record<string,number>;
+ for(const gains of territories){
+  const {holder}=groundState(gains);
+  if(holder!==null)held[holder]=(held[holder]??0)+1;
+ }
+ const [first,second]=Object.entries(held).sort((a,b)=>b[1]-a[1]);
+ return {held,winner:first&&first[1]>0&&first[1]>(second?.[1]??0)?first[0]:null};
+}
+
+export interface RoadTrip{
+ promotionId:string;promotionName:string;personId:string;personName:string;
+ marketId:string;marketName:string;popularity:number|null;inRingQuality:number|null;
+ /** The promotion's current standing there, before the trip. */
+ awareness:number;
+ /** They were in the same place on their previous trip. */
+ repeat:boolean;
+}
+export interface RoadResult{trip:RoadTrip;ground:number;clash:"WON"|"LOST"|null;story:string}
+
+export function roadReason(person:{popularity:number|null;inRingQuality:number|null}):string{
+ if((person.popularity??0)>=70)return "Fans will queue to meet them";
+ if((person.inRingQuality??0)>=75)return "Wins people over once the bell rings";
+ if((person.popularity??0)>=50)return "A face people know";
+ return "Hungry, and glad of the chance";
+}
+const pull=(trip:RoadTrip)=>(trip.popularity??40)>=70?5:(trip.popularity??40)>=50?4:3;
+
+const solo=[
+ (t:RoadTrip)=>`${t.personName} stayed two hours past closing time to sign for everyone in the queue. ${t.marketName} will remember that.`,
+ (t:RoadTrip)=>`A small hall, a loud crowd and ${t.personName} on the microphone. By the end ${t.marketName} was chanting ${t.promotionName}.`,
+ (t:RoadTrip)=>`${t.personName} took on the local champion as a favour and won the room over. The promoter has already asked when ${t.promotionName} is coming back.`,
+ (t:RoadTrip)=>`The van broke down an hour outside ${t.marketName}. ${t.personName} walked in with the merchandise boxes and got the biggest cheer of the night.`,
+ (t:RoadTrip)=>`${t.personName} spent the morning at a school and the evening in the ring. Half of ${t.marketName} seems to have a photograph.`,
+ (t:RoadTrip)=>`${t.personName} went on local radio for five minutes and stayed for an hour. The phones at ${t.promotionName} have not stopped.`,
+] as const;
+const again=[
+ (t:RoadTrip)=>`${t.personName} worked hard, but ${t.marketName} saw ${t.promotionName} only last time. A good night, with a few empty seats at the back.`,
+ (t:RoadTrip)=>`The regulars in ${t.marketName} came out again for ${t.personName}. There were not many new faces.`,
+] as const;
+const won=[
+ (t:RoadTrip,o:RoadTrip)=>`Two vans pulled into ${t.marketName} on the same night. ${t.personName} drew the crowd, and ${o.personName} of ${o.promotionName} finished to the sound of chairs being stacked.`,
+ (t:RoadTrip,o:RoadTrip)=>`${t.personName} found out ${o.personName} was working across the street, opened the doors and turned the music up. ${t.marketName} belongs to ${t.promotionName} this week.`,
+] as const;
+const lost=[
+ (t:RoadTrip,o:RoadTrip)=>`${t.personName} gave ${t.marketName} everything. ${o.personName} was across the street for ${o.promotionName} and drew the bigger crowd.`,
+ (t:RoadTrip,o:RoadTrip)=>`Wrong night to be in ${t.marketName}. ${o.promotionName} sent ${o.personName}, and ${t.personName} spent the evening hearing the cheers through the wall.`,
+] as const;
+
+/** Settle one week of trips. Same-place trips clash: the better night counts
+ * double and the other counts half. The same week always settles the same way. */
+export function settleRoadTrips(seed:string,trips:readonly RoadTrip[]):RoadResult[]{
+ const draws=new Map([...trips].sort((a,b)=>a.promotionId<b.promotionId?-1:1).map(trip=>{
+  const rng=new DeterministicRng(deterministicSeedFromText(seed+":road:"+trip.promotionId+":"+trip.personId));
+  return [trip,{swing:rng.next(),night:rng.next(),line:rng.next()}] as const;
+ }));
+ const night=(trip:RoadTrip)=>(trip.popularity??40)*.5+(trip.inRingQuality??40)*.3+draws.get(trip)!.night*40;
+ return trips.map(trip=>{
+  const {swing,line}=draws.get(trip)!;
+  const others=trips.filter(other=>other!==trip&&other.marketId===trip.marketId);
+  const best=[trip,...others].sort((a,b)=>night(b)-night(a)||(a.promotionId<b.promotionId?-1:1))[0]!;
+  const clash=!others.length?null:best===trip?"WON" as const:"LOST" as const;
+  const rival=clash==="LOST"?best:others[0];
+  // Little is left to win where everyone already knows the promotion.
+  const room=1-Math.max(0,Math.min(100,trip.awareness))/140;
+  const ground=(pull(trip)-.5+swing)*room*(trip.repeat?.5:1)*(clash==="WON"?2:clash==="LOST"?.5:1);
+  const pick=<T>(bank:readonly T[])=>bank[Math.min(bank.length-1,Math.floor(line*bank.length))]!;
+  const story=clash?pick(clash==="WON"?won:lost)(trip,rival!):pick(trip.repeat?again:solo)(trip);
+  return {trip,ground:Math.round(Math.min(100-trip.awareness,ground)*100)/100,clash,story};
+ });
+}
+
+/** Match rules the season's winner may put on the next supershow main event.
+ * Every one works for both singles and tag, so it can never block the card. */
+export const WAR_STIPULATIONS=MATCH_STIPULATIONS.filter(({value})=>value!=="STANDARD"&&value!=="FACTION_WAR"&&
+ compatibleStipulations("SINGLES").includes(value)&&compatibleStipulations("TAG").includes(value));
+export const isWarStipulation=(value:unknown):value is MatchStipulation=>WAR_STIPULATIONS.some(item=>item.value===value);
