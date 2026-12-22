@@ -18,6 +18,34 @@ export interface DarkMatchPlan{
 export const RETURN_ABSENCE_WEEKS=3;
 export const RETURN_LIFT=2;
 
+/** Tryouts are for lower-card and enhancement talent: anyone the contract desk
+ * would rate as mid card or better (see suggestedContractRole) skips them. */
+export const TRYOUT_DRAW_LIMIT=56;
+
+export interface DarkMatchCandidate{id:string;division:string|null;popularity:number|null;
+ /** Left off your shows, and out of dark matches, long enough to be missed. */
+ away:boolean}
+/** The Right Hand's pick when the promoter hasn't booked one. Somebody who has
+ * been left out comes first, otherwise it is usually a tryout. */
+export function pickDarkMatch(seed:string,own:readonly DarkMatchCandidate[],trial:readonly DarkMatchCandidate[]){
+ const rng=new DeterministicRng(deterministicSeedFromText("dark-pick:"+seed));
+ const shuffled=(list:readonly DarkMatchCandidate[])=>list.map(p=>({p,key:rng.next()})).sort((a,b)=>a.key-b.key).map(x=>x.p);
+ const mine=shuffled(own),pair=(featured:readonly DarkMatchCandidate[])=>{
+  for(const f of featured){
+   const facing=mine.filter(o=>o.id!==f.id&&(!f.division||!o.division||f.division===o.division));
+   const opponent=facing.find(o=>o.away)??facing[0];
+   if(opponent)return {f,opponent};
+  }
+  return null;
+ };
+ const comeback=()=>{const m=pair(mine.filter(p=>p.away));
+  return m&&{kind:"RETURN" as const,featuredId:m.f.id,opponentId:m.opponent.id,winnerId:m.f.id};};
+ const tryout=()=>{const m=pair(shuffled(trial));
+  return m&&{kind:"TRYOUT" as const,featuredId:m.f.id,opponentId:m.opponent.id,
+   winnerId:(m.f.popularity??40)>(m.opponent.popularity??40)?m.f.id:m.opponent.id};};
+ return rng.next()<.6?comeback()??tryout():tryout()??comeback();
+}
+
 const qualities=[
  ["inRingQuality","bell to bell","in the ring"],["matchCraft","at building a match","at telling a story in a match"],
  ["presentation","at carrying themselves like a star","at looking the part"],["stamina","at keeping up the pace","at lasting the distance"]

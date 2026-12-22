@@ -734,10 +734,16 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
      yourself.append(el("h4","",view?.talentManager?"Or negotiate it yourself":"Negotiate it yourself"),
       el("p","ppw-muted","Set the length, dates and pay with a renewal brief to guide you."),toggle);
      renew.append(yourself);
-     const negotiate=el("section","ppw-contract-renegotiate");
-     negotiate.append(el("h4","","New contract terms"),
-      el("p","ppw-muted",
-       "If accepted, the new package starts when the current agreement ends."));
+     const negotiate=el("section","ppw-contract-renegotiate ppw-deal");
+     const plate=el("header","ppw-deal-plate");
+     plate.append(el("small","","New contract terms"),el("h4","",c.name),
+      el("p","","Starts Year "+(Math.floor((c.expiresWeekIndex+1)/52)+1)+", Week "+((c.expiresWeekIndex+1)%52+1)+
+       ", when the current deal ends."));
+     negotiate.append(plate);
+     // One titled block of rows: what it is on the left, your choice on the right.
+     const dealBlock=(name:string,...rows:HTMLElement[])=>{
+      const block=el("section","ppw-deal-block");block.append(el("h5","",name),...rows);return block;
+     };
      const originalFamily=c.family as OfferTerms["family"];
      const nextWeek=c.expiresWeekIndex+1;
      const currentWeeks=Math.max(1,Math.min(52,c.expiresWeekIndex-c.startWeekIndex+1));
@@ -802,6 +808,7 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
      const minimumNotice=el("div","ppw-contract-exclusive-minimum");
      const capacityNotice=el("div","ppw-contract-renew-hint");
      const panel=el("div","ppw-contract-renegotiate-fields");
+     const standing=el("div","ppw-contract-renegotiate-fields");
      const answer=el("div","ppw-contract-talk-reaction");
      answer.setAttribute("aria-live","polite");
      const currentTerms={family:c.family,termWeeks:currentWeeks,dateEntitlement:c.dateEntitlement??currentWeeks,
@@ -892,8 +899,8 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
      const familySelect=document.createElement("select");
      familySelect.setAttribute("aria-label","New contract type for "+c.name);
      for(const [id,label] of [
-      ["LIMITED_NON_EXCLUSIVE","Non-exclusive · purchased dates"],
-      ["EXCLUSIVE","Exclusive · unlimited appearances"]
+      ["LIMITED_NON_EXCLUSIVE","Non-exclusive"],
+      ["EXCLUSIVE","Exclusive"]
      ] as const){
       const option=document.createElement("option");
       option.value=id;option.textContent=label;familySelect.append(option);
@@ -914,12 +921,10 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
       pending.delete("negotiated:"+c.contractId);
       paint();
      };
-     familyChoice.append(familySelect,
-      el("small","ppw-contract-renew-hint",
-       "The old contract remains valid until expiry. The accepted new type begins next term."));
-     negotiate.append(familyChoice);
-     const advanced=el("section","ppw-contract-term-advanced");
-     advanced.append(el("h4","","Custom duration"));
+     familyChoice.append(familySelect);
+     const typeRow=el("div","ppw-contract-renegotiate-fields");typeRow.append(familyChoice);
+     const typeHint=el("p","ppw-deal-hint",family==="EXCLUSIVE"?"They work only for you, as often as you like.":
+      "You buy a set number of dates. They can work elsewhere too.");
      const timing=el("div","ppw-contract-renegotiate-fields");
      const buttons=new Map<string,HTMLButtonElement>();
      const refreshPreset=()=>{
@@ -967,8 +972,7 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
      };
      numeric("New term (weeks)","termWeeks",1,52,family==="ONE_OFF",timing);
      numeric("Purchased dates","dateEntitlement",1,104,fixed,timing);
-     advanced.append(timing);refreshPreset();
-     negotiate.append(presetRow,advanced);
+     refreshPreset();
      numeric("Weekly guarantee ($)","weeklyGuarantee",0,1000000000,family==="ONE_OFF");
      numeric("Appearance fee ($)","appearanceFee",0,1000000000,family==="EXCLUSIVE");
      numeric("Signing bonus ($)","signingBonus",0,1000000000);
@@ -980,7 +984,7 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
        select.append(item);
       }
       select.value=initial;select.onchange=()=>set(select.value as T);
-      label.append(select);panel.append(label);
+      label.append(select);standing.append(label);
      };
      const roles=contractRoleOptions(draft.roleExpectation);
      dropdown("Contract role expectation",roles.map(([role])=>role),draft.roleExpectation,
@@ -988,11 +992,15 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
      if(family!=="ONE_OFF")dropdown("Creative control",
       ["NONE","CONSULTATION","PROTECTED_FINISHES","FULL_APPROVAL"] as const,
       draft.creativeControl,value=>{draft.creativeControl=value;});
-     negotiate.append(minimumNotice,capacityNotice,managerNote,quote,panel);
-     const note=el("p","ppw-contract-renew-hint",
-      "Proposed start: Y"+(Math.floor(nextWeek/52)+1)+
-      " W"+(nextWeek%52+1)+". Acceptance is not guaranteed.");
-     negotiate.append(note,answer,btn("Send negotiated renewal",()=>{
+     const reply=el("section","ppw-deal-reply");reply.append(answer);
+     if(talk.wants){
+      const matters=el("p","ppw-contract-talk-want");
+      matters.append(el("span","","What matters most"),el("strong","",wantLabel[talk.wants]));reply.append(matters);
+     }
+     negotiate.append(dealBlock("The deal",typeRow,typeHint,presetRow,timing),dealBlock("The money",panel),
+      dealBlock("Their place",standing),minimumNotice,capacityNotice,reply,quote,managerNote,
+      el("p","ppw-deal-hint","They decide at the end of the week, and they can still say no."));
+     const send=btn("Send negotiated renewal",()=>{
       const numbers=[draft.termWeeks,draft.dateEntitlement,draft.weeklyGuarantee,
        draft.appearanceFee,draft.signingBonus];
       if(!numbers.every(v=>Number.isSafeInteger(v)&&v>=0)||
@@ -1024,7 +1032,8 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
       void action("negotiated:"+c.contractId,m=>port.negotiatedRenewal({
        ...m,personId:c.personId,sourceContractId:c.contractId,terms:draft}),
        "Renewal offer sent. The wrestler will respond at the end of the week.");
-     },!editable()));
+     },!editable());
+     send.dataset.ppwAction="primary";negotiate.append(send);
      if(open)yourself.append(negotiate);
     }
     if(expirySection)body.append(expirySection);

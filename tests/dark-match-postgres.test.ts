@@ -33,7 +33,7 @@ test("a dark match uses free wrestlers only and settles once, off the record",{s
    for(const [show,club,week] of [["tv","alpha",10],["next","alpha",11],["other","house",10]] as const)
     await tx.query("INSERT INTO ppw_booking_drafts(world_id,draft_id,promotion_id,year,week) VALUES($1,$2,$3,1,$4)",[worldId,show,club,week]);
    for(const [id,club,division,popularity] of [["booked","alpha","MEN",80],["idle","alpha","MEN",60],["spare","alpha","MEN",50],["her","alpha","WOMEN",70],
-    ["theirs","house","MEN",90],["rookie",null,"MEN",40],["other_free",null,"WOMEN",45]] as const){
+    ["theirs","house","MEN",90],["rookie",null,"MEN",40],["other_free",null,"WOMEN",45],["star",null,"MEN",88]] as const){
     await tx.query(`INSERT INTO ppw_people(world_id,person_id,name,booking_division,popularity,in_ring_quality,morale,status,contract_priorities)
      VALUES($1,$2,initcap($2),$3,$4,60,50,'ACTIVE','{"money":10,"role":50,"prestige":1,"schedule":1,"loyalty":1,"exposure":1}')`,[worldId,id,division,popularity]);
     if(club)await tx.query(`INSERT INTO ppw_contracts(world_id,contract_id,promotion_id,person_id,status,family,start_week_index,expires_week_index)
@@ -88,5 +88,29 @@ test("a dark match uses free wrestlers only and settles once, off the record",{s
   await sql("UPDATE ppw_people SET status='INJURED' WHERE world_id=$1 AND person_id='rookie'");
   await complete("fourth",13);
   assert.equal(await settle(12),0);assert.equal((await stored("fourth")).status,"CALLED_OFF");
+  // A big name never works a tryout, however the request arrives.
+  await sql("INSERT INTO ppw_booking_drafts(world_id,draft_id,promotion_id,year,week) VALUES($1,'fifth','alpha',1,14),($1,'sixth','alpha',1,15)");
+  await at(14);
+  assert.deepEqual((await read("fifth","star")).unsigned,[]);
+  await assert.rejects(plan("star","idle","idle","fifth"),/free this week/);
+  // With nobody at your side, an empty dark match stays empty.
+  const pick=async(show:string)=>rpc("planDarkMatch",{targetShowId:show,pick:true,requestId:"r"+(++requests),expectedRevision:(await read(show)).worldRevision});
+  await assert.rejects(pick("fifth"),/denied/);
+  await complete("fifth",14);
+  assert.equal((await sql(`SELECT ${darkMatchWorkSql("13")} AS due`))[0]!.due,false);
+  assert.equal(await settle(13),0);assert.equal(await stored("fifth"),undefined);
+  // The Right Hand picks when asked, and fills an empty one at World Lock.
+  await sql("INSERT INTO ppw_right_hand_preferences(world_id,promotion_id,player_id,character) VALUES($1,'alpha',$2,'BRICK')",[player]);
+  await at(15);
+  await pick("sixth");
+  const picked=await read("sixth");
+  assert.equal(picked.rightHand,"Brick");assert.equal(picked.plan?.rightHand,true);
+  assert.notEqual(picked.plan?.featured.personId,"star");
+  await plan(null,null,null,"sixth");
+  await complete("sixth",15);
+  assert.equal((await sql(`SELECT ${darkMatchWorkSql("14")} AS due`))[0]!.due,true);
+  assert.equal(await settle(14),1);assert.equal(await settle(14),0);
+  assert.equal((await stored("sixth")).status,"DONE");
+  assert.equal((await sql("SELECT right_hand FROM ppw_dark_matches WHERE world_id=$1 AND show_id='sixth'"))[0]!.right_hand,true);
  }finally{await db.close();}
 });

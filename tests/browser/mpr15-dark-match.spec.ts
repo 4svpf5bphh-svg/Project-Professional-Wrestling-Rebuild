@@ -41,11 +41,11 @@ for(const width of [320,390,430])test("an unsaved card survives booking a dark m
    ticketStrategy:"STANDARD",championships:[],programmes:[],programmeLinks:[],
    selectedPeople:[{personId:"alice",name:"Alice",division:"MEN"},{personId:"bob",name:"Bob",division:"MEN"}],
    slots:[{slotId:"main",kind:"MATCH",position:0,payload:baseMatch}]}});
-  if(input.method==="darkMatch")return route.fulfill({json:{worldRevision:revision,canAct:true,plan,
+  if(input.method==="darkMatch")return route.fulfill({json:{worldRevision:revision,canAct:true,rightHand:"Brick",plan,
    last:{kind:"TRYOUT",status:"DONE",featured:"Old Hand",opponent:"Idle Hands",crowd:"WARM",report:"Idle Hands beat Old Hand before the cameras rolled."},
    roster:[people.idle,people.her],unsigned:[people.rookie]}});
   if(input.method==="planDarkMatch"){
-   revision++;plan=input.featuredId?{kind:"TRYOUT",featured:people.rookie,opponent:people.idle,winnerId:input.winnerId}:null;
+   revision++;plan=input.featuredId||input.pick?{kind:"TRYOUT",featured:people.rookie,opponent:people.idle,winnerId:input.winnerId??"idle",rightHand:!!input.pick}:null;
    return route.fulfill({json:{status:"APPLIED",revision,result:{planned:!!plan}}});
   }
   if(input.method==="save"){revision++;return route.fulfill({json:{status:"APPLIED",revision,result:{showId:"weekly",matchCount:1}}});}
@@ -63,6 +63,12 @@ for(const width of [320,390,430])test("an unsaved card survives booking a dark m
  await dark.locator("summary").click();
  await expect(dark).toContainText("never touches your ratings, records or stars");
  await expect(dark.getByRole("complementary",{name:"Dark match"})).toContainText("Idle Hands beat Old Hand");
+ // First on the night, so it sits above the first match.
+ expect(await dark.evaluate(node=>!!(node.compareDocumentPosition(document.querySelector(".ppw-booking-run-sheet")!)&Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+ await dark.getByRole("button",{name:"Let Brick pick"}).click();
+ await expect(dark).toContainText("Brick's pick");
+ expect(calls.filter(c=>c.method==="planDarkMatch").at(-1)).toMatchObject({targetShowId:"weekly",pick:true});
+ await dark.getByRole("button",{name:"Remove it"}).click();
  const book=dark.getByRole("button",{name:"Book the dark match"});
  await expect(book).toBeDisabled();
  await dark.getByLabel("Wrestler on trial").selectOption("rookie");
@@ -75,10 +81,10 @@ for(const width of [320,390,430])test("an unsaved card survives booking a dark m
  await book.click();
  await expect(dark.getByRole("status")).toContainText("read how it went");
  await expect(dark.locator("summary")).toContainText("Rookie Prospect vs Idle Hands");
- expect(calls.find(c=>c.method==="planDarkMatch")).toMatchObject({targetShowId:"weekly",featuredId:"rookie",opponentId:"idle",winnerId:"idle"});
+ expect(calls.filter(c=>c.method==="planDarkMatch").at(-1)).toMatchObject({targetShowId:"weekly",featuredId:"rookie",opponentId:"idle",winnerId:"idle"});
  // The card in progress is still there and saves without a false conflict.
  await page.getByRole("button",{name:/Save card|Save changes/}).click();
- await expect.poll(()=>calls.find(c=>c.method==="save")).toMatchObject({expectedRevision:5,matches:[{payload:{scriptedWinnerSide:"B"}}]});
+ await expect.poll(()=>calls.find(c=>c.method==="save")).toMatchObject({expectedRevision:7,matches:[{payload:{scriptedWinnerSide:"B"}}]});
  await expect(page.locator(".ppw-alert.ppw-error")).toHaveCount(0);
  await dark.getByRole("button",{name:"Remove it"}).click();
  await expect(book).toBeVisible();

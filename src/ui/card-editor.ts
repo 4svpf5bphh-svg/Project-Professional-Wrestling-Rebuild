@@ -4322,7 +4322,16 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    // order until Complete is pressed. Modal remains mounted independently.
    if(!inProgressWizards.has(slotId))list.append(card);
   }
-  root.append(runSheet,list,toolbar);
+  root.append(runSheet);
+  if(port.darkMatch){
+   // First on the night, so it opens the running order. Its own change moves the
+   // shared revision on by one. The card has not changed.
+   darkMatch??=createDarkMatchPanel(port.darkMatch,revision=>{
+    if(view&&revision===view.worldRevision+1)view={...view,worldRevision:revision};
+   });
+   root.append(darkMatch);
+  }
+  root.append(list,toolbar);
   if(mutable()&&!expanded){
    const quick=el("div","ppw-draft-actions");
    const review=button("Review card",()=>{
@@ -4335,13 +4344,6 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   root.append(desk);
   if(outlook.childElementCount)root.append(outlook);
   if(financialRail.childElementCount)root.append(financialRail);
-  if(port.darkMatch){
-   // Its own change moves the shared revision on by one. The card has not changed.
-   darkMatch??=createDarkMatchPanel(port.darkMatch,revision=>{
-    if(view&&revision===view.worldRevision+1)view={...view,worldRevision:revision};
-   });
-   root.append(darkMatch);
-  }
   const foot=el("div","ppw-save");
   foot.setAttribute("role","group");
   foot.setAttribute("aria-label","Save and confirm show");

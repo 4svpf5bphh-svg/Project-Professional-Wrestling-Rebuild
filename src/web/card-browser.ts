@@ -125,7 +125,7 @@ export function mountBookingPage(root:HTMLElement,scope:Scope,
    mountKayfabePage(root,scope,()=>mountCardEditor(root,port))),
   darkMatch:{load:search=>call("darkMatch",{targetShowId:scope.showId,search}),
    save:async plan=>(await rivalCommand(call,"planDarkMatch",{targetShowId:scope.showId,
-    ...(plan??{featuredId:null,opponentId:null,winnerId:null})})).revision},
+    ...(plan==="PICK"?{pick:true}:plan??{featuredId:null,opponentId:null,winnerId:null})})).revision},
   previewHeadBooker:input=>call("previewHeadBooker",input),
   save:({requestId,expectedRevision,matches,segments,runningOrder})=>
    call("save",{requestId,expectedRevision,matches,segments,runningOrder}),

@@ -3,8 +3,8 @@ import "./dark-match.css";
 
 export interface DarkMatchPort{
  load(search:string):Promise<DarkMatchView>;
- /** Null clears the match. Resolves with the new World revision. */
- save(plan:{featuredId:string;opponentId:string;winnerId:string}|null):Promise<number>;
+ /** Null clears the match, and PICK leaves it to the Right Hand. Resolves with the new World revision. */
+ save(plan:{featuredId:string;opponentId:string;winnerId:string}|"PICK"|null):Promise<number>;
 }
 const el=(tag:string,cls="",...children:(string|Node)[])=>{
  const node=document.createElement(tag);node.className=cls;node.append(...children);return node;
@@ -14,10 +14,12 @@ const button=(label:string,action:()=>void,secondary=false)=>{
  node.type="button";node.onclick=action;return node;
 };
 
+const IDLE="First up, before the cameras roll";
+
 /** One optional match before the broadcast. Nothing loads until it is opened. */
 export function createDarkMatchPanel(port:DarkMatchPort,onSaved:(revision:number)=>void):HTMLElement{
  const root=document.createElement("details");root.className="ppw-dark";
- const state=el("small","","Optional, before the cameras roll");
+ const state=el("small","",IDLE);
  root.append(el("summary","",el("strong","","Dark match"),state));
  const body=el("div","ppw-dark-body");root.append(body);
  let view:DarkMatchView|null=null,busy=false,editing=false,error="",notice="",search="";
@@ -27,12 +29,12 @@ export function createDarkMatchPanel(port:DarkMatchPort,onSaved:(revision:number
   try{view=await port.load(search);}catch{error="The dark match couldn't be loaded. Try again.";}
   busy=false;render();
  };
- const save=async(plan:Parameters<DarkMatchPort["save"]>[0],done:string)=>{
+ const save=async(plan:Parameters<DarkMatchPort["save"]>[0],done:string|(()=>string))=>{
   if(busy)return;
   busy=true;error="";notice="";render();
   try{
    onSaved(await port.save(plan));
-   view=await port.load(search);editing=false;notice=done;
+   view=await port.load(search);editing=false;notice=typeof done==="string"?done:done();
    if(!plan)featuredId=opponentId="";
   }catch(e){error=e instanceof Error?e.message:"That couldn't be saved. Try again.";}
   busy=false;render();
@@ -66,11 +68,11 @@ export function createDarkMatchPanel(port:DarkMatchPort,onSaved:(revision:number
   if(!view){body.append(busy?el("p","","Loading…"):button("Try again",()=>void load(),true));return;}
   const plan=view.plan;
   if(view.last)body.append(darkMatchNote(view.last));
-  state.textContent=plan?plan.featured.name+" vs "+plan.opponent.name:"Optional, before the cameras roll";
+  state.textContent=plan?plan.featured.name+" vs "+plan.opponent.name:view.rightHand&&view.canAct?view.rightHand+" will pick one if you don't":IDLE;
   if(plan&&!editing){
    const winnerName=plan.winnerId===plan.featured.personId?plan.featured.name:plan.opponent.name;
    body.append(el("p","ppw-dark-plan",el("strong","",plan.featured.name+" vs "+plan.opponent.name),
-    el("span","",(plan.kind==="TRYOUT"?"Tryout":"Ring return")+" · "+winnerName+" to win")));
+    el("span","",(plan.kind==="TRYOUT"?"Tryout":"Ring return")+" · "+winnerName+" to win"+(plan.rightHand?" · "+(view.rightHand??"Your Right Hand")+"'s pick":""))));
    if(view.canAct){
     const actions=el("div","ppw-dark-actions",button("Change it",()=>{
      editing=true;notice="";kind=plan.kind;featuredId=plan.featured.personId;opponentId=plan.opponent.personId;
@@ -82,6 +84,11 @@ export function createDarkMatchPanel(port:DarkMatchPort,onSaved:(revision:number
    return;
   }
   if(!view.canAct){body.append(el("p","ppw-dark-muted","You can add a dark match in the week of the show, until World Lock."));return;}
+  if(view.rightHand&&!plan){
+   const name=view.rightHand,pick=button("Let "+name+" pick",()=>void save("PICK",()=>name+" has booked it. Change it if you'd rather."),true);
+   pick.disabled=busy;
+   body.append(el("div","ppw-dark-handover",el("p","","Leave this empty and "+name+" will pick one at World Lock, from whoever isn't needed."),pick));
+  }
   const known=(people:readonly DarkMatchPerson[],...extra:(DarkMatchPerson|undefined)[])=>
    [...people,...extra.filter((p):p is DarkMatchPerson=>!!p&&!people.some(other=>other.personId===p.personId))];
   const unsigned=known(view.unsigned,plan?.kind==="TRYOUT"?plan.featured:undefined);
@@ -93,13 +100,14 @@ export function createDarkMatchPanel(port:DarkMatchPort,onSaved:(revision:number
   const opponent=opponents.find(p=>p.personId===opponentId);
   if(!opponent)opponentId="";
   body.append(choice("What is it for?",[
-   ["TRYOUT","Tryout","See someone unsigned, and hear what they'd want from a deal"],
+   ["TRYOUT","Tryout","Look at lower-card or enhancement talent nobody has signed"],
    ["RETURN","Ring return","A match for someone you've left off the card"]] as const,kind,value=>{kind=value;featuredId="";}));
   if(kind==="TRYOUT"){
    const box=document.createElement("input");box.type="search";box.value=search;box.placeholder="Search by name";
    box.setAttribute("aria-label","Search unsigned wrestlers");box.maxLength=60;box.disabled=busy;
    box.onchange=()=>{search=box.value.trim();void load();};
    body.append(el("label","ppw-dark-field",el("span","","Find someone unsigned"),box));
+   if(search&&!unsigned.length)body.append(el("p","ppw-dark-muted","Nobody by that name is up for a tryout. Bigger names want a contract first."));
   }
   body.append(select(kind==="TRYOUT"?"Wrestler on trial":"Wrestler returning",featuredList,featuredId,id=>{featuredId=id;}),
    select("Opponent from your roster",opponents,opponentId,id=>{opponentId=id;}));
@@ -116,7 +124,7 @@ export function createDarkMatchPanel(port:DarkMatchPort,onSaved:(revision:number
 
 /** The promoter's private note on the last one. */
 function darkMatchNote(result:DarkMatchResult):HTMLElement{
- const note=el("aside","ppw-dark-note",el("small","","Last time, before the cameras rolled"),
+ const note=el("aside","ppw-dark-note",el("small","","Last time, before the cameras rolled"+(result.rightHand?" · your Right Hand's pick":"")),
   el("strong","",result.featured+" vs "+result.opponent));
  note.setAttribute("aria-label","Dark match");
  note.append(el("p","",result.status==="DONE"&&result.report?result.report:

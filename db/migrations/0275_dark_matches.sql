@@ -21,6 +21,8 @@ CREATE TABLE IF NOT EXISTS ppw_dark_matches (
  FOREIGN KEY(world_id,featured_id) REFERENCES ppw_people(world_id,person_id) ON DELETE CASCADE,
  FOREIGN KEY(world_id,opponent_id) REFERENCES ppw_people(world_id,person_id) ON DELETE CASCADE
 );
+-- True when the Right Hand chose it, on request or because nobody else did.
+ALTER TABLE ppw_dark_matches ADD COLUMN IF NOT EXISTS right_hand boolean NOT NULL DEFAULT false;
 CREATE INDEX IF NOT EXISTS ppw_dark_matches_week ON ppw_dark_matches(world_id,week_index);
 CREATE INDEX IF NOT EXISTS ppw_dark_matches_featured ON ppw_dark_matches(world_id,featured_id,week_index DESC);
 COMMIT;

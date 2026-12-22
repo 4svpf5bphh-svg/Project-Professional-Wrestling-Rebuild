@@ -157,7 +157,7 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
  if(method==="darkMatch")return readDarkMatch(context.pool,{...partnerScope,showId:id("targetShowId"),
   search:typeof p.search==="string"?p.search.trim().slice(0,60):""});
  if(method==="planDarkMatch")return planDarkMatch(context.pool,{...partnerScope,requestId:id("requestId"),
-  expectedRevision:Number(p.expectedRevision),showId:id("targetShowId"),featuredId:p.featuredId,opponentId:p.opponentId,winnerId:p.winnerId});
+  expectedRevision:Number(p.expectedRevision),showId:id("targetShowId"),featuredId:p.featuredId,opponentId:p.opponentId,winnerId:p.winnerId,pick:p.pick===true});
  if(method==="rivalNight")return readRivalNight(context.pool,partnerScope);
  if(["callMainEvent","raiseCrowdSign","nameForfeitShow"].includes(method)){
   const command={requestId:id("requestId"),expectedRevision:Number(p.expectedRevision)};
