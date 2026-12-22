@@ -40,71 +40,86 @@ async function deliver(pool:TransactionPool,worldId:string,keys:PushKeys,targets
   "DELETE FROM ppw_push_devices WHERE world_id=$1 AND endpoint=ANY($2::text[])",[worldId,gone]));
  return outcomes.filter(item=>item.outcome==="SENT").length;
 }
-const claimSql=`claimed AS (INSERT INTO ppw_push_sends(world_id,send_key) SELECT $1,due.key FROM due
+const claimSql=`claimed AS (INSERT INTO ppw_push_sends(world_id,send_key) SELECT DISTINCT $1,due.key FROM due
  ON CONFLICT DO NOTHING RETURNING send_key)`;
-const devicesSql=`SELECT device.player_id AS "playerId",device.endpoint,device.p256dh,device.auth,due.key,due.name,due.id
+const devicesSql=`SELECT device.player_id AS "playerId",device.endpoint,device.p256dh,device.auth,due.name
  FROM due JOIN claimed ON claimed.send_key=due.key
  JOIN ppw_push_devices device ON device.world_id=$1 AND device.player_id=due.player_id LIMIT 200`;
-type DueRow={playerId:string;endpoint:string;p256dh:string;auth:string;key:string;name:string|null;id:string|null};
+type DueRow={playerId:string;endpoint:string;p256dh:string;auth:string;name:string|null};
 
-/** "Your show is ready to watch", once per published week. */
-export async function notifyShowsReady(pool:TransactionPool,worldId:string,year:number,week:number,keys:PushKeys,transport?:typeof fetch){
+/** "The World has advanced", to every manager once per published week. It is
+ * called where the week is published, so it does not matter who or what
+ * advanced the World. */
+export async function notifyWorldAdvanced(pool:TransactionPool,worldId:string,year:number,week:number,keys:PushKeys,transport?:typeof fetch){
  const rows=await withSqlClient(pool,tx=>tx.query<DueRow>(`
   WITH due AS (
-   SELECT 'ready:'||$2::integer||':'||$3::integer||':'||control.player_id AS key,control.player_id,
-    min(draft.show_name) AS name,NULL::text AS id
-   FROM ppw_completed_shows show JOIN ppw_booking_drafts draft ON (draft.world_id,draft.draft_id)=(show.world_id,show.show_id)
-   JOIN ppw_promotion_controls control ON (control.world_id,control.promotion_id)=(show.world_id,show.promotion_id) AND control.active
-   WHERE show.world_id=$1 AND show.year=$2 AND show.week=$3 GROUP BY control.player_id
+   SELECT 'world:'||$2::integer||':'||$3::integer AS key,control.player_id,NULL::text AS name
+   FROM ppw_promotion_controls control
+   JOIN ppw_memberships member ON (member.world_id,member.player_id)=(control.world_id,control.player_id) AND member.status='ACTIVE'
+   WHERE control.world_id=$1 AND control.active GROUP BY control.player_id
   ), ${claimSql} ${devicesSql}`,[worldId,year,week]));
- return deliver(pool,worldId,keys,rows.map(row=>({...row,message:{title:"Your show is ready",
-  body:(row.name?.trim()||"This week's show")+" is ready to watch. No spoilers here.",url:"/#/results",tag:"ready"}})),transport);
+ return deliver(pool,worldId,keys,rows.map(row=>({...row,message:{title:"The World has advanced",
+  body:"A new week is open and last week's results are in. No spoilers here.",url:"/#/home",tag:"world"}})),transport);
 }
 
-/** "Booking closes soon", only for a manager whose regular show is unconfirmed. */
-export async function notifyBookingClosing(pool:TransactionPool,worldId:string,keys:PushKeys,transport?:typeof fetch){
- const rows=await withSqlClient(pool,tx=>tx.query<DueRow>(`
-  WITH due AS (
-   SELECT 'closing:'||w.year||':'||w.week||':'||control.player_id AS key,control.player_id,
-    min(draft.show_name) AS name,NULL::text AS id
-   FROM ppw_worlds w JOIN ppw_booking_drafts draft ON draft.world_id=w.world_id AND (draft.year,draft.week)=(w.year,w.week)
-    AND draft.status='DRAFT' AND draft.lock_ready_fingerprint IS NULL
-   JOIN ppw_promotion_controls control ON (control.world_id,control.promotion_id)=(draft.world_id,draft.promotion_id) AND control.active
-   WHERE w.world_id=$1 AND w.phase='OPEN' AND w.preparation_week IS NULL
-    AND w.next_lock_at>clock_timestamp() AND w.next_lock_at<=clock_timestamp()+interval '3 hours'
-   GROUP BY w.year,w.week,control.player_id
-  ), ${claimSql} ${devicesSql}`,[worldId]));
- return deliver(pool,worldId,keys,rows.map(row=>({...row,message:{title:"Booking closes soon",
-  body:(row.name?.trim()||"Your show")+" isn't confirmed yet. The World locks within three hours.",url:"/#/book",tag:"closing"}})),transport);
+export interface PlayerMove{
+ key:string;body:string;url:string;
+ /** The manager is being asked for a decision, not just told. */
+ answer:boolean;
+ /** Only the first one each World week is sent. */
+ weekly:boolean;
+ /** Who hears about it: every other player, one promotion, the other side of a
+  * challenge, or the promotion that ran a show. A private deal without a named
+  * partner reaches somebody only when there is a single other player. */
+ to:"EVERYONE"|"PARTNER"|"CHALLENGE"|"SHOW";id:string|null;
 }
-
-/** The three moves that sit waiting until the other player answers. */
-export function rivalMove(command:Record<string,unknown>|null):{key:string;body:string;url:string;target:string|null}|null{
- const action=command?.action as Record<string,unknown>|undefined,requestId=command?.requestId;
- if(!command||!action||typeof requestId!=="string")return null;
- const partner=typeof command.partnerPromotionId==="string"?command.partnerPromotionId:null;
- const move=(body:string,url:string,target:string|null)=>({key:"move:"+requestId.slice(0,200),body,url,target});
- if(command.method==="changeRatingsChallenge"&&action.kind==="INVITE"&&typeof action.opponentId==="string")
-  return move("has challenged you. Accept or decline before it runs out.","/#/business/ratings",action.opponentId);
- if(command.method==="talentPact"&&(action.kind==="PROPOSE"||action.kind==="COUNTER"))
-  return move("has sent talent terms for you to answer.","/#/industry",partner);
- if(command.method==="sharedSupershowAction"&&(action.kind==="PROPOSE"||action.kind==="COUNTER"))
-  return move("has sent supershow terms for you to answer.","/#/industry",partner);
+/** What another player may know: that a move was made, never what is in it. */
+export function playerMove(command:Record<string,unknown>|null):PlayerMove|null{
+ const action=command?.action as Record<string,unknown>|undefined,requestId=command?.requestId,kind=action?.kind;
+ if(!command||typeof requestId!=="string")return null;
+ const text=(value:unknown)=>typeof value==="string"&&value.length<=200?value:null;
+ const move=(body:string,url:string,to:PlayerMove["to"],id:string|null,answer=false):PlayerMove=>
+  ({key:"move:"+requestId.slice(0,200),body,url,answer,weekly:false,to,id});
+ const weekly=(name:string,body:string,url:string):PlayerMove=>
+  ({key:name+":"+(text(command.promotionId)??""),body,url,answer:false,weekly:true,to:"EVERYONE",id:null});
+ const partner=text(command.partnerPromotionId);
+ switch(command.method){
+  case "ready":return weekly("confirmed","have confirmed their show.","/#/home");
+  case "raiseCrowdSign":return move("held up a sign at your show.","/#/home","SHOW",text(command.targetShowId));
+  case "changeRatingsChallenge":
+   if(kind==="INVITE")return move("have challenged you. Accept or decline before it runs out.","/#/business/ratings","PARTNER",text(action!.opponentId),true);
+   if(kind==="ACCEPT"||kind==="DECLINE")return move(kind==="ACCEPT"?"have accepted your challenge.":"have turned down your challenge.",
+    "/#/business/ratings","CHALLENGE",text(action!.challengeId));
+   return null;
+  case "talentPact":
+   if(kind==="PROPOSE"||kind==="COUNTER")return move("have sent talent terms for you to answer.","/#/industry","PARTNER",partner,true);
+   if(kind==="APPROVE"||kind==="DECLINE")return move(kind==="APPROVE"?"have agreed to the talent terms.":"have turned down the talent terms.","/#/industry","PARTNER",partner);
+   return null;
+  case "sharedSupershowAction":
+   if(kind==="PROPOSE"||kind==="COUNTER")return move("have sent supershow terms for you to answer.","/#/industry","PARTNER",partner,true);
+   if(kind==="APPROVE_TERMS"||kind==="CONFIRM")return move(kind==="CONFIRM"?"have confirmed the supershow card.":"have agreed to the supershow terms.","/#/industry","PARTNER",partner);
+   return null;
+ }
  return null;
 }
-export async function notifyRivalMove(pool:TransactionPool,scope:Scope&{promotionId:string},
- move:NonNullable<ReturnType<typeof rivalMove>>,keys:PushKeys,transport?:typeof fetch){
+export async function notifyPlayerMove(pool:TransactionPool,scope:Scope&{promotionId:string},
+ move:PlayerMove,keys:PushKeys,transport?:typeof fetch){
  const rows=await withSqlClient(pool,tx=>tx.query<DueRow>(`
   WITH rivals AS (
    SELECT control.player_id,control.promotion_id FROM ppw_promotion_controls control
+   JOIN ppw_memberships member ON (member.world_id,member.player_id)=(control.world_id,control.player_id) AND member.status='ACTIVE'
    WHERE control.world_id=$1 AND control.active AND control.player_id<>$2
-    AND ($5::text IS NULL OR control.promotion_id=$5)
+  ), chosen AS (
+   SELECT player_id FROM rivals WHERE CASE $5::text WHEN 'EVERYONE' THEN true
+    WHEN 'PARTNER' THEN promotion_id=$6 OR $6::text IS NULL AND (SELECT count(*) FROM rivals)=1
+    WHEN 'CHALLENGE' THEN EXISTS(SELECT FROM ppw_ratings_challenges c WHERE c.world_id=$1 AND c.challenge_id=$6
+     AND $3 IN (c.challenger_id,c.opponent_id) AND promotion_id IN (c.challenger_id,c.opponent_id))
+    ELSE EXISTS(SELECT FROM ppw_completed_shows show WHERE show.world_id=$1 AND show.show_id=$6 AND show.promotion_id=rivals.promotion_id) END
   ), due AS (
-   SELECT $4::text AS key,rivals.player_id,own.name,NULL::text AS id FROM rivals
+   SELECT DISTINCT $4::text||CASE WHEN $7::boolean THEN ':'||w.year||':'||w.week ELSE '' END AS key,chosen.player_id,own.name
+   FROM chosen JOIN ppw_worlds w ON w.world_id=$1
    JOIN ppw_promotions own ON own.world_id=$1 AND own.promotion_id=$3
-   -- Without a named partner, only a two-player World leaves no doubt who it is for.
-   WHERE (SELECT count(*) FROM rivals)=1
-  ), ${claimSql} ${devicesSql}`,[scope.worldId,scope.playerId,scope.promotionId,move.key,move.target]));
- return deliver(pool,scope.worldId,keys,rows.map(row=>({...row,message:{title:"Your move",
-  body:(row.name??"Your rival")+" "+move.body,url:move.url,tag:"move"}})),transport);
+  ), ${claimSql} ${devicesSql}`,[scope.worldId,scope.playerId,scope.promotionId,move.key,move.to,move.id,move.weekly]));
+ return deliver(pool,scope.worldId,keys,rows.map(row=>({...row,message:{title:move.answer?"Your answer is needed":"Another player has made a move",
+  body:(row.name??"A rival")+" "+move.body,url:move.url,tag:"move"}})),transport);
 }

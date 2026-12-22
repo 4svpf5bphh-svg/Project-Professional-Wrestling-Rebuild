@@ -25,22 +25,25 @@ Branch `claude/project-thread-pccuyc`.
       Face against heel now counts in tag and multi-person matches, and moves the crowd but never the stars.
 - [x] Booking Room shows the card first. Advice, challenge, delegation and rivalry shortcuts follow it.
 - [x] Style sliders sit behind "Fine tune the style". A Right Hand who cannot book this show says so in one line.
-- [x] Home hides empty rivalry and promise panels. Results and desks show whole numbers. Results lines regain their margin.
+- [x] Home hides empty rivalry and promise panels. Desks show whole numbers. The results screens are untouched (Josh, 22 Dec).
 - [ ] Remaining code for the four retired results skins goes with the World reset, not before.
 
 ## Batch 2, before the beta
 
 Branch `claude/project-thread-pccuyc-batch2`, stacked on batch 1.
 
-- [x] Results play out: the AI report a sentence at a time, crowd meter moving, winner, headline and stars last, Skip always there.
-- [x] After-the-bell call: handshake, beatdown or walk away. Never changes the result. Sets the mood of the rivalry's next chapter.
-- [x] Watch a rival's show unspoiled, with crowd-sign reactions.
+- **Removed 22 December.** Josh said no to the results change: playing the report out before the winner, and the after-the-bell call.
+      Watching a rival's show unspoiled went with it, because it changed the results screen. **Every results screen and its reads match
+      `main`. Do not propose this again.** The playback now lives only in the tryout match (`src/ui/tryout-playback.ts`).
+- [x] Crowd signs: hold one up at a rival's last show from Home. They see it on their Home, not in their results.
 - [x] Call the rival's main event. Bragging rights only. Never reveal a planned winner.
 - [x] Promoter statement in your own words, 140 characters, one a week, printed in the Hot Tag.
 - [x] Forfeits: loser flies the winner's banner for four weeks, or the winner names the loser's next show.
-- [x] Phone notifications: show ready, rival move needs an answer, booking closes soon. `src/web/web-push.ts` (no dependency),
-      `src/db/phone-notifications.ts`, switch in Settings. Hidden until the three keys below exist. There is no scheduled job, so
-      "closes soon" goes out when anybody opens the game in the last three hours; the other two are sent straight away.
+- [x] Phone notifications, two only (Josh, 22 Dec): another player has made a move, and the World has advanced. The World moves on by
+      itself at a daily deadline, so nothing announces a ready show or a closing deadline. A public move reaches every other player, a
+      private deal only its partner. `playerMove` and `notifyWorldAdvanced` in `src/db/phone-notifications.ts`, `src/web/web-push.ts`
+      (no dependency), switch in Settings. Hidden until the three keys below exist. `notifyWorldAdvanced` is called where a week is
+      published, so a scheduled job must publish through the same path. **That job does not exist yet: an operator still advances the World.**
 - [x] Tryout match during Preparation. Own roster, saved nowhere. `src/domain/tryout-match.ts`, `src/ui/tryout-match.ts`.
 
 ## Batch 3, after beta feedback

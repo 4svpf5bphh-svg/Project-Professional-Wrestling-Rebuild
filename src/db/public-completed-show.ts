@@ -1,4 +1,3 @@
-import type {CrowdSign} from "../domain/rival-night.js";
 import {seriesNight} from "../domain/show-calendar.js";
 import {stipulationLabel,readMatchStipulation} from "../domain/match-stipulations.js";
 import {publishedRivalResultSql,publishedShowSql} from "./published-show-sql.js";
@@ -26,8 +25,6 @@ export interface PublicCompletedShow{
  householdRating:number|null;
  ppvBuys:number|null;
  crowdResponse:number;entries:PublicShowEntry[];
- /** Present only when another player runs this promotion. */
- sign?:CrowdSign|null;
 }
 export async function readPublicCompletedShow(pool:TransactionPool,input:{
  worldId:string;playerId:string;viewerPromotionId:string;
@@ -39,13 +36,10 @@ export async function readPublicCompletedShow(pool:TransactionPool,input:{
  return withSqlClient(pool,async tx=>{
   const shows=await tx.query<{receipt_json:unknown;show_name:string|null;booking_class:string;show_day:number|null;show_series_id:string|null;network_day:number|null;
    promotion_name:string;year:number;week:number;crowd_response:number|string;
-   audience_format:string|null;tv_household_rating:string|null;ppv_buys:string|number|null;human:boolean;sign:CrowdSign|null}>([
+   audience_format:string|null;tv_household_rating:string|null;ppv_buys:string|number|null}>([
    "SELECT c.receipt_json,d.show_name,d.booking_class,p.name AS promotion_name,",
    "d.show_day,d.show_series_id,(e.programme_delivery->>'networkDay')::integer AS network_day,",
-   "c.year,c.week,c.crowd_response,e.audience_format,e.tv_household_rating::text,e.ppv_buys,",
-   "EXISTS(SELECT FROM ppw_promotion_controls rival WHERE (rival.world_id,rival.promotion_id)=(c.world_id,c.promotion_id)",
-   "AND rival.active AND rival.player_id<>$2) AS human,",
-   "(SELECT raised.sign FROM ppw_crowd_signs raised WHERE (raised.world_id,raised.show_id,raised.promotion_id)=(c.world_id,c.show_id,$3)) AS sign",
+   "c.year,c.week,c.crowd_response,e.audience_format,e.tv_household_rating::text,e.ppv_buys",
    "FROM ppw_completed_shows c",
    "JOIN ppw_worlds w ON w.world_id=c.world_id",
    "JOIN ppw_booking_drafts d ON d.world_id=c.world_id AND d.draft_id=c.show_id",
@@ -161,6 +155,6 @@ export async function readPublicCompletedShow(pool:TransactionPool,input:{
   return {showId:input.showId,promotionName:show.promotion_name,...(broadcastDate?{broadcastDate}:{}),
    showName:show.show_name?.trim()||(bookingClass==="PREMIUM"?"Premium event":"Completed show"),
    year:show.year,week:show.week,bookingClass,audienceFormat,householdRating,ppvBuys,
-   crowdResponse:Number(show.crowd_response),entries,...(show.human?{sign:show.sign}:{})};
+   crowdResponse:Number(show.crowd_response),entries};
  });
 }

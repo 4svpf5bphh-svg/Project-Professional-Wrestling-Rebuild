@@ -1,5 +1,5 @@
 /** Signs the crowd can hold up at a rival's show. A fixed list, so nothing
- * needs moderating and every sign reads well in the results. */
+ * needs moderating and every sign reads well. */
 export const CROWD_SIGNS={
  AWESOME:"THIS IS AWESOME",
  STOLE:"YOU STOLE THE SHOW",

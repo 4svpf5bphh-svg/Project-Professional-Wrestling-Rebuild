@@ -20,7 +20,7 @@ self.addEventListener("activate",event=>{
   .map(key=>caches.delete(key)))));
  self.clients.claim();
 });
-// Three messages only: your show is ready, a rival needs an answer, booking closes soon.
+// Two messages only: another player has made a move, or the World has advanced.
 self.addEventListener("push",event=>{
  let message={};
  try{message=event.data?.json()??{};}catch{/* Show the plain notice below. */}

@@ -10,7 +10,7 @@ export async function mountPhoneNotifications(root:HTMLElement,publicKey:string,
  root.setAttribute("aria-label","Phone notifications");
  const status=el("p");status.setAttribute("role","status");
  root.replaceChildren(el("h2","Phone notifications"),
-  el("p","Three things only: your show is ready, a rival needs an answer, or booking closes soon."),status);
+  el("p","Two things only: another player has made a move, or the World has advanced."),status);
  const standalone=matchMedia("(display-mode: standalone)").matches||(navigator as {standalone?:boolean}).standalone===true;
  if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){
   status.textContent=/iphone|ipad/i.test(navigator.userAgent)&&!standalone?

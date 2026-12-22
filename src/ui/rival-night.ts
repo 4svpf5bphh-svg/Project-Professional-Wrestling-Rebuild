@@ -1,5 +1,5 @@
 import type {RivalNightView,RivalMainEvent} from "../db/rival-night.js";
-import {callRecordLine,forfeitShowName} from "../domain/rival-night.js";
+import {callRecordLine,CROWD_SIGNS,forfeitShowName,isCrowdSign,type CrowdSign} from "../domain/rival-night.js";
 import {createPromotionLogo} from "./promotion-logo.js";
 import {promotionBrand} from "./broadcast-identity.js";
 
@@ -7,6 +7,7 @@ export interface RivalNightPort{
  load():Promise<RivalNightView>;
  call(showId:string,picked:readonly string[]):Promise<unknown>;
  nameShow(challengeId:string,name:string):Promise<unknown>;
+ raiseSign(showId:string,sign:CrowdSign):Promise<unknown>;
 }
 const el=(tag:string,className="",text="")=>{
  const node=document.createElement(tag);node.className=className;if(text)node.textContent=text;return node;
@@ -37,6 +38,32 @@ function mainEventCard(event:RivalMainEvent,port:RivalNightPort,status:HTMLEleme
  return card;
 }
 
+/** Hold up one sign at a rival's last show. They see it here, on their Home. */
+function signCard(show:RivalNightView["lastShows"][number],port:RivalNightPort){
+ const card=el("section","panel ppw-rival-signs");
+ card.setAttribute("aria-label","Hold up a sign at "+show.showName);
+ const up=(sign:CrowdSign)=>"Your sign is up: “"+CROWD_SIGNS[sign]+"”. "+show.promotionName+" will see it on their Home screen.";
+ const status=el("p","ppw-rival-status",show.sign&&isCrowdSign(show.sign)?up(show.sign):"One sign a show. "+show.promotionName+" will see it on their Home screen.");
+ status.setAttribute("role","status");
+ const list=el("div","ppw-rival-sides");
+ const buttons=(Object.keys(CROWD_SIGNS) as CrowdSign[]).map(sign=>{
+  const button=document.createElement("button");button.type="button";button.className="ppw-crowd-sign";button.textContent=CROWD_SIGNS[sign];
+  button.setAttribute("aria-pressed",String(show.sign===sign));
+  button.onclick=()=>{
+   for(const other of buttons)other.disabled=true;
+   void port.raiseSign(show.showId,sign).then(()=>{
+    for(const other of buttons)other.setAttribute("aria-pressed",String(other===button));
+    status.textContent=up(sign);
+   }).catch(error=>{status.textContent=error instanceof Error?error.message:"The sign didn't go up. Try again.";})
+    .finally(()=>{for(const other of buttons)other.disabled=false;});
+  };
+  return button;
+ });
+ list.append(...buttons);
+ card.append(el("div","label","Hold up a sign"),el("h3","",show.promotionName+" · "+show.showName),list,status);
+ return card;
+}
+
 /** Fills one region on Home. It stays empty when there is nothing to say. */
 export function mountRivalNight(root:HTMLElement,banner:HTMLElement,port:RivalNightPort,view:RivalNightView){
  root.replaceChildren();banner.replaceChildren();
@@ -56,6 +83,13 @@ export function mountRivalNight(root:HTMLElement,banner:HTMLElement,port:RivalNi
    OUTCOME[record.latest.outcome]+" at "+record.latest.showName+"."));
   root.append(row);
  }
+ for(const raised of view.signs)if(isCrowdSign(raised.sign)){
+  const seen=el("section","panel ppw-rival-seen");
+  seen.append(el("div","label",raised.promotionName+" held up a sign"),el("p","ppw-crowd-sign",CROWD_SIGNS[raised.sign]),
+   el("small","","At "+raised.showName));
+  root.append(seen);
+ }
+ for(const show of view.lastShows)root.append(signCard(show,port));
  for(const forfeit of view.forfeits){
   if(forfeit.kind==="BANNER"&&!forfeit.youWon){
    const flag=el("section","ppw-forfeit-banner");

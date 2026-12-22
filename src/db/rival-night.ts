@@ -1,5 +1,5 @@
 import {announcedMainEvent,BANNER_WEEKS,CROWD_SIGNS,forfeitShowName,isCrowdSign,settleMainEventCall,
- type CallOutcome,type Forfeit} from "../domain/rival-night.js";
+ type CallOutcome,type CrowdSign,type Forfeit} from "../domain/rival-night.js";
 import {withSqlClient} from "./postgres.js";
 import {publishedRivalResultSql,publishedShowSql} from "./published-show-sql.js";
 import type {TransactionPool} from "./transaction.js";
@@ -30,6 +30,10 @@ export const forfeitDueSql=(world:string,promotion:string)=>`EXISTS(SELECT FROM 
 export interface RivalNightView{
  worldRevision:number;canCall:boolean;
  mainEvents:RivalMainEvent[];records:RivalCallRecord[];forfeits:RivalForfeit[];
+ /** Last week's shows by other players, and the sign you held up at each. */
+ lastShows:{showId:string;showName:string;promotionName:string;sign:CrowdSign|null}[];
+ /** Signs other players held up at your shows last week. */
+ signs:{promotionName:string;showName:string;sign:CrowdSign}[];
 }
 const slotsSql=(show:string)=>`(SELECT coalesce(jsonb_agg(jsonb_build_object(
  'slotId',s.slot_id,'position',s.position,'payload',s.payload)),'[]'::jsonb)
@@ -68,7 +72,7 @@ type ForfeitRow={id:string;kind:Forfeit;challengerId:string;challenger:string;op
 export async function readRivalNight(pool:TransactionPool,scope:Scope):Promise<RivalNightView>{
  return withSqlClient(pool,async tx=>{
   const [row]=await tx.query<{revision:number;index:number;open:boolean;announced:Announced[];
-   calls:CallRow[];forfeits:ForfeitRow[];names:Record<string,string>}>(`
+   calls:CallRow[];forfeits:ForfeitRow[];last_shows:RivalNightView["lastShows"];signs:RivalNightView["signs"];names:Record<string,string>}>(`
    WITH me AS (
     SELECT w.*,(w.year-1)*52+w.week-1 AS week_index FROM ppw_worlds w
     JOIN ppw_promotion_controls c ON c.world_id=w.world_id AND c.promotion_id=$2 AND c.player_id=$3 AND c.active
@@ -100,6 +104,22 @@ export async function readRivalNight(pool:TransactionPool,scope:Scope):Promise<R
      AND c.closed_week<w.week_index AND (w.phase<>'UPDATING' OR c.closed_week<w.week_index-1)
      AND c.closed_week>=w.week_index-$4-1
     ORDER BY c.closed_week DESC,c.challenge_id LIMIT 4
+   ), last_shows AS (
+    SELECT show.show_id AS "showId",coalesce(nullif(btrim(d.show_name),''),'Last week''s show') AS "showName",p.name AS "promotionName",
+     (SELECT raised.sign FROM ppw_crowd_signs raised WHERE (raised.world_id,raised.show_id,raised.promotion_id)=(show.world_id,show.show_id,$2)) AS sign
+    FROM ppw_completed_shows show JOIN me w ON w.world_id=show.world_id
+    JOIN ppw_booking_drafts d ON (d.world_id,d.draft_id)=(show.world_id,show.show_id)
+    JOIN ppw_promotions p ON (p.world_id,p.promotion_id)=(show.world_id,show.promotion_id)
+    JOIN ppw_promotion_controls rival ON (rival.world_id,rival.promotion_id)=(show.world_id,show.promotion_id) AND rival.active AND rival.player_id<>$3
+    WHERE show.world_id=$1 AND show.promotion_id<>$2 AND (show.year-1)*52+show.week-1=w.week_index-1
+     AND ${publishedShowSql("show","w")} AND ${publishedRivalResultSql("show")} ORDER BY p.name,show.show_id LIMIT 8
+   ), signs AS (
+    SELECT holder.name AS "promotionName",coalesce(nullif(btrim(d.show_name),''),'your show') AS "showName",raised.sign
+    FROM ppw_crowd_signs raised JOIN me w ON w.world_id=raised.world_id
+    JOIN ppw_completed_shows show ON (show.world_id,show.show_id)=(raised.world_id,raised.show_id) AND show.promotion_id=$2
+    JOIN ppw_booking_drafts d ON (d.world_id,d.draft_id)=(show.world_id,show.show_id)
+    JOIN ppw_promotions holder ON (holder.world_id,holder.promotion_id)=(raised.world_id,raised.promotion_id)
+    WHERE raised.world_id=$1 AND (show.year-1)*52+show.week-1=w.week_index-1 ORDER BY raised.raised_at,holder.promotion_id LIMIT 16
    ), people AS (
     SELECT DISTINCT p->>'personId' AS id FROM announced a CROSS JOIN LATERAL jsonb_array_elements(a.slots) s
     CROSS JOIN LATERAL jsonb_array_elements(coalesce(s->'payload'->'sides','[]'::jsonb)) side
@@ -110,6 +130,8 @@ export async function readRivalNight(pool:TransactionPool,scope:Scope):Promise<R
     coalesce((SELECT jsonb_agg(to_jsonb(x)) FROM announced x),'[]') AS announced,
     coalesce((SELECT jsonb_agg(to_jsonb(x) ORDER BY x."weekIndex" DESC) FROM calls x),'[]') AS calls,
     coalesce((SELECT jsonb_agg(to_jsonb(x) ORDER BY x."closedWeek" DESC) FROM forfeits x),'[]') AS forfeits,
+    coalesce((SELECT jsonb_agg(to_jsonb(x)) FROM last_shows x),'[]') AS last_shows,
+    coalesce((SELECT jsonb_agg(to_jsonb(x)) FROM signs x),'[]') AS signs,
     coalesce((SELECT jsonb_object_agg(person.person_id,person.name) FROM ppw_people person
      JOIN people ON people.id=person.person_id WHERE person.world_id=$1),'{}') AS names
    FROM me`,[scope.worldId,scope.promotionId,scope.playerId,BANNER_WEEKS]);
@@ -135,6 +157,7 @@ export async function readRivalNight(pool:TransactionPool,scope:Scope):Promise<R
    tally.total++;if(outcome==="RIGHT")tally.right++;
   }
   return {worldRevision:row.revision,canCall:row.open,mainEvents,records:[...records.values()],
+   lastShows:row.last_shows,signs:row.signs,
    forfeits:row.forfeits.map(item=>{
     const challengerWon=item.challengerAverage>item.opponentAverage;
     return {challengeId:item.id,kind:item.kind,winner:challengerWon?item.challenger:item.opponent,

@@ -77,6 +77,10 @@ test("rivals call announced main events, raise signs and pay forfeits without se
   await command("alpha","raiseCrowdSign",{targetShowId:"bravo-1",sign:"AWESOME"});
   await command("alpha","raiseCrowdSign",{targetShowId:"bravo-1",sign:"BOOKER"});
   assert.deepEqual(await sql("SELECT promotion_id,sign FROM ppw_crowd_signs WHERE world_id=$1"),[{promotion_id:"alpha",sign:"BOOKER"}]);
+  const seenBy=await night("alpha");
+  assert.deepEqual(seenBy.lastShows.map(s=>[s.showId,s.sign]),[["bravo-1","BOOKER"]]);assert.deepEqual(seenBy.signs,[]);
+  const received=await night("bravo");
+  assert.deepEqual(received.signs.map(s=>[s.promotionName,s.sign]),[["ALPHA","BOOKER"]]);
   await assert.rejects(command("bravo","raiseCrowdSign",{targetShowId:"bravo-1",sign:"AWESOME"}),/another player's show/);
   await assert.rejects(command("alpha","raiseCrowdSign",{targetShowId:"bravo-1",sign:"<b>"}),/Choose a sign/);
 

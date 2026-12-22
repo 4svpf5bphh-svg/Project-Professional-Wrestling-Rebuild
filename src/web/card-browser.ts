@@ -303,7 +303,6 @@ function industryPort(root:HTMLElement,scope:Scope,
   careers:search=>call("worldCareerSearch",{search}),
   records:()=>call("promotionRecordBook"),
   featured:targetPromotionId=>call("industryFeatured",{targetPromotionId}),
-  raiseSign:(targetShowId,sign)=>rivalCommand(call,"raiseCrowdSign",{targetShowId,sign}),
   publicResults:(targetPromotionId,targetShowId)=>call("publicResults",{targetPromotionId,targetShowId}),
   openWrestler:personId=>openWrestlerDossier(root,scope,call,personId),
   openProgrammes:personId=>openFocusedProgrammes(root,scope,personId),
@@ -723,13 +722,6 @@ export async function mountResultsPage(root:HTMLElement,scope:Scope,onBack?:()=>
   onRead,
   rightHand:()=>createCardClient(scope)("rightHandResults"),
   openPress:source=>void openPress(source),
-  bellCall:async({programmeId,slotId,choice})=>{
-   const client=createCardClient(scope);
-   const overview=await client("overview") as {world:{revision:number}};
-   const receipt=await client("chooseProgrammeDirection",{requestId:crypto.randomUUID(),
-    expectedRevision:overview.world.revision,programmeId,sourceShowId:scope.showId,sourceSlotId:slotId,choice}) as {status:string};
-   if(receipt.status==="STALE")throw new Error("The World moved on for a moment. Choose again.");
-  },
   openNext:(destination,focus)=>{
    if(destination==="programmes"&&focus?.programmeId)
     queueBackstageStoryFocus({...scope,programmeId:focus.programmeId});

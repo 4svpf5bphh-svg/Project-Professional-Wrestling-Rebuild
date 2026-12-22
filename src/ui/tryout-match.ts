@@ -2,7 +2,7 @@ import {MATCH_FINISH_LABELS} from "../simulation/legacy/match-finishes.js";
 import {TRYOUT_FINISHES,TRYOUT_PACES,tryoutCrowd,tryoutReport,tryoutVerdict,type TryoutFinish,type TryoutPace,
  type TryoutPlan,type TryoutWrestler} from "../domain/tryout-match.js";
 import type {RightHandCharacter} from "../domain/right-hand.js";
-import {playReport,type Playback} from "./ringside-playback.js";
+import {playReport,type Playback} from "./tryout-playback.js";
 import {el,reaction} from "./arena-moments.js";
 import {rightHandPortrait} from "./right-hand.js";
 import {createWrestlerPortrait} from "./wrestler-portrait.js";
