@@ -81,8 +81,8 @@ Branch `claude/project-thread-pccuyc-batch3`, stacked on batch 2.
   WebKit, the signed-host browser journeys.
 - Batch 2 follow-up: hosted CI caught an extra read on Home and in Settings. The notification key now arrives with the session, and the
   rival view loads on a tap unless a forfeit is outstanding (`forfeitDue` on the overview).
-- Batch 3: `tsc` clean, unit suite 1,871 pass, 0 fail (351 database-gated skips). 86 local PostgreSQL files that touch World Lock, news,
-  results, contracts, supershows and read budgets pass, the three-year World included. All unsigned Chromium specs pass (the eight
+- Batch 3: `tsc` clean, unit suite 1,871 pass, 0 fail (351 database-gated skips). All 198 local PostgreSQL files pass,
+  the three-year World included. All unsigned Chromium specs pass (the eight
   Phase 32 reveal recordings need an ffmpeg this container lacks). Signed journeys pass; specs with several tests ran one test at a time.
   The old `milestone17-foundations-baseline` calibration spec looked for Merchandise outside its tab and was corrected.
 - Hosted CI now applies every `027x` migration twice. Add new number ranges to `.github/workflows/verify.yml` with their migration.
