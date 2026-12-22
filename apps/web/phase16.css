@@ -160,8 +160,8 @@ html[data-ppw-screen=backstage] #game :is(.ppw-persona-button,
 #game .ppw-connection-card[data-connection=established]{border-left:4px solid #54cfbc}
 #game .ppw-connection-verdict{padding:10px 12px;border-left:2px solid #d4b06f;
  background:#cba65a12;font-size:13px;line-height:1.6}
-#game .ppw-planner-booking-state{display:inline-block;border:1px solid #9c809c;
- background:#2f2545;color:#ffead8;padding:5px 10px;border-radius:5px;
+#game .ppw-planner-booking-state{display:inline-block;border:1px solid #426078;
+ background:#132b40;color:#ffead8;padding:5px 10px;border-radius:5px;
  font-size:10px;letter-spacing:.1em;font-weight:900;margin-bottom:8px}
 #game .ppw-planner-week[data-booking-state=ready] .ppw-planner-booking-state{
  border-color:#7bddb5;background:#174d43;color:#d1ffed}

@@ -3876,7 +3876,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
       };
       if(error||success){const notice=el("p",error?"ppw-error":"ppw-success",error||success);notice.setAttribute("role",error?"alert":"status");form.append(notice);}
       const goals=native("Creative direction"),types=native("Angle type");
-      const names:Record<AngleGoal,string>={CHARACTER:"Promos & interviews",RIVALRY:"Conflict & attacks",CHALLENGE:"Challenges",FACTION:"Alliances",TURN:"Turns",ARRIVAL:"Debuts & returns",VIDEO:"Video packages"};
+      const names:Record<AngleGoal,string>={CHARACTER:"Promos & interviews",RIVALRY:"Conflict & attacks",CHALLENGE:"Challenges",FACTION:"Alliances",TURN:"Turns",ARRIVAL:"Debuts & comebacks",VIDEO:"Video packages"};
       block("Choose your angle",pickButtons(goals,"ppw-v22-angle-categories",names),el("span","ppw-v22-edit-label","Choose the scene"),pickButtons(types,"ppw-v22-angle-types",{"INTERFERENCE":"Ringside disruption"}));
       const location=segment.scene?(()=>{const current=segment.scene!;const moment=segment.specialMoment?specialMomentBySku(segment.specialMoment):null;const available=moment?.locations??angleLocationsFor(segment.kind);const choices=(available as readonly string[]).includes(current.location)?available:[...available,current.location];return createChoiceDialog("Location",current.location,choices.map(x=>({value:x,label:angleSceneLabel(x)})),value=>{const place=value as typeof current.location;const beat=segment.creativeBeat;const creativeBeat=segment.kind==="INTERVIEW"&&beat?.kind==="INTERVIEW"?{...beat,format:(place==="IN_RING"?"IN_RING":["OFFICE","HOTEL_LOBBY"].includes(place)?"SIT_DOWN":"BACKSTAGE") as typeof beat.format}:beat;editSegment(segment,{scene:{...current,location:place},creativeBeat});},!mutable());})():null;
       originalField("Exact location")?.remove();originalField("Area")?.remove();
@@ -4062,7 +4062,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
         const categoryLabels:Record<AngleGoal,string>={
          CHARACTER:"Promos & interviews",RIVALRY:"Conflict & attacks",
          CHALLENGE:"Challenges",FACTION:"Alliances",TURN:"Turns",
-         ARRIVAL:"Debuts & returns",VIDEO:"Video packages"
+         ARRIVAL:"Debuts & comebacks",VIDEO:"Video packages"
         };
         for(const category of ANGLE_STORY_GOALS){
          const tile=button(categoryLabels[category.value],()=>{
