@@ -1,3 +1,4 @@
+import {isRoadWeek} from "../domain/road-week.js";
 import type {TryoutWrestler} from "../domain/tryout-match.js";
 import type {RivalNightPort} from "./rival-night.js";
 import {openingNight} from "./opening-night.js";
@@ -785,11 +786,12 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   }
   pair.append(ratings);root.append(pair);
 
-  // A week with no show has its own decision: one wrestler, one territory.
-  if(port.territoryWar&&bookingOpen&&overview.sharedWeekReadiness?.find(entry=>entry.promotionId===promotion.id)?.scheduledOff){
+  // Every other week has its own decision: one wrestler, one territory.
+  if(port.territoryWar&&bookingOpen&&!world.preparationWeek&&isRoadWeek((world.year-1)*52+world.week-1)){
+   const off=overview.sharedWeekReadiness?.find(entry=>entry.promotionId===promotion.id)?.scheduledOff;
    const road=el("section","panel ppw-road-week");
    road.append(el("h2","","It's a road week"),
-    el("p","","You have no show, so send one wrestler to win fans in a territory. They'll come back with a story."),
+    el("p","",(off?"You have no show, so send":"Send")+" one wrestler to win fans in a territory."+(off?"":" They'll miss this week's show.")+" They'll come back with a story."),
     v22Primary("Send someone on the road",port.territoryWar));
    hero.after(road);
   }

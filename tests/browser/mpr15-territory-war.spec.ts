@@ -6,11 +6,11 @@ const names=["North District","South Circuit","East Territory","West Region","Ce
 const gains:Record<string,[number,number]>={"River Market":[4,0],"Lakes Territory":[3,1],"Valley Territory":[6,0],"Crown Territory":[0,5],
  "East Territory":[1,4],"Capital District":[3,3]};
 const war=(extra={})=>({worldRevision:7,season:2,week:4,weeks:12,canAct:true,you:{id:"mine",name:"Northstar"},
- rivals:[{id:"rival",name:"Crown Pro",roadWeek:true,decided:true}],
+ rivals:[{id:"rival",name:"Crown Pro",decided:true}],
  territories:names.map((name,i)=>{const [a,b]=gains[name]??[0,0];
   return {marketId:"m"+i,name,home:name==="River Market"?["Northstar"]:name==="Crown Territory"?["Crown Pro"]:[],gains:{mine:a,rival:b},
    holder:a>b?"mine":b>a?"rival":null,contested:a>0&&a===b,contenders:a>0&&a===b?["mine","rival"]:[],known:20};}),
- held:{mine:3,rival:2},roadWeek:true,trip:null,
+ held:{mine:3,rival:2},roadWeek:true,hasShow:true,trip:null,
  candidates:[...Array(9)].map((_,i)=>({personId:"p"+i,name:"Wrestler "+i,reason:"A face people know",unavailable:i===8?"Injured":null})),
  stories:[{weekIndex:13,promotionId:"mine",promotionName:"Northstar",personId:"p1",name:"Wrestler 1",marketId:"m8",place:"River Market",clash:"WON",
   story:"Two vans pulled into River Market on the same night. Wrestler 1 drew the crowd."}],
@@ -33,7 +33,7 @@ async function host(page:Page,first=war()){
  await page.route("**/api/session",r=>r.fulfill({json:{worldId:"world",playerId:"owner",csrfToken:"opaque",overview,availablePromotions:[]}}));
  await page.route("**/api/card",r=>{
   const body=r.request().postDataJSON() as Record<string,string>;calls.push(body);
-  if(body.method==="planRoadTrip")current={...current,trip:{marketId:body.marketId,personId:body.personId,name:"Wrestler "+body.personId.slice(1)}} as never;
+  if(body.method==="planRoadTrip")current={...current,trip:body.personId?{marketId:body.marketId,personId:body.personId,name:"Wrestler "+body.personId.slice(1)}:null} as never;
   return r.fulfill({json:body.method==="territoryWar"?current:body.method==="business"?business:body.method==="overview"?overview:
    ["planRoadTrip","chooseWarStipulation"].includes(body.method)?{status:"APPLIED",revision:8,result:{}}:{}});
  });
@@ -61,13 +61,16 @@ for(const width of [320,390,430])test("a promoter reads the map and sends someon
  expect(calls.find(call=>call.method==="planRoadTrip")).toMatchObject({marketId:"m16",personId:"p2",expectedRevision:7});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
  await page.screenshot({path:info.outputPath("sent.png"),fullPage:true});
+ await region.getByRole("button",{name:"Call off the trip"}).click();
+ await expect(region).toContainText("Wrestler 2 can be booked again");
+ await expect(region).toContainText("whoever travels misses it");
 });
-test("a show week explains itself and the map works from the keyboard",async({page})=>{
+test("a week between trips explains itself and the map works from the keyboard",async({page})=>{
  await host(page,war({roadWeek:false,candidates:[],lastSeason:null,stories:[]}));
  await page.goto("/#/business-territories");
  await page.getByRole("tab",{name:"Territory War"}).click();
  const region=page.getByRole("region",{name:"Territory War",exact:true});
- await expect(region).toContainText("You have a show to run this week");
+ await expect(region).toContainText("Road trips leave next week");
  const river=region.getByRole("button",{name:/^River Market/});
  await river.focus();await page.keyboard.press("Enter");
  await expect(river).toHaveAttribute("aria-pressed","true");
@@ -76,7 +79,7 @@ test("a show week explains itself and the map works from the keyboard",async({pa
 });
 test("eight players each get their own colour and badge on one map",async({page},info)=>{
  await page.setViewportSize({width:390,height:844});
- const rivals=["Crown Pro","Atlas","Iron City","Lucha Sur","Harbour Pro","Kings Road","Neon"].map((name,i)=>({id:"r"+i,name,roadWeek:true,decided:i%2===0}));
+ const rivals=["Crown Pro","Atlas","Iron City","Lucha Sur","Harbour Pro","Kings Road","Neon"].map((name,i)=>({id:"r"+i,name,decided:i%2===0}));
  const ids=["mine",...rivals.map(r=>r.id)];
  const base=war();
  const territories=base.territories.map((t,i)=>({...t,gains:Object.fromEntries(ids.map((id,n)=>[id,n===i%9?4:i%9===8&&n<3?3:0])),
@@ -85,7 +88,7 @@ test("eight players each get their own colour and badge on one map",async({page}
  await page.goto("/#/business-territories");
  await page.getByRole("tab",{name:"Territory War"}).click();
  const region=page.getByRole("region",{name:"Territory War",exact:true});
- await expect(region).toContainText("4 of 7 rivals on the road have decided");
+ await expect(region).toContainText("4 of 7 rivals have decided");
  const marks=await region.locator(".ppw-war-score .ppw-war-mark").allInnerTexts();
  expect(new Set(marks).size).toBe(8);
  await region.getByRole("button",{name:/^River Market/}).click();

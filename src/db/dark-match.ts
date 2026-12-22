@@ -1,6 +1,7 @@
 import {RETURN_ABSENCE_WEEKS,RETURN_LIFT,settleDarkMatch,type DarkMatchKind,type DarkMatchWrestler} from "../domain/dark-match.js";
 import {strongestWant} from "../domain/contract-talk.js";
 import {withSqlClient} from "./postgres.js";
+import {onRoadSql} from "./backstage-incident-availability.js";
 import {blockedSql,ownTalentSql} from "./territory-war.js";
 import type {TransactionPool} from "./transaction.js";
 import {applyWorldCommand} from "./world-commands.js";
@@ -45,7 +46,7 @@ const personJson=(person:string)=>`jsonb_build_object('personId',${person}.perso
 const choicesSql=`SELECT p.person_id,p.name,p.booking_division,p.popularity,own.mine
  FROM ppw_people p CROSS JOIN LATERAL (SELECT ${ownTalentSql("p","$2",index)} AS mine) own
  WHERE p.world_id=w.world_id AND ${wrestles("p")} AND (own.mine OR ${freeSql("p")})
-  AND ${blockedSql("p","$2",index)} IS NULL AND NOT ${otherDarkSql("p")}`;
+  AND ${blockedSql("p","$2",index)} IS NULL AND NOT ${onRoadSql("p.world_id","p.person_id",index)} AND NOT ${otherDarkSql("p")}`;
 
 export async function readDarkMatch(pool:TransactionPool,scope:Scope&{showId:string;search:string}):Promise<DarkMatchView>{
  return withSqlClient(pool,async tx=>{

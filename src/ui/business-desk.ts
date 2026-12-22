@@ -23,7 +23,7 @@ import {confirmAction} from "./confirm-action.js";
 import {promotionBrand} from "./broadcast-identity.js";
 import {createPromotionLogo,fictionalPromotionLogoSources} from "./promotion-logo.js";
 import type {readBusinessWorkspace} from "../db/business-workspace.js";
-import {commercialCompanyName,COMMERCIAL_COMPANIES,broadcasterRatingTarget,partnerResponse,formatTvRating,
+import {commercialCompanyName,COMMERCIAL_COMPANIES,broadcasterRatingTarget,networkExpectsWeeklyTv,partnerResponse,formatTvRating,
  commercialEntryRequirements,commercialRequiredShows,COMMERCIAL_TIER_RATING_TARGET}
  from "../domain/commercial-offers.js";
 import {commercialPartnerBrand} from "./commercial-partner-identity.js";
@@ -294,6 +294,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
    proposed.termWeeks+" weeks."+comparison+schedule+
    (view.preparationWeek?" Bids close after preparation. A winning agreement starts in Week 1.":view.commercialMarketShared?" Your bid stays sealed until World Lock.":"")+
    (proposed.kind==="SPONSOR"?" "+proposed.obligation:"")+
+   (proposed.kind==="BROADCAST"&&networkExpectsWeeklyTv(view.tier)?" They expect a show every week, and a week without one counts as missed. You can change how often your show runs in the Calendar.":"")+
    (mandate?" The 13-week mandate can reduce the guaranteed uplift or end the deal after notice.":"")+
    (current?" The next term starts after the current one ends.":""),{
     title:"Submit commercial offer?",confirm:"Submit offer",
@@ -1994,6 +1995,8 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
        "Your contracted TV night · "+(day[deal.airingDay-1]??"Weekly")+
         " at "+String(deal.airingHour).padStart(2,"0")+":00 · "+
         broadcastScheduleLabel(deal.regularSchedule)));
+      if(!deal.weeklyTv&&networkExpectsWeeklyTv(business.tier))item.append(el("small","",
+       "You are big enough for weekly TV now. This deal keeps its own schedule, but your next network will expect a show every week."));
       if(port.requestBroadcastDay&&deal.source==="HUMAN"){
        const open=requestingDayFor===deal.dealId;
        item.append(button(open?"Cancel day request":"Request a different broadcast day",()=>{
@@ -2105,6 +2108,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
        slot.dataset.occupied=String(!!signedRivals.length);
        facts.append(timing,measures,slot);
        item.append(el("span","ppw-network-open",business.commercialMarketShared?"Open to bids":"Open offer"),facts);
+       if(networkExpectsWeeklyTv(business.tier))item.append(el("small","","Expects a show every week."));
        if(offer.renewalConfidence)item.append(el("small","",offer.renewalConfidence==="STRONG"?
         "Consistent delivery improved your renewal offer.":
         "Recent mandate warnings reduced your renewal offer."));

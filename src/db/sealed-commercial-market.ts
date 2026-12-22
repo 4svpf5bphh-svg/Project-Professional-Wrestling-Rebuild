@@ -54,13 +54,13 @@ export async function settleSealedCommercialOffers(
   WITH signed AS (
    INSERT INTO ppw_commercial_deals(world_id,deal_id,promotion_id,kind,offer_code,
     status,baseline_income,agreed_income,baseline_reach,agreed_reach,
-    start_week_index,end_week_index,source,exclusive_rights,airing_day,airing_hour,mandate_target)
+    start_week_index,end_week_index,source,exclusive_rights,airing_day,airing_hour,mandate_target,weekly_tv)
    SELECT $1,x.offer_id,x.promotion_id,x.kind,x.offer_code,'ACTIVE',
     CASE WHEN x.kind='BROADCAST' THEN p.weekly_media_income ELSE p.weekly_sponsor_income END,
     x.weekly_income,
     CASE WHEN x.kind='BROADCAST' THEN least(100,p.media_reach) END,
     CASE WHEN x.kind='BROADCAST' THEN least(100,p.media_reach+x.reach_increase) END,
-    $4+1,$4+x.term_weeks,'HUMAN',true,x.airing_day,x.airing_hour,x.mandate_target
+    $4+1,$4+x.term_weeks,'HUMAN',true,x.airing_day,x.airing_hour,x.mandate_target,x.kind='BROADCAST' AND p.tier IN ('NATIONAL','GLOBAL')
    FROM jsonb_to_recordset($5::jsonb) AS x(offer_id text,promotion_id text,kind text,
     offer_code text,weekly_income bigint,reach_increase double precision,
     term_weeks integer,airing_day smallint,airing_hour smallint,mandate_target double precision)

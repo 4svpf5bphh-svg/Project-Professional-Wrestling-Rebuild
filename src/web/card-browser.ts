@@ -450,6 +450,7 @@ function businessPort(root:HTMLElement,scope:Scope,
   loadTouringPlan:()=>call("planner"),
   loadProductionStaff:()=>call("staff"),
   territoryWar:{load:()=>call("territoryWar"),send:(marketId,personId)=>rivalCommand(call,"planRoadTrip",{marketId,personId}),
+   callOff:()=>rivalCommand(call,"planRoadTrip",{marketId:null,personId:null}),
    chooseRules:stipulation=>rivalCommand(call,"chooseWarStipulation",{stipulation})},
   ratingsChallenges:{load:()=>call("ratingsChallenges"),change:input=>call("changeRatingsChallenge",input),motionScope:scope},
   openPromoterRelations:trigger=>{void import("../ui/promoter-relations.js").then(({openPromoterRelations})=>{

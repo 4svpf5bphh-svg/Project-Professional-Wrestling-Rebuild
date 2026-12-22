@@ -14,10 +14,14 @@ and tests assert that. A schedule here must go through the publish step in `/api
 (`src/web/ppw-host-api.ts`), or "the World has advanced" is not sent.
 
 **Television calendar** (Josh, 22 Dec): player promotions run TV every other week because they are not big enough for more. If they grow,
-broadcasters will expect a show a week. Two open points, neither built:
+broadcasters expect a show a week. Built on batch 3:
 
-- Broadcasters do not ask for weekly TV yet. They judge a promotion against its own saved calendar, whatever its size.
-- Road weeks need a week with no show, so a promotion on weekly TV would get none. Its away shows still win ground.
+- A network agreement a player signs while NATIONAL or GLOBAL is due every week (`ppw_commercial_deals.weekly_tv`, migration 0276). A week
+  without a show then counts as missed in the existing reviews and mandate. The calendar is never changed for them, pay is unchanged, and an
+  agreement signed before they grew keeps its own schedule. AI agreements are untouched. `networkExpectsWeeklyTv`, `agreedScheduleSql`.
+- Road weeks are every other week for everyone, whatever their calendar (`src/domain/road-week.ts`), including rivals and supershow weeks.
+  Whoever travels cannot appear on any card or dark match that week, through `incidentRestrictedSql`, which every booking path already used.
+  Someone already on a card cannot be sent. A trip can be called off until World Lock. Only their own promoter sees why they are away.
 
 Home, Settings and Business have tests that count their reads. New panels must load on a tap or arrive with an existing read.
 
@@ -64,7 +68,7 @@ Branch `claude/project-thread-pccuyc-batch2`, stacked on batch 1.
 
 Branch `claude/project-thread-pccuyc-batch3`, stacked on batch 2.
 
-- [x] Road weeks: send one headliner to one territory in a week off television. No money involved. A trip raises how well known the
+- [x] Road weeks: every other week, send one wrestler to one territory. No money involved. A trip raises how well known the
       promotion is there by a small amount. `src/domain/territory-war.ts`, `src/db/territory-war.ts`.
 - [x] Territory War: 12-week season, ground gained, a clash in the same territory counts double for its winner, and the season's winner
       picks the main event stipulation of their own next supershow. Business, Territories, "Territory War" tab.
@@ -85,7 +89,7 @@ Branch `claude/project-thread-pccuyc-batch3`, stacked on batch 2.
 ## Release notes
 
 - Batch 2: apply `0272_rival_night.sql` and `0273_phone_notifications.sql` (both additive) before merging.
-- Batch 3: apply `0274_territory_war.sql` and `0275_dark_matches.sql` (both additive) before merging.
+- Batch 3: apply `0274_territory_war.sql`, `0275_dark_matches.sql` and `0276_weekly_tv_deals.sql` (all additive) before merging.
 - Batch 2, optional: notifications need `PPW_VAPID_PUBLIC_KEY`, `PPW_VAPID_PRIVATE_KEY` and `PPW_VAPID_SUBJECT` (an https or
   mailto address) in Vercel. Generate the pair with `npx web-push generate-vapid-keys`. Never commit them. Keep them the same
   between releases or every phone has to opt in again. On iPhone the game must be on the Home Screen.

@@ -7,6 +7,7 @@ import "./territory-war.css";
 export interface TerritoryWarPort{
  load():Promise<TerritoryWarView>;
  send(marketId:string,personId:string):Promise<unknown>;
+ callOff():Promise<unknown>;
  chooseRules(stipulation:string):Promise<unknown>;
 }
 const el=(tag:string,cls="",...children:(string|Node)[])=>{
@@ -18,7 +19,7 @@ const button=(label:string,action:()=>void,secondary=false)=>{
 };
 const FIRST_LOOK=6;
 
-/** The season map, and in a week off, the road trip that moves it. */
+/** The season map, and every other week, the road trip that moves it. */
 export function mountTerritoryWar(root:HTMLElement,port:TerritoryWarPort){
  let view:TerritoryWarView|null=null,selected:string|null=null,choosing=false,everyone=false,busy=false,notice="";
  const place=(id:string)=>view!.territories.find(t=>t.marketId===id);
@@ -58,14 +59,14 @@ export function mountTerritoryWar(root:HTMLElement,port:TerritoryWarPort){
  }
  function road(){
   if(!view!.roadWeek)return el("p","ppw-war-week",view!.week===view!.weeks?"Final week. Your show this week still counts.":
-   "You have a show to run this week. Every show wins a little ground where you hold it.");
+   "Road trips leave next week. A show this week wins a little ground where you hold it.");
   const box=el("div","ppw-war-week"),trip=view!.trip;
   box.append(el("strong","",trip?trip.name+" is going to "+(place(trip.marketId)?.name??"the road"):"It's a road week"),
-   el("p","",trip?"You can change your mind until World Lock.":"No show this week, so send one wrestler to win fans. Pick a territory on the map."));
-  const away=view!.rivals.filter(r=>r.roadWeek);
-  if(view!.rivals.length>3)box.append(el("small","",away.length?away.filter(r=>r.decided).length+" of "+away.length+" rivals on the road have decided.":
-   "Every rival has a show this week."));
-  else for(const rival of view!.rivals)box.append(el("small","",rival.name+": "+(!rival.roadWeek?"has a show this week":rival.decided?"decided":"still deciding")));
+   el("p","",trip?"You can change your mind until World Lock.":"Send one wrestler to win fans. Pick a territory on the map."+(view!.hasShow?" You have a show this week too, and whoever travels misses it.":"")));
+  if(trip&&view!.canAct)box.append(button("Call off the trip",()=>void run(()=>port.callOff(),"The trip is off. "+trip.name+" can be booked again."),true));
+  const rivals=view!.rivals;
+  if(rivals.length>3)box.append(el("small","",rivals.filter(r=>r.decided).length+" of "+rivals.length+" rivals have decided."));
+  else for(const rival of rivals)box.append(el("small","",rival.name+": "+(rival.decided?"decided":"still deciding")));
   return box;
  }
  function candidates(t:TerritoryView){

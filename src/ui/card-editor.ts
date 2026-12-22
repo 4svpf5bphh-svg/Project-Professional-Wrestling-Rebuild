@@ -4743,6 +4743,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     NOT_SIGNED:"No signed agreement",NOT_STARTED:"Agreement starts after this show",
     EXPIRED:"Agreement ends before this show",NO_DATES:"No contracted dates left",
     INVALID_CONTRACT:"Contract terms unavailable",INACTIVE:"Wrestler is inactive",
+    ON_THE_ROAD:"On a road trip this week. Call it off in the Territory War to book them.",
     TEMPORARILY_UNAVAILABLE:"Unavailable for live appearances this week",
     FOUNDING_GUEST_CONFLICT:"Confirmed booking or travel conflict. Try another date.",
     EXCLUSIVE_ELSEWHERE:"Exclusive to another promotion"

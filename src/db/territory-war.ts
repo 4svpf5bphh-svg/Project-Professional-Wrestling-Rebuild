@@ -1,8 +1,9 @@
+import {isRoadWeek} from "../domain/road-week.js";
 import {groundState,isWarStipulation,lastWeekOfSeason,roadReason,seasonOf,seasonResult,seasonWeek,settleRoadTrips,
  WAR_STIPULATIONS,SEASON_WEEKS,type RoadTrip} from "../domain/territory-war.js";
 import {stipulationLabel,type MatchStipulation} from "../domain/match-stipulations.js";
 import type {WorldNewsStory} from "./world-news.js";
-import {incidentRestrictedSql} from "./backstage-incident-availability.js";
+import {backstageHoldSql,onRoadSql} from "./backstage-incident-availability.js";
 import {withSqlClient} from "./postgres.js";
 import {humanScheduledOffWeekSql} from "./premium-only-week.js";
 import type {TransactionPool} from "./transaction.js";
@@ -20,9 +21,11 @@ export interface TerritoryView{
 export interface RoadCandidate{personId:string;name:string;reason:string;unavailable:string|null}
 export interface TerritoryWarView{
  worldRevision:number;season:number;week:number;weeks:number;canAct:boolean;
- you:{id:string;name:string};rivals:{id:string;name:string;roadWeek:boolean;decided:boolean}[];
+ you:{id:string;name:string};rivals:{id:string;name:string;decided:boolean}[];
  territories:TerritoryView[];held:Record<string,number>;
- roadWeek:boolean;trip:{marketId:string;personId:string;name:string}|null;
+ roadWeek:boolean;
+ /** You have a show this week as well, so whoever travels misses it. */
+ hasShow:boolean;trip:{marketId:string;personId:string;name:string}|null;
  candidates:RoadCandidate[];
  stories:{weekIndex:number;promotionId:string;promotionName:string;personId:string;name:string;marketId:string;
   place:string;clash:"WON"|"LOST"|null;story:string}[];
@@ -34,8 +37,8 @@ const activeHumansSql=(world:string)=>`SELECT c.promotion_id,c.player_id FROM pp
  JOIN ppw_memberships m ON (m.world_id,m.player_id)=(c.world_id,c.player_id) AND m.status='ACTIVE'
  JOIN ppw_promotions active ON (active.world_id,active.promotion_id)=(c.world_id,c.promotion_id) AND active.lifecycle='ACTIVE'
  WHERE c.world_id=${world} AND c.active`;
-/** A week off: nothing booked, and the calendar does not ask for a show. */
-const roadWeekSql=(year:string,week:string)=>`(${humanScheduledOffWeekSql(year,week)} AND NOT EXISTS(
+/** Nothing booked, and the calendar does not ask for a show. */
+const quietWeekSql=(year:string,week:string)=>`(${humanScheduledOffWeekSql(year,week)} AND NOT EXISTS(
  SELECT FROM ppw_booking_drafts booked WHERE booked.world_id=p.world_id AND booked.promotion_id=p.promotion_id
   AND (booked.year,booked.week)=(${year},${week}) AND booked.status IN ('DRAFT','SUBMITTED'))
  AND NOT EXISTS(SELECT FROM ppw_shared_supershows joint WHERE joint.world_id=p.world_id
@@ -53,15 +56,24 @@ export const blockedSql=(person:string,promotion:string,index:string)=>`CASE
   AND med.status='ACTIVE' AND med.cleared_week_index>${index}) THEN 'INJURED'
  WHEN EXISTS(SELECT FROM ppw_rivalry_exiles ex WHERE ex.world_id=${person}.world_id AND ex.person_id=${person}.person_id
   AND ex.promotion_id=${promotion} AND ex.returned_show_id IS NULL AND ex.until_week_index>=${index}) THEN 'EXILED'
- WHEN ${incidentRestrictedSql(person+".world_id",person+".person_id",index)} THEN 'AWAY' END`;
-const blockedText:Record<string,string>={INJURED:"Injured",EXILED:"Lost a Loser Leaves Town match",AWAY:"Not available this week"};
+ WHEN ${backstageHoldSql(person+".world_id",person+".person_id",index)} THEN 'AWAY' END`;
+/** On any card in the World this week: your own, a rival's or a supershow. */
+const onCardSql=(person:string,year:string,week:string)=>`EXISTS(SELECT FROM ppw_booking_drafts card
+ JOIN ppw_card_slots slot ON (slot.world_id,slot.draft_id)=(card.world_id,card.draft_id)
+ WHERE card.world_id=${person}.world_id AND (card.year,card.week)=(${year},${week}) AND card.status IN ('DRAFT','SUBMITTED')
+  AND position(to_jsonb(${person}.person_id)::text IN slot.payload::text)>0)`;
+const inDarkMatchSql=(person:string,index:string)=>`EXISTS(SELECT FROM ppw_dark_matches dark WHERE dark.world_id=${person}.world_id
+ AND dark.week_index=${index} AND dark.status='PLANNED' AND ${person}.person_id IN (dark.featured_id,dark.opponent_id))`;
+const travelBlockSql=(person:string,promotion:string,index:string,year:string,week:string)=>`coalesce(${blockedSql(person,promotion,index)},
+ CASE WHEN ${onCardSql(person,year,week)} OR ${inDarkMatchSql(person,index)} THEN 'BOOKED' END)`;
+const blockedText:Record<string,string>={INJURED:"Injured",EXILED:"Lost a Loser Leaves Town match",AWAY:"Not available this week",BOOKED:"Booked on a show this week"};
 
 type Season={season:number;winner:string|null;winner_id:string|null;held:Record<string,number>;stipulation:string|null;used:boolean};
 /** Everything the map needs, in one round trip, for one of the World's players. */
 export async function readTerritoryWar(pool:TransactionPool,scope:Scope):Promise<TerritoryWarView>{
  return withSqlClient(pool,async tx=>{
-  const [row]=await tx.query<{revision:number;index:number;open:boolean;
-   humans:{id:string;name:string;player:string;road:boolean;decided:boolean}[];
+  const [row]=await tx.query<{revision:number;index:number;open:boolean;preparing:boolean;
+   humans:{id:string;name:string;player:string;quiet:boolean;decided:boolean}[];
    markets:{id:string;name:string;home:string[];awareness:Record<string,number>;baseline:Record<string,number>}[];
    trip:{marketId:string;personId:string;name:string}|null;
    people:{personId:string;name:string;popularity:number|null;inRingQuality:number|null;blocked:string|null}[];
@@ -73,14 +85,14 @@ export async function readTerritoryWar(pool:TransactionPool,scope:Scope):Promise
     WHERE w.world_id=$1
    ), humans AS (
     SELECT p.promotion_id AS id,p.name,h.player_id AS player,
-     (me.preparation_week IS NULL AND ${roadWeekSql("me.year","me.week")}) AS road,
+     CASE WHEN p.promotion_id=$2 THEN ${quietWeekSql("me.year","me.week")} END AS quiet,
      EXISTS(SELECT FROM ppw_road_trips t WHERE (t.world_id,t.promotion_id,t.week_index)=(p.world_id,p.promotion_id,me.index)) AS decided
     FROM me JOIN (${activeHumansSql("$1")}) h ON true
     JOIN ppw_promotions p ON (p.world_id,p.promotion_id)=(me.world_id,h.promotion_id)
     ORDER BY p.promotion_id LIMIT 40
    )
    SELECT me.revision::float8 AS revision,me.index,
-    (me.phase='OPEN' AND me.preparation_week IS NULL AND me.next_lock_at>clock_timestamp()) AS open,
+    (me.phase='OPEN' AND me.preparation_week IS NULL AND me.next_lock_at>clock_timestamp()) AS open,me.preparation_week IS NOT NULL AS preparing,
     (SELECT coalesce(jsonb_agg(to_jsonb(h)),'[]') FROM humans h) AS humans,
     (SELECT coalesce(jsonb_agg(jsonb_build_object('id',k.market_id,'name',k.name,
       'home',(SELECT coalesce(jsonb_agg(local.name ORDER BY local.name),'[]') FROM ppw_promotions local
@@ -93,10 +105,10 @@ export async function readTerritoryWar(pool:TransactionPool,scope:Scope):Promise
     (SELECT jsonb_build_object('marketId',t.market_id,'personId',t.person_id,'name',person.name)
      FROM ppw_road_trips t JOIN ppw_people person USING(world_id,person_id)
      WHERE (t.world_id,t.promotion_id,t.week_index)=($1,$2,me.index)) AS trip,
-    CASE WHEN (SELECT road FROM humans WHERE id=$2) THEN (
+    CASE WHEN me.preparation_week IS NULL AND me.index%2=1 THEN (
      SELECT coalesce(jsonb_agg(to_jsonb(x)),'[]') FROM (
       SELECT person.person_id AS "personId",person.name,person.popularity,person.in_ring_quality AS "inRingQuality",
-       ${blockedSql("person","$2","me.index")} AS blocked
+       ${travelBlockSql("person","$2","me.index","me.year","me.week")} AS blocked
       FROM ppw_people person WHERE person.world_id=$1 AND person.status IN ('ACTIVE','INJURED')
        AND ${ownTalentSql("person","$2","me.index")}
       ORDER BY person.popularity DESC NULLS LAST,person.name,person.person_id LIMIT 60) x) ELSE '[]'::jsonb END AS people,
@@ -120,11 +132,11 @@ export async function readTerritoryWar(pool:TransactionPool,scope:Scope):Promise
    market.awareness[id]===undefined||market.baseline[id]===undefined?0:market.awareness[id]!-market.baseline[id]!])));
   return {worldRevision:row.revision,season:seasonOf(row.index)+1,week:seasonWeek(row.index),weeks:SEASON_WEEKS,canAct:row.open,
    you:{id:you.id,name:you.name},
-   rivals:row.humans.filter(h=>h!==you).map(h=>({id:h.id,name:h.name,roadWeek:h.road,decided:h.decided})),
+   rivals:row.humans.filter(h=>h!==you).map(h=>({id:h.id,name:h.name,decided:h.decided})),
    territories:row.markets.map((market,i)=>({marketId:market.id,name:market.name,home:market.home,
     gains:Object.fromEntries(Object.entries(raw[i]!).map(([id,gain])=>[id,Math.max(0,Math.round(gain))])),
     ...groundState(raw[i]!),known:Math.round(market.awareness[you.id]??0)})),
-   held:seasonResult(raw,ids).held,roadWeek:you.road,trip:row.trip,
+   held:seasonResult(raw,ids).held,roadWeek:isRoadWeek(row.index)&&!row.preparing,hasShow:!you.quiet,trip:row.trip,
    candidates:row.people.map(p=>({personId:p.personId,name:p.name,reason:roadReason(p),
     unavailable:p.blocked?blockedText[p.blocked]??blockedText.AWAY!:null})),
    stories:row.stories,
@@ -140,20 +152,29 @@ type Command=Scope&{requestId:string;expectedRevision:number};
 
 export async function planRoadTrip(pool:TransactionPool,input:Command&{marketId:unknown;personId:unknown}){
  const {marketId,personId}=input;
+ // Calling a trip off frees the wrestler for this week's card.
+ if(marketId===null&&personId===null)return applyWorldCommand(pool,{...input,requiresOpenWeek:true,commandType:"PLAN_ROAD_TRIP",
+  execute:async tx=>{
+   await tx.query(`DELETE FROM ppw_road_trips t USING ppw_worlds w,(${activeHumansSql("$1")}) h
+    WHERE w.world_id=$1 AND (t.world_id,t.promotion_id,t.week_index)=(w.world_id,$2,(w.year-1)*52+w.week-1) AND t.status='PLANNED'
+     AND h.promotion_id=t.promotion_id AND h.player_id=$3`,[input.worldId,input.promotionId,input.playerId]);
+   return {marketId,personId};
+  }});
  if(!valid(marketId)||!valid(personId))throw Error("Choose a wrestler and a territory");
  return applyWorldCommand(pool,{...input,requiresOpenWeek:true,commandType:"PLAN_ROAD_TRIP",
   execute:async tx=>{
-   const [row]=await tx.query<{road:boolean;index:number;market:boolean;mine:boolean;blocked:string|null}>(`
-    SELECT (w.year-1)*52+w.week-1 AS index,w.preparation_week IS NULL AND ${roadWeekSql("w.year","w.week")} AS road,
+   const [row]=await tx.query<{preparing:boolean;index:number;market:boolean;mine:boolean;blocked:string|null}>(`
+    SELECT (w.year-1)*52+w.week-1 AS index,w.preparation_week IS NOT NULL AS preparing,
      EXISTS(SELECT FROM ppw_promotion_market_states s WHERE (s.world_id,s.promotion_id,s.market_id)=(w.world_id,p.promotion_id,$4)) AS market,
      person.person_id IS NOT NULL AND ${ownTalentSql("person","p.promotion_id","((w.year-1)*52+w.week-1)")} AS mine,
-     ${blockedSql("person","p.promotion_id","((w.year-1)*52+w.week-1)")} AS blocked
+     ${travelBlockSql("person","p.promotion_id","((w.year-1)*52+w.week-1)","w.year","w.week")} AS blocked
     FROM ppw_worlds w JOIN (${activeHumansSql("$1")}) h ON h.promotion_id=$2 AND h.player_id=$3
     JOIN ppw_promotions p ON (p.world_id,p.promotion_id)=(w.world_id,h.promotion_id)
     LEFT JOIN ppw_people person ON (person.world_id,person.person_id)=(w.world_id,$5) AND person.status='ACTIVE'
     WHERE w.world_id=$1`,[input.worldId,input.promotionId,input.playerId,marketId,personId]);
    if(!row)throw Error("Territory War access denied");
-   if(!row.road)throw Error("Road trips are for weeks with no show");
+   if(row.preparing||!isRoadWeek(row.index))throw Error("The next road trips leave next week");
+   if(row.blocked==="BOOKED")throw Error("They are booked on a show this week. Take them off the card first");
    if(!row.market||!row.mine||row.blocked)throw Error("Choose someone available and a territory on the map");
    await tx.query(`INSERT INTO ppw_road_trips(world_id,promotion_id,week_index,player_id,market_id,person_id)
     VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT(world_id,promotion_id,week_index) DO UPDATE SET
@@ -227,8 +248,8 @@ export async function settleTerritoryWeek(tx:SqlRows,worldId:string,index:number
     AND last.promotion_id=t.promotion_id AND last.status='DONE' AND last.week_index BETWEEN $2-4 AND $2-1
     ORDER BY last.week_index DESC LIMIT 1),false) AS repeat,
    (person.status='ACTIVE' AND ${ownTalentSql("person","t.promotion_id","$2::integer")} AND ${blockedSql("person","t.promotion_id","$2::integer")} IS NULL
-    AND NOT EXISTS(SELECT FROM ppw_completed_shows show WHERE show.world_id=t.world_id AND show.promotion_id=t.promotion_id
-     AND (show.year-1)*52+show.week-1=$2)) AS fit
+    AND NOT EXISTS(SELECT FROM ppw_show_resolutions night WHERE night.world_id=t.world_id
+     AND night.resolved_week_index=$2 AND night.appearance_person_ids ? t.person_id)) AS fit
   FROM ppw_road_trips t JOIN ppw_worlds w USING(world_id) JOIN ppw_promotions p USING(world_id,promotion_id)
   JOIN ppw_people person USING(world_id,person_id) JOIN ppw_markets k USING(world_id,market_id)
   JOIN ppw_promotion_market_states s USING(world_id,promotion_id,market_id)

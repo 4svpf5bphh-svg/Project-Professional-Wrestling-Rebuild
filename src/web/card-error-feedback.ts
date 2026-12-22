@@ -72,7 +72,7 @@ export function cardActionDomain(method:string):
   return "business";
  return "general";
 }
-export type DeskErrorCode="DARK_WEEK"|"DARK_CHOICE"|"DARK_DIVISION"|"SHARED_WAR_RULE"|"ROAD_WEEK"|"ROAD_CHOICE"|"WAR_RULES"|"RIVAL_CALL"|"RIVAL_SIGN"|"FORFEIT_NAME"|"FORFEIT_DONE"|"FORFEIT_WAIT"|"CHALLENGE_PREPARATION"|"CHALLENGE_UNAVAILABLE"|"CONTRACT_PREPARATION"|"KP_RETIRED"|"KP_BALANCE"|"ALREADY_OWNED"|"ART_PENDING"|"LEGEND_LOCKED"|
+export type DeskErrorCode="DARK_WEEK"|"DARK_CHOICE"|"DARK_DIVISION"|"SHARED_WAR_RULE"|"ROAD_WEEK"|"ROAD_BOOKED"|"ROAD_CHOICE"|"WAR_RULES"|"RIVAL_CALL"|"RIVAL_SIGN"|"FORFEIT_NAME"|"FORFEIT_DONE"|"FORFEIT_WAIT"|"CHALLENGE_PREPARATION"|"CHALLENGE_UNAVAILABLE"|"CONTRACT_PREPARATION"|"KP_RETIRED"|"KP_BALANCE"|"ALREADY_OWNED"|"ART_PENDING"|"LEGEND_LOCKED"|
  "FAVOUR_UNAVAILABLE"|"FAVOUR_FINAL"|"RENEWAL_ARRANGED"|"RENEWAL_VETO"|"RENEWAL_MANUAL"|"CONTRACT_EXPIRED"|"STORY_CHANGED"|
  "OFFER_PENDING"|"OFFER_OVERLAP"|"OFFER_MINIMUM"|"OFFER_START"|
  "OFFER_CAPACITY"|"OFFER_TERMS"|"RENEWAL_SOURCE"|"CAREER_PROJECT"|
@@ -89,7 +89,8 @@ export function deskErrorCode(message:string,method:string):DeskErrorCode|null{
   if(/^Choose (wrestlers who|two different)/.test(message))return "DARK_CHOICE";
  }
  if(method==="planRoadTrip"){
-  if(/^Road trips are for weeks/.test(message))return "ROAD_WEEK";
+  if(/^The next road trips/.test(message))return "ROAD_WEEK";
+  if(/^They are booked on a show/.test(message))return "ROAD_BOOKED";
   if(/^Choose someone available|^Choose a wrestler and/.test(message))return "ROAD_CHOICE";
  }
  if(method==="chooseWarStipulation"&&/^Only the last season|^Choose one of the listed/.test(message))return "WAR_RULES";
@@ -178,7 +179,8 @@ export function deskErrorMessage(code:unknown):string|null{
   DARK_WEEK:"You can add a dark match in the week of the show, until World Lock.",
   DARK_CHOICE:"One of them isn't free this week any more. Choose again.",
   DARK_DIVISION:"Choose two wrestlers from the same division.",
-  ROAD_WEEK:"Road trips are for weeks with no show. Check your calendar.",
+  ROAD_WEEK:"Road trips leave every other week. The next ones go next week.",
+  ROAD_BOOKED:"They're booked on a show this week. Take them off the card first.",
   ROAD_CHOICE:"That wrestler or territory isn't available now. Choose again.",
   WAR_RULES:"Only the last season's winner can choose, and only before the supershow card is confirmed.",
   FORFEIT_NAME:"Use 3 to 40 letters, numbers and ordinary punctuation.",

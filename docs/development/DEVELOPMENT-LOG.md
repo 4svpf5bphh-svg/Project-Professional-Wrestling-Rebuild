@@ -1,3 +1,7 @@
+## MPR15 weekly television and road weeks (22 December 2026)
+
+A network agreement a player signs as a national or global promotion now expects a show every week. Agreements already running are unchanged. Road weeks come every other week for everyone, so a promotion on weekly TV keeps its place in the Territory War. Whoever travels cannot be booked anywhere that week. Migration 0276, additive. Details in `multiplayer-start/MPR15-CREATIVE-BATCHES.md`.
+
 ## MPR15 owner feedback (22 December 2026)
 
 Josh rejected the results change, so every results screen and its reads are back to `main`: no playback, no after-the-bell call, no unspoiled reveal of rival shows. Crowd signs live on Home and dark match reports in the Booking Room. Phone notifications are now two: another player has made a move, and the World has advanced. Territory War takes any number of players and uses Codex's rendered board. A supershow prize only binds the winner's own next supershow. No new migration.

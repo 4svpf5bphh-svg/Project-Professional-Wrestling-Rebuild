@@ -96,6 +96,9 @@ export function certifiedPremiumSponsorLift(e:CommercialEvidence):number{
 export const COMMERCIAL_TIER_RATING_TARGET:Readonly<Record<string,number>>={
  LOCAL:.10,INDEPENDENT:.14,RISING:.38,NATIONAL:1.35,GLOBAL:3.1
 };
+/** A national or global promotion is big enough for weekly television, and a
+ * new network agreement asks for it. Smaller promotions keep their own calendar. */
+export const networkExpectsWeeklyTv=(tier:string)=>tier==="NATIONAL"||tier==="GLOBAL";
 export function broadcasterRatingTarget(code:string,tier:string,reach?:number|null):number{
  const base=COMMERCIAL_TIER_RATING_TARGET[tier]??.25;
  const target=Math.round(base*(COMMERCIAL_COMPANIES[code]?.ratingPressure??1)*100)/100;
