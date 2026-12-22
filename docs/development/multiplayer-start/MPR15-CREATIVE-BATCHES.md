@@ -164,7 +164,7 @@ update for good. Now, on both a manual advance and a deadline lock, for every ac
 Josh, 22 December: booking closes at 8pm and reopens at 8:30pm. It follows UK time all year. Migration `0277_daily_lock.sql` adds
 `ppw_worlds.daily_lock` (default false) and `booking_opens_at`. Every World, including a new one after a reset, starts with it off.
 
-- **To turn it on:** set `CRON_SECRET` (16+ random characters) in Vercel production once and redeploy, then press "Turn on the daily lock" in the Control Room.
+- **To turn it on:** `CRON_SECRET` is already set in Vercel production (22 December). Press "Turn on the daily lock" in the Control Room.
   The same button turns it off and leaves booking open. "Keep booking open for 5 years" also turns it off. No release is needed either way.
 - **Schedule:** `vercel.json` calls `GET /api/playtest-week` every 15 minutes from 8pm to 9:45pm Europe/London. Hobby starts each run up to 15 minutes late.
   Without the right secret it gets 401; with the lock off it does nothing. An unfinished update resumes on the next visit.
@@ -174,6 +174,12 @@ Josh, 22 December: booking closes at 8pm and reopens at 8:30pm. It follows UK ti
 - Advancing by hand still works. The next lock is the first 8pm at least four hours away.
 - In preparation, 8pm opens Week 1. If a founder has not joined, preparation gets another day.
 - Code: `src/db/daily-lock.ts`, `src/db/world-schedule.ts`. Tests: `tests/daily-lock-postgres.test.ts`, `tests/browser/daily-lock.spec.ts`.
+
+### Released 22 December 2026, 21:03 UTC
+
+PR #225 (with #224) merged to main as `47185665`, Vercel `dpl_75jv3kqJuFg9pAMr9bcU3m1HqEUm`, game domain promoted by hand. Migration 0277 applied first.
+Backup: Neon `ppw-pre-beta-release-2026-12-22`. Code rollback: `dpl_CayENNdbjhZq4Vvn2zHeo71DUfYQ` (safe with 0277 in place). Daily lock off, World untouched at Year 1 Week 6.
+Next: Josh's final playtest, then the World reset, beta launch and making the repository private, each on his word.
 
 ## Release notes
 
