@@ -5,6 +5,8 @@ import {postgresPool} from "../src/db/postgres.js";
 import {withWorldTransaction} from "../src/db/transaction.js";
 import {createWorld,addPromotion} from "../src/db/world-operations.js";
 import {closeTerritorySeason,settleTerritoryWeek,supershowWarRule,territoryWorkSql,type TerritoryWarView} from "../src/db/territory-war.js";
+import {changeSharedSupershow,readSharedSupershow} from "../src/db/shared-supershow.js";
+import {seedMilestone8World,managerId,promotionId,rivalManagerId,rivalPromotionId} from "./fixtures/milestone8-local-world.js";
 import {dispatchCardRpc} from "../src/web/card-rpc.js";
 
 const url=process.env.PPW_NEON_TEST_URL;
@@ -95,5 +97,41 @@ test("road weeks win ground, hide the rival's choice and decide a season",{skip:
   assert.deepEqual(await withWorldTransaction(db.pool,tx=>supershowWarRule(tx,worldId)),{stipulation:"STEEL_CAGE",label:"Steel Cage",winner:"ALPHA"});
   assert.equal((await sql("SELECT 1 FROM ppw_world_news_items WHERE world_id=$1 AND story_key='territory-war:0'")).length,1);
   await assert.rejects(rpc("house","territoryWar"),/denied/);
+ }finally{await db.close();}
+});
+
+test("the winner's rules are required on the last supershow match",{skip:!url?"Disposable PostgreSQL required":false},async()=>{
+ const db=postgresPool(url!,3),worldId="war-rules-"+randomUUID();
+ const crown={worldId,promotionId,playerId:managerId},atlas={worldId,promotionId:rivalPromotionId,playerId:rivalManagerId};
+ const sql=(text:string)=>withWorldTransaction(db.pool,tx=>tx.query(text,[worldId]));
+ const change=async(owner:typeof crown,action:Record<string,unknown>)=>{
+  const [world]=await sql("SELECT revision::float8 AS revision FROM ppw_worlds WHERE world_id=$1");
+  const result=await changeSharedSupershow(db.pool,{...owner,action,expectedRevision:Number(world!.revision),requestId:randomUUID()});
+  assert.equal(result.status,"APPLIED");return result.result;
+ };
+ try{
+  await seedMilestone8World(db.pool,worldId,{companies:2,secondManager:true,commercial:true});
+  const {showId}=await change(crown,{kind:"PROPOSE",name:"Boundary City",year:1,week:1,day:7,venueId:"arena-0",budget:65000,ticketStrategy:"STANDARD"});
+  const keys={showId,termsVersion:1};
+  await change(atlas,{...keys,kind:"APPROVE_TERMS"});
+  const match=(a:string,b:string,stipulation?:string)=>({participants:[{personId:a},{personId:b}],scriptedWinnerSide:"B",plannedFinish:"CLEAN_PIN",
+   ...(stipulation?{stipulation}:{})});
+  const script=(owner:typeof crown,cardVersion:number,booked:ReturnType<typeof match>)=>
+   change(owner,{...keys,kind:"SCRIPT",cardVersion,allocation:1,share:true,match:booked});
+  const caged=match("talent-1-3","talent-1-4","STEEL_CAGE");
+  await assert.rejects(script(atlas,1,caged),/listed match rules/,"nobody has won these rules yet");
+  await sql(`INSERT INTO ppw_territory_seasons(world_id,season,closed_week,held,winner_promotion_id,stipulation)
+   VALUES($1,0,0,'{}','${promotionId}','STEEL_CAGE')`);
+  assert.equal((await readSharedSupershow(db.pool,atlas)).event?.warRule?.stipulation,"STEEL_CAGE");
+  await script(crown,1,match("alex-shelley","talent-1-2"));
+  await script(atlas,2,match("talent-1-3","talent-1-4"));
+  await change(atlas,{...keys,kind:"APPROVE_SLOT",cardVersion:3,slotId:"A1"});
+  await change(crown,{...keys,kind:"APPROVE_SLOT",cardVersion:3,slotId:"B1"});
+  await assert.rejects(change(crown,{...keys,kind:"CONFIRM",cardVersion:3}),/Territory War winner has set/);
+  await script(atlas,3,caged);
+  await change(crown,{...keys,kind:"APPROVE_SLOT",cardVersion:4,slotId:"B1"});
+  await change(crown,{...keys,kind:"CONFIRM",cardVersion:4});
+  await change(atlas,{...keys,kind:"CONFIRM",cardVersion:4});
+  assert.equal((await readSharedSupershow(db.pool,crown)).event?.confirmedPartner,true);
  }finally{await db.close();}
 });
