@@ -1,3 +1,4 @@
+import {darkMatchResultSql,type DarkMatchResult} from "./dark-match.js";
 import type {CrowdSign} from "../domain/rival-night.js";
 import {hidesMysteryActor} from "../domain/segment-mystery.js";
 import {privateMysteryChapterSql} from "./mystery-broadcast-sql.js";
@@ -129,6 +130,8 @@ export interface CompletedShowView {
  /** MPR12 4.1: the other human's weekly show on the same broadcast day. */
  headToHead?:HeadToHeadNight;
  /** Signs other players held up at this show. */
+ /** The one match before the broadcast. Only its own promoter sees this. */
+ darkMatch?:DarkMatchResult;
  crowdSigns?:{promotionName:string;sign:CrowdSign}[];
  gorillaLog?:GorillaShowLog|null;
  /** Certified event P&L; appearance fees were charged separately during World resolution. */
@@ -170,7 +173,7 @@ export async function readCompletedShowView(
     week_shows:CompletedWeekShow[]|null;has_right_hand_review:boolean|null;
     assistant_character:RightHandCharacter|null;instructed_expiries:CompletedShowView["instructedExpiries"]|null;
     weekly_threads:{story:WeeklyStory;copy:unknown}[]|null;
-    crowd_signs:{promotionName:string;sign:CrowdSign}[]|null;
+    crowd_signs:{promotionName:string;sign:CrowdSign}[]|null;dark_match:DarkMatchResult|null;
     head_to_head:{promotionName:string;showName:string;crowd:number|string;rating:number|string|null;entries:(number|string)[]|null}|null}>(`
    SELECT c.receipt_json,d.show_name,d.booking_class,c.arena_snapshot,
     ${certifiedCosmeticSql("skin")} AS results_skin,
@@ -250,6 +253,7 @@ export async function readCompletedShowView(
       ORDER BY draft.show_day NULLS LAST,own.show_id LIMIT 12
      ) sibling)`:"NULL"} AS week_shows,
     ${publishedOnly?headToHeadSql("c","d","economics","shared","$2","$3"):"NULL"} AS head_to_head,
+    ${publishedOnly?darkMatchResultSql("c","$3"):"NULL"} AS dark_match,
     (SELECT jsonb_agg(jsonb_build_object('promotionName',holder.name,'sign',raised.sign) ORDER BY raised.raised_at,holder.promotion_id)
      FROM ppw_crowd_signs raised JOIN ppw_promotions holder USING(world_id,promotion_id)
      WHERE (raised.world_id,raised.show_id)=(c.world_id,c.show_id)) AS crowd_signs
@@ -750,6 +754,7 @@ export async function readCompletedShowView(
    ...(rows[0]!.assistant_character?{assistantCharacter:rows[0]!.assistant_character}:{}),
    ...(rows[0]!.instructed_expiries?.length?{instructedExpiries:rows[0]!.instructed_expiries}:{}),
    ...((rows[0]!.week_shows?.length??0)>1?{weekShows:rows[0]!.week_shows!}:{}),
+   ...(rows[0]!.dark_match?{darkMatch:rows[0]!.dark_match}:{}),
    ...(rows[0]!.crowd_signs?.length?{crowdSigns:rows[0]!.crowd_signs}:{}),
    ...headToHeadView(rows[0]!.head_to_head,arena?.promotionName??rows[0]!.promotion_name,
     rows[0]!.show_name??"Weekly show",receipt.crowdResponse,

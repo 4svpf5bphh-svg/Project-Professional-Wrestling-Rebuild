@@ -1,3 +1,4 @@
+import {darkMatchNote} from "./dark-match.js";
 import {CROWD_SIGNS,type CrowdSign} from "../domain/rival-night.js";
 import {bellCallMatch,bellCallPanel,playReport,type BellCall,type Playback} from "./ringside-playback.js";
 import {arenaBroadcast} from "./arena-broadcast.js";
@@ -665,6 +666,7 @@ function renderResultsReport(root:HTMLElement,show:CompletedShowView,port:Result
   revealProgress.setAttribute("aria-label","Segments revealed");
  }
  const actions=arena?arena.wrap(revealActions):revealActions;
+ if(show.darkMatch)full.append(darkMatchNote(show.darkMatch));
  full.append(timeline,stage,liveStatus,...(revealProgress?[revealProgress]:[]),actions);
  root.replaceChildren(top,...(related.childElementCount?[related]:[]),intro,sections,full,toTop);
  function updateEditorial(){

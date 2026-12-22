@@ -55,7 +55,7 @@ export function createCardClient(scope:CardSessionScope,
   return latest;
  };
  async function request(method:string,extra:Record<string,unknown>){
-  if(!["overview","phoneNotifications","savePushDevice","removePushDevice","territoryWar","planRoadTrip","chooseWarStipulation","rivalNight","callMainEvent","raiseCrowdSign","nameForfeitShow","callInFavour","setRightHand","setRightHandGuidance","rightHandHistory","rightHandResults","setSharedDarkWeek","dismissAttention","dismissAttentionBatch","load","talent","previewHeadBooker","save","ready","creativeConsent","results","programmes","startProgramme","endProgramme","saveProgrammeCreativeIntent","planProgrammeFinale","chooseProgrammeDirection","standingProgrammeConsent","stables","createStable",
+  if(!["overview","phoneNotifications","savePushDevice","removePushDevice","territoryWar","planRoadTrip","chooseWarStipulation","darkMatch","planDarkMatch","rivalNight","callMainEvent","raiseCrowdSign","nameForfeitShow","callInFavour","setRightHand","setRightHandGuidance","rightHandHistory","rightHandResults","setSharedDarkWeek","dismissAttention","dismissAttentionBatch","load","talent","previewHeadBooker","save","ready","creativeConsent","results","programmes","startProgramme","endProgramme","saveProgrammeCreativeIntent","planProgrammeFinale","chooseProgrammeDirection","standingProgrammeConsent","stables","createStable",
    "addStableMember","removeStableMember","disbandStable","setStableRole","stableChoices",
    "workingConnections","persona","requestPersona","backstage","markBackstageRead",
    "markBackstageWorldRead","chooseBackstageStoryFollowUp","respondBackstageNetwork","respondBackstageStaff","respondBackstageDisagreement","respondBackstageFreeAgent","respondPartnerMediation","respondBackstageCurveball",
@@ -99,12 +99,12 @@ export function createCardClient(scope:CardSessionScope,
 
 /** Small rival-night commands read the revision first, so an unrelated change
  * elsewhere in the World never turns a tap into a failure. */
-export async function rivalCommand(call:ReturnType<typeof createCardClient>,method:"callMainEvent"|"raiseCrowdSign"|"nameForfeitShow"|"planRoadTrip"|"chooseWarStipulation",
+export async function rivalCommand(call:ReturnType<typeof createCardClient>,method:"callMainEvent"|"raiseCrowdSign"|"nameForfeitShow"|"planRoadTrip"|"chooseWarStipulation"|"planDarkMatch",
  input:Record<string,unknown>){
  const requestId=crypto.randomUUID();
  for(let attempt=0;attempt<2;attempt++){
   const overview=await call("overview") as {world:{revision:number}};
-  const receipt=await call(method,{...input,requestId,expectedRevision:overview.world.revision}) as {status:string};
+  const receipt=await call(method,{...input,requestId,expectedRevision:overview.world.revision}) as {status:string;revision:number};
   if(receipt.status!=="STALE")return receipt;
  }
  throw new Error("The World moved on for a moment. Try again.");

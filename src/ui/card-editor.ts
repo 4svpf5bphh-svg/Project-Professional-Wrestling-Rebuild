@@ -1,3 +1,4 @@
+import {createDarkMatchPanel,type DarkMatchPort} from "./dark-match.js";
 import {isHandshakePurpose,needsSourceBout} from "../domain/angle-scene.js";
 import {angleSceneFit} from "../domain/angle-scene-fit.js";
 import {MATCH_STORY_INTENTS,type MatchStoryIntent} from "../domain/match-story-intent.js";
@@ -136,6 +137,7 @@ export interface CardEditorPort{
  openBusiness?():void;
  openStaff?():void;
  openDelegation?():void;
+ darkMatch?:DarkMatchPort;
  previewHeadBooker?(input:{requestId:string;expectedRevision:number;tone?:HeadBookerTone|null}):
   ReturnType<typeof import("../db/head-booker.js").previewHeadBooker>;
  notebook?:()=>ReturnType<typeof import("../db/bookers-notebook-sql.js").readNotebook>;
@@ -208,6 +210,7 @@ function containDialogFocus(sheet:HTMLElement,event:KeyboardEvent){
 }
 export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
  let view:View|null=null;
+ let darkMatch:HTMLElement|null=null;
  let matches=new Map<string,EditorMatch>();
  let segments=new Map<string,EditorSegment>();
  let order:string[]=[];
@@ -4320,6 +4323,13 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   root.append(desk);
   if(outlook.childElementCount)root.append(outlook);
   if(financialRail.childElementCount)root.append(financialRail);
+  if(port.darkMatch){
+   // Its own change moves the shared revision on by one. The card has not changed.
+   darkMatch??=createDarkMatchPanel(port.darkMatch,revision=>{
+    if(view&&revision===view.worldRevision+1)view={...view,worldRevision:revision};
+   });
+   root.append(darkMatch);
+  }
   const foot=el("div","ppw-save");
   foot.setAttribute("role","group");
   foot.setAttribute("aria-label","Save and confirm show");

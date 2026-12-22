@@ -41,14 +41,14 @@ const roadWeekSql=(year:string,week:string)=>`(${humanScheduledOffWeekSql(year,w
  AND NOT EXISTS(SELECT FROM ppw_shared_supershows joint WHERE joint.world_id=p.world_id
   AND (joint.year,joint.week)=(${year},${week}) AND joint.status<>'CANCELLED' AND p.promotion_id IN (joint.promotion_a,joint.promotion_b)))`;
 /** One of your own signed wrestlers, not a borrowed guest or a manager. */
-const ownTalentSql=(person:string,promotion:string,index:string)=>`EXISTS(SELECT FROM ppw_contracts deal
+export const ownTalentSql=(person:string,promotion:string,index:string)=>`EXISTS(SELECT FROM ppw_contracts deal
  WHERE deal.world_id=${person}.world_id AND deal.person_id=${person}.person_id AND deal.promotion_id=${promotion}
   AND deal.status='SIGNED' AND deal.founding_home_contract_id IS NULL
   AND ${index} BETWEEN deal.start_week_index AND deal.expires_week_index)
  AND NOT EXISTS(SELECT FROM ppw_contracts other WHERE other.world_id=${person}.world_id AND other.person_id=${person}.person_id
   AND other.status='SIGNED' AND other.family='EXCLUSIVE' AND other.promotion_id<>${promotion}
   AND ${index} BETWEEN other.start_week_index AND other.expires_week_index)`;
-const blockedSql=(person:string,promotion:string,index:string)=>`CASE
+export const blockedSql=(person:string,promotion:string,index:string)=>`CASE
  WHEN EXISTS(SELECT FROM ppw_medical_absences med WHERE med.world_id=${person}.world_id AND med.person_id=${person}.person_id
   AND med.status='ACTIVE' AND med.cleared_week_index>${index}) THEN 'INJURED'
  WHEN EXISTS(SELECT FROM ppw_rivalry_exiles ex WHERE ex.world_id=${person}.world_id AND ex.person_id=${person}.person_id

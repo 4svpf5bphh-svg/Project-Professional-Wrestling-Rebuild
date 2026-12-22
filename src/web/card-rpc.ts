@@ -9,6 +9,7 @@ import {PRODUCTION_LEVELS} from "../domain/staff-production.js";
 import {changeBookingSkeleton,readBookingSkeletons} from "../db/booking-skeletons.js";
 import {removePushDevice,savePushDevice} from "../db/phone-notifications.js";
 import {pushKeys} from "./web-push.js";
+import {planDarkMatch,readDarkMatch} from "../db/dark-match.js";
 import {chooseWarStipulation,planRoadTrip,readTerritoryWar} from "../db/territory-war.js";
 import {callMainEvent,nameForfeitShow,raiseCrowdSign,readRivalNight} from "../db/rival-night.js";
 import {changeRatingsChallenge,readRatingsChallenges} from "../db/ratings-challenges.js";
@@ -154,6 +155,10 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
   return method==="planRoadTrip"?planRoadTrip(context.pool,{...command,marketId:p.marketId,personId:p.personId}):
    chooseWarStipulation(context.pool,{...command,stipulation:p.stipulation});
  }
+ if(method==="darkMatch")return readDarkMatch(context.pool,{...partnerScope,showId:id("targetShowId"),
+  search:typeof p.search==="string"?p.search.trim().slice(0,60):""});
+ if(method==="planDarkMatch")return planDarkMatch(context.pool,{...partnerScope,requestId:id("requestId"),
+  expectedRevision:Number(p.expectedRevision),showId:id("targetShowId"),featuredId:p.featuredId,opponentId:p.opponentId,winnerId:p.winnerId});
  if(method==="rivalNight")return readRivalNight(context.pool,partnerScope);
  if(["callMainEvent","raiseCrowdSign","nameForfeitShow"].includes(method)){
   const command={requestId:id("requestId"),expectedRevision:Number(p.expectedRevision)};
