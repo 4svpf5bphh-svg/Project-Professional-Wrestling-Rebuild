@@ -111,3 +111,9 @@ Branch `claude/project-thread-pccuyc-batch3`, stacked on batch 2.
   The old `milestone17-foundations-baseline` calibration spec looked for Merchandise outside its tab and was corrected.
 - Hosted CI now applies every `027x` migration twice. Add new number ranges to `.github/workflows/verify.yml` with their migration.
 - Not tested: a physical iPhone, and a real phone receiving a notification.
+- 22 Dec screenshot pass (all three batches on a disposable World with the real roster, iPhone 14 size). Fixed what it showed:
+  the match style fold had no open/close mark; Home's Prestige and Ratings War panels had uneven heights; tryout choices were pink;
+  the rival panel only mentioned main event calls, even in weeks without one; the own-words field squeezed the ready-made lines;
+  a forfeit banner flew for five weeks when four were agreed; road trip reasons repeated; "Your trip" was unreadable on a selected
+  territory; the road week panel touched the panel above. `tsc` clean, unit 1,871 pass, the rival night and Territory War
+  PostgreSQL files pass, 178 related Chromium specs pass.
