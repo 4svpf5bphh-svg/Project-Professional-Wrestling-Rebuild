@@ -131,7 +131,7 @@ export async function readPlayerWorldOverview(
  return withSqlClient(pool,async tx=>{
   const rows=await tx.query<{
    world_id:string;world_name:string;year:number;week:number;day:number;
-   daily_lock:boolean;booking_opens_epoch:number|null;preparation_week:number|null;founding:FoundingOffice&{seed:string;roster:[string,string,string|null,string|null][]}|FoundingCompetition|null;phase:string;revision:string|number;next_lock_epoch:string;
+   preparation_week:number|null;founding:FoundingOffice&{seed:string;roster:[string,string,string|null,string|null][]}|FoundingCompetition|null;phase:string;revision:string|number;next_lock_epoch:string;
    server_epoch:string;membership_status:"ACTIVE"|"INACTIVE"|null;
    promotion_id:string|null;promotion_name:string|null;tier:string|null;
    home_market_name:string|null;prestige_style:string|null;prestige_metrics:unknown;
@@ -230,9 +230,11 @@ export async function readPlayerWorldOverview(
      WHERE (f.world_id,f.promotion_id,f.tenure_id,f.player_id)=
       (w.world_id,owned.promotion_id,owned.tenure_id,$2)
     ) END AS founding,
-    floor(extract(epoch FROM w.next_lock_at))::text AS next_lock_epoch,
+    -- Only a World on the daily lock appends "/" and, while booking waits to open, that time.
+    -- The Home read has a fixed byte budget, so other Worlds send nothing more.
+    floor(extract(epoch FROM w.next_lock_at))::text||CASE WHEN w.daily_lock THEN
+     '/'||coalesce(ceil(extract(epoch FROM w.booking_opens_at))::text,'') ELSE '' END AS next_lock_epoch,
     extract(epoch FROM clock_timestamp())::text AS server_epoch,
-    w.daily_lock,extract(epoch FROM w.booking_opens_at)::float8 AS booking_opens_epoch,
     m.status AS membership_status,
     owned.promotion_id,owned.name AS promotion_name,owned.tier,owned.home_market_name,owned.regular_due,
      showcase.style AS prestige_style,achievement.prestige_metrics,
@@ -1206,10 +1208,10 @@ export async function readPlayerWorldOverview(
    world:{id:x.world_id,name:x.world_name,
     year:x.year,week:x.week,day:x.day,phase:x.phase,
     ...(x.preparation_week?{preparationWeek:x.preparation_week}:{}),
-    revision:Number(x.revision),nextLockEpoch:Number(x.next_lock_epoch),
+    revision:Number(x.revision),nextLockEpoch:Number(x.next_lock_epoch.split("/")[0]),
     serverEpoch:Number(x.server_epoch),
-    ...(x.daily_lock?{dailyLock:true as const}:{}),
-    ...(x.booking_opens_epoch?{bookingOpensEpoch:x.booking_opens_epoch}:{})},
+    ...(x.next_lock_epoch.includes("/")?{dailyLock:true as const}:{}),
+    ...(x.next_lock_epoch.split("/")[1]?{bookingOpensEpoch:Number(x.next_lock_epoch.split("/")[1])}:{})},
    membership:x.membership_status??"NONE",
    promotion:x.promotion_id!==null?{
     id:x.promotion_id,name:x.promotion_name!,tier:x.tier!,
