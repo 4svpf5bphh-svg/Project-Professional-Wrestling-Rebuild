@@ -350,7 +350,7 @@ html[data-ppw-screen=backstage] body{background:#0b1724!important}
 #game .ppw-home[data-office].v22-home .ppw-forfeit-banner{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:12px 14px;border:1px solid #c5a363;border-radius:12px;background:repeating-linear-gradient(115deg,#2a1d0d 0 22px,#33240f 22px 44px)}
 #game .ppw-home[data-office].v22-home .ppw-forfeit-banner strong{display:block;font-size:17px;color:#ffe2a6}
 #game .ppw-home[data-office].v22-home .ppw-forfeit-banner span{font-size:13px;color:#eadfca}
-#game .ppw-home[data-office].v22-home .ppw-road-week{display:grid;gap:8px;margin:0 0 12px;padding:14px}
+#game .ppw-home[data-office].v22-home .ppw-road-week{display:grid;gap:8px;margin:12px 0;padding:14px}
 #game .ppw-home[data-office].v22-home .ppw-road-week :is(h2,p){margin:0}
 #game .ppw-home[data-office].v22-home .ppw-road-week h2{font-size:19px}
 #game .ppw-home[data-office].v22-home .ppw-road-week p{font-size:15px;line-height:1.45}

@@ -42,11 +42,17 @@ export interface RoadTrip{
 }
 export interface RoadResult{trip:RoadTrip;ground:number;clash:"WON"|"LOST"|null;story:string}
 
-export function roadReason(person:{popularity:number|null;inRingQuality:number|null}):string{
- if((person.popularity??0)>=70)return "Fans will queue to meet them";
- if((person.inRingQuality??0)>=75)return "Wins people over once the bell rings";
- if((person.popularity??0)>=50)return "A face people know";
- return "Hungry, and glad of the chance";
+const reasons={
+ star:["Fans will queue to meet them","Sells out a small hall on the name alone","The local paper will want a photograph","People will drive two hours to be there","Gets stopped for a selfie at every service station","Puts your name on every poster in town"],
+ worker:["Wins people over once the bell rings","Nobody leaves early when they're on","Makes strangers care by the third minute","Will steal the night from the local hero"],
+ known:["A face people know","Good company at a signing table","Someone's dad will swear he saw them years ago","Reliable, friendly and always on time"],
+ hungry:["Hungry, and glad of the chance","Will put the ring up and take it down again","Nothing to lose and plenty to prove","Would sleep in the van to be on the poster"],
+} as const;
+/** The group says how big a draw they are. The turn keeps a list from repeating itself. */
+export function roadReason(person:{popularity:number|null;inRingQuality:number|null},turn=0):string{
+ const popularity=person.popularity??0;
+ const lines=popularity>=70?reasons.star:(person.inRingQuality??0)>=75?reasons.worker:popularity>=50?reasons.known:reasons.hungry;
+ return lines[turn%lines.length]!;
 }
 const pull=(trip:RoadTrip)=>(trip.popularity??40)>=70?5:(trip.popularity??40)>=50?4:3;
 

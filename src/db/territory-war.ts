@@ -137,7 +137,7 @@ export async function readTerritoryWar(pool:TransactionPool,scope:Scope):Promise
     gains:Object.fromEntries(Object.entries(raw[i]!).map(([id,gain])=>[id,Math.max(0,Math.round(gain))])),
     ...groundState(raw[i]!),known:Math.round(market.awareness[you.id]??0)})),
    held:seasonResult(raw,ids).held,roadWeek:isRoadWeek(row.index)&&!row.preparing,hasShow:!you.quiet,trip:row.trip,
-   candidates:row.people.map(p=>({personId:p.personId,name:p.name,reason:roadReason(p),
+   candidates:row.people.map((p,turn)=>({personId:p.personId,name:p.name,reason:roadReason(p,turn),
     unavailable:p.blocked?blockedText[p.blocked]??blockedText.AWAY!:null})),
    stories:row.stories,
    lastSeason:row.season&&{season:row.season.season+1,winner:row.season.winner,held:row.season.held,
