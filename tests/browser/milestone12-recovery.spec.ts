@@ -79,12 +79,8 @@ test("signed managers settle sealed bids and mutually choose a dark week before 
     expect(own.staffOffers).toHaveLength(1);
     expect(own.staffOffers[0]).toMatchObject({staffId:staff.staffId,status:"PENDING"});
    }
-   const advance=()=>page.request.post(host.origin+"/api/playtest-week",{headers:crown,
+   const repeat=()=>page.request.post(host.origin+"/api/playtest-week",{headers:crown,
     data:{confirm:"ADVANCE_SHARED_WORLD",year:1,week:4}});
-   const blocked=await advance();
-   expect(blocked.status()).toBe(409);
-   expect(await blocked.json()).toMatchObject({error:expect.stringContaining("unfinished current-week show")});
-   expect((await world()).phase).toBe("OPEN");
    const signers=reverseTiming?[rival,page]:[page,rival];
    for(const manager of signers){
     await manager.reload();
@@ -125,7 +121,7 @@ test("signed managers settle sealed bids and mutually choose a dark week before 
      {offer_code:"SPONSOR_LOCAL",promotion_id:rivalPromotionId}],
    });
    expect(published.booked[0]!.n).toBeGreaterThan(0);
-   expect(await (await advance()).json()).toMatchObject({status:"PUBLISHED"});
+   expect(await (await repeat()).json()).toMatchObject({status:"PUBLISHED"});
    expect(await state()).toEqual(published);
    expect(host.providerRequests).toBe(0);
   }finally{await other.close();await host.close();}

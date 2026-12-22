@@ -33,6 +33,31 @@ const cases:{name:string;setup:string[];mode:"MANUAL"|"DEADLINE";
  {name:"no usable roster",mode:"MANUAL",home:"DARK",setup:[
   `UPDATE ppw_contracts SET status='EXPIRED' WHERE world_id=$1 AND promotion_id='${promotionId}'`]},
 ];
+const clash=`INSERT INTO ppw_contracts(world_id,contract_id,person_id,promotion_id,family,status,remaining_dates,expires_week_index,appearance_fee)
+ SELECT world_id,'atlas-joe',person_id,'${rivalPromotionId}',family,status,remaining_dates,expires_week_index,appearance_fee
+ FROM ppw_contracts WHERE world_id=$1 AND contract_id='deal-samoa-joe'`;
+const rivalCard={...savedMatch,participants:[{personId:"samoa-joe",contractId:"atlas-joe"},{personId:"talent-1-0",contractId:"deal-talent-1-0"}]};
+test("missed show cover: two saved cards over one wrestler's weekly limit keep one and rebook the other",{
+ skip:!url?"Disposable PostgreSQL required":false,timeout:120_000,
+},async()=>{
+ const db=postgresPool(url!,3),worldId="missed-clash-"+randomUUID();
+ const q=<T extends Record<string,unknown>>(sql:string)=>withWorldTransaction(db.pool,tx=>tx.query<T>(sql,[worldId]));
+ try{
+  await seedMilestone8World(db.pool,worldId,{commercial:true,secondManager:true});
+  for(const sql of [clash,saveHalfCard,saveHalfCard.replace("'tv-1'","'atlas-1'").replace(JSON.stringify(savedMatch),JSON.stringify(rivalCard)),
+   "UPDATE ppw_people SET weekly_service_capacity=1 WHERE world_id=$1 AND person_id='samoa-joe'"])await q(sql);
+  let status="";
+  for(let i=0;i<10&&status!=="PUBLISHED";i++)status=(await advancePlaytestWeek(db.pool,worldId,1,1,true)).status;
+  assert.equal(status,"PUBLISHED");
+  const shows=await q<{draft_id:string;saved:boolean;matches:number}>(`SELECT d.draft_id,bool_or(s.slot_id='owner-main') AS saved,
+    count(*) FILTER(WHERE s.kind='MATCH')::int AS matches FROM ppw_completed_shows c
+   JOIN ppw_booking_drafts d ON d.world_id=c.world_id AND d.draft_id=c.show_id JOIN ppw_card_slots s ON (s.world_id,s.draft_id)=(d.world_id,d.draft_id)
+   WHERE c.world_id=$1 AND c.week=1 AND d.promotion_id IN ('${promotionId}','${rivalPromotionId}') GROUP BY 1`);
+  assert.equal(shows.length,2);
+  assert.equal(shows.filter(show=>show.saved&&show.matches===1).length,1,"One saved card runs untouched");
+  assert.equal(shows.filter(show=>!show.saved&&show.matches>1).length,1,"The Right Hand rebooks the other");
+ }finally{await db.close();}
+});
 for(const item of cases)test("missed show cover: "+item.name+" never stops the World",{
  skip:!url?"Disposable PostgreSQL required":false,timeout:120_000,
 },async()=>{

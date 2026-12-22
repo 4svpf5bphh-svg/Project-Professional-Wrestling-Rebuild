@@ -144,14 +144,17 @@ update for good. Now, on both a manual advance and a deadline lock, for every ac
 | Saved matches that can't run (expired deal, injury, no venue, guest without consent) | The Right Hand replaces the card. A confirmed card is never replaced |
 | No card is possible (no usable roster, venue or budget) | That promotion sits the week out (`UNCOVERED_DARK_WEEK` in the ledger), everyone else carries on |
 
-- The World still waits in three cases: a manager who is suspended or no longer a member holds a promotion with an unfinished show; a confirmed card has a
-  genuine conflict (shared dark week approval still resolves it); or no promotion at all could run a show.
+- Two saved, unconfirmed cards that clash (same wrestler or venue): one runs as saved and the Right Hand rebooks the other.
+- The World still waits in three cases: a suspended or departed manager holds a promotion with an unfinished show; no promotion at all could run a show;
+  or two confirmed cards use the same wrestler on the same day or past their weekly limit.
+- That last case is an open bug, also on main 30850d62: outside founding guest deals, confirming a card does not check the other player's confirmed cast,
+  and a confirmed card can't be sent dark, so the World stays in RESOLVING (`WRESTLER_DAY_CONFLICT` or `WRESTLER_WEEK_CAPACITY`). Not fixed here.
 - `recordWeekContinuity` freezes cover for every active controller, so `ppw_promotion_controls.ai_head_booker` no longer decides anything at World Lock.
   Managing rivalries (`ai_head_booker_programmes`) stays opt-in. The column, the API field and `allow_unfinished_fallback` remain, so no migration is needed.
 - The "books missing shows" and "Emergency cover" switches are gone from the Staff desk. `staff-schedule-fallback.ts` was only reachable from its own test
   and was removed. The emergency branch in `generate-staff-fallback-cards.ts` (status `STAFF_FALLBACK_ELIGIBLE`) can no longer run and can be deleted later.
 - A solo manager with no show no longer gets an automatic off-week. The Right Hand books it. All managers can still approve a shared dark week.
-- Covered by `tests/missed-show-cover-postgres.test.ts` (eight no-show cases, both ways of advancing).
+- Covered by `tests/missed-show-cover-postgres.test.ts` (eight no-show cases and the clash, both ways of advancing).
 
 ## Release notes
 
@@ -186,4 +189,7 @@ update for good. Now, on both a manual advance and a deadline lock, for every ac
   PostgreSQL files pass, 178 related Chromium specs pass.
 - 22 Dec tweaks: `tsc` clean, unit 1,873 pass, 0 fail (353 database-gated skips). Dark match, rival night, overview, six-week and contract
   query-budget PostgreSQL files pass. Right Hand dark matches were filled and settled over two real World Locks on a disposable World.
+- 22 Dec always-on cover: `tsc` clean, unit 1,873 pass, all 198 local PostgreSQL files pass, 550 unsigned Chromium specs pass (76 skipped). The signed specs
+  pass, run one test at a time where a file has several, except two that also fail on main 30850d62: `milestone17-mpr2` (a results marquee overflow at
+  320 px) and the first test in `milestone17-iphone-refinement` (one PPV intro film is requested early).
 - 22 Dec new map: `tsc` clean, unit suite and the Territory War Chromium specs pass at 320, 390 and 430 px, and with eight players.

@@ -1,4 +1,5 @@
 import {markUncoveredWeeks} from "./shared-dark-week.js";
+import {seededPromotionRank} from "../domain/resource-arbitration.js";
 import {PROGRAMME_HEAT_BANDS} from "../domain/programme-signals.js";
 import {cardSlotAppearanceSql} from "./founding-guest-rights.js";
 import {unsuspendedSql} from "./world-access-authorization.js";
@@ -364,16 +365,29 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
       let before=await inspectWeekConflicts(tx,input.worldId);
       // Saved matches nobody confirmed can go stale: an expired contract, an
       // injury, a double booking. Hand those shows to the Right Hand rather
-      // than stop the World. A confirmed card is never replaced.
+      // than stop the World. A confirmed card is never replaced, and when saved
+      // cards only clash with each other, one of them still runs.
       const suspect=[...new Set(before.blockers.flatMap(b=>b.showIds))];
-      const reopened=suspect.length?await tx.query<{draft_id:string}>(`
-        UPDATE ppw_booking_drafts d SET status='DRAFT',revision=d.revision+1,booking_expected_demand=NULL,
-         booking_ticket_yield=NULL,booking_snapshot_fingerprint=NULL
-        FROM ppw_week_continuity_assessments a
+      const saved=new Map(suspect.length?(await tx.query<{draft_id:string;promotion_id:string;confirmed:boolean}>(`
+        SELECT d.draft_id,d.promotion_id,d.lock_ready_fingerprint IS NOT NULL AS confirmed
+        FROM ppw_booking_drafts d JOIN ppw_week_continuity_assessments a
+         ON (a.world_id,a.year,a.week,a.promotion_id)=(d.world_id,d.year,d.week,d.promotion_id) AND a.ai_head_booker
         WHERE d.world_id=$1 AND d.year=$2 AND d.week=$3 AND d.draft_id=ANY($4::text[])
-         AND d.status='SUBMITTED' AND d.lock_ready_fingerprint IS NULL AND d.booking_origin='PLAYER'
-         AND (a.world_id,a.year,a.week,a.promotion_id)=(d.world_id,d.year,d.week,d.promotion_id) AND a.ai_head_booker
-        RETURNING d.draft_id`,[input.worldId,year,week,suspect]):[];
+         AND d.status='SUBMITTED' AND d.booking_origin='PLAYER'`,[input.worldId,year,week,suspect]))
+       .map(d=>[d.draft_id,d]):[]);
+      const stale=new Set<string>();
+      for(const blocker of before.blockers){
+       const cards=blocker.showIds.flatMap(id=>saved.get(id)??[]),open=cards.filter(card=>!card.confirmed);
+       const rank=(card:{promotion_id:string})=>seededPromotionRank("ppw-saved-card-v1",
+        {worldId:input.worldId,worldSeed:before.worldSeed,year,week},blocker.code,blocker.resourceId??"",card.promotion_id);
+       open.sort((a,b)=>rank(a).localeCompare(rank(b))||a.draft_id.localeCompare(b.draft_id));
+       const keepOne=blocker.showIds.length>1&&open.length===cards.length;
+       for(const card of keepOne?open.slice(1):open)stale.add(card.draft_id);
+      }
+      const reopened=stale.size?await tx.query<{draft_id:string}>(`
+        UPDATE ppw_booking_drafts SET status='DRAFT',revision=revision+1,booking_expected_demand=NULL,
+         booking_ticket_yield=NULL,booking_snapshot_fingerprint=NULL
+        WHERE world_id=$1 AND draft_id=ANY($2::text[]) RETURNING draft_id`,[input.worldId,[...stale]]):[];
       if(reopened.length)before=await inspectWeekConflicts(tx,input.worldId);
       const existing=new Map<string,ExistingShowBooking>();
       for(const claim of before.arbitrationClaims){
