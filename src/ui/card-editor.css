@@ -149,8 +149,8 @@
 /* Story goal and angle type are separate, but stay within the same compact card. */
 .ppw-angle-guidance{font-size:12px;color:#d5e9f3;line-height:1.55;
  margin:13px 0;padding:12px;border-radius:11px;
- border-left:3px solid #a58ce9;background:linear-gradient(100deg,#302c55,#18263d)}
-.ppw-angle-guidance strong{color:#ceb7ff;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+ border-left:3px solid #69ccdd;background:#132a3d}
+.ppw-angle-guidance strong{color:#9fe4f0;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
 
 .ppw-booking-readiness{display:inline-flex;margin-top:5px;align-items:center;
  border:1px solid rgba(233,162,115,.38);border-radius:6px;
@@ -876,7 +876,7 @@ body>.ppw-card-edit-shade .ppw-guide-back{background:#203550!important;
 body>.ppw-card-edit-shade .ppw-booking-done{background:linear-gradient(115deg,#e12b8b,#9845c4)!important;
  color:#fff!important;border:1px solid #ffa5db!important}
 body>.ppw-card-edit-shade .ppw-remove{color:#ffced5!important;
- background:#3a263d!important;border:1px solid #a86b81!important;
+ background:#3a2229!important;border:1px solid #a86b6b!important;
  border-radius:9px!important;min-height:36px;padding:6px 12px}
 body>.ppw-card-edit-shade .ppw-guide-extra{background:#172942;border-color:#526d8d}
 body>.ppw-card-edit-shade .ppw-stipulation-impact{font-size:12px;line-height:1.4}
@@ -1438,7 +1438,7 @@ body>.ppw-card-edit-shade .ppw-guide-format-tile{
    deliberate mobile tap targets, no small dropdown or added network call. */
 .ppw-story-blueprint-panel{display:grid;gap:12px;margin-bottom:16px;padding:14px;
  border:1px solid #57788e;border-radius:15px;
- background:linear-gradient(130deg,#142738,#251e3d);color:#e9f3ff}
+ background:linear-gradient(130deg,#142738,#122234);color:#e9f3ff}
 .ppw-story-blueprint-heading{display:flex;align-items:center;
  justify-content:space-between;gap:12px;flex-wrap:wrap}
 .ppw-story-blueprint-heading>strong{font-size:1.05rem}
@@ -1452,7 +1452,7 @@ body>.ppw-card-edit-shade .ppw-guide-format-tile{
  line-height:1.25;white-space:normal;overflow-wrap:anywhere;text-align:center}
 .ppw-story-blueprint-family[aria-pressed="true"],
 .ppw-story-blueprint-link[aria-pressed="true"]{
- border-color:#edbde9;background:#6a3f8b;color:white}
+ border-color:#ffd98a;background:#3a331f;color:white}
 .ppw-story-blueprint-options,.ppw-story-blueprint-beats{display:grid;gap:8px}
 .ppw-story-blueprint-options{grid-template-columns:repeat(2,minmax(0,1fr))}
 .ppw-story-blueprint-option,.ppw-story-blueprint-beat{
