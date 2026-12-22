@@ -69,7 +69,7 @@ test("without a forfeit, Home waits for a tap before it reads anything about the
  const calls=await host(page,{rivalNight:{worldRevision:42,canCall:true,mainEvents:[],records:[],lastShows:[],signs:[],forfeits:[]}});
  await page.goto("/#/home");
  const region=page.getByRole("region",{name:"Between promoters"});
- const open=region.getByRole("button",{name:"Call their main event"});
+ const open=region.getByRole("button",{name:"See what they're up to"});
  await expect(open).toBeVisible();await fits(page);
  expect(calls).toEqual([]);
  await open.click();

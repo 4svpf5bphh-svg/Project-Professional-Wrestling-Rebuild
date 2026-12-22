@@ -796,8 +796,8 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
    });
    if(overview.forfeitDue)void show().catch(()=>{region.remove();banner.remove();});
    else{
-    const card=el("section","panel ppw-rival-open"),note=el("p","","Call the winner of their main event, and see who calls it better.");
-    const open=actionButton("primary","Call their main event",()=>{
+    const card=el("section","panel ppw-rival-open"),note=el("p","","Call their main event, or hold up a sign at their last show.");
+    const open=actionButton("primary","See what they're up to",()=>{
      open.disabled=true;
      void show().catch(()=>{open.disabled=false;note.textContent="That didn't load. Try again.";});
     });
