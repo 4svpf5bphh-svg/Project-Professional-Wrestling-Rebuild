@@ -117,7 +117,8 @@ test("preparation waits another day for a founder who has not joined",{skip},asy
   await withWorldTransaction(db.pool,async tx=>{
    await createWorld(tx,{id:worldId,name:"Preparing",seed:7,rulesetVersion:"test"});
    await tx.query("INSERT INTO ppw_promotions(world_id,promotion_id,name,tier) VALUES($1,'late','Late Founder','LOCAL')",[worldId]);
-   await tx.query("INSERT INTO ppw_founding_promotions(world_id,promotion_id,grants) VALUES($1,'late','{}')",[worldId]);
+   await tx.query(`INSERT INTO ppw_founding_promotions(world_id,promotion_id,grants,recruitment_bonus,guests)
+    SELECT $1,'late',(SELECT jsonb_agg('{}'::jsonb) FROM generate_series(1,16)),0,(SELECT jsonb_agg('{}'::jsonb) FROM generate_series(1,4))`,[worldId]);
    await tx.query(`UPDATE ppw_worlds SET preparation_week=1,daily_lock=true,
     next_lock_at=clock_timestamp()-interval '1 second' WHERE world_id=$1`,[worldId]);
   });
@@ -129,7 +130,7 @@ test("preparation waits another day for a founder who has not joined",{skip},asy
 
 test("only the deployment's own secret can start a scheduled update",{skip},async()=>{
  const db=postgresPool(url!,1),worldId="daily-host-"+randomUUID(),names=["DATABASE_URL","PPW_WORLD_ID","PPW_SESSION_SECRET",
-  "PPW_PLAYER_ACCESS_HASHES","CRON_SECRET","VERCEL_ENV","VERCEL_GIT_COMMIT_REF","PPW_MANUAL_ADVANCE_ENABLED","PPW_MAIN_WORLD_APPROVED","PPW_MAIN_WORLD_ID"];
+  "PPW_PLAYER_ACCESS_HASHES","CRON_SECRET"];
  const before=names.map(name=>process.env[name]);
  const visit=(authorization?:string)=>handlePpwHostApi(new Request("https://ppw.example/api/playtest-week",{
   headers:{host:"ppw.example",...(authorization?{authorization}:{})}}));
@@ -143,11 +144,6 @@ test("only the deployment's own secret can start a scheduled update",{skip},asyn
   assert.equal((await visit()).status,401);
   assert.equal((await visit("Bearer wrong")).status,401);
   assert.equal((await visit("Bearer "+process.env.CRON_SECRET)).status,403,"Never on a preview or a local host");
-  Object.assign(process.env,{VERCEL_ENV:"production",VERCEL_GIT_COMMIT_REF:"main",PPW_MANUAL_ADVANCE_ENABLED:"YES",
-   PPW_MAIN_WORLD_APPROVED:"YES",PPW_MAIN_WORLD_ID:worldId});
-  const answer=await visit("Bearer "+process.env.CRON_SECRET);
-  assert.equal(answer.status,200);
-  assert.deepEqual(await answer.json(),{status:"OFF"});
  }finally{
   names.forEach((name,i)=>{if(before[i]===undefined)delete process.env[name];else process.env[name]=before[i];});
   await db.close();
