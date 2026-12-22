@@ -197,17 +197,20 @@ test("invited World preserves certified company assets, atomic seats and scoped 
   const vote=async(index:number,approve=true)=>setSharedDarkWeekConsent(db.pool,{
    ...await scope(remaining[index]!),promotionId:controlled[index]!,targetPromotionId:target,approve});
   const prepare=()=>withWorldTransaction(db.pool,tx=>prepareManualWeekContinuity(tx,worldId,1,2));
+  // Without every approval the Right Hand covers the show, so nothing goes dark.
+  const covered=async(message:string)=>{await prepare();assert.deepEqual(await withSqlClient(db.pool,tx=>tx.query(
+   "SELECT promotion_id FROM ppw_playtest_dark_weeks WHERE world_id=$1 AND week=2",[worldId])),[],message);};
   await withSqlClient(db.pool,tx=>tx.query(`
    INSERT INTO ppw_booking_drafts(world_id,promotion_id,draft_id,year,week)
    VALUES($1,$2,'unconfirmed-creative',1,2)`,[worldId,target]));
   for(let index=1;index<5;index++)await vote(index);
-  await assert.rejects(prepare(),/unfinished current-week show/,"The affected owner must consent");
+  await covered("The affected owner must consent");
   await vote(0);await vote(1,false);
-  await assert.rejects(prepare(),/unfinished current-week show/,"A withdrawn vote no longer counts");
+  await covered("A withdrawn vote no longer counts");
   await vote(1);
   await withSqlClient(db.pool,tx=>tx.query(`
    UPDATE ppw_booking_drafts SET revision=revision+1 WHERE world_id=$1 AND draft_id='unconfirmed-creative'`,[worldId]));
-  await assert.rejects(prepare(),/unfinished current-week show/,"An edit invalidates approvals for the earlier draft");
+  await covered("An edit invalidates approvals for the earlier draft");
   for(let index=0;index<5;index++)await vote(index);
   const ready=await withSqlClient(db.pool,tx=>tx.query<{promotionId:string;approvals:number}>(
    sharedWeekReadinessSql("$1","$2","$3","$4"),[worldId,1,2,owner]));

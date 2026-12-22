@@ -518,7 +518,9 @@ test("Delegated Head Booker builds programmes across TV and PPV with owner conse
   const workrate=await previewHeadBooker(db.pool,{...scope,showId:"tv-1",requestId:"preview-workrate",
    expectedRevision:await revision(),tone:"WORKRATE"});
   assert.ok("matches" in workrate&&workrate.matches?.length);
-  await assert.rejects(set("programme-without-booker",false,true),/Let your Right Hand book missing shows/);
+  assert.equal((await set("programme-only",false,true)).status,"APPLIED");
+  assert.deepEqual(await q("SELECT ai_head_booker_programmes AS on FROM ppw_promotion_controls WHERE world_id=$1 AND promotion_id=$2",[promotionId]),
+   [{on:true}],"Managing rivalries needs no separate cover switch");
   assert.equal((await set("booker-only",true,false)).status,"APPLIED");
   let paused:Awaited<ReturnType<typeof facts>>|undefined;
   for(let week=1;week<=12;week++){

@@ -83,8 +83,6 @@ test("a ready premium-only week publishes through the same certified World Lock"
   assert.equal(await policy(1,1),false,
    "The regular show is due in Week 1 and cannot be skipped with a PPV");
   assert.equal(await policy(1,2),true,"Week 2 is legitimately premium-only");
-  await assert.rejects(advancePlaytestWeek(db.pool,world,1,2),/unfinished current-week show/,
-   "The unconfirmed premium card still needs its manager while the other promotion has a scheduled off-week");
   const marked=await markPreparedShowReady(db.pool,{worldId:world,
    promotionId:home,showId:ppv,playerId:player,
    requestId:"confirm-ppv",expectedRevision:0,confirmReadyToRun:true});
@@ -118,7 +116,7 @@ test("a ready premium-only week publishes through the same certified World Lock"
    for(const table of ["ppw_backstage_curveballs","ppw_medical_absences","ppw_completed_match_evidence",
     "ppw_completed_show_segments","ppw_completed_show_matches","ppw_completed_shows",
     "ppw_show_resolutions","ppw_week_resolution_seals","ppw_week_resource_clearances",
-    "ppw_week_prepared_finalizations","ppw_week_continuity_assessments",
+    "ppw_week_prepared_finalizations","ppw_week_staff_fallback_runs","ppw_week_continuity_assessments",
     "ppw_playtest_dark_weeks","ppw_ledger_events","ppw_command_receipts",
     "ppw_card_slots","ppw_booking_drafts","ppw_show_series","ppw_contracts",
     "ppw_people","ppw_venues","ppw_promotion_controls","ppw_memberships",

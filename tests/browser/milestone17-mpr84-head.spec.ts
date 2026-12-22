@@ -116,21 +116,19 @@ test("signed Head Booker · preview, edit, discard, confirm and revoke",async({p
   await expect(page.getByText("Syble can only book an empty, unconfirmed show.")).toBeVisible();
   await expect(btn("Let Syble book this show")).toHaveCount(0);
   await btn("Ongoing delegation").click();
-  const toggle=page.getByRole("checkbox",{name:/Syble books missing shows/});
   const storyScope=page.getByRole("checkbox",{name:/Let Syble manage rivalries/});
-  await expect(btn("Showcase workrate")).toBeDisabled();
-  await expect(toggle).not.toBeChecked();
-  await expect(storyScope).toBeDisabled();
+  // Cover for a missed show is always on, so there is no switch to forget.
+  await expect(page.getByText(/Syble books any regular card or planned PPV you leave empty/)).toBeVisible();
+  await expect(page.getByRole("checkbox",{name:/books missing shows|Emergency cover/})).toHaveCount(0);
+  await expect(storyScope).not.toBeChecked();
+  await btn("Showcase workrate").click();
   for(const active of [true,false]){
-   await toggle.setChecked(active);
-   if(active){await storyScope.check();await btn("Showcase workrate").click();}
-   else await expect(storyScope).not.toBeChecked();
+   await storyScope.setChecked(active);
    await btn("Save staff instructions").click();
    await expect(page.getByText("Staff instructions saved.",{exact:true})).toBeVisible();
-   const [policy]=await withWorldTransaction(db.pool,tx=>tx.query("SELECT ai_head_booker,ai_head_booker_programmes,ai_head_booker_tone FROM ppw_promotion_controls WHERE world_id=$1 AND promotion_id=$2",[worldId,promotionId]));
-   expect(policy?.ai_head_booker).toBe(active);
+   const [policy]=await withWorldTransaction(db.pool,tx=>tx.query("SELECT ai_head_booker_programmes,ai_head_booker_tone FROM ppw_promotion_controls WHERE world_id=$1 AND promotion_id=$2",[worldId,promotionId]));
    expect(policy?.ai_head_booker_programmes).toBe(active);
-   // MPR12.1: a standing approach for World Lock cards is kept when booking is off.
+   // MPR12.1: a standing approach for World Lock cards is kept when rivalries are handed back.
    expect(policy?.ai_head_booker_tone).toBe("WORKRATE");
    if(active)await capture("ongoing",".ppw-staff-panel:has(input[type=checkbox])");
   }

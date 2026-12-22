@@ -133,14 +133,25 @@ A two-player run on a disposable World found two bugs. Josh approved both fixes.
 - Road trips: a supershow only becomes an ordinary card at World Lock, so its cast looked free to travel, and one trip cancelled the confirmed event.
   Anyone on a shared supershow match that week is now "Booked on a show this week", and Home names the supershow instead of saying "You have no show".
 
-No-show cover, checked on main 30850d62 but not changed (both players in the live World have both switches on):
+Missed shows are always covered. Josh chose "Always on for everyone" (22 Dec 18:59 UTC). Before this, a new World started with cover off, a missed
+show refused the manual advance or left a deadline lock stuck in RESOLVING, and "Emergency cover" on its own stopped the World half-way through the
+update for good. Now, on both a manual advance and a deadline lock, for every active human manager:
 
-| Player has booked | "Right Hand books missing shows" on | Only "Emergency cover" on | Neither on |
-| --- | --- | --- | --- |
-| Nothing, or a date with no matches | Full card, week completes | Nothing booked: World stops half-way through the update, "Evidence requires complete canonical singles booking", and retrying does not clear it | Manual advance refused; a deadline lock leaves the World stuck in RESOLVING |
-| Some matches, not marked ready | Manual advance refused; a deadline lock runs the saved matches | Not tested | Manual advance refused; a deadline lock runs the saved matches |
+| Player has booked | What happens |
+| --- | --- |
+| Nothing, or a date with no matches | The Right Hand books a full card, and a planned PPV if one is empty |
+| Some matches, not confirmed | The saved matches run as they are, nothing added |
+| Saved matches that can't run (expired deal, injury, no venue, guest without consent) | The Right Hand replaces the card. A confirmed card is never replaced |
+| No card is possible (no usable roster, venue or budget) | That promotion sits the week out (`UNCOVERED_DARK_WEEK` in the ledger), everyone else carries on |
 
-With only emergency cover on, a date with no matches also refuses a manual advance. Both switches start off in a new World.
+- The World still waits in three cases: a manager who is suspended or no longer a member holds a promotion with an unfinished show; a confirmed card has a
+  genuine conflict (shared dark week approval still resolves it); or no promotion at all could run a show.
+- `recordWeekContinuity` freezes cover for every active controller, so `ppw_promotion_controls.ai_head_booker` no longer decides anything at World Lock.
+  Managing rivalries (`ai_head_booker_programmes`) stays opt-in. The column, the API field and `allow_unfinished_fallback` remain, so no migration is needed.
+- The "books missing shows" and "Emergency cover" switches are gone from the Staff desk. `staff-schedule-fallback.ts` was only reachable from its own test
+  and was removed. The emergency branch in `generate-staff-fallback-cards.ts` (status `STAFF_FALLBACK_ELIGIBLE`) can no longer run and can be deleted later.
+- A solo manager with no show no longer gets an automatic off-week. The Right Hand books it. All managers can still approve a shared dark week.
+- Covered by `tests/missed-show-cover-postgres.test.ts` (eight no-show cases, both ways of advancing).
 
 ## Release notes
 

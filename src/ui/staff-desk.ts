@@ -52,7 +52,7 @@ const agendaLabels={ACTION:"Needs attention",WATCH:"Worth a look",CLEAR:"Routine
 export function mountStaffDesk(root:HTMLElement,port:StaffPort,initialPane:StaffPane="MEETINGS"){
  let view:StaffView|null=null,loading=false,saving=false,error="",notice="";
  let headBookerTone:HeadBookerTone|null=null;
- let headBooker=false,headBookerProgrammes=false,fallback=false,logistics=false,autoRenew=false;
+ let headBookerProgrammes=false,logistics=false,autoRenew=false;
  let gorillaPolicy:GorillaPolicy="STICK_TO_CARD";
  let days=new Set<number>(),venues=new Set<string>(),requestId="";
  let department:StaffRole="ROAD_AGENT",termWeeks:52|104=52;
@@ -66,7 +66,7 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort,initialPane:Staff
   if(view&&(view.year!==v.year||view.week!==v.week||view.worldRevision!==v.worldRevision)){
    consultation=undefined;consultError="";
   }
-  view=v;headBookerTone=v.aiHeadBookerTone??null;headBooker=!!v.aiHeadBooker;headBookerProgrammes=!!v.aiHeadBookerProgrammes;fallback=v.allowUnfinishedFallback;logistics=v.allowLogisticsFallback;
+  view=v;headBookerTone=v.aiHeadBookerTone??null;headBookerProgrammes=!!v.aiHeadBookerProgrammes;logistics=v.allowLogisticsFallback;
   gorillaPolicy=v.gorillaPolicy??"STICK_TO_CARD";
   autoRenew=v.autoRenewSameTerms;days=new Set(v.permittedDays);
   venues=new Set(v.permittedVenueIds);
@@ -111,10 +111,9 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort,initialPane:Staff
   saving=true;error="";notice="";render();
   try{
    const result=await port.save({requestId:id,expectedRevision:view.worldRevision,
-    ...(headBooker!==!!view.aiHeadBooker?{aiHeadBooker:headBooker}:{}),
     ...(headBookerProgrammes!==!!view.aiHeadBookerProgrammes?{aiHeadBookerProgrammes:headBookerProgrammes}:{}),
     ...(headBookerTone!==(view.aiHeadBookerTone??null)?{aiHeadBookerTone:headBookerTone}:{}),
-    allowUnfinishedFallback:fallback,allowLogisticsFallback:logistics,
+    allowUnfinishedFallback:view.allowUnfinishedFallback,allowLogisticsFallback:logistics,
     autoRenewSameTerms:autoRenew,permittedDays:logistics?[...days].sort():[],
     permittedVenueIds:logistics?[...venues].sort():[]});
    if((result as {status?:string})?.status==="STALE")
@@ -403,21 +402,16 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort,initialPane:Staff
   const tones=el("div","ppw-staff-booker-tones");
   tones.setAttribute("role","group");tones.setAttribute("aria-label","Approach at World Lock");
   for(const [tone,label] of [[null,"Own style"],...HEAD_BOOKER_TONES.map(t=>[t,HEAD_BOOKER_TONE_LABELS[t]] as const)] as const){
-   const pick=button(label,()=>{headBookerTone=tone;requestId="";render();},!headBooker||!view.canEdit||saving);
+   const pick=button(label,()=>{headBookerTone=tone;requestId="";render();},!view.canEdit||saving);
    pick.setAttribute("aria-pressed",String(headBookerTone===tone));
    tones.append(pick);
   }
   continuity.append(el("h2","","Show cover and delegation"),
-   toggle(booker==="Your Right Hand"?"Right Hand books missing shows":booker+" books missing shows",
-    "At World Lock, "+bookerTitle+" books any regular card or planned PPV you leave empty. Your cards, talent agreements and commitments take priority.",
-    headBooker,v=>{headBooker=v;if(!v)headBookerProgrammes=false;},!view.canEdit||saving),
+   el("p","ppw-staff-muted","Miss a week and the World carries on. At World Lock, "+bookerTitle+" books any regular card or planned PPV you leave empty, and a half-finished card runs with the matches you saved. Your talent agreements and commitments take priority."),
    el("strong","ppw-staff-booker-tones-label","Approach at World Lock"),tones,
    toggle("Let "+bookerTitle+" manage rivalries",
     "On delegated cards, start new feuds and other stories, book their chapters and finish them when the story is ready. Your own rivalries and planned finales stay under your control. A one-show preview creates no rivalry.",
-    headBookerProgrammes,v=>{headBookerProgrammes=v;},!headBooker||!view.canEdit||saving),
-   toggle("Emergency cover for an unfinished show",
-    "Emergency singles cover when "+bookerTitle+" is not booking for you. Existing scripts stay intact.",
-    fallback,v=>{fallback=v;},!view.canEdit||saving),
+    headBookerProgrammes,v=>{headBookerProgrammes=v;},!view.canEdit||saving),
    toggle("Delegate same-terms wrestler renewals",
     "Your Talent Manager offers existing terms close to expiry and skips deals marked Do not renew. Wrestlers decide whether to sign.",
     autoRenew,v=>{autoRenew=v;},!view.talentManager||!view.canEdit||saving),

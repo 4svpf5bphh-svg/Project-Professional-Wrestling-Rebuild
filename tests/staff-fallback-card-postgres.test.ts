@@ -9,10 +9,9 @@ import {lockWorldWeek,beginWorldResolution} from "../src/db/world-lock.js";
 import {recordWeekContinuity} from "../src/db/week-continuity.js";
 import {finalizePreparedWorldShows} from "../src/db/finalize-prepared-shows.js";
 import {generateWeekStaffFallbackCards} from "../src/db/generate-staff-fallback-cards.js";
-import {inspectWeekConflicts} from "../src/db/week-conflicts.js";
 
 const url=process.env.PPW_NEON_TEST_URL;
-test("staff generates only delegated missing shows, preserving absent/unassigned and unresolved shows",
+test("a missing show nobody can stage goes dark once, whatever the manager's old cover settings, and other cards stay put",
  {skip:!url?"No disposable PostgreSQL":false},async()=>{
   const db=postgresPool(url!,4),id=randomUUID(),worldId="staff-card-"+id;
   const promotions=["delegated-"+id,"no-consent-"+id,"ai-"+id,"insufficient-"+id];
@@ -70,8 +69,8 @@ test("staff generates only delegated missing shows, preserving absent/unassigned
     const snapshot=await recordWeekContinuity(db.pool,{worldId,requestId:"assessment",expectedRevision:3});
     assert.equal(snapshot.status,"APPLIED");
     if(snapshot.status==="APPLIED"){
-      assert.equal(snapshot.result.counts.STAFF_FALLBACK_ELIGIBLE,2);
-      assert.equal(snapshot.result.counts.PLAYER_ACTION_REQUIRED,1);
+      assert.equal(snapshot.result.counts.STAFF_FALLBACK_ELIGIBLE,0,"The old emergency cover opt-in no longer matters");
+      assert.equal(snapshot.result.counts.PLAYER_ACTION_REQUIRED,3);
       assert.equal(snapshot.result.counts.SUBMITTED_READY,1);
     }
     assert.equal((await finalizePreparedWorldShows(db.pool,
@@ -82,35 +81,19 @@ test("staff generates only delegated missing shows, preserving absent/unassigned
     const result=await run("staff-missing",6);
     assert.equal(result.status,"APPLIED");
     if(result.status!=="APPLIED")throw new Error("Expected staff run");
-    assert.equal(result.result.generated.length,1);
-    assert.deepEqual(result.result.unfilled,[{
-      promotionId:promotions[3],reason:"NO_ELIGIBLE_PAIR",
-    }]);
-    const created=result.result.generated[0]!;
-    assert.equal(created.promotionId,promotions[0]);
+    // The fixture's venues have no market, so the Right Hand has nowhere to book.
+    const human=[promotions[0]!,promotions[1]!,promotions[3]!].sort();
+    assert.equal(result.result.generated.length,0);
+    assert.deepEqual([...new Set(result.result.unfilled.map(x=>x.promotionId))].sort(),human);
+    const dark=()=>withWorldTransaction(db.pool,tx=>tx.query<{promotion_id:string}>(
+      "SELECT promotion_id FROM ppw_playtest_dark_weeks WHERE world_id=$1 ORDER BY promotion_id",[worldId]));
+    assert.deepEqual((await dark()).map(x=>x.promotion_id),human);
     assert.equal((await run("staff-missing",6)).status,"REPLAYED");
     await assert.rejects(run("new-request",7),/already evaluated/);
-    const booked=await withWorldTransaction(db.pool,tx=>tx.query<{
-      promotion_id:string;status:string;booking_origin:string;show_day:number;venue_id:string;
-    }>("SELECT promotion_id,status,booking_origin,show_day,venue_id FROM ppw_booking_drafts WHERE world_id=$1 ORDER BY draft_id",
-      [worldId]));
-    assert.equal(booked.length,2);
-    const staff=booked.find(x=>x.booking_origin==="STAFF_FALLBACK")!;
-    assert.equal(staff.status,"SUBMITTED");
-    assert.ok(!(staff.show_day===3&&staff.venue_id==="main"));
-    const slot=await withWorldTransaction(db.pool,tx=>tx.query<{payload:{
-      participants:{personId:string;contractId:string}[];
-      scriptedWinner:string;scriptedBy:string;matchType:string;staffFallback:boolean;
-    }}>("SELECT payload FROM ppw_card_slots WHERE world_id=$1 AND draft_id=$2",
-      [worldId,created.showId]));
-    assert.equal(slot.length,1);
-    assert.equal(slot[0]!.payload.scriptedBy,"DELEGATED_STAFF");
-    assert.equal(slot[0]!.payload.staffFallback,true);
-    assert.equal(slot[0]!.payload.matchType,"SINGLES");
-    assert.deepEqual(slot[0]!.payload.participants.map(p=>p.personId).sort(),people.slice(0,2).sort());
-    assert.ok(slot[0]!.payload.participants.some(p=>p.personId===slot[0]!.payload.scriptedWinner));
-    const report=await withWorldTransaction(db.pool,tx=>inspectWeekConflicts(tx,worldId));
-    assert.ok(!report.blockers.some(b=>b.showIds.includes(created.showId)));
+    assert.deepEqual((await dark()).map(x=>x.promotion_id),human,"A replay changes nothing");
+    const booked=await withWorldTransaction(db.pool,tx=>tx.query<{promotion_id:string;status:string}>(
+      "SELECT promotion_id,status FROM ppw_booking_drafts WHERE world_id=$1",[worldId]));
+    assert.deepEqual(booked,[{promotion_id:promotions[2],status:"SUBMITTED"}]);
     const dates=await withWorldTransaction(db.pool,tx=>tx.query<{remaining_dates:number}>(
       "SELECT remaining_dates FROM ppw_contracts WHERE world_id=$1 ORDER BY contract_id",[worldId],
     ));
@@ -119,15 +102,14 @@ test("staff generates only delegated missing shows, preserving absent/unassigned
       "SELECT count(*)::text AS count FROM ppw_show_resolutions WHERE world_id=$1",[worldId],
     ));
     assert.equal(resolution[0]!.count,"0");
-    const ledger=await withWorldTransaction(db.pool,tx=>tx.query<{payload:{
-      staffAuthored:boolean;generated:{promotionId:string}[];
-    }}>(
-      "SELECT payload FROM ppw_ledger_events WHERE world_id=$1 AND event_type='STAFF_FALLBACK_CARDS_CREATED'",
-      [worldId]));
-    assert.equal(ledger.length,1);
-    assert.equal(ledger[0]!.payload.staffAuthored,true);
+    const ledger=await withWorldTransaction(db.pool,tx=>tx.query<{event_type:string}>(
+      `SELECT event_type FROM ppw_ledger_events WHERE world_id=$1
+       AND event_type IN ('STAFF_FALLBACK_CARDS_CREATED','UNCOVERED_DARK_WEEK')`,[worldId]));
+    assert.equal(ledger.filter(x=>x.event_type==="STAFF_FALLBACK_CARDS_CREATED").length,1);
+    assert.ok(ledger.some(x=>x.event_type==="UNCOVERED_DARK_WEEK"));
   }finally{
     await withWorldTransaction(db.pool,async tx=>{
+      await tx.query("DELETE FROM ppw_playtest_dark_weeks WHERE world_id=$1",[worldId]);
       await tx.query("DELETE FROM ppw_ledger_events WHERE world_id=$1",[worldId]);
       await tx.query("DELETE FROM ppw_week_staff_fallback_runs WHERE world_id=$1",[worldId]);
       await tx.query("DELETE FROM ppw_week_prepared_finalizations WHERE world_id=$1",[worldId]);

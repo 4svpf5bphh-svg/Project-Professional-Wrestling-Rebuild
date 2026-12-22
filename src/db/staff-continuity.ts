@@ -37,8 +37,8 @@ export async function setStaffContinuity(pool:TransactionPool,input:SetStaffCont
     requestId:input.requestId,expectedRevision:input.expectedRevision,
     commandType:"SET_STAFF_CONTINUITY",requiresOpenWeek:true,
     execute:async tx=>{
-      const authorized=await tx.query<{promotion_id:string;ai_head_booker:boolean}>(
-        `SELECT c.promotion_id,c.ai_head_booker FROM ppw_promotion_controls c
+      const authorized=await tx.query<{promotion_id:string}>(
+        `SELECT c.promotion_id FROM ppw_promotion_controls c
           JOIN ppw_memberships m ON m.world_id=c.world_id AND m.player_id=c.player_id
           JOIN ppw_promotions p ON p.world_id=c.world_id AND p.promotion_id=c.promotion_id
          WHERE c.world_id=$1 AND c.promotion_id=$2 AND c.player_id=$3
@@ -46,8 +46,6 @@ export async function setStaffContinuity(pool:TransactionPool,input:SetStaffCont
         [input.worldId,input.promotionId,input.playerId],
       );
       if(authorized.length!==1)throw new Error("Only the active promotion controller may delegate staff continuity");
-      if(input.aiHeadBookerProgrammes&&!(input.aiHeadBooker??authorized[0]!.ai_head_booker))
-       throw new Error("Let your Right Hand book missing shows before delegating programme management");
       if(input.autoRenewSameTerms===true){
         const employed=await tx.query<{employment_id:string}>([
           "SELECT employment_id FROM ppw_staff_employments",
@@ -56,8 +54,10 @@ export async function setStaffContinuity(pool:TransactionPool,input:SetStaffCont
         if(employed.length!==1)throw new Error("Hire a Talent Manager before enabling delegated renewals");
       }
       await tx.query(
+        // Missed shows are always covered, so ai_head_booker only remains for the
+        // database trigger, which clears rivalry management while it is false.
         `WITH policy AS (
-           UPDATE ppw_promotion_controls SET ai_head_booker=coalesce($11,ai_head_booker),
+           UPDATE ppw_promotion_controls SET ai_head_booker=$12::boolean IS TRUE OR coalesce($11,ai_head_booker),
             ai_head_booker_programmes=coalesce($12,ai_head_booker_programmes),
             ai_head_booker_tone=CASE WHEN $14::boolean THEN $13::text ELSE ai_head_booker_tone END
            WHERE world_id=$1 AND promotion_id=$2 AND player_id=$3 AND active

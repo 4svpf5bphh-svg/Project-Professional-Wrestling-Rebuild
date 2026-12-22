@@ -367,7 +367,7 @@ test("player books and certifies two weeks with a renewed show-week contract and
     "ppw_show_economics","ppw_completed_shows","ppw_show_resolutions",
     "ppw_week_resolution_seals","ppw_week_resource_clearances",
     "ppw_week_prepared_finalizations","ppw_week_logistics_authorizations",
-    "ppw_week_continuity_assessments","ppw_ledger_events",
+    "ppw_week_staff_fallback_runs","ppw_week_continuity_assessments","ppw_ledger_events",
     "ppw_command_receipts","ppw_promotion_alignment_changes",
     "ppw_programme_match_activities","ppw_card_slots","ppw_booking_drafts",
     "ppw_contract_offers","ppw_contract_renewal_proposals",

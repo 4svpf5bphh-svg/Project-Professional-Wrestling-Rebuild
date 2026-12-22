@@ -154,7 +154,7 @@ test("Milestone 7 World Lock reconciles delegated renewal outcomes and existing 
  }finally{
   await withWorldTransaction(db.pool,async tx=>{
    for(const table of ["ppw_player_attention_dismissals","ppw_delegated_contract_renewals","ppw_contract_renewal_proposals",
-    "ppw_contract_offers","ppw_week_logistics_authorizations","ppw_week_continuity_assessments",
+    "ppw_contract_offers","ppw_week_logistics_authorizations","ppw_week_staff_fallback_runs","ppw_week_continuity_assessments",
     "ppw_staff_employments","ppw_command_receipts","ppw_contracts","ppw_people","ppw_promotion_controls",
     "ppw_memberships","ppw_ledger_events","ppw_promotions","ppw_worlds"])
     await tx.query("DELETE FROM "+table+" WHERE world_id=$1",[worldId]);
@@ -358,7 +358,7 @@ test("World Lock drains 210 admitted tasks across three owners and resumes settl
    {promotion_id:"company-a",status:"SUBMITTED",count:70},{promotion_id:"company-b",status:"SUBMITTED",count:70},
    {promotion_id:"company-c",status:"SUBMITTED",count:69},{promotion_id:"company-c",status:"UNABLE",count:1},
   ]);
-  const prepared=await driveWorldResolution(db.pool,{...options,maxStages:6});
+  const prepared=await driveWorldResolution(db.pool,{...options,maxStages:7});
   assert.equal(prepared.status,"LIMIT_REACHED");
   assert.equal((await planNextWorldResolutionAction(db.pool,worldId)).action,"RESOLVE_CONTRACTS");
   const interrupted=await driveWorldResolution(db.pool,{...options,maxStages:1});
@@ -390,7 +390,7 @@ test("World Lock drains 210 admitted tasks across three owners and resumes settl
     "ppw_wrestler_relationship_changes","ppw_tag_working_pair_appearances","ppw_wrestler_relationships",
     "ppw_completed_match_evidence","ppw_individual_field_career_effects","ppw_tag_match_career_effects",
     "ppw_completed_show_matches","ppw_completed_shows","ppw_show_resolutions","ppw_week_resolution_seals",
-    "ppw_week_resource_clearances","ppw_week_prepared_finalizations","ppw_week_continuity_assessments",
+    "ppw_week_resource_clearances","ppw_week_prepared_finalizations","ppw_week_staff_fallback_runs","ppw_week_continuity_assessments",
     "ppw_week_logistics_authorizations","ppw_ledger_events","ppw_command_receipts","ppw_card_slots",
     "ppw_booking_drafts","ppw_backstage_requests","ppw_delegated_contract_renewals","ppw_contract_offers","ppw_contract_renewal_proposals",
     "ppw_promotion_spending_plans","ppw_staff_employments","ppw_contracts","ppw_people","ppw_venues",

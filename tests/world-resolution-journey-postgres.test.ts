@@ -383,11 +383,11 @@ test("a recorded regular card resumes into a linked triple-threat PPV, then queu
   // Reproduce the live recovery boundary: the whole week's contract
   // accounting has already committed, and television is certified while
   // the premium card still awaits its detailed settlement.
-  const prepared=await driveWorldResolution(db.pool,{worldId,resolutionId,maxStages:5});
+  const prepared=await driveWorldResolution(db.pool,{worldId,resolutionId,maxStages:6});
   assert.equal(prepared.status,"LIMIT_REACHED");
   assert.deepEqual(prepared.steps.map(s=>s.action),[
    "ASSESS_CONTINUITY","FINALIZE_PREPARED_SHOWS","BEGIN_RESOLUTION",
-   "CLEAR_RESOURCES","RESOLVE_LEGACY_SHOWS"]);
+   "GENERATE_STAFF_AND_AI_CARDS","CLEAR_RESOURCES","RESOLVE_LEGACY_SHOWS"]);
   const tv={worldId,promotionId:promotions[0]!,showId:showIds[0]!,
    year:1,week:1,resolutionId};
   assert.equal(await resolveCanonicalShow(db.pool,tv),"RECORDED");
@@ -565,7 +565,7 @@ test("a recorded regular card resumes into a linked triple-threat PPV, then queu
     // within the disposable World before removing their parent receipts.
     "ppw_medical_absences",
     "ppw_gorilla_show_logs","ppw_completed_shows","ppw_gorilla_policies","ppw_show_resolutions","ppw_week_resolution_seals",
-    "ppw_week_resource_clearances","ppw_week_prepared_finalizations",
+    "ppw_week_resource_clearances","ppw_week_prepared_finalizations","ppw_week_staff_fallback_runs",
     "ppw_week_continuity_assessments","ppw_ledger_events","ppw_command_receipts",
     "ppw_promotion_alignment_changes","ppw_programme_match_activities",
     "ppw_programme_participants","ppw_programmes","ppw_card_slots",

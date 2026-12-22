@@ -950,7 +950,7 @@ export async function mountAdminCentre(root:HTMLElement,ctx:Context){
   advance.onclick=async()=>{
    if(busy)return;
    if(prep&&!await confirmAction("Charge the remaining preparation payroll, resolve sealed bids and open competitive booking.",{title:"Open Week 1?",confirm:"Open Week 1"}))return;
-   if(!prep&&ready.phase==="OPEN"&&!await confirmAction(`Advance from Week ${p.week}? The shared World will check confirmed cards before running eligible shows. If you are the only manager and have no show, your promotion may take an off-week.`,
+   if(!prep&&ready.phase==="OPEN"&&!await confirmAction(`Advance from Week ${p.week}? Confirmed cards run first. A half-finished card runs with its saved matches, and the Right Hand books any show left empty.`,
     {title:"Advance the shared World?",confirm:"Advance Week"}))return;
    if(busy||!advance.isConnected)return;
    busy=true;advance.disabled=true;
