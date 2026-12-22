@@ -161,7 +161,7 @@ export async function mountTournamentDesk(root:HTMLElement,
    }
   }
   if(t.editionYear!==undefined)card.append(el("p","ppw-muted","Annual edition · Year "+t.editionYear+
-   (t.editionPrestige!=null?" · "+t.editionPrestige.toFixed(1)+" prestige":"")));
+   (t.editionPrestige!=null?" · "+Math.round(t.editionPrestige)+" prestige":"")));
   if(t.winnerName){
    const finish=t.finalResolvedWeekIndex;
    card.append(el("p","ppw-tournament-winner",

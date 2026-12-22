@@ -296,7 +296,8 @@ for(const width of [320,390])test(`${width}px Talent Manager delegation uses lab
  await card.locator(":scope > summary").click();
  // 21 Dec layout: handing the renewal to the Talent Manager leads, as approach cards.
  const renew=card.locator(".ppw-contract-renew-choices");
- await expect(renew.locator("> *").nth(1)).toHaveClass(/ppw-contract-delegation/);
+ await expect(renew.locator("> *").nth(1)).toHaveClass(/ppw-contract-talk/);
+ await expect(renew.locator("> *").nth(2)).toHaveClass(/ppw-contract-delegation/);
  await expect(card.getByText(/makes the offer at World Lock/)).toBeVisible();
  await expect(card.getByRole("button",{name:"Offer same-terms renewal"})).toHaveCount(0);
  const strategies=card.getByRole("group",{name:"Approach"});

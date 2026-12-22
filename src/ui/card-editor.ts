@@ -1,3 +1,4 @@
+import {createDarkMatchPanel,type DarkMatchPort} from "./dark-match.js";
 import {isHandshakePurpose,needsSourceBout} from "../domain/angle-scene.js";
 import {angleSceneFit} from "../domain/angle-scene-fit.js";
 import {MATCH_STORY_INTENTS,type MatchStoryIntent} from "../domain/match-story-intent.js";
@@ -34,7 +35,7 @@ import {newEditorMatch,restoreEditorMatch,assignPerformer,changeWinner,
 import {ANGLE_TYPES,VIDEO_PURPOSES,REQUIRED_TARGETS,LIMITED_ACTORS,newEditorSegment,
  restoreEditorSegment,addSegmentPerson,buildEditorSegment,liveSegmentPersonIds,type EditorSegment}
  from "./card-segment-model.js";
-import {ANGLE_STORY_GOALS,angleGoalFor,anglesForGoal,firstAngleFor,angleDirection,
+import {ANGLE_STORY_GOALS,STORY_ANGLES,storyAngleFor,angleGoalFor,anglesForGoal,firstAngleFor,angleDirection,
  type AngleGoal} from "./angle-story-goals.js";
 import type {readShowCardEditor,readBookableCardTalent,
  saveShowCardMatches} from "../db/show-card-editor.js";
@@ -58,7 +59,7 @@ import {initialCreativeBeat,supportsCreativeBeat,type SegmentCreativeBeat}
  from "../domain/segment-creative-beats.js";
 import {creativeFields,creativeSummary} from "./segment-creative-options.js";
 import {SPECIAL_MOMENTS,specialMomentBySku} from "../domain/special-moments.js";
-import {initialAngleScene,ANGLE_LOCATION_AREAS,ANGLE_VISUALS,ANGLE_INTENSITIES,angleLocationsFor,anglePurposesFor,angleLocationArea,angleSceneLabel} from "../domain/angle-scene.js";
+import {type AngleScene,initialAngleScene,ANGLE_LOCATION_AREAS,ANGLE_VISUALS,ANGLE_INTENSITIES,angleLocationsFor,anglePurposesFor,angleLocationArea,angleSceneLabel} from "../domain/angle-scene.js";
 import {recommendProgrammeAngles,type ProgrammeAngleIdea} from "../domain/programme-angle-recommendations.js";
 import {creativeForSlot,consentRebookingAdvice} from "./card-creative-review.js";
 import {previewMatchCreativeTerms} from "./card-creative-term-preview.js";
@@ -136,6 +137,7 @@ export interface CardEditorPort{
  openBusiness?():void;
  openStaff?():void;
  openDelegation?():void;
+ darkMatch?:DarkMatchPort;
  previewHeadBooker?(input:{requestId:string;expectedRevision:number;tone?:HeadBookerTone|null}):
   ReturnType<typeof import("../db/head-booker.js").previewHeadBooker>;
  notebook?:()=>ReturnType<typeof import("../db/bookers-notebook-sql.js").readNotebook>;
@@ -208,6 +210,7 @@ function containDialogFocus(sheet:HTMLElement,event:KeyboardEvent){
 }
 export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
  let view:View|null=null;
+ let darkMatch:HTMLElement|null=null;
  let matches=new Map<string,EditorMatch>();
  let segments=new Map<string,EditorSegment>();
  let order:string[]=[];
@@ -239,6 +242,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   if(Array.isArray(saved))for(const id of saved.slice(0,20))
    if(typeof id==="string"&&id.length>0&&id.length<=200)bookmarks.add(id);
  }catch{/* The current booking remains usable without device storage. */}
+ const openStyleTuning=new Set<string>();
  function toggleBookmark(id:string){
   if(bookmarks.has(id)){bookmarks.delete(id);if(!bookmarks.size)filterBookmarks=false;}
   else{
@@ -1647,7 +1651,9 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    committedMatches.reduce((n,m)=>n+afterBellMinutes(m.afterBell),0);
   const usedMinutes=airtimeEstimate.total;
   const limit=airtimeEstimate.limit;
-  const airtime=el("section","ppw-card-airtime");
+  const airtime=el("section","ppw-card-airtime ppw-card-airtime-strip");
+  const outlook=el("section","ppw-card-airtime ppw-card-outlook");
+  outlook.append(el("h3","","Running time and pacing"));
   const clock=el("div","ppw-card-airtime-heading");
   clock.append(el("span","ppw-eyebrow","Show airtime"),
    el("strong","",limit===null?usedMinutes+" min":usedMinutes+" / "+limit+" min"));
@@ -1680,13 +1686,13 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    for(const [kind,label] of [["match","Matches"],["angle","Angles"],["main","Main event"]] as const){
     const item=el("span","",label);item.dataset.kind=kind;legend.append(item);
    }
-   airtime.append(legend);
+   outlook.append(legend);
   }
-  airtime.append(el("small","",matchMinutes+" min matches · "+angleMinutes+" min angles"+
+  outlook.append(el("small","",matchMinutes+" min matches · "+angleMinutes+" min angles"+
    (limit===null?"":" · "+airtimeEstimate.remaining+" min unallocated")));
   if(view.programme){
    const programme=view.programme;
-   airtime.append(el("small","",(programme.slotMinutes===null?
+   outlook.append(el("small","",(programme.slotMinutes===null?
     "Programme expectation":programme.slotMinutes+" min TV slot · programme expectation")+
     " "+programme.targetMinutes+" min"));
   }
@@ -1726,14 +1732,16 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    const flatter=pace.matches.at(-1)?.pacingReason==="FLAT_CLOSER";
    ribbon.append(el("small","",dense?"Consider moving a lower-intensity match between the hardest bouts.":
     flatter?"Try a stronger closing pace or bring the quieter match forward.":"The running order and booked pace shape this outlook. Crowd response is uncertain."));
-   airtime.append(ribbon);
+   outlook.append(ribbon);
   }
   if(port.openGorilla&&committedMatches.length){
-   airtime.append(button("Tactical audibles",()=>port.openGorilla?.(view!.showId,()=>void load()),
+   outlook.append(button("Tactical audibles",()=>port.openGorilla?.(view!.showId,()=>void load()),
     dirty||saving||loading,"ppw-card-audibles"));
-   if(dirty)airtime.append(el("small","","Save the card to authorise tactical calls."));
+   if(dirty)outlook.append(el("small","","Save the card to authorise tactical calls."));
   }
   root.append(airtime);
+  // MPR15: the card comes first. Tools, ideas and the detailed outlook follow it.
+  const desk=el("div","ppw-booking-desk");
    const financialRail=el("section","ppw-v22-booking-financial-rail");
    const feeEstimate=forecastCardAppearanceFees(participation,roster);
    const finance=bookingFinanceBrief(view.bookingFinancials,feeEstimate,
@@ -1881,7 +1889,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
      observation:c.reason==="PROTECTED_LOSS"?"Protected finish on this card.":"Match agreement on this card.",
      market:null,next:"Review the match in Wrestler agreements."}))),saving||dirty));
   }
-  if(tools.childElementCount)root.append(tools);
+  if(tools.childElementCount)desk.append(tools);
   // 21 Dec: the Booker's Challenge lives only here, offered once per show as a
   // pop-up. Accepted challenges stay pinned; otherwise a small chip reopens it.
   if(!view.ready&&mutable()){
@@ -1893,11 +1901,11 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     note.setAttribute("aria-label","The Booker's Challenge");
     note.append(el("span","ppw-card-challenge-kicker","CHALLENGE ACCEPTED · +"+BOOKERS_CHALLENGE_BONUS+" KP"),
      el("strong","",challenge.title),el("p","",challenge.line));
-    root.append(note);
+    desk.append(note);
    }else{
     const chip=button("Booker's Challenge · +"+BOOKERS_CHALLENGE_BONUS+" KP",
      ()=>openChallengePrompt(showId,challenge,()=>render()),false,"ppw-card-challenge-chip");
-    root.append(chip);
+    desk.append(chip);
     if(shouldOfferChallenge(showId))queueMicrotask(()=>{
      if(view?.showId===showId&&chip.isConnected)openChallengePrompt(showId,challenge,()=>render());
     });
@@ -1906,8 +1914,11 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   if(delegateOpen&&port.openDelegation){
    const panel=el("section","ppw-card-creative");
    const blocked=!mutable()||view.ready||order.length>0||dirty||!!view.skeletonPlan;
-   panel.append(el("h3","",bookerName==="Your Right Hand"?"Your Right Hand books this show":bookerName+" books this show"),
-    el("p","",blocked&&!saving?"Your card is protected. Choose an empty, unconfirmed show without an outline.":
+   // A started card is the player's own: one line, not a page of disabled choices.
+   if(blocked&&!saving)panel.append(el("p","",bookerName+" can only book an empty, unconfirmed show. Your card is safe."),
+    button("Ongoing delegation",port.openDelegation,saving||dirty));
+   else panel.append(el("h3","",bookerName==="Your Right Hand"?"Your Right Hand books this show":bookerName+" books this show"),
+    el("p","",
      "Pick an approach, then preview one editable card. Nothing is saved or confirmed until you decide."),
     el("strong","ppw-booker-tones-label","Approach"),
     toneChoices(blocked),
@@ -1915,7 +1926,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
      ()=>void suggestCard(),blocked),
     el("p","","For missing shows at World Lock, turn ongoing booking on or off in Staff Office."),
     button("Ongoing delegation",port.openDelegation,saving||dirty));
-   root.append(panel);
+   desk.append(panel);
   }
   // MPR11.9: Brick or Syble presents the AI card in their own voice.
   if(suggestionVisible&&dirty&&bookerNoteText){
@@ -1923,14 +1934,14 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    note.dataset.adviser=bookerNoteText.adviser;
    note.append(el("strong","",(bookerNoteText.adviser==="BRICK"?"Brick":"Syble")+"’s booking note"),
     el("p","",bookerNoteText.text));
-   root.append(note);
+   desk.append(note);
   }
-  if(suggestionVisible&&dirty)root.append(button("Discard AI draft",async()=>{
+  if(suggestionVisible&&dirty)desk.append(button("Discard AI draft",async()=>{
    if(await confirmAction("Discard this suggestion and any unsaved edits?",{
     title:"Discard AI draft?",confirm:"Discard edits",destructive:true
    }))void load();
   },saving));
-  if(!dirty&&!loading&&!saving&&expanded===null)appendRightHand(root,view.rightHand,"Booker’s notes");
+  if(!dirty&&!loading&&!saving&&expanded===null)appendRightHand(desk,view.rightHand,"Booker’s notes");
   if(mutable()&&!expanded&&view.programmes.length){
    const stories=el("section","ppw-booking-continue");
    stories.append(el("h3","","Continue a rivalry"));
@@ -1961,7 +1972,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     stories.append(next);
    }
    if(unfinished.length>2&&port.openProgrammes)stories.append(button("All rivalries",port.openProgrammes));
-   if(stories.childElementCount>1)root.append(stories);
+   if(stories.childElementCount>1)desk.append(stories);
   }
   // Match size and rules belong to the first guided screen, not a dropdown
   // taking up room above the actual running order.
@@ -2036,12 +2047,12 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
      panel.append(row);
     }
    }
-   if(!tools.isConnected)root.append(tools);
+   if(!tools.parentNode)desk.append(tools);
    if(skeletonOpen&&!skeletonBusy&&!skeletonError&&!view.slots.length&&!skeletons?.skeletons.length)
     panel.append(el("small","","Save a draft with a match to create your first private skeleton."));
    if(panel.childElementCount)tools.after(panel);
   }
-  toolbar.append(actions);root.append(toolbar);
+  toolbar.append(actions);
   const tournamentFixtures=(view.tournamentBouts??[]).filter(b=>
    ![...matches.values()].some(m=>m.tournamentId===b.tournamentId&&
     m.tournamentBoutNo===b.boutNo));
@@ -2073,7 +2084,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     },!mutable(),"ppw-card-tournament-book"));
     tournament.append(row);
    }
-   root.append(tournament);
+   desk.append(tournament);
   }
   // Blueprint scene options live in the Programme Desk, not on the show card.
   const list=el("section","ppw-card-list ppw-booking-run-sheet");
@@ -2104,7 +2115,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    const label=el("div","");
    if(m&&committedOrder.slice(committedOrder.indexOf(slotId)+1)
     .every(id=>!matches.has(id)))card.classList.add("ppw-main-event");
-   const angleName=segment?(segment.kind==="INTERFERENCE"?"Ringside disruption":
+   const angleName=segment?storyAngleFor(segment)?.label??(segment.kind==="INTERFERENCE"?"Ringside disruption":
     ANGLE_TYPES.find(x=>x.value===segment.kind)?.label??"Angle"):"";
    const anglePeople=segment?[
     segment.actors.length?
@@ -2382,16 +2393,17 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     const readiness=angleCastingReadiness(segment);
     body.append(el("p","ppw-booking-hint",readiness.hint));
     const controls=el("div","ppw-control-grid ppw-angle-controls");
-    const setAngle=(kind:EditorSegment["kind"])=>{
+    const story=storyAngleFor(segment);
+    const angleChange=(kind:EditorSegment["kind"]):Partial<EditorSegment>=>{
      if(["STABLE_INVITATION","STABLE_EXIT","STABLE_RECONCILIATION"].includes(kind))
       void loadStableChoices();
-     editSegment(segment,{kind,
+     return {kind,
       creativeBeat:segment.kind===kind?segment.creativeBeat:
        initialCreativeBeat(kind),
-      scene:segment.kind===kind?segment.scene:initialAngleScene(kind),
+      scene:segment.kind===kind?(story&&segment.scene?{...segment.scene,purpose:initialAngleScene(kind).purpose}:segment.scene):initialAngleScene(kind),
       specialMoment:null,
       scriptedActions:segment.kind===kind?segment.scriptedActions:[],
-      sourceMatchSlotId:segment.kind===kind?segment.sourceMatchSlotId:null,
+      sourceMatchSlotId:segment.kind===kind&&!story?segment.sourceMatchSlotId:null,
       stableId:["STABLE_INVITATION","STABLE_EXIT","STABLE_RECONCILIATION"].includes(kind)?
        segment.stableId:null,
       stableDecision:["STABLE_INVITATION","STABLE_RECONCILIATION"].includes(kind)?
@@ -2401,9 +2413,30 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
        (kind==="RESCUE"||kind==="TURN")?segment.actors.slice(0,2):segment.actors,
       targets:["CELEBRATION","CONTRACT_SIGNING","DEBUT"].includes(kind)?
        []:["INTERRUPTION","RESCUE","POST_MATCH_ASSAULT"].includes(kind)?
-        segment.targets.slice(0,1):segment.targets});
+        segment.targets.slice(0,1):segment.targets};
     };
-    const goal=angleGoalFor(segment.kind);
+    const setAngle=(kind:EditorSegment["kind"])=>editSegment(segment,angleChange(kind));
+    const purposeChange=(from:EditorSegment,why:AngleScene["purpose"]):Partial<EditorSegment>=>{
+     const beat=from.creativeBeat;
+     const creativeBeat=beat?.kind==="ATTACK"?{...beat,objective:
+       (why==="BUILD_TARGET_SYMPATHY"?"BUILD_SYMPATHY":
+        why==="BUILD_RIVALRY"?"ESCALATE_RIVALRY":"GENERATE_HEAT") as
+         typeof beat.objective}:
+       beat?.kind==="DEBUT"?{...beat,objective:
+        (why==="BUILD_ANTICIPATION"?"BUILD_EXCITEMENT":
+         why==="UNSETTLE_RIVAL"?"UNSETTLE_RIVAL":
+         why==="INTRODUCE_WRESTLER"?"ESTABLISH_STAR":"CREATE_MYSTERY") as
+          typeof beat.objective}:beat;
+      const source=isHandshakePurpose(why)?
+       [...order.slice(0,order.indexOf(slotId))].reverse().map(id=>matches.get(id))
+        .find(match=>match&&matchCastingReadiness(match).complete&&match.afterBell!=="HANDSHAKE"&&
+         (!from.actors.length||assignedIds(match).includes(from.actors[0]!.personId))):null;
+      return {scene:{...from.scene!,purpose:why},creativeBeat,
+       sourceMatchSlotId:from.kind==="POST_MATCH_ASSAULT"?from.sourceMatchSlotId:source?.slotId??null,
+       ...(source?handshakeOpponents(source,from):{}),
+       vacatedChampionshipId:why==="VACATE_CHAMPIONSHIP"?from.vacatedChampionshipId:null};
+    };
+    const goal=story?.goal??angleGoalFor(segment.kind);
     controls.append(el("h3","ppw-angle-workflow-title","2 · What happens?"));
     controls.append(field("Creative direction",selector(goal,
      ANGLE_STORY_GOALS.map(x=>[x.value,x.label]),value=>
@@ -2414,8 +2447,9 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
      anglesForGoal(goal).includes(x.kind));
     if(usual.length||unlocked.length){
      const options:[string,string][]=[...usual.map(x=>[x.value,x.label] as [string,string]),
+      ...STORY_ANGLES.filter(x=>x.goal===goal).map(x=>[x.value,x.label] as [string,string]),
       ...unlocked.map(x=>[x.sku,"★ "+x.label] as [string,string])];
-     controls.append(field("Angle type",selector(segment.specialMoment??segment.kind,
+     controls.append(field("Angle type",selector(segment.specialMoment??story?.value??segment.kind,
       options,value=>{
        const moment=specialMomentBySku(value);
        if(moment){const scene=segment.kind===moment.kind?
@@ -2423,7 +2457,14 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
         editSegment(segment,{kind:moment.kind,specialMoment:moment.sku,
          scene:{...scene,location:moment.locations[0]},
          creativeBeat:initialCreativeBeat(moment.kind)});
-       }else setAngle(value as EditorSegment["kind"]);
+       }else{
+        const chosen=STORY_ANGLES.find(x=>x.value===value);
+        if(!chosen)setAngle(value as EditorSegment["kind"]);
+        else{
+         const change=angleChange(chosen.kind);
+         editSegment(segment,{...change,...purposeChange({...segment,...change},chosen.purpose)});
+        }
+       }
       },!mutable())));
     }
      controls.append(field("Angle duration (minutes)",selector(String(segment.durationMinutes),
@@ -2561,25 +2602,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
      controls.append(field("Storytelling purpose",selector(scene.purpose,
       purposes.map(v=>[v,angleSceneLabel(v)]),
       value=>{
-       const why=value as typeof scene.purpose;
-       const beat=segment.creativeBeat;
-       const creativeBeat=beat?.kind==="ATTACK"?{...beat,objective:
-        (why==="BUILD_TARGET_SYMPATHY"?"BUILD_SYMPATHY":
-         why==="BUILD_RIVALRY"?"ESCALATE_RIVALRY":"GENERATE_HEAT") as
-          typeof beat.objective}:
-        beat?.kind==="DEBUT"?{...beat,objective:
-         (why==="BUILD_ANTICIPATION"?"BUILD_EXCITEMENT":
-          why==="UNSETTLE_RIVAL"?"UNSETTLE_RIVAL":
-          why==="INTRODUCE_WRESTLER"?"ESTABLISH_STAR":"CREATE_MYSTERY") as
-           typeof beat.objective}:beat;
-       const source=isHandshakePurpose(why)?
-        [...order.slice(0,order.indexOf(slotId))].reverse().map(id=>matches.get(id))
-         .find(match=>match&&matchCastingReadiness(match).complete&&match.afterBell!=="HANDSHAKE"&&
-          (!segment.actors.length||assignedIds(match).includes(segment.actors[0]!.personId))):null;
-       editSegment(segment,{scene:{...scene,purpose:why},creativeBeat,
-        sourceMatchSlotId:segment.kind==="POST_MATCH_ASSAULT"?segment.sourceMatchSlotId:source?.slotId??null,
-        ...(source?handshakeOpponents(source,segment):{}),
-        vacatedChampionshipId:why==="VACATE_CHAMPIONSHIP"?segment.vacatedChampionshipId:null});
+       editSegment(segment,purposeChange(segment,value as AngleScene["purpose"]));
       },!mutable())));
      if(scene.purpose==="ANNOUNCE_TITLE_OPPORTUNITY")
       controls.append(el("p","ppw-angle-guidance","Cast the wrestler alone. A promo or interview can announce their agreed Backstage title opportunity."));
@@ -3062,7 +3085,13 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
       range.onchange=()=>setMatch(slotId,changeMatchStyle(matches.get(slotId)??m,key,Number(range.value)));
       label.append(top,range);dims.append(label);
      }
-     sheet.append(dims);
+     // The match intent already sets these. They stay available, one tap away.
+     const tune=el("details","ppw-match-style-tune") as HTMLDetailsElement;
+     tune.open=openStyleTuning.has(slotId);
+     tune.ontoggle=()=>{if(tune.open)openStyleTuning.add(slotId);else openStyleTuning.delete(slotId);};
+     tune.append(el("summary","","Fine tune the style"),
+      el("p","ppw-match-style-fineprint",m.style===undefined?"Set by your match intent. Move a slider only if you want something different.":"You have adjusted this match."),dims);
+     sheet.append(tune);
      const workload=el("p","ppw-match-style-load");
      workload.dataset.load=load.band;
      workload.append(el("strong","","Expected workload · "+nice(load.band)),
@@ -3847,7 +3876,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
       };
       if(error||success){const notice=el("p",error?"ppw-error":"ppw-success",error||success);notice.setAttribute("role",error?"alert":"status");form.append(notice);}
       const goals=native("Creative direction"),types=native("Angle type");
-      const names:Record<AngleGoal,string>={CHARACTER:"Promos & interviews",RIVALRY:"Conflict & attacks",CHALLENGE:"Challenges",FACTION:"Alliances",TURN:"Turns",ARRIVAL:"Debuts",VIDEO:"Video packages"};
+      const names:Record<AngleGoal,string>={CHARACTER:"Promos & interviews",RIVALRY:"Conflict & attacks",CHALLENGE:"Challenges",FACTION:"Alliances",TURN:"Turns",ARRIVAL:"Debuts & comebacks",VIDEO:"Video packages"};
       block("Choose your angle",pickButtons(goals,"ppw-v22-angle-categories",names),el("span","ppw-v22-edit-label","Choose the scene"),pickButtons(types,"ppw-v22-angle-types",{"INTERFERENCE":"Ringside disruption"}));
       const location=segment.scene?(()=>{const current=segment.scene!;const moment=segment.specialMoment?specialMomentBySku(segment.specialMoment):null;const available=moment?.locations??angleLocationsFor(segment.kind);const choices=(available as readonly string[]).includes(current.location)?available:[...available,current.location];return createChoiceDialog("Location",current.location,choices.map(x=>({value:x,label:angleSceneLabel(x)})),value=>{const place=value as typeof current.location;const beat=segment.creativeBeat;const creativeBeat=segment.kind==="INTERVIEW"&&beat?.kind==="INTERVIEW"?{...beat,format:(place==="IN_RING"?"IN_RING":["OFFICE","HOTEL_LOBBY"].includes(place)?"SIT_DOWN":"BACKSTAGE") as typeof beat.format}:beat;editSegment(segment,{scene:{...current,location:place},creativeBeat});},!mutable());})():null;
       originalField("Exact location")?.remove();originalField("Area")?.remove();
@@ -4028,12 +4057,12 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
          '[aria-label="Creative direction"]');
         const typeSelect=essentials.querySelector<HTMLSelectElement>(
          '[aria-label="Angle type"]');
-        const goal=angleGoalFor(segment!.kind);
+        const goal=storyAngleFor(segment!)?.goal??angleGoalFor(segment!.kind);
         const categories=el("div","ppw-angle-category-tiles");
         const categoryLabels:Record<AngleGoal,string>={
          CHARACTER:"Promos & interviews",RIVALRY:"Conflict & attacks",
          CHALLENGE:"Challenges",FACTION:"Alliances",TURN:"Turns",
-         ARRIVAL:"Debuts",VIDEO:"Video packages"
+         ARRIVAL:"Debuts & comebacks",VIDEO:"Video packages"
         };
         for(const category of ANGLE_STORY_GOALS){
          const tile=button(categoryLabels[category.value],()=>{
@@ -4054,7 +4083,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
            typeSelect.dispatchEvent(new Event("change",{bubbles:true}));
           },!mutable(),"ppw-angle-type-tile");
           choice.setAttribute("aria-pressed",String(item.value===
-           (segment!.specialMoment??segment!.kind)));
+           (segment!.specialMoment??storyAngleFor(segment!)?.value??segment!.kind)));
           tiles.append(choice);
          }
          angleSetup.append(el("strong","ppw-guide-section-label",
@@ -4293,7 +4322,16 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    // order until Complete is pressed. Modal remains mounted independently.
    if(!inProgressWizards.has(slotId))list.append(card);
   }
-  root.append(runSheet,list);
+  root.append(runSheet);
+  if(port.darkMatch){
+   // First on the night, so it opens the running order. Its own change moves the
+   // shared revision on by one. The card has not changed.
+   darkMatch??=createDarkMatchPanel(port.darkMatch,revision=>{
+    if(view&&revision===view.worldRevision+1)view={...view,worldRevision:revision};
+   });
+   root.append(darkMatch);
+  }
+  root.append(list,toolbar);
   if(mutable()&&!expanded){
    const quick=el("div","ppw-draft-actions");
    const review=button("Review card",()=>{
@@ -4303,6 +4341,8 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    quick.append(button("Save draft",()=>void save(),saving||needsRevisionRefresh||!committedMatches.length||inProgressWizards.size>0||(!dirty&&view.ready)),review);
    root.append(quick);
   }
+  root.append(desk);
+  if(outlook.childElementCount)root.append(outlook);
   if(financialRail.childElementCount)root.append(financialRail);
   const foot=el("div","ppw-save");
   foot.setAttribute("role","group");
@@ -4717,6 +4757,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     NOT_SIGNED:"No signed agreement",NOT_STARTED:"Agreement starts after this show",
     EXPIRED:"Agreement ends before this show",NO_DATES:"No contracted dates left",
     INVALID_CONTRACT:"Contract terms unavailable",INACTIVE:"Wrestler is inactive",
+    ON_THE_ROAD:"On a road trip this week. Call it off in the Territory War to book them.",
     TEMPORARILY_UNAVAILABLE:"Unavailable for live appearances this week",
     FOUNDING_GUEST_CONFLICT:"Confirmed booking or travel conflict. Try another date.",
     EXCLUSIVE_ELSEWHERE:"Exclusive to another promotion"

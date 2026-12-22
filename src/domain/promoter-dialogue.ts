@@ -1,3 +1,4 @@
+export {OWN_WORDS_LIMIT,promoterOwnWords} from "./own-words.js";
 import type {AiPromotionIdentity} from "./ai-promotion-strategy.js";
 import {validatePublicEditorialOpinion,type WeeklyStory} from "./weekly-world-editorial.js";
 
@@ -20,6 +21,8 @@ export type PromoterSelection = {
 
 export const promoterWeek = (year:number,week:number)=>(year-1)*52+week-1;
 export const PROMOTER_RESPONSE_WEEKS=4;
+/** Beside the ready-made lines, a promoter can write their own. */
+export const OWN_WORDS_OPTION=4;
 export function promoterTopicEligible(kind:string,id:string,desk:string){
  if(desk==="DIRT")return /^(?:rumour|wild|followup):/.test(id);
  return kind==="TITLE"||kind==="RATINGS"||

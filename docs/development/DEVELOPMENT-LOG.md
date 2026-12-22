@@ -1,3 +1,23 @@
+## MPR15 weekly television and road weeks (22 December 2026)
+
+A network agreement a player signs as a national or global promotion now expects a show every week. Agreements already running are unchanged. Road weeks come every other week for everyone, so a promotion on weekly TV keeps its place in the Territory War. Whoever travels cannot be booked anywhere that week. Migration 0276, additive. Details in `multiplayer-start/MPR15-CREATIVE-BATCHES.md`.
+
+## MPR15 owner feedback (22 December 2026)
+
+Josh rejected the results change, so every results screen and its reads are back to `main`: no playback, no after-the-bell call, no unspoiled reveal of rival shows. Crowd signs live on Home and dark match reports in the Booking Room. Phone notifications are now two: another player has made a move, and the World has advanced. Territory War takes any number of players and uses Codex's rendered board. A supershow prize only binds the winner's own next supershow. No new migration.
+
+## MPR15 batch 3: road weeks, Territory War, contract talks and dark matches (22 December 2026)
+
+A week off television can send one wrestler to win a territory, scored over a 12-week Territory War whose winner sets the supershow main event rules. Renewals open as a conversation with unchanged numbers. One untelevised dark match can precede each show. Migrations 0274 and 0275, both additive. Checklist, release notes and test log: `docs/development/multiplayer-start/MPR15-CREATIVE-BATCHES.md`.
+
+## MPR15 batch 2: results play out, rivals, notifications and tryouts (21 December 2026)
+
+Reports play a sentence at a time before the winner appears. Rivals can be watched unspoiled, their main event called, signs raised and forfeits paid. Promoters can write their own statement, turn on three phone notifications and book a practice match during Preparation. Migrations 0272 and 0273, both additive. Details and release steps in `multiplayer-start/MPR15-CREATIVE-BATCHES.md`.
+
+## MPR15 batch 1: alignments and card-first Booking Room (21 December 2026)
+
+Curated alignments for the whole roster, crowd scoring for face against heel in every match type (stars unchanged), the Booking Room opens on the card, style sliders fold away, and Home and results lose empty panels and decimals. No migration. Checklist and next step: `docs/development/multiplayer-start/MPR15-CREATIVE-BATCHES.md`.
+
 ## MPR14 PR #216 review fixes
 
 Results, Ringside, Reaction Wire, Hot Tag and AI programme news use only the aired cast before a certified mystery reveal. Reopening a pre-reveal chapter keeps its private pairing hidden. Anonymous appearances give their performer no popularity, crowd following or merchandise attribution. World Lock rejects ordinary appearances by wrestlers under active Loser Leaves Town exile in the promotion that exiled them. Signed coverage checks the reveal order on the card and merchandise at settlement. The 20-week mixed season passed again. [Handover and test evidence](multiplayer-start/MPR14-HANDOVER.md#test-results)
@@ -2237,3 +2257,11 @@ MPR5B released 47bf372fa25fec20e6fed46d2357f3e6b6fba6c9 (PR #183; 252 exact-cand
 ## 2026-12-08 — Assignment 2 active: The Right Hand, Staff Evolution and login
 Phase A released, owner authorised PR #185, main 89f783f77929d1ec41d9790850c29d9682d05a53, exact reviewed head 05ba4651744152ea312fb4ca7919716f3078f59d, 252 mandatory checks, zero tree differences. Migration 0227 applied and validated before release; Vercel dpl_4YHxFwnPh6RFqN1KB8BzP2dyWbHr READY, public HTTP 200, initial error scan clean. World remained Y1 W44 OPEN, revision 1409; no advance or provider call. Seven owner-approved redundant backups deleted across release and cleanup; four branches remain (production, pre-A, pre-MPR5B, pre-Living-World). Three backup points retained. No paid upgrade or cron.
 Owner switching to Antigravity. Active branch multiplayer-readiness/mpr5c-assignment-2, based on released A. Complete B/C and approved login redesign together, using MPR5C-RIGHT-HAND.md and mpr5c/ASSIGNMENT-2.md. Read this handover and approved ZIP supplied by owner; do not start another model experiment or MPR6. One writer; no merge/deploy/production access/provider calls/cron. Actual live editorial quality remains for owner play, not a prerequisite for unrelated local B/C development.
+
+
+## 2026-12-22 — MPR15 tweaks after the owner's screenshot review
+Seven tweaks built across the three stacked draft PRs (220, 221, 222): scenes for the MPR14 angles in Add angle, Promoter Prestige "Up next", own-word crowd signs with designs, dark match first in the running order with a Right Hand pick at World Lock, tryouts limited to lower-card and enhancement talent, contract talks in rows, and old purple replaced on these screens. Unreleased migrations 0272 and 0275 each gained one column. Results screens untouched. Details and tests in [MPR15-CREATIVE-BATCHES.md](multiplayer-start/MPR15-CREATIVE-BATCHES.md). Not merged or deployed; waits for the owner's release word.
+
+
+## 2026-12-22 — MPR15 new Territory War map
+The owner supplied a printed touring map to replace the Codex board (PR 222). Artwork, outlines and painting only; the Territory War rules, data and migrations are unchanged. Not merged or deployed.

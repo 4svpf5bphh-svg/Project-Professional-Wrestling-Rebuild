@@ -101,7 +101,7 @@
 @media(max-width:365px){.ppw-contract-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .ppw-contract-offer-value,.ppw-contract-current-value{font-size:13px;color:#ffdf97;line-height:1.4}
 .ppw-contract-cost-quote{padding:14px;border:1px solid #5b8fa3;border-radius:13px;
- background:linear-gradient(125deg,#102a44,#2b2749);display:grid;gap:9px}
+ background:linear-gradient(125deg,#102a44,#17364f);display:grid;gap:9px}
 .ppw-contract-quote-eyebrow{color:#9cddec;font-size:11px;font-weight:900;letter-spacing:.08em}
 .ppw-contract-quote-total{font-size:clamp(24px,7vw,34px);color:#ffe2a9;font-weight:950;
  line-height:1.1;font-variant-numeric:tabular-nums}
@@ -131,8 +131,8 @@
  border-radius:12px;min-height:65px;background:#20354e!important;
  border:1px solid #6b83a5!important;color:#f4f7ff!important}
 .ppw-contract-term-choice>small{font-size:10px;font-weight:600;line-height:1.35;color:#c0dcf0}
-.ppw-contract-term-choice[aria-pressed=true]{background:linear-gradient(135deg,#96397e,#6d42bc)!important;
- border:2px solid #f2a8dc!important}
+.ppw-contract-term-choice[aria-pressed=true]{background:#3a331f!important;
+ border:2px solid #ffd98a!important}
 .ppw-contract-term-advanced{background:#13283d;border:1px solid #456581;
  border-radius:10px;padding:0 11px}
 .ppw-contract-term-advanced>summary{min-height:44px;display:flex;align-items:center;
@@ -215,7 +215,7 @@
  min-height:45px;padding:9px 5px;line-height:1.3;font-size:12px;
  border-radius:12px;background:#152d46;border:1px solid #537b9d}
 .ppw-contract-tabs .ppw-contract-button[aria-current=page]{
- background:linear-gradient(120deg,#9a327c,#6746a3);border-color:#f2b2ed;
+ background:#3a331f;border-color:#ffd98a;
  color:#fff;font-weight:900}
 .ppw-contract-filter-pills{display:flex;gap:6px;flex-wrap:wrap}
 .ppw-contract-filter-pills .ppw-contract-button{min-height:38px;
@@ -296,3 +296,54 @@
 .ppw-contract-upcoming strong{color:#f2d392;font-size:15px}
 .ppw-contract-upcoming p{margin:0;color:#e4d6b6;font-size:13px;line-height:1.4}
 .ppw-contract-upcoming .ppw-contract-button{justify-self:start}
+
+.ppw-contract-talk{display:grid;gap:8px}
+.ppw-contract-talk-bubble{position:relative;margin:0;padding:11px 14px 12px;border:1px solid #4a6488;
+ border-radius:4px 16px 16px 16px;background:#22344d;color:#f4f8ff}
+.ppw-contract-talk-bubble cite{display:block;margin-bottom:3px;font-size:11px;font-style:normal;font-weight:800;
+ letter-spacing:.06em;color:#ffd98a}
+.ppw-contract-talk-bubble p{margin:0;font-size:15px;line-height:1.45;color:#f4f8ff}
+.ppw-contract-talk-bubble p+p{margin-top:6px}
+.ppw-contract-talk-want{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;margin:0;font-size:13px;color:#b9cae2}
+.ppw-contract-talk-want strong{color:#fff}
+/* MPR15: the negotiation reads like the broadcast: a title plate, then rows. */
+@font-face{font-family:"PPW Director Anton";src:url("/branding/arena-pulse/fonts/anton.woff2") format("woff2");font-display:swap}
+:is(#game,.ppw-contract-overlay) .ppw-contract-desk .ppw-deal{gap:0;margin:10px -13px -13px;padding:0;overflow:hidden;border:0;border-top:1px solid #6fd3ff;border-radius:0 0 12px 12px;background:#0a111b}
+:is(#game,.ppw-contract-overlay) .ppw-contract-desk .ppw-deal>*{margin:0}
+:is(#game,.ppw-contract-overlay) .ppw-contract-desk .ppw-deal .ppw-deal-plate{padding:16px 14px;border-left:4px solid #e5304a;background:linear-gradient(110deg,#164b80,#12233a 75%)}
+:is(#game,.ppw-contract-overlay) .ppw-contract-desk .ppw-deal .ppw-deal-plate small{font:800 11px/1.4 system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#6fd3ff}
+:is(#game,.ppw-contract-overlay) .ppw-contract-desk .ppw-deal .ppw-deal-plate h4{margin:3px 0 4px;font:400 clamp(26px,8vw,34px)/1.12 "PPW Director Anton",Impact,sans-serif;letter-spacing:0;text-transform:uppercase;color:#f8fafc;overflow-wrap:anywhere}
+:is(#game,.ppw-contract-overlay) .ppw-contract-desk .ppw-deal .ppw-deal-plate p{margin:0;font-size:13px;color:#d3e0ec}
+:is(#game,.ppw-contract-overlay) .ppw-contract-desk .ppw-deal>:is(.ppw-contract-manager-recommendation,.ppw-deal-block,.ppw-deal-reply,.ppw-contract-cost-quote){padding:14px;border:0;border-bottom:1px solid #ffffff24;border-radius:0;background:none}
+:is(#game,.ppw-contract-overlay) .ppw-contract-desk .ppw-deal>.ppw-contract-manager-recommendation{border-left:4px solid #6fd3ff;background:#101a28}
+:is(#game,.ppw-contract-overlay) .ppw-contract-desk .ppw-deal .ppw-contract-recommend-apply{border-color:#4a7391!important;border-radius:9px!important;background:#16324a!important}
+:is(#game,.ppw-contract-overlay) .ppw-contract-desk .ppw-deal .ppw-contract-manager-tag{color:#6fd3ff}
+:is(#game,.ppw-contract-overlay) .ppw-contract-desk .ppw-deal .ppw-deal-block{display:grid;gap:0}
+:is(#game,.ppw-contract-overlay) .ppw-contract-desk .ppw-deal h5{margin:0 0 4px;font:400 21px/1.2 "PPW Director Anton",Impact,sans-serif;letter-spacing:.01em;text-transform:uppercase;color:#f8fafc}
+:is(#game,.ppw-contract-overlay) .ppw-contract-desk .ppw-deal .ppw-contract-renegotiate-fields{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+:is(#game,.ppw-contract-overlay) .ppw-contract-desk .ppw-deal .ppw-contract-renegotiate-fields label{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,160px);gap:12px;align-items:center;
+ min-height:60px;padding:7px 0;font-size:14px;font-weight:600;line-height:1.3;color:#dbe6f0}
+:is(#game,.ppw-contract-overlay) .ppw-contract-desk .ppw-deal .ppw-contract-renegotiate-fields label+label{border-top:1px solid #ffffff1a}
+:is(#game,.ppw-contract-overlay) .ppw-contract-desk .ppw-deal .ppw-contract-renegotiate-fields :is(input,select){width:100%;min-height:46px;padding:8px 10px;border:1px solid #426078;border-radius:9px;
+ background:#101f2e!important;color:#f8fafc;font-size:16px;font-weight:700;text-overflow:ellipsis;box-shadow:none}
+:is(#game,.ppw-contract-overlay) .ppw-contract-desk .ppw-deal .ppw-contract-renegotiate-fields select{padding:8px 4px 8px 9px;font-size:16px;letter-spacing:-.02em}
+:is(#game,.ppw-contract-overlay) .ppw-contract-desk .ppw-deal .ppw-contract-renegotiate-fields input{text-align:right;font-variant-numeric:tabular-nums}
+:is(#game,.ppw-contract-overlay) .ppw-contract-desk .ppw-deal .ppw-contract-renegotiate-fields :disabled{opacity:.55}
+:is(#game,.ppw-contract-overlay) .ppw-contract-desk .ppw-deal .ppw-deal-hint{margin:0;font-size:13px;line-height:1.45;color:#b4c3d1}
+:is(#game,.ppw-contract-overlay) .ppw-contract-desk .ppw-deal>.ppw-deal-hint{padding:14px 14px 0}
+:is(#game,.ppw-contract-overlay) .ppw-contract-desk .ppw-deal .ppw-contract-term-presets{margin:12px 0 6px}
+:is(#game,.ppw-contract-overlay) .ppw-contract-desk .ppw-deal .ppw-contract-term-choice{min-height:62px;border:1px solid #35526a!important;border-radius:9px!important;background:#101f2e!important;color:#f8fafc!important}
+:is(#game,.ppw-contract-overlay) .ppw-contract-desk .ppw-deal .ppw-contract-term-choice[aria-pressed=true]{border-color:#6fd3ff!important;background:#14456f!important}
+:is(#game,.ppw-contract-overlay) .ppw-contract-desk .ppw-deal .ppw-contract-term-choice[aria-pressed=true]::before{content:none}
+:is(#game,.ppw-contract-overlay) .ppw-contract-desk .ppw-deal .ppw-deal-reply{display:grid;gap:9px}
+:is(#game,.ppw-contract-overlay) .ppw-contract-desk .ppw-deal .ppw-contract-cost-quote{gap:7px}
+:is(#game,.ppw-contract-overlay) .ppw-contract-desk .ppw-deal .ppw-contract-quote-eyebrow{color:#6fd3ff}
+:is(#game,.ppw-contract-overlay) .ppw-contract-desk .ppw-deal .ppw-contract-quote-total{font:400 clamp(30px,9vw,40px)/1.1 "PPW Director Anton",Impact,sans-serif;color:#6fd3ff}
+:is(#game,.ppw-contract-overlay) .ppw-contract-desk .ppw-deal .ppw-contract-quote-breakdown{gap:0;border-top:1px solid #ffffff24;padding:0}
+:is(#game,.ppw-contract-overlay) .ppw-contract-desk .ppw-deal .ppw-contract-quote-row{padding:10px 0;border-bottom:1px solid #ffffff1a;font-size:14px;color:#dbe6f0}
+:is(#game,.ppw-contract-overlay) .ppw-contract-desk .ppw-deal .ppw-contract-quote-row strong{font-size:14px}
+:is(#game,.ppw-contract-overlay) .ppw-contract-desk .ppw-deal .ppw-contract-quote-context{font-size:12px}
+:is(#game,.ppw-contract-overlay) .ppw-contract-desk .ppw-deal>:is(.ppw-contract-exclusive-minimum,.ppw-contract-renew-hint):not(:empty,[hidden]){padding:12px 14px;border-bottom:1px solid #ffffff24;border-left:4px solid #ffce72;background:#1b1a14;color:#f1e4c6;font-size:13px}
+:is(#game,.ppw-contract-overlay) .ppw-contract-desk .ppw-deal>.ppw-contract-manager-take:not(:empty){padding:12px 14px;border:0;border-left:4px solid #ffce72;border-bottom:1px solid #ffffff24;border-radius:0;background:#1b1a14}
+:is(#game,.ppw-contract-overlay) .ppw-contract-desk .ppw-deal>[data-ppw-action="primary"]{width:auto;min-height:52px;margin:14px;border:0;border-radius:9px!important;background:#6fd3ff;color:#06121d;font-size:16px;font-weight:850;text-align:center}
+@media(max-width:350px){:is(#game,.ppw-contract-overlay) .ppw-contract-desk .ppw-deal .ppw-contract-renegotiate-fields label{grid-template-columns:minmax(0,1fr);gap:5px;padding:10px 0}}

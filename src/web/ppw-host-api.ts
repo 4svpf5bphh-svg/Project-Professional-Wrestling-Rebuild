@@ -50,6 +50,8 @@ import {AccessChanged,readAccessState,retireHostSession,signedAccessPool,signedR
  from "../db/world-access-authorization.js";
 import {AdmissionError} from "../db/world-admission.js";
 import type {PpvPosterStorage} from "./ppv-poster-storage.js";
+import {notifyPlayerMove,notifyWorldAdvanced,playerMove} from "../db/phone-notifications.js";
+import {pushKeys} from "./web-push.js";
 import {handleCardHttp} from "./card-http.js";
 import {authenticateInvite,inviteDigest,clearSessionCookie,readSessionCookie,
  requireInviteConfig,sessionCookie,signPlayerSession,verifyPlayerSession,
@@ -102,8 +104,8 @@ async function hostAccess(pool:TransactionPool,cfg:InviteConfig,actor:AccessSess
  });
 }
 // These cold/default reads and commands already have stable round-trip budgets.
-const inlineReadMethods=new Set(["notebook","industryNews","business","planner","staff","ratingsChallenges","previewRestructure"]);
-const inlineCommandMethods=new Set(["setRightHandGuidance","confirmPromoterStatement","setSpendingPlan","setFeaturedAct","setSportingGoal",
+const inlineReadMethods=new Set(["notebook","industryNews","business","planner","staff","ratingsChallenges","rivalNight","territoryWar","darkMatch","previewRestructure"]);
+const inlineCommandMethods=new Set(["setRightHandGuidance","confirmPromoterStatement","planRoadTrip","chooseWarStipulation","planDarkMatch","callMainEvent","raiseCrowdSign","nameForfeitShow","setSpendingPlan","setFeaturedAct","setSportingGoal",
  "setBoardMandate","signCommercial","requestBroadcastDay","setHouseStyle","setArenaStyle"]);
 const invitationId=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 function sameOrigin(req:Request){
@@ -736,7 +738,11 @@ async function handleSignedHost(req:Request,pool:TransactionPool,basePool:Transa
     terraKey:live.provider==="OPENAI"?live.key:undefined,
     gemini:live.provider==="OPENAI"?geminiEditorialConfig(process.env,cfg.worldId,"RESULTS_FALLBACK"):undefined,
     groqKey:postShowVoiceEnabled(process.env,cfg.worldId)?process.env.GROQ_API_KEY:undefined});
-   if(editorial)return json(200,editorial);
+   if(editorial){
+    const keys=editorial.status==="PUBLISHED"?pushKeys(process.env):null;
+    if(keys)await notifyWorldAdvanced(basePool,scope.worldId,scope.year,scope.week,keys).catch(()=>0);
+    return json(200,editorial);
+   }
    const result=await advancePlaytestWeek(pool,scope.worldId,scope.year,scope.week,true);
    return json(200,result.status==="PUBLISHED"?{...result,status:"LIMIT_REACHED"}:result);
   }catch(e){
@@ -778,7 +784,7 @@ async function handleSignedHost(req:Request,pool:TransactionPool,basePool:Transa
     accessGeneration:user.generation,controlTenure:initial.tenure_id,
     ...(initial.managed?{canManageInvitations:invitationOwner,
      canLeaveWorld:user.playerId!==initial.owner_id}:{}),
-    unseenLegendReveal,
+    unseenLegendReveal,phoneKey:pushKeys(process.env)?.publicKey??null,
     canManualAdvance:manualPlaytestEnabled(process.env,cfg.worldId,user.playerId),
     canAiBenchmark:aiBenchmarkPreviewOperatorEnabled(process.env,
      cfg.worldId,user.playerId)});
@@ -919,7 +925,27 @@ async function signedResultsCommentary(req:Request,pool:TransactionPool,cfg:Invi
 
 }
 
-function signedCardRequest(req:Request,pool:TransactionPool,cfg:InviteConfig,user:PlayerSession,storage?:PpvPosterStorage){
+/** Phone notifications follow a saved action. They never delay a failure and
+ * never turn a saved action into one. */
+async function followWithNotifications(cfg:InviteConfig,user:PlayerSession,command:Record<string,unknown>|null){
+ const keys=pushKeys(process.env),pool=cache.pool;
+ if(!keys||!pool||!command)return;
+ try{
+  const move=playerMove(command);
+  if(move&&typeof command.promotionId==="string")
+   await notifyPlayerMove(pool,{worldId:cfg.worldId,playerId:user.playerId,promotionId:command.promotionId},move,keys);
+ }catch{/* A missed notification is not worth a failed action. */}
+}
+async function signedCardRequest(req:Request,pool:TransactionPool,cfg:InviteConfig,user:PlayerSession,storage?:PpvPosterStorage){
+ const copy=pushKeys(process.env)?req.clone():null;
+ const response=await handleSignedCard(req,pool,cfg,user,storage);
+ if(copy&&response.ok){
+  const applied=await response.clone().json().then((value:{status?:unknown})=>value.status!=="STALE").catch(()=>false);
+  if(applied)await followWithNotifications(cfg,user,await limitedBody(copy,131072));
+ }
+ return response;
+}
+function handleSignedCard(req:Request,pool:TransactionPool,cfg:InviteConfig,user:PlayerSession,storage?:PpvPosterStorage){
  return handleCardHttp(req,{customPosterUploads:!!(process.env.PPW_POSTER_BLOB_STORE_ID?.trim()||storage),
   expectedWorldId:cfg.worldId,authenticate:async()=>({
    context:{pool,actor:{playerId:user.playerId}},csrfToken:user.csrfToken

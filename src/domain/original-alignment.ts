@@ -2,10 +2,11 @@
  * and its deterministicSeedFromText FNV-1a hash. Never infer Face/Heel
  * from a gimmick, name, promotion or popularity.
  *
- * Existing canonical alignments always take precedence. This read-side
- * fallback restores historical Genesis Worlds whose aligned columns were
+ * Existing canonical alignments always take precedence, then the curated
+ * roster list. This read-side fallback restores historical Genesis Worlds whose aligned columns were
  * left unpopulated without rewriting the live World or increasing SQL calls.
  */
+import {rosterAlignment} from "./roster-alignments.js";
 export type WrestlerAlignment="FACE"|"HEEL"|"TWEENER";
 export function originalDefaultWrestlerAlignment(seed:number|string,personId:string):WrestlerAlignment{
  const n=typeof seed==="string"?Number(seed):seed;
@@ -27,5 +28,5 @@ export function effectiveWrestlerAlignment(seed:number|string,personId:string,
   x==="FACE"||x==="HEEL"||x==="TWEENER";
  if(known(promotionAlignment))return promotionAlignment;
  if(known(defaultAlignment))return defaultAlignment;
- return originalDefaultWrestlerAlignment(seed,personId);
+ return rosterAlignment(personId)??originalDefaultWrestlerAlignment(seed,personId);
 }

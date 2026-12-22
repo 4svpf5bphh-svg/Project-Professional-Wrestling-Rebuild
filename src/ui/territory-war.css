@@ -1,0 +1,39 @@
+/* MPR15 batch 3: the Territory War map and road trips. */
+@font-face { font-family: "PPW Director Anton"; src: url("/branding/arena-pulse/fonts/anton.woff2") format("woff2"); font-display: swap; }
+#game .ppw-war { display: grid; gap: 12px; margin: 0 0 18px; padding: 16px 14px; border: 1px solid #3b4d61; border-radius: 14px; background: #0c1420; color: #f3f7fb; font-size: 15px; line-height: 1.5; min-width: 0; }
+#game .ppw-war :is(h2,h3,h4,p,dl,dd) { margin: 0; }
+#game .ppw-war h2 { font-size: 24px; line-height: 1.15; }
+#game .ppw-war h3 { font-size: 19px; }
+#game .ppw-war h4 { font-size: 16px; }
+#game .ppw-war small,#game .ppw-war-season,#game .ppw-war-hint { color: #b9cad9; font-size: 14px; }
+#game .ppw-war-score { display: grid; grid-template-columns: repeat(auto-fit,minmax(110px,1fr)); gap: 8px; }
+#game .ppw-war-score > div { padding: 10px 12px; border-radius: 10px; border-left: 5px solid var(--side,#ffc65c); background: #17212f; }
+#game .ppw-war-score dt { color: #dce9f5; font-size: 14px; overflow-wrap: anywhere; }
+#game .ppw-war-score dd { font-size: 28px; font-weight: 800; line-height: 1.1; }
+#game .ppw-war-last,#game div.ppw-war-week,#game .ppw-war-detail { display: grid; gap: 8px; padding: 12px; border-radius: 10px; background: #17212f; }
+#game .ppw-war-notice { color: #ffe2a6; font-weight: 700; }
+#game .ppw-war-notice:empty { display: none; }
+#game .ppw-war-mark { display: inline-grid; place-content: center; width: 24px; height: 24px; margin-right: 7px; border-radius: 50%; background: #0a111b; color: var(--side); font-size: 14px; vertical-align: middle; }
+#game .ppw-war-map { position: relative; width: 100%; max-width: 520px; aspect-ratio: 1000 / 1270; margin: 0 auto; border-radius: 12px; overflow: hidden; background: #a9cbd0; container-type: inline-size; }
+#game .ppw-war-map canvas { display: block; width: 100%; height: 100%; cursor: pointer; }
+#game .ppw-war button.ppw-war-pin { display: grid; place-content: center; justify-items: center; gap: 2px; min-width: 44px; min-height: 44px; padding: 0; border: 0; background: none; color: #fff; cursor: pointer; }
+#game .ppw-war-map button.ppw-war-pin { width: max-content; position: absolute; transform: translate(-50%,-50%); }
+#game .ppw-war-pin span { padding: 2px 5px; border-radius: 4px; background: #060c14d9; font: 700 16px/1.2 system-ui,sans-serif; }
+#game .ppw-war-map .ppw-war-pin span { padding: 0 2px; background: none; color: #1c1a1c; font: 400 clamp(12px,4.5cqw,24px)/1.2 "PPW Director Anton",Impact,sans-serif; letter-spacing: .02em; text-transform: uppercase; -webkit-text-stroke: clamp(2.5px,1cqw,5px) #f7f0dc; paint-order: stroke fill; }
+#game .ppw-war-pin b { display: grid; place-content: center; width: clamp(22px,6.4cqw,32px); aspect-ratio: 1; border-radius: 50%; background: #09101b; font: 700 clamp(14px,4.2cqw,20px)/1 system-ui,sans-serif; }
+#game .ppw-war button.ppw-war-pin small { padding: 1px 5px; border-radius: 4px; background: #fff; color: #14181f!important; font: 700 12px/1.3 system-ui,sans-serif; }
+#game .ppw-war-elsewhere .ppw-war-pin[aria-pressed="true"] span { background: #fff; color: #14181f; }
+#game .ppw-war button.ppw-war-pin:focus-visible { outline: 3px solid #ffe2a6; border-radius: 8px; }
+#game .ppw-war-elsewhere { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+#game .ppw-war-gains { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+#game .ppw-war-gains dt { color: #b9cad9; font-size: 14px; }
+#game .ppw-war-gains dd { font-size: 22px; font-weight: 800; }
+#game .ppw-war button.ppw-war-button { width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid #ffc65c; border-radius: 10px; background: #ffc65c; color: #14181f; font: 700 16px/1.2 system-ui,sans-serif; }
+#game .ppw-war button.ppw-war-button.is-secondary { border-color: #6d8294; background: transparent; color: #dce9f5; }
+#game .ppw-war-people { display: grid; gap: 8px; }
+#game .ppw-war button.ppw-war-person { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px 10px; border: 1px solid #3b4d61; border-radius: 10px; background: #0f1826; color: #f3f7fb; font: 400 15px/1.35 system-ui,sans-serif; text-align: left; }
+#game .ppw-war button.ppw-war-person:disabled { opacity: .55; }
+#game .ppw-war-person img { flex: none; width: 48px; height: 48px; object-fit: cover; object-position: top; border-radius: 8px; }
+#game .ppw-war-person :is(strong,small) { display: block; }
+#game .ppw-war-stories { display: grid; gap: 12px; }
+#game .ppw-war-stories article { display: grid; gap: 3px; padding-top: 10px; border-top: 1px solid #2a394a; }

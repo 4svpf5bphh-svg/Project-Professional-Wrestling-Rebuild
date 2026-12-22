@@ -1,3 +1,7 @@
+## Active assignment — MPR15 Creative batches
+
+Claude sole writer. Read [scope, rules and next step](multiplayer-start/MPR15-CREATIVE-BATCHES.md). MPR14 below is released.
+
 ## Active assignment — MPR14 Top-tier rivalry system
 
 Codex sole implementation writer on owner launch, branch `multiplayer-start/mpr14-rivalry-system` from `main` after PR #215 (or PR #215 head if still open). Read [full assignment](multiplayer-start/MPR14-RIVALRY-SYSTEM.md) and resume from the [handover](multiplayer-start/MPR14-HANDOVER.md), which is updated in every commit so the work can move between accounts.

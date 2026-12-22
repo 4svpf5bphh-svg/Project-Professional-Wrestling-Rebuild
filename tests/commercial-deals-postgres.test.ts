@@ -10,6 +10,7 @@ import {submitPromotionClaim} from "../src/db/promotion-commands.js";
 import {readBusinessWorkspace} from "../src/db/business-workspace.js";
 import {readPlayerWorldOverview} from "../src/db/player-world-overview.js";
 import {readPromotionRecordBook} from "../src/db/promotion-record-book.js";
+import {reviewWorldBroadcasters} from "../src/db/broadcast-network-audit.js";
 import {signCommercialDeal} from "../src/db/commercial-deals.js";
 import {settleCommercialWorldWeek} from "../src/db/weekly-commercial-settlement.js";
 import {settleRecurringWorldFinances} from "../src/db/weekly-recurring-finances.js";
@@ -460,5 +461,49 @@ test("founding commercial references survive actual import and normal expiry wit
   assert.equal(expired.commercialAgreements.length,0);
   assert.equal(expired.commercialOffers.find(o=>o.code==="SPONSOR_LOCAL")?.weeklyIncome,expected);
   assert.equal(expired.cash,earned.cash);
+ }finally{await db.close();}
+});
+
+test("a network expects weekly TV once a promotion is national, and only in agreements signed from then on",{
+ skip:!url?"No disposable PostgreSQL":false,
+},async()=>{
+ const world="weekly-tv-"+randomUUID(),playerId="manager-"+randomUUID(),promotionId="promotion-0";
+ const db=postgresPool(url!,3),scope={worldId:world,playerId,promotionId};
+ const sql=(text:string,params:readonly unknown[]=[])=>withWorldTransaction(db.pool,tx=>tx.query(text,[world,...params]));
+ try{
+  await importOriginalGenesis(db.pool,originalGenesisFixture(world));
+  await joinWorld(db.pool,{worldId:world,playerId,requestId:"join",expectedRevision:0});
+  await submitPromotionClaim(db.pool,{...scope,requestId:"claim",expectedRevision:1});
+  await sql(`UPDATE ppw_promotions SET tier='INDEPENDENT',media_reach=60,weekly_media_income=79014,event_cadence_weeks=2
+   WHERE world_id=$1 AND promotion_id=$2`,[promotionId]);
+  await sql("UPDATE ppw_show_series SET active=false WHERE world_id=$1 AND promotion_id=$2",[promotionId]);
+  await sql(`INSERT INTO ppw_show_series(world_id,series_id,promotion_id,name,role,event_type,anchor_week,cadence_weeks,importance)
+   VALUES($1,'fortnightly-tv',$2,'Fortnight','FLAGSHIP','REGULAR',0,2,60)`,[promotionId]);
+  await sql("UPDATE ppw_worlds SET week=10,next_lock_at=now()+interval '1 day' WHERE world_id=$1");
+  await sql(`INSERT INTO ppw_booking_drafts(world_id,draft_id,promotion_id,year,week,status,show_day,show_name,event_type,booking_class)
+   SELECT $1,'weekly-tv-'||w,$2,1,w,'SUBMITTED',6,'Fortnight','REGULAR','REGULAR' FROM generate_series(1,9,2) w`,[promotionId]);
+  await sql(`INSERT INTO ppw_completed_shows(world_id,promotion_id,show_id,year,week,resolution_id,crowd_response,receipt_json,receipt_digest)
+   SELECT $1,$2,draft_id,year,week,draft_id,75,'{}',repeat('a',64) FROM ppw_booking_drafts WHERE world_id=$1 AND promotion_id=$2`,[promotionId]);
+  await sql(`INSERT INTO ppw_show_economics(world_id,show_id,promotion_id,year,week,attendance,expected_demand,gate_revenue,venue_cost,
+   production_cost,travel_cost,appearance_fees,total_cost,net_result,incremental_cash,audience_format,tv_household_rating,estimated_viewers)
+   SELECT $1,draft_id,$2,year,week,950,1100,20000,4000,2000,0,2500,8500,11500,14000,'TV',1.4,90000
+   FROM ppw_booking_drafts WHERE world_id=$1 AND promotion_id=$2`,[promotionId]);
+  const sign=async()=>{
+   const office=await readBusinessWorkspace(db.pool,scope),offer=office.commercialOffers.find(o=>o.kind==="BROADCAST");
+   assert.ok(offer);
+   assert.equal((await signCommercialDeal(db.pool,{...scope,requestId:randomUUID(),expectedRevision:office.worldRevision,offerCode:offer.code})).status,"APPLIED");
+   return (await readBusinessWorkspace(db.pool,scope)).commercialAgreements.find(d=>d.kind==="BROADCAST")!;
+  };
+  // Week 10 is a fortnightly promotion's week off.
+  const quietWeek=async()=>(await withWorldTransaction(db.pool,tx=>reviewWorldBroadcasters(tx,world,1,10))).find(a=>a.promotionId===promotionId)!.review.status;
+  const small=await sign();
+  assert.deepEqual([small.weeklyTv,small.regularSchedule],[false,[{cadenceWeeks:2,anchorWeek:0}]]);
+  assert.equal(await quietWeek(),"OFF_WEEK");
+  await sql("UPDATE ppw_promotions SET tier='NATIONAL' WHERE world_id=$1 AND promotion_id=$2",[promotionId]);
+  assert.equal(await quietWeek(),"OFF_WEEK","growing never rewrites the current deal");
+  await sql("DELETE FROM ppw_commercial_deals WHERE world_id=$1 AND promotion_id=$2",[promotionId]);
+  const big=await sign();
+  assert.deepEqual([big.weeklyTv,big.regularSchedule],[true,[{cadenceWeeks:1,anchorWeek:0}]]);
+  assert.equal(await quietWeek(),"NO_TV","a week without a show now counts as missed");
  }finally{await db.close();}
 });

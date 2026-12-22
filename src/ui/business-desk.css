@@ -399,7 +399,7 @@
  gap:8px 11px;align-items:center;padding:10px;border-radius:10px;
  border:1px solid #385971;background:#142f46}
 .ppw-ratings-war-rival[data-own="true"]{border-color:#69d4c5;background:#17413f}
-.ppw-ratings-war-rival[data-selected="true"]:not([data-own="true"]){border-color:#b98bb1}
+.ppw-ratings-war-rival[data-selected="true"]:not([data-own="true"]){border-color:#69ccdd}
 .ppw-ratings-war-rival-copy{display:grid;min-width:0;gap:4px}
 .ppw-ratings-war-rival-copy strong{font-size:13px;overflow-wrap:anywhere}
 .ppw-ratings-war-rival-copy small{font-size:10px;color:#b6cddd;line-height:1.35}

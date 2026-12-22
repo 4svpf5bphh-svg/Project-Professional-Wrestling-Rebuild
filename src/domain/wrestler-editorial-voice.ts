@@ -98,7 +98,7 @@ const characterProfiles:Record<string,WrestlerPersonality>={
  VETERAN_MENTOR:"LEADER",FAMILY_DYNASTY:"LEADER",LEGENDARY_LUCHADOR:"LEADER",POWERHOUSE:"LEADER",PRIZEFIGHTER:"LEADER",REVOLUTIONARY:"LEADER",MASKED_MYSTERY:"LEADER",GOTHIC_ICON:"LEADER",REBEL:"VOLATILE",COMEDY:"POLITICIAN",ECCENTRIC:"POLITICIAN"
 };
 const characterKey=(character?:string|null)=>character?.trim().toUpperCase().replace(/[^A-Z0-9]+/g,"_")??"";
-function voiceKey(name:string):string{
+export function voiceKey(name:string):string{
  const raw=name.normalize("NFKC").trim().toLowerCase();
  return raw==="the undertaker"?"undertaker":raw==="maxwell jacob friedman"?"mjf":
   raw==="steven regal"?"william regal":raw==="zack sabre jr"?"zack sabre jr.":raw==="r truth"?"r-truth":raw;

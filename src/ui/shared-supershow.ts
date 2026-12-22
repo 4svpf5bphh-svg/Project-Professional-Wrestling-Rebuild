@@ -1,3 +1,5 @@
+import {defaultStipulationFinish,permittedStipulationFinishes,stipulationLabel,stipulationMinimumMinutes,
+ type MatchStipulation} from "../domain/match-stipulations.js";
 import type {readSharedSupershow,sharedVenueChoices,sharedTitleChoices} from "../db/shared-supershow.js";
 import {arenaPulseIcon} from "./arena-pulse-icons.js";
 import {createChoiceDialog} from "./choice-dialog.js";
@@ -18,7 +20,10 @@ const finishes=[
  ["DOUBLE_COUNT_OUT","Double count-out"],["DOUBLE_DISQUALIFICATION","Double disqualification"],
  ["TIME_LIMIT_DRAW","Time-limit draw"]
 ] as const;
-const nameOfFinish=(id:string)=>finishes.find(x=>x[0]===id)?.[1]??id;
+/** Special rules bring their own ways to win. */
+const finishesFor=(stipulation:string|undefined,format:string):readonly (readonly [string,string])[]=>!stipulation||stipulation==="STANDARD"?finishes:
+ permittedStipulationFinishes(stipulation as MatchStipulation,format).map(value=>[value,nameOfFinish(value)] as const);
+const nameOfFinish=(id:string)=>finishes.find(x=>x[0]===id)?.[1]??id.charAt(0)+id.slice(1).toLowerCase().replaceAll("_"," ");
 const drawFinish=(finish:string)=>["DOUBLE_COUNT_OUT","DOUBLE_DISQUALIFICATION","TIME_LIMIT_DRAW"].includes(finish);
 const money=(amount:number)=>"$"+amount.toLocaleString("en-GB");
 const el=<K extends keyof HTMLElementTagNameMap>(tag:K,text="")=>{
@@ -74,7 +79,7 @@ export function mountSharedSupershow(root:HTMLElement,port:SharedSupershowPort){
  let busy=false;
  let terms:{year:number;week:number;day:number;name:string;venueId:string;venueLabel:string;budget:number;ticketStrategy:string}|null=null;
  let script:{allocation:number;format:"SINGLES"|"TAG";personA?:{value:string;label:string};personB?:{value:string;label:string};personA2?:{value:string;label:string};personB2?:{value:string;label:string};
-  winner:string;finish:string;minutes:number;title?:{id:string;name:string;promotionId:string}}&MatchPsychology|null=null;
+  winner:string;finish:string;stipulation?:string;minutes:number;title?:{id:string;name:string;promotionId:string}}&MatchPsychology|null=null;
  let finishCounter:{slotId:string;finish:string;winner:"A"|"B"}|null=null;
  let order:string[]|null=null;
  async function reload(){view=await port.loadShared(selectedPartner);}
@@ -128,7 +133,7 @@ export function mountSharedSupershow(root:HTMLElement,port:SharedSupershowPort){
   const saved=slot?.private_match??slot?.shared_match;
   const label=(value:string)=>event.labels.find(l=>l.person_id===value)?.name??value;
   script={allocation,format:saved?.match.matchType==="TAG"?"TAG":"SINGLES",winner:saved?.match.scriptedWinnerSide??"A",
-   finish:saved?.match.plannedFinish??"CLEAN_PIN",minutes:saved?.match.plannedLengthMinutes??14,
+   finish:saved?.match.plannedFinish??"CLEAN_PIN",stipulation:saved?.match.stipulation,minutes:saved?.match.plannedLengthMinutes??14,
    tempo:saved?.match.tempo,directive:saved?.match.directive,afterBell:saved?.match.afterBell};
   for(const [i,p] of (saved?.match.participants??[]).entries()){
    const item={value:p.personId,label:label(p.personId)};
@@ -180,8 +185,16 @@ export function mountSharedSupershow(root:HTMLElement,port:SharedSupershowPort){
    group.append(roster,slotPicker);
    root.append(group);
   }
+  const rule=view!.event?.warRule;
+  if(rule)root.append(createChoiceDialog("Match rules",m.stipulation??"STANDARD",
+   [{value:"STANDARD",label:"Standard rules"},{value:rule.stipulation,label:rule.label+" · Territory War main event"}],value=>{
+    m.stipulation=value;m.finish=defaultStipulationFinish(value as MatchStipulation);
+    m.minutes=Math.max(m.minutes,stipulationMinimumMinutes(value as MatchStipulation));
+    if(m.directive&&!acceptsDirective(m.directive,m.finish))delete m.directive;
+    render();
+   },busy));
   const draw=drawFinish(m.finish);
-  root.append(createChoiceDialog("Finish",m.finish,finishes.map(([value,label])=>({value,label})),
+  root.append(createChoiceDialog("Finish",m.finish,finishesFor(m.stipulation,m.format).map(([value,label])=>({value,label})),
    value=>{
     m.finish=value;
     if(m.directive&&!acceptsDirective(m.directive,m.finish))delete m.directive;
@@ -228,7 +241,7 @@ export function mountSharedSupershow(root:HTMLElement,port:SharedSupershowPort){
   for(const share of [false,true]){
    const save=button(share?"Share match and request wrestler approval":"Save private match",()=>void move({
     kind:"SCRIPT",allocation:m.allocation,share,titlePromotionId:m.title?.promotionId,
-    match:{matchType:m.format,participants:positions.map(position=>({personId:m[position]?.value})),
+    match:{matchType:m.format,stipulation:rule?m.stipulation:undefined,participants:positions.map(position=>({personId:m[position]?.value})),
      scriptedWinnerSide:draw?null:m.winner,plannedFinish:m.finish,plannedLengthMinutes:m.minutes,
      championshipId:m.title?.id,tempo:m.tempo,directive:m.directive,afterBell:m.afterBell}}));
    save.disabled=busy||positions.some(position=>!m[position])||new Set(positions.map(position=>m[position]?.value)).size!==positions.length;
@@ -253,6 +266,7 @@ export function mountSharedSupershow(root:HTMLElement,port:SharedSupershowPort){
   const cast=el("div");cast.className="ppw-shared-cast";
   cast.append(el("strong",sides[0]),el("span","vs"),el("strong",sides[1]));
   const facts=el("dl");
+  if(match.stipulation&&match.stipulation!=="STANDARD")labelValue(facts,"Rules",stipulationLabel(match.stipulation));
   if(match.championshipId)labelValue(facts,"Stakes","Championship match");
   labelValue(facts,"Finish",nameOfFinish(match.plannedFinish));
   labelValue(facts,"Winner",match.scriptedWinnerSide===null?"No winner":sides[match.scriptedWinnerSide==="A"?0:1]!);
@@ -319,6 +333,7 @@ export function mountSharedSupershow(root:HTMLElement,port:SharedSupershowPort){
   if(!e.approvedYou)root.append(act("Accept event terms","APPROVE_TERMS"));
   root.append(button("Revise event terms",()=>beginTerms(e)),act("Withdraw event consent","CANCEL"));
   if(!e.approvedYou||!e.approvedPartner)return;
+  if(e.warRule)root.append(el("p",e.warRule.winner+" won the Territory War. The last match must be under "+e.warRule.label+" rules."));
   root.append(el("p","Shared scripts need both promoters’ approval and any required wrestler clearance."));
   if(e.forecast)root.append(el("p","Combined cost forecast up to "+money(e.forecast.totalCost)+
    " · shared costs "+money(e.forecast.sharedCost)));
@@ -363,7 +378,7 @@ export function mountSharedSupershow(root:HTMLElement,port:SharedSupershowPort){
    if(slot.side!==e.side){
     if(finishCounter?.slotId===id){
      const counter=finishCounter;
-     row.append(createChoiceDialog("Proposed finish",counter.finish,finishes
+     row.append(createChoiceDialog("Proposed finish",counter.finish,finishesFor(shared.match.stipulation,shared.match.matchType)
       .filter(([value])=>(!shared.match.directive||acceptsDirective(shared.match.directive,value))&&
        (shared.match.afterBell!=="BEATDOWN"||!drawFinish(value)))
       .map(([value,label])=>({value,label})),value=>{counter.finish=value;render();},busy));

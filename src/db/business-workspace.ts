@@ -26,6 +26,7 @@ import type {TransactionPool} from "./transaction.js";
 import {withSqlClient} from "./postgres.js";
 
 import {earnedPromotionIdentity} from "../domain/earned-promotion-identity.js";
+import {agreedScheduleSql} from "./broadcast-network-audit.js";
 import {assessBroadcastNetwork} from "../domain/broadcast-network-review.js";
 import {promotionCompetitionProjectionSql,type PromotionCompetitionCard}
  from "./promotion-competition.js";
@@ -78,7 +79,7 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
     weeklyIncome:number;baselineIncome:number;reachIncrease:number;agreedReach:number|null;
     startWeekIndex:number;endWeekIndex:number;source:"HUMAN"|"AI";
     airingDay:number|null;airingHour:number|null;
-    lastBonus?:number|null;lastSlotChange:number|null;baselineReach:number|null;mandateTarget?:number|null;mandateProgress?:BroadcasterMandate|null;
+    lastBonus?:number|null;lastSlotChange:number|null;weeklyTv:boolean;baselineReach:number|null;mandateTarget?:number|null;mandateProgress?:BroadcasterMandate|null;
     regularSchedule:{cadenceWeeks:number;anchorWeek:number}[]|null}[];
    commercial_bids:CommercialMarketReceipt[];mandate_cancellation:string|null;
    arena_style?:import("../domain/arena-style.js").ArenaStyle|null;house_style?:HouseStyleTransition|null;booking_philosophy?:Philosophy|null;
@@ -194,13 +195,14 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
         AND (bonus.year,bonus.week)=
          (CASE WHEN w.week=1 THEN w.year-1 ELSE w.year END,CASE WHEN w.week=1 THEN 52 ELSE w.week-1 END)
         AND w.phase='OPEN') AS "lastBonus",
-       (SELECT jsonb_agg(jsonb_build_object(
+       d.weekly_tv AS "weeklyTv",
+       ${agreedScheduleSql("d",`(SELECT jsonb_agg(jsonb_build_object(
         'cadenceWeeks',series.cadence_weeks,'anchorWeek',series.anchor_week)
         ORDER BY series.series_id)
         FROM (SELECT series_id,cadence_weeks,anchor_week FROM ppw_show_series
          WHERE world_id=d.world_id AND promotion_id=d.promotion_id
           AND active AND event_type='REGULAR'
-         ORDER BY series_id LIMIT 16) series) AS "regularSchedule",
+         ORDER BY series_id LIMIT 16) series)`)} AS "regularSchedule",
        (SELECT max((e.payload->>'effectiveWeekIndex')::integer)
         FROM ppw_ledger_events e
         WHERE e.world_id=d.world_id AND e.event_type='BROADCAST_SLOT_CHANGED'

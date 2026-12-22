@@ -10,7 +10,7 @@ import {championshipRuleError,type HeritageRule} from "../domain/championship-he
 import {assertTitleOpportunities,titleOpportunityDefenders} from "./tournament-title-opportunity.js";
 import {validateInterimContest} from "../domain/interim-championship.js";
 import {activeInterimJoin,reignPeopleSql} from "./interim-championships.js";
-import {incidentRestrictedSql} from "./backstage-incident-availability.js";
+import {incidentRestrictedSql,onRoadSql} from "./backstage-incident-availability.js";
 import {weekDateRangeSql} from "./week-date-sql.js";
 import {recentPremiumCountSql} from "./premium-history-sql.js";
 import {crowdFollowingSql} from "./crowd-following.js";
@@ -126,7 +126,7 @@ type ContractRow={guest:boolean;invasion?:boolean|null;loan_fee:string|null;pers
  identity_exists:boolean;identity_name:string|null;identity_gimmick:string|null;
  identity_style:string|null;identity_signature:string|null;identity_finisher:string|null;
  status:string|null;start_week_index:number|null;expires_week_index:number|null;
- incident_blocked?:boolean;med:number|null;appearance_fee:string|null;creative_control:string|null;
+ incident_blocked?:boolean;on_road?:boolean;med:number|null;appearance_fee:string|null;creative_control:string|null;
   remaining_dates:number|null;exclusive_elsewhere:boolean;founding_guest?:boolean;guest_conflict?:boolean;guest_dates_reserved?:boolean;
  contract_promotion_id?:string|null;career_stage?:string|null;biological_age?:number|null;career_experience?:number|null;
  effective_gimmick_id?:string|null;exiled_until?:number|null;already_unmasked?:boolean;other_human_contract?:boolean;
@@ -670,6 +670,7 @@ export async function readBookableCardTalent(pool:TransactionPool,id:CardEditorI
     "identity.persona->'signatureMoves'->0->>'name' AS identity_signature,",
     "identity.persona->'finishingMoves'->0->>'name' AS identity_finisher,",
     `${incidentRestrictedSql("p.world_id","p.person_id","$5")} AS incident_blocked,`,
+    `c.promotion_id=$2 AND ${onRoadSql("p.world_id","p.person_id","$5")} AS on_road,`,
     "p.status AS person_status,COALESCE(c.renewal_terms->>'family',c.family) AS family,c.status,",
     "CASE WHEN c.renewal_terms IS NOT NULL THEN c.expires_week_index+1 ELSE c.start_week_index END AS start_week_index,",
     "CASE WHEN c.renewal_terms IS NOT NULL THEN c.expires_week_index+(c.renewal_terms->>'termWeeks')::integer ELSE c.expires_week_index END AS expires_week_index,",
@@ -748,7 +749,7 @@ export async function readBookableCardTalent(pool:TransactionPool,id:CardEditorI
     stamina:c.stamina,safety:c.safety,fatigue:c.fatigue,wear:c.wear,
     division:c.booking_division,...(c.manager_only?{managerOnly:true}:{}),available:rights.available&&
      c.person_status==="ACTIVE"&&c.med===null&&!c.incident_blocked&&!c.exclusive_elsewhere&&!c.guest_conflict&&!c.guest_dates_reserved,
-    reason:c.incident_blocked?"TEMPORARILY_UNAVAILABLE":c.med!==null?"INJURED":
+    reason:c.on_road?"ON_THE_ROAD":c.incident_blocked?"TEMPORARILY_UNAVAILABLE":c.med!==null?"INJURED":
        c.person_status!=="ACTIVE"?"INACTIVE":
       c.guest_conflict?"FOUNDING_GUEST_CONFLICT":c.guest_dates_reserved?"NO_DATES":c.exclusive_elsewhere?"EXCLUSIVE_ELSEWHERE":rights.reason,
     medicalWeeksRemaining:c.med===null?null:

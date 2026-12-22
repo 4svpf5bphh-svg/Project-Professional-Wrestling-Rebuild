@@ -1,6 +1,6 @@
 import {approvedPromoterCharacter} from "../domain/universe-content-mapping.js";
 import {openChoiceDialog} from "./choice-dialog.js";
-import {promoterChoices,type PromoterSelection,type PromoterStatement,type PromoterTopic} from "../domain/promoter-dialogue.js";
+import {OWN_WORDS_LIMIT,OWN_WORDS_OPTION,promoterOwnWords,promoterChoices,type PromoterSelection,type PromoterStatement,type PromoterTopic} from "../domain/promoter-dialogue.js";
 
 type Pending={id:string;text:string;year:number;week:number};
 export type ConfirmPromoterStatement=(selection:PromoterSelection)=>Promise<
@@ -34,7 +34,7 @@ export function promoterStatementAction(input:{
   message.setAttribute("role","status");
   const confirm=action("Confirm statement");
   confirm.disabled=true;
-  let selected:number|null=null,requestId="",saving=false;
+  let ownText:string|null=null,selected:number|null=null,requestId="",saving=false;
   const options=promoterChoices(source,target,parent);
   const buttons=options.map((option,index)=>{
    const button=action("");
@@ -50,7 +50,25 @@ export function promoterStatementAction(input:{
    return button;
   });
   choices.append(...buttons);
-  content.append(preview,choices,node("p","Your exact words will appear in the next published edition.","ppw-industry-muted"),confirm,message);
+  const own=node("label","Or say it in your own words","ppw-promoter-own");
+  const field=node("textarea");
+  field.rows=3;field.maxLength=OWN_WORDS_LIMIT;field.autocapitalize="sentences";
+  const left=node("small",OWN_WORDS_LIMIT+" characters left","ppw-industry-muted");
+  own.append(field,left);
+  const useOwnWords=()=>{
+   if(saving)return;
+   const words=promoterOwnWords(field.value);
+   left.textContent=OWN_WORDS_LIMIT-field.value.length+" characters left";
+   for(const choice of buttons)choice.setAttribute("aria-pressed","false");
+   if(selected!==OWN_WORDS_OPTION||requestId==="")requestId=crypto.randomUUID();
+   selected=OWN_WORDS_OPTION;ownText=words;
+   preview.textContent=words??(parent?parent.text:source.title);
+   message.textContent=field.value.trim().length>1&&!words?"Links can't be printed. Try it without one.":"";
+   confirm.disabled=!words;
+  };
+  field.oninput=()=>{requestId="";useOwnWords();};
+  field.onfocus=()=>{if(field.value)useOwnWords();};
+  content.append(preview,choices,own,node("p","Your exact words will appear in the next published edition.","ppw-industry-muted"),confirm,message);
   const dialog=openChoiceDialog(parent?"Reply to "+parent.authorName:"Public statement about "+target,trigger,content);
   dialog.classList.add("ppw-promoter-dialog");
   dialog.addEventListener("cancel",event=>{if(saving)event.preventDefault();});
@@ -58,9 +76,9 @@ export function promoterStatementAction(input:{
    if(selected===null||saving)return;
    saving=true;
    const selectedOption=selected;
-   const text=options[selectedOption]!.text;
+   const text=selectedOption===OWN_WORDS_OPTION?ownText!:options[selectedOption]!.text;
    const close=dialog.querySelector("header button") as HTMLButtonElement;
-   const lock=(disabled:boolean)=>{confirm.disabled=disabled;close.disabled=disabled;for(const button of buttons)button.disabled=disabled;};
+   const lock=(disabled:boolean)=>{confirm.disabled=disabled;close.disabled=disabled;field.disabled=disabled;for(const button of buttons)button.disabled=disabled;};
    lock(true);
    message.textContent="Saving statement…";
    try{

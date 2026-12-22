@@ -267,7 +267,7 @@ test("320px: a new angle chooses What, casts initiator and target with independe
  await expect(dialog.getByLabel("Angle type")).toHaveCount(0);
  const categories=dialog.locator(".ppw-angle-category-tiles");
   for(const kind of ["Promos & interviews","Conflict & attacks",
-   "Challenges","Alliances","Turns","Debuts","Video packages"]){
+   "Challenges","Alliances","Turns","Debuts & comebacks","Video packages"]){
    await categories.getByRole("button",{name:kind}).click();
    await expect(dialog.locator(".ppw-angle-type-tiles button").first()).toBeVisible();
   }

@@ -20,6 +20,26 @@ self.addEventListener("activate",event=>{
   .map(key=>caches.delete(key)))));
  self.clients.claim();
 });
+// Two messages only: another player has made a move, or the World has advanced.
+self.addEventListener("push",event=>{
+ let message={};
+ try{message=event.data?.json()??{};}catch{/* Show the plain notice below. */}
+ event.waitUntil(self.registration.showNotification(message.title||"Project Professional Wrestling",{
+  body:message.body||"Something is waiting for you.",tag:message.tag||"ppw",
+  icon:"/icon-192.png",badge:"/icon-192.png",data:{url:message.url||"/"},
+ }));
+});
+self.addEventListener("notificationclick",event=>{
+ event.notification.close();
+ const target=new URL(event.notification.data?.url||"/",self.location.origin);
+ if(target.origin!==self.location.origin)return;
+ event.waitUntil(self.clients.matchAll({type:"window",includeUncontrolled:true}).then(async pages=>{
+  const open=pages.find(page=>new URL(page.url).origin===self.location.origin);
+  if(!open)return self.clients.openWindow(target.href);
+  await open.focus();
+  return open.navigate(target.href).catch(()=>undefined);
+ }));
+});
 self.addEventListener("fetch",event=>{
  const req=event.request,url=new URL(req.url);
  if(req.method!=="GET"||url.origin!==self.location.origin||

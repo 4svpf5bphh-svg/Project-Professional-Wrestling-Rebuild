@@ -1,3 +1,6 @@
+import {isRoadWeek} from "../domain/road-week.js";
+import type {TryoutWrestler} from "../domain/tryout-match.js";
+import type {RivalNightPort} from "./rival-night.js";
 import {openingNight} from "./opening-night.js";
 import {foundingFavourMaximum} from "../domain/founding-favour.js";
 import {createWrestlerPortrait} from "./wrestler-portrait.js";
@@ -44,6 +47,10 @@ export interface WorldHomePort{
  backstage():void;results():void;openCompletedShow?(showId:string):void;business():void;staff():void;
  finances?():void;
  ratingsWar?():void;
+ rivalNight?:RivalNightPort;
+ territoryWar?():void;
+ /** Everyone who could work a practice match during Preparation. */
+ tryoutRoster?():Promise<readonly TryoutWrestler[]>;
  industry():void;calendar():void;championships():void;news?():void;
  dismissAttention?(attentionId:string):Promise<unknown>;
  dismissAttentionBatch?(attentionIds:string[]):Promise<unknown>;
@@ -367,6 +374,22 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
       "Give the crowd a reason to come back after Opening Night. Decide which story the main event starts and where you want it to go."},
    ]));
 
+   if(port.tryoutRoster){
+    const tryout=el("section","ppw-favour ppw-prep-tryout"),seen="ppw-tryout:"+world.id+":"+promotion.id;
+    let watched=false;
+    try{watched=localStorage.getItem(seen)==="1";}catch{/* Private browsing: offer it as new. */}
+    tryout.append(el("h2","sectionhead","Tryout match"),
+     el("p","","Pick two of your roster, choose how it ends and ring the bell. It's practice, so nothing counts."),
+     v22Primary(watched?"Run another tryout":"Book a tryout match",()=>{
+      void import("./tryout-match.js").then(({openTryoutMatch})=>{
+       if(tryout.isConnected)openTryoutMatch(root,character,port.tryoutRoster!,()=>{
+        try{localStorage.setItem(seen,"1");}catch{/* Nothing depends on it. */}
+       });
+      }).catch(()=>undefined);
+     }));
+    root.append(tryout);
+   }
+
    const setup=el("section","ppw-favour");
    setup.append(el("h2","sectionhead","Set up your promotion"),
     el("p","","Recruitment, commercial and staff bids settle at the next World Lock. Then booking opens for competitive Week 1."));
@@ -685,7 +708,14 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   if(pr)progress.setAttribute("aria-label",pr.earnedCount+" of "+pr.total+" achievements");
   const fill=el("i");
   fill.style.width=pr&&pr.total>0?Math.max(0,Math.min(100,pr.earnedCount/pr.total*100))+"%":"0%";
-  progress.append(fill);prestige.append(progress);pair.append(prestige);
+  progress.append(fill);prestige.append(progress);
+  if(pr?.nextUp){
+   const next=el("div","v22-prestige-next");
+   next.append(el("span","","Up next"),el("b","",pr.nextUp.label),el("small","",pr.nextUp.recorded));
+   prestige.append(next);
+   prestige.setAttribute("aria-label",prestige.getAttribute("aria-label")+". Up next: "+pr.nextUp.label+", "+pr.nextUp.recorded);
+  }
+  pair.append(prestige);
 
   const ratings=el("section","v22-ratings-panel ppw-home-competition");
   ratings.setAttribute("aria-label","Your current promotional competition");
@@ -763,34 +793,70 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   }
   pair.append(ratings);root.append(pair);
 
+  // Every other week has its own decision: one wrestler, one territory.
+  if(port.territoryWar&&bookingOpen&&!world.preparationWeek&&isRoadWeek((world.year-1)*52+world.week-1)){
+   const off=overview.sharedWeekReadiness?.find(entry=>entry.promotionId===promotion.id)?.scheduledOff;
+   const road=el("section","panel ppw-road-week");
+   road.append(el("h2","","It's a road week"),
+    el("p","",(off?"You have no show, so send":"Send")+" one wrestler to win fans in a territory."+(off?"":" They'll miss this week's show.")+" They'll come back with a story."),
+    v22Primary("Send someone on the road",port.territoryWar));
+   hero.after(road);
+  }
+
+  // Calls, records and forfeits only exist between two players. A forfeit
+  // shows at once; the rest waits for a tap, so Home needs no extra read.
+  if(port.rivalNight&&!world.preparationWeek&&((overview.sharedWeekReadiness?.length??0)>1||comparison?.humanManaged)){
+   const region=el("section","ppw-rival-night"),banner=el("div","ppw-forfeit-flags");
+   region.setAttribute("aria-label","Between promoters");
+   hero.before(banner);root.append(region);
+   const rival=port.rivalNight;
+   const show=()=>Promise.all([rival.load(),import("./rival-night.js")]).then(([view,{mountRivalNight}])=>{
+    if(region.isConnected)mountRivalNight(region,banner,rival,view);
+   });
+   if(overview.forfeitDue)void show().catch(()=>{region.remove();banner.remove();});
+   else{
+    const card=el("section","panel ppw-rival-open"),note=el("p","","Call their main event, or hold up a sign at their last show.");
+    const open=actionButton("primary","See what they're up to",()=>{
+     open.disabled=true;
+     void show().catch(()=>{open.disabled=false;note.textContent="That didn't load. Try again.";});
+    });
+    note.setAttribute("role","status");
+    card.append(v22Label("Between promoters",true),note,open);region.append(card);
+   }
+  }
+
   const attention=promotion.attention;
   const programme=attention?.programme;
-  const champ=el("section","champ");
-  champ.dataset.empty=String(!programme);
-  champ.append(v22Label(programme?.titleName?"Title rivalry":"Rivalries"),
-   el("h2","",programme?(programme.titleName??programme.cast).toUpperCase():"NO ACTIVE PROGRAMME"),
-   el("p","",programme?[programme.titleName?programme.cast:null,
-    programme.heat===null?null:Math.round(programme.heat)+"/100 heat"].filter(Boolean).join(" · "):
-    "Plan your next wrestling storyline"),
-   v22Primary(programme?"Plan next chapter":"Open Rivalries",
-    programme&&port.openProgramme?()=>port.openProgramme!(programme.programmeId,"PLAN"):port.programmes??port.championships));
-  root.append(champ);
+  // An empty panel says nothing. Rivalries stays one tap away in the list below.
+  if(programme){
+   const champ=el("section","champ");
+   champ.append(v22Label(programme.titleName?"Title rivalry":"Rivalries"),
+    el("h2","",(programme.titleName??programme.cast).toUpperCase()),
+    el("p","",[programme.titleName?programme.cast:null,
+     programme.heat===null?null:Math.round(programme.heat)+"/100 heat"].filter(Boolean).join(" · ")),
+    v22Primary("Plan next chapter",
+     port.openProgramme?()=>port.openProgramme!(programme.programmeId,"PLAN"):port.programmes??port.championships));
+   root.append(champ);
+  }
 
   const minirow=el("div","minirow");
   const promise=attention?.promise;
-  const promiseChapter=promise?describeBookingCommitment({decision:promise.decision,status:"PROMISED",
-   dueWeekIndex:promise.dueWeekIndex,plannedBooking:promise.planned,relevantTitle:promise.title?.name,
-   assessmentReason:null,trustDelta:0},(world.year-1)*52+world.week-1):null;
-  const promisePanel=actionButton("panel","",promise&&port.openBackstageThread?
-   ()=>port.openBackstageThread!(promise.personId,false,promise.conversationId):port.backstage);
-  promisePanel.append(v22Label("Backstage promise",true),
-   el("strong","v22-promise-name",promise?.name??"No active promise"),
-   el("div","sub",promise?(promiseChapter?.headline??"Booking promise")+" · Due "+weekLabel(promise.dueWeekIndex):"Review conversations"));
+  if(promise){
+   const chapter=describeBookingCommitment({decision:promise.decision,status:"PROMISED",
+    dueWeekIndex:promise.dueWeekIndex,plannedBooking:promise.planned,relevantTitle:promise.title?.name,
+    assessmentReason:null,trustDelta:0},(world.year-1)*52+world.week-1);
+   const promisePanel=actionButton("panel","",port.openBackstageThread?
+    ()=>port.openBackstageThread!(promise.personId,false,promise.conversationId):port.backstage);
+   promisePanel.append(v22Label("Backstage promise",true),
+    el("strong","v22-promise-name",promise.name),
+    el("div","sub",(chapter?.headline??"Booking promise")+" · Due "+weekLabel(promise.dueWeekIndex)));
+   minirow.append(promisePanel);
+  }else minirow.dataset.single="true";
   const cashPanel=actionButton("panel","",port.finances??port.business);
   cashPanel.append(v22Label("Cash in bank",true),el("strong","money",v22Money(promotion.cash)),
    el("div","sub",promotion.lastWeeklyNet===null||promotion.lastWeeklyNet===undefined?"Weekly result pending":
     (promotion.lastWeeklyNet>=0?"+":"−")+v22Money(Math.abs(promotion.lastWeeklyNet))+" last week"));
-  minirow.append(promisePanel,cashPanel);root.append(minirow);
+  minirow.append(cashPanel);root.append(minirow);
 
   const lower=el("section","lower");lower.setAttribute("aria-label","Schedule and business");
   lower.append(el("h2","sectionhead","Schedule and business"));
@@ -835,6 +901,8 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
     show.showName+" "+homeEventFormat(show)+" · "+status);
    event.classList.add("ppw-home-recent-show");event.dataset.bookingClass=show.bookingClass.toLowerCase();event.dataset.ppwUpcomingShow=show.showName;
   }
+  if(!programme&&(port.programmes??port.championships))
+   row("Rivalries","Nothing running. Start one","crown",(port.programmes??port.championships)!,"Open Rivalries");
   row("Business","Review finances and commitments","coin",port.business);
   lower.append(list);
   // Preserve the actual decision context and both action paths, rather than
