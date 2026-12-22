@@ -80,11 +80,25 @@ Branch `claude/project-thread-pccuyc-batch3`, stacked on batch 2.
       player, stripes for a close fight. Not taken: the lab's own rules, which only handle two sides.
 - [x] Contract talks: the wrestler opens with what matters most to them, raises a broken or kept promise from the last 26 weeks, and
       reacts to each approach or package. `src/domain/contract-talk.ts` is wording only. Offers and decisions are unchanged.
-- [x] Dark matches: one per show, booked under the card in the week of the show. An unsigned tryout, or a return for someone left off the
+- [x] Dark matches: one per show, booked above match 1 in the running order, in the week of the show. An unsigned tryout, or a return for someone left off the
       card. Own table, never a card slot, so running time, dates, fees, ratings, records and stars cannot see it. A tryout tells you what the
       wrestler wants. A return gives a small morale lift after three weeks off the shows, once a month at most. You read how
       it went in the same Booking Room panel, never in the results.
       `src/domain/dark-match.ts`, `src/db/dark-match.ts`, `src/ui/dark-match.ts`.
+
+## Josh's tweaks after the screenshots (22 Dec)
+
+- **No purple.** It is the old PPW style. Use the Arena Pulse navy, cyan and gold. Shared fields and buttons (`apps/web/polish.css`) and the
+  contract, booking and Business screens are changed. Some older corners (news poster and Hot Tag avatars, a few old desks) still have it.
+- Batch 1: the MPR14 angles (mystery attacker, attacker revealed, refused handshake, surprise return, handshake of respect, authority makes the
+  match) were only in the "Purpose" list. They are now scenes in Add angle (`src/ui/angle-story-goals.ts`). Same stored values as before.
+- Batch 1: Promoter Prestige shows the closest achievement as "Up next" (`promoterPrestige.nextUp`, on the existing overview read).
+- Batch 2: crowd signs in the player's own words, 40 characters, filtered like statements (`src/domain/own-words.ts`), with six designs.
+  Migration 0272 gained a `design` column.
+- Batch 3: the dark match opens the running order. If the player leaves it empty, their Right Hand picks one at World Lock from people who are
+  free. They can also ask for a pick. Migration 0275 gained a `right_hand` column.
+- Batch 3: tryouts are limited to unsigned, available lower-card and enhancement talent (`TRYOUT_DRAW_LIMIT`), checked on the server too.
+- Batch 3: contract talks are rows in blocks, inspired by the results design. Wording and decisions are unchanged.
 
 ## Release notes
 
@@ -117,3 +131,5 @@ Branch `claude/project-thread-pccuyc-batch3`, stacked on batch 2.
   a forfeit banner flew for five weeks when four were agreed; road trip reasons repeated; "Your trip" was unreadable on a selected
   territory; the road week panel touched the panel above. `tsc` clean, unit 1,871 pass, the rival night and Territory War
   PostgreSQL files pass, 178 related Chromium specs pass.
+- 22 Dec tweaks: `tsc` clean, unit 1,873 pass, 0 fail (353 database-gated skips). Dark match, rival night, overview, six-week and contract
+  query-budget PostgreSQL files pass. Right Hand dark matches were filled and settled over two real World Locks on a disposable World.

@@ -346,3 +346,4 @@
 :is(#game,.ppw-contract-overlay) .ppw-contract-desk .ppw-deal>:is(.ppw-contract-exclusive-minimum,.ppw-contract-renew-hint):not(:empty,[hidden]){padding:12px 14px;border-bottom:1px solid #ffffff24;border-left:4px solid #ffce72;background:#1b1a14;color:#f1e4c6;font-size:13px}
 :is(#game,.ppw-contract-overlay) .ppw-contract-desk .ppw-deal>.ppw-contract-manager-take:not(:empty){padding:12px 14px;border:0;border-left:4px solid #ffce72;border-bottom:1px solid #ffffff24;border-radius:0;background:#1b1a14}
 :is(#game,.ppw-contract-overlay) .ppw-contract-desk .ppw-deal>[data-ppw-action="primary"]{width:auto;min-height:52px;margin:14px;border:0;border-radius:9px!important;background:#6fd3ff;color:#06121d;font-size:16px;font-weight:850;text-align:center}
+@media(max-width:350px){:is(#game,.ppw-contract-overlay) .ppw-contract-desk .ppw-deal .ppw-contract-renegotiate-fields label{grid-template-columns:minmax(0,1fr);gap:5px;padding:10px 0}}
