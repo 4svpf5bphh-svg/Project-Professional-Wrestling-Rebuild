@@ -146,8 +146,12 @@ export function derivePromoterAchievements(input:PromoterAchievementCounters,riv
    earned,target:1,progress:earned?1:0,unit:"rivalry trophy",percent:earned?100:0});
  }
  const earnedCount=achievements.filter(a=>a.earned).length;
+ // The locked achievement nearest to done. Ties keep the catalogue's order.
+ const near=achievements.reduce<PromoterAchievement|null>((best,a)=>
+  !a.earned&&(!best||a.progress/a.target>best.progress/best.target)?a:best,null);
+ const nextUp=near&&{label:near.label,recorded:near.progress.toLocaleString("en-GB")+" of "+near.target.toLocaleString("en-GB")+" · "+near.unit};
  const prestigeScore=achievements.reduce((sum,a)=>sum+(a.earned?weights[a.tier]:0),0);
  const rank=prestigeScore>=85?"HALL OF FAME":prestigeScore>=45?"MAIN EVENT":
   prestigeScore>=22?"HEADLINER":prestigeScore>=8?"RISING STAR":"ROOKIE BOOKER";
- return {achievements,earnedCount,total:achievements.length,prestigeScore,rank};
+ return {achievements,earnedCount,total:achievements.length,prestigeScore,rank,nextUp};
 }

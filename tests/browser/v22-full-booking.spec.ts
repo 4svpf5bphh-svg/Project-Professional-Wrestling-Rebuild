@@ -115,6 +115,19 @@ for(const width of [320,390]){
   editor=page.getByRole("dialog",{name:"Edit angle"});
   await expect(editor.locator(".ppw-v22-editor-scroll")).toBeVisible();
   for(const name of ["Choose your angle","Set the scene","Participants","Creative sequence"])await expect(editor.getByRole("heading",{name,exact:true})).toBeVisible();
+  // The big moments are scenes you tap, not something hidden in Purpose.
+  const kinds=editor.locator(".ppw-v22-angle-categories"),scenes=editor.locator(".ppw-v22-angle-types");
+  await kinds.getByRole("button",{name:"Debuts & returns"}).click();
+  await scenes.getByRole("button",{name:"Surprise return"}).click();
+  await expect(kinds.getByRole("button",{name:"Debuts & returns"})).toHaveAttribute("aria-pressed","true");
+  await kinds.getByRole("button",{name:"Conflict & attacks"}).click();
+  await scenes.getByRole("button",{name:"Mystery attacker"}).click();
+  await expect(scenes.getByRole("button",{name:"Mystery attacker"})).toHaveAttribute("aria-pressed","true");
+  await expect(editor.getByText(/keep their identity hidden/)).toBeVisible();
+  await scenes.getByRole("button",{name:"Attack",exact:true}).click();
+  await expect(scenes.getByRole("button",{name:"Mystery attacker"})).toHaveAttribute("aria-pressed","false");
+  await expect(editor.getByText(/keep their identity hidden/)).toHaveCount(0);
+  await kinds.getByRole("button",{name:"Promos & interviews"}).click();
   await page.screenshot({path:"test-results/v22-angle-editor-"+width+".png",animations:"disabled"});
   await editor.getByRole("button",{name:"Select wrestler",exact:true}).click();
   await picker.getByRole("button",{name:/^Alice · Women/}).click();
